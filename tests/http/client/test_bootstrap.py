@@ -8,14 +8,17 @@ The cases cover both first startup and cached configuration.
 
 import ast
 import inspect
+import os
 import sys
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Never
+from unittest.mock import patch
 
 from config.http_client import BootstrapHttpClient
 from orionis.container.context.scope import ScopedContext
+from orionis.environment.core.dot_env import DotEnv
 from orionis.foundation.application import Application
 from orionis.foundation.config.http_client import HttpClientConfig
 from orionis.foundation.config.startup import Configuration
@@ -27,6 +30,7 @@ from orionis.http.client.manager import HttpManager
 from orionis.http.client.pending import PendingRequest
 from orionis.support.facades import Http
 from orionis.support.facades import http as http_facade
+from orionis.support.patterns.singleton.meta import _MISSING
 from orionis.test import TestCase
 from tests.http.test_support import replace_attribute
 
@@ -59,6 +63,88 @@ class TestOutboundBootstrap(TestCase):
 
     Each case starts with its own configuration or compiled snapshot.
     """
+
+    def _loadPolicyEnvironment(self, content: str) -> None:
+        """
+        Load a temporary dotenv file independently of the test runner.
+
+        Parameters
+        ----------
+        content : str
+            File contents to expose through the framework environment facade.
+
+        Returns
+        -------
+        None
+            Restore the singleton and process environment during test cleanup.
+        """
+        directory = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ))
+        self.enterContext(patch.object(DotEnv, "_singleton_instance", _MISSING))
+        for key in tuple(os.environ):
+            if key.startswith("HTTP_CLIENT_") or key == "PYTHON_DOTENV_DISABLED":
+                del os.environ[key]
+        path = Path(directory) / ".env"
+        path.write_text(content, encoding="utf-8")
+        DotEnv(str(path))
+
+    def testMissingEnvironmentUsesTheShippedHttpClientPolicy(self) -> None:
+        """
+        Preserve the default outbound policy in applications without overrides.
+
+        Returns
+        -------
+        None
+            Verify all defaults in the core entity and the application template.
+        """
+        self._loadPolicyEnvironment("")
+        expected = {
+            "allowed_origins": (), "clients": {},
+            "connect_timeout": 5.0, "read_timeout": 5.0, "write_timeout": 5.0,
+            "pool_timeout": 2.0, "deadline": 15.0, "keepalive_expiry": 5.0,
+            "max_request_bytes": 1_048_576, "max_response_bytes": 4_194_304,
+            "max_connections": 32, "max_keepalive_connections": 16,
+            "max_in_flight": 32, "max_pending": 64,
+        }
+        for policy in (HttpClientConfig, BootstrapHttpClient):
+            with self.subTest(policy=policy.__name__):
+                self.assertEqual(asdict(policy()), expected)
+
+    def testDotenvConfiguresBothHttpClientPolicies(self) -> None:
+        """
+        Read named clients, fractional timeouts and pool limits from a dotenv file.
+
+        Returns
+        -------
+        None
+            Confirm each policy reads the same settings and honors explicit inputs.
+        """
+        clients = {"crm": {"base_url": _ORIGIN, "read_timeout": 0.75}}
+        limits = {
+            "connect_timeout": 1.5, "read_timeout": 2.5, "write_timeout": 3.5,
+            "pool_timeout": 0.25, "deadline": 8.5, "keepalive_expiry": 6.5,
+            "max_request_bytes": 1024, "max_response_bytes": 2048,
+            "max_connections": 7, "max_keepalive_connections": 0,
+            "max_in_flight": 3, "max_pending": 0,
+        }
+        values = {
+            "allowed_origins": f'"list:{[_ORIGIN]!r}"',
+            "clients": f'"dict:{clients!r}"',
+            **limits,
+        }
+        self._loadPolicyEnvironment("\n".join(
+            f"HTTP_CLIENT_{name.upper()}={value}" for name, value in values.items()
+        ))
+        expected = {"allowed_origins": (_ORIGIN,), "clients": clients, **limits}
+        self.assertEqual(get_core_config_mapping()["http_client"], expected)
+        for policy in (HttpClientConfig, BootstrapHttpClient):
+            with self.subTest(policy=policy.__name__):
+                self.assertEqual(asdict(policy()), expected)
+                explicit = policy(deadline=4.0, allowed_origins=[], clients={})
+                self.assertEqual(explicit.deadline, 4.0)
+                self.assertEqual(explicit.allowed_origins, ())
+                self.assertEqual(explicit.clients, {})
+                self.assertEqual(explicit.read_timeout, limits["read_timeout"])
 
     def testDiscoveredProfileOverridesProgrammaticSectionBeforeCompilation(
         self,

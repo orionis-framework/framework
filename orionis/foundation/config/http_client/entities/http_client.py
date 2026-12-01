@@ -5,6 +5,7 @@ The configuration is validated before it reaches an HTTP transport.
 """
 
 from dataclasses import dataclass, field, fields
+from orionis.environment import Env
 from orionis.foundation.config.validation import (
     validate_integer,
     validate_name,
@@ -47,7 +48,7 @@ class HttpClientConfig(BaseEntity):
     """
 
     allowed_origins: tuple[str, ...] | list[str] = field(
-        default_factory=tuple,
+        default_factory=lambda: Env.get("HTTP_CLIENT_ALLOWED_ORIGINS", ()),
         metadata={
             "description": "Exact HTTPS origins authorized for outbound requests.",
             "default": tuple,
@@ -57,7 +58,7 @@ class HttpClientConfig(BaseEntity):
     List the exact HTTPS origins authorized for outbound requests.
     """
     clients: dict[str, dict[str, object]] = field(
-        default_factory=dict,
+        default_factory=lambda: Env.get("HTTP_CLIENT_CLIENTS", {}),
         metadata={
             "description": "Named integrations and their operation limits.",
             "default": dict,
@@ -67,7 +68,7 @@ class HttpClientConfig(BaseEntity):
     Define named integrations and their operation limits.
     """
     connect_timeout: float = field(
-        default=5.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_CONNECT_TIMEOUT", 5.0),
         metadata={
             "description": "Maximum connection timeout in seconds.",
             "default": 5.0,
@@ -77,14 +78,14 @@ class HttpClientConfig(BaseEntity):
     Set the maximum connection timeout in seconds.
     """
     read_timeout: float = field(
-        default=5.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_READ_TIMEOUT", 5.0),
         metadata={"description": "Maximum read inactivity in seconds.", "default": 5.0},
     )
     """
     Set the maximum read inactivity in seconds.
     """
     write_timeout: float = field(
-        default=5.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_WRITE_TIMEOUT", 5.0),
         metadata={
             "description": "Maximum write inactivity in seconds.",
             "default": 5.0,
@@ -94,21 +95,21 @@ class HttpClientConfig(BaseEntity):
     Set the maximum write inactivity in seconds.
     """
     pool_timeout: float = field(
-        default=2.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_POOL_TIMEOUT", 2.0),
         metadata={"description": "Maximum pool wait in seconds.", "default": 2.0},
     )
     """
     Limit how long an operation can wait for a connection, in seconds.
     """
     deadline: float = field(
-        default=15.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_DEADLINE", 15.0),
         metadata={"description": "Total operation budget in seconds.", "default": 15.0},
     )
     """
     Limit the entire operation to this number of seconds.
     """
     max_request_bytes: int = field(
-        default=1_048_576,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_REQUEST_BYTES", 1_048_576),
         metadata={
             "description": "Maximum encoded request body size.",
             "default": 1_048_576,
@@ -118,7 +119,7 @@ class HttpClientConfig(BaseEntity):
     Limit the encoded request body size in bytes.
     """
     max_response_bytes: int = field(
-        default=4_194_304,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_RESPONSE_BYTES", 4_194_304),
         metadata={
             "description": "Maximum buffered response body size.",
             "default": 4_194_304,
@@ -128,7 +129,7 @@ class HttpClientConfig(BaseEntity):
     Limit the buffered response body size in bytes.
     """
     max_connections: int = field(
-        default=32,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_CONNECTIONS", 32),
         metadata={
             "description": "Maximum connections per execution loop.",
             "default": 32,
@@ -138,7 +139,7 @@ class HttpClientConfig(BaseEntity):
     Limit the number of connections per event loop.
     """
     max_keepalive_connections: int = field(
-        default=16,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_KEEPALIVE_CONNECTIONS", 16),
         metadata={
             "description": "Maximum idle connections retained in the pool.",
             "default": 16,
@@ -148,7 +149,7 @@ class HttpClientConfig(BaseEntity):
     Limit the number of idle connections retained in the pool.
     """
     keepalive_expiry: float = field(
-        default=5.0,
+        default_factory=lambda: Env.get("HTTP_CLIENT_KEEPALIVE_EXPIRY", 5.0),
         metadata={
             "description": "Maximum idle keep-alive lifetime in seconds.",
             "default": 5.0,
@@ -158,7 +159,7 @@ class HttpClientConfig(BaseEntity):
     Limit how long an idle connection may be reused, in seconds.
     """
     max_in_flight: int = field(
-        default=32,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_IN_FLIGHT", 32),
         metadata={
             "description": "Maximum active operations per execution loop.",
             "default": 32,
@@ -168,7 +169,7 @@ class HttpClientConfig(BaseEntity):
     Limit the number of active operations per event loop.
     """
     max_pending: int = field(
-        default=64,
+        default_factory=lambda: Env.get("HTTP_CLIENT_MAX_PENDING", 64),
         metadata={
             "description": "Maximum number of operations waiting for admission.",
             "default": 64,

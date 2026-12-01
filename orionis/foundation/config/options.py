@@ -149,6 +149,71 @@ class FilesystemsOptions(TypedDict, total=False, extra_items=object):
     """A collection of available filesystem disks."""
 
 
+class HttpClientOptions(TypedDict, total=False):
+    """
+    Describe keyword overrides for outbound HTTP policy and runtime limits.
+
+    Applications supply these settings before configuration discovery.
+    """
+
+    allowed_origins: tuple[str, ...] | list[str]
+    """
+    List the exact HTTPS origins authorized for outbound requests.
+    """
+    clients: dict[str, dict[str, object]]
+    """
+    Define named integrations and their operation limits.
+    """
+    connect_timeout: float
+    """
+    Set the maximum connection timeout in seconds.
+    """
+    read_timeout: float
+    """
+    Set the maximum read inactivity in seconds.
+    """
+    write_timeout: float
+    """
+    Set the maximum write inactivity in seconds.
+    """
+    pool_timeout: float
+    """
+    Limit how long an operation can wait for a connection, in seconds.
+    """
+    deadline: float
+    """
+    Limit the entire operation to this number of seconds.
+    """
+    max_request_bytes: int
+    """
+    Limit the encoded request body size in bytes.
+    """
+    max_response_bytes: int
+    """
+    Limit the buffered response body size in bytes.
+    """
+    max_connections: int
+    """
+    Limit the number of connections per event loop.
+    """
+    max_keepalive_connections: int
+    """
+    Limit the number of idle connections retained in the pool.
+    """
+    keepalive_expiry: float
+    """
+    Limit how long an idle connection may be reused, in seconds.
+    """
+    max_in_flight: int
+    """
+    Limit the number of active operations per event loop.
+    """
+    max_pending: int
+    """
+    Limit the number of operations waiting for admission.
+    """
+
+
 class LoggingOptions(TypedDict, total=False, extra_items=object):
     """Built-in keyword overrides for the logging configuration section."""
 

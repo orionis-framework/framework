@@ -27,6 +27,7 @@ from orionis.foundation.config.database import (
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapDatabase(Database):
+
     # ----------------------------------------------------------------------------------
     # default : ConnectionName | str, optional
     # --- The default database connection name. Uses the 'DB_CONNECTION' environment

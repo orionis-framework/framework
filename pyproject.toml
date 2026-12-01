@@ -25,7 +25,7 @@ exclude = [
 
 [project]
 name = "orionis"
-version = "1.9.0"
+version = "1.10.0"
 description = "Orionis Framework — Async-first full-stack framework for modern Python applications."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.14"
@@ -78,6 +78,8 @@ dependencies = [
     "faker>=40.54.0,<41.0",
     "filelock>=4.2.10",
     "granian[dotenv,pname,reload,uvloop,winloop]>=2.8.8,<3.0",
+    "httpx>=0.28.1,<0.29",
+    "idna>=3.0,<4",
     "jinja2>=3.1.6,<4.0",
     "markdown>=3.11.3,<4.0",
     "markupsafe>=3.0.4",

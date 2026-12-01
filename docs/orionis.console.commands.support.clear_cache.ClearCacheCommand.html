@@ -183,6 +183,16 @@
         
 
         
+            <div class="itemName"><code><a href="#arguments" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.arguments">arguments</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#description" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.description">description</a></code>
             </div>
         
@@ -235,7 +245,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId3638"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId3648"> 
                     
                 </input>
 
@@ -279,6 +289,16 @@
         <ul>
     
     <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#arguments" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.arguments">arguments</a></code>
+            </div>
+        
+
+    </li><li class="">
         
         
         
@@ -390,28 +410,32 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ClearCacheCommand</span>(BaseCommand): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L13" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.console.commands.support.clear_cache.ClearCacheCommand">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ClearCacheCommand</span>(BaseCommand): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L16" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.console.commands.support.clear_cache.ClearCacheCommand">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Clear entries from the application's configured default cache store.</p></div>
+          <div><p>Clear entries from the named or default application cache store.</p></div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id354">
+          <table class="children sortable" id="id357">
   
   
   <tr class="method">
     
     <td>Async Method</td>
     <td><code><a href="#handle" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.handle">handle</a></code></td>
-    <td>Clear the configured default cache store.</td>
+    <td>Clear the selected cache store and report the result.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#arguments" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.arguments">arguments</a></code></td>
+    <td>Declare the optional cache store selection.</td>
   </tr><tr class="classvariable">
     
     <td>Class Variable</td>
     <td><code><a href="#description" class="internal-link" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.description">description</a></code></td>
-    <td><tt class="rst-docutils rst-literal">Clear entries from the default application cache
-store.</tt>.</td>
+    <td>Describe the cache cleanup operation.</td>
   </tr><tr class="classvariable">
     
     <td>Class Variable</td>
@@ -443,7 +467,7 @@ store.</tt>.</td>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">handle</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">cache: <code>ICacheManager</code>, </span><span class="rst-sig-param">console: <code>Console</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L26">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L36">
       
       (source)
     </a>
@@ -455,7 +479,34 @@ store.</tt>.</td>
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Clear the configured default cache store.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cache:</span><code><a href="orionis.cache.contracts.ICacheManager.html" class="internal-link">orionis.cache.contracts.ICacheManager</a></code></td><td class="fieldArgDesc">Cache manager for the running application.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">console:</span><code><a href="orionis.console.Console.html" class="internal-link">orionis.console.Console</a></code></td><td class="fieldArgDesc">Console used to report the operation result.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Zero when the store is cleared; one when the backend fails.</td></tr></table></div>
+    <div><p>Clear the selected cache store and report the result.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cache:</span><code><a href="orionis.cache.contracts.ICacheManager.html" class="internal-link">orionis.cache.contracts.ICacheManager</a></code></td><td class="fieldArgDesc">Cache manager for the running application.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">console:</span><code><a href="orionis.console.Console.html" class="internal-link">orionis.console.Console</a></code></td><td class="fieldArgDesc">Console used to report the operation result.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Zero when the store is cleared; one when the backend fails.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.console.commands.support.clear_cache.ClearCacheCommand.arguments">
+    
+  </a>
+  <a name="arguments">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">arguments</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.ClassVar" class="intersphinx-link">ClassVar</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr>Argument]]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L25">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#arguments" title="orionis.console.commands.support.clear_cache.ClearCacheCommand.arguments">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Declare the optional cache store selection.</p></div>
+    
   </div>
 </div><div class="baseclassvariable">
   
@@ -469,7 +520,7 @@ store.</tt>.</td>
   <div class="functionHeader">
     
     <span class="py-defname">description</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L20">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L23">
       
       (source)
     </a>
@@ -481,8 +532,7 @@ store.</tt>.</td>
   </div>
   <div class="functionBody">
     
-    <div><p><tt class="rst-docutils rst-literal">Clear entries from the default application cache
-store.</tt>.</p></div>
+    <div><p>Describe the cache cleanup operation.</p></div>
     
   </div>
 </div><div class="baseclassvariable">
@@ -497,7 +547,7 @@ store.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">signature</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L18">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L21">
       
       (source)
     </a>
@@ -524,7 +574,7 @@ store.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">timestamps</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L16">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/support/clear_cache.py#L19">
       
       (source)
     </a>
@@ -550,7 +600,7 @@ store.</tt>.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-11-24 11:52:04.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-01 12:45:04.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

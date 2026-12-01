@@ -1,0 +1,310 @@
+"""
+Resolve a Granian development launch into shell-independent arguments.
+
+Process execution consumes an argument list. Shell quoting applies only to exports.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shlex
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+from urllib.parse import unquote
+from orionis.metadata.framework import PYTHON_REQUIRES, VERSION
+
+if TYPE_CHECKING:
+    from orionis.foundation.contracts.application import IApplication
+
+
+def watch_paths(app: IApplication, root: Path) -> tuple[Path, ...]:
+    """
+    Collect unique existing watch targets relative to the application root.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application supplying its compiled invalidation files and directories.
+    root : Path
+        Resolved application root used for relative paths and fallback.
+
+    Returns
+    -------
+    tuple
+        Stable targets with descendants of watched directories omitted.
+    """
+    if not app.compiled:
+        return (root,)
+    candidates = {
+        (root / path).resolve()
+        for path in (
+            *app.compiledInvalidationPathsDirs,
+            *app.compiledInvalidationPathsFiles,
+        )
+    }
+    selected: list[Path] = []
+    for path in sorted(candidates, key=lambda value: (len(value.parts), value)):
+        if (
+            not any(path.is_relative_to(parent) for parent in selected)
+            and path.exists()
+        ):
+            selected.append(path)
+    return tuple(selected) or (root,)
+
+
+@dataclass(frozen=True, slots=True)
+class ServeOptions:
+    """
+    Share resolved socket, logging and static settings across server strategies.
+
+    An optional public disk is mounted when its directory exists.
+
+    Attributes
+    ----------
+    root : pathlib.Path
+        Absolute application directory used to launch Granian.
+    host : str
+        Address on which the server listens.
+    port : int
+        TCP port on which the server listens.
+    interface : str
+        Application protocol requested by the launcher.
+    log_level : str or None
+        Minimum Granian log level, or None to disable server logging.
+    mount : pathlib.Path or None
+        Existing directory from which Granian serves the public disk.
+    route : str
+        Decoded URL path under which the public disk is mounted.
+    production : bool
+        Whether to apply the production worker and reload settings.
+    """
+
+    root: Path
+    host: str
+    port: int
+    interface: str
+    log_level: str | None
+    mount: Path | None
+    route: str
+    production: bool
+
+    @classmethod
+    def resolve(cls, app: IApplication, arguments: dict) -> ServeOptions:
+        """
+        Read application settings and apply explicit command arguments.
+
+        Parameters
+        ----------
+        app : IApplication
+            Configured application to serve.
+        arguments : dict
+            Parsed CLI overrides including host, port and interface.
+
+        Returns
+        -------
+        ServeOptions
+            Effective options for both native and embedded Granian servers.
+        """
+        root = Path(app.basePath).resolve()
+        production = app.isProduction()
+        port = arguments.get("port")
+        if port is None:
+            port = app.config("app.port")
+        disk = app.config("filesystems").get("disks", {}).get("public", {})
+        mount = (root / disk.get("path", "storage/app/public")).resolve()
+        route = "/" + "/".join(
+            filter(None, disk.get("url", "/static").strip().split("/")),
+        )
+        log_level = "error" if production else None
+        if arguments.get("log_enabled"):
+            log_level = "info"
+        return cls(
+            root=root,
+            host=arguments.get("host")
+            or app.config("app.host")
+            or (
+                "0.0.0.0" if production else "127.0.0.1"  # noqa: S104
+            ),
+            port=8000 if port is None else int(port),
+            interface=arguments.get("interface") or "rsgi",
+            log_level=log_level,
+            mount=mount if mount.is_dir() else None,
+            route=unquote(route),
+            production=production,
+        )
+
+
+def _reload_arguments(app: IApplication, targets: tuple[Path, ...]) -> list[str]:
+    """
+    Build watcher options using absolute application paths.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application declaring source and generated storage locations.
+    targets : tuple
+        Effective filesystem targets, empty when reload is disabled.
+
+    Returns
+    -------
+    list[str]
+        Flags and individual path arguments ready for Granian.
+    """
+    if not targets:
+        return ["--no-reload"]
+    flags = ["--reload"]
+    for path in targets:
+        flags.extend(["--reload-paths", str(path)])
+    for key in ("storage_framework", "storage_logs"):
+        flags.extend(["--reload-ignore-paths", str(app.path(key))])
+    return flags
+
+
+def _child_environment(
+    app: IApplication, options: ServeOptions, targets: tuple[Path, ...],
+) -> dict[str, str]:
+    """
+    Publish effective launcher settings to the supervisor and its workers.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application supplying its name and bootstrap timestamp.
+    options : ServeOptions
+        Resolved configuration for this invocation.
+    targets : tuple
+        Paths passed individually on the command line and as a native path list
+        in the environment.
+
+    Returns
+    -------
+    dict[str, str]
+        Copy of the parent environment with matching Orionis and Granian settings.
+    """
+    workers = (
+        (os.process_cpu_count() or 1) if options.production and os.name != "nt" else 1
+    )
+    loop = "auto" if os.name == "nt" else "uvloop"
+    name = str(app.config("app.name") or "").lower().replace(" ", "-")
+    name = "".join(c for c in name if c.isalnum() or c in "_-")[:64].lstrip("_-")
+    return {
+        **os.environ,
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "ORIONIS_FRAMEWORK_VERSION": VERSION,
+        "ORIONIS_PYTHON_VERSION_REQUIRED": ".".join(map(str, PYTHON_REQUIRES[:2])),
+        "ORIONIS_BUILD_TIMESTAMP_NS": str(app.startAt),
+        "ORIONIS_APP_ROOT_PATH": str(options.root),
+        "PWD": str(options.root),
+        "GRANIAN_HOST": options.host,
+        "GRANIAN_PORT": str(options.port),
+        "GRANIAN_INTERFACE": options.interface,
+        "GRANIAN_WORKERS": str(workers),
+        "GRANIAN_LOOP": loop,
+        "GRANIAN_PROCESS_NAME": name or "orionis-app",
+        "GRANIAN_LOG_ENABLED": str(int(options.log_level is not None)),
+        "GRANIAN_LOG_LEVEL": options.log_level or "warning",
+        "GRANIAN_RELOAD": str(int(bool(targets))),
+        "GRANIAN_RELOAD_PATHS": os.pathsep.join(map(str, targets)),
+        "GRANIAN_STATIC_PATH_MOUNT": str(options.mount or ""),
+        "GRANIAN_STATIC_PATH_ROUTE": options.route,
+        "GRANIAN_STATIC_PATH_DIR_TO_FILE": "index.html",
+    }
+
+
+def build_launch(
+    app: IApplication,
+    options: ServeOptions,
+    *,
+    reload: bool,
+) -> tuple[list[str], dict[str, str]]:
+    """
+    Prepare native Granian arguments and an isolated child environment.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application supplying worker metadata, entry point and invalidation paths.
+    options : ServeOptions
+        Settings shared with the embedded server.
+    reload : bool
+        Whether to watch the development sources for changes.
+
+    Returns
+    -------
+    tuple[list[str], dict[str, str]]
+        Ordered process arguments and the environment for the supervisor.
+    """
+    targets = watch_paths(app, options.root) if reload else ()
+    env = _child_environment(app, options, targets)
+    argv = [
+        sys.executable,
+        "-B",
+        "-m",
+        "granian",
+        "--working-dir",
+        str(options.root),
+        "--host",
+        options.host,
+        "--port",
+        str(options.port),
+        "--interface",
+        options.interface,
+        "--workers",
+        env["GRANIAN_WORKERS"],
+        "--loop",
+        env["GRANIAN_LOOP"],
+        "--process-name",
+        env["GRANIAN_PROCESS_NAME"],
+    ]
+    argv.extend(
+        ["--log-level", options.log_level] if options.log_level else ["--no-log"],
+    )
+    if options.mount is not None:
+        argv.extend(
+            [
+                "--static-path-mount",
+                str(options.mount),
+                "--static-path-route",
+                options.route,
+                "--static-path-dir-to-file",
+                "index.html",
+            ],
+        )
+    argv.extend(_reload_arguments(app, targets))
+    entry_point = app.entryPoint
+    if not entry_point:
+        message = "Granian requires a created application's import entry point."
+        raise ValueError(message)
+    argv.append(entry_point)
+    return argv, env
+
+
+def shell_command(argv: list[str], *, windows: bool) -> str:
+    """
+    Quote a displayed command for PowerShell or a POSIX shell.
+
+    Parameters
+    ----------
+    argv : list[str]
+        Exact arguments passed to Granian.
+    windows : bool
+        Select PowerShell syntax for Windows.
+
+    Returns
+    -------
+    str
+        Copyable invocation preserving spaces, apostrophes and shell metacharacters.
+    """
+    if not windows:
+        return shlex.join(argv)
+    return "& " + " ".join(
+        arg
+        if re.fullmatch(r"[\w@+=:,./\\-]+", arg)
+        else "'" + arg.replace("'", "''") + "'"
+        for arg in argv
+    )

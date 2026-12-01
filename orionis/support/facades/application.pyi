@@ -161,6 +161,12 @@ class Application(Facade):
     ) -> Awaitable[IApplication]: ...
 
     @classmethod
+    def withConfigHttpClient(
+        cls,
+        **http_client_config: Unpack[options.HttpClientOptions],
+    ) -> Awaitable[IApplication]: ...
+
+    @classmethod
     def withConfigDatabase(
         cls,
         **database_config: Unpack[options.DatabaseOptions],

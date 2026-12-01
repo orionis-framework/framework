@@ -20,7 +20,7 @@ from orionis.database.exceptions import QueryException
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Generator
 
 
 class TestStoreRegressions(TestCase):
@@ -54,8 +54,22 @@ class TestStoreRegressions(TestCase):
         error = OSError("fixture write failure")
 
         @contextmanager
-        def failed_open(path: Path, mode: str) -> Iterator[object]:
-            """Raise the original I/O failure after writing one real byte."""
+        def failed_open(path: Path, mode: str) -> Generator[object]:
+            """
+            Raise the original I/O failure after writing one real byte.
+
+            Parameters
+            ----------
+            path : pathlib.Path
+                Path to the cache entry written by this test.
+            mode : str
+                File mode requested by the cache writer.
+
+            Yields
+            ------
+            object
+                Writable handle before the simulated failure.
+            """
             with original_open(path, mode) as stream:
 
                 def write(data: bytes) -> int:

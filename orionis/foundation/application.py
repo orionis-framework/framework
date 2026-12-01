@@ -38,14 +38,18 @@ from orionis.failure.runtime import (
 )
 from orionis.foundation.config import options
 from orionis.foundation.contracts.application import IApplication
-from orionis.foundation.core_config import get_core_config_mapping
+from orionis.foundation.core_config import CORE_CONFIG_SECTIONS, get_core_config_mapping
 from orionis.foundation.core_exception_handler import CORE_EXCEPTION_HANDLER
 from orionis.foundation.core_kernels import CORE_KERNELS
 from orionis.foundation.core_paths import CORE_APP_PATHS
-from orionis.foundation.core_providers import get_core_providers_mapping
+from orionis.foundation.core_providers import (
+    CORE_PROVIDER_METADATA,
+    get_core_providers_mapping,
+)
 from orionis.foundation.core_scheduler import CORE_SCHEDULER
 from orionis.foundation.enums.lifespan import Lifespan
 from orionis.foundation.enums.runtimes import Runtime
+from orionis.http.client.runtime import HttpRuntime
 from orionis.http.contracts.kernel import IKernelHTTP
 from orionis.http.layer.contracts.middleware import IBaseMiddleware
 from orionis.http.routes.functions import normalize_request_path
@@ -75,6 +79,13 @@ _CWD = Path.cwd()
 """Cwd used by ``application``."""
 _CORE_PATHS_PATH = Path(__file__).with_name("core_paths.py").resolve()
 """Core paths path used by ``application``."""
+_CORE_REGISTRY_PATHS = (
+    _CORE_PATHS_PATH.with_name("core_config.py"),
+    _CORE_PATHS_PATH.with_name("core_providers.py"),
+)
+"""
+Invalidate compiled state when the built-in configuration or providers change.
+"""
 _CONFIG_KEY_CACHE_SIZE = 256
 """Config key cache size value used by ``application``."""
 _MAINTENANCE_REFRESH_NS = 100_000_000
@@ -92,6 +103,41 @@ _ERR_NOT_CONFIGURED: str = (
 Error text for not configured: ``Application configuration is not initialized.
 Please call create() first.``.
 """
+
+
+def _has_core_bootstrap(snapshot: dict[str, Any]) -> bool:
+    """
+    Check whether compiled state covers the installed framework registries.
+
+    Parameters
+    ----------
+    snapshot : dict[str, typing.Any]
+        Decoded bootstrap state from the local compiled cache.
+
+    Returns
+    -------
+    bool
+        Whether the built-in sections and provider descriptors are available.
+    """
+    sections = snapshot.get("config")
+    providers = snapshot.get("providers")
+    if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
+        return False
+    if not isinstance(providers, dict):
+        return False
+    eager = providers.get("eager")
+    deferred = providers.get("deferred")
+    if not isinstance(eager, dict) or not isinstance(deferred, dict):
+        return False
+    registered = {
+        (descriptor["module"], descriptor["class"])
+        for registry in (eager, deferred)
+        for descriptor in registry.values()
+        if isinstance(descriptor, dict)
+        and isinstance(descriptor.get("module"), str)
+        and isinstance(descriptor.get("class"), str)
+    }
+    return registered.issuperset(CORE_PROVIDER_METADATA)
 
 
 @lru_cache(maxsize=_CONFIG_KEY_CACHE_SIZE)
@@ -470,7 +516,8 @@ class Application(Container, IApplication):
 
         # Route HTTP requests to the kernel handler.
         if scope_type in {"http", "websocket"}:
-            return await self.__handleHttpAsgi(scope, receive, send)
+            with self._outbound_http_runtime.dispatch():
+                return await self.__handleHttpAsgi(scope, receive, send)
 
         # Ignore unsupported scopes per ASGI specification
         return None
@@ -495,29 +542,82 @@ class Application(Container, IApplication):
         None
             Finish after shutdown, disconnect, or a reported lifecycle failure.
         """
+        async with self._outbound_http_runtime.scope("http"):
+            await self.__receiveLifespanEvents(receive, send)
+
+    async def __receiveLifespanEvents(
+        self: Self,
+        receive: Callable[[], Awaitable[dict]],
+        send: Callable[[dict], Awaitable[None]],
+    ) -> None:
+        """
+        Process events while the worker owns its outbound HTTP pool.
+
+        Parameters
+        ----------
+        receive : collections.abc.Callable
+            Receive the next ASGI lifespan message.
+        send : collections.abc.Callable
+            Acknowledge the event after its lifecycle work has completed.
+
+        Returns
+        -------
+        None
+            Finish after shutdown, failure or disconnect.
+        """
         started: bool = False
 
-        while True:
-            try:
-                message: dict = await receive()
-            except Exception as error:
-                await capture(error, app=self, flow="lifecycle", phase="receive")
+        try:
+            while True:
+                try:
+                    message: dict = await receive()
+                except Exception as error:
+                    await capture(error, app=self, flow="lifecycle", phase="receive")
+                    raise
+                message_type: str | None = message.get("type")
+
+                # Exit on client lifespan disconnect
+                if message_type == "lifespan.disconnect":
+                    return
+
+                # Validate and convert message type to Lifespan enum
+                try:
+                    event: Lifespan = Lifespan(message_type)
+                except ValueError:
+                    continue
+
+                if not await self.__handleLifespanEvent(event, send, started=started):
+                    return
+                started = True
+        finally:
+            if started:
+                await self.__releaseInterruptedLifespan()
+
+    async def __releaseInterruptedLifespan(self: Self) -> None:
+        """
+        Drain an HTTP owner interrupted before the shutdown event.
+
+        Returns
+        -------
+        None
+            Retire reporting and preserve an active protocol or cancellation error.
+        """
+        failure_runtime = self._failure_runtime
+        if failure_runtime is None or not failure_runtime.hasOwner(_HTTP_FAILURE_OWNER):
+            return
+        primary = sys.exception()
+        try:
+            await complete_on_cancel(
+                self.__closeRuntimeResources(
+                    _HTTP_FAILURE_OWNER,
+                    owner_task=asyncio.current_task(),
+                ),
+            )
+        except Exception:
+            if primary is None:
                 raise
-            message_type: str | None = message.get("type")
-
-            # Exit on client lifespan disconnect
-            if message_type == "lifespan.disconnect":
-                return
-
-            # Validate and convert message type to Lifespan enum
-            try:
-                event: Lifespan = Lifespan(message_type)
-            except ValueError:
-                continue
-
-            if not await self.__handleLifespanEvent(event, send, started=started):
-                return
-            started = True
+        finally:
+            failure_runtime.deactivate(_HTTP_FAILURE_OWNER)
 
     async def __handleLifespanEvent(
         self: Self,
@@ -551,6 +651,7 @@ class Application(Container, IApplication):
                 await self.__runLifespanEvent(event, send)
                 return event is Lifespan.STARTUP
             except Exception as error:
+                await self._outbound_http_runtime.abortHttp()
                 if not await self.__sendLifespanFailure(event, send, error):
                     raise
                 return False
@@ -589,12 +690,14 @@ class Application(Container, IApplication):
                     failure_runtime.activate(_HTTP_FAILURE_OWNER)
                 return
         else:
-            await complete_on_cancel(
-                self.__onShutdown(
-                    runtime=Runtime.HTTP,
-                    owner_task=asyncio.current_task(),
-                ),
-            )
+            # Retire the outbound pool before acknowledging a successful shutdown.
+            async with self._outbound_http_runtime.ending("http"):
+                await complete_on_cancel(
+                    self.__onShutdown(
+                        runtime=Runtime.HTTP,
+                        owner_task=asyncio.current_task(),
+                    ),
+                )
         await send({"type": f"{event.value}.complete"})
 
     async def __sendLifespanFailure(
@@ -728,7 +831,8 @@ class Application(Container, IApplication):
         """
         # Delegate to the appropriate kernel handler based on protocol type.
         if scope.proto in {"http", "ws"}:
-            return await self.__handleHttpRsgi(scope, protocol)
+            with self._outbound_http_runtime.dispatch():
+                return await self.__handleHttpRsgi(scope, protocol)
 
         # Unsupported protocol; return None per RSGI specification.
         return None
@@ -764,10 +868,11 @@ class Application(Container, IApplication):
         None
             Acquire HTTP reporting ownership after successful initialization.
         """
-        await self.__onStartup(runtime=Runtime.HTTP, http_interface="rsgi")
-        failure_runtime = await prepare(self)
-        if failure_runtime is not None:
-            await failure_runtime.start(_HTTP_FAILURE_OWNER)
+        async with self._outbound_http_runtime.starting("http"):
+            await self.__onStartup(runtime=Runtime.HTTP, http_interface="rsgi")
+            failure_runtime = await prepare(self)
+            if failure_runtime is not None:
+                await failure_runtime.start(_HTTP_FAILURE_OWNER)
 
     def __rsgi_del__(
         self: Self,
@@ -801,13 +906,14 @@ class Application(Container, IApplication):
             Release HTTP ownership even if shutdown raises an exception.
         """
         try:
-            with operation(self, flow="lifecycle", operation="http.shutdown"):
-                await complete_on_cancel(
-                    self.__onShutdown(
-                        runtime=Runtime.HTTP,
-                        owner_task=asyncio.current_task(),
-                    ),
-                )
+            async with self._outbound_http_runtime.ending("http"):
+                with operation(self, flow="lifecycle", operation="http.shutdown"):
+                    await complete_on_cancel(
+                        self.__onShutdown(
+                            runtime=Runtime.HTTP,
+                            owner_task=asyncio.current_task(),
+                        ),
+                    )
         finally:
             if self._failure_runtime is not None:
                 self._failure_runtime.deactivate(_HTTP_FAILURE_OWNER)
@@ -903,6 +1009,11 @@ class Application(Container, IApplication):
         async with self.__kernel_http_lock:
             if self.__kernel_http_asgi is not None:
                 return
+            if start_runtime:
+                # Lazy dispatch still needs the eager facade boots: Route registers
+                # endpoints while the kernel loads route files, and those endpoints
+                # can start with a fluent Http call.
+                await self.__bootEagerProviders()
             self.config("app.interface", interface)
             kernel = await self.__loadHTTPKernel()
             disconnect_paths = kernel.disconnectPaths()
@@ -1018,6 +1129,23 @@ class Application(Container, IApplication):
             If no CLI kernel is configured.
         TypeError
             If the configured kernel does not implement the CLI interface.
+        """
+        async with self._outbound_http_runtime.scope("cli"):
+            return await self.__handleScopedCommand(args)
+
+    async def __handleScopedCommand(self, args: list[str] | None) -> int:
+        """
+        Run a command and its hooks within its independent HTTP ownership.
+
+        Parameters
+        ----------
+        args : list of str or None
+            Command arguments passed to the CLI kernel.
+
+        Returns
+        -------
+        int
+            The kernel's exit code.
         """
         with protocol_stdio(args):
             # Reserve protocol output before providers or lifecycle hooks execute.
@@ -1348,6 +1476,10 @@ class Application(Container, IApplication):
             """Serialize construction of the application exception handler."""
             self.__headless_close_lock = asyncio.Lock()
             """Coordinate explicit headless startup and final resource closure."""
+            self._outbound_http_runtime = HttpRuntime()
+            """
+            Coordinate outbound HTTP ownership without creating a transport.
+            """
             self._failure_runtime = None
             """Prepared coordinator activated by successful runtime owners."""
 
@@ -1995,6 +2127,7 @@ class Application(Container, IApplication):
             monitored_files=[
                 *self.compiledInvalidationPathsFiles,
                 _CORE_PATHS_PATH,
+                *_CORE_REGISTRY_PATHS,
             ],
         )
 
@@ -2004,11 +2137,9 @@ class Application(Container, IApplication):
             return
 
         # Retrieve the current cache if available.
-        bootstrapt_cache = self.__compiled_state_store.get()
-
-        # Use the cache if it exists and mark as cached.
-        if bootstrapt_cache is not None:
-            self.__bootstrap = bootstrapt_cache
+        snapshot = self.__compiled_state_store.get()
+        if snapshot is not None and _has_core_bootstrap(snapshot):
+            self.__bootstrap = snapshot
             self.__is_compiled = True
             self.__commitConfig()
 
@@ -2951,6 +3082,34 @@ class Application(Container, IApplication):
         # Return the application instance for method chaining
         return self
 
+    def withConfigHttpClient(
+        self: Self,
+        **http_client_config: Unpack[options.HttpClientOptions],
+    ) -> Self:
+        """
+        Set outbound HTTP policy before configuration discovery.
+
+        Parameters
+        ----------
+        **http_client_config : object
+            Field values for the outbound HTTP client configuration section.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+        if self.__is_compiled:
+            return self
+        self.__assertConfigMutable()
+        self.__bootstrap["config"]["http_client"] = http_client_config
+        return self
+
     def withConfigDatabase(
         self: Self,
         **database_config: Unpack[options.DatabaseOptions],
@@ -3315,7 +3474,7 @@ class Application(Container, IApplication):
             if isinstance(current, dict):
                 current.update(values)
             else:
-                base[section] = values
+                base[section] = values.copy()
 
         # Merge custom config sections into defaults
         for section, values in custom_config.items():
@@ -3351,9 +3510,6 @@ class Application(Container, IApplication):
         None
             Replace bootstrap configuration with the merged section mapping.
         """
-        # Use the core config as the default configuration
-        default_config: dict = dict(get_core_config_mapping())
-
         # Discover configuration modules in the config directory
         config_paths: dict = self.__bootstrap["paths"]
 
@@ -3368,15 +3524,13 @@ class Application(Container, IApplication):
         # Read overrides while merging into independent core defaults.
         custom_config: dict = self.__bootstrap.get("config", {})
 
-        # Merge custom configuration and dataclass defaults into the base config
-        final_config: dict = self.__loadCustomConfig(
-            default_config=default_config,
+        # Gather effective fields before constructing each core entity once.
+        overrides = self.__loadCustomConfig(
+            default_config={},
             custom_config=custom_config,
             dataclasses=config_dataclasses,
         )
-
-        # Update the bootstrap configuration with the final merged config
-        self.__bootstrap["config"] = final_config
+        self.__bootstrap["config"] = dict(get_core_config_mapping(overrides))
 
     def __commitConfig(
         self: Self,
@@ -3593,12 +3747,16 @@ class Application(Container, IApplication):
             If creation, provider boot, or reporting startup fails. Unfinished
             providers remain pending for a later retry.
         """
-        self.create()
-        await self.__bootEagerProviders()
-        async with self.__headless_close_lock:
+        async with (
+            self.__headless_close_lock,
+            self._outbound_http_runtime.starting("headless"),
+        ):
+            self.create()
+            await self.__bootEagerProviders()
             failure_runtime = await prepare(self)
             if failure_runtime is not None:
                 await failure_runtime.start(_HEADLESS_FAILURE_OWNER)
+        self._outbound_http_runtime.inheritHeadless()
         return self
 
     async def aclose(self: Self) -> None:
@@ -3621,7 +3779,12 @@ class Application(Container, IApplication):
             and _reporting.get() is self._failure_runtime
         ):
             return
-        async with self.__headless_close_lock:
+        async with (
+            self._outbound_http_runtime.ending("headless") as owns_generation,
+            self.__headless_close_lock,
+        ):
+            if not owns_generation:
+                return
             failure_runtime = self._failure_runtime
             if failure_runtime is None or not failure_runtime.hasOwner(
                 _HEADLESS_FAILURE_OWNER,

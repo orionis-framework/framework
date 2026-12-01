@@ -12,6 +12,7 @@ from orionis.foundation.config.mail import (
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapMail(Mail):
+
     # ----------------------------------------------------------------------------------
     # default : str | MailDriver, optional
     # --- The default mailer transport to use.

@@ -15,6 +15,7 @@ from orionis.foundation.config.http import (
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapHTTP(HTTP):
+
     # ----------------------------------------------------------------------------------
     # body_limits : HTTPBodyLimits | dict, optional
     # --- Finite per-request budgets and immediate overload rejection per worker.

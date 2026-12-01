@@ -36,7 +36,7 @@ La generación no modifica rutas ni inicia conexiones. Registra las clases con `
 
 ```shell
 orionis bootstrap:config
-orionis bootstrap:config app
+orionis bootstrap:config http_client
 ```
 
 Omite `file` para restaurar todos los archivos faltantes, o pasa el nombre de una configuración sin `.py` para restaurar solo ese archivo. Los nombres disponibles se consultan en el árbol remoto de `master`; un nombre desconocido produce un error con esas opciones. Los archivos existentes se conservan sin sobrescribirlos.
@@ -58,6 +58,14 @@ No programes `migrate:fresh`, `db:wipe` ni `queue:clear` como mantenimiento ruti
 `auth:migrate`, `cache:migrate`, `queue:migrate`, `schedule:migrate` y `session:migrate` preparan las [tablas internas del framework](../../../database/docs/es/migrations-and-seeders.md#preparar-tablas-internas-del-framework). Usan las definiciones del servicio y su configuración de tabla/conexión, no las migraciones del directorio `database/`. Crean tablas faltantes sin borrar registros ni iniciar workers o tareas.
 
 ## Servir, inspeccionar y probar
+
+Ejecuta `python reactor serve` para iniciar Granian con recarga automática en
+desarrollo. Si la compilación de bootstrap está activa, el supervisor vigila
+los archivos y directorios configurados para invalidar la caché. En los demás
+casos vigila la raíz de la aplicación. Las rutas del proyecto, del disco público
+y de los archivos vigilados admiten espacios. Usa `--no-reload` para mantener
+el worker durante la depuración o `--export` para imprimir el comando que puedes
+copiar en PowerShell en Windows o en un shell POSIX en Linux.
 
 `serve` inicia el servidor de desarrollo según los argumentos disponibles; revisa [HTTP](../../../http/docs/es/README.md) para el ciclo web. `route:list` inspecciona rutas registradas. `test` ejecuta el sistema de pruebas de Orionis; su modo y selección pertenecen a [Testing](../../../test/docs/es/README.md). Las tareas de desarrollo y workers son procesos de larga duración: necesitan supervisión si se usan en un entorno operativo.
 

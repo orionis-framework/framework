@@ -1629,7 +1629,7 @@ wheels = [
 
 [[package]]
 name = "orionis"
-version = "1.9.0"
+version = "1.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiocache", extra = ["memcached", "redis"] },
@@ -1642,6 +1642,8 @@ dependencies = [
     { name = "faker" },
     { name = "filelock" },
     { name = "granian", extra = ["dotenv", "pname", "reload", "uvloop", "winloop"] },
+    { name = "httpx" },
+    { name = "idna" },
     { name = "jinja2" },
     { name = "markdown" },
     { name = "markupsafe" },
@@ -1748,6 +1750,8 @@ requires-dist = [
     { name = "google-cloud-storage", marker = "extra == 'gcs'", specifier = ">=3.17.1" },
     { name = "google-cloud-storage", marker = "extra == 'storage'", specifier = ">=3.17.1" },
     { name = "granian", extras = ["dotenv", "pname", "reload", "uvloop", "winloop"], specifier = ">=2.8.8,<3.0" },
+    { name = "httpx", specifier = ">=0.28.1,<0.29" },
+    { name = "idna", specifier = ">=3.0,<4" },
     { name = "jinja2", specifier = ">=3.1.6,<4.0" },
     { name = "markdown", specifier = ">=3.11.3,<4.0" },
     { name = "markupsafe", specifier = ">=3.0.4" },

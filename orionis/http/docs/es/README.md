@@ -15,6 +15,7 @@ Necesitas Python 3.14+, las dependencias declaradas del framework y una aplicaci
 7. [WebSocket](websockets.md): conexión, mensajes y middleware.
 8. [Middleware y seguridad](middleware-and-security.md): CSRF, CORS, proxies y límites.
 9. [Páginas y rutas predeterminadas](default-responses.md): salud, errores y autenticación opcional.
+10. [Cliente HTTP saliente](http-client.md) para configurar, consultar y probar integraciones externas.
 
 Continúa con [sesiones](../../../session/docs/es/README.md), [autenticación](../../../auth/docs/es/README.md), [schemas](../../../schemas/docs/es/README.md), [vistas](../../../view/docs/es/README.md) y [hubs Realtime](../../../realtime/docs/es/README.md).
 

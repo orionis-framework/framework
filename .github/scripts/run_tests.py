@@ -16,7 +16,7 @@ if sys.platform == "win32":
     import _winapi
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Generator, Sequence
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,8 +137,9 @@ def _short_path(directory: Path) -> Path:
 
 
 @contextmanager
-def _windows_temp_directory(*, enabled: bool) -> Iterator[Path | None]:
-    """Exercise Windows aliases, spaces and Unicode in one test-suite pass.
+def _windows_temp_directory(*, enabled: bool) -> Generator[Path | None]:
+    """
+    Exercise Windows aliases, spaces and Unicode in one test-suite pass.
 
     Parameters
     ----------

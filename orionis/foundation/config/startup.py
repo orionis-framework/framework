@@ -9,6 +9,7 @@ from orionis.foundation.config.database.entities.database import Database
 from orionis.foundation.config.filesystems.entitites.filesystems import Filesystems
 from orionis.foundation.config.hashing.entities.hashing import Hashing
 from orionis.foundation.config.http.entitites.http import HTTP
+from orionis.foundation.config.http_client.entities.http_client import HttpClientConfig
 from orionis.foundation.config.logging.entities.logging import Logging
 from orionis.foundation.config.mail.entities.mail import Mail
 from orionis.foundation.config.mcp.entities.mcp import McpConfig
@@ -28,6 +29,7 @@ _SECTION_MAP: tuple[tuple[str, type], ...] = (
     ("database", Database),
     ("filesystems", Filesystems),
     ("http", HTTP),
+    ("http_client", HttpClientConfig),
     ("logging", Logging),
     ("mail", Mail),
     ("mcp", McpConfig),
@@ -71,6 +73,8 @@ class Configuration(BaseEntity):
         Template rendering configuration settings.
     http : orionis.foundation.config.http.HTTP | dict, optional
         HTTP configuration settings.
+    http_client : HttpClientConfig | dict, optional
+        Outbound HTTP destination policy, connection pools and operation limits.
     queue : orionis.foundation.config.queue.Queue | dict, optional
         Queue configuration settings.
     realtime : orionis.realtime.config.RealtimeConfig | dict, optional
@@ -146,6 +150,14 @@ class Configuration(BaseEntity):
         metadata={
             "description": "HTTP configuration settings.",
             "default": lambda: HTTP().toDict(),
+        },
+    )
+
+    http_client: HttpClientConfig | dict = field(
+        default_factory=HttpClientConfig,
+        metadata={
+            "description": "Outbound HTTPS integrations and resource limits.",
+            "default": lambda: HttpClientConfig().toDict(),
         },
     )
 

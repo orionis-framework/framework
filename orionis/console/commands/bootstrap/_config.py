@@ -6,6 +6,7 @@ import hashlib
 import json
 from http import HTTPStatus
 from http.client import HTTPException
+from importlib.resources import files
 from ntpath import isreserved
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
@@ -13,8 +14,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from orionis.console.commands.bootstrap._paths import application_path, display_path
+from orionis.foundation.core_config import CORE_CONFIG_SECTIONS
 
 if TYPE_CHECKING:
+    from importlib.resources.abc import Traversable
     from orionis.foundation.contracts.application import IApplication
 
 _TREE_URL = (
@@ -64,7 +67,7 @@ class ConfigBootstrapper:
         Parameters
         ----------
         file : str | None, optional
-            Remote configuration name without the Python extension, or None
+            Configuration name without the Python extension, or None
             to restore the complete configuration subtree.
 
         Returns
@@ -77,13 +80,20 @@ class ConfigBootstrapper:
         RuntimeError
             If GitHub cannot supply a complete, valid master configuration tree.
         ValueError
-            If the selected file is absent from the remote configuration options.
+            If the selected name is absent from both official sources.
         OSError
             If a local path is unsafe or cannot be created.
         """
         # Resolve and validate resources before creating local files.
         root = application_path(self.app, "config")
         entries = self._entries()
+        bundled = self._releaseTemplates()
+        official = {entry["path"].casefold() for entry in entries}
+        entries.extend(
+            {"path": path, "type": "blob"}
+            for path in bundled
+            if path.casefold() not in official
+        )
         if file is not None:
             entries = self._selectFile(entries, file)
         pending: dict[Path, bytes] = {}
@@ -94,7 +104,11 @@ class ConfigBootstrapper:
             self._validateLocalResource(destination, entry["type"])
             resources.append((destination, entry["type"]))
             if entry["type"] == "blob" and not destination.exists():
-                pending[destination] = self._blob(entry)
+                path = entry["path"]
+                pending[destination] = (
+                    self._blob(entry) if path.casefold() in official
+                    else bundled[path].read_bytes()
+                )
 
         # All remote responses are validated before modifying the project.
         result: list[tuple[str, str]] = []
@@ -110,29 +124,54 @@ class ConfigBootstrapper:
         return result
 
     @staticmethod
+    def _releaseTemplates() -> dict[str, Traversable]:
+        """
+        Locate the templates shipped by the installed framework release.
+
+        Returns
+        -------
+        dict[str, importlib.resources.abc.Traversable]
+            Registered configuration paths and their trusted release sources.
+        """
+        packaged = files("orionis").joinpath("console", "templates", "config")
+        if packaged.is_dir():
+            return {
+                f"config/{name}.py": packaged.joinpath(f"{name}.stub")
+                for name in sorted(CORE_CONFIG_SECTIONS)
+            }
+        # Editable installations read the same canonical sources used by build_py.
+        checkout = Path(__file__).resolve().parents[4]
+        if not (checkout / "setup.py").is_file():
+            return {}
+        return {
+            f"config/{name}.py": checkout / "config" / f"{name}.py"
+            for name in sorted(CORE_CONFIG_SECTIONS)
+        }
+
+    @staticmethod
     def _selectFile(
         entries: list[dict[str, Any]],
         file: str,
     ) -> list[dict[str, Any]]:
         """
-        Select one configuration module using the validated remote tree.
+        Select one configuration module from the official and release templates.
 
         Parameters
         ----------
         entries : list[dict[str, typing.Any]]
-            Validated configuration entries from the official master branch.
+            Validated master entries and any templates added by this release.
         file : str
             Requested configuration module name without its Python extension.
 
         Returns
         -------
         list[dict[str, typing.Any]]
-            The single matching remote configuration file.
+            The single matching configuration file.
 
         Raises
         ------
         ValueError
-            If the name is absent, with the available remote names in the message.
+            If the name is absent, with the available names in the message.
         """
         # Expose top-level Python configuration modules as selectable names.
         available = {}
@@ -149,7 +188,7 @@ class ConfigBootstrapper:
             options = ", ".join(sorted(available)) or "(none)"
             error_msg = (
                 f"Configuration file '{file}' does not exist in the official "
-                f"master branch.\nAvailable options: {options}."
+                f"master branch or installed release.\nAvailable options: {options}."
             )
             raise ValueError(error_msg)
         return [available[file]]

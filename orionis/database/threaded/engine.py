@@ -12,7 +12,7 @@ from orionis.database.threaded.worker import (
     _complete_cleanup,
     _rollback_or_invalidate,
 )
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from sqlalchemy.engine import Engine
 
 
@@ -66,7 +66,7 @@ class ThreadedEngine:
             raise QueryException(message) from None
 
     @asynccontextmanager
-    async def begin(self) -> AsyncIterator[ThreadedConnection]:
+    async def begin(self) -> AsyncGenerator[ThreadedConnection]:
         """
         Own a checkout and commit or roll back before returning it to the pool.
 

@@ -2,31 +2,46 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 import os
+import json
+import shutil
+import subprocess
 import sys
 from argparse import ArgumentParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.serve.serve import ServerCommand
+from orionis.console.commands.serve.launch import (
+    ServeOptions,
+    build_launch,
+    shell_command,
+    watch_paths,
+)
 from orionis.foundation.enums.runtimes import Runtime
 from orionis.support.types.sentinel import MISSING
 from orionis.test import TestCase
 
 
 class _Application:
-    """Expose server settings from an isolated application root."""
+    """
+    Expose server settings from an isolated application root.
+
+    The fixture exposes only the server settings needed by these tests.
+    """
 
     __slots__ = (
         "basePath",
         "compiled",
         "compiledInvalidationPathsDirs",
+        "compiledInvalidationPathsFiles",
         "entryPoint",
         "production",
         "startAt",
     )
 
     def __init__(self, base_path: Path, *, production: bool = False) -> None:
-        """Store paths and metadata used to build the server command.
+        """
+        Store paths and metadata used to build the server command.
 
         Parameters
         ----------
@@ -38,12 +53,14 @@ class _Application:
         self.basePath = base_path
         self.compiled = False
         self.compiledInvalidationPathsDirs: list[Path] = []
+        self.compiledInvalidationPathsFiles: list[Path] = []
         self.entryPoint = "bootstrap.app:app"
         self.production = production
         self.startAt = 123
 
     def config(self, key: str) -> object:
-        """Return the configuration requested by the server command.
+        """
+        Return the configuration requested by the server command.
 
         Parameters
         ----------
@@ -61,7 +78,8 @@ class _Application:
         }.get(key)
 
     def isProduction(self) -> bool:
-        """Report the selected environment for command construction.
+        """
+        Report the selected environment for command construction.
 
         Returns
         -------
@@ -70,12 +88,113 @@ class _Application:
         """
         return self.production
 
+    def path(self, key: str) -> Path:
+        """
+        Resolve a generated storage directory for the development watcher.
+
+        Parameters
+        ----------
+        key : str
+            Framework storage path key.
+
+        Returns
+        -------
+        Path
+            Absolute directory under the temporary project.
+        """
+        return self.basePath / key.replace("_", "/")
+
 
 class TestServerCommand(TestCase):
-    """Verify server launch state and interface lifecycle behavior."""
+    """
+    Verify server launch state and interface lifecycle behavior.
+
+    Use isolated project directories to verify each launch strategy.
+    """
+
+    def testDeduplicatesWatchRootsAndPreservesIndividualFiles(self) -> None:
+        """
+        Keep individual targets while eliminating overlapping directory watches.
+
+        Returns
+        -------
+        None
+            Assert that CLI arguments retain each full path as a single token.
+        """
+        with TemporaryDirectory(prefix="serve paths ") as temp:
+            root = Path(temp).resolve()
+            source = root / "source files"
+            child = source / "nested"
+            child.mkdir(parents=True)
+            leaf = source / "settings.txt"
+            leaf.touch()
+            independent = root / "config file.txt"
+            independent.touch()
+            app = _Application(root)
+            app.compiled = True
+            app.compiledInvalidationPathsDirs = [
+                source,
+                child,
+                source,
+                root / "missing",
+            ]
+            app.compiledInvalidationPathsFiles = [leaf, independent]
+            self.assertEqual(set(watch_paths(app, root)), {independent, source})
+            options = ServeOptions.resolve(app, {})
+            argv, env = build_launch(app, options, reload=True)
+            self.assertEqual(
+                set(env["GRANIAN_RELOAD_PATHS"].split(os.pathsep)),
+                {str(source), str(independent)},
+            )
+            self.assertEqual(argv[argv.index("--workers") + 1], "1")
+            self.assertEqual(argv[argv.index("--working-dir") + 1], str(root))
+            self.assertEqual(
+                {
+                    argv[i + 1]
+                    for i, item in enumerate(argv)
+                    if item == "--reload-paths"
+                },
+                {str(source), str(independent)},
+            )
+            manual, _env = build_launch(app, options, reload=False)
+            self.assertIn("--no-reload", manual)
+            self.assertNotIn("--reload-paths", manual)
+
+    def testShellExportRoundTripsNativeArguments(self) -> None:
+        """
+        Run the exported command through the operating system's native shell.
+
+        Returns
+        -------
+        None
+            Preserve spaces, quotes and shell metacharacters in arguments.
+        """
+        values = ["space and ' quote", "$profile & (value);", "folder [one]"]
+        script = "import json,sys; print(json.dumps(sys.argv[1:]))"
+        command = shell_command(
+            [sys.executable, "-c", script, *values], windows=os.name == "nt",
+        )
+        if os.name == "nt":
+            shell = [
+                shutil.which("powershell.exe"),
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+            ]
+        else:
+            shell = ["/bin/sh", "-c"]
+        result = subprocess.run(  # noqa: S603 — round-trip fixed local test arguments
+            [*shell, command],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=True,
+        )
+        self.assertEqual(json.loads(result.stdout), values)
 
     async def testAlwaysDisablesBytecodeInEveryEnvironment(self) -> None:
-        """Disable bytecode in the parent and server for every environment.
+        """
+        Disable bytecode in the parent and server for every environment.
 
         Returns
         -------
@@ -93,8 +212,8 @@ class TestServerCommand(TestCase):
                 command = ServerCommand()
 
                 with (
-                    patch.object(command, "_ServerCommand__unixServe"),
-                    patch.object(command, "_ServerCommand__windowsServe"),
+                    patch.object(command, "_ServerCommand__unixServe") as unix,
+                    patch.object(command, "_ServerCommand__windowsServe") as windows,
                     patch.object(
                         command,
                         "_ServerCommand__isDebugMode",
@@ -105,14 +224,13 @@ class TestServerCommand(TestCase):
 
                 self.assertTrue(sys.dont_write_bytecode)
                 self.assertEqual(os.environ["PYTHONDONTWRITEBYTECODE"], "1")
-                self.assertEqual(
-                    command._ServerCommand__env["PYTHONDONTWRITEBYTECODE"],
-                    "1",
-                )
-                self.assertEqual(command._ServerCommand__cmd[1], "-B")
+                argv, env, _root = (windows if os.name == "nt" else unix).call_args.args
+                self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
+                self.assertEqual(argv[1], "-B")
 
     def testInstancesHaveIndependentArgumentState(self) -> None:
-        """Keep arguments private to each server command instance.
+        """
+        Keep arguments private to each server command instance.
 
         Returns
         -------
@@ -127,7 +245,8 @@ class TestServerCommand(TestCase):
         self.assertEqual(second.getArguments(), {})
 
     def testHostFlagIsOptionalAndParsesAddresses(self) -> None:
-        """Parse host addresses without requiring the flag.
+        """
+        Parse host addresses without requiring the flag.
 
         Returns
         -------
@@ -147,7 +266,8 @@ class TestServerCommand(TestCase):
                 self.assertEqual(command.getArgument("host"), host)
 
     def testHostSelectionPreservesEnvironmentDefaults(self) -> None:
-        """Override the bind address only when the host flag is provided.
+        """
+        Override the bind address only when the host flag is provided.
 
         Returns
         -------
@@ -161,21 +281,23 @@ class TestServerCommand(TestCase):
                         app = _Application(Path(temporary), production=production)
                         command = ServerCommand()
                         command.setArguments({"host": host})
-                        command._ServerCommand__appendHostAndPortToCommand(app)
+                        options = ServeOptions.resolve(app, command.getArguments())
+                        argv, env = build_launch(app, options, reload=not production)
 
                         default = "0.0.0.0" if production else "127.0.0.1"
                         expected = host if host is not None else default
                         self.assertEqual(
-                            command._ServerCommand__cmd,
-                            ["-m", "granian", "--host", expected, "--port", "8000"],
+                            argv[argv.index("--host") + 1],
+                            expected,
                         )
                         self.assertEqual(
-                            command._ServerCommand__env["GRANIAN_HOST"],
+                            env["GRANIAN_HOST"],
                             expected,
                         )
 
     async def testRepeatedExportsRebuildTheCommand(self) -> None:
-        """Rebuild the launch command for each invocation of one instance.
+        """
+        Rebuild the launch command for each invocation of one instance.
 
         Returns
         -------
@@ -222,7 +344,8 @@ class TestServerCommand(TestCase):
             self.assertNotIn("--port 9001", exported[1])
 
     async def testEmbeddedHostFlagOverridesConfiguration(self) -> None:
-        """Resolve the debugger bind address for both server interfaces.
+        """
+        Resolve the debugger bind address for both server interfaces.
 
         Returns
         -------
@@ -269,7 +392,8 @@ class TestServerCommand(TestCase):
                     server.serve.assert_awaited_once()
 
     async def testEmbeddedAsgiUsesApplicationLifespan(self) -> None:
-        """Let the ASGI server drive startup and shutdown through lifespan.
+        """
+        Let the ASGI server drive startup and shutdown through lifespan.
 
         Returns
         -------
@@ -303,7 +427,8 @@ class TestServerCommand(TestCase):
             app._Application__onShutdown.assert_not_awaited()
 
     async def testEmbeddedRsgiShutsDownAfterServerFailure(self) -> None:
-        """Run RSGI lifecycle hooks around the embedded server.
+        """
+        Run RSGI lifecycle hooks around the embedded server.
 
         Returns
         -------

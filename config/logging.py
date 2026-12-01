@@ -16,6 +16,7 @@ from orionis.foundation.config.logging import (
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapLogging(Logging):
+
     # ----------------------------------------------------------------------------------
     # queue_capacity : int, optional
     # --- The capacity of the logging queue.

@@ -14,6 +14,7 @@ CORE_PROVIDER_METADATA: tuple[tuple[str, str], ...] = (
     ("orionis.console.debug.provider", "DumperProvider"),
     ("orionis.encrypter.provider", "EncrypterProvider"),
     ("orionis.hashing.provider", "HashProvider"),
+    ("orionis.http.client.provider", "HttpClientProvider"),
     ("orionis.localization.provider", "LocalizationProvider"),
     ("orionis.logging.provider", "LoggerProvider"),
     ("orionis.mail.provider", "MailProvider"),

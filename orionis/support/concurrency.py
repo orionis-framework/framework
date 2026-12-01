@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import inspect
+import os
 from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
@@ -340,7 +341,31 @@ class BoundedExecutor:
 
 
 _CALLBACK_WORKERS = BoundedExecutor(name="orionis-callback")
-"""Callback workers used by ``concurrency``."""
+"""
+Run blocking callbacks in a lazy process-local pool.
+
+Forked children initialize their own workers on the first submission.
+"""
+
+
+def _reset_callback_workers() -> None:
+    """
+    Replace the inherited executor before a child submits its first callback.
+
+    Threads from the parent are absent in the child. The new executor starts
+    with its own admission locks and creates worker threads on first use.
+
+    Returns
+    -------
+    None
+        Leave the parent's executor and its locks untouched.
+    """
+    global _CALLBACK_WORKERS  # noqa: PLW0603
+    _CALLBACK_WORKERS = BoundedExecutor(name="orionis-callback")
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_callback_workers)
 
 
 def threaded[**P, T](callback: Callable[P, T]) -> Callable[P, Awaitable[T]]:

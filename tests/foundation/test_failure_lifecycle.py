@@ -83,6 +83,34 @@ class TestFailureLifecycle(TestCase):
         self.assertFalse(app._failure_runtime.active)
         self.assertEqual(handler.events, [])
 
+    async def testInterruptedLifespanDrainsAndReleasesHttpOwner(self) -> None:
+        """
+        Release HTTP reporting on disconnect, receive failure, and cancellation.
+
+        Returns
+        -------
+        None
+            Verify cleanup and preserve the original terminal error on each path.
+        """
+        disconnect = {"type": "lifespan.disconnect"}
+        for terminal in (disconnect, OSError(), asyncio.CancelledError()):
+            with self.subTest(terminal=type(terminal)):
+                app, _ = reporting_application()
+                app._Application__onStartup = AsyncMock()
+                cleanup = AsyncMock()
+                app._Application__closeRuntimeResources = cleanup
+                events = [{"type": "lifespan.startup"}, terminal]
+                receive = AsyncMock(side_effect=events)
+                lifespan = app({"type": "lifespan"}, receive, AsyncMock())
+                if isinstance(terminal, BaseException):
+                    with self.assertRaises(type(terminal)) as raised:
+                        await lifespan
+                    self.assertIs(raised.exception, terminal)
+                else:
+                    await lifespan
+                cleanup.assert_awaited_once()
+                self.assertFalse(app._failure_runtime.active)
+
     async def testShutdownFailureIsObservedOnceBeforeDeactivation(self) -> None:
         """Retain observation through the final shutdown callback."""
         app, handler = reporting_application()

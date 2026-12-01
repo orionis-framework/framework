@@ -13,7 +13,7 @@ from orionis.database.seeders.seeder import Seeder
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
 
 
 class _UnusedSeeder(Seeder):
@@ -29,7 +29,13 @@ class TestSeederRecovery(TestCase):
     """Exercise recovery error handling through the public seeding operation."""
 
     async def testRecoveryKeepsTheClaimErrorAndItsOriginalCause(self) -> None:
-        """Retain claim identity and cause while observing a failed recovery read."""
+        """
+        Retain claim identity and cause while observing a failed recovery read.
+
+        Returns
+        -------
+        None
+        """
         for unreadable in (False, True):
             with self.subTest(unreadable=unreadable):
                 original = QueryException("The controlled claim failed.")
@@ -39,8 +45,22 @@ class TestSeederRecovery(TestCase):
                 exits = []
 
                 @asynccontextmanager
-                async def transaction(_exits: list[str] = exits) -> AsyncIterator[None]:
-                    """Settle the controlled transaction before claim recovery."""
+                async def transaction(
+                    _exits: list[str] = exits,
+                ) -> AsyncGenerator[None]:
+                    """
+                    Settle the controlled transaction before claim recovery.
+
+                    Parameters
+                    ----------
+                    _exits : list[str]
+                        Ordered transaction events for this subtest.
+
+                    Yields
+                    ------
+                    None
+                        Control while the claim runs in the test transaction.
+                    """
                     try:
                         yield
                     finally:

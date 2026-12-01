@@ -265,23 +265,36 @@ class TestLazyConsumers(unittest.TestCase):
         """)
 
     def testServerCommandDiscoveryDoesNotImportItsServerSdk(self) -> None:
-        """Verify serve command discovery defers server SDK imports.
+        """
+        Keep server SDKs unloaded during discovery and native argument construction.
 
         Returns
         -------
         None
-            Assert command metadata and Granian loading during interface selection.
+            Verify the command, interface and reload paths in a fresh interpreter.
         """
         self._probe("""
             import sys
+            from pathlib import Path
+            from types import SimpleNamespace
+            from orionis.console.commands.serve.launch import ServeOptions, build_launch
             from orionis.console.commands.serve.serve import ServerCommand
             command = ServerCommand()
             assert command.signature == 'serve'
             assert 'granian' not in sys.modules
             assert 'anyio' not in sys.modules
-            command._ServerCommand__appendInterfaceToCommand()
-            assert command._ServerCommand__env['GRANIAN_INTERFACE'] == 'rsgi'
-            assert 'granian' in sys.modules
+            root = Path.cwd()
+            app = SimpleNamespace(
+                basePath=root, isProduction=lambda: False, compiled=False,
+                config={'filesystems': {}}.get, path=lambda key: root / key,
+                startAt=1, entryPoint='bootstrap.app:app',
+            )
+            options = ServeOptions.resolve(app, command.getArguments())
+            argv, _ = build_launch(app, options, reload=True)
+            assert argv[argv.index('--interface') + 1] == 'rsgi'
+            assert argv[argv.index('--reload-paths') + 1] == str(root.resolve())
+            assert 'granian' not in sys.modules
+            assert 'anyio' not in sys.modules
         """)
 
     def testCoreCommandDiscoveryKeepsBackendSdksUnloaded(self) -> None:

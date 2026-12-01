@@ -36,10 +36,10 @@ Generation does not modify routes or open connections. Register the classes with
 
 ```shell
 orionis bootstrap:config
-orionis bootstrap:config app
+orionis bootstrap:config http_client
 ```
 
-Omit `file` to restore all missing files, or pass a configuration name without `.py` to restore only that file. Available names come from the remote `master` tree; an unknown name produces an error listing those options. Existing files are preserved without being overwritten.
+Omit `file` to restore all missing files, or pass a configuration name without `.py` to restore only that file. The command checks the official manifest and verifies each downloaded file. If the installed release provides a built-in configuration missing from the manifest, its packaged template supplies that file. An unknown name lists the available options. Files that already exist retain their contents.
 
 Routing bootstrap commands refuse edits when a later local helper can replace the selected application's routing, including through assigned aliases. Register the new context in that helper explicitly rather than inserting a declaration it would overwrite.
 
@@ -58,6 +58,13 @@ Do not schedule `migrate:fresh`, `db:wipe`, or `queue:clear` as routine producti
 `auth:migrate`, `cache:migrate`, `queue:migrate`, `schedule:migrate`, and `session:migrate` prepare [framework-owned storage tables](../../../database/docs/en/migrations-and-seeders.md#prepare-framework-storage-tables). They use service definitions and configured table/connection settings, rather than migrations under `database/`. Missing tables are created without deleting records or starting workers or scheduled tasks.
 
 ## Serve, inspect, and test
+
+Run `python reactor serve` to start Granian with automatic reload in development.
+When bootstrap compilation is enabled, the supervisor watches the configured
+invalidation files and directories. Otherwise it watches the application root.
+Project, watch and public-disk paths can contain spaces. Use `--no-reload` to
+keep a worker alive while debugging, or `--export` to print the command for
+PowerShell on Windows or a POSIX shell on Linux.
 
 `serve` starts the development server with its supported options; see [HTTP](../../../http/docs/en/README.md) for the web lifecycle. `route:list` inspects registered routes. `test` runs Orionis testing; selection and modes belong to [Testing](../../../test/docs/en/README.md). Development servers and workers are long-running processes and need supervision in operational environments.
 

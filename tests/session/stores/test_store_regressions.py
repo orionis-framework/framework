@@ -28,7 +28,7 @@ from orionis.session.stores.memory import MemorySessionStore
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable
+    from collections.abc import AsyncGenerator, Callable
     from datetime import tzinfo
     from filelock import BaseFileLock
 
@@ -379,8 +379,9 @@ class TestStoreRegressions(TestCase):
         secondary = QueryException("The controlled session retry failed.")
 
         @asynccontextmanager
-        async def transaction() -> AsyncIterator[None]:
-            """Yield the controlled transaction boundary.
+        async def transaction() -> AsyncGenerator[None]:
+            """
+            Yield the controlled transaction boundary.
 
             Yields
             ------

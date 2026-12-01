@@ -13,6 +13,7 @@ if _TYPE_CHECKING:
     from orionis.support.facades.debug import Debug
     from orionis.support.facades.encrypter import Crypt
     from orionis.support.facades.hash import Hash
+    from orionis.support.facades.http import Http
     from orionis.support.facades.lang import Lang
     from orionis.support.facades.logger import Log
     from orionis.support.facades.mail import Mail
@@ -38,6 +39,7 @@ __all__ = [
     "DateTime",
     "Debug",
     "Hash",
+    "Http",
     "Lang",
     "Log",
     "Mail",
@@ -64,6 +66,7 @@ _EXPORTS = {
     "DateTime": ("orionis.support.facades.datetime", "DateTime"),
     "Debug": ("orionis.support.facades.debug", "Debug"),
     "Hash": ("orionis.support.facades.hash", "Hash"),
+    "Http": ("orionis.support.facades.http", "Http"),
     "Lang": ("orionis.support.facades.lang", "Lang"),
     "Log": ("orionis.support.facades.logger", "Log"),
     "Mail": ("orionis.support.facades.mail", "Mail"),

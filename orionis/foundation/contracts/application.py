@@ -557,6 +557,30 @@ class IApplication(IContainer, ABC):
         """
 
     @abstractmethod
+    def withConfigHttpClient(
+        self: Self,
+        **http_client_config: Unpack[options.HttpClientOptions],
+    ) -> Self:
+        """
+        Set outbound HTTP policy before configuration discovery.
+
+        Parameters
+        ----------
+        **http_client_config : object
+            Field values for the outbound HTTP client configuration section.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+
+    @abstractmethod
     def withConfigDatabase(
         self: Self,
         **database_config: Unpack[options.DatabaseOptions],

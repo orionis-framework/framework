@@ -1,0 +1,3454 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="This class"><wbr></wbr>Client<wbr></wbr>Response</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#body" class="internal-link" title="orionis.http.client.ClientResponse.body">body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#clientError" class="internal-link" title="orionis.http.client.ClientResponse.clientError">client<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#failed" class="internal-link" title="orionis.http.client.ClientResponse.failed">failed</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#header" class="internal-link" title="orionis.http.client.ClientResponse.header">header</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#headers" class="internal-link" title="orionis.http.client.ClientResponse.headers">headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#headerValues" class="internal-link" title="orionis.http.client.ClientResponse.headerValues">header<wbr></wbr>Values</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#json" class="internal-link" title="orionis.http.client.ClientResponse.json">json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#ok" class="internal-link" title="orionis.http.client.ClientResponse.ok">ok</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#serverError" class="internal-link" title="orionis.http.client.ClientResponse.serverError">server<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#status" class="internal-link" title="orionis.http.client.ClientResponse.status">status</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#successful" class="internal-link" title="orionis.http.client.ClientResponse.successful">successful</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#text" class="internal-link" title="orionis.http.client.ClientResponse.text">text</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#throw" class="internal-link" title="orionis.http.client.ClientResponse.throw">throw</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_body" class="internal-link" title="orionis.http.client.ClientResponse._body">_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_headers" class="internal-link" title="orionis.http.client.ClientResponse._headers">_headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_status" class="internal-link" title="orionis.http.client.ClientResponse._status">_status</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.http.client.html" class="internal-link" title="The parent of this class">client</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11083"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11083">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.contracts.html" class="internal-link" title="orionis.http.client.contracts">contracts</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.manager.html" class="internal-link" title="orionis.http.client.contracts.manager">manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.transport.html" class="internal-link" title="orionis.http.client.contracts.transport">transport</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.IHttpManager.html" class="internal-link" title="orionis.http.client.contracts.IHttpManager"><wbr></wbr>IHttp<wbr></wbr>Manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.IHttpTransport.html" class="internal-link" title="orionis.http.client.contracts.IHttpTransport"><wbr></wbr>IHttp<wbr></wbr>Transport</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.html#__dir__" class="internal-link" title="orionis.http.client.contracts.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.html#__getattr__" class="internal-link" title="orionis.http.client.contracts.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.html#_EXPORTS" class="internal-link" title="orionis.http.client.contracts._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11084"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11084">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.exceptions.html" class="internal-link" title="orionis.http.client.exceptions">exceptions</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpCapacityException.html" class="internal-link" title="orionis.http.client.exceptions.HttpCapacityException"><wbr></wbr>Http<wbr></wbr>Capacity<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpClientException.html" class="internal-link" title="orionis.http.client.exceptions.HttpClientException"><wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpClosedException.html" class="internal-link" title="orionis.http.client.exceptions.HttpClosedException"><wbr></wbr>Http<wbr></wbr>Closed<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpConfigurationException.html" class="internal-link" title="orionis.http.client.exceptions.HttpConfigurationException"><wbr></wbr>Http<wbr></wbr>Configuration<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpDecodeException.html" class="internal-link" title="orionis.http.client.exceptions.HttpDecodeException"><wbr></wbr>Http<wbr></wbr>Decode<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpDestinationException.html" class="internal-link" title="orionis.http.client.exceptions.HttpDestinationException"><wbr></wbr>Http<wbr></wbr>Destination<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpFakeException.html" class="internal-link" title="orionis.http.client.exceptions.HttpFakeException"><wbr></wbr>Http<wbr></wbr>Fake<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpRequestException.html" class="internal-link" title="orionis.http.client.exceptions.HttpRequestException"><wbr></wbr>Http<wbr></wbr>Request<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpSizeLimitException.html" class="internal-link" title="orionis.http.client.exceptions.HttpSizeLimitException"><wbr></wbr>Http<wbr></wbr>Size<wbr></wbr>Limit<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpStatusException.html" class="internal-link" title="orionis.http.client.exceptions.HttpStatusException"><wbr></wbr>Http<wbr></wbr>Status<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpTimeoutException.html" class="internal-link" title="orionis.http.client.exceptions.HttpTimeoutException"><wbr></wbr>Http<wbr></wbr>Timeout<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.exceptions.HttpTransportException.html" class="internal-link" title="orionis.http.client.exceptions.HttpTransportException"><wbr></wbr>Http<wbr></wbr>Transport<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11085"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11085">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.executor.html" class="internal-link" title="orionis.http.client.executor">executor</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_field_tokens" class="internal-link" title="orionis.http.client.executor._field_tokens">_field<wbr></wbr>_tokens</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_framed_length" class="internal-link" title="orionis.http.client.executor._framed_length">_framed<wbr></wbr>_length</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_read_body" class="internal-link" title="orionis.http.client.executor._read_body">_read<wbr></wbr>_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#read_response" class="internal-link" title="orionis.http.client.executor.read_response">read<wbr></wbr>_response</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_LOG" class="internal-link" title="orionis.http.client.executor._LOG">_LOG</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_NO_BODY" class="internal-link" title="orionis.http.client.executor._NO_BODY">_NO<wbr></wbr>_BODY</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_PROTOCOL" class="internal-link" title="orionis.http.client.executor._PROTOCOL">_PROTOCOL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.executor.html#_RESPONSE_DIRECTION" class="internal-link" title="orionis.http.client.executor._RESPONSE_DIRECTION">_RESPONSE<wbr></wbr>_DIRECTION</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11086"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11086">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.manager.html" class="internal-link" title="orionis.http.client.manager">manager</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.manager.html#_prepare_in_worker" class="internal-link" title="orionis.http.client.manager._prepare_in_worker">_prepare<wbr></wbr>_in<wbr></wbr>_worker</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11087"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.pending.html" class="internal-link" title="orionis.http.client.pending">pending</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11088"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11088">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.provider.html" class="internal-link" title="orionis.http.client.provider">provider</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.provider.HttpClientProvider.html" class="internal-link" title="orionis.http.client.provider.HttpClientProvider"><wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Provider</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11089"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11089">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.request.html" class="internal-link" title="orionis.http.client.request">request</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request._JsonBody.html" class="internal-link" title="orionis.http.client.request._JsonBody">_<wbr></wbr>Json<wbr></wbr>Body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request._Snapshot.html" class="internal-link" title="orionis.http.client.request._Snapshot">_<wbr></wbr>Snapshot</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.PreparedRequest.html" class="internal-link" title="orionis.http.client.request.PreparedRequest"><wbr></wbr>Prepared<wbr></wbr>Request</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link" title="orionis.http.client.request.RequestOptions"><wbr></wbr>Request<wbr></wbr>Options</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.Settings.html" class="internal-link" title="orionis.http.client.request.Settings"><wbr></wbr>Settings</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_body" class="internal-link" title="orionis.http.client.request._body">_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_content_type" class="internal-link" title="orionis.http.client.request._content_type">_content<wbr></wbr>_type</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_copy_pairs" class="internal-link" title="orionis.http.client.request._copy_pairs">_copy<wbr></wbr>_pairs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_escaped_field" class="internal-link" title="orionis.http.client.request._escaped_field">_escaped<wbr></wbr>_field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_json_content" class="internal-link" title="orionis.http.client.request._json_content">_json<wbr></wbr>_content</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_urlencoded" class="internal-link" title="orionis.http.client.request._urlencoded">_urlencoded</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_validate_query" class="internal-link" title="orionis.http.client.request._validate_query">_validate<wbr></wbr>_query</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#merge_headers" class="internal-link" title="orionis.http.client.request.merge_headers">merge<wbr></wbr>_headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#prepare" class="internal-link" title="orionis.http.client.request.prepare">prepare</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#seconds" class="internal-link" title="orionis.http.client.request.seconds">seconds</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#snapshot_options" class="internal-link" title="orionis.http.client.request.snapshot_options">snapshot<wbr></wbr>_options</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#user_headers" class="internal-link" title="orionis.http.client.request.user_headers">user<wbr></wbr>_headers</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_HEADER_NAME" class="internal-link" title="orionis.http.client.request._HEADER_NAME">_HEADER<wbr></wbr>_NAME</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_MAX_JSON_DEPTH" class="internal-link" title="orionis.http.client.request._MAX_JSON_DEPTH">_MAX<wbr></wbr>_JSON<wbr></wbr>_DEPTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_MAX_JSON_VALUES" class="internal-link" title="orionis.http.client.request._MAX_JSON_VALUES">_MAX<wbr></wbr>_JSON<wbr></wbr>_VALUES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_METHODS" class="internal-link" title="orionis.http.client.request._METHODS">_METHODS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_PAIR_LENGTH" class="internal-link" title="orionis.http.client.request._PAIR_LENGTH">_PAIR<wbr></wbr>_LENGTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_RESERVED" class="internal-link" title="orionis.http.client.request._RESERVED">_RESERVED</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#_UNBOUND" class="internal-link" title="orionis.http.client.request._UNBOUND">_UNBOUND</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#MAX_HEADER_BYTES" class="internal-link" title="orionis.http.client.request.MAX_HEADER_BYTES">MAX<wbr></wbr>_HEADER<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#Headers" class="internal-link" title="orionis.http.client.request.Headers"><wbr></wbr>Headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#Pairs" class="internal-link" title="orionis.http.client.request.Pairs"><wbr></wbr>Pairs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.request.html#Timeouts" class="internal-link" title="orionis.http.client.request.Timeouts"><wbr></wbr>Timeouts</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11090"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11090">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.response.html" class="internal-link" title="orionis.http.client.response">response</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.response.html#_invalid_number" class="internal-link" title="orionis.http.client.response._invalid_number">_invalid<wbr></wbr>_number</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11091"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11091">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.runtime.html" class="internal-link" title="orionis.http.client.runtime">runtime</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime._Generation.html" class="internal-link" title="orionis.http.client.runtime._Generation">_<wbr></wbr>Generation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime._LoopState.html" class="internal-link" title="orionis.http.client.runtime._LoopState">_<wbr></wbr>Loop<wbr></wbr>State</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime._Owner.html" class="internal-link" title="orionis.http.client.runtime._Owner">_<wbr></wbr>Owner</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime._PoolBudget.html" class="internal-link" title="orionis.http.client.runtime._PoolBudget">_<wbr></wbr>Pool<wbr></wbr>Budget</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime._TransportSlot.html" class="internal-link" title="orionis.http.client.runtime._TransportSlot">_<wbr></wbr>Transport<wbr></wbr>Slot</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.HttpRuntime.html" class="internal-link" title="orionis.http.client.runtime.HttpRuntime"><wbr></wbr>Http<wbr></wbr>Runtime</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.Reservation.html" class="internal-link" title="orionis.http.client.runtime.Reservation"><wbr></wbr>Reservation</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_after_fork" class="internal-link" title="orionis.http.client.runtime._after_fork">_after<wbr></wbr>_fork</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_finally" class="internal-link" title="orionis.http.client.runtime._finally">_finally</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_task" class="internal-link" title="orionis.http.client.runtime._task">_task</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#complete_cleanup" class="internal-link" title="orionis.http.client.runtime.complete_cleanup">complete<wbr></wbr>_cleanup</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#runtime_for" class="internal-link" title="orionis.http.client.runtime.runtime_for">runtime<wbr></wbr>_for</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_CLOSED" class="internal-link" title="orionis.http.client.runtime._CLOSED">_CLOSED</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_FULL" class="internal-link" title="orionis.http.client.runtime._FULL">_FULL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_GRACE_SECONDS" class="internal-link" title="orionis.http.client.runtime._GRACE_SECONDS">_GRACE<wbr></wbr>_SECONDS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_UNBOUND" class="internal-link" title="orionis.http.client.runtime._UNBOUND">_UNBOUND</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#Accessor" class="internal-link" title="orionis.http.client.runtime.Accessor"><wbr></wbr>Accessor</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#Factory" class="internal-link" title="orionis.http.client.runtime.Factory"><wbr></wbr>Factory</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#Kind" class="internal-link" title="orionis.http.client.runtime.Kind"><wbr></wbr>Kind</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.runtime.html#_index_lock" class="internal-link" title="orionis.http.client.runtime._index_lock">_index<wbr></wbr>_lock</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11092"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11092">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.testing.html" class="internal-link" title="orionis.http.client.testing">testing</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.testing.fake.html" class="internal-link" title="orionis.http.client.testing.fake">fake</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11093"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11093">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.transports.html" class="internal-link" title="orionis.http.client.transports">transports</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.transports.httpx.html" class="internal-link" title="orionis.http.client.transports.httpx">httpx</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11094"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11094">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.urls.html" class="internal-link" title="orionis.http.client.urls">urls</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_check" class="internal-link" title="orionis.http.client.urls._check">_check</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_normalize_path" class="internal-link" title="orionis.http.client.urls._normalize_path">_normalize<wbr></wbr>_path</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_parts" class="internal-link" title="orionis.http.client.urls._parts">_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#destination" class="internal-link" title="orionis.http.client.urls.destination">destination</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#origin" class="internal-link" title="orionis.http.client.urls.origin">origin</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#origin_of_url" class="internal-link" title="orionis.http.client.urls.origin_of_url">origin<wbr></wbr>_of<wbr></wbr>_url</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_AUTHORITY" class="internal-link" title="orionis.http.client.urls._AUTHORITY">_AUTHORITY</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_HTTPS_PREFIX" class="internal-link" title="orionis.http.client.urls._HTTPS_PREFIX">_HTTPS<wbr></wbr>_PREFIX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_HTTPS_URL" class="internal-link" title="orionis.http.client.urls._HTTPS_URL">_HTTPS<wbr></wbr>_URL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_INVALID_ESCAPE" class="internal-link" title="orionis.http.client.urls._INVALID_ESCAPE">_INVALID<wbr></wbr>_ESCAPE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#MAX_URL_BYTES" class="internal-link" title="orionis.http.client.urls.MAX_URL_BYTES">MAX<wbr></wbr>_URL<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11095"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse"><wbr></wbr>Client<wbr></wbr>Response</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#body" class="internal-link" title="orionis.http.client.ClientResponse.body">body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#clientError" class="internal-link" title="orionis.http.client.ClientResponse.clientError">client<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#failed" class="internal-link" title="orionis.http.client.ClientResponse.failed">failed</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#header" class="internal-link" title="orionis.http.client.ClientResponse.header">header</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#headers" class="internal-link" title="orionis.http.client.ClientResponse.headers">headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#headerValues" class="internal-link" title="orionis.http.client.ClientResponse.headerValues">header<wbr></wbr>Values</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#json" class="internal-link" title="orionis.http.client.ClientResponse.json">json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#ok" class="internal-link" title="orionis.http.client.ClientResponse.ok">ok</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#serverError" class="internal-link" title="orionis.http.client.ClientResponse.serverError">server<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#status" class="internal-link" title="orionis.http.client.ClientResponse.status">status</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#successful" class="internal-link" title="orionis.http.client.ClientResponse.successful">successful</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#text" class="internal-link" title="orionis.http.client.ClientResponse.text">text</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#throw" class="internal-link" title="orionis.http.client.ClientResponse.throw">throw</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_body" class="internal-link" title="orionis.http.client.ClientResponse._body">_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_headers" class="internal-link" title="orionis.http.client.ClientResponse._headers">_headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_status" class="internal-link" title="orionis.http.client.ClientResponse._status">_status</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11096"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11096">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.HttpManager.html" class="internal-link" title="orionis.http.client.HttpManager"><wbr></wbr>Http<wbr></wbr>Manager</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#response" class="internal-link" title="orionis.http.client.HttpManager.response">response</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#__init__" class="internal-link" title="orionis.http.client.HttpManager.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_profile" class="internal-link" title="orionis.http.client.HttpManager._profile">_profile</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#client" class="internal-link" title="orionis.http.client.HttpManager.client">client</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#execute" class="internal-link" title="orionis.http.client.HttpManager.execute">execute</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#fake" class="internal-link" title="orionis.http.client.HttpManager.fake">fake</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#requireOrigin" class="internal-link" title="orionis.http.client.HttpManager.requireOrigin">require<wbr></wbr>Origin</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_authorize" class="internal-link" title="orionis.http.client.PendingRequest._authorize">_authorize</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_headers" class="internal-link" title="orionis.http.client.PendingRequest._headers">_headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#acceptJson" class="internal-link" title="orionis.http.client.PendingRequest.acceptJson">accept<wbr></wbr>Json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#asForm" class="internal-link" title="orionis.http.client.PendingRequest.asForm">as<wbr></wbr>Form</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#baseUrl" class="internal-link" title="orionis.http.client.PendingRequest.baseUrl">base<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#connectTimeout" class="internal-link" title="orionis.http.client.PendingRequest.connectTimeout">connect<wbr></wbr>Timeout</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#deadline" class="internal-link" title="orionis.http.client.PendingRequest.deadline">deadline</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#delete" class="internal-link" title="orionis.http.client.PendingRequest.delete">delete</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#get" class="internal-link" title="orionis.http.client.PendingRequest.get">get</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#head" class="internal-link" title="orionis.http.client.PendingRequest.head">head</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#options" class="internal-link" title="orionis.http.client.PendingRequest.options">options</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#patch" class="internal-link" title="orionis.http.client.PendingRequest.patch">patch</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#post" class="internal-link" title="orionis.http.client.PendingRequest.post">post</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#put" class="internal-link" title="orionis.http.client.PendingRequest.put">put</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#query" class="internal-link" title="orionis.http.client.PendingRequest.query">query</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#send" class="internal-link" title="orionis.http.client.PendingRequest.send">send</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#timeout" class="internal-link" title="orionis.http.client.PendingRequest.timeout">timeout</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withBasicAuth" class="internal-link" title="orionis.http.client.PendingRequest.withBasicAuth">with<wbr></wbr>Basic<wbr></wbr>Auth</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withHeaders" class="internal-link" title="orionis.http.client.PendingRequest.withHeaders">with<wbr></wbr>Headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withToken" class="internal-link" title="orionis.http.client.PendingRequest.withToken">with<wbr></wbr>Token</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_allowed" class="internal-link" title="orionis.http.client.HttpManager._allowed">_allowed</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_clients" class="internal-link" title="orionis.http.client.HttpManager._clients">_clients</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_config" class="internal-link" title="orionis.http.client.HttpManager._config">_config</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_fake" class="internal-link" title="orionis.http.client.HttpManager._fake">_fake</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.HttpManager.html#_runtime" class="internal-link" title="orionis.http.client.HttpManager._runtime">_runtime</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.contracts.IHttpManager.html#__slots__" class="internal-link" title="orionis.http.client.contracts.IHttpManager.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_manager" class="internal-link" title="orionis.http.client.PendingRequest._manager">_manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_settings" class="internal-link" title="orionis.http.client.PendingRequest._settings">_settings</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11097"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId11097">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.client.PendingRequest.html" class="internal-link" title="orionis.http.client.PendingRequest"><wbr></wbr>Pending<wbr></wbr>Request</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#__init__" class="internal-link" title="orionis.http.client.PendingRequest.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_authorize" class="internal-link" title="orionis.http.client.PendingRequest._authorize">_authorize</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_headers" class="internal-link" title="orionis.http.client.PendingRequest._headers">_headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#acceptJson" class="internal-link" title="orionis.http.client.PendingRequest.acceptJson">accept<wbr></wbr>Json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#asForm" class="internal-link" title="orionis.http.client.PendingRequest.asForm">as<wbr></wbr>Form</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#baseUrl" class="internal-link" title="orionis.http.client.PendingRequest.baseUrl">base<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#connectTimeout" class="internal-link" title="orionis.http.client.PendingRequest.connectTimeout">connect<wbr></wbr>Timeout</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#deadline" class="internal-link" title="orionis.http.client.PendingRequest.deadline">deadline</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#delete" class="internal-link" title="orionis.http.client.PendingRequest.delete">delete</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#get" class="internal-link" title="orionis.http.client.PendingRequest.get">get</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#head" class="internal-link" title="orionis.http.client.PendingRequest.head">head</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#options" class="internal-link" title="orionis.http.client.PendingRequest.options">options</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#patch" class="internal-link" title="orionis.http.client.PendingRequest.patch">patch</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#post" class="internal-link" title="orionis.http.client.PendingRequest.post">post</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#put" class="internal-link" title="orionis.http.client.PendingRequest.put">put</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#query" class="internal-link" title="orionis.http.client.PendingRequest.query">query</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#send" class="internal-link" title="orionis.http.client.PendingRequest.send">send</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#timeout" class="internal-link" title="orionis.http.client.PendingRequest.timeout">timeout</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withBasicAuth" class="internal-link" title="orionis.http.client.PendingRequest.withBasicAuth">with<wbr></wbr>Basic<wbr></wbr>Auth</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withHeaders" class="internal-link" title="orionis.http.client.PendingRequest.withHeaders">with<wbr></wbr>Headers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#withToken" class="internal-link" title="orionis.http.client.PendingRequest.withToken">with<wbr></wbr>Token</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#__slots__" class="internal-link" title="orionis.http.client.PendingRequest.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_manager" class="internal-link" title="orionis.http.client.PendingRequest._manager">_manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.PendingRequest.html#_settings" class="internal-link" title="orionis.http.client.PendingRequest._settings">_settings</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.html#__dir__" class="internal-link" title="orionis.http.client.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.html#__getattr__" class="internal-link" title="orionis.http.client.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.html#_EXPORTS" class="internal-link" title="orionis.http.client._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.http.html" class="internal-link" title="orionis.http">http</a></code><wbr></wbr>.<code><a href="orionis.http.client.html" class="internal-link" title="orionis.http.client">client</a></code><wbr></wbr>.<code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ClientResponse</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L36" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.client.ClientResponse">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Store the status, ordered header fields and bounded body of a response.</p>
+<p>Repeated header fields retain their wire order.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1101">
+  
+  
+  <tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#body" class="internal-link" title="orionis.http.client.ClientResponse.body">body</a></code></td>
+    <td>Return the complete, bounded response body.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#clientError" class="internal-link" title="orionis.http.client.ClientResponse.clientError">client<wbr></wbr>Error</a></code></td>
+    <td>Return whether the status is in the client error class.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#failed" class="internal-link" title="orionis.http.client.ClientResponse.failed">failed</a></code></td>
+    <td>Return whether the response has an HTTP error status.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#header" class="internal-link" title="orionis.http.client.ClientResponse.header">header</a></code></td>
+    <td>Return the first matching header or the supplied default.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#headers" class="internal-link" title="orionis.http.client.ClientResponse.headers">headers</a></code></td>
+    <td>Return every header field in wire order, including duplicate names.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#headerValues" class="internal-link" title="orionis.http.client.ClientResponse.headerValues">header<wbr></wbr>Values</a></code></td>
+    <td>Return every value of a case-insensitive header name.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#json" class="internal-link" title="orionis.http.client.ClientResponse.json">json</a></code></td>
+    <td>Decode JSON and optionally traverse a dot-separated object path.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#ok" class="internal-link" title="orionis.http.client.ClientResponse.ok">ok</a></code></td>
+    <td>Return whether the response has status 200.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#serverError" class="internal-link" title="orionis.http.client.ClientResponse.serverError">server<wbr></wbr>Error</a></code></td>
+    <td>Return whether the status is in the server error class.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#status" class="internal-link" title="orionis.http.client.ClientResponse.status">status</a></code></td>
+    <td>Return the HTTP status code.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#successful" class="internal-link" title="orionis.http.client.ClientResponse.successful">successful</a></code></td>
+    <td>Return whether the status is in the successful class.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#text" class="internal-link" title="orionis.http.client.ClientResponse.text">text</a></code></td>
+    <td>Decode using the declared character set, defaulting to UTF-8.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#throw" class="internal-link" title="orionis.http.client.ClientResponse.throw">throw</a></code></td>
+    <td>Raise a status exception on 4xx or 5xx, otherwise return this result.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_body" class="internal-link" title="orionis.http.client.ClientResponse._body">_body</a></code></td>
+    <td>Complete response body retained after the stream closes.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_headers" class="internal-link" title="orionis.http.client.ClientResponse._headers">_headers</a></code></td>
+    <td>Header fields in received order, including duplicates.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_status" class="internal-link" title="orionis.http.client.ClientResponse._status">_status</a></code></td>
+    <td>HTTP status code supplied by the transport.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.body">
+    
+  </a>
+  <a name="body">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">body</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L188">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#body" title="orionis.http.client.ClientResponse.body">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return the complete, bounded response body.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Complete response body.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.clientError">
+    
+  </a>
+  <a name="clientError">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">clientError</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L90">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#clientError" title="orionis.http.client.ClientResponse.clientError">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return whether the status is in the client error class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the status is in the client error class.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.failed">
+    
+  </a>
+  <a name="failed">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">failed</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L112">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#failed" title="orionis.http.client.ClientResponse.failed">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return whether the response has an HTTP error status.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the response has an HTTP error status.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.header">
+    
+  </a>
+  <a name="header">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">header</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">default: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L169">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#header" title="orionis.http.client.ClientResponse.header">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return the first matching header or the supplied default.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Case-insensitive HTTP field name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">default:</span><code>str | None</code></td><td class="fieldArgDesc">Value returned when the header is absent.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>str | None</code></td><td class="fieldArgDesc">First matching value or the supplied default.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.headers">
+    
+  </a>
+  <a name="headers">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">headers</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L141">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#headers" title="orionis.http.client.ClientResponse.headers">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return every header field in wire order, including duplicate names.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">All header pairs in wire order, including repeated field names.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.headerValues">
+    
+  </a>
+  <a name="headerValues">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">headerValues</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L152">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#headerValues" title="orionis.http.client.ClientResponse.headerValues">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return every value of a case-insensitive header name.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Case-insensitive HTTP field name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Matching values in wire order.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.json">
+    
+  </a>
+  <a name="json">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">json</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">default: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code> = MISSING</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L223">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#json" title="orionis.http.client.ClientResponse.json">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Decode JSON and optionally traverse a dot-separated object path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code>str | None</code></td><td class="fieldArgDesc">Dot-separated object path, or None for the decoded document.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">default:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Value returned when a path segment is missing.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Decoded document, selected value or the explicit fallback.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpDecodeException</code></td><td>If the body contains invalid JSON or exceeds the decoder nesting limit.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#KeyError" class="intersphinx-link">KeyError</a></code></td><td>If the object path is missing and no default was supplied.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.ok">
+    
+  </a>
+  <a name="ok">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">ok</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L68">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#ok" title="orionis.http.client.ClientResponse.ok">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return whether the response has status 200.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the response has status 200.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.serverError">
+    
+  </a>
+  <a name="serverError">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">serverError</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L101">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#serverError" title="orionis.http.client.ClientResponse.serverError">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return whether the status is in the server error class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the status is in the server error class.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.status">
+    
+  </a>
+  <a name="status">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">status</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L57">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#status" title="orionis.http.client.ClientResponse.status">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return the HTTP status code.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Numeric HTTP status code.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.successful">
+    
+  </a>
+  <a name="successful">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">successful</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L79">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#successful" title="orionis.http.client.ClientResponse.successful">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Return whether the status is in the successful class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the status is in the successful class.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.text">
+    
+  </a>
+  <a name="text">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">text</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L199">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#text" title="orionis.http.client.ClientResponse.text">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Decode using the declared character set, defaulting to UTF-8.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Decoded response text.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpDecodeException</code></td><td>If the declared charset is unknown or the body cannot be decoded.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.client.ClientResponse.throw">
+    
+  </a>
+  <a name="throw">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">throw</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>Self</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L123">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#throw" title="orionis.http.client.ClientResponse.throw">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Raise a status exception on 4xx or 5xx, otherwise return this result.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">This response after checking its status.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpStatusException</code></td><td>If the response has a 4xx or 5xx status.</td></tr></table></div>
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.http.client.ClientResponse._body">
+    
+  </a>
+  <a name="_body">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_body</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L55">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_body" title="orionis.http.client.ClientResponse._body">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Complete response body retained after the stream closes.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.http.client.ClientResponse._headers">
+    
+  </a>
+  <a name="_headers">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_headers</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L54">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_headers" title="orionis.http.client.ClientResponse._headers">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Header fields in received order, including duplicates.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.http.client.ClientResponse._status">
+    
+  </a>
+  <a name="_status">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_status</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/response.py#L53">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_status" title="orionis.http.client.ClientResponse._status">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>HTTP status code supplied by the transport.</p></div>
+    
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-01 12:45:04.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

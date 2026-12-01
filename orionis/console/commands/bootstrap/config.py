@@ -1,6 +1,10 @@
 # ruff: noqa: TC001
 # Keep runtime reflection annotations and intentionally deferred imports.
-"""Recover missing official configuration files from the master branch."""
+"""
+Restore missing application configuration files.
+
+Use the official manifest and the templates shipped with this release.
+"""
 
 from typing import ClassVar
 from orionis.console.args.argument import Argument
@@ -10,14 +14,19 @@ from orionis.foundation.contracts.application import IApplication
 
 
 class BootstrapConfigCommand(BootstrapCommand):
-    """Recover missing official configuration files from the master branch."""
+    """
+    Restore missing files from official configuration templates.
+
+    Applications can select one module or restore all missing configuration.
+    """
 
     signature = "bootstrap:config"
-    """Signature identifier: ``bootstrap:config``."""
-    description = "Restore missing configuration files from the official master branch."
     """
-    Description identifier: ``Restore missing configuration files from the official
-    master branch.``.
+    Identify the Reactor command used to restore configuration.
+    """
+    description = "Restore missing configuration from the skeleton and release."
+    """
+    Describe recovery from the official master branch and the installed release.
     """
     arguments: ClassVar[list[Argument]] = [
         Argument(
@@ -27,11 +36,13 @@ class BootstrapConfigCommand(BootstrapCommand):
             default=None,
             help=(
                 "Configuration name without .py (for example, app or database). "
-                "Omit to restore all missing files; options are read from master."
+                "Omit to restore all missing files from master and this release."
             ),
         ),
     ]
-    """Command-line argument declarations accepted by this command."""
+    """
+    Accept an optional configuration module name.
+    """
 
     def bootstrap(self, app: IApplication) -> list[tuple[str, str]]:
         """

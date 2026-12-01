@@ -19,6 +19,7 @@ from orionis.console.commands.bootstrap._config import (
     ConfigBootstrapper,
 )
 from orionis.console.commands.bootstrap.config import BootstrapConfigCommand
+from orionis.foundation.core_config import CORE_CONFIG_SECTIONS
 
 if TYPE_CHECKING:
     from urllib.request import Request
@@ -310,8 +311,9 @@ class TestConfigBootstrapper(unittest.TestCase):
         self.assertEqual(existing.stat().st_mtime_ns, original_mtime)
         self.assertFalse((self.base / "config" / "auth.py").exists())
 
-    def testUnknownSelectionListsOnlyRemoteModulesBeforeWrites(self) -> None:
-        """Reject unknown names and list sorted top-level Python module names.
+    def testUnknownSelectionListsAvailableModulesBeforeWrites(self) -> None:
+        """
+        Reject unknown names and list sorted top-level Python module names.
 
         Returns
         -------
@@ -337,9 +339,9 @@ class TestConfigBootstrapper(unittest.TestCase):
                     bootstrapper.bootstrap(selection)
                 message = str(raised.exception)
                 self.assertIn("does not exist", message)
-                self.assertRegex(
-                    message,
-                    r"Available options:\s+app,\s+cache,\s+observability\.?$",
+                self.assertEqual(
+                    message.split("Available options: ")[1],
+                    ", ".join(sorted(CORE_CONFIG_SECTIONS | {"observability"})) + ".",
                 )
                 self.assertEqual(self.urls, [_TREE_URL])
                 self.assertEqual(list(self.base.iterdir()), [])
@@ -396,7 +398,8 @@ class TestConfigBootstrapper(unittest.TestCase):
         self.assertEqual((self.base / "config" / "auth.py").read_bytes(), b"auth")
 
     def testCommandReportsUnknownSelectionAndReturnsOne(self) -> None:
-        """Surface unknown selections through command output and a failing code.
+        """
+        Surface unknown selections through command output and a failing code.
 
         Returns
         -------
@@ -417,9 +420,41 @@ class TestConfigBootstrapper(unittest.TestCase):
             error.assert_called_once()
             message = error.call_args.args[0]
             self.assertIn("does not exist", message)
-            self.assertIn("Available options: app, cache", message)
+            self.assertIn(", ".join(sorted(CORE_CONFIG_SECTIONS)), message)
         self.assertEqual(self.urls, [_TREE_URL])
         self.assertEqual(list(self.base.iterdir()), [])
+
+    def testReleaseRestoresMissingSectionsFromOlderOfficialTree(self) -> None:
+        """
+        Restore release templates omitted from the official master manifest.
+
+        Returns
+        -------
+        None
+            Verify single-file recovery, local edits, and full recovery offline.
+        """
+        self._fixtures({"config/app.py": b"official"})
+        command = BootstrapConfigCommand()
+        destination = self.base / "config" / "http_client.py"
+        with (
+            patch.object(command, "getArgument", return_value="http_client"),
+            patch.object(command, "write"),
+        ):
+            self.assertEqual(run(command.handle(self.app)), 0)
+            self.assertEqual(self.urls, [_TREE_URL])
+            source = Path(__file__).resolve().parents[4] / "config" / "http_client.py"
+            self.assertEqual(destination.read_bytes(), source.read_bytes())
+            destination.write_bytes(b"local settings")
+            modified_at = destination.stat().st_mtime_ns
+            self.assertEqual(run(command.handle(self.app)), 0)
+            self.assertEqual(destination.read_bytes(), b"local settings")
+            self.assertEqual(destination.stat().st_mtime_ns, modified_at)
+        ConfigBootstrapper(self.app).bootstrap()
+        restored = self.base / "config"
+        names = {file.stem for file in restored.glob("*.py")}
+        self.assertEqual(names, CORE_CONFIG_SECTIONS)
+        self.assertEqual((restored / "app.py").read_bytes(), b"official")
+        self.assertEqual(destination.read_bytes(), b"local settings")
 
     def testRespectsEffectiveCustomConfigPath(self) -> None:
         """Use the application's loaded path instead of hardcoding config/.

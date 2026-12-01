@@ -31,7 +31,7 @@ from orionis.test import TestCase
 
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
 
 
 class _Owner(Authorizable):
@@ -174,7 +174,8 @@ class TestAuthorizationRegressions(TestCase):
         self.assertEqual(registry.bindings(), {_Resource: Policy})
 
     async def testRecoveryPreservesTheOriginalWriteFailure(self) -> None:
-        """Observe failed recovery reads without replacing the failed write.
+        """
+        Observe failed recovery reads without replacing the failed write.
 
         Returns
         -------
@@ -192,8 +193,9 @@ class TestAuthorizationRegressions(TestCase):
                 @asynccontextmanager
                 async def transaction(
                     _settled: list[str] = settled,
-                ) -> AsyncIterator[None]:
-                    """Settle the write before attempting the recovery query.
+                ) -> AsyncGenerator[None]:
+                    """
+                    Settle the write before attempting the recovery query.
 
                     Parameters
                     ----------

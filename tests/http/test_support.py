@@ -9,13 +9,13 @@ from orionis.http.adapters.request.asgi import ASGITransportAdapter
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 _MISSING = object()
 
 
 @contextmanager
-def replace_attribute(target: object, name: str, value: object) -> Iterator[None]:
+def replace_attribute(target: object, name: str, value: object) -> Generator[None]:
     """
     Replace an attribute and restore its original ownership on exit.
 

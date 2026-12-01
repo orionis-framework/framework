@@ -473,7 +473,11 @@ class TestLazyImports(TestCase):
             [(provider.__module__, provider.__name__) for provider in CORE_PROVIDERS],
             list(CORE_PROVIDER_METADATA),
         )
-        self.assertEqual(len(CORE_PROVIDERS), 21)
+        self.assertIn(
+            ("orionis.http.client.provider", "HttpClientProvider"),
+            CORE_PROVIDER_METADATA,
+        )
+        self.assertEqual(len(CORE_PROVIDERS), 22)
 
     def testConfigurationMappingsHaveIndependentNestedDefaults(self) -> None:
         """

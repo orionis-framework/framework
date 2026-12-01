@@ -1,9 +1,11 @@
 # ruff: noqa: FBT003, PT009, PT027, S104, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+import asyncio
 import os
 import json
 import shutil
+import signal
 import subprocess
 import sys
 from argparse import ArgumentParser
@@ -17,7 +19,7 @@ from orionis.console.commands.serve.launch import (
     shell_command,
     watch_paths,
 )
-from orionis.foundation.enums.runtimes import Runtime
+from orionis.console.commands.serve.worker import serve_embedded
 from orionis.support.types.sentinel import MISSING
 from orionis.test import TestCase
 
@@ -212,8 +214,10 @@ class TestServerCommand(TestCase):
                 command = ServerCommand()
 
                 with (
-                    patch.object(command, "_ServerCommand__unixServe") as unix,
-                    patch.object(command, "_ServerCommand__windowsServe") as windows,
+                    patch(
+                        "orionis.console.commands.serve.supervisor._run_child",
+                        new_callable=AsyncMock, return_value=0,
+                    ) as supervisor,
                     patch.object(
                         command,
                         "_ServerCommand__isDebugMode",
@@ -224,9 +228,39 @@ class TestServerCommand(TestCase):
 
                 self.assertTrue(sys.dont_write_bytecode)
                 self.assertEqual(os.environ["PYTHONDONTWRITEBYTECODE"], "1")
-                argv, env, _root = (windows if os.name == "nt" else unix).call_args.args
+                argv, env, *_events = supervisor.call_args.args
                 self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
                 self.assertEqual(argv[1], "-B")
+
+    async def testWorkerFailureReturnsItsStatusAndRestoresSignals(self) -> None:
+        """
+        Report a worker failure and restore the caller's interrupt handlers.
+
+        Returns
+        -------
+        None
+            Verify signal ownership and exit status after the child exits.
+        """
+        with TemporaryDirectory() as directory:
+            app = _Application(Path(directory))
+            command = ServerCommand()
+            command.setArguments({"no_reload": True})
+            signals = (
+                signal.SIGINT,
+                signal.SIGBREAK if os.name == "nt" else signal.SIGTERM,
+            )
+            previous = {sig: signal.getsignal(sig) for sig in signals}
+            with (
+                patch.object(
+                    command, "_ServerCommand__isDebugMode", return_value=False,
+                ),
+                patch(
+                    "orionis.console.commands.serve.supervisor._run_child",
+                    new_callable=AsyncMock, return_value=23,
+                ),
+            ):
+                self.assertEqual(await command.handle(app), 23)
+            self.assertEqual({sig: signal.getsignal(sig) for sig in signals}, previous)
 
     def testInstancesHaveIndependentArgumentState(self) -> None:
         """
@@ -375,8 +409,8 @@ class TestServerCommand(TestCase):
                         "filesystems": {"disks": {"public": {}}},
                     }.get
                     app.isProduction.return_value = False
-                    app._Application__onStartup = AsyncMock()
-                    app._Application__onShutdown = AsyncMock()
+                    app._Application__startRsgi = AsyncMock()
+                    app._Application__stopRsgi = AsyncMock()
                     server = Mock()
                     server.serve = AsyncMock()
                     command = ServerCommand()
@@ -386,7 +420,10 @@ class TestServerCommand(TestCase):
                         "granian.server.embed.Server",
                         return_value=server,
                     ) as server_type:
-                        await command._ServerCommand__embeddedServe(app)
+                        await serve_embedded(
+                            app, ServeOptions.resolve(app, command.getArguments()),
+                            asyncio.Event(),
+                        )
 
                     self.assertEqual(server_type.call_args.kwargs["address"], expected)
                     server.serve.assert_awaited_once()
@@ -398,7 +435,7 @@ class TestServerCommand(TestCase):
         Returns
         -------
         None
-            The application is the ASGI target without manual lifecycle calls.
+            Forward ASGI lifespan to the application and skip the RSGI hooks.
         """
         with TemporaryDirectory() as temporary:
             app = Mock()
@@ -408,8 +445,8 @@ class TestServerCommand(TestCase):
                 "filesystems": {"disks": {"public": {}}},
             }.get
             app.isProduction.return_value = False
-            app._Application__onStartup = AsyncMock()
-            app._Application__onShutdown = AsyncMock()
+            app._Application__startRsgi = AsyncMock()
+            app._Application__stopRsgi = AsyncMock()
             server = Mock()
             server.serve = AsyncMock()
             command = ServerCommand()
@@ -419,12 +456,15 @@ class TestServerCommand(TestCase):
                 "granian.server.embed.Server",
                 return_value=server,
             ) as server_type:
-                await command._ServerCommand__embeddedServe(app)
+                await serve_embedded(
+                    app, ServeOptions.resolve(app, command.getArguments()),
+                    asyncio.Event(),
+                )
 
-            self.assertIs(server_type.call_args.kwargs["target"], app)
+            self.assertIs(server_type.call_args.kwargs["target"].app, app)
             server.serve.assert_awaited_once()
-            app._Application__onStartup.assert_not_awaited()
-            app._Application__onShutdown.assert_not_awaited()
+            app._Application__startRsgi.assert_not_awaited()
+            app._Application__stopRsgi.assert_not_awaited()
 
     async def testEmbeddedRsgiShutsDownAfterServerFailure(self) -> None:
         """
@@ -443,8 +483,8 @@ class TestServerCommand(TestCase):
                 "filesystems": {"disks": {"public": {}}},
             }.get
             app.isProduction.return_value = False
-            app._Application__onStartup = AsyncMock()
-            app._Application__onShutdown = AsyncMock()
+            app._Application__startRsgi = AsyncMock()
+            app._Application__stopRsgi = AsyncMock()
             server = Mock()
             server.serve = AsyncMock(side_effect=RuntimeError("server failure"))
             command = ServerCommand()
@@ -456,13 +496,11 @@ class TestServerCommand(TestCase):
                 ) as server_type,
                 self.assertRaisesRegex(RuntimeError, "server failure"),
             ):
-                await command._ServerCommand__embeddedServe(app)
+                await serve_embedded(
+                    app, ServeOptions.resolve(app, command.getArguments()),
+                    asyncio.Event(),
+                )
 
             self.assertIsNot(server_type.call_args.kwargs["target"], app)
-            app._Application__onStartup.assert_awaited_once_with(
-                runtime=Runtime.HTTP,
-                http_interface="rsgi",
-            )
-            app._Application__onShutdown.assert_awaited_once_with(
-                runtime=Runtime.HTTP,
-            )
+            app._Application__startRsgi.assert_awaited_once_with()
+            app._Application__stopRsgi.assert_awaited_once_with()

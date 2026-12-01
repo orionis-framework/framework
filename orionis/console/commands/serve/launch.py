@@ -163,7 +163,7 @@ def _reload_arguments(app: IApplication, targets: tuple[Path, ...]) -> list[str]
     return flags
 
 
-def _child_environment(
+def child_environment(
     app: IApplication, options: ServeOptions, targets: tuple[Path, ...],
 ) -> dict[str, str]:
     """
@@ -216,6 +216,27 @@ def _child_environment(
     }
 
 
+def entry_point_for(app: IApplication) -> str:
+    """
+    Resolve the application imported by a fresh HTTP worker.
+
+    Parameters
+    ----------
+    app : IApplication
+        Created application supplying its module and attribute.
+
+    Returns
+    -------
+    str
+        Import target shared by Granian and the Windows worker.
+    """
+    entry_point = app.entryPoint
+    if not entry_point:
+        message = "Granian requires a created application's import entry point."
+        raise ValueError(message)
+    return entry_point
+
+
 def build_launch(
     app: IApplication,
     options: ServeOptions,
@@ -240,7 +261,7 @@ def build_launch(
         Ordered process arguments and the environment for the supervisor.
     """
     targets = watch_paths(app, options.root) if reload else ()
-    env = _child_environment(app, options, targets)
+    env = child_environment(app, options, targets)
     argv = [
         sys.executable,
         "-B",
@@ -276,11 +297,7 @@ def build_launch(
             ],
         )
     argv.extend(_reload_arguments(app, targets))
-    entry_point = app.entryPoint
-    if not entry_point:
-        message = "Granian requires a created application's import entry point."
-        raise ValueError(message)
-    argv.append(entry_point)
+    argv.append(entry_point_for(app))
     return argv, env
 
 

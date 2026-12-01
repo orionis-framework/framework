@@ -17,7 +17,9 @@ from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Never
-from orionis.console.commands.serve.serve import ServerCommand
+from granian.server import embed
+from orionis.console.commands.serve.launch import ServeOptions
+from orionis.console.commands.serve.worker import serve_embedded
 
 from orionis.http.client import runtime as runtime_module
 from orionis.http.client.contracts.transport import IHttpTransport
@@ -1233,8 +1235,15 @@ class TestHttpRuntimeEntries(TestCase):
         app._Application__onStartup = startup
         app._Application__onShutdown = shutdown
         serve = _AsyncCall(side_effect=error)
-        with self.assertRaises(ValueError) as caught:
-            await ServerCommand()._ServerCommand__runEmbeddedRsgi(app, serve)
+        options = ServeOptions(
+            root=Path.cwd(), host="127.0.0.1", port=0, interface="rsgi",
+            log_level=None, mount=None, route="/", production=False,
+        )
+        with (
+            replace_attribute(embed.Server, "serve", serve),
+            self.assertRaises(ValueError) as caught,
+        ):
+            await serve_embedded(app, options, asyncio.Event())
         self.assertIs(caught.exception, error)
         self.assertEqual(len(spy.closed), 1)
         self.assertEqual(spy.created, spy.closed)

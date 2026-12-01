@@ -1547,7 +1547,23 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Run the development server under Granian's native worker and reload supervisor.</div>
+            <div class="summary">Run the development server within the application's console lifecycle.</div>
+          </li><li id="orionis.console.commands.serve.supervisor">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Coordinate terminal signals, development reloads, and worker shutdown.</div>
+          </li><li id="orionis.console.commands.serve.worker">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker</div>
+            <div class="url">orionis.console.commands.serve.worker.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run one development worker until its supervisor requests shutdown.</div>
           </li><li id="orionis.console.commands.session">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.session</div>
@@ -60449,14 +60465,22 @@ table.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Build watcher options using absolute application paths.</div>
-          </li><li id="orionis.console.commands.serve.launch._child_environment">
+          </li><li id="orionis.console.commands.serve.launch.child_environment">
             
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>._child<wbr></wbr>_environment</div>
-            <div class="url">orionis.console.commands.serve.launch.html#_child_environment</div>
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>.child<wbr></wbr>_environment</div>
+            <div class="url">orionis.console.commands.serve.launch.html#child_environment</div>
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Publish effective launcher settings to the supervisor and its workers.</div>
+          </li><li id="orionis.console.commands.serve.launch.entry_point_for">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>.entry<wbr></wbr>_point<wbr></wbr>_for</div>
+            <div class="url">orionis.console.commands.serve.launch.html#entry_point_for</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the application imported by a fresh HTTP worker.</div>
           </li><li id="orionis.console.commands.serve.launch.build_launch">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>.build<wbr></wbr>_launch</div>
@@ -60473,54 +60497,46 @@ table.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Quote a displayed command for PowerShell or a POSIX shell.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy">
+          </li><li id="orionis.console.commands.serve.supervisor.shutdown_signals">
             
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html</div>
-            <div class="type">Class</div>
-            <div class="kind">Class</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Delegate requests while the embedded server awaits lifecycle hooks explicitly.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy.app">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy<wbr></wbr>.app</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html#app</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Instance Variable</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Application receiving RSGI requests from the embedded server.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy.__init__">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy<wbr></wbr>.__init__</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html#__init__</div>
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor<wbr></wbr>.shutdown<wbr></wbr>_signals</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html#shutdown_signals</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retain the application serving embedded RSGI connections.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy.__rsgi__">
+            <div class="summary">Route terminal interrupts to the running server and restore the caller's handlers.</div>
+          </li><li id="orionis.console.commands.serve.supervisor._watch">
             
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy<wbr></wbr>.__rsgi__</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html#__rsgi__</div>
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor<wbr></wbr>._watch</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html#_watch</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Forward a connection to its application handler.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy.__rsgi_init__">
+            <div class="summary">Notify the launcher whenever a watched application source changes.</div>
+          </li><li id="orionis.console.commands.serve.supervisor._drain">
             
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy<wbr></wbr>.__rsgi<wbr></wbr>_init__</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html#__rsgi_init__</div>
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor<wbr></wbr>._drain</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html#_drain</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Leave startup to the coroutine surrounding the embedded server.</div>
-          </li><li id="orionis.console.commands.serve.serve._RSGIProxy.__rsgi_del__">
+            <div class="summary">Ask a child to finish its lifecycle and reap it before the launcher returns.</div>
+          </li><li id="orionis.console.commands.serve.supervisor._run_child">
             
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>._<wbr></wbr>RSGIProxy<wbr></wbr>.__rsgi<wbr></wbr>_del__</div>
-            <div class="url">orionis.console.commands.serve.serve._RSGIProxy.html#__rsgi_del__</div>
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor<wbr></wbr>._run<wbr></wbr>_child</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html#_run_child</div>
             <div class="type">Function</div>
-            <div class="kind">Method</div>
+            <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Leave shutdown to the coroutine surrounding the embedded server.</div>
+            <div class="summary">Run one generation until it exits, receives an interrupt, or needs reloading.</div>
+          </li><li id="orionis.console.commands.serve.supervisor.supervise">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.supervisor<wbr></wbr>.supervise</div>
+            <div class="url">orionis.console.commands.serve.supervisor.html#supervise</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Serve successive worker generations within the lifetime of the CLI application.</div>
           </li><li id="orionis.console.commands.serve.serve.ServerCommand">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command</div>
@@ -60577,46 +60593,6 @@ table.</tt>.</div>
             <div class="kind">Static Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Detect an attached Python debugger.</div>
-          </li><li id="orionis.console.commands.serve.serve.ServerCommand.__runEmbeddedRsgi">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.__run<wbr></wbr>Embedded<wbr></wbr>Rsgi</div>
-            <div class="url">orionis.console.commands.serve.serve.ServerCommand.html#__runEmbeddedRsgi</div>
-            <div class="type">Function</div>
-            <div class="kind">Static Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Retain RSGI resource ownership through startup, serving and shutdown.</div>
-          </li><li id="orionis.console.commands.serve.serve.ServerCommand.__embeddedServe">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.__embedded<wbr></wbr>Serve</div>
-            <div class="url">orionis.console.commands.serve.serve.ServerCommand.html#__embeddedServe</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Run a single worker inside an attached debugger on Windows.</div>
-          </li><li id="orionis.console.commands.serve.serve.ServerCommand.__unixServe">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.__unix<wbr></wbr>Serve</div>
-            <div class="url">orionis.console.commands.serve.serve.ServerCommand.html#__unixServe</div>
-            <div class="type">Function</div>
-            <div class="kind">Static Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Replace the launcher with Granian in the project directory.</div>
-          </li><li id="orionis.console.commands.serve.serve.ServerCommand.__stopWindowsProcess">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.__stop<wbr></wbr>Windows<wbr></wbr>Process</div>
-            <div class="url">orionis.console.commands.serve.serve.ServerCommand.html#__stopWindowsProcess</div>
-            <div class="type">Function</div>
-            <div class="kind">Static Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Stop the supervisor and its worker tree after cancellation.</div>
-          </li><li id="orionis.console.commands.serve.serve.ServerCommand.__windowsServe">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.__windows<wbr></wbr>Serve</div>
-            <div class="url">orionis.console.commands.serve.serve.ServerCommand.html#__windowsServe</div>
-            <div class="type">Function</div>
-            <div class="kind">Class Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Start and supervise the native Granian executable on Windows.</div>
           </li><li id="orionis.console.commands.serve.serve.ServerCommand.handle">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.serve<wbr></wbr>.<wbr></wbr>Server<wbr></wbr>Command<wbr></wbr>.handle</div>
@@ -60625,6 +60601,94 @@ table.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Export or launch the development server with the current application.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Forward HTTP connections and track the embedded worker's lifespan.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.app">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.app</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#app</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Application that handles HTTP connections and lifespan events.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.ready">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.ready</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#ready</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Signal that startup has completed and Granian can stop the worker.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.failure">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.failure</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#failure</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Failure acknowledged through the ASGI lifespan protocol.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.__init__</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Retain the application and track when its worker can accept a stop.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.__rsgi__">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.__rsgi__</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#__rsgi__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Delegate an RSGI connection to the application.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.__rsgi_init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.__rsgi<wbr></wbr>_init__</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#__rsgi_init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Mark the RSGI worker ready to receive Granian's stop notification.</div>
+          </li><li id="orionis.console.commands.serve.worker._WorkerTarget.__call__">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._<wbr></wbr>Worker<wbr></wbr>Target<wbr></wbr>.__call__</div>
+            <div class="url">orionis.console.commands.serve.worker._WorkerTarget.html#__call__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Forward ASGI traffic and observe acknowledgements on lifespan scopes.</div>
+          </li><li id="orionis.console.commands.serve.worker._serve">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._serve</div>
+            <div class="url">orionis.console.commands.serve.worker.html#_serve</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run the worker through its protocol's complete application lifecycle.</div>
+          </li><li id="orionis.console.commands.serve.worker.serve_embedded">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>.serve<wbr></wbr>_embedded</div>
+            <div class="url">orionis.console.commands.serve.worker.html#serve_embedded</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Serve until requested to stop and await the worker's shutdown hooks.</div>
+          </li><li id="orionis.console.commands.serve.worker._main">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._main</div>
+            <div class="url">orionis.console.commands.serve.worker.html#_main</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Load the project and stop its worker when the parent closes the pipe.</div>
           </li><li id="orionis.session.entities.record.SessionRecord">
             
             <div class="fullName">orionis<wbr></wbr>.session<wbr></wbr>.entities<wbr></wbr>.record<wbr></wbr>.<wbr></wbr>Session<wbr></wbr>Record</div>

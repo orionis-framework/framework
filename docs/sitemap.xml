@@ -1003,10 +1003,16 @@
     <loc>https://api.orionis-framework.com/orionis.console.commands.serve.serve.ServerCommand.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.serve._RSGIProxy.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.serve.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.serve.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.supervisor.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.worker._WorkerTarget.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.worker.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.console.commands.session.html</loc>

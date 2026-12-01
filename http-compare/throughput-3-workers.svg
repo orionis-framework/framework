@@ -23,33 +23,33 @@ text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
 <line class="grid" x1="770.00" y1="92" x2="770.00" y2="388"/>
 <text class="muted" x="770.00" y="412" text-anchor="middle">80,000</text>
 <g data-framework="orionis-rsgi">
-<title>Orionis RSGI: 50,275.19 requests/s</title>
+<title>Orionis RSGI: 49,974.05 requests/s</title>
 <text class="label" x="138" y="127" text-anchor="end">Orionis RSGI</text>
-<rect class="bar" x="150" y="100" width="389.63" height="44" rx="6"/>
-<text class="label" x="549.63" y="127">50,275.19</text>
+<rect class="bar" x="150" y="100" width="387.30" height="44" rx="6"/>
+<text class="label" x="547.30" y="127">49,974.05</text>
 </g>
 <g data-framework="orionis-asgi">
-<title>Orionis ASGI: 47,863.67 requests/s</title>
+<title>Orionis ASGI: 48,401.25 requests/s</title>
 <text class="label" x="138" y="187" text-anchor="end">Orionis ASGI</text>
-<rect class="bar" x="150" y="160" width="370.94" height="44" rx="6"/>
-<text class="label" x="530.94" y="187">47,863.67</text>
+<rect class="bar" x="150" y="160" width="375.11" height="44" rx="6"/>
+<text class="label" x="535.11" y="187">48,401.25</text>
 </g>
 <g data-framework="starlette">
-<title>Starlette: 20,446.74 requests/s</title>
+<title>Starlette: 20,676.15 requests/s</title>
 <text class="label" x="138" y="247" text-anchor="end">Starlette</text>
-<rect class="bar" x="150" y="220" width="158.46" height="44" rx="6"/>
-<text class="label" x="318.46" y="247">20,446.74</text>
+<rect class="bar" x="150" y="220" width="160.24" height="44" rx="6"/>
+<text class="label" x="320.24" y="247">20,676.15</text>
 </g>
 <g data-framework="litestar">
-<title>Litestar: 17,211.29 requests/s</title>
+<title>Litestar: 17,567.02 requests/s</title>
 <text class="label" x="138" y="307" text-anchor="end">Litestar</text>
-<rect class="bar" x="150" y="280" width="133.39" height="44" rx="6"/>
-<text class="label" x="293.39" y="307">17,211.29</text>
+<rect class="bar" x="150" y="280" width="136.14" height="44" rx="6"/>
+<text class="label" x="296.14" y="307">17,567.02</text>
 </g>
 <g data-framework="fastapi">
-<title>FastAPI: 15,276.61 requests/s</title>
+<title>FastAPI: 15,377.78 requests/s</title>
 <text class="label" x="138" y="367" text-anchor="end">FastAPI</text>
-<rect class="bar" x="150" y="340" width="118.39" height="44" rx="6"/>
-<text class="label" x="278.39" y="367">15,276.61</text>
+<rect class="bar" x="150" y="340" width="119.18" height="44" rx="6"/>
+<text class="label" x="279.18" y="367">15,377.78</text>
 </g>
 </svg>

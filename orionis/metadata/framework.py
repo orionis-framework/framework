@@ -40,5 +40,5 @@ SKELETON = "https://github.com/orionis-framework/skeleton"
 """URL to the project's skeleton or template repository (for initial setup)."""
 
 # Current version of the framework
-VERSION = "1.10.2"
+VERSION = "1.10.3"
 """Current version of the framework."""

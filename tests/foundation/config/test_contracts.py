@@ -12,6 +12,7 @@ from orionis.foundation.config.database import Oracle
 from orionis.foundation.config.http import Cors
 from orionis.foundation.config.startup import Configuration
 from orionis.foundation.core_config import CORE_CONFIG
+from orionis.support.entities.base import BaseEntity
 from tests.foundation.config.test_environment import (
     ConfigurationTestCase,
     configuration_classes,
@@ -27,7 +28,7 @@ class TestConfigurationContracts(ConfigurationTestCase):
         None
             Assertions verify the behavior described above.
         """
-        for cls in configuration_classes(self.modules):
+        for cls in configuration_classes(self.modules, BaseEntity):
             with self.subTest(entity=cls.__module__):
                 original = cls()
                 self.assertEqual(asdict(cls(**asdict(original))), asdict(original))
@@ -40,7 +41,7 @@ class TestConfigurationContracts(ConfigurationTestCase):
         None
             Assertions verify the behavior described above.
         """
-        for cls in configuration_classes(self.modules):
+        for cls in configuration_classes(self.modules, BaseEntity):
             for field in fields(cls):
                 with (
                     self.subTest(entity=cls.__name__, field=field.name),
@@ -56,7 +57,7 @@ class TestConfigurationContracts(ConfigurationTestCase):
         None
             Assertions verify the behavior described above.
         """
-        for cls in configuration_classes(self.modules):
+        for cls in configuration_classes(self.modules, BaseEntity):
             annotations = get_type_hints(cls)
             for field in fields(cls):
                 with self.subTest(entity=cls.__name__, field=field.name):
@@ -96,7 +97,7 @@ class TestConfigurationContracts(ConfigurationTestCase):
             ),
         }
         self.environment.values["APP_KEY"] = bytes(range(32))
-        for cls in configuration_classes(self.modules):
+        for cls in configuration_classes(self.modules, BaseEntity):
             if not cls.__module__.startswith("config."):
                 continue
             with self.subTest(entity=cls.__name__):

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from orionis.environment import Env
-from orionis.foundation.config.http_client import HttpClientConfig
+from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapHttpClient(HttpClientConfig):
@@ -15,11 +15,11 @@ class BootstrapHttpClient(HttpClientConfig):
     )
 
     # ----------------------------------------------------------------------------------
-    # clients : dict[str, dict[str, object]], optional
-    # --- Named integrations, each with a base_url in allowed_origins.
-    # --- Optional headers and smaller request budgets apply to that integration.
+    # clients : dict[str, HttpClientProfile | dict[str, object]], optional
+    # --- Map each name to an HttpClientProfile with a base_url in allowed_origins.
+    # --- Omitted limits inherit global values. The .env setting accepts dictionaries.
     # ----------------------------------------------------------------------------------
-    clients: dict[str, dict[str, object]] = field(
+    clients: dict[str, HttpClientProfile | dict[str, object]] = field(
         default_factory=lambda: Env.get("HTTP_CLIENT_CLIENTS", {}),
     )
 

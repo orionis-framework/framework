@@ -10,17 +10,16 @@ import ast
 import inspect
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Never
-from unittest.mock import patch
 
 from config.http_client import BootstrapHttpClient
 from orionis.container.context.scope import ScopedContext
 from orionis.environment.core.dot_env import DotEnv
 from orionis.foundation.application import Application
-from orionis.foundation.config.http_client import HttpClientConfig
+from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 from orionis.foundation.config.startup import Configuration
 from orionis.foundation.core_config import get_core_config_mapping
 from orionis.http.client.contracts import IHttpManager
@@ -79,11 +78,12 @@ class TestOutboundBootstrap(TestCase):
             Restore the singleton and process environment during test cleanup.
         """
         directory = self.enterContext(TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ))
-        self.enterContext(patch.object(DotEnv, "_singleton_instance", _MISSING))
-        for key in tuple(os.environ):
-            if key.startswith("HTTP_CLIENT_") or key == "PYTHON_DOTENV_DISABLED":
-                del os.environ[key]
+        environment = {
+            key: value for key, value in os.environ.items()
+            if not key.startswith("HTTP_CLIENT_") and key != "PYTHON_DOTENV_DISABLED"
+        }
+        self.enterContext(replace_attribute(os, "environ", environment))
+        self.enterContext(replace_attribute(DotEnv, "_singleton_instance", _MISSING))
         path = Path(directory) / ".env"
         path.write_text(content, encoding="utf-8")
         DotEnv(str(path))
@@ -157,13 +157,13 @@ class TestOutboundBootstrap(TestCase):
         None
         """
         source = """from dataclasses import dataclass, field
-from orionis.foundation.config.http_client import HttpClientConfig
+from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 
 @dataclass(frozen=True, kw_only=True)
 class LocalHttp(HttpClientConfig):
     allowed_origins: tuple[str, ...] = ("https://crm.example.com",)
-    clients: dict = field(default_factory=lambda: {
-        "crm": {"base_url": "https://crm.example.com"},
+    clients: dict[str, HttpClientProfile] = field(default_factory=lambda: {
+        "crm": HttpClientProfile(base_url="https://crm.example.com", deadline=4),
     })
 """
         with ScopedContext.setCurrentScope(None), TemporaryDirectory() as directory:
@@ -175,6 +175,8 @@ class LocalHttp(HttpClientConfig):
             with replace_attribute(sys, "path", [str(base), *sys.path]):
                 try:
                     app = isolated_app(base)
+                    cache_path = str(base / "bootstrap-cache")
+                    app.compile(path=cache_path)
                     app.withConfigPaths(config=package.name)
                     app.withConfigHttpClient(
                         allowed_origins=["https://old.example.org"],
@@ -184,7 +186,13 @@ class LocalHttp(HttpClientConfig):
                     self.assertEqual(
                         app.config("http_client.allowed_origins"), [_ORIGIN],
                     )
-                    self.assertEqual(set(app.config("http_client.clients")), {"crm"})
+                    expected = {"crm": {"base_url": _ORIGIN, "deadline": 4}}
+                    self.assertEqual(app.config("http_client.clients"), expected)
+                    warm = isolated_app(base)
+                    warm.compile(path=cache_path)
+                    self.assertTrue(warm._Application__is_compiled)
+                    warm.create()
+                    self.assertEqual(warm.config("http_client.clients"), expected)
                 finally:
                     sys.modules.pop(package.name + ".http_client", None)
                     sys.modules.pop(package.name, None)
@@ -217,6 +225,72 @@ class LocalHttp(HttpClientConfig):
         self.assertEqual(config.clients["crm"]["base_url"], _ORIGIN)
         self.assertEqual(HttpClientConfig(**asdict(config)), config)
 
+    def testTypedProfilesRoundTripAlongsideDictionaryProfiles(self) -> None:
+        """
+        Normalize both profile formats into independent serializable settings.
+
+        Returns
+        -------
+        None
+            Verify explicit overrides and inheritance across both config entities.
+        """
+        self.assertTrue(is_dataclass(HttpClientProfile))
+        self.assertRaises(TypeError, HttpClientProfile)
+        limits = {
+            "connect_timeout": 1.25, "read_timeout": 1.5, "write_timeout": 2.5,
+            "pool_timeout": 0.5, "deadline": 4.0,
+            "max_request_bytes": 256, "max_response_bytes": 512,
+        }
+        expected = {
+            "typed": {
+                "base_url": _ORIGIN, "headers": {"Accept": "text/plain"}, **limits,
+            },
+            "inherited": {"base_url": _ORIGIN},
+            "legacy": {"base_url": _ORIGIN, "deadline": 3},
+        }
+        for policy in (HttpClientConfig, BootstrapHttpClient):
+            with self.subTest(policy=policy.__name__):
+                headers = {"Accept": "text/plain"}
+                clients = {
+                    "typed": HttpClientProfile(
+                        base_url="https://CRM.example.com:443",
+                        headers=headers,
+                        **limits,
+                    ),
+                    "inherited": HttpClientProfile(base_url=_ORIGIN, deadline=None),
+                    "legacy": {"base_url": _ORIGIN, "deadline": 3},
+                }
+                config = policy(allowed_origins=[_ORIGIN], clients=clients)
+                headers["Accept"] = "changed"
+                self.assertEqual(config.toDict()["clients"], expected)
+                self.assertEqual(asdict(config)["clients"], expected)
+                self.assertEqual(policy(**config.toDict()), config)
+
+    def testTypedProfilesEnforceGlobalPolicy(self) -> None:
+        """
+        Apply the existing destination, header and limit rules to typed profiles.
+
+        Returns
+        -------
+        None
+            Verify policy failures retain their public exception type.
+        """
+        for values in (
+            *({item.name: object()} for item in fields(HttpClientProfile)),
+            {"base_url": None},
+            {"base_url": "https://other.example.com"},
+            {"headers": {"Authorization": "SECRET_EXAMPLE"}},
+            {"connect_timeout": 6},
+            {"max_response_bytes": 0},
+        ):
+            with self.subTest(fields=tuple(values)):
+                with self.assertRaises(HttpConfigurationException) as error:
+                    profile = HttpClientProfile(**{"base_url": _ORIGIN, **values})
+                    HttpClientConfig(
+                        allowed_origins=[_ORIGIN], clients={"crm": profile},
+                    )
+                self.assertNotIn("SECRET_EXAMPLE", str(error.exception))
+
     def testInvalidPoliciesAreRejectedWithoutSensitiveDiagnostics(self) -> None:
         """
         Check numeric bounds, profile ceilings, reserved headers and destinations.
@@ -245,6 +319,7 @@ class LocalHttp(HttpClientConfig):
                     {"headers": {"Authorization": "SECRET_EXAMPLE"}},
                     {"max_in_flight": 1},
                     {"deadline": 16},
+                    {"deadline": None},
                     {"read_timeout": -2},
                     {"max_request_bytes": 2_000_000},
                     {"max_response_bytes": False},
@@ -283,9 +358,11 @@ class LocalHttp(HttpClientConfig):
 
         with ScopedContext.setCurrentScope(None), TemporaryDirectory() as directory:
             app = isolated_app(Path(directory))
+            profile = HttpClientProfile(
+                base_url=_ORIGIN, headers={"X-Client": "crm"}, connect_timeout=1.5,
+            )
             app.withConfigHttpClient(
-                allowed_origins=[_ORIGIN],
-                clients={"crm": {"base_url": _ORIGIN}},
+                allowed_origins=[_ORIGIN], clients={"crm": profile},
             )
             # Isolated application objects need their own facade resolution target.
             with (
@@ -313,8 +390,12 @@ class LocalHttp(HttpClientConfig):
                             ("GET", _ORIGIN + "/ok"): Http.response({"ok": True}),
                             ("QUERY", _ORIGIN + "/ok"): Http.response({"found": True}),
                         },
-                    ):
+                    ) as fake:
                         self.assertTrue((await first.get("/ok")).json("ok"))
+                        fake.assertSent(
+                            lambda request: ("X-Client", "crm") in request.headers
+                            and request.timeouts[0] == profile.connect_timeout,
+                        )
                         result = await Http.query(_ORIGIN + "/ok", json={"id": 42})
                         self.assertTrue(result.json("found"))
                 finally:

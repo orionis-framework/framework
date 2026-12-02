@@ -54,18 +54,24 @@ def configuration_modules() -> list[ModuleType]:
     return modules
 
 
-def configuration_classes(modules: list[ModuleType]) -> list[type]:
-    """Collect concrete dataclasses once, excluding imported aliases.
+def configuration_classes(
+    modules: list[ModuleType],
+    base: type = object,
+) -> list[type]:
+    """
+    Collect configuration dataclasses declared by the inspected modules.
 
     Parameters
     ----------
     modules : list[ModuleType]
-        Value supplied for ``modules``.
+        Framework and application configuration modules to inspect.
+    base : type, optional
+        Restrict the inventory to subclasses of this type.
 
     Returns
     -------
     list[type]
-        Value produced by the helper.
+        Matching dataclasses without imported aliases.
     """
     return [
         value
@@ -74,6 +80,7 @@ def configuration_classes(modules: list[ModuleType]) -> list[type]:
         if isinstance(value, type)
         and is_dataclass(value)
         and value.__module__ == module.__name__
+        and issubclass(value, base)
     ]
 
 

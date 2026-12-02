@@ -6,6 +6,7 @@ The configuration is validated before it reaches an HTTP transport.
 
 from dataclasses import dataclass, field, fields
 from orionis.environment import Env
+from orionis.foundation.config.http_client.entities.profile import HttpClientProfile
 from orionis.foundation.config.validation import (
     validate_integer,
     validate_name,
@@ -33,7 +34,7 @@ _SIZES = ("max_request_bytes", "max_response_bytes")
 """
 Identify the request and response byte limits that a profile can tighten.
 """
-_PROFILE_KEYS = frozenset(("base_url", "headers", *_PHASES, *_SIZES))
+_PROFILE_KEYS = frozenset(item.name for item in fields(HttpClientProfile))
 """
 Declare the settings accepted in a named integration profile.
 """
@@ -57,7 +58,7 @@ class HttpClientConfig(BaseEntity):
     """
     List the exact HTTPS origins authorized for outbound requests.
     """
-    clients: dict[str, dict[str, object]] = field(
+    clients: dict[str, HttpClientProfile | dict[str, object]] = field(
         default_factory=lambda: Env.get("HTTP_CLIENT_CLIENTS", {}),
         metadata={
             "description": "Named integrations and their operation limits.",
@@ -65,7 +66,7 @@ class HttpClientConfig(BaseEntity):
         },
     )
     """
-    Define named integrations and their operation limits.
+    Map integration names to typed profiles or equivalent configuration dictionaries.
     """
     connect_timeout: float = field(
         default_factory=lambda: Env.get("HTTP_CLIENT_CONNECT_TIMEOUT", 5.0),
@@ -244,6 +245,12 @@ class HttpClientConfig(BaseEntity):
         dict[str, object]
             Independent settings with a canonical, authorized HTTPS origin.
         """
+        if isinstance(raw, HttpClientProfile):
+            raw = {
+                key: value
+                for key in _PROFILE_KEYS
+                if (value := getattr(raw, key)) is not None
+            }
         if not isinstance(raw, dict) or raw.keys() - _PROFILE_KEYS:
             message = "Invalid HTTP client profile settings."
             raise ValueError(message)

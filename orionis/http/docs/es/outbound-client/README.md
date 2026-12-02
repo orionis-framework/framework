@@ -66,29 +66,31 @@ Para consulta y formulario, admitir un mapa de cadenas o una secuencia ordenada 
 
 La clave nueva es `http_client`. La clave existente `http` configura el servidor. El manager obtiene una copia normalizada de `app.config("http_client")` al resolverse. Una nueva configuración administrativa entra en vigor al reiniciar el worker. Los secretos se suministran a la operación para evitar guardarlos en el bootstrap compilado.
 
-Ejemplo de la plantilla propuesta para una aplicación que sí utiliza CRM. En la plantilla distribuida, `allowed_origins` y `clients` empiezan vacíos.
+Esta plantilla configura una integración CRM. En la plantilla distribuida, `allowed_origins` y `clients` empiezan vacíos.
 
 ```python
 from dataclasses import dataclass, field
 
-from orionis.foundation.config.http_client import HttpClientConfig
+from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapHttpClient(HttpClientConfig):
     allowed_origins: tuple[str, ...] = ("https://crm.example.com",)
-    clients: dict[str, dict] = field(
+    clients: dict[str, HttpClientProfile | dict[str, object]] = field(
         default_factory=lambda: {
-            "crm": {
-                "base_url": "https://crm.example.com",
-                "headers": {"Accept": "application/json"},
-                "connect_timeout": 2.0,
-            },
+            "crm": HttpClientProfile(
+                base_url="https://crm.example.com",
+                headers={"Accept": "application/json"},
+                connect_timeout=2.0,
+            ),
         },
     )
 ```
 
-| Ajuste | Valor propuesto de fábrica | Validación |
+`HttpClientProfile` requiere `base_url`. Los tiempos y tamaños que se omiten heredan los límites globales. La misma política valida los perfiles tipados y los diccionarios que suministran Python o `HTTP_CLIENT_CLIENTS`. [Opciones de un perfil y configuración por entorno](../http-client.md).
+
+| Ajuste | Valor de fábrica | Validación |
 | --- | --- | --- |
 | `allowed_origins`, `clients` | Vacíos | Cada cliente nombrado requiere un `base_url` HTTPS cuyo origen figure en la lista. Una aplicación que no usa el cliente arranca sin configuración adicional. |
 | `connect_timeout`, `read_timeout`, `write_timeout`, `pool_timeout` | 5, 5, 5 y 2 segundos | Reales positivos y finitos. Rechazar booleanos, infinito y NaN. El valor global de cada fase limita los ajustes posteriores. |

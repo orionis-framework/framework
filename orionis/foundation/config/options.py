@@ -13,6 +13,7 @@ from orionis.foundation.config import (
     database,
     filesystems,
     http,
+    http_client,
     logging,
     mail,
     queue,
@@ -160,9 +161,9 @@ class HttpClientOptions(TypedDict, total=False):
     """
     List the exact HTTPS origins authorized for outbound requests.
     """
-    clients: dict[str, dict[str, object]]
+    clients: dict[str, http_client.HttpClientProfile | dict[str, object]]
     """
-    Define named integrations and their operation limits.
+    Map integration names to typed profiles or equivalent configuration dictionaries.
     """
     connect_timeout: float
     """

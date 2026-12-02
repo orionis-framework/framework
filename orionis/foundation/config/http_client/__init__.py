@@ -11,16 +11,21 @@ if _TYPE_CHECKING:
     from orionis.foundation.config.http_client.entities.http_client import (
         HttpClientConfig,
     )
+    from orionis.foundation.config.http_client.entities.profile import HttpClientProfile
 
-__all__ = ["HttpClientConfig"]
+__all__ = ["HttpClientConfig", "HttpClientProfile"]
 _EXPORTS = {
     "HttpClientConfig": (
         "orionis.foundation.config.http_client.entities.http_client",
         "HttpClientConfig",
     ),
+    "HttpClientProfile": (
+        "orionis.foundation.config.http_client.entities.profile",
+        "HttpClientProfile",
+    ),
 }
 """
-Locate the HTTP configuration class when its public name is first requested.
+Locate each HTTP configuration class when its public name is first requested.
 """
 
 

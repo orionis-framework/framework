@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from orionis.foundation.config.http_client import HttpClientConfig
 from orionis.foundation.contracts.application import IApplication  # noqa: TC001 — resolved by the container
@@ -87,9 +87,11 @@ class HttpManager(IHttpManager):
             "orionis_http_fake",
             default=None,
         )
+        # Configuration normalizes both profile forms to serializable dictionaries.
+        profiles = cast("dict[str, dict[str, object]]", config.clients)
         self._clients = {
             name: self._profile(name, profile)
-            for name, profile in config.clients.items()
+            for name, profile in profiles.items()
         }
         super().__init__(self, self._profile("default", {}))
 

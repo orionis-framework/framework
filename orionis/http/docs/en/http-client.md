@@ -1,20 +1,50 @@
 # Call an external API
 
-Declare the permitted HTTPS origins in `config/http_client.py`. The list is empty by default. Give each integration a named profile bound to its origin. Profile headers are stored in the compiled configuration. Supply credentials when building each request. Configure DNS and outbound network rules for those destinations when deploying.
+Declare the HTTPS origins your application may contact in `config/http_client.py`. The list is empty by default. A named profile binds an integration to one allowed origin. You can give two profiles the same origin and set different limits for each operation. At deployment, configure DNS and outbound network rules for those destinations.
 
 ```python
 from dataclasses import dataclass, field
 
-from orionis.foundation.config.http_client import HttpClientConfig
+from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapHttpClient(HttpClientConfig):
     allowed_origins: tuple[str, ...] = ("https://crm.example.com",)
-    clients: dict[str, dict] = field(
-        default_factory=lambda: {"crm": {"base_url": "https://crm.example.com"}},
+    clients: dict[str, HttpClientProfile | dict[str, object]] = field(
+        default_factory=lambda: {
+            "crm": HttpClientProfile(base_url="https://crm.example.com"),
+            "crm_search": HttpClientProfile(
+                base_url="https://crm.example.com",
+                headers={"Accept": "application/json"},
+                connect_timeout=1.0,
+                deadline=4.0,
+                max_response_bytes=262_144,
+            ),
+        },
     )
 ```
+
+Select `Http.client("crm")` to use the application limits or `Http.client("crm_search")` for a search that must finish within four seconds and return at most 256 KiB. Set profile fields by keyword.
+
+| Profile field | What to supply |
+| --- | --- |
+| `base_url` (required) | An HTTPS origin from `allowed_origins`, including the port if needed. Pass resource paths and query parameters when sending the request. |
+| `headers` | A dictionary of header names and values, such as `{"Accept": "application/json"}`. Orionis stores these headers in the compiled configuration. Supply credentials on the request using `withToken()` or `withBasicAuth()`. |
+| `connect_timeout`, `read_timeout`, `write_timeout`, `pool_timeout` | Positive, finite seconds for connecting, reading, writing or waiting for a pooled connection. |
+| `deadline` | Positive, finite seconds for the entire operation, including the wait for a connection. |
+| `max_request_bytes`, `max_response_bytes` | Positive integers limiting the encoded request body and the buffered response body. |
+
+Omit a timeout or size to inherit the application limit. Orionis rejects a profile that exceeds a global limit when it loads the configuration.
+
+The default bootstrap reads `HTTP_CLIENT_ALLOWED_ORIGINS` and `HTTP_CLIENT_CLIENTS` from `.env`. To configure the integration entirely through the environment, keep the default bootstrap and set both variables in `.env`.
+
+```dotenv
+HTTP_CLIENT_ALLOWED_ORIGINS="list:['https://crm.example.com']"
+HTTP_CLIENT_CLIENTS="dict:{'crm': {'base_url': 'https://crm.example.com'}}"
+```
+
+Existing Python dictionaries use the same keys and can share the `clients` mapping with typed profiles. Both forms go through the same origin, header and limit checks.
 
 ## Send a request
 

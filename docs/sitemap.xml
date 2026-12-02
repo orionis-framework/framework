@@ -2485,10 +2485,16 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.HttpClientConfig.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.HttpClientProfile.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.entities.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.entities.http_client.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.entities.profile.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.html</loc>

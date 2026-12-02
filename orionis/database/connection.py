@@ -18,11 +18,17 @@ from orionis.database.dialect import (
     build_engine_url,
     configure_engine,
     engine_options,
+    initialize_oracle_driver,
     missing_dependency_error,
     resolve_driver,
+    uses_threaded_engine,
 )
 from orionis.database.entities.result import InsertResult
-from orionis.database.exceptions import QueryException, TransactionException
+from orionis.database.exceptions import (
+    QueryException,
+    TransactionException,
+    database_error_label,
+)
 from orionis.database.threaded.connection import ThreadedConnection
 from orionis.database.threaded.engine import ThreadedEngine
 from orionis.database.threaded.worker import (
@@ -133,9 +139,9 @@ class Connection(IConnection):
     configuration, compiles query plans through :class:`orionis.database.SQLCompiler`,
     and exposes only framework-owned types: dictionaries, integers,
     and result entities. Transactions are task-local and support
-    nesting through savepoints when supported. Redshift uses the official
-    blocking connector through a thread-backed Core engine; it does not
-    support savepoints or returning server-generated identity values.
+    nesting through savepoints when supported. Oracle Thick and Redshift use
+    blocking DBAPI connections through a thread-backed Core engine. Redshift
+    does not support savepoints or returning server-generated identity values.
     """
 
     __slots__ = ("_compiler", "_config", "_engine", "_name", "_tx_state")
@@ -240,7 +246,9 @@ class Connection(IConnection):
             if self._engine is None:
                 if resolve_driver(self._config) == "redshift":
                     import_module("sqlalchemy_redshift.dialect")
-                dialect = build_engine_url(self._config).get_dialect(_is_async=True)()
+                dialect = build_engine_url(self._config).get_dialect(
+                    _is_async=not uses_threaded_engine(self._config),
+                )()
             elif isinstance(self._engine, ThreadedEngine):
                 dialect = self._engine.sync_engine.dialect
             else:
@@ -623,20 +631,23 @@ class Connection(IConnection):
                 self._tx_state.set(_TransactionState(raw, transaction))
             else:
                 # Nested calls open a savepoint on the same connection.
-                if isinstance(state.connection, ThreadedConnection):
+                if resolve_driver(self._config) == "redshift":
                     error_msg = "Amazon Redshift does not support nested transactions."
                     raise TransactionException(error_msg)
-                savepoint = await _wait_for_completion(
-                    ensure_future(state.connection.begin_nested()),
-                    on_cancel=lambda late: _wait_for_completion(
-                        create_task(late.rollback()),
-                    ),
-                )
+                if isinstance(state.connection, ThreadedConnection):
+                    savepoint = await state.connection.beginNested()
+                else:
+                    savepoint = await _wait_for_completion(
+                        ensure_future(state.connection.begin_nested()),
+                        on_cancel=lambda late: _wait_for_completion(
+                            create_task(late.rollback()),
+                        ),
+                    )
                 state.transactions.append(savepoint)
         except SQLAlchemyError as exc:
             error_msg = (  # NOSONAR(S1110) - Preserve multiline grouping.
                 f"Unable to begin transaction on connection '{self._name}' "
-                f"({type(exc).__name__})."
+                f"({database_error_label(exc)})."
             )
             raise TransactionException(error_msg) from None
 
@@ -677,7 +688,7 @@ class Connection(IConnection):
                 await _complete_cleanup(state.connection.invalidate(), exc)
             error_msg = (  # NOSONAR(S1110) - Preserve multiline grouping.
                 f"Unable to commit transaction on connection '{self._name}' "
-                f"({type(exc).__name__})."
+                f"({database_error_label(exc)})."
             )
             primary = TransactionException(error_msg)
             raise primary from None
@@ -724,7 +735,7 @@ class Connection(IConnection):
                 await _complete_cleanup(state.connection.invalidate(), exc)
             error_msg = (  # NOSONAR(S1110) - Preserve multiline grouping.
                 f"Unable to roll back transaction on connection '{self._name}' "
-                f"({type(exc).__name__})."
+                f"({database_error_label(exc)})."
             )
             primary = TransactionException(error_msg)
             raise primary from None
@@ -795,7 +806,7 @@ class Connection(IConnection):
         Returns
         -------
         ``sqlalchemy.ext.asyncio.AsyncEngine`` | threaded.engine.ThreadedEngine
-            Native async engine or Redshift's thread-backed engine adapter.
+            Native async engine or a thread-backed engine for a blocking driver.
 
         Raises
         ------
@@ -806,11 +817,12 @@ class Connection(IConnection):
             url = build_engine_url(self._config)
             options = engine_options(self._config)
             try:
+                initialize_oracle_driver(self._config)
                 if resolve_driver(self._config) == "redshift":
                     import_module("sqlalchemy_redshift.dialect")
                 engine = (
                     ThreadedEngine(create_engine(url, **options), self._name)
-                    if resolve_driver(self._config) == "redshift"
+                    if uses_threaded_engine(self._config)
                     else create_async_engine(url, **options)
                 )
             except (ImportError, NoSuchModuleError) as exc:
@@ -886,10 +898,13 @@ class Connection(IConnection):
             return state
 
         engine = self._getEngine()
-        driver = resolve_driver(self._config)
-        if driver == "redshift":
+        if isinstance(engine, ThreadedEngine):
             return engine.begin()
-        if sqlite_immediate and driver == "sqlite" and isinstance(engine, AsyncEngine):
+        if (
+            sqlite_immediate
+            and resolve_driver(self._config) == "sqlite"
+            and isinstance(engine, AsyncEngine)
+        ):
             engine = engine.execution_options(sqlite_begin_immediate=True)
 
         @asynccontextmanager
@@ -980,7 +995,10 @@ class Connection(IConnection):
             If execution raises a SQLAlchemy error; driver details are omitted.
         """
         try:
-            if resolve_driver(self._config) == "oracle":
+            if (
+                resolve_driver(self._config) == "oracle"
+                and not isinstance(connection, ThreadedConnection)
+            ):
                 # Drain the native thin-driver operation before rollback or pool
                 # release. Cancelling its protocol await can leave a late DML
                 # response racing with the next transaction-control message.
@@ -998,20 +1016,21 @@ class Connection(IConnection):
 
     def _queryException(self, error: SQLAlchemyError) -> QueryException:
         """
-        Build a query error containing only the connection name and error type.
+        Build a query error with the connection name and public diagnostic.
 
         Parameters
         ----------
         error : ``sqlalchemy.exc.SQLAlchemyError``
-            Original SQLAlchemy error; only its class name is retained.
+            SQLAlchemy error with optional structured Oracle error codes.
 
         Returns
         -------
         orionis.database.QueryException
             Framework exception without SQL, parameters, or the driver message.
         """
+        diagnostic = database_error_label(error)
         return QueryException(
-            f"Query failed on connection '{self._name}' ({type(error).__name__}).",
+            f"Query failed on connection '{self._name}' ({diagnostic}).",
         )
 
     async def _releaseIfSettled(

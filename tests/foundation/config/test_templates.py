@@ -293,6 +293,7 @@ raise SystemExit(bool(errors) or count == 0)
             DB_STRICT=False,
             DB_SEARCH_PATH="tenant,public",
             DB_SERVICE_NAME="TENANT",
+            DB_ORACLE_THICK_MODE=True,
             DB_TRUST_SERVER_CERTIFICATE=False,
         )
         connections = BootstrapDatabase().connections
@@ -308,6 +309,7 @@ raise SystemExit(bool(errors) or count == 0)
         self.assertFalse(connections.mysql.strict)
         self.assertEqual(connections.pgsql.search_path, "tenant,public")
         self.assertEqual(connections.oracle.service_name, "TENANT")
+        self.assertTrue(connections.oracle.thick_mode)
         self.assertFalse(connections.sqlserver.trust_server_certificate)
 
     def testLoggingTemplateReadsEachChannelOptions(self) -> None:

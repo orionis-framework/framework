@@ -366,6 +366,16 @@
         
 
         
+            <div class="itemName"><code><a href="#thick_mode" class="internal-link" title="orionis.foundation.config.database.Oracle.thick_mode">thick<wbr></wbr>_mode</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#tns_name" class="internal-link" title="orionis.foundation.config.database.Oracle.tns_name">tns<wbr></wbr>_name</a></code>
             </div>
         
@@ -2391,6 +2401,16 @@
 
         
             <div class="itemName"><code><a href="#sid" class="internal-link" title="orionis.foundation.config.database.Oracle.sid">sid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#thick_mode" class="internal-link" title="orionis.foundation.config.database.Oracle.thick_mode">thick<wbr></wbr>_mode</a></code>
             </div>
         
 
@@ -5085,7 +5105,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id752">
+          <table class="children sortable" id="id753">
   
   
   <tr class="method">
@@ -5156,6 +5176,11 @@
   </tr><tr class="instancevariable">
     
     <td>Instance Variable</td>
+    <td><code><a href="#thick_mode" class="internal-link" title="orionis.foundation.config.database.Oracle.thick_mode">thick<wbr></wbr>_mode</a></code></td>
+    <td>Load Oracle Client libraries for Thick mode. Defaults to Thin mode. All Oracle connections in a process share the same mode.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
     <td><code><a href="#tns_name" class="internal-link" title="orionis.foundation.config.database.Oracle.tns_name">tns<wbr></wbr>_name</a></code></td>
     <td>TNS alias name defined in tnsnames.ora.</td>
   </tr><tr class="instancevariable">
@@ -5169,7 +5194,7 @@
             <p class="inheritedFrom">
               Inherited from <code><a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a></code>:
             </p>
-            <table class="children sortable" id="id753">
+            <table class="children sortable" id="id754">
   
   
   <tr class="baseclassmethod">
@@ -5233,7 +5258,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L281">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L292">
       
       (source)
     </a>
@@ -5265,7 +5290,7 @@ exception if any validation fails.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateConnectionParameters</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L135">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L146">
       
       (source)
     </a>
@@ -5296,7 +5321,7 @@ formatted.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateEncoding</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L198">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L209">
       
       (source)
     </a>
@@ -5326,7 +5351,7 @@ OracleEncoding and OracleNencoding values.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateNencoding</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L239">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L250">
       
       (source)
     </a>
@@ -5355,7 +5380,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">driver</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L41">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L44">
       
       (source)
     </a>
@@ -5382,7 +5407,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">dsn</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L97">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L100">
       
       (source)
     </a>
@@ -5409,7 +5434,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">encoding</span>: <code>str | orionis.foundation.config.database.OracleEncoding</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L124">
       
       (source)
     </a>
@@ -5436,7 +5461,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">host</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L68">
       
       (source)
     </a>
@@ -5463,7 +5488,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">nencoding</span>: <code>str | orionis.foundation.config.database.OracleNencoding</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L124">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L135">
       
       (source)
     </a>
@@ -5490,7 +5515,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">password</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L57">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L60">
       
       (source)
     </a>
@@ -5517,7 +5542,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">port</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L73">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L76">
       
       (source)
     </a>
@@ -5544,7 +5569,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">service_name</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L81">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L84">
       
       (source)
     </a>
@@ -5571,7 +5596,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">sid</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L89">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L92">
       
       (source)
     </a>
@@ -5589,6 +5614,34 @@ OracleNencoding value.</p>
 </div><div class="baseinstancevariable">
   
   
+  <a name="orionis.foundation.config.database.Oracle.thick_mode">
+    
+  </a>
+  <a name="thick_mode">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">thick_mode</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L116">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#thick_mode" title="orionis.foundation.config.database.Oracle.thick_mode">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Load Oracle Client libraries for Thick mode. Defaults to Thin mode.
+All Oracle connections in a process share the same mode.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
   <a name="orionis.foundation.config.database.Oracle.tns_name">
     
   </a>
@@ -5598,7 +5651,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">tns_name</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L105">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L108">
       
       (source)
     </a>
@@ -5625,7 +5678,7 @@ OracleNencoding value.</p>
   <div class="functionHeader">
     
     <span class="py-defname">username</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L49">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/oracle.py#L52">
       
       (source)
     </a>
@@ -5651,7 +5704,7 @@ OracleNencoding value.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 18:07:36.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

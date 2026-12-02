@@ -15,6 +15,12 @@ La configuración de la aplicación está en `config/database.py`, sección `dat
 
 `orionis[database]` reúne los drivers opcionales. En un checkout del framework se puede usar `uv sync --extra pgsql`, por ejemplo. Instalar el paquete no crea un servidor ni instala un driver ODBC del sistema. La ausencia de una dependencia opcional se informa como `MissingDatabaseDependencyException` al inicializar ese backend.
 
+## Modos Thin y Thick de Oracle
+
+Oracle usa el modo Thin por defecto. Para usar el modo Thick, instala Oracle Instant Client Basic o Basic Light en el equipo que ejecuta Python. Configura las bibliotecas antes de iniciar la aplicación. En Windows, añade a `PATH` el directorio que contiene `oci.dll`. En Linux, configura la ruta de búsqueda de bibliotecas con `ldconfig`. [Guía de inicialización de Oracle Client](https://python-oracledb.readthedocs.io/en/stable/user_guide/initialization.html).
+
+Define `DB_ORACLE_THICK_MODE=True` en `.env` o pasa `thick_mode=True` a la configuración `Oracle` en `config/database.py`. Todas las conexiones Oracle de un proceso comparten el modo del controlador. Usa el mismo valor para todas las conexiones Oracle con nombre y reinicia los procesos de la aplicación al cambiar de modo.
+
 ## Primer programa con SQLite
 
 Este programa crea datos únicamente en memoria. Los valores del usuario se enlazan mediante marcadores `:name`.

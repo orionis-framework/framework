@@ -33,11 +33,15 @@ class ThreadedResult:
         try:
             self.rowcount = result.rowcount
             """Rowcount obtained from ``result.rowcount``."""
-            self.inserted_primary_key = (
-                tuple(result.inserted_primary_key)
-                if result.is_insert and not result.context.executemany
-                else None
-            )
+            # SQLAlchemy exposes generated keys for implicit RETURNING, and
+            # exposes rows instead for an explicit insert().returning(...).
+            key = None
+            if (
+                result.is_insert and not result.context.executemany
+                and not result.context.compiled.statement.returning_column_descriptions
+            ):
+                key = result.inserted_primary_key
+            self.inserted_primary_key = tuple(key) if key is not None else None
             """Primary-key values returned for the inserted row."""
             self._result = result.freeze()() if result.returns_rows else None
             """Buffered rows retained after the live cursor has been closed."""

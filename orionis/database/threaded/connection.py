@@ -90,6 +90,21 @@ class ThreadedConnection:
         )
         return ThreadedTransaction(transaction, self._worker)
 
+    async def beginNested(self) -> ThreadedTransaction:
+        """
+        Open a savepoint on the same checkout and roll it back if cancelled.
+
+        Returns
+        -------
+        orionis.database.threaded.transaction.ThreadedTransaction
+            Savepoint adapter retaining the current checkout's worker.
+        """
+        transaction = await self._worker.run(
+            self._connection.begin_nested,
+            on_cancel=lambda opened: opened.rollback(),
+        )
+        return ThreadedTransaction(transaction, self._worker)
+
     async def execute(
         self,
         statement: Executable,

@@ -224,6 +224,16 @@
         
 
         
+            <div class="itemName"><code><a href="#beginNested" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.beginNested">begin<wbr></wbr>Nested</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#close" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.close">close</a></code>
             </div>
         
@@ -435,6 +445,16 @@
         
 
         
+            <div class="itemName"><code><a href="#beginNested" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.beginNested">begin<wbr></wbr>Nested</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#close" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.close">close</a></code>
             </div>
         
@@ -618,7 +638,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id606">
+          <table class="children sortable" id="id607">
   
   
   <tr class="classmethod">
@@ -651,6 +671,11 @@
     <td>Async Method</td>
     <td><code><a href="#begin" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.begin">begin</a></code></td>
     <td>Begin a root transaction on the reserved worker.</td>
+  </tr><tr class="method">
+    
+    <td>Async Method</td>
+    <td><code><a href="#beginNested" class="internal-link" title="orionis.database.threaded.connection.ThreadedConnection.beginNested">begin<wbr></wbr>Nested</a></code></td>
+    <td>Open a savepoint on the same checkout and roll it back if cancelled.</td>
   </tr><tr class="method">
     
     <td>Async Method</td>
@@ -771,7 +796,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_closedTask</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">pending: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L193">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L208">
       
       (source)
     </a>
@@ -798,7 +823,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_execute</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">statement: <code>Executable</code>, </span><span class="rst-sig-param">parameters: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="orionis.database.threaded.result.ThreadedResult.html" class="internal-link" title="orionis.database.threaded.result.ThreadedResult">ThreadedResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L115">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L130">
       
       (source)
     </a>
@@ -825,7 +850,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_release</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L209">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L224">
       
       (source)
     </a>
@@ -869,6 +894,33 @@
 </div><div class="basemethod">
   
   
+  <a name="orionis.database.threaded.connection.ThreadedConnection.beginNested">
+    
+  </a>
+  <a name="beginNested">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">beginNested</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.database.threaded.transaction.ThreadedTransaction.html" class="internal-link" title="orionis.database.threaded.transaction.ThreadedTransaction">ThreadedTransaction</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L93">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#beginNested" title="orionis.database.threaded.connection.ThreadedConnection.beginNested">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Open a savepoint on the same checkout and roll it back if cancelled.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.threaded.transaction.ThreadedTransaction.html" class="internal-link">orionis.database.threaded.transaction.ThreadedTransaction</a></code></td><td class="fieldArgDesc">Savepoint adapter retaining the current checkout's worker.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.database.threaded.connection.ThreadedConnection.close">
     
   </a>
@@ -879,7 +931,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">close</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L169">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L184">
       
       (source)
     </a>
@@ -908,7 +960,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">execute</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">statement: <code>Executable</code>, </span><span class="rst-sig-param">parameters: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.database.threaded.result.ThreadedResult.html" class="internal-link" title="orionis.database.threaded.result.ThreadedResult">ThreadedResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L93">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L108">
       
       (source)
     </a>
@@ -935,7 +987,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">invalidate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L226">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L241">
       
       (source)
     </a>
@@ -962,7 +1014,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">runSync</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">callback: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr>T]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>T</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L137">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/threaded/connection.py#L152">
       
       (source)
     </a>
@@ -1122,7 +1174,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 18:07:36.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

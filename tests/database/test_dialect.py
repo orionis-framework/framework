@@ -1,14 +1,19 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from __future__ import annotations
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from orionis.database.dialect import (
     _mysql_session_commands,
     build_engine_url,
     engine_options,
+    initialize_oracle_driver,
     missing_dependency_error,
     resolve_driver,
+    uses_threaded_engine,
 )
 from orionis.database.exceptions import (
+    DatabaseException,
     MissingDatabaseDependencyException,
     UnsupportedDriverException,
 )
@@ -195,6 +200,58 @@ class TestDialect(TestCase):
         )
         self.assertEqual(url.drivername, "oracle+oracledb_async")
         self.assertEqual(url.query.get("service_name"), "ORCL")
+
+    def testOracleThickUsesSyncDialectAndKeepsTheServiceAddress(self) -> None:
+        """Select the blocking dialect and preserve named-service and DSN routing."""
+        config = {"driver": "oracle", "host": "localhost", "service_name": "ORCL"}
+        self.assertFalse(uses_threaded_engine(config))
+        thick = {**config, "thick_mode": True}
+        self.assertTrue(uses_threaded_engine(thick))
+        url = build_engine_url(thick)
+        self.assertEqual(url.drivername, "oracle+oracledb")
+        self.assertEqual(url.query["service_name"], "ORCL")
+        self.assertEqual(url, build_engine_url(thick, sync=True))
+        self.assertEqual(
+            engine_options({**thick, "dsn": "ALIAS"})["connect_args"],
+            {"dsn": "ALIAS"},
+        )
+
+    def testOracleReusesAnInitializedThickClient(self) -> None:
+        """Share an Oracle Client previously initialized by the host application."""
+        driver = Mock()
+        driver.is_thin_mode.side_effect = [True, False]
+        with patch("orionis.database.dialect.import_module", return_value=driver):
+            initialize_oracle_driver({"driver": "oracle", "thick_mode": True})
+            initialize_oracle_driver({"driver": "oracle", "thick_mode": True})
+        driver.init_oracle_client.assert_called_once_with()
+        driver.enable_thin_mode.assert_not_called()
+
+    def testOracleModeErrorsKeepTheCodeAndHideDriverDetails(self) -> None:
+        """Report missing libraries and process-mode conflicts without raw details."""
+        for thick, code, exception in (
+            (True, "DPI-1047", MissingDatabaseDependencyException),
+            (True, "DPY-2019", DatabaseException),
+            (False, "DPY-2053", DatabaseException),
+        ):
+            with self.subTest(code=code):
+                driver = Mock(Error=RuntimeError)
+                driver.is_thin_mode.return_value = True
+                initialize = (
+                    driver.init_oracle_client if thick else driver.enable_thin_mode
+                )
+                initialize.side_effect = RuntimeError(
+                    SimpleNamespace(full_code=code, message="private driver detail"),
+                )
+                with (
+                    patch(
+                        "orionis.database.dialect.import_module", return_value=driver,
+                    ),
+                    self.assertRaises(exception) as failure,
+                ):
+                    initialize_oracle_driver({"driver": "oracle", "thick_mode": thick})
+                self.assertIn(code, str(failure.exception))
+                self.assertNotIn("private driver detail", str(failure.exception))
+                self.assertIsNone(failure.exception.__context__)
 
     def testOracleUrlWithSidUsesDatabaseSlot(self) -> None:
         """Route SID addressing through the database URL component.

@@ -830,7 +830,7 @@ class TestThreadedRedshiftConnection(TestCase):
             [
                 thread
                 for thread in threading.enumerate()
-                if thread.name.startswith("orionis-redshift")
+                if thread.name.startswith("orionis-database")
                 and thread.ident not in threads_before
             ],
             [],

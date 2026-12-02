@@ -32,6 +32,9 @@ class Oracle(BaseEntity):
         Full DSN string, used if service_name/sid are not specified.
     tns_name : str | None
         TNS alias name defined in tnsnames.ora.
+    thick_mode : bool
+        Load Oracle Client libraries for Thick mode. Defaults to Thin mode.
+        All Oracle connections in a process share the same mode.
     encoding : str | orionis.foundation.config.database.OracleEncoding
         Character encoding for the connection.
     nencoding : str | orionis.foundation.config.database.OracleNencoding
@@ -107,6 +110,14 @@ class Oracle(BaseEntity):
         metadata={
             "description": "TNS alias defined in tnsnames.ora file.",
             "default": None,
+        },
+    )
+
+    thick_mode: bool = field(
+        default_factory=lambda: Env.get("DB_ORACLE_THICK_MODE", False),
+        metadata={
+            "description": "Use Oracle Client libraries in Thick mode.",
+            "default": False,
         },
     )
 
@@ -310,6 +321,10 @@ class Oracle(BaseEntity):
         if self.driver != "oracle":
             error_msg = "The 'driver' property must be 'oracle'."
             raise ValueError(error_msg)
+
+        if not isinstance(self.thick_mode, bool):
+            error_msg = "Invalid 'thick_mode': must be a boolean."
+            raise TypeError(error_msg)
 
         # Validate username
         if not isinstance(self.username, str) or not self.username.strip():

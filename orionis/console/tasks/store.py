@@ -143,6 +143,7 @@ class ScheduleStore(IScheduleStore):
         from orionis.database.dialect import (
             build_engine_url,
             engine_options,
+            initialize_oracle_driver,
             missing_dependency_error,
             resolve_driver,
         )
@@ -160,6 +161,7 @@ class ScheduleStore(IScheduleStore):
             # Build the job store; the sync driver may be missing.
             from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 
+            initialize_oracle_driver(config)
             store = SQLAlchemyJobStore(
                 url=url,
                 tablename=database_store.table,

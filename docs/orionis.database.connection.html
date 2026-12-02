@@ -1177,6 +1177,16 @@
         
 
         
+            <div class="itemName"><code><a href="orionis.database.dialect.html#initialize_oracle_driver" class="internal-link" title="orionis.database.dialect.initialize_oracle_driver">initialize<wbr></wbr>_oracle<wbr></wbr>_driver</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="orionis.database.dialect.html#missing_dependency_error" class="internal-link" title="orionis.database.dialect.missing_dependency_error">missing<wbr></wbr>_dependency<wbr></wbr>_error</a></code>
             </div>
         
@@ -1188,6 +1198,16 @@
 
         
             <div class="itemName"><code><a href="orionis.database.dialect.html#resolve_driver" class="internal-link" title="orionis.database.dialect.resolve_driver">resolve<wbr></wbr>_driver</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.dialect.html#uses_threaded_engine" class="internal-link" title="orionis.database.dialect.uses_threaded_engine">uses<wbr></wbr>_threaded<wbr></wbr>_engine</a></code>
             </div>
         
 
@@ -1267,6 +1287,16 @@
 
         
             <div class="itemName"><code><a href="orionis.database.dialect.html#_MYSQL_UTC_SESSION" class="internal-link" title="orionis.database.dialect._MYSQL_UTC_SESSION">_MYSQL<wbr></wbr>_UTC<wbr></wbr>_SESSION</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.dialect.html#_ORACLE_MODE_LOCK" class="internal-link" title="orionis.database.dialect._ORACLE_MODE_LOCK">_ORACLE<wbr></wbr>_MODE<wbr></wbr>_LOCK</a></code>
             </div>
         
 
@@ -1405,7 +1435,7 @@
                     
                 </input>
 
-                <label class="lbl-toggle notExpandable" for="">
+                <label class="lbl-toggle" for="expandableItemId6194">
                     
                     
                 </label>
@@ -1422,8 +1452,31 @@
         
         
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.exceptions.html#database_error_label" class="internal-link" title="orionis.database.exceptions.database_error_label">database<wbr></wbr>_error<wbr></wbr>_label</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.exceptions.html#oracle_error_code" class="internal-link" title="orionis.database.exceptions.oracle_error_code">oracle<wbr></wbr>_error<wbr></wbr>_code</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -4192,7 +4245,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Connection</span>(<a href="orionis.database.contracts.IConnection.html" class="internal-link" title="orionis.database.contracts.IConnection">IConnection</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L128" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.Connection.__init__">Connection(name, config)</a></code></p><p><a href="classIndex.html#orionis.database.Connection">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Connection</span>(<a href="orionis.database.contracts.IConnection.html" class="internal-link" title="orionis.database.contracts.IConnection">IConnection</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L134" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.Connection.__init__">Connection(name, config)</a></code></p><p><a href="classIndex.html#orionis.database.Connection">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -4201,14 +4254,14 @@
 configuration, compiles query plans through <code><a href="orionis.database.SQLCompiler.html" class="internal-link">orionis.database.SQLCompiler</a></code>,
 and exposes only framework-owned types: dictionaries, integers,
 and result entities. Transactions are task-local and support
-nesting through savepoints when supported. Redshift uses the official
-blocking connector through a thread-backed Core engine; it does not
-support savepoints or returning server-generated identity values.</p>
+nesting through savepoints when supported. Oracle Thick and Redshift use
+blocking DBAPI connections through a thread-backed Core engine. Redshift
+does not support savepoints or returning server-generated identity values.</p>
 </div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id616">
+          <table class="children sortable" id="id617">
   
   
   <tr class="method">
@@ -4230,7 +4283,7 @@ support savepoints or returning server-generated identity values.</p>
     
     <td>Method</td>
     <td><code><a href="#_queryException" class="internal-link" title="orionis.database.Connection._queryException">_query<wbr></wbr>Exception</a></code></td>
-    <td>Build a query error containing only the connection name and error type.</td>
+    <td>Build a query error with the connection name and public diagnostic.</td>
   </tr><tr class="method">
     
     <td>Async Method</td>
@@ -4387,7 +4440,7 @@ support savepoints or returning server-generated identity values.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">config: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L144">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L150">
       
       (source)
     </a>
@@ -4416,7 +4469,7 @@ support savepoints or returning server-generated identity values.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_acquire</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">sqlite_immediate: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>AbstractAsyncContextManager[<wbr></wbr>AsyncConnection | ThreadedConnection] | _TransactionState</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L851">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L863">
       
       (source)
     </a>
@@ -4447,7 +4500,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_getEngine</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>AsyncEngine | ThreadedEngine</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L791">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L802">
       
       (source)
     </a>
@@ -4459,7 +4512,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Return the cached engine, creating and configuring it on first use.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.ext.asyncio.AsyncEngine</tt> | threaded.engine.ThreadedEngine</code></td><td class="fieldArgDesc">Native async engine or Redshift's thread-backed engine adapter.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.MissingDatabaseDependencyException.html" class="internal-link">orionis.database.MissingDatabaseDependencyException</a></code></td><td>If a required DBAPI package or registered dialect is unavailable.</td></tr></table></div>
+    <div><p>Return the cached engine, creating and configuring it on first use.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.ext.asyncio.AsyncEngine</tt> | threaded.engine.ThreadedEngine</code></td><td class="fieldArgDesc">Native async engine or a thread-backed engine for a blocking driver.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.MissingDatabaseDependencyException.html" class="internal-link">orionis.database.MissingDatabaseDependencyException</a></code></td><td>If a required DBAPI package or registered dialect is unavailable.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -4474,7 +4527,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_queryException</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">error: <code>SQLAlchemyError</code></span>) -&gt; <code><a href="orionis.database.QueryException.html" class="internal-link" title="orionis.database.QueryException">QueryException</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L999">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L1017">
       
       (source)
     </a>
@@ -4486,7 +4539,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Build a query error containing only the connection name and error type.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.exc.SQLAlchemyError</tt></code></td><td class="fieldArgDesc">Original SQLAlchemy error; only its class name is retained.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td class="fieldArgDesc">Framework exception without SQL, parameters, or the driver message.</td></tr></table></div>
+    <div><p>Build a query error with the connection name and public diagnostic.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.exc.SQLAlchemyError</tt></code></td><td class="fieldArgDesc">SQLAlchemy error with optional structured Oracle error codes.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.QueryException.html" class="internal-link">orionis.database.QueryException</a></code></td><td class="fieldArgDesc">Framework exception without SQL, parameters, or the driver message.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -4501,7 +4554,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_releaseIfSettled</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">state: <code>_TransactionState</code>, </span><span class="rst-sig-param">primary: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L1017">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L1036">
       
       (source)
     </a>
@@ -4528,7 +4581,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_run</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">connection: <code>AsyncConnection | ThreadedConnection</code>, </span><span class="rst-sig-param">statement: <code>Any</code>, </span><span class="rst-sig-param">parameters: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any] | Sequence[<wbr></wbr>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>CursorResult[<wbr></wbr>Any] | ThreadedResult</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L954">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L969">
       
       (source)
     </a>
@@ -4555,7 +4608,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_transactionState</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>_TransactionState | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L825">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L837">
       
       (source)
     </a>
@@ -4582,7 +4635,7 @@ Leave existing transactions and other database drivers unchanged.</td></tr></tab
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">begin</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L590">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L598">
       
       (source)
     </a>
@@ -4610,7 +4663,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">commit</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L643">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L654">
       
       (source)
     </a>
@@ -4637,7 +4690,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">createTable</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">table: <code>TableDefinition</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">if_not_exists: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L507">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L515">
       
       (source)
     </a>
@@ -4664,7 +4717,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>DeletePlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L391">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L399">
       
       (source)
     </a>
@@ -4691,7 +4744,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">disconnect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L767">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L778">
       
       (source)
     </a>
@@ -4718,7 +4771,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">dropTable</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">if_exists: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L549">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L557">
       
       (source)
     </a>
@@ -4746,7 +4799,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">execute</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sql: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">bindings: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L445">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L453">
       
       (source)
     </a>
@@ -4773,7 +4826,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">getName</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L192">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L198">
       
       (source)
     </a>
@@ -4800,7 +4853,7 @@ or an active transaction belongs to another task.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">insert</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>InsertPlan</code></span>) -&gt; <code>InsertResult</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L305">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L313">
       
       (source)
     </a>
@@ -4828,7 +4881,7 @@ reported only for single-row inserts when the driver provides one.</td></tr></ta
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">inTransaction</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L749">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L760">
       
       (source)
     </a>
@@ -4855,7 +4908,7 @@ reported only for single-row inserts when the driver provides one.</td></tr></ta
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">rollback</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L690">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L701">
       
       (source)
     </a>
@@ -4882,7 +4935,7 @@ reported only for single-row inserts when the driver provides one.</td></tr></ta
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">scalar</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code></span>) -&gt; <code>Any</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L418">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L426">
       
       (source)
     </a>
@@ -4909,7 +4962,7 @@ reported only for single-row inserts when the driver provides one.</td></tr></ta
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">select</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">query: <code>SelectPlan | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">bindings: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L267">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L275">
       
       (source)
     </a>
@@ -4937,7 +4990,7 @@ Return an empty list when no rows match.</td></tr></table><table class="fieldTab
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">statement</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">sql: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">bindings: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr>Any] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L474">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L482">
       
       (source)
     </a>
@@ -4966,7 +5019,7 @@ Return an empty list when no rows match.</td></tr></table><table class="fieldTab
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">supportsUniqueConstraints</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L203">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L209">
       
       (source)
     </a>
@@ -4993,7 +5046,7 @@ Return an empty list when no rows match.</td></tr></table><table class="fieldTab
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">toSql</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>SelectPlan</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">literal_binds: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L214">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L220">
       
       (source)
     </a>
@@ -5021,7 +5074,7 @@ may contain sensitive data; some types cannot be rendered literally.</td></tr></
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">transaction</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>ITransaction</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L737">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L748">
       
       (source)
     </a>
@@ -5049,7 +5102,7 @@ when its block raises an exception.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">update</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">plan: <code>UpdatePlan</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L364">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L372">
       
       (source)
     </a>
@@ -5075,7 +5128,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L141">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L147">
       
       (source)
     </a>
@@ -5102,7 +5155,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_compiler</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L180">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L186">
       
       (source)
     </a>
@@ -5129,7 +5182,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_config</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L176">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L182">
       
       (source)
     </a>
@@ -5156,7 +5209,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_engine</span>: <code>AsyncEngine | ThreadedEngine | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L178">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L184">
       
       (source)
     </a>
@@ -5183,7 +5236,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_name</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L174">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L180">
       
       (source)
     </a>
@@ -5210,7 +5263,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_tx_state</span>: <code>ContextVar[<wbr></wbr>_TransactionState | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L186">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/connection.py#L192">
       
       (source)
     </a>
@@ -5236,7 +5289,7 @@ when its block raises an exception.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 18:07:36.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

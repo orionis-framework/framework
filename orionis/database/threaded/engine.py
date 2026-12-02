@@ -5,7 +5,7 @@
 from __future__ import annotations
 from contextlib import asynccontextmanager
 from sqlalchemy.exc import SQLAlchemyError
-from orionis.database.exceptions import QueryException
+from orionis.database.exceptions import QueryException, database_error_label
 from orionis.database.threaded.connection import ThreadedConnection
 from orionis.database.threaded.worker import (
     ThreadedWorker,
@@ -60,9 +60,8 @@ class ThreadedEngine:
         try:
             return await ThreadedConnection.open(self.sync_engine)
         except SQLAlchemyError as error:
-            message = (  # NOSONAR(S1110) - Preserve multiline grouping.
-                f"Unable to open connection '{self._name}' ({type(error).__name__})."
-            )
+            diagnostic = database_error_label(error)
+            message = f"Unable to open connection '{self._name}' ({diagnostic})."
             raise QueryException(message) from None
 
     @asynccontextmanager
@@ -103,7 +102,7 @@ class ThreadedEngine:
         except SQLAlchemyError as error:
             message = (  # NOSONAR(S1110) - Preserve multiline grouping.
                 f"Unable to complete transaction on connection '{self._name}' "
-                f"({type(error).__name__})."
+                f"({database_error_label(error)})."
             )
             raise QueryException(message) from None
 
@@ -128,6 +127,7 @@ class ThreadedEngine:
                 await _complete_cleanup(worker.close(), primary)
         except SQLAlchemyError as error:
             message = (  # NOSONAR(S1110) - Preserve multiline grouping.
-                f"Unable to dispose connection '{self._name}' ({type(error).__name__})."
+                f"Unable to dispose connection '{self._name}' "
+                f"({database_error_label(error)})."
             )
             raise QueryException(message) from None

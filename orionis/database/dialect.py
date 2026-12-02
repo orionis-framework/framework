@@ -1,4 +1,4 @@
-# ruff: noqa: TC001, TC002, TC003
+# ruff: noqa: TC002, TC003
 # Retain engine and callback types for runtime annotation resolution.
 """Provide database operations.
 
@@ -8,14 +8,18 @@ Includes ``resolve_driver``, ``missing_dependency_error``, ``build_engine_url``,
 
 from __future__ import annotations
 from asyncio import create_task, ensure_future
+from importlib import import_module
 import re
+from threading import Lock
 from typing import Any, Protocol
 from sqlalchemy import URL, event
 from sqlalchemy.dialects import registry
 from sqlalchemy.pool import AsyncAdaptedQueuePool, QueuePool
 from orionis.database.exceptions import (
+    DatabaseException,
     MissingDatabaseDependencyException,
     UnsupportedDriverException,
+    oracle_error_code,
 )
 from orionis.database.threaded.worker import _wait_for_completion
 from collections.abc import Awaitable, Callable
@@ -86,6 +90,9 @@ both the async and sync driver together.
 # Default ODBC driver used for SQL Server connections.
 _DEFAULT_ODBC_DRIVER: str = "ODBC Driver 18 for SQL Server"
 """Default ODBC driver used for SQL Server connections."""
+
+_ORACLE_MODE_LOCK = Lock()
+"""Serialize mode selection for concurrent Oracle engine factories."""
 
 # Charset and collation identifiers accepted in session commands.
 _IDENTIFIER_PATTERN: re.Pattern[str] = re.compile(r"^\w+$", re.ASCII)
@@ -222,6 +229,76 @@ def resolve_driver(config: dict[str, Any]) -> str:
     return driver
 
 
+def uses_threaded_engine(config: dict[str, Any]) -> bool:
+    """
+    Select the worker-backed engine for drivers using a blocking DBAPI.
+
+    Parameters
+    ----------
+    config : dict
+        Validated connection configuration.
+
+    Returns
+    -------
+    bool
+        Whether the asynchronous connection API needs a worker-backed engine.
+    """
+    driver = resolve_driver(config)
+    return driver == "redshift" or (
+        driver == "oracle" and config.get("thick_mode") is True
+    )
+
+
+def initialize_oracle_driver(config: dict[str, Any]) -> None:
+    """
+    Select the process-wide python-oracledb mode when creating an Oracle engine.
+
+    Parameters
+    ----------
+    config : dict
+        Validated connection configuration.
+
+    Returns
+    -------
+    None
+        Complete when the driver is ready or another database was selected.
+
+    Raises
+    ------
+    orionis.database.DatabaseException
+        If the Oracle Client cannot load or the process already uses another mode.
+    """
+    if resolve_driver(config) != "oracle":
+        return
+    oracle = import_module("oracledb")
+    thick = config.get("thick_mode") is True
+    try:
+        with _ORACLE_MODE_LOCK:
+            if not thick:
+                oracle.enable_thin_mode()
+            elif oracle.is_thin_mode():
+                # Reuse any OCI client initialized by the host application.
+                oracle.init_oracle_client()
+    except oracle.Error as exc:
+        code = oracle_error_code(exc)
+    else:
+        return
+
+    if code == "DPI-1047":
+        message = (
+            "Oracle Thick mode could not load the Oracle Client libraries (DPI-1047). "
+            "Make a compatible Oracle Client available to the process."
+        )
+        raise MissingDatabaseDependencyException(message)
+    mode = "Thick" if thick else "Thin"
+    diagnostic = f" ({code})" if code else ""
+    message = (
+        f"Cannot initialize Oracle {mode} mode{diagnostic}. "
+        "All Oracle connections in one process must use the same driver mode."
+    )
+    raise DatabaseException(message)
+
+
 def missing_dependency_error(
     driver: str,
     cause: ImportError | NoSuchModuleError,
@@ -290,7 +367,8 @@ def build_engine_url(
             "orionis.database.redshift",
             "RedshiftDialect",
         )
-    dialects = _SYNC_DIALECTS if sync else _ASYNC_DIALECTS
+    blocking = sync or uses_threaded_engine(config)
+    dialects = _SYNC_DIALECTS if blocking else _ASYNC_DIALECTS
     dialect = dialects[driver]
     if driver == "sqlite":
         return _sqlite_url(config, dialect)
@@ -475,10 +553,11 @@ def configure_engine(
     """
     statements = _session_statements(config)
     driver = resolve_driver(config)
-    if (driver, engine.sync_engine.dialect.driver) in {
+    native_creator = (driver, engine.sync_engine.dialect.driver) in {
         ("sqlserver", "aioodbc"),
         ("oracle", "oracledb"),
-    }:
+    }
+    if native_creator and not isinstance(engine, ThreadedEngine):
         _configure_async_native_creation(engine, driver)
     sqlite = driver == "sqlite"
     mysql_async = driver == "mysql" and engine.sync_engine.dialect.driver == "aiomysql"

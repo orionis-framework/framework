@@ -118,6 +118,7 @@ class BootstrapDatabase(Database):
                 sid=Env.get("DB_SID", None),
                 dsn=Env.get("DB_DSN", None),
                 tns_name=Env.get("DB_TNS", None),
+                thick_mode=Env.get("DB_ORACLE_THICK_MODE", False),
                 encoding=Env.get("DB_ENCODING", OracleEncoding.AL32UTF8),
                 nencoding=Env.get("DB_NENCODING", OracleNencoding.AL16UTF16),
             ),

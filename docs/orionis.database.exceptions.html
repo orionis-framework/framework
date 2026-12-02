@@ -155,8 +155,31 @@
         
         
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#database_error_label" class="internal-link" title="orionis.database.exceptions.database_error_label">database<wbr></wbr>_error<wbr></wbr>_label</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#oracle_error_code" class="internal-link" title="orionis.database.exceptions.oracle_error_code">oracle<wbr></wbr>_error<wbr></wbr>_code</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -861,6 +884,16 @@
         
 
         
+            <div class="itemName"><code><a href="orionis.database.dialect.html#initialize_oracle_driver" class="internal-link" title="orionis.database.dialect.initialize_oracle_driver">initialize<wbr></wbr>_oracle<wbr></wbr>_driver</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="orionis.database.dialect.html#missing_dependency_error" class="internal-link" title="orionis.database.dialect.missing_dependency_error">missing<wbr></wbr>_dependency<wbr></wbr>_error</a></code>
             </div>
         
@@ -872,6 +905,16 @@
 
         
             <div class="itemName"><code><a href="orionis.database.dialect.html#resolve_driver" class="internal-link" title="orionis.database.dialect.resolve_driver">resolve<wbr></wbr>_driver</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.dialect.html#uses_threaded_engine" class="internal-link" title="orionis.database.dialect.uses_threaded_engine">uses<wbr></wbr>_threaded<wbr></wbr>_engine</a></code>
             </div>
         
 
@@ -951,6 +994,16 @@
 
         
             <div class="itemName"><code><a href="orionis.database.dialect.html#_MYSQL_UTC_SESSION" class="internal-link" title="orionis.database.dialect._MYSQL_UTC_SESSION">_MYSQL<wbr></wbr>_UTC<wbr></wbr>_SESSION</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.database.dialect.html#_ORACLE_MODE_LOCK" class="internal-link" title="orionis.database.dialect._ORACLE_MODE_LOCK">_ORACLE<wbr></wbr>_MODE<wbr></wbr>_LOCK</a></code>
             </div>
         
 
@@ -1106,8 +1159,31 @@
         
         
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#database_error_label" class="internal-link" title="orionis.database.exceptions.database_error_label">database<wbr></wbr>_error<wbr></wbr>_label</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#oracle_error_code" class="internal-link" title="orionis.database.exceptions.oracle_error_code">oracle<wbr></wbr>_error<wbr></wbr>_code</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -3887,14 +3963,82 @@
         </div>
 
         <div id="split-tables">
-          
+          <table class="children sortable" id="id563">
+  
+  
+  <tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#database_error_label" class="internal-link" title="orionis.database.exceptions.database_error_label">database<wbr></wbr>_error<wbr></wbr>_label</a></code></td>
+    <td>Describe a driver failure without rendering its message or bound parameters.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#oracle_error_code" class="internal-link" title="orionis.database.exceptions.oracle_error_code">oracle<wbr></wbr>_error<wbr></wbr>_code</a></code></td>
+    <td>Extract public Oracle codes from a driver error and its explicit causes.</td>
+  </tr>
+</table>
           
 
             
         </div>
 
         <div id="child-list">
-          
+          <div class="basefunction">
+  
+  
+  <a name="orionis.database.exceptions.database_error_label">
+    
+  </a>
+  <a name="database_error_label">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">database_error_label</span><span class="function-signature">(<span class="rst-sig-param">error: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/exceptions.py#L40">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#database_error_label" title="orionis.database.exceptions.database_error_label">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Describe a driver failure without rendering its message or bound parameters.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a></code></td><td class="fieldArgDesc">Exception raised during a database operation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exception class name with the public Oracle codes, when available.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.database.exceptions.oracle_error_code">
+    
+  </a>
+  <a name="oracle_error_code">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">oracle_error_code</span><span class="function-signature">(<span class="rst-sig-param">error: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/exceptions.py#L11">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#oracle_error_code" title="orionis.database.exceptions.oracle_error_code">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Extract public Oracle codes from a driver error and its explicit causes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a></code></td><td class="fieldArgDesc">SQLAlchemy or DBAPI exception from an Oracle operation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Distinct structured codes in causal order, or None if none are present.</td></tr></table></div>
+  </div>
+</div>
         </div>
       
       </main>
@@ -3905,7 +4049,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 18:07:36.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

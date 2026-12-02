@@ -289,6 +289,20 @@ class TestConfigurationRegressions(ConfigurationTestCase):
         self.assertIsNone(SQLite(busy_timeout=None).busy_timeout)
         self.assertEqual(Database(connections={}).default, "sqlite")
 
+    def testOracleThickModeRequiresAnExplicitBoolean(self) -> None:
+        """Preserve Thin mode by default and serialize an explicit mode choice.
+
+        Returns
+        -------
+        None
+            Check the default, explicitly configured Thick mode and invalid values.
+        """
+        self.assertFalse(Oracle().thick_mode)
+        self.assertTrue(Oracle(thick_mode=True).toDict()["thick_mode"])
+        for value in (0, 1, "false", "true"):
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                Oracle(thick_mode=value)
+
     def testMutableListsAreOwnedByEachConfiguration(self) -> None:
         """Separate instance state from caller-owned and environment-owned lists.
 

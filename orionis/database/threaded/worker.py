@@ -193,7 +193,7 @@ class ThreadedWorker:
         """Completion notices including each operation's late-result cleanup."""
         self._executor = ThreadPoolExecutor(
             max_workers=1,
-            thread_name_prefix="orionis-redshift",
+            thread_name_prefix="orionis-database",
         )
         """Executor produced by ``ThreadPoolExecutor``."""
 

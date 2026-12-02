@@ -159,7 +159,7 @@ class HttpClientOptions(TypedDict, total=False):
 
     allowed_origins: tuple[str, ...] | list[str]
     """
-    List the exact HTTPS origins authorized for outbound requests.
+    List the HTTP and HTTPS origins authorized for outbound requests.
     """
     clients: dict[str, http_client.HttpClientProfile | dict[str, object]]
     """

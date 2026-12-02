@@ -164,6 +164,16 @@
         
 
         
+            <div class="itemName"><code><a href="#_base_parts" class="internal-link" title="orionis.http.client.urls._base_parts">_base<wbr></wbr>_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#_check" class="internal-link" title="orionis.http.client.urls._check">_check</a></code>
             </div>
         
@@ -185,6 +195,16 @@
 
         
             <div class="itemName"><code><a href="#_parts" class="internal-link" title="orionis.http.client.urls._parts">_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#base_url" class="internal-link" title="orionis.http.client.urls.base_url">base<wbr></wbr>_url</a></code>
             </div>
         
 
@@ -243,7 +263,7 @@
         
 
         
-            <div class="itemName"><code><a href="#_HTTPS_PREFIX" class="internal-link" title="orionis.http.client.urls._HTTPS_PREFIX">_HTTPS<wbr></wbr>_PREFIX</a></code>
+            <div class="itemName"><code><a href="#_DEFAULT_PORTS" class="internal-link" title="orionis.http.client.urls._DEFAULT_PORTS">_DEFAULT<wbr></wbr>_PORTS</a></code>
             </div>
         
 
@@ -253,7 +273,7 @@
         
 
         
-            <div class="itemName"><code><a href="#_HTTPS_URL" class="internal-link" title="orionis.http.client.urls._HTTPS_URL">_HTTPS<wbr></wbr>_URL</a></code>
+            <div class="itemName"><code><a href="#_HTTP_URL" class="internal-link" title="orionis.http.client.urls._HTTP_URL">_HTTP<wbr></wbr>_URL</a></code>
             </div>
         
 
@@ -1692,6 +1712,16 @@
         
 
         
+            <div class="itemName"><code><a href="#_base_parts" class="internal-link" title="orionis.http.client.urls._base_parts">_base<wbr></wbr>_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#_check" class="internal-link" title="orionis.http.client.urls._check">_check</a></code>
             </div>
         
@@ -1713,6 +1743,16 @@
 
         
             <div class="itemName"><code><a href="#_parts" class="internal-link" title="orionis.http.client.urls._parts">_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#base_url" class="internal-link" title="orionis.http.client.urls.base_url">base<wbr></wbr>_url</a></code>
             </div>
         
 
@@ -1771,7 +1811,7 @@
         
 
         
-            <div class="itemName"><code><a href="#_HTTPS_PREFIX" class="internal-link" title="orionis.http.client.urls._HTTPS_PREFIX">_HTTPS<wbr></wbr>_PREFIX</a></code>
+            <div class="itemName"><code><a href="#_DEFAULT_PORTS" class="internal-link" title="orionis.http.client.urls._DEFAULT_PORTS">_DEFAULT<wbr></wbr>_PORTS</a></code>
             </div>
         
 
@@ -1781,7 +1821,7 @@
         
 
         
-            <div class="itemName"><code><a href="#_HTTPS_URL" class="internal-link" title="orionis.http.client.urls._HTTPS_URL">_HTTPS<wbr></wbr>_URL</a></code>
+            <div class="itemName"><code><a href="#_HTTP_URL" class="internal-link" title="orionis.http.client.urls._HTTP_URL">_HTTP<wbr></wbr>_URL</a></code>
             </div>
         
 
@@ -2845,7 +2885,7 @@
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Canonicalize and authorize outbound HTTPS destinations.</p>
+          <div><p>Canonicalize and authorize outbound HTTP and HTTPS destinations.</p>
 <p>Configuration and request builders compare the same normalized origins.</p>
 </div>
         </div>
@@ -2857,18 +2897,28 @@
   <tr class="function">
     
     <td>Function</td>
+    <td><code><a href="#_base_parts" class="internal-link" title="orionis.http.client.urls._base_parts">_base<wbr></wbr>_parts</a></code></td>
+    <td>Split a configured base URL into its origin and path prefix.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
     <td><code><a href="#_check" class="internal-link" title="orionis.http.client.urls._check">_check</a></code></td>
     <td>Reject empty, oversized or ambiguous destination strings.</td>
   </tr><tr class="function">
     
     <td>Function</td>
     <td><code><a href="#_normalize_path" class="internal-link" title="orionis.http.client.urls._normalize_path">_normalize<wbr></wbr>_path</a></code></td>
-    <td>Resolve literal dot segments without modifying encoded segments or slashes.</td>
+    <td>Encode a path and resolve literal dot segments, preserving encoded segments.</td>
   </tr><tr class="function">
     
     <td>Function</td>
     <td><code><a href="#_parts" class="internal-link" title="orionis.http.client.urls._parts">_parts</a></code></td>
-    <td>Split an HTTPS URL into normalized authority, path and query.</td>
+    <td>Split a destination into its canonical origin, path and query.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#base_url" class="internal-link" title="orionis.http.client.urls.base_url">base<wbr></wbr>_url</a></code></td>
+    <td>Normalize a configured base URL and retain its integration path.</td>
   </tr><tr class="function">
     
     <td>Function</td>
@@ -2878,7 +2928,7 @@
     
     <td>Function</td>
     <td><code><a href="#origin" class="internal-link" title="orionis.http.client.urls.origin">origin</a></code></td>
-    <td>Return a normalized, path-free HTTPS origin.</td>
+    <td>Extract the canonical origin of a configured base URL.</td>
   </tr><tr class="function">
     
     <td>Function</td>
@@ -2892,13 +2942,13 @@
   </tr><tr class="constant">
     
     <td>Constant</td>
-    <td><code><a href="#_HTTPS_PREFIX" class="internal-link" title="orionis.http.client.urls._HTTPS_PREFIX">_HTTPS<wbr></wbr>_PREFIX</a></code></td>
-    <td>Define the canonical HTTPS prefix for every authorized authority.</td>
+    <td><code><a href="#_DEFAULT_PORTS" class="internal-link" title="orionis.http.client.urls._DEFAULT_PORTS">_DEFAULT<wbr></wbr>_PORTS</a></code></td>
+    <td>Omit each scheme's default port from its canonical origin.</td>
   </tr><tr class="constant">
     
     <td>Constant</td>
-    <td><code><a href="#_HTTPS_URL" class="internal-link" title="orionis.http.client.urls._HTTPS_URL">_HTTPS<wbr></wbr>_URL</a></code></td>
-    <td>Match an absolute HTTPS URL and capture its authority, path and optional query.</td>
+    <td><code><a href="#_HTTP_URL" class="internal-link" title="orionis.http.client.urls._HTTP_URL">_HTTP<wbr></wbr>_URL</a></code></td>
+    <td>port input.</td>
   </tr><tr class="constant">
     
     <td>Constant</td>
@@ -2918,6 +2968,33 @@
 
         <div id="child-list">
           <div class="basefunction">
+  
+  
+  <a name="orionis.http.client.urls._base_parts">
+    
+  </a>
+  <a name="_base_parts">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_base_parts</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L207">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_base_parts" title="orionis.http.client.urls._base_parts">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Split a configured base URL into its origin and path prefix.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Configured HTTP(S) URL or IP address with a port and optional path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Canonical origin and encoded path prefix. The prefix is empty for a root URL.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
   
   
   <a name="orionis.http.client.urls._check">
@@ -2957,7 +3034,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_normalize_path</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L164">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L180">
       
       (source)
     </a>
@@ -2969,7 +3046,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Resolve literal dot segments without modifying encoded segments or slashes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL path with literal or encoded segments.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Path with literal dot segments resolved.</td></tr></table></div>
+    <div><p>Encode a path and resolve literal dot segments, preserving encoded segments.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL path with literal or encoded segments.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Encoded path with literal dot segments resolved.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
   
@@ -2996,7 +3073,34 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Split an HTTPS URL into normalized authority, path and query.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute HTTPS URL to split.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Normalized authority, path and unmodified query.</td></tr></table></div>
+    <div><p>Split a destination into its canonical origin, path and query.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute HTTP(S) URL or IP literal with an explicit port.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Canonical origin, path and unmodified query.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.http.client.urls.base_url">
+    
+  </a>
+  <a name="base_url">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">base_url</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L145">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#base_url" title="orionis.http.client.urls.base_url">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Normalize a configured base URL and retain its integration path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute HTTP(S) URL or IP:port, optionally followed by a path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Canonical base ready for a request path beginning with a slash.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
   
@@ -3011,7 +3115,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">destination</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">base: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">allowed: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L188">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L232">
       
       (source)
     </a>
@@ -3023,7 +3127,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Resolve one destination before attaching credentials.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or integration-relative path.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">base:</span><code>str | None</code></td><td class="fieldArgDesc">Selected integration origin, if present.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">allowed:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Canonical HTTPS origins permitted by the application.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Canonical URL under an authorized origin.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.exceptions.HttpDestinationException.html" class="internal-link" title="orionis.http.client.exceptions.HttpDestinationException">HttpDestinationException</a></code></td><td>If the URL is malformed or outside the configured origins.</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.exceptions.HttpSizeLimitException.html" class="internal-link" title="orionis.http.client.exceptions.HttpSizeLimitException">HttpSizeLimitException</a></code></td><td>If the source URL or its encoded form exceeds the byte budget.</td></tr></table></div>
+    <div><p>Resolve one destination before attaching credentials.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or integration-relative path.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">base:</span><code>str | None</code></td><td class="fieldArgDesc">Canonical base URL of the selected integration, if present.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">allowed:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Canonical HTTP and HTTPS origins permitted by the application.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Canonical URL under an authorized origin.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.exceptions.HttpDestinationException.html" class="internal-link" title="orionis.http.client.exceptions.HttpDestinationException">HttpDestinationException</a></code></td><td>If the URL is malformed or outside the configured origins.</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.exceptions.HttpSizeLimitException.html" class="internal-link" title="orionis.http.client.exceptions.HttpSizeLimitException">HttpSizeLimitException</a></code></td><td>If the source URL or its encoded form exceeds the byte budget.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
   
@@ -3038,7 +3142,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">origin</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L128">
       
       (source)
     </a>
@@ -3050,7 +3154,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Return a normalized, path-free HTTPS origin.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">HTTPS URL that must identify only an origin.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Normalized scheme and authority.</td></tr></table></div>
+    <div><p>Extract the canonical origin of a configured base URL.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Configured base URL, optionally including an integration path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Normalized scheme and authority.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
   
@@ -3065,7 +3169,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">origin_of_url</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L147">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L163">
       
       (source)
     </a>
@@ -3109,20 +3213,20 @@
 </div><div class="baseconstant">
   
   
-  <a name="orionis.http.client.urls._HTTPS_PREFIX">
+  <a name="orionis.http.client.urls._DEFAULT_PORTS">
     
   </a>
-  <a name="_HTTPS_PREFIX">
+  <a name="_DEFAULT_PORTS">
     
   </a>
   <div class="functionHeader">
     
-    <span class="py-defname">_HTTPS_PREFIX</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <span class="py-defname">_DEFAULT_PORTS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L24">
       
       (source)
     </a>
-    <a class="headerLink" href="#_HTTPS_PREFIX" title="orionis.http.client.urls._HTTPS_PREFIX">
+    <a class="headerLink" href="#_DEFAULT_PORTS" title="orionis.http.client.urls._DEFAULT_PORTS">
       
       
       ¶
@@ -3130,26 +3234,26 @@
   </div>
   <div class="functionBody">
     
-    <div><p>Define the canonical HTTPS prefix for every authorized authority.</p></div>
-    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">https://</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+    <div><p>Omit each scheme's default port from its canonical origin.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">http</span><span class="rst-variable-quote">'</span>: 80, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">https</span><span class="rst-variable-quote">'</span>: 443}</code></pre></td></tr></table>
   </div>
 </div><div class="baseconstant">
   
   
-  <a name="orionis.http.client.urls._HTTPS_URL">
+  <a name="orionis.http.client.urls._HTTP_URL">
     
   </a>
-  <a name="_HTTPS_URL">
+  <a name="_HTTP_URL">
     
   </a>
   <div class="functionHeader">
     
-    <span class="py-defname">_HTTPS_URL</span> =
+    <span class="py-defname">_HTTP_URL</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/urls.py#L28">
       
       (source)
     </a>
-    <a class="headerLink" href="#_HTTPS_URL" title="orionis.http.client.urls._HTTPS_URL">
+    <a class="headerLink" href="#_HTTP_URL" title="orionis.http.client.urls._HTTP_URL">
       
       
       ¶
@@ -3157,8 +3261,8 @@
   </div>
   <div class="functionBody">
     
-    <div><p>Match an absolute HTTPS URL and capture its authority, path and optional query.</p></div>
-    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/library/re.html#re.compile" class="intersphinx-link">re.compile</a>(r<span class="rst-variable-quote">'</span>https://<span class="rst-re-group">(</span><span class="rst-re-group">[</span><span class="rst-re-op">^</span>/\?#<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group">)</span><span class="rst-re-group">(</span>/<span class="rst-re-group">[</span><span class="rst-re-op">^</span>\?#<span class="rst-re-group">]</span><span class="rst-re-op">*</span><span class="rst-re-group">)</span><span class="rst-re-op">?</span><span class="rst-re-group">(?:</span>\?<span class="rst-re-group">(</span>.<span class="rst-re-op">*</span><span class="rst-re-group">)</span><span class="rst-re-group">)</span><span class="rst-re-op">?</span>\Z<span class="rst-variable-quote">'</span>,
+    <div><p>port input.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/library/re.html#re.compile" class="intersphinx-link">re.compile</a>(r<span class="rst-variable-quote">'</span><span class="rst-re-group">(?:</span><span class="rst-re-group">(</span>https<span class="rst-re-op">?</span><span class="rst-re-group">)</span>://<span class="rst-re-group">)</span><span class="rst-re-op">?</span><span class="rst-re-group">(</span><span class="rst-re-group">[</span><span class="rst-re-op">^</span>/\?#<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group">)</span><span class="rst-re-group">(</span>/<span class="rst-re-group">[</span><span class="rst-re-op">^</span>\?#<span class="rst-re-group">]</span><span class="rst-re-op">*</span><span class="rst-re-group">)</span><span class="rst-re-op">?</span><span class="rst-re-group">(?:</span>\?<span class="rst-re-group">(</span>.<span class="rst-re-op">*</span><span class="rst-re-group">)</span><span class="rst-re-group">)</span><span class="rst-re-op">?</span>\Z<span class="rst-variable-quote">'</span>,
            (<a href="https://docs.python.org/3/library/re.html#re.ASCII" class="intersphinx-link">re.ASCII</a> | <a href="https://docs.python.org/3/library/re.html#re.IGNORECASE" class="intersphinx-link">re.IGNORECASE</a>))</code></pre></td></tr></table>
   </div>
 </div><div class="baseconstant">
@@ -3227,7 +3331,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-01 19:09:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

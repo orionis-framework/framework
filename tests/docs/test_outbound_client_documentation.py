@@ -23,7 +23,7 @@ class TestOutboundClientDocumentation(unittest.TestCase):
 
     def testClientModelAndUrlPatternsProduceNoWarnings(self) -> None:
         """
-        Build the client model and render its HTTPS parsing expressions.
+        Build the client model and render its HTTP URL and authority expressions.
 
         Returns
         -------
@@ -44,6 +44,6 @@ class TestOutboundClientDocumentation(unittest.TestCase):
         with redirect_stdout(diagnostics):
             builder.addModule(source)
             builder.buildModules()
-            for name in ("client.urls._HTTPS_URL", "client.urls._AUTHORITY"):
+            for name in ("client.urls._HTTP_URL", "client.urls._AUTHORITY"):
                 flatten(epydoc2stan.format_constant_value(system.allobjects[name]))
         self.assertEqual(system.violations, 0, diagnostics.getvalue())

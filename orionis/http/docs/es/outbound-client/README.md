@@ -2,6 +2,8 @@
 
 **Estado de la v1:** implementada sobre Orionis 1.9.0, rama `1.x`, con Python 3.14+. Este documento conserva el diseño y los criterios de aceptación acordados a partir del commit `931f5fe96`. Para configurar una integración y hacer la primera petición, consulta la [guía de uso](../http-client.md).
 
+La política de destinos evolucionó después de la v1 descrita aquí. El cliente actual admite orígenes HTTP y HTTPS, direcciones IP con puerto y prefijos de ruta en `base_url`. La autorización sigue vinculada al esquema, al host y al puerto.
+
 La primera entrega debe permitir que un controlador, un comando o un proceso sin servidor consulte una integración, obtenga una respuesta con tamaño acotado y libere sus recursos incluso si se cancela la operación. El punto de entrada será `Http`, con el mismo servicio disponible por inyección como `IHttpManager`. HTTPX se ocupará de las conexiones. Orionis será responsable de autorizar el destino, aislar credenciales, fijar los presupuestos y cerrar el pool en el loop que lo abrió.
 
 La seguridad se aprueba por propiedades observables. Por ejemplo, un destino denegado debe producir **cero conexiones**, una respuesta con dos cookies debe producir **cero cookies** en el envío siguiente y el último propietario de un pool debe cerrarlo **exactamente una vez**. La confianza en los destinos, los certificados y las reglas de salida del despliegue también forma parte de la garantía.

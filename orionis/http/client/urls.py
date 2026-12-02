@@ -1,5 +1,5 @@
 """
-Canonicalize and authorize outbound HTTPS destinations.
+Canonicalize and authorize outbound HTTP and HTTPS destinations.
 
 Configuration and request builders compare the same normalized origins.
 """
@@ -7,8 +7,8 @@ Configuration and request builders compare the same normalized origins.
 from __future__ import annotations
 
 import re
-from ipaddress import IPv6Address
-from urllib.parse import quote, urlsplit, urlunsplit
+from ipaddress import IPv4Address, IPv6Address
+from urllib.parse import quote, urlsplit
 
 import idna
 
@@ -21,16 +21,16 @@ MAX_URL_BYTES = 8192
 """
 Limit the length of an outgoing URL and its encoded request target.
 """
-_HTTPS_PREFIX = "https://"
+_DEFAULT_PORTS = {"http": 80, "https": 443}
 """
-Define the canonical HTTPS prefix for every authorized authority.
+Omit each scheme's default port from its canonical origin.
 """
-_HTTPS_URL = re.compile(
-    r"https://([^/?#]+)(/[^?#]*)?(?:\?(.*))?\Z",
+_HTTP_URL = re.compile(
+    r"(?:(https?)://)?([^/?#]+)(/[^?#]*)?(?:\?(.*))?\Z",
     re.ASCII | re.IGNORECASE,
 )
 """
-Match an absolute HTTPS URL and capture its authority, path and optional query.
+Capture scheme, authority, path and query, including schemeless IP:port input.
 """
 _AUTHORITY = re.compile(r"(?:\[([\da-fA-F:.]+)\]|[^:]+\b)(?::(\d{1,5}))?\Z")
 """
@@ -74,24 +74,24 @@ def _check(value: str) -> None:
 
 def _parts(value: str) -> tuple[str, str, str]:
     """
-    Split an HTTPS URL into normalized authority, path and query.
+    Split a destination into its canonical origin, path and query.
 
     Parameters
     ----------
     value : str
-        Absolute HTTPS URL to split.
+        Absolute HTTP(S) URL or IP literal with an explicit port.
 
     Returns
     -------
     tuple[str, str, str]
-        Normalized authority, path and unmodified query.
+        Canonical origin, path and unmodified query.
     """
     _check(value)
-    matched = _HTTPS_URL.fullmatch(value)
+    matched = _HTTP_URL.fullmatch(value)
     if matched is None:
-        msg = "Invalid HTTPS URL."
+        msg = "Invalid HTTP URL."
         raise HttpDestinationException(msg)
-    authority, path, query = matched.groups(default="")
+    scheme, authority, path, query = matched.groups(default="")
     # Preserve Unicode host boundaries and require ASCII inside IP literals and ports.
     syntax = _AUTHORITY.fullmatch(authority)
     if (
@@ -100,48 +100,64 @@ def _parts(value: str) -> tuple[str, str, str]:
         or syntax is None
         or not all(part.isascii() for part in syntax.groups(default=""))
     ):
-        msg = "Invalid HTTPS authority."
+        msg = "Invalid HTTP authority."
         raise HttpDestinationException(msg)
     try:
         # urlsplit caches inputs. Only supply the public authority, never query values.
-        parts = urlsplit(_HTTPS_PREFIX + authority)
+        parts = urlsplit("//" + authority)
         host = parts.hostname
-        if not host:
+        port = parts.port
+        if not host or port == 0 or (not scheme and port is None):
             raise ValueError
         if parts.netloc.startswith("["):
             host = f"[{IPv6Address(host).compressed}]"
+        elif not scheme:
+            host = str(IPv4Address(host))
         else:
             host = idna.encode(host, uts46=True, std3_rules=True).decode("ascii")
-        port = parts.port
-        if port == 0:
-            raise ValueError
     except ValueError:
-        msg = "Invalid HTTPS origin."
+        msg = "Invalid HTTP origin."
     else:
-        authority = host if port in (443, None) else f"{host}:{port}"
-        return authority, path, query
+        scheme = scheme.lower() or "http"
+        if port is not None and port != _DEFAULT_PORTS[scheme]:
+            host = f"{host}:{port}"
+        return f"{scheme}://{host}", path, query
     raise HttpDestinationException(msg)
 
 
 def origin(value: str) -> str:
     """
-    Return a normalized, path-free HTTPS origin.
+    Extract the canonical origin of a configured base URL.
 
     Parameters
     ----------
     value : str
-        HTTPS URL that must identify only an origin.
+        Configured base URL, optionally including an integration path.
 
     Returns
     -------
     str
         Normalized scheme and authority.
     """
-    authority, path, _ = _parts(value)
-    if path not in ("", "/") or "?" in value:
-        msg = "A base URL must be an HTTPS origin."
-        raise HttpDestinationException(msg)
-    return _HTTPS_PREFIX + authority
+    return _base_parts(value)[0]
+
+
+def base_url(value: str) -> str:
+    """
+    Normalize a configured base URL and retain its integration path.
+
+    Parameters
+    ----------
+    value : str
+        Absolute HTTP(S) URL or IP:port, optionally followed by a path.
+
+    Returns
+    -------
+    str
+        Canonical base ready for a request path beginning with a slash.
+    """
+    base, path = _base_parts(value)
+    return base + path
 
 
 def origin_of_url(value: str) -> str:
@@ -158,12 +174,12 @@ def origin_of_url(value: str) -> str:
     str
         Normalized scheme and authority.
     """
-    return _HTTPS_PREFIX + _parts(value)[0]
+    return _parts(value)[0]
 
 
 def _normalize_path(path: str) -> str:
     """
-    Resolve literal dot segments without modifying encoded segments or slashes.
+    Encode a path and resolve literal dot segments, preserving encoded segments.
 
     Parameters
     ----------
@@ -173,8 +189,11 @@ def _normalize_path(path: str) -> str:
     Returns
     -------
     str
-        Path with literal dot segments resolved.
+        Encoded path with literal dot segments resolved.
     """
+    if _INVALID_ESCAPE.search(path):
+        msg = "Malformed percent escape in HTTP destination."
+        raise HttpDestinationException(msg)
     segments: list[str] = []
     for part in path.split("/")[1:]:
         if part == "..":
@@ -182,7 +201,32 @@ def _normalize_path(path: str) -> str:
                 segments.pop()
         elif part != ".":
             segments.append(part)
-    return "/" + "/".join(segments)
+    return quote("/" + "/".join(segments), safe="/!$&'()*+,;=:@%~-._")
+
+
+def _base_parts(value: str) -> tuple[str, str]:
+    """
+    Split a configured base URL into its origin and path prefix.
+
+    Parameters
+    ----------
+    value : str
+        Configured HTTP(S) URL or IP address with a port and optional path.
+
+    Returns
+    -------
+    tuple[str, str]
+        Canonical origin and encoded path prefix. The prefix is empty for a root URL.
+    """
+    base, path, _ = _parts(value)
+    if "?" in value:
+        msg = "A base URL cannot contain a query."
+        raise HttpDestinationException(msg)
+    prefix = _normalize_path(path).rstrip("/")
+    if len(base) + len(prefix) > MAX_URL_BYTES:
+        msg = "request"
+        raise HttpSizeLimitException(msg)
+    return base, prefix
 
 
 def destination(value: str, base: str | None, allowed: frozenset[str]) -> str:
@@ -194,9 +238,9 @@ def destination(value: str, base: str | None, allowed: frozenset[str]) -> str:
     value : str
         Absolute URL or integration-relative path.
     base : str | None
-        Selected integration origin, if present.
+        Canonical base URL of the selected integration, if present.
     allowed : frozenset[str]
-        Canonical HTTPS origins permitted by the application.
+        Canonical HTTP and HTTPS origins permitted by the application.
 
     Returns
     -------
@@ -216,16 +260,16 @@ def destination(value: str, base: str | None, allowed: frozenset[str]) -> str:
             msg = "A bound client requires an absolute path."
             raise HttpDestinationException(msg)
         value = base + value
-    authority, path, query = _parts(value)
-    if _HTTPS_PREFIX + authority not in allowed:
+    resolved_origin, path, query = _parts(value)
+    if resolved_origin not in allowed:
         msg = "HTTP origin is not authorized."
         raise HttpDestinationException(msg)
-    if _INVALID_ESCAPE.search(path + query):
+    if _INVALID_ESCAPE.search(query):
         msg = "Malformed percent escape in HTTP destination."
         raise HttpDestinationException(msg)
-    path = quote(_normalize_path(path), safe="/!$&'()*+,;=:@%~-._")
-    query = quote(query, safe="/?!$&'()*+,;=:@%~-._")
-    result = urlunsplit(("https", authority, path, query, ""))
+    result = resolved_origin + _normalize_path(path)
+    if query:
+        result += "?" + quote(query, safe="/?!$&'()*+,;=:@%~-._")
     if len(result) > MAX_URL_BYTES:
         msg = "request"
         raise HttpSizeLimitException(msg)

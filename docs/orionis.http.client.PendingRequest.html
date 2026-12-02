@@ -1822,6 +1822,16 @@
         
 
         
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_base_parts" class="internal-link" title="orionis.http.client.urls._base_parts">_base<wbr></wbr>_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="orionis.http.client.urls.html#_check" class="internal-link" title="orionis.http.client.urls._check">_check</a></code>
             </div>
         
@@ -1843,6 +1853,16 @@
 
         
             <div class="itemName"><code><a href="orionis.http.client.urls.html#_parts" class="internal-link" title="orionis.http.client.urls._parts">_parts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#base_url" class="internal-link" title="orionis.http.client.urls.base_url">base<wbr></wbr>_url</a></code>
             </div>
         
 
@@ -1901,7 +1921,7 @@
         
 
         
-            <div class="itemName"><code><a href="orionis.http.client.urls.html#_HTTPS_PREFIX" class="internal-link" title="orionis.http.client.urls._HTTPS_PREFIX">_HTTPS<wbr></wbr>_PREFIX</a></code>
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_DEFAULT_PORTS" class="internal-link" title="orionis.http.client.urls._DEFAULT_PORTS">_DEFAULT<wbr></wbr>_PORTS</a></code>
             </div>
         
 
@@ -1911,7 +1931,7 @@
         
 
         
-            <div class="itemName"><code><a href="orionis.http.client.urls.html#_HTTPS_URL" class="internal-link" title="orionis.http.client.urls._HTTPS_URL">_HTTPS<wbr></wbr>_URL</a></code>
+            <div class="itemName"><code><a href="orionis.http.client.urls.html#_HTTP_URL" class="internal-link" title="orionis.http.client.urls._HTTP_URL">_HTTP<wbr></wbr>_URL</a></code>
             </div>
         
 
@@ -3013,7 +3033,7 @@
     
     <td>Method</td>
     <td><code><a href="#baseUrl" class="internal-link" title="orionis.http.client.PendingRequest.baseUrl">base<wbr></wbr>Url</a></code></td>
-    <td>Bind to an authorized origin for subsequent relative paths.</td>
+    <td>Bind a base URL for subsequent request paths.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -3272,7 +3292,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Bind to an authorized origin for subsequent relative paths.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">origin:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact HTTPS origin allowed by application configuration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.PendingRequest.html" class="internal-link" title="orionis.http.client.PendingRequest">PendingRequest</a></code></td><td class="fieldArgDesc">Independent chain carrying the resulting settings.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpDestinationException</code></td><td>If the origin is invalid, unauthorized or already bound elsewhere.</td></tr></table></div>
+    <div><p>Bind a base URL for subsequent request paths.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">origin:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Base URL on an authorized origin, optionally including a path prefix.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.PendingRequest.html" class="internal-link" title="orionis.http.client.PendingRequest">PendingRequest</a></code></td><td class="fieldArgDesc">Independent chain carrying the resulting settings.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpDestinationException</code></td><td>If the base is invalid, unauthorized or already bound elsewhere.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3353,7 +3373,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one DELETE request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one DELETE request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3380,7 +3400,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one GET request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one GET request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3407,7 +3427,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one HEAD request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one HEAD request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3434,7 +3454,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one OPTIONS request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one OPTIONS request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3461,7 +3481,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one PATCH request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one PATCH request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3488,7 +3508,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one POST request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one POST request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3515,7 +3535,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one PUT request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
+    <div><p>Send one PUT request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3542,7 +3562,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Send one safe, idempotent QUERY with its explicitly typed content.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpRequestException</code></td><td>If query content is absent or raw bytes lack a concrete media type.</td></tr></table></div>
+    <div><p>Send one safe, idempotent QUERY with its explicitly typed content.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpRequestException</code></td><td>If query content is absent or raw bytes lack a concrete media type.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3569,7 +3589,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Prepare and send a single HTTP attempt.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">HTTP method for this attempt.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound origin.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpRequestException</code></td><td>If the destination, body or headers violate the request policy.</td></tr><tr><td class="fieldArgContainer"><code>HttpCapacityException</code></td><td>If the admission queue or the preparation workers are at capacity.</td></tr><tr><td class="fieldArgContainer"><code>HttpTransportException</code></td><td>If an I/O phase fails or the request deadline expires.</td></tr><tr><td class="fieldArgContainer"><code>HttpSizeLimitException</code></td><td>If the request or response exceeds its configured byte limit.</td></tr></table></div>
+    <div><p>Prepare and send a single HTTP attempt.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">HTTP method for this attempt.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Absolute URL or path relative to the bound base URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**options:</span><code><a href="orionis.http.client.request.RequestOptions.html" class="internal-link">orionis.http.client.request.RequestOptions</a></code></td><td class="fieldArgDesc">Query, headers and body arguments supplied to the terminal.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.client.ClientResponse.html" class="internal-link" title="orionis.http.client.ClientResponse">ClientResponse</a></code></td><td class="fieldArgDesc">Detached status, headers and bounded response body.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>HttpRequestException</code></td><td>If the destination, body or headers violate the request policy.</td></tr><tr><td class="fieldArgContainer"><code>HttpCapacityException</code></td><td>If the admission queue or the preparation workers are at capacity.</td></tr><tr><td class="fieldArgContainer"><code>HttpTransportException</code></td><td>If an I/O phase fails or the request deadline expires.</td></tr><tr><td class="fieldArgContainer"><code>HttpSizeLimitException</code></td><td>If the request or response exceeds its configured byte limit.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -3771,7 +3791,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-01 19:09:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-02 16:01:55.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -31,6 +31,7 @@ from orionis.http.client.request import (
 from orionis.http.client.runtime import runtime_for
 from orionis.http.client.testing.fake import FakeContext, fake_response
 from orionis.http.client.transports.httpx import create_transport
+from orionis.http.client.urls import origin_of_url
 from orionis.support.concurrency import WorkQueueFullError, threaded
 
 if TYPE_CHECKING:
@@ -142,14 +143,14 @@ class HttpManager(IHttpManager):
 
     def requireOrigin(self, new: str, current: str | None) -> None:
         """
-        Verify an origin before binding a chain to it.
+        Verify the origin and base URL before binding a chain.
 
         Parameters
         ----------
         new : str
-            Normalized origin requested by the builder.
+            Normalized base URL requested by the builder.
         current : str | None
-            Previously bound origin, if any.
+            Previously bound base URL, if any.
 
         Returns
         -------
@@ -159,9 +160,11 @@ class HttpManager(IHttpManager):
         Raises
         ------
         HttpDestinationException
-            If the requested origin is unauthorized or differs from the bound origin.
+            If the origin is unauthorized or the chain already uses another base URL.
         """
-        if new not in self._allowed or (current is not None and new != current):
+        if origin_of_url(new) not in self._allowed or (
+            current is not None and new != current
+        ):
             msg = "HTTP origin is not authorized for this chain."
             raise HttpDestinationException(msg)
 
@@ -257,7 +260,7 @@ class HttpManager(IHttpManager):
         method : str
             HTTP method for this attempt.
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         options : RequestOptions
             Query, headers and body arguments supplied to the terminal.
 

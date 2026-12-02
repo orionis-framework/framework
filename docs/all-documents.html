@@ -4867,7 +4867,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Canonicalize and authorize outbound HTTPS destinations.</div>
+            <div class="summary">Canonicalize and authorize outbound HTTP and HTTPS destinations.</div>
           </li><li id="orionis.http.contracts">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.contracts</div>
@@ -16044,22 +16044,22 @@
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Limit the length of an outgoing URL and its encoded request target.</div>
-          </li><li id="orionis.http.client.urls._HTTPS_PREFIX">
+          </li><li id="orionis.http.client.urls._DEFAULT_PORTS">
             
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._HTTPS<wbr></wbr>_PREFIX</div>
-            <div class="url">orionis.http.client.urls.html#_HTTPS_PREFIX</div>
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._DEFAULT<wbr></wbr>_PORTS</div>
+            <div class="url">orionis.http.client.urls.html#_DEFAULT_PORTS</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Define the canonical HTTPS prefix for every authorized authority.</div>
-          </li><li id="orionis.http.client.urls._HTTPS_URL">
+            <div class="summary">Omit each scheme's default port from its canonical origin.</div>
+          </li><li id="orionis.http.client.urls._HTTP_URL">
             
-            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._HTTPS<wbr></wbr>_URL</div>
-            <div class="url">orionis.http.client.urls.html#_HTTPS_URL</div>
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._HTTP<wbr></wbr>_URL</div>
+            <div class="url">orionis.http.client.urls.html#_HTTP_URL</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Match an absolute HTTPS URL and capture its authority, path and optional query.</div>
+            <div class="summary">port input.</div>
           </li><li id="orionis.http.client.urls._AUTHORITY">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._AUTHORITY</div>
@@ -16091,7 +16091,7 @@
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Split an HTTPS URL into normalized authority, path and query.</div>
+            <div class="summary">Split a destination into its canonical origin, path and query.</div>
           </li><li id="orionis.http.client.urls.origin">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>.origin</div>
@@ -16099,7 +16099,15 @@
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Return a normalized, path-free HTTPS origin.</div>
+            <div class="summary">Extract the canonical origin of a configured base URL.</div>
+          </li><li id="orionis.http.client.urls.base_url">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>.base<wbr></wbr>_url</div>
+            <div class="url">orionis.http.client.urls.html#base_url</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Normalize a configured base URL and retain its integration path.</div>
           </li><li id="orionis.http.client.urls.origin_of_url">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>.origin<wbr></wbr>_of<wbr></wbr>_url</div>
@@ -16115,7 +16123,15 @@
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Resolve literal dot segments without modifying encoded segments or slashes.</div>
+            <div class="summary">Encode a path and resolve literal dot segments, preserving encoded segments.</div>
+          </li><li id="orionis.http.client.urls._base_parts">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>._base<wbr></wbr>_parts</div>
+            <div class="url">orionis.http.client.urls.html#_base_parts</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Split a configured base URL into its origin and path prefix.</div>
           </li><li id="orionis.http.client.urls.destination">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.urls<wbr></wbr>.destination</div>
@@ -16219,7 +16235,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Canonical origin bound to this chain, if configured.</div>
+            <div class="summary">Canonical base URL bound to this chain, if configured.</div>
           </li><li id="orionis.http.client.request.Settings.headers">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.request<wbr></wbr>.<wbr></wbr>Settings<wbr></wbr>.headers</div>
@@ -16675,7 +16691,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">List the exact HTTPS origins authorized for outbound requests.</div>
+            <div class="summary">Authorize the scheme, host and port of each configured URL.</div>
           </li><li id="orionis.foundation.config.http_client.HttpClientConfig.clients">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.http<wbr></wbr>_client<wbr></wbr>.<wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Config<wbr></wbr>.clients</div>
@@ -16803,7 +16819,7 @@
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Configure a named HTTP client for one authorized HTTPS origin.</div>
+            <div class="summary">Configure a named HTTP client for one authorized HTTP or HTTPS origin.</div>
           </li><li id="orionis.foundation.config.http_client.HttpClientProfile.base_url">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.http<wbr></wbr>_client<wbr></wbr>.<wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Profile<wbr></wbr>.base<wbr></wbr>_url</div>
@@ -16811,7 +16827,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Exact HTTPS origin listed in the application's allowed origins.</div>
+            <div class="summary">URL on an allowed origin, with an optional path prefix for requests.</div>
           </li><li id="orionis.foundation.config.http_client.HttpClientProfile.headers">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.http<wbr></wbr>_client<wbr></wbr>.<wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Profile<wbr></wbr>.headers</div>
@@ -19083,7 +19099,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">List the exact HTTPS origins authorized for outbound requests.</div>
+            <div class="summary">List the HTTP and HTTPS origins authorized for outbound requests.</div>
           </li><li id="orionis.foundation.config.options.HttpClientOptions.clients">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Http<wbr></wbr>Client<wbr></wbr>Options<wbr></wbr>.clients</div>
@@ -75958,7 +75974,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Verify an origin before binding a chain to it.</div>
+            <div class="summary">Verify the origin and base URL before binding a chain.</div>
           </li><li id="orionis.http.client.HttpManager.client">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.<wbr></wbr>Http<wbr></wbr>Manager<wbr></wbr>.client</div>
@@ -76038,7 +76054,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Bind to an authorized origin for subsequent relative paths.</div>
+            <div class="summary">Bind a base URL for subsequent request paths.</div>
           </li><li id="orionis.http.client.PendingRequest.withHeaders">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.client<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Request<wbr></wbr>.with<wbr></wbr>Headers</div>

@@ -156,7 +156,7 @@ class Configuration(BaseEntity):
     http_client: HttpClientConfig | dict = field(
         default_factory=HttpClientConfig,
         metadata={
-            "description": "Outbound HTTPS integrations and resource limits.",
+            "description": "Outbound HTTP integrations and resource limits.",
             "default": lambda: HttpClientConfig().toDict(),
         },
     )

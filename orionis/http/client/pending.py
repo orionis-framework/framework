@@ -17,7 +17,7 @@ from orionis.http.client.request import (
     seconds as validate_seconds,
     user_headers,
 )
-from orionis.http.client.urls import origin as normalize_origin
+from orionis.http.client.urls import base_url
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -66,12 +66,12 @@ class PendingRequest:
 
     def baseUrl(self, origin: str) -> PendingRequest:
         """
-        Bind to an authorized origin for subsequent relative paths.
+        Bind a base URL for subsequent request paths.
 
         Parameters
         ----------
         origin : str
-            Exact HTTPS origin allowed by application configuration.
+            Base URL on an authorized origin, optionally including a path prefix.
 
         Returns
         -------
@@ -81,9 +81,9 @@ class PendingRequest:
         Raises
         ------
         HttpDestinationException
-            If the origin is invalid, unauthorized or already bound elsewhere.
+            If the base is invalid, unauthorized or already bound elsewhere.
         """
-        base = normalize_origin(origin)
+        base = base_url(origin)
         self._manager.requireOrigin(base, self._settings.base)
         return PendingRequest(self._manager, replace(self._settings, base=base))
 
@@ -288,7 +288,7 @@ class PendingRequest:
         method : str
             HTTP method for this attempt.
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -317,7 +317,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -339,7 +339,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -362,7 +362,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -384,7 +384,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -402,7 +402,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -420,7 +420,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -442,7 +442,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 
@@ -464,7 +464,7 @@ class PendingRequest:
         Parameters
         ----------
         url : str
-            Absolute URL or path relative to the bound origin.
+            Absolute URL or path relative to the bound base URL.
         **options : orionis.http.client.request.RequestOptions
             Query, headers and body arguments supplied to the terminal.
 

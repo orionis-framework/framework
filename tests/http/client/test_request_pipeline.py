@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import SimpleNamespace
 from orionis.test import TestCase
 from tests.http.test_support import replace_attribute
 from orionis.http.client import manager as http_module
@@ -209,6 +210,30 @@ class TestRequestPipeline(TestCase):
             with self.assertRaises(HttpDestinationException):
                 await self.crm.get("/people?name=%\uff12A")
             fake.assertSentCount(0)
+
+    async def testIpPortDestinationsUseTheAuthorizedHttpOrigin(self) -> None:
+        """Resolve IP and port targets through direct, bound and named clients."""
+        for host in ("192.0.2.10", "[::1]"):
+            with self.subTest(host=host):
+                service = f"{host}:8080/swm-api-net2"
+                policy = {
+                    "allowed_origins": [service],
+                    "clients": {"service": {"base_url": service}},
+                }
+                app = SimpleNamespace(config={"http_client": policy}.get)
+                manager = HttpManager(app)
+                url = "http://" + service + "/status?page=1"
+                async with manager.fake({("GET", url): manager.response("ok")}) as fake:
+                    await manager.get(service + "/status?page=1")
+                    await manager.baseUrl(service).get("/status", params={"page": "1"})
+                    await manager.client("service").get("/status?page=1")
+                    for target in (
+                        "https://" + service + "/status",
+                        f"http://{host}:8081/status",
+                    ):
+                        with self.assertRaises(HttpDestinationException):
+                            await manager.get(target)
+                    fake.assertSentCount(3)
 
     async def testChainsDoNotShareCredentialsOrCallerData(self) -> None:
         """

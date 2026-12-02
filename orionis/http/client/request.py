@@ -71,7 +71,7 @@ class Settings:
     client : str
         Name of the configured integration used for diagnostics.
     base : str or None
-        Canonical origin bound to this chain, if configured.
+        Canonical base URL bound to this chain, if configured.
     headers : Headers
         Header fields inherited by the next request.
     timeouts : Timeouts
@@ -807,11 +807,11 @@ def prepare(
     settings : Settings
         Immutable policy of the selected request chain.
     allowed : frozenset[str]
-        Canonical HTTPS origins permitted by the application.
+        Canonical HTTP and HTTPS origins permitted by the application.
     method : str
         HTTP method for this attempt.
     url : str
-        Absolute URL or path relative to the bound origin.
+        Absolute URL or path relative to the bound base URL.
     options : RequestOptions
         Query, headers and body arguments supplied to the terminal.
 

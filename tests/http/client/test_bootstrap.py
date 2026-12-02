@@ -291,6 +291,25 @@ class LocalHttp(HttpClientConfig):
                     )
                 self.assertNotIn("SECRET_EXAMPLE", str(error.exception))
 
+    def testHttpOriginsAndProfilePathsSurviveConfigurationDiscovery(self) -> None:
+        """Normalize default ports and preserve the service path of a named client."""
+        for policy in (HttpClientConfig, BootstrapHttpClient):
+            with self.subTest(policy=policy.__name__):
+                service = "http://192.0.2.10/swm-api-net2"
+                config = policy(
+                    allowed_origins=[
+                        service, "192.0.2.10:80", "http://192.0.2.10:443",
+                        "[::1]:8080", "HTTP://API.example:80",
+                    ],
+                    clients={"service": HttpClientProfile(base_url=service)},
+                )
+                self.assertEqual(config.allowed_origins, (
+                    "http://192.0.2.10", "http://192.0.2.10:443", "http://[::1]:8080",
+                    "http://api.example",
+                ))
+                self.assertEqual(config.clients["service"]["base_url"], service)
+                self.assertEqual(policy(**config.toDict()), config)
+
     def testInvalidPoliciesAreRejectedWithoutSensitiveDiagnostics(self) -> None:
         """
         Check numeric bounds, profile ceilings, reserved headers and destinations.
@@ -302,7 +321,10 @@ class LocalHttp(HttpClientConfig):
         for values in (
             {"unsupported": True},
             {"allowed_origins": _ORIGIN},
-            {"allowed_origins": ["http://crm.example.com"]},
+            {"allowed_origins": ["ftp://crm.example.com"]},
+            {"allowed_origins": ["crm.example.com:8080"]},
+            {"allowed_origins": ["http://crm.example.com/api?version=1"]},
+            {"allowed_origins": ["http://crm.example.com/api#section"]},
             {"connect_timeout": True},
             {"deadline": float("nan")},
             {"read_timeout": float("inf")},
@@ -313,6 +335,7 @@ class LocalHttp(HttpClientConfig):
             {"max_keepalive_connections": 33},
             {"max_connections": 0},
             {"clients": {"crm": {"base_url": "https://other.example.com"}}},
+            {"clients": {"crm": {"base_url": _ORIGIN + "/api?version=1"}}},
             *(
                 {"clients": {"crm": {"base_url": _ORIGIN, **profile}}}
                 for profile in (

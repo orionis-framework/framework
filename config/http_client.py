@@ -7,7 +7,7 @@ class BootstrapHttpClient(HttpClientConfig):
 
     # ----------------------------------------------------------------------------------
     # allowed_origins : tuple[str, ...] | list[str], optional
-    # --- Exact HTTPS origins the application trusts, including non-default ports.
+    # --- HTTP or HTTPS origins the application trusts, including non-default ports.
     # --- Start with no authorized origins. Configure destinations before sending.
     # ----------------------------------------------------------------------------------
     allowed_origins: tuple[str, ...] | list[str] = field(
@@ -16,7 +16,7 @@ class BootstrapHttpClient(HttpClientConfig):
 
     # ----------------------------------------------------------------------------------
     # clients : dict[str, HttpClientProfile | dict[str, object]], optional
-    # --- Map each name to an HttpClientProfile with a base_url in allowed_origins.
+    # --- Each base_url uses an allowed origin and may include a path prefix.
     # --- Omitted limits inherit global values. The .env setting accepts dictionaries.
     # ----------------------------------------------------------------------------------
     clients: dict[str, HttpClientProfile | dict[str, object]] = field(

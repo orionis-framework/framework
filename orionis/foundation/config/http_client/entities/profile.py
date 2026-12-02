@@ -10,16 +10,16 @@ from dataclasses import dataclass, field
 @dataclass(frozen=True, kw_only=True, slots=True)
 class HttpClientProfile:
     """
-    Configure a named HTTP client for one authorized HTTPS origin.
+    Configure a named HTTP client for one authorized HTTP or HTTPS origin.
 
-    Supply the origin in ``base_url``. Omit a timeout or byte limit to inherit
+    Supply the service URL in ``base_url``. Omit a timeout or byte limit to inherit
     the application setting. Orionis validates overrides against the global
     limits when it loads the configuration.
 
     Attributes
     ----------
     base_url : str
-        Exact HTTPS origin listed in the application's allowed origins.
+        URL on an allowed origin, with an optional path prefix for requests.
     headers : dict[str, str] or None, optional
         Default request headers for this integration.
     connect_timeout : float or None, optional

@@ -1,6 +1,6 @@
 # Consultar una API externa
 
-Declara en `config/http_client.py` los orígenes HTTPS a los que puede conectarse la aplicación. Por defecto la lista está vacía. Un perfil con nombre vincula una integración con un origen autorizado. Puedes definir dos perfiles con el mismo origen y asignarles límites distintos según la operación. Al desplegar, configura el DNS y las reglas de salida para esos destinos.
+Declara en `config/http_client.py` los orígenes HTTP o HTTPS a los que puede conectarse la aplicación. Por defecto la lista está vacía. Un perfil con nombre vincula una integración con un origen autorizado. Puedes definir dos perfiles con el mismo origen y asignarles límites distintos según la operación. Al desplegar, configura el DNS y las reglas de salida para esos destinos.
 
 ```python
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ Usa `Http.client("crm")` para aplicar los límites de la aplicación o `Http.cli
 
 | Campo del perfil | Valor |
 | --- | --- |
-| `base_url` (obligatorio) | Un origen HTTPS de `allowed_origins`, con el puerto cuando corresponda. Indica la ruta del recurso y los parámetros de consulta al enviar la petición. |
+| `base_url` (obligatorio) | Una URL HTTP o HTTPS de un origen autorizado, con un prefijo de ruta opcional para la API. Incluye el puerto si el servicio usa uno distinto del predeterminado. |
 | `headers` | Un diccionario de nombres y valores, por ejemplo `{"Accept": "application/json"}`. Orionis guarda estas cabeceras en la configuración compilada. Pasa las credenciales en la petición con `withToken()` o `withBasicAuth()`. |
 | `connect_timeout`, `read_timeout`, `write_timeout`, `pool_timeout` | Segundos positivos y finitos para conectar, leer, escribir o esperar una conexión del pool. |
 | `deadline` | Segundos positivos y finitos para toda la operación, incluida la espera de una conexión. |
@@ -45,6 +45,8 @@ HTTP_CLIENT_CLIENTS="dict:{'crm': {'base_url': 'https://crm.example.com'}}"
 ```
 
 Los diccionarios de Python existentes admiten las mismas claves y pueden convivir con perfiles tipados en `clients`. Orionis aplica las mismas validaciones de origen, cabeceras y límites a ambas formas.
+
+Para un servicio en `http://127.0.0.1:8080/api`, puedes usar esa URL tanto en `allowed_origins` como en el `base_url` del perfil. La lista autoriza el origen completo (esquema, host y puerto). El perfil conserva el prefijo `/api`, por lo que `.get("/health")` solicita `http://127.0.0.1:8080/api/health`. Las formas abreviadas `127.0.0.1:8080` y `[::1]:8080` usan HTTP. Con HTTP, las cabeceras y el cuerpo de la petición viajan sin cifrar.
 
 ## Enviar una petición
 

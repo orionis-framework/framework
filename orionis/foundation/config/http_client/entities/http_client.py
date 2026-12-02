@@ -17,7 +17,7 @@ from orionis.http.client.exceptions import (
     HttpConfigurationException,
 )
 from orionis.http.client.request import user_headers
-from orionis.http.client.urls import origin
+from orionis.http.client.urls import base_url, origin, origin_of_url
 from orionis.support.entities.base import BaseEntity
 
 _PHASES = (
@@ -51,12 +51,12 @@ class HttpClientConfig(BaseEntity):
     allowed_origins: tuple[str, ...] | list[str] = field(
         default_factory=lambda: Env.get("HTTP_CLIENT_ALLOWED_ORIGINS", ()),
         metadata={
-            "description": "Exact HTTPS origins authorized for outbound requests.",
+            "description": "HTTP and HTTPS origins authorized for outbound requests.",
             "default": tuple,
         },
     )
     """
-    List the exact HTTPS origins authorized for outbound requests.
+    Authorize the scheme, host and port of each configured URL.
     """
     clients: dict[str, HttpClientProfile | dict[str, object]] = field(
         default_factory=lambda: Env.get("HTTP_CLIENT_CLIENTS", {}),
@@ -210,7 +210,7 @@ class HttpClientConfig(BaseEntity):
                 maximum=self.max_connections,
             )
             if not isinstance(self.allowed_origins, (tuple, list)):
-                message = "allowed_origins must be a list or tuple of HTTPS origins."
+                message = "allowed_origins must be a list or tuple of HTTP(S) origins."
                 raise TypeError(message)
             origins = tuple(
                 dict.fromkeys(origin(item) for item in self.allowed_origins),
@@ -243,7 +243,7 @@ class HttpClientConfig(BaseEntity):
         Returns
         -------
         dict[str, object]
-            Independent settings with a canonical, authorized HTTPS origin.
+            Independent settings with a canonical base URL on an authorized origin.
         """
         if isinstance(raw, HttpClientProfile):
             raw = {
@@ -254,11 +254,11 @@ class HttpClientConfig(BaseEntity):
         if not isinstance(raw, dict) or raw.keys() - _PROFILE_KEYS:
             message = "Invalid HTTP client profile settings."
             raise ValueError(message)
-        base_url = origin(raw.get("base_url"))
-        if base_url not in self.allowed_origins:
+        base = base_url(raw.get("base_url"))
+        if origin_of_url(base) not in self.allowed_origins:
             message = "An HTTP client must use an authorized origin."
             raise ValueError(message)
-        profile: dict[str, object] = {"base_url": base_url}
+        profile: dict[str, object] = {"base_url": base}
         if "headers" in raw:
             profile["headers"] = dict(user_headers(raw["headers"], bound=True))
         for name in (*_PHASES, *_SIZES):

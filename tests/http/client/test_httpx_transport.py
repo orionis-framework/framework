@@ -1,7 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Exercise the public executor against test-controlled trust and wire framing.
 """
-Test the HTTPX adapter against a local TLS server.
+Test the HTTPX adapter against local HTTP and HTTPS servers.
 
 Each case controls certificate trust, wire framing and connection teardown.
 """
@@ -519,6 +519,23 @@ class TestOutboundWire(TestCase):
         self.assertTrue(head.startswith(b"QUERY /echo?page=2 HTTP/1.1\r\n"))
         self.assertIn(b"content-type: application/json\r\n", head.lower())
         self.assertEqual(body, b'{"active":true}')
+
+    async def testNamedHttpClientSendsTheServicePathToTheWire(self) -> None:
+        """Send a named client's request to a plain HTTP listener on its actual port."""
+        async with await asyncio.start_server(self._serve, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            service = f"http://127.0.0.1:{port}/swm-api-net2"
+            policy = {
+                "allowed_origins": [service], "clients": {"api": {"base_url": service}},
+            }
+            manager = HttpManager(SimpleNamespace(config=lambda _: policy))
+            result = await manager.client("api").get("/status", params={"page": "2"})
+        self.assertTrue(result.ok())
+        self.assertEqual(len(self.received), 1)
+        head, _ = self.received[0]
+        self.assertEqual(
+            head.splitlines()[0], b"GET /swm-api-net2/status?page=2 HTTP/1.1",
+        )
 
     async def testManagerDeadlineAndConcurrentCredentialsOnTls(self) -> None:
         """

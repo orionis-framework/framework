@@ -1,6 +1,6 @@
 # Call an external API
 
-Declare the HTTPS origins your application may contact in `config/http_client.py`. The list is empty by default. A named profile binds an integration to one allowed origin. You can give two profiles the same origin and set different limits for each operation. At deployment, configure DNS and outbound network rules for those destinations.
+Declare the HTTP or HTTPS origins your application may contact in `config/http_client.py`. The list is empty by default. A named profile binds an integration to one allowed origin. You can give two profiles the same origin and set different limits for each operation. At deployment, configure DNS and outbound network rules for those destinations.
 
 ```python
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ Select `Http.client("crm")` to use the application limits or `Http.client("crm_s
 
 | Profile field | What to supply |
 | --- | --- |
-| `base_url` (required) | An HTTPS origin from `allowed_origins`, including the port if needed. Pass resource paths and query parameters when sending the request. |
+| `base_url` (required) | An HTTP or HTTPS URL on an allowed origin, with an optional API path prefix. Include the port when the service uses a non-default port. |
 | `headers` | A dictionary of header names and values, such as `{"Accept": "application/json"}`. Orionis stores these headers in the compiled configuration. Supply credentials on the request using `withToken()` or `withBasicAuth()`. |
 | `connect_timeout`, `read_timeout`, `write_timeout`, `pool_timeout` | Positive, finite seconds for connecting, reading, writing or waiting for a pooled connection. |
 | `deadline` | Positive, finite seconds for the entire operation, including the wait for a connection. |
@@ -45,6 +45,8 @@ HTTP_CLIENT_CLIENTS="dict:{'crm': {'base_url': 'https://crm.example.com'}}"
 ```
 
 Existing Python dictionaries use the same keys and can share the `clients` mapping with typed profiles. Both forms go through the same origin, header and limit checks.
+
+For a service at `http://127.0.0.1:8080/api`, you can use that URL in both `allowed_origins` and a profile's `base_url`. The list authorizes the entire origin (scheme, host and port). The profile keeps the `/api` prefix, so `.get("/health")` requests `http://127.0.0.1:8080/api/health`. The shorthand `127.0.0.1:8080` or `[::1]:8080` selects HTTP. HTTP sends headers and request bodies in cleartext.
 
 ## Send a request
 

@@ -383,20 +383,21 @@ def engine_options(
     sync: bool = False,
 ) -> dict[str, Any]:
     """
-    Build keyword options for an engine factory.
+    Build SQLAlchemy engine options for the configured database driver.
+
+    For Oracle, enable ``pool_pre_ping`` to validate connections before reuse.
 
     Parameters
     ----------
-    config : dict
-        Connection configuration.
+    config : dict[str, Any]
+        Database driver name and connection settings.
     sync : bool, optional
-        Whether to select the blocking DBAPI driver options instead of
-        the async ones.
+        Select options for a synchronous engine when true.
 
     Returns
     -------
-    dict
-        Options such as pool class and driver connect arguments.
+    dict[str, Any]
+        Keyword arguments for the engine factory.
 
     Raises
     ------
@@ -442,6 +443,7 @@ def engine_options(
         return options
 
     if driver == "oracle":
+        options["pool_pre_ping"] = True
         # A full DSN bypasses the host/port URL components entirely.
         dsn = config.get("dsn") or config.get("tns_name")
         if dsn:

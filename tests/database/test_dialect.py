@@ -1,8 +1,12 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from __future__ import annotations
+from contextlib import closing
+from importlib import import_module
+from importlib.util import find_spec
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+from sqlalchemy import create_pool_from_url
 from orionis.database.dialect import (
     _mysql_session_commands,
     build_engine_url,
@@ -215,6 +219,55 @@ class TestDialect(TestCase):
             engine_options({**thick, "dsn": "ALIAS"})["connect_args"],
             {"dsn": "ALIAS"},
         )
+
+    def testOracleChecksIdleConnectionsInEveryEngineMode(self) -> None:
+        """
+        Verify that Oracle enables ``pool_pre_ping`` in Thin and Thick modes.
+
+        Returns
+        -------
+        None
+        """
+        for thick in (False, True):
+            settings = {"driver": "oracle", "thick_mode": thick}
+            for sync in (False, True):
+                with self.subTest(thick=thick, sync=sync):
+                    options = engine_options(settings, sync=sync)
+                    self.assertTrue(options.get("pool_pre_ping"))
+
+    def testOracleReplacesDisconnectedIdleSessionBeforeNextQuery(self) -> None:
+        """
+        Verify that the Oracle pool replaces a connection after ``DPY-4011``.
+
+        Returns
+        -------
+        None
+        """
+        if find_spec("oracledb") is None:
+            self.skipTest("Install orionis[oracle] to exercise the Oracle dialect.")
+        oracle = import_module("oracledb")
+        stale = Mock(spec=oracle.Connection)
+        replacement = Mock(spec=oracle.Connection)
+        settings = {"driver": "oracle", "thick_mode": True}
+        pool = create_pool_from_url(
+            build_engine_url(settings),
+            **engine_options(settings),
+            creator=Mock(side_effect=[stale, replacement]),
+        )
+        self.addCleanup(pool.dispose)
+
+        with closing(pool.connect()) as first:
+            self.assertIs(first.driver_connection, stale)
+
+        stale.cursor.side_effect = oracle.DatabaseError("DPY-4011: connection closed")
+        query = "SELECT 42 FROM DUAL"
+        with closing(pool.connect()) as second:
+            self.assertIs(second.driver_connection, replacement)
+            with closing(second.cursor()) as cursor:
+                cursor.execute(query)
+
+        stale.close.assert_called_once_with()
+        replacement.cursor.return_value.execute.assert_called_once_with(query)
 
     def testOracleReusesAnInitializedThickClient(self) -> None:
         """Share an Oracle Client previously initialized by the host application."""

@@ -9,6 +9,7 @@ from orionis.console.args.argument import Argument
 from orionis.console.base.command import BaseCommand
 from orionis.console.templates.stub import Stub
 from orionis.foundation.contracts.application import IApplication
+from orionis.support.facades.datetime import DateTime
 
 
 class MakeStubCommand(BaseCommand):
@@ -24,6 +25,8 @@ class MakeStubCommand(BaseCommand):
     """Prefix applied when constructing names or storage keys."""
     postfix: ClassVar[str | None] = None
     """Suffix appended to the generated resource name."""
+    timestamp_prefix: ClassVar[str | None] = None
+    """Letter preceding the creation timestamp in generated module names."""
     replacement_arguments: ClassVar[dict[str, str]] = {}
     """Command arguments forwarded to template placeholder replacement."""
     arguments: ClassVar[list[Argument]] = [
@@ -119,6 +122,11 @@ class MakeStubCommand(BaseCommand):
             class_name=name,
             prefix=self.prefix,
             postfix=self.postfix,
+            filename_prefix=(
+                f"{self.timestamp_prefix}{DateTime.now():%Y%m%d%H%M%S}_"
+                if self.timestamp_prefix
+                else ""
+            ),
             replacements=(
                 self.getReplacements() if replacements is None else replacements
             ),

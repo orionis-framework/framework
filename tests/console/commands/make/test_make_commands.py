@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from threading import get_ident
 from typing import Final, get_type_hints
 from unittest.mock import patch
-from orionis.console.commands.make import database_migration as migration_module
+from orionis.console.commands.make import _base as make_module
 from orionis.console.commands.make._base import MakeStubCommand
 from orionis.console.commands.make.console import MakeConsoleCommand
 from orionis.console.commands.make.console_listener import MakeConsoleListener
@@ -175,7 +175,7 @@ def _record_command(command_type: type[MakeStubCommand]) -> _RecordedMakeCommand
 
 
 class _Clock:
-    """Supply successive fixed timestamps to the migration generator."""
+    """Supply successive fixed timestamps to the database generators."""
 
     __slots__ = ("calls",)
 
@@ -320,7 +320,7 @@ class TestMakeCommands(TestCase):
     """Verify built-in make command registration and file generation."""
 
     def setUp(self) -> None:
-        """Install a deterministic migration clock and register its restoration.
+        """Install a deterministic clock for timestamped database files.
 
         Returns
         -------
@@ -328,13 +328,7 @@ class TestMakeCommands(TestCase):
             Bind a fresh clock and schedule restoration of the original DateTime.
         """
         self.clock = _Clock()
-        self.addCleanup(
-            setattr,
-            migration_module,
-            "DateTime",
-            migration_module.DateTime,
-        )
-        migration_module.DateTime = self.clock
+        self.enterContext(patch.object(make_module, "DateTime", self.clock))
 
     async def testConsoleHandleCreatesFilesOnAWorkerThread(self) -> None:
         """Verify console file creation runs on a worker thread.
@@ -669,8 +663,8 @@ class TestMakeCommands(TestCase):
             )
             self.assertEqual(command.errors, [])
 
-    async def testMakeDatabaseSeederUsesConfiguredPaths(self) -> None:
-        """Verify seeders use configured paths and single suffixes.
+    async def testMakeDatabaseSeederTimestampsFilenames(self) -> None:
+        """Verify the creation time prefixes seeder filenames in configured paths.
 
         Returns
         -------
@@ -679,23 +673,28 @@ class TestMakeCommands(TestCase):
         """
         cases = (
             (
-                "sales/account.py",
-                Path("database/seeders/sales/account_seeder.py"),
+                "account",
+                Path("database/seeders/s20260930122201_account_seeder.py"),
                 "AccountSeeder",
             ),
             (
                 "sales/account_seeder.py",
-                Path("database/seeders/sales/account_seeder.py"),
+                Path("database/seeders/sales/s20260930122202_account_seeder.py"),
                 "AccountSeeder",
             ),
         )
         for name, relative_path, expected_class in cases:
-            with TemporaryDirectory() as temporary:
+            with self.subTest(name=name), TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 command = _record_command(MakeDatabaseSeeder)
                 command.setArguments({"name": name})
                 await command.handle(_Application(root))
 
+                self.assertEqual(command.errors, [])
+                self.assertEqual(
+                    command.successes,
+                    [f"Database seeder [{relative_path}] created successfully."],
+                )
                 target = root / relative_path
                 self.assertTrue(target.is_file())
                 module = ast.parse(target.read_text(encoding="utf-8"))
@@ -717,7 +716,6 @@ class TestMakeCommands(TestCase):
                         for node in generated_class.body
                     ),
                 )
-                self.assertEqual(command.errors, [])
 
     async def testMakeDatabaseSchemaCreatesModuleLevelTableDefinition(self) -> None:
         """Verify schemas expose a final table definition without a holder class.

@@ -1,6 +1,6 @@
 from orionis.database.contracts.migration import Migration
 
-class {{migration_class_name}}(Migration):
+class {{class_name}}(Migration):
     """Describe the schema changes applied and reverted by this migration."""
 
     async def up(self) -> None:

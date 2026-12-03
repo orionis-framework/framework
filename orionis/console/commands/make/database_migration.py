@@ -2,11 +2,8 @@
 # Keep runtime reflection annotations and intentionally deferred imports.
 """Generate a migration named for its creation date and time."""
 
-import re
-from pathlib import Path
 from orionis.console.commands.make._base import MakeStubCommand
 from orionis.foundation.contracts.application import IApplication
-from orionis.support.facades.datetime import DateTime
 
 
 class MakeDatabaseMigration(MakeStubCommand):
@@ -24,6 +21,8 @@ class MakeDatabaseMigration(MakeStubCommand):
     """Path key identifier: ``database_migrations``."""
     success_label: str = "Database migration"
     """Success label identifier: ``Database migration``."""
+    timestamp_prefix = "m"
+    """Prefix for timestamped migration modules."""
 
     def createFiles(
         self,
@@ -50,19 +49,5 @@ class MakeDatabaseMigration(MakeStubCommand):
         ValueError
             If the migration name cannot form a Python module name.
         """
-        normalized = name.replace("\\", "/")
-        parts = normalized.split("/")
-        source_name = Path(parts[-1]).stem
-        if re.fullmatch(r"[a-z][a-z0-9_]*", source_name.lower()) is None:
-            error_msg = f"Invalid filename '{name}' format."
-            raise ValueError(error_msg)
-
-        class_name = "".join(word.capitalize() for word in source_name.split("_"))
-        timestamp = DateTime.now().strftime("%Y%m%d%H%M%S")
-        parts[-1] = f"m{timestamp}_{source_name}"
-        file_path = self.createFile(
-            app,
-            "/".join(parts),
-            replacements={"migration_class_name": class_name},
-        )
-        return ((self.success_label, file_path),)
+        # Migration class names capitalize each underscore-delimited word.
+        return super().createFiles(app, name.lower())

@@ -26,6 +26,7 @@ class Stub:
         "_classname",
         "_directory_parts",
         "_filename",
+        "_filename_prefix",
         "_postfix",
         "_prefix",
         "_replacements",
@@ -33,13 +34,15 @@ class Stub:
     )
     """Declare the instance attribute slots reserved by this class."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         template_name: str,
         class_name: str,
         prefix: str | None = None,
         postfix: str | None = None,
         replacements: dict[str, str] | None = None,
+        *,
+        filename_prefix: str = "",
     ) -> None:
         """
         Initialize a stub generator.
@@ -56,6 +59,8 @@ class Stub:
             Suffix appended to the derived filename and class name.
         replacements : dict[str, str] | None, optional
             Placeholder values to apply to the loaded template.
+        filename_prefix : str, optional
+            Prefix added only to the generated module name.
 
         Returns
         -------
@@ -74,6 +79,8 @@ class Stub:
         """Placeholder values to apply to the loaded template."""
         self._filename: str | None = None
         """Filename used when rendering or storing the resource."""
+        self._filename_prefix = filename_prefix
+        """Prefix added only to the generated module name."""
         self._classname: str | None = None
         """Python class name substituted into the generated source."""
         self._directory_parts: tuple[str, ...] = ()
@@ -138,7 +145,7 @@ class Stub:
         directory_parts = tuple(part.lower() for part in parts[:-1])
         source_name = parts[-1]
 
-        filename = source_name.lower()
+        filename = self._filename_prefix + source_name.lower()
         postfix = self._postfix
         if postfix and not filename.endswith(postfix.lower()):
             filename += "_" + postfix.lower()

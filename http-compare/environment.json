@@ -1,15 +1,15 @@
 {
-  "recorded_at": "2026-12-04T18:49:46.128580+00:00",
-  "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "recorded_at": "2026-12-04T22:52:14.260556+00:00",
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "architecture": "x86_64",
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
   "logical_cpus": 4,
   "physical_cpus": 2,
-  "memory_bytes": 16464273408,
+  "memory_bytes": 16759283712,
   "python": "3.14.8",
   "python_executable": "/home/runner/work/framework/framework/.venv/bin/python3",
   "versions": {
-    "orionis": "1.13.1",
+    "orionis": "1.13.2",
     "granian": "2.8.8",
     "uvicorn": "0.54.0",
     "fastapi": "0.162.7",
@@ -17,9 +17,9 @@
     "starlette": "1.10.0",
     "oha": "1.16.0"
   },
-  "commit": "6730a2abb5e52f2d2fb029a368e3be51a057530a",
+  "commit": "04686fd0b6c1580b4bfba2c2fa63dba8c82b1114",
   "dirty": false,
-  "uv_lock_sha256": "45d887533531dac74259418b8e552206850d925a2684ca3ffb2608974998681a",
+  "uv_lock_sha256": "6e504f5e2f7885bf5d120db0044d6def0b197079e914cceebc9a6d4ba115b1c8",
   "dependencies": [
     "APScheduler==3.11.3",
     "Faker==40.54.0",
@@ -61,7 +61,7 @@
     "multidict==7.2.1",
     "multipart==2.0.1",
     "opentelemetry-api==1.45.2",
-    "orionis==1.13.1",
+    "orionis==1.13.2",
     "pendulum==3.3.0",
     "polyfactory==3.5.0",
     "psutil==7.2.2",
@@ -87,6 +87,6 @@
     "uvloop==0.23.0",
     "watchfiles==1.3.0"
   ],
-  "run_url": "https://github.com/orionis-framework/framework/actions/runs/47401776646",
-  "oha_executable": "/tmp/http-compare-oha-25m_7nfn/oha-linux-amd64"
+  "run_url": "https://github.com/orionis-framework/framework/actions/runs/47441897839",
+  "oha_executable": "/tmp/http-compare-oha-i39ym58d/oha-linux-amd64"
 }

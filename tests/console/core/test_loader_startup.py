@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from textwrap import dedent
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.base.command import BaseCommand
 from orionis.console.core.loader import Loader
@@ -61,6 +62,91 @@ def command_metadata(command: type[BaseCommand]) -> dict:
 
 class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
     """Verify command cache usage without booting unrelated services."""
+
+    def testDispatchPreservesCommandWordSeparators(self) -> None:
+        """
+        Dispatch discovered and fluent command names through the console kernel.
+
+        Returns
+        -------
+        None
+            Assert that each exact name reaches its own handler and internal
+            fluent commands retain their existing listing behavior.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            commands = root / "signature_commands"
+            commands.mkdir()
+            (commands / "__init__.py").touch()
+            (commands / "sync.py").write_text(dedent("""\
+                from orionis.console.base.command import BaseCommand
+                from recording import calls
+
+                class SyncUnderscore(BaseCommand):
+                    signature = "app:sync_users"
+                    timestamps = False
+                    def handle(self):
+                        calls.append("class underscore")
+
+                class SyncHyphen(BaseCommand):
+                    signature = "app:sync-users"
+                    timestamps = False
+                    def handle(self):
+                        calls.append("class hyphen")
+                """), encoding="utf-8")
+            (root / "recording.py").write_text(dedent("""\
+                calls = []
+                class Handler:
+                    def direct(self):
+                        calls.append("direct")
+                    def routed(self):
+                        calls.append("route")
+                    def hidden(self):
+                        calls.append("hidden")
+                """), encoding="utf-8")
+            (root / "signature_routes.py").write_text(dedent("""\
+                from orionis.support.facades import Reactor
+                from recording import Handler
+                Reactor.command("sync-users", [Handler, "routed"])
+                Reactor.command("route:sync_users", [Handler, "routed"])
+                Reactor.command("__internal__", [Handler, "hidden"])
+                """), encoding="utf-8")
+            probe = dedent("""\
+                import asyncio, json, sys
+                from pathlib import Path
+                from orionis.console.core.contracts.reactor import IReactor
+                from orionis.foundation.application import Application
+                sys.path.insert(0, sys.argv[1])
+                from recording import Handler, calls
+
+                async def main():
+                    app = Application(base_path=Path(sys.argv[1]))
+                    app.withConfigPaths(app_console_commands="signature_commands")
+                    app.withRouting(console="signature_routes.py").create()
+                    try:
+                        reactor = await app.make(IReactor)
+                        reactor.command("sync_users", [Handler, "direct"])
+                        names = ["app:sync_users", "app:sync-users", "sync_users",
+                                 "sync-users", "route:sync_users", "__internal__"]
+                        codes = [await app.handleCommand([name]) for name in names]
+                        visible = {item["signature"] for item in await reactor.info()}
+                        print(json.dumps([codes, calls, sorted(set(names) & visible)]))
+                    finally:
+                        await app.aclose()
+
+                asyncio.run(main())
+                """)
+            result = subprocess.run(  # noqa: S603 - runs this test's local fixture
+                [sys.executable, "-B", "-c", probe, str(root)],
+                cwd=_ROOT, capture_output=True, check=False, text=True, timeout=60,
+            )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout.splitlines()[-1]), [
+            [0, 0, 0, 0, 0, 0],
+            ["class underscore", "class hyphen", "direct", "route", "route", "hidden"],
+            ["app:sync-users", "app:sync_users", "route:sync_users",
+             "sync-users", "sync_users"],
+        ])
 
     def makeLoader(self, metadata: dict | None) -> tuple[Loader, Mock]:
         """

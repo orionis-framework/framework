@@ -6,6 +6,7 @@ from typing import ClassVar
 from orionis.console.args.argument import Argument
 from orionis.console.commands.make._base import MakeStubCommand
 from orionis.console.commands.make._facade_contract import interface_replacements
+from orionis.console.templates.stub import double_quoted_literal
 from orionis.foundation.contracts.application import IApplication
 
 
@@ -63,7 +64,7 @@ class MakeFacade(MakeStubCommand):
         if not isinstance(accessor, str):
             error_msg = "The 'accessor' argument must be a string."
             raise TypeError(error_msg)
-        return {"accessor_literal": repr(accessor)}
+        return {"accessor_literal": double_quoted_literal(accessor)}
 
     def createFiles(
         self,

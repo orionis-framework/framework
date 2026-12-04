@@ -2,18 +2,14 @@
 # Keep runtime reflection annotations and intentionally deferred imports.
 """Generate a custom command for the Orionis CLI."""
 
-import re
 from asyncio import to_thread
 from typing import ClassVar
+from orionis.console._signature import COMMAND_SIGNATURE
 from orionis.console.args.argument import Argument
 from orionis.console.commands.make._base import MakeStubCommand
 from orionis.console.core.contracts.reactor import IReactor
+from orionis.console.templates.stub import double_quoted_literal
 from orionis.foundation.contracts.application import IApplication
-
-_SIGNATURE_RE: re.Pattern[str] = re.compile(
-    r"[a-z][a-z0-9]*(?::[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?",
-)
-"""Compiled pattern used to recognize signature re."""
 
 
 class MakeConsoleCommand(MakeStubCommand):
@@ -49,7 +45,7 @@ class MakeConsoleCommand(MakeStubCommand):
             name_or_flags=["--signature", "-s"],
             type_=str,
             required=True,
-            help="The unique signature registered for the command.",
+            help="Unique command signature, e.g. app:sync_users.",
         ),
         Argument(
             name_or_flags=["--description", "-d"],
@@ -77,8 +73,8 @@ class MakeConsoleCommand(MakeStubCommand):
             error_msg = "Command signature and description must be strings."
             raise TypeError(error_msg)
         return {
-            "signature_literal": repr(signature),
-            "description_literal": repr(description),
+            "signature_literal": double_quoted_literal(signature),
+            "description_literal": double_quoted_literal(description),
         }
 
     async def handle(
@@ -110,8 +106,8 @@ class MakeConsoleCommand(MakeStubCommand):
 
             signature = self.getArgument("signature")
             replacements = self.getReplacements()
-            if _SIGNATURE_RE.fullmatch(signature) is None:
-                error_msg = "Invalid 'signature' format."
+            if COMMAND_SIGNATURE.fullmatch(signature) is None:
+                error_msg = "Invalid 'signature' format. Example: app:sync_users."
                 raise ValueError(error_msg)
             if await reactor.hasCommand(signature):
                 error_msg = (

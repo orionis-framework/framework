@@ -402,6 +402,37 @@ class TestLoader(TestCase):
         signature = loader._Loader__getSignature(MockCommand)
         self.assertEqual(signature, "test:mock")
 
+    def testCommandWordSeparators(self) -> None:
+        """
+        Accept hyphens and underscores between words with or without a namespace.
+
+        Returns
+        -------
+        None
+            Assert exact spelling, existing whitespace handling, and grammar.
+        """
+        loader = Loader(self.mock_app)
+        for signature in (
+            "run", "sync_users", "sync-users", "app:sync_users",
+            "app:sync-users", "app2:sync2_users-3", " sync_users ",
+        ):
+            with self.subTest(signature=signature), patch.object(
+                MockCommand, "signature", signature,
+            ):
+                self.assertEqual(
+                    loader._Loader__getSignature(MockCommand), signature.strip(),
+                )
+
+        for signature in (
+            "App:sync", "1app:sync", "app_name:sync", "app-name:sync",
+            "app:", ":sync", "app:2sync", "app:one:two", "sync_",
+            "_sync", "sync__users", "sync--users", "sync-_users", "sync/users",
+        ):
+            with self.subTest(signature=signature), patch.object(
+                MockCommand, "signature", signature,
+            ), self.assertRaises(ValueError):
+                loader._Loader__getSignature(MockCommand)
+
     def testGetSignatureInvalidMissing(self) -> None:
         """
         Verify that __getSignature raises error for missing signature.

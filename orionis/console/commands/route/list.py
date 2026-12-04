@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC002
 # Keep runtime reflection annotations and intentionally deferred imports.
-"""Display registered HTTP routes in URI order."""
+"""Display registered HTTP and WebSocket routes in URI order."""
 
 from rich import box
 from rich.console import Console
@@ -11,14 +11,14 @@ from orionis.http.routes.loader import RouteLoader
 
 
 class RouteListCommand(BaseCommand):
-    """Display registered HTTP routes in URI order."""
+    """Display registered HTTP and WebSocket routes in URI order."""
 
     timestamps: bool = False
     """Timestamps flag used by ``RouteListCommand``."""
     signature: str = "route:list"
     """Signature identifier: ``route:list``."""
-    description: str = "List the application's registered HTTP routes."
-    """Description identifier: ``List the application's registered HTTP routes.``."""
+    description: str = "List registered HTTP and WebSocket routes."
+    """Description identifier: ``List registered HTTP and WebSocket routes.``."""
 
     def __getAction(self, route: CompiledRoute) -> str:
         """

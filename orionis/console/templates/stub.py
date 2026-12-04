@@ -18,6 +18,29 @@ _CLASS_NAME_PLACEHOLDERS: tuple[str, str] = (
 """Class name placeholders definitions used by ``stub``."""
 
 
+def double_quoted_literal(value: str) -> str:
+    """
+    Format a value as a double-quoted Python string literal for a source template.
+
+    Parameters
+    ----------
+    value : str
+        String to embed in the generated source.
+
+    Returns
+    -------
+    str
+        Python source that evaluates to the original string.
+    """
+    literal = str.__repr__(value)
+    if literal.startswith('"'):
+        return literal
+    # Keep Python's escapes for backslashes, controls and non-printable code points.
+    # A hex escape for an embedded double quote also keeps Ruff's Q003 satisfied.
+    body = literal[1:-1].replace(r"\'", "'").replace('"', r"\x22")
+    return f'"{body}"'
+
+
 class Stub:
     """Load and render source templates used by code-generation commands."""
 

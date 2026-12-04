@@ -4,7 +4,16 @@ A command combines an identity (`signature`), help description, arguments, and a
 
 ## Create an application command
 
-Save a locally defined class under the command path:
+Use `make:console-command` to create `app:sync_users`, then check its help.
+
+```shell
+python reactor make:console-command sync_users --signature app:sync_users --description "Sync application users."
+python reactor app:sync_users --help
+```
+
+With the default paths, this creates `SyncUsersCommand` in `app/console/commands/sync_users_command.py`. The generator writes `signature` and `description` as double-quoted Python strings. Implement the operation in `handle()`.
+
+You can also define a command class directly, as in this greeting command.
 
 ```python
 from typing import ClassVar
@@ -37,7 +46,7 @@ python reactor app:greet Ada --times 2
 python reactor app:greet --help
 ```
 
-The loader scans importable modules and registers only `BaseCommand` subclasses defined in that module. Importing another module's class does not rediscover it locally. Signatures use lowercase letters, digits, and an optional `:` namespace; `reports:build-daily` is valid. Give commands unique identities to avoid registration collisions.
+The loader scans importable modules and registers the `BaseCommand` subclasses defined in each module. Choose a unique signature. The command name starts with a lowercase ASCII letter and can include digits and single hyphens or underscores between words. An optional namespace such as `app:` starts with a lowercase ASCII letter and contains only lowercase letters and digits. Reactor preserves the spelling, so `app:sync_users` and `app:sync-users` identify separate commands.
 
 `handle()` may request typed container dependencies. Read CLI values through `getArgument()` or receive them through Reactor dispatch. When overriding `__init__` for service injection, call `super().__init__()` to initialize `BaseCommand` state.
 

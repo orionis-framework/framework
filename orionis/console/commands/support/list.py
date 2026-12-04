@@ -10,7 +10,7 @@ from orionis.console.core.contracts.reactor import IReactor
 # Show usage, an example, and the available command list heading.
 _USAGE_HEADER: str = (
     "[bold cyan]Usage:[/]\n  python reactor <command> <params/flags>\n\n"
-    "[bold cyan]Example:[/]\n  python reactor app:command --flag\n\n"
+    "[bold cyan]Example:[/]\n  python reactor make:http-controller --help\n\n"
     "[bold cyan]Available Commands:[/]\n"
 )
 """Show usage, an example, and the available command list heading."""

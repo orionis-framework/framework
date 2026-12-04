@@ -2,6 +2,7 @@ from typing import ClassVar
 from orionis.console import Argument
 from orionis.console.base import BaseCommand
 
+
 class {{class_name}}(BaseCommand):
     """
     Run a registered application command from the Orionis CLI.
@@ -10,7 +11,7 @@ class {{class_name}}(BaseCommand):
     arguments to ``arguments`` and implement the operation in ``handle``.
     """
 
-    # Command signature for registration (e.g., "user:create {name}")
+    # Command signature for registration (e.g., "app:sync_users")
     signature: str = {{signature_literal}}
 
     # Command description shown in help

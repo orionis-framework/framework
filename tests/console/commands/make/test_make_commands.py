@@ -342,8 +342,8 @@ class TestMakeCommands(TestCase):
             command = _record_command(MakeConsoleCommand)
             command.setArguments(
                 {
-                    "name": "worker",
-                    "signature": "generated:worker",
+                    "name": "sync_users",
+                    "signature": "app:sync_users",
                 },
             )
             await command.handle(_Application(Path(temporary)), _Reactor())
@@ -352,6 +352,14 @@ class TestMakeCommands(TestCase):
             self.assertEqual(len(command.successes), 1)
             self.assertEqual(command.errors, [])
             self.assertEqual(command.lines, 2)
+            source = (
+                Path(temporary) / "app/console/commands/sync_users_command.py"
+            ).read_text(encoding="utf-8")
+            self.assertIn("class SyncUsersCommand(BaseCommand):", source)
+            self.assertIn('    signature: str = "app:sync_users"\n', source)
+            self.assertIn(
+                '    description: str = "A custom console command."\n', source,
+            )
 
     async def testConsoleRejectsInvalidOrRegisteredSignaturesBeforeWriting(
         self,
@@ -503,7 +511,11 @@ class TestMakeCommands(TestCase):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             app = _Application(root)
-            description = 'A "quoted" command.\nAnother\\line'
+            description = (
+                'A "quoted" command. '
+                r'Backslash before a quote: \".'
+                "\n\tCafé \U0001f680\x00"
+            )
             accessor = 'services."mailer"\nnext\\segment'
 
             command = MakeConsoleCommand()
@@ -511,11 +523,12 @@ class TestMakeCommands(TestCase):
                 {"signature": "reports:show", "description": description},
             )
             command_source = root / command.createFile(app, "report_command")
+            source = command_source.read_text(encoding="utf-8")
+            self.assertIn('    signature: str = "reports:show"\n', source)
+            self.assertIn('    description: str = "', source)
             command_class = next(
                 node
-                for node in ast.parse(
-                    command_source.read_text(encoding="utf-8"),
-                ).body
+                for node in ast.parse(source).body
                 if isinstance(node, ast.ClassDef)
             )
             assignments = {
@@ -531,11 +544,10 @@ class TestMakeCommands(TestCase):
             facade = MakeFacade()
             facade.setArguments({"accessor": accessor})
             facade_source = root / facade.createFile(app, "report_facade")
+            source = facade_source.read_text(encoding="utf-8")
             facade_class = next(
                 node
-                for node in ast.parse(
-                    facade_source.read_text(encoding="utf-8"),
-                ).body
+                for node in ast.parse(source).body
                 if isinstance(node, ast.ClassDef)
             )
             accessor_method = next(
@@ -547,6 +559,8 @@ class TestMakeCommands(TestCase):
             accessor_return = next(
                 node for node in accessor_method.body if isinstance(node, ast.Return)
             )
+            literal = ast.get_source_segment(source, accessor_return.value)
+            self.assertTrue(literal.startswith('"'))
             self.assertEqual(ast.literal_eval(accessor_return.value), accessor)
 
     async def testMakeTestCreatesDiscoverableNestedModule(self) -> None:

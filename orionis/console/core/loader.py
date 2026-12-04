@@ -4,12 +4,12 @@
 
 import argparse
 import importlib
-import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from orionis.cache.contracts.file_based_cache import IFileBasedCache
 from orionis.cache.file_based_cache import FileBasedCache
+from orionis.console._signature import COMMAND_SIGNATURE
 from orionis.console.args.argument import Argument
 from orionis.console.base.command import BaseCommand
 from orionis.console.base.contracts.command import IBaseCommand
@@ -23,17 +23,12 @@ from orionis.foundation.contracts.application import IApplication
 from orionis.introspection.modules.inspector import ModuleInspector
 from orionis.support.types.sentinel import MISSING as _MISSING
 
-# Define the sentinel type and command signature pattern.
 _MISSING_TYPE = type(_MISSING)
-"""Define the sentinel type and command signature pattern."""
+"""Type of the sentinel used for unset command attributes."""
 _CORE_COMMANDS_PATH = Path(__file__).with_name("commands.py").resolve()
 """Core commands path used by ``loader``."""
 _FRAMEWORK_METADATA_PATH = Path(__file__).resolve().parents[2] / "metadata/framework.py"
 """Track framework releases that change built-in command arguments."""
-_SIGNATURE_RE: re.Pattern[str] = re.compile(
-    r"[a-z][a-z0-9]*(?::[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?",
-)
-"""Compiled pattern used to recognize signature re."""
 
 
 def _restore_argument_type(type_name: str) -> Callable[..., object]:
@@ -451,11 +446,13 @@ class Loader(ILoader):
             raise ValueError(error_msg)
 
         # Validate the complete signature against the required pattern.
-        if _SIGNATURE_RE.fullmatch(signature) is None:
+        if COMMAND_SIGNATURE.fullmatch(signature) is None:
             error_msg = (
                 f"Command class {obj.__name__} 'signature' must contain only "
-                "alphanumeric characters with an optional colon and "
-                "hyphen-separated suffix, and must start with a lowercase letter."
+                "alphanumeric characters within each lowercase word. Separate "
+                "command words with hyphens or underscores. An optional "
+                "alphanumeric namespace can precede the command with ':'. "
+                "The name and namespace must each start with a lowercase letter."
             )
             raise ValueError(error_msg)
 

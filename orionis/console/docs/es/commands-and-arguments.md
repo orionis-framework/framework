@@ -4,7 +4,16 @@ Un comando reúne una identidad (`signature`), documentación de ayuda, argument
 
 ## Crear un comando de aplicación
 
-Guarda una clase local al módulo bajo la ruta de comandos:
+Usa `make:console-command` para crear `app:sync_users` y consulta su ayuda.
+
+```shell
+python reactor make:console-command sync_users --signature app:sync_users --description "Sincroniza los usuarios de la aplicación."
+python reactor app:sync_users --help
+```
+
+Con las rutas predeterminadas, se crea la clase `SyncUsersCommand` en `app/console/commands/sync_users_command.py`. El generador escribe `signature` y `description` como cadenas de Python entre comillas dobles. Implementa la operación en `handle()`.
+
+También puedes definir la clase directamente, como en este comando de saludo.
 
 ```python
 from typing import ClassVar
@@ -37,7 +46,7 @@ python reactor app:greet Ada --times 2
 python reactor app:greet --help
 ```
 
-El loader escanea módulos importables y solo registra clases definidas en ese módulo que hereden `BaseCommand`. No basta con importar una clase ajena en otro archivo para descubrirla de nuevo. Las firmas usan minúsculas, dígitos y, opcionalmente, un namespace separado por `:`; un nombre como `reports:build-daily` es válido. Asigna identidades únicas para evitar colisiones entre las fuentes de registro.
+El cargador examina los módulos importables y registra las subclases de `BaseCommand` definidas en cada módulo. Elige una firma única. El nombre del comando empieza por una letra ASCII minúscula y admite dígitos y un guion medio o bajo entre palabras. El prefijo opcional, como `app:`, empieza por una letra ASCII minúscula y solo contiene minúsculas y dígitos antes de los dos puntos. Reactor conserva la escritura exacta, por lo que `app:sync_users` y `app:sync-users` identifican comandos distintos.
 
 `handle()` puede solicitar dependencias tipadas al contenedor. Los valores CLI se consultan con `getArgument()` o se reciben según el despacho del reactor. Si sobrescribes `__init__` para inyectar servicios, llama a `super().__init__()` para inicializar el estado de `BaseCommand`.
 

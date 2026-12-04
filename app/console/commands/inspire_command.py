@@ -4,9 +4,9 @@ from orionis.console import Argument
 from orionis.console.base import BaseCommand
 from orionis.support.inspirational import Inspire
 
-
 class InspireCommand(BaseCommand):
-    # Command name, by convention in lowercase and starting with app.
+
+    # This example groups the command under the app namespace.
     signature: str = "app:inspire"
 
     # Description of the command.

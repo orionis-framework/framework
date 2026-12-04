@@ -1,6 +1,7 @@
 """Reject incomplete API pages and broken local links before publication."""
 
 from __future__ import annotations
+import argparse
 import json
 import posixpath
 import sys
@@ -8,6 +9,34 @@ from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+
+def missing_artifacts(directory: Path) -> list[str]:
+    """Return required publication files that are missing, empty or unreadable."""
+    missing = []
+    for name in (
+        "index.html",
+        "moduleIndex.html",
+        "classIndex.html",
+        "nameIndex.html",
+        "all-documents.html",
+        "objects.inv",
+        "searchindex.json",
+        "fullsearchindex.json",
+        "robots.txt",
+        "sitemap.xml",
+    ):
+        artifact = directory / name
+        try:
+            if artifact.is_file():
+                with artifact.open("rb") as stream:
+                    if stream.read(1):
+                        continue
+        except OSError:
+            # A file can expose its metadata while its ACL prevents reading it.
+            pass
+        missing.append(name)
+    return missing
 
 
 class _Page(HTMLParser):
@@ -98,13 +127,17 @@ def _local_target(directory: str, href: str) -> tuple[str, str] | None:
     return target, unquote(url.fragment)
 
 
-def validate_site(directory: Path) -> dict[str, object]:  # NOSONAR
+def validate_site(  # NOSONAR
+    directory: Path, *, published: bool = False,
+) -> dict[str, object]:
     """Inspect the complete generated site before replacing published files.
 
     Parameters
     ----------
     directory : pathlib.Path
         Root of a completed pydoctor HTML build.
+    published : bool, optional
+        Also require the final search, inventory and crawler files.
 
     Returns
     -------
@@ -117,12 +150,21 @@ def validate_site(directory: Path) -> dict[str, object]:  # NOSONAR
         if path.is_file()
     }
     pages = {}
-    errors = []
+    missing = missing_artifacts(directory) if published else []
+    errors = [
+        f"Missing, empty or unreadable documentation artifact: {name}"
+        for name in missing
+    ]
     for name, path in files.items():
         if path.suffix != ".html":
             continue
         page = _Page()
-        page.feed(path.read_text(encoding="utf-8"))
+        try:
+            content = path.read_text(encoding="utf-8")
+        except OSError as error:
+            errors.append(f"Cannot read documentation page {name}: {error}")
+            continue
+        page.feed(content)
         pages[name] = page
         errors.extend(f"{name}: {problem}" for problem in sorted(page.problems))
     if not pages:
@@ -164,7 +206,13 @@ def main() -> int:
     int
         Zero for a complete site, or one when any validation check fails.
     """
-    report = validate_site(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument(
+        "--published", action="store_true", help="Check final publication files.",
+    )
+    options = parser.parse_args()
+    report = validate_site(options.directory, published=options.published)
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return int(bool(report["errors"]))
 

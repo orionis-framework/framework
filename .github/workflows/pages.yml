@@ -6,6 +6,7 @@ on:
       - 1.x
     paths:
       - 'docs/**'
+      - 'resources/docs/pydoctor/validate.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,6 +28,9 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Validate Published Documentation
+        run: python3 -m resources.docs.pydoctor.validate --published docs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

@@ -10,6 +10,7 @@ import unittest
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 
 @unittest.skipUnless(find_spec("pydoctor"), "Install the docs dependency group")
@@ -405,13 +406,17 @@ def values(limit: int) -> Iterator[int]:
 class TestDocumentationSite(unittest.TestCase):
     """Check generated HTML independently of pydoctor's diagnostic output."""
 
-    def _validateSite(self, pages: dict[str, str]) -> dict[str, object]:
+    def _validateSite(
+        self, pages: dict[str, str], *, published: bool = False,
+    ) -> dict[str, object]:
         """Validate a temporary collection of documentation pages.
 
         Parameters
         ----------
         pages : dict[str, str]
             Relative filenames mapped to HTML content.
+        published : bool, optional
+            Check the artifacts required in the final site.
 
         Returns
         -------
@@ -424,7 +429,7 @@ class TestDocumentationSite(unittest.TestCase):
             root = Path(directory)
             for filename, content in pages.items():
                 (root / filename).write_text(content, encoding="utf-8")
-            return validate_site(root)
+            return validate_site(root, published=published)
 
     def testCompleteLocalNavigationPasses(self) -> None:
         """Accept existing pages, anchors and external references.
@@ -442,6 +447,27 @@ class TestDocumentationSite(unittest.TestCase):
         )
         self.assertEqual(report["errors"], [])
         self.assertEqual(report["html_pages"], 2)
+
+    def testPublishedSiteRequiresNonemptyArtifacts(self) -> None:
+        """Block a partial Pages deployment even when its HTML links resolve."""
+        pages = {"index.html": "<p>API</p>", "sitemap.xml": ""}
+        self.assertEqual(self._validateSite(pages)["errors"], [])
+        errors = self._validateSite(pages, published=True)["errors"]
+        diagnostic = "Missing, empty or unreadable documentation artifact: "
+        self.assertIn(diagnostic + "sitemap.xml", errors)
+        self.assertIn(diagnostic + "objects.inv", errors)
+        self.assertNotIn(diagnostic + "index.html", errors)
+
+    def testPublishedSiteRejectsUnreadableArtifact(self) -> None:
+        """Reject artifacts whose metadata is accessible but whose contents are not."""
+        from resources.docs.pydoctor.validate import missing_artifacts
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "objects.inv").write_bytes(b"inventory")
+            self.assertNotIn("objects.inv", missing_artifacts(root))
+            with patch.object(Path, "open", side_effect=PermissionError):
+                self.assertIn("objects.inv", missing_artifacts(root))
 
     def testIncompleteDocumentationAndBrokenLinksFail(self) -> None:
         """Reject missing descriptions, target files and target anchors.

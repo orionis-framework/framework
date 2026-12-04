@@ -1,0 +1,72 @@
+# Contributing to the framework core
+
+## Public interfaces and runtime behavior
+
+- Locate the implementation, its contract, public imports and tests before
+  changing a signature. In packages with lazy exports, update `__all__`, the
+  export map and the type-checking imports together. Resolving a name must
+  return the original object and cache it in the package namespace. Follow
+  `orionis/__init__.py`, `orionis/_exports.py` and the identity assertions in
+  `tests/orm/test_package.py`.
+- Preserve runtime annotations that the container resolves for injection.
+  Check the corresponding facade stub when changing a facade's public methods.
+  `tests/test_backend_lazy_imports.py` checks fresh-interpreter imports and
+  runtime constructor annotations. `tests/typing/fluent_api.py` records
+  expected inferred types for fluent calls.
+- Keep optional driver imports on their existing selection paths. For example,
+  resolving the database manager and importing every driver have different
+  startup costs. The manager's lazy-engine test in
+  `tests/test_backend_lazy_imports.py` exercises that distinction.
+- For configuration changes, trace the built-in registry in
+  `orionis/foundation/core_config.py`, the matching stock template in `config/`,
+  and resolution in `orionis/foundation/application.py`. Test fresh bootstrap
+  and reuse of the compiled snapshot. Consumers of the application clock should
+  use the existing `DateTime` facade. For changes in how SQL temporal values
+  are bound, check `orionis/orm/temporal.py` and `tests/orm/test_temporal.py`.
+
+## Naming, documentation and component tests
+
+Use camelCase for methods and snake_case for standalone functions, including
+async definitions. Keep Python protocol names and required external hooks.
+`tests/test_naming_conventions.py` checks both source and type stubs. Use
+NumPy-style docstrings and the repository's Ruff configuration in `ruff.toml`.
+
+Read the tests in the component you are editing. Some enforce additional
+rules. For example, ORM modules are paired with mirror test files in
+`tests/orm/test_package.py`. Under `tests/http/`, use the framework TestCase,
+the suite's test doubles and annotated test helpers. Its checks for these
+conventions live in `tests/http/test_conventions.py`.
+
+| When changing | Trace the change through |
+| --- | --- |
+| Generated files | The command and its stock stub under `orionis/console/templates/`, then the generation and discovery cases in `tests/console/commands/make/test_make_commands.py`. |
+| Database or ORM behavior | The query builder, `orionis/database/compiler.py` and the target driver. Exercise bindings and dialect behavior. The compiler suite is `tests/database/test_compiler.py`. |
+| Shared HTTP behavior | The ASGI and RSGI paths and their shared kernel. Check both backend paths for any affected request or response behavior. Start with `tests/http/test_kernel.py`. |
+
+## Checks from the checkout root
+
+1. Use the locked core development environment. Run the relevant module first.
+   For example, `uv run python -B reactor test --start-dir=tests/orm` selects
+   ORM tests.
+2. Match the public CI checks with `uv run ruff check ./orionis/ --statistics`
+   and `uv run python -B .github/scripts/run_tests.py --continue-on-error --windows-temp`.
+   The workflow runs on Linux and Windows. Its discovery intentionally prunes
+   `tests/real_database/`, which is private, local and excluded from Git.
+   Report actual platform and suite results. Real-backend coverage requires an
+   identified test connection and verified fixtures. See
+   `.github/workflows/test.yml` and `.github/scripts/run_tests.py`.
+3. For distribution resource changes, inspect the artifacts produced by
+   `uv build`, then verify the installed wheel from outside the checkout.
+   `pyproject.toml`, `MANIFEST.in` and `setup.py` define package discovery,
+   resource inclusion and config-template generation. For changes to the
+   published API reference, `.github/workflows/pages.yml` validates it with
+   `python -m resources.docs.pydoctor.validate --published docs`.
+
+When a framework change revises an instruction in these guides, update the
+affected guide and its source references in the same change. Update the
+reading order in [the index](INDEX.md) when adding or moving a guide. Run
+the focused checks from the checkout root using the project interpreter.
+
+```shell
+python -B -m unittest discover -s tests/docs -p test_agent_guidelines.py
+```

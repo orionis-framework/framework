@@ -2953,6 +2953,12 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.lifespan.startup.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.guidelines.__main__.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.guidelines.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.hashing.HashManager.html</loc>
   </url>
   <url>

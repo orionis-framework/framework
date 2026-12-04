@@ -1,0 +1,192 @@
+# ruff: noqa: PT009, PT027, S603
+# Use native unittest assertions and run the active interpreter without a shell.
+"""Verify the shared agent guides and their read-only module entry point."""
+
+import re
+import subprocess
+import sys
+import unittest
+from contextlib import redirect_stderr
+from importlib.metadata import version
+from importlib.resources import files
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from markdown import markdown
+from orionis.guidelines import __main__ as reader
+
+_ROOT = Path(__file__).resolve().parents[2]
+_PACKAGE = "orionis.guidelines"
+_INDEX = "INDEX.md"
+_MANIFEST_PROBE = """
+import sys
+from pathlib import Path
+from setuptools import Distribution
+from setuptools.command.egg_info import FileList, manifest_maker
+
+manifest = manifest_maker(Distribution())
+manifest.template = sys.argv[1]
+manifest.filelist = FileList()
+manifest.read_template()
+for path in manifest.filelist.files:
+    print(Path(path).as_posix())
+"""
+_READER_PROBE = """
+import sys
+from pathlib import Path
+from runpy import run_module
+
+sys.path.insert(0, sys.argv.pop(1))
+
+def guard(event, args):
+    if event == "open" and isinstance(args[0], str):
+        name = Path(args[0]).name
+        if name == ".env" or name.startswith(".env."):
+            raise AssertionError("The guide reader tried to open application settings")
+    if event in {"socket.connect", "socket.bind", "subprocess.Popen"}:
+        raise AssertionError(f"Unexpected side effect: {event}")
+
+sys.addaudithook(guard)
+try:
+    run_module("orionis.guidelines", run_name="__main__", alter_sys=True)
+finally:
+    for name in ("orionis.console", "orionis.foundation", "orionis.database", "dotenv"):
+        if name in sys.modules:
+            raise AssertionError(f"Unexpected reader import: {name}")
+"""
+
+
+def read_guide(*arguments: str) -> subprocess.CompletedProcess[bytes]:
+    """Run the checkout's module in an empty application directory.
+
+    Parameters
+    ----------
+    *arguments : str
+        Document selection passed to the guide reader.
+
+    Returns
+    -------
+    subprocess.CompletedProcess[bytes]
+        Exit status and the original output streams, including their encoding.
+    """
+    with TemporaryDirectory() as directory:
+        return subprocess.run(
+            [sys.executable, "-I", "-B", "-c", _READER_PROBE, str(_ROOT), *arguments],
+            cwd=directory,
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+
+
+class TestAgentGuidelines(unittest.TestCase):
+    """Keep the checkout entry points and the installed reading contract in sync."""
+
+    def testGuidesAreReadableLinkedResources(self) -> None:
+        """Check UTF-8 guides, relative links and explicit core source references."""
+        guides = {
+            resource.name: resource.read_text(encoding="utf-8")
+            for resource in files(_PACKAGE).iterdir()
+            if resource.is_file() and resource.name.endswith(".md")
+        }
+        self.assertLessEqual({_INDEX, "APPLICATION.md", "CORE.md"}, guides.keys())
+        for name, content in guides.items():
+            with self.subTest(guide=name):
+                self.assertTrue(content.strip(), name)
+                rendered = markdown(content, extensions=["fenced_code", "tables"])
+                targets = {
+                    url
+                    for url in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', rendered)
+                    if not urlsplit(url).scheme and not urlsplit(url).netloc
+                }
+                self.assertLessEqual(targets, guides.keys())
+                if name == _INDEX:
+                    self.assertEqual(targets - {_INDEX}, guides.keys() - {_INDEX})
+                for reference in re.findall(
+                    r"<code>((?:orionis|tests|\.github)/[\w./-]+\.\w+)</code>",
+                    rendered,
+                ):
+                    self.assertTrue((_ROOT / reference).is_file(), reference)
+
+    def testSetuptoolsManifestSelectsEveryGuide(self) -> None:
+        """Evaluate the checkout's actual manifest on an isolated resource tree."""
+        package = Path("orionis", "guidelines")
+        expected = {
+            (package / guide.name).as_posix()
+            for guide in (_ROOT / package).glob("*.md")
+        }
+        self.assertIn("orionis/guidelines/INDEX.md", expected)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / package).mkdir(parents=True)
+            for relative in expected:
+                (root / relative).touch()
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    "-c",
+                    _MANIFEST_PROBE,
+                    str(_ROOT / "MANIFEST.in"),
+                ],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertSetEqual(set(result.stdout.splitlines()), expected)
+
+    def testCoreEntryPointsLeadToTheCheckoutIndex(self) -> None:
+        """Keep the two root entry points anchored in the checkout."""
+        agents = (_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        claude = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("orionis/guidelines/INDEX.md", agents)
+        rendered = markdown(claude, extensions=["fenced_code"])
+        prose = re.sub(r"<pre>.*?</pre>", "", rendered, flags=re.DOTALL)
+        self.assertRegex(prose, r"(?m)(?:^|<p>)@AGENTS\.md(?:$|</p>)")
+
+    def testReaderPrintsTheSelectedResourceWithProvenance(self) -> None:
+        """Read the default index and a named topic through the module entry point."""
+        for arguments, name in (((), _INDEX), (("CORE.md",), "CORE.md")):
+            with self.subTest(guide=name):
+                result = read_guide(*arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                resource = files(_PACKAGE).joinpath(name)
+                heading, separator, content = result.stdout.decode("utf-8").partition(
+                    "\n\n",
+                )
+                self.assertEqual(heading, f"Orionis {version('orionis')} | {resource}")
+                self.assertTrue(separator)
+                self.assertEqual(content, resource.read_text(encoding="utf-8"))
+
+    def testReaderRejectsMissingAndNonGuidePaths(self) -> None:
+        """Refuse missing guides, parent traversal and the reader's own source."""
+        for name in ("MISSING.md", "../INDEX.md", "__main__.py"):
+            with self.subTest(guide=name):
+                result = read_guide(name)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertTrue(result.stderr.strip())
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def testReaderExplainsResourceDecodingFailures(self) -> None:
+        """Exercise an unreadable UTF-8 guide without modifying package files."""
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "BROKEN.md").write_bytes(b"\xff")
+            diagnostics = StringIO()
+            with (
+                patch.object(reader, "files", return_value=root),
+                patch.object(sys, "argv", ["orionis.guidelines", "BROKEN.md"]),
+                redirect_stderr(diagnostics),
+                self.assertRaises(SystemExit) as raised,
+            ):
+                reader.main()
+            self.assertNotEqual(raised.exception.code, 0)
+            self.assertIn("Cannot read 'BROKEN.md'", diagnostics.getvalue())

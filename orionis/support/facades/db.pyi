@@ -1,3 +1,4 @@
+from orionis.orm.schema.table import TableDefinition
 from orionis.container.facades.facade import Facade
 from orionis.database.contracts.transaction import ITransaction
 from orionis.orm.contracts.query_builder import IQueryBuilder
@@ -17,7 +18,7 @@ class DB(Facade):
     @classmethod
     def table(
         cls,
-        name: str,
+        name: str | TableDefinition,
         *,
         alias: str | None = None,
         connection: str | None = None,

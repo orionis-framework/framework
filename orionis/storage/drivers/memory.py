@@ -8,7 +8,7 @@ import hashlib
 import io
 import mimetypes
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 from orionis.storage.contracts.driver import IStorageDriver
@@ -22,6 +22,7 @@ from orionis.storage.exceptions import (
 from orionis.storage.paths import normalizeFilePath, normalizePath
 from orionis.storage.stream import AsyncStream
 from orionis.support.concurrency import complete_on_cancel
+from orionis.support.facades.datetime import DateTime
 
 # Default chunk size for streaming operations (64 KiB).
 _CHUNK_SIZE: int = 64 * 1024
@@ -32,18 +33,6 @@ _ALLOWED_MODES: frozenset[str] = frozenset(
     {"rb", "wb", "ab", "rb+", "wb+", "ab+"},
 )
 """Binary modes accepted by open()."""
-
-
-def _now() -> datetime:
-    """
-    Return the current timezone-aware UTC timestamp.
-
-    Returns
-    -------
-    datetime.datetime
-        Current time in UTC.
-    """
-    return datetime.now(tz=UTC)
 
 
 @dataclass(slots=True)
@@ -65,8 +54,8 @@ class _MemoryEntry:
 
     content: bytes
     visibility: str = Visibility.PRIVATE.value
-    created_at: datetime = field(default_factory=_now)
-    modified_at: datetime = field(default_factory=_now)
+    created_at: datetime = field(default_factory=DateTime.now)
+    modified_at: datetime = field(default_factory=DateTime.now)
 
 
 class MemoryStorageDriver(IStorageDriver):
@@ -178,7 +167,7 @@ class MemoryStorageDriver(IStorageDriver):
             )
         else:
             existing.content = data
-            existing.modified_at = _now()
+            existing.modified_at = DateTime.now()
             if visibility is not None:
                 existing.visibility = str(visibility)
 
@@ -568,14 +557,15 @@ class MemoryStorageDriver(IStorageDriver):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp (UTC).
+            Modification timestamp in the application timezone.
 
         Raises
         ------
         orionis.storage.exceptions.StorageFileNotFoundException
             If the file does not exist.
         """
-        return self.__entryOrFail(normalizeFilePath(path)).modified_at
+        entry = self.__entryOrFail(normalizeFilePath(path))
+        return DateTime.fromDatetime(entry.modified_at)
 
     async def visibility(self, path: str) -> str:
         """

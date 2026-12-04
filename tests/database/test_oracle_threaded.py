@@ -79,6 +79,9 @@ class TestThreadedOracle(TestCase):
             failure.__cause__ = RuntimeError(
                 SimpleNamespace(full_code="DPY-3001", message="private"),
             )
+            failure.__cause__.__cause__ = RuntimeError(
+                SimpleNamespace(full_code="ORA-" + "\N{FULLWIDTH DIGIT ONE}" * 5),
+            )
             statement = "private SQL"
             raise DatabaseError(statement, {"private": "bind"}, failure)
 

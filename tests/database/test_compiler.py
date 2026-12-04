@@ -1,9 +1,12 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from __future__ import annotations
-from datetime import UTC, datetime
+from datetime import date, datetime, time, timedelta
 from unittest.mock import patch
+from uuid import UUID
+from sqlalchemy import create_engine, text
 from sqlalchemy.dialects import registry as sqlalchemy_registry
+from sqlalchemy.pool import NullPool
 from orionis.database.compiler import SQLCompiler
 from orionis.database.exceptions import QueryException
 from orionis.orm.query.expressions import (
@@ -26,7 +29,7 @@ from orionis.orm.schema.constraints import (
     TableIndex,
     UniqueConstraint,
 )
-from orionis.orm.schema.table import TableDefinition
+from orionis.orm.schema.table import TableDefinition, TableProjection
 from orionis.orm.schema.types import (
     BigInteger,
     Boolean,
@@ -36,6 +39,7 @@ from orionis.orm.schema.types import (
     Float,
     Integer,
     NumericCommon,
+    PickleType,
     SmallInteger,
     StrictBinary,
     StrictDecimal,
@@ -598,6 +602,176 @@ class TestSQLCompiler(TestCase):
         self.assertIn("sum", sql)
         self.assertIn("where", sql)
 
+    def testTemporalDefaultsBatchesAndPredicatesUseApplicationTime(self) -> None:
+        """Apply one local clock policy to typed SQL and physical SQLite defaults."""
+        engine = create_engine("sqlite://")
+        self.addCleanup(engine.dispose)
+        instant = datetime.fromisoformat("2026-11-24T02:30:00+00:00")
+        columns = {
+            "at": DateTime().default(instant),
+            "day": Date().default(instant),
+            "clock": Time().default(instant),
+            "calculated": DateTime().nullable().default(lambda: instant),
+            "database_default": DateTime().default(text("'2026-01-01 00:00:00'")),
+        }
+        table = TableDefinition(name="moments", columns=columns)
+        with (
+            patch.object(
+                ApplicationDateTime, "getTimezone", return_value="America/Bogota",
+            ),
+            engine.begin() as connection,
+        ):
+            connection.execute(self._compiler.compileCreateTable(table))
+            connection.exec_driver_sql("INSERT INTO moments DEFAULT VALUES")
+            rows = [{"at": instant}, {"at": "2026-11-23T21:30:00"}]
+            connection.execute(
+                self._compiler.compileInsert(
+                    InsertPlan(table=table, values=rows), parameterized=True,
+                ),
+                rows,
+            )
+            physical = connection.exec_driver_sql(
+                "SELECT at, day, clock, calculated FROM moments ORDER BY rowid",
+            ).all()
+            for at, day, clock, _ in physical:
+                self.assertEqual(at, "2026-11-23 21:30:00.000000")
+                self.assertEqual(day, "2026-11-23")
+                self.assertEqual(clock, "21:30:00.000000")
+            self.assertIsNone(physical[0].calculated)
+            self.assertEqual(physical[1].calculated, physical[1].at)
+            select = self._compiler.compileSelect(SelectPlan(
+                table=table, wheres=[WhereClause(column="at", value=instant)],
+            ))
+            matched = connection.execute(select).mappings().all()
+            self.assertEqual(len(matched), 3)
+            self.assertEqual(matched[0]["at"].isoformat(), "2026-11-23T21:30:00-05:00")
+            self.assertEqual(matched[0]["day"], date(2026, 11, 23))
+            self.assertEqual(matched[0]["clock"], time(21, 30))
+            self.assertEqual(
+                matched[0]["database_default"].isoformat(), "2026-01-01T00:00:00-05:00",
+            )
+
+    def testSqlServerRowversionAndMysqlTimeKeepTheirNativeMeaning(self) -> None:
+        """Retain binary SQL Server rowversions and MySQL driver time conversion."""
+        sqlserver = sqlalchemy_registry.load("mssql")()
+        timestamp = self._compiler._sqlType(StrictTimestamp()).dialect_impl(sqlserver)
+        rowversion = bytes.fromhex("0000000000000001")
+        read = timestamp.result_processor(sqlserver, None)
+        self.assertEqual(read(rowversion) if read else rowversion, rowversion)
+        mysql = sqlalchemy_registry.load("mysql")()
+        clock = self._compiler._sqlType(Time()).dialect_impl(mysql)
+        self.assertEqual(
+            clock.result_processor(mysql, None)(timedelta(hours=22, minutes=3)),
+            time(22, 3),
+        )
+
+    def testPivotCompilationReusesOnlyEquivalentTypedProjections(self) -> None:
+        """Reuse pivot SQL while distinguishing the concrete type, schema and prefix.
+
+        Returns
+        -------
+        None
+            Execute fresh projections against independent in-memory SQLite schemas.
+        """
+        engine = create_engine("sqlite://")
+        self.addCleanup(engine.dispose)
+        cache = {}
+        prefixed = SQLCompiler(prefix="alt_", driver="sqlite")
+        with engine.begin() as connection:
+            connection.exec_driver_sql("ATTACH ':memory:' AS archive")
+            connection.exec_driver_sql("CREATE TABLE pivot AS SELECT 2 AS member")
+            connection.exec_driver_sql(
+                "CREATE TABLE archive.pivot AS SELECT 3 AS member",
+            )
+            connection.exec_driver_sql("CREATE TABLE alt_pivot AS SELECT 4 AS member")
+            connection.execution_options(compiled_cache=cache)
+            cases = (
+                (self._compiler, None, Integer(), 2, 1),
+                (self._compiler, None, Integer(), 2, 1),
+                (self._compiler, None, Boolean(), True, 2),
+                (self._compiler, "archive", Integer(), 3, 3),
+                (prefixed, None, Integer(), 4, 4),
+            )
+            for compiler, schema, kind, expected, entries in cases:
+                plan = SelectPlan(
+                    table=TableProjection("pivot", {"member": kind}, schema=schema),
+                    alias="p", columns=["p.member"],
+                )
+                value = connection.scalar(compiler.compileSelect(plan))
+                self.assertEqual(value, expected)
+                self.assertEqual(len(cache), entries)
+
+    def testNameOnlyMetadataUsesTheExecutingCheckout(self) -> None:
+        """Isolate temporary tables and retry previously absent catalog entries.
+
+        Returns
+        -------
+        None
+            Check reflection, reuse and invalidation on two physical connections.
+        """
+        compiler = SQLCompiler(driver="sqlite")
+        engine = create_engine("sqlite://", poolclass=NullPool)
+        self.addCleanup(engine.dispose)
+        plan = SelectPlan(table=TableDefinition("events"), alias="e")
+        sources = compiler.reflectionSources(plan)
+        with engine.begin() as first, engine.begin() as second:
+            before = compiler.forConnection(first, sources)
+            self.assertIn("SELECT *", str(before.compileSelect(plan)))
+            first.exec_driver_sql("CREATE TEMP TABLE events (moment DATETIME)")
+            second.exec_driver_sql("CREATE TEMP TABLE events (moment TEXT)")
+            first.exec_driver_sql("INSERT INTO events VALUES ('2026-01-02 12:00:00')")
+            second.exec_driver_sql("INSERT INTO events VALUES ('calendar note')")
+            current = compiler.forConnection(first, sources)
+            self.assertIs(before, current)
+            self.assertIsInstance(first.scalar(current.compileSelect(plan)), datetime)
+            other = compiler.forConnection(second, sources)
+            self.assertEqual(second.scalar(other.compileSelect(plan)), "calendar note")
+            first.exec_driver_sql("ALTER TABLE events ADD COLUMN note TEXT")
+            compiler.invalidateReflection()
+            revised = compiler.forConnection(first, sources)
+            self.assertEqual(
+                list(first.execute(revised.compileSelect(plan)).keys()),
+                ["moment", "note"],
+            )
+
+    def testKnownAdaptersAreRestrictedToCompatiblePhysicalColumns(self) -> None:
+        """Reuse declared JSON and UUID adapters and leave native binary data intact.
+
+        Returns
+        -------
+        None
+            Verify named writes, declared writes, and type changes after raw DDL.
+        """
+        compiler = SQLCompiler(driver="sqlite")
+        definition = TableDefinition("types", {
+            "data": StrictJson(), "key": Uuid(), "blob": PickleType().nullable(),
+        })
+        plan = SelectPlan(table=TableDefinition("types"))
+        sources = compiler.reflectionSources(plan)
+        engine = create_engine("sqlite://")
+        self.addCleanup(engine.dispose)
+        key = UUID("aaaaaaaa-2222-4333-8444-123456789000")
+        with engine.begin() as connection:
+            connection.execute(compiler.compileCreateTable(definition))
+            named = compiler.forConnection(connection, sources)
+            connection.execute(named.compileInsert(InsertPlan(
+                table=plan.table,
+                values=[{"data": {"n": 1}, "key": key, "blob": b"plain bytes"}],
+            )))
+            self.assertEqual(
+                dict(connection.execute(named.compileSelect(plan)).mappings().one()),
+                {"data": {"n": 1}, "key": key, "blob": b"plain bytes"},
+            )
+            connection.exec_driver_sql("DROP TABLE types")
+            connection.exec_driver_sql("CREATE TABLE types (data TEXT, key TEXT)")
+            connection.exec_driver_sql("INSERT INTO types VALUES ('plain', 'text')")
+            compiler.invalidateReflection()
+            fresh = compiler.forConnection(connection, sources)
+            self.assertEqual(
+                dict(connection.execute(fresh.compileSelect(plan)).mappings().one()),
+                {"data": "plain", "key": "text"},
+            )
+
     def testEveryColumnTypeCompilesInDdl(self) -> None:
         """Compile a table using every supported column type.
 
@@ -645,15 +819,57 @@ class TestSQLCompiler(TestCase):
         None
             Verify six fractional digits in generated MySQL temporal columns.
         """
-        columns = {"created": DateTime(), "updated": StrictTimestamp(timezone=True)}
+        columns = {
+            "created": DateTime(),
+            "updated": StrictTimestamp(timezone=True),
+            "opened": Time(),
+        }
         table = TableDefinition(name="temporal", columns=columns)
         ddl = self._compiler.compileCreateTable(table).compile(
             dialect=sqlalchemy_registry.load("mysql")(),
         )
         self.assertIn("DATETIME(6)", str(ddl))
         self.assertIn("TIMESTAMP(6)", str(ddl))
+        self.assertIn("opened TIME(6)", str(ddl))
 
-    def testOracleZonedTimestampBindsAndReadsUtc(self) -> None:
+    def testMysqlZonedTimestampsDistinguishRepeatedLocalTimes(self) -> None:
+        """Keep local offsets on writes and compare known instants by epoch."""
+        compiler = SQLCompiler(driver="mysql")
+        mysql = sqlalchemy_registry.load("mysql")()
+        mysql.server_version_info = (8, 0, 30)
+        columns = {
+            "start_at": StrictTimestamp(timezone=True),
+            "end_at": StrictTimestamp(timezone=True),
+            "wall": DateTime(),
+        }
+        table = TableDefinition(name="moments", columns=columns)
+        plan = SelectPlan(table=table, columns=("start_at",))
+        plan.wheres.extend([
+            WhereClause(column="start_at", value="2024-11-03T01:30:00-05:00"),
+            WhereClause(column="start_at", where_type=WhereType.COLUMN, value="end_at"),
+            WhereClause(column="wall", where_type=WhereType.COLUMN, value="end_at"),
+        ])
+        with patch.object(
+            ApplicationDateTime, "getTimezone", return_value="America/New_York",
+        ):
+            stem = compiler._sqlType(columns["start_at"]).dialect_impl(mysql)
+            bind = stem.bind_processor(mysql)
+            for offset in ("-04:00", "-05:00"):
+                value = "2024-11-03 01:30:00.123456" + offset
+                self.assertEqual(bind(value), value)
+            sql = str(compiler.compileSelect(plan).compile(
+                dialect=mysql, compile_kwargs={"literal_binds": True},
+            )).lower()
+            self.assertIn("unix_timestamp(moments.start_at) = 1730615400", sql)
+            self.assertIn(
+                "unix_timestamp(moments.start_at) = unix_timestamp(moments.end_at)",
+                sql,
+            )
+            self.assertIn("moments.wall = moments.end_at", sql)
+            mysql.server_version_info = (5, 7, 0)
+            self.assertEqual(bind(value), "2024-11-03 01:30:00.123456")
+
+    def testOracleZonedTimestampReadsInTheApplicationTimezone(self) -> None:
         """
         Preserve offset instants, application-local input and SQL NULL.
 
@@ -673,8 +889,14 @@ class TestSQLCompiler(TestCase):
         ):
             tokyo_wall = utc.replace(hour=19, tzinfo=None)
             self.assertEqual(bind(tokyo_wall), native)
-        self.assertEqual(read(native), utc)
-        self.assertIs(read(native).tzinfo, UTC)
+            self.assertEqual(
+                read(native).isoformat(), "2025-02-02T19:34:05.123456+09:00",
+            )
+        with patch.object(
+            ApplicationDateTime, "getTimezone", return_value="America/New_York",
+        ):
+            for source in ("2024-11-03T01:30:00-04:00", "2024-11-03T01:30:00-05:00"):
+                self.assertEqual(read(bind(source)).isoformat(), source)
         self.assertIsNone(bind(None))
         self.assertIsNone(read(None))
 
@@ -694,6 +916,8 @@ class TestSQLCompiler(TestCase):
         )
         sql = str(insert.compile(dialect=dialect)).lower()
         self.assertIn("from_tz(cast(:seen as timestamp), '+00:00')", sql)
+        self.assertIn("at time zone sessiontimezone", sql)
+        self.assertIn("to_timestamp_tz(to_char(", sql)
         plan = SelectPlan(table=table, columns=("seen",))
         plan.wheres.append(
             WhereClause(column="seen", where_type=WhereType.IN, value=(value, value)),
@@ -708,6 +932,27 @@ class TestSQLCompiler(TestCase):
         sql = str(compound.select().compile(dialect=dialect)).lower()
         self.assertEqual(sql.count("sys_extract_utc("), 1)
         self.assertIn("union all", sql)
+
+    def testOracleTimestampRangeBindsBothFoldInstants(self) -> None:
+        """Compare both bounds as absolute instants across a repeated local hour."""
+        dialect = sqlalchemy_registry.load("oracle.oracledb")()
+        table = TableDefinition(
+            name="moments", columns={"seen": StrictTimestamp(timezone=True)},
+        )
+        first = datetime.fromisoformat("2024-11-03T01:30:00.123456-04:00")
+        second = datetime.fromisoformat("2024-11-03T01:30:00.123456-05:00")
+        for kind in (WhereType.BETWEEN, WhereType.NOT_BETWEEN):
+            with self.subTest(kind=kind):
+                plan = SelectPlan(table=table, columns=("seen",))
+                plan.wheres.append(
+                    WhereClause(column="seen", where_type=kind, value=(first, second)),
+                )
+                sql = str(self._compiler.compileSelect(plan).compile(
+                    dialect=dialect, compile_kwargs={"literal_binds": True},
+                )).lower()
+                self.assertEqual(sql.count("at time zone sessiontimezone"), 2)
+                self.assertIn("2024-11-03 05:30:00.123456", sql)
+                self.assertIn("2024-11-03 06:30:00.123456", sql)
 
     def testOracleZonedTimestampPreservesTemporalColumnTypes(self) -> None:
         """

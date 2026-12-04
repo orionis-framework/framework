@@ -5,16 +5,15 @@ Los tokens personales representan una identidad authorizable sin una sesión de 
 ## Emitir y mostrar una sola vez
 
 ```python
-from datetime import UTC, datetime, timedelta
 from orionis.http import response
-from orionis.support.facades import Auth
+from orionis.support.facades import Auth, DateTime
 
 
 async def issue_read_token():
     issued = await Auth.createToken(
         "report-client",
         abilities=("reports.read",),
-        expires_at=datetime.now(UTC) + timedelta(days=7),
+        expires_at=DateTime.now().add(days=7),
     )
     return response.json({"token": issued.plain_text, "metadata": issued.toDict()}, 201)
 ```
@@ -23,7 +22,9 @@ Protege este handler con autenticación de sesión, CSRF y autorización para em
 
 El secreto aparece solo en `NewAccessToken.plain_text`. `repr` y `toDict()` lo omiten. Entrégalo una vez por un canal protegido y no lo registres. `AccessToken` conserva metadata inmutable; el repositorio guarda un digest, no un secreto recuperable.
 
-El parámetro `expires_at` con desplazamiento identifica un instante. Un vencimiento sin desplazamiento usa `app.timezone`. El repositorio guarda y compara instantes UTC, interpreta los valores históricos sin zona como UTC y devuelve los metadatos del token en la zona de la aplicación.
+El parámetro `expires_at` con desplazamiento identifica un instante. Un vencimiento sin desplazamiento usa `app.timezone`. El repositorio guarda `created_at`, `updated_at`, `last_used_at`, `revoked_at` y `expires_at` en la zona de `config/app.py`. Para comprobar el vencimiento usa además `expires_at_us`, el instante exacto en microsegundos Unix. Así distingue las dos ocurrencias de una hora local repetida incluso en columnas SQL sin desplazamiento. Un token sin vencimiento guarda `NULL` en ambas columnas de expiración.
+
+`auth:migrate` crea la tabla de tokens con `expires_at_us` de tipo `BIGINT` anulable.
 
 ## Restringir permisos
 

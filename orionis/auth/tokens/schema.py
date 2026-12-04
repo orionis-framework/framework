@@ -17,7 +17,7 @@ def build_tokens_table(table: str) -> TableDefinition:
     Returns
     -------
     orionis.orm.schema.TableDefinition
-        Token storage with a unique digest, indexed owner, and UTC timestamps.
+        Token storage with a unique digest, indexed owner and local timestamps.
     """
     columns = {
         "id": BigInteger().primary().autoIncrement(),
@@ -28,14 +28,17 @@ def build_tokens_table(table: str) -> TableDefinition:
         "abilities": Text().nullable(),
         "last_used_at": DateTime(timezone=True).nullable(),
         "expires_at": DateTime(timezone=True).nullable(),
+        "expires_at_us": BigInteger().nullable(),
         "revoked_at": DateTime(timezone=True).nullable(),
         "created_at": DateTime(timezone=True).nullable(),
         "updated_at": DateTime(timezone=True).nullable(),
     }
     for name, column in columns.items():
         column.name = name
+    schema, _, name = table.rpartition(".")
     return TableDefinition(
-        name=table,
+        name=name,
+        schema=schema or None,
         columns=columns,
         primary_key="id",
         indexes=(TableIndex(columns=("tokenable_type", "tokenable_id")),),

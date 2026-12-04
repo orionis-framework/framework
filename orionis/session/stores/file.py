@@ -192,7 +192,7 @@ class FileSessionStore(ISessionStore):
         """
         payload = _SessionPayload(
             id=record.id,
-            expires_at=record.expires_at,
+            expires_at=record.expires_at.astimezone(UTC),
             data=record.data,
         )
         return _ENCODER.encode(payload)
@@ -223,7 +223,7 @@ class FileSessionStore(ISessionStore):
                 data=payload.data,
                 expires_at=payload.expires_at,
             )
-        except (ValueError, msgspec.DecodeError) as error:
+        except (OverflowError, ValueError, msgspec.DecodeError) as error:
             from orionis.failure.runtime import capture_nowait
 
             capture_nowait(
@@ -409,7 +409,6 @@ class FileSessionStore(ISessionStore):
             if (
                 record is None
                 or record.id != path.stem
-                or record.expires_at.tzinfo is None
                 or record.expires_at <= datetime.now(UTC)
             ):
                 self._deleteFile(path)

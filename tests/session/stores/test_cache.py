@@ -3,7 +3,7 @@
 """Verify session storage contracts and isolated persistence behavior."""
 
 from __future__ import annotations
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from orionis.session.entities.record import SessionRecord
 from orionis.session.stores.cache import CacheSessionStore
 from orionis.test import TestCase
@@ -241,6 +241,32 @@ class TestCacheSessionStore(TestCase):
         result = await store.read("expiry")
         self.assertIsNotNone(result)
         self.assertEqual(result.expires_at, record.expires_at)  # type: ignore[union-attr]
+
+    async def testReadRejectsExpirationWithoutAnEffectiveOffset(self) -> None:
+        """Treat an offsetless deadline from a cache backend as a cache miss.
+
+        Returns
+        -------
+        None
+            Exercise the same corrupt-record path as a naive timestamp.
+        """
+        class FloatingZone(tzinfo):
+            """Represent local clock readings with no defined UTC offset."""
+
+            def utcoffset(self, dt: datetime | None) -> None:
+                """Leave the UTC offset unspecified for every reading."""
+
+        manager = _FakeCacheManager()
+        store = CacheSessionStore(cache=manager)
+        await manager.repository.set(
+            "session:floating",
+            {
+                "id": "floating",
+                "data": {},
+                "expires_at": datetime(2032, 1, 1, tzinfo=FloatingZone()),
+            },
+        )
+        self.assertIsNone(await store.read("floating"))
 
     # ── write ────────────────────────────────────────────────────────────────
 

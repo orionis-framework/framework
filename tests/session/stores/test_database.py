@@ -14,6 +14,7 @@ from orionis.orm.schema.table import TableDefinition
 from orionis.orm.schema.types import BigInteger, String, Text
 from orionis.session.entities.record import SessionRecord
 from orionis.session.stores.database import DatabaseSessionStore
+from orionis.support.facades.datetime import DateTime
 from orionis.test import TestCase
 
 
@@ -202,11 +203,11 @@ class TestDatabaseSessionStore(TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result.data, {"user_id": 42, "role": "admin"})  # type: ignore[union-attr]
 
-    async def testReadRestoresExpiryAsUtcDatetime(self) -> None:
-        """Rebuild the expiry column as a timezone-aware datetime.
+    async def testReadRestoresExpiryInApplicationTimezone(self) -> None:
+        """Present the database expiration in the application's current timezone.
 
         Validates that the epoch seconds stored in the table are decoded
-        back into UTC, truncated to the whole second the column holds.
+        into the same instant, truncated to the whole second the column holds.
 
         Returns
         -------
@@ -215,9 +216,10 @@ class TestDatabaseSessionStore(TestCase):
         """
         record = _make_record("tz")
         await self._store.write(record)
-        result = await self._store.read("tz")
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            result = await self._store.read("tz")
         self.assertIsNotNone(result)
-        self.assertEqual(result.expires_at.tzinfo, UTC)  # type: ignore[union-attr]
+        self.assertEqual(result.expires_at.tzinfo.key, "America/Bogota")
         self.assertEqual(
             result.expires_at.timestamp(),  # type: ignore[union-attr]
             float(int(record.expires_at.timestamp())),

@@ -152,7 +152,7 @@ else:
 
 The root is represented by `disk.directory()` and may exist before any file has been stored. Object storage can derive directories from implicit prefixes: do not assume empty directories are identical persistent entities across providers. Listings materialize as lists, not public paginated cursors. Account for memory and SDK request counts when traversing large trees.
 
-`lastModified` is a timezone-aware UTC timestamp; `createdAt` may be `None` when a provider exposes no creation time. Hashing accepts fixed-size digest algorithms; extendable-output algorithms such as SHAKE raise `UnsupportedStorageOperationException`.
+`lastModified()` and the `FileInfo.lastModified` and `FileInfo.createdAt` fields use the timezone configured in `config/app.py`. `createdAt` can be `None` when a provider does not report a creation time. To get these timestamps from `directory.files()` or `directory.allFiles()`, call `info()` on the returned file. Hashing accepts fixed-size digest algorithms; extendable-output algorithms such as SHAKE raise `UnsupportedStorageOperationException`.
 
 A snapshot does not update after a write: request another `info()` for later state.
 

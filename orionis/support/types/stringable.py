@@ -3966,7 +3966,8 @@ class Stringable(str):
                 else datetime.strptime(s, format_str)
             )
             if parsed.tzinfo is None:
-                parsed = parsed.replace(tzinfo=DateTime.getZoneInfo())
+                local = DateTime.fromDatetime(parsed)
+                return datetime.combine(local.date(), local.timetz())
             return parsed
         except ValueError as err:
             error_msg = f"String '{s}' does not match format '{format_str}'"

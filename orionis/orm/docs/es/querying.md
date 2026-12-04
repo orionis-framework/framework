@@ -4,6 +4,12 @@
 
 `Article.query()` y los accesos de clase como `Article.where(...)` crean builders nuevos y recuperan modelos. `DB.table("articles")` crea un builder que devuelve diccionarios. Ambos utilizan el mismo lenguaje de consultas, pero la tabla cruda no aplica scopes, eventos, ocultación ni eliminación lógica del modelo. Un gateway obtenido de un gestor de conexiones conserva ese gestor y la conexión seleccionada; el resolver global de otra aplicación no sustituye esa pertenencia.
 
+`DB.table(nombre)` consulta los tipos temporales en el catálogo de la base de datos al ejecutar la consulta. Las escrituras, los filtros y las filas devueltas usan la zona de `config/app.py` para las fechas con hora. `DATE` y `TIME` conservan el día o la hora civil. También puedes pasar una `TableDefinition` con los tipos explícitos. En SQLite, las columnas de texto y sin tipo conservan su representación nativa en los resultados. El SQL directo sigue las reglas del motor.
+
+`toSql()` es síncrono y muestra la consulta lógica. Al ejecutarla, el builder consulta el catálogo para cada tabla por nombre en la conexión adquirida. Reutiliza esa información para las consultas siguientes en la misma transacción hasta que una operación pueda cambiar el catálogo o la ruta de búsqueda. El comodín usa las columnas visibles en el orden del motor. Una columna oculta que el motor permita nombrar se puede pedir de forma explícita. El SQL ejecutado puede incluir conversiones o más columnas que la vista previa.
+
+Una columna binaria leída por nombre conserva su representación nativa. Usa un modelo o una `TableDefinition` explícita con `PickleType` para deserializar datos pickle de confianza.
+
 Las cláusulas son síncronas. Solo espera el terminal: `await query.get()`, no `await query.where(...)`. Este plan se puede inspeccionar sin conexión:
 
 ```python
@@ -106,6 +112,8 @@ async def articles_by_author():
 ## Escrituras y locks
 
 `await DB.table("articles").insert({...})` devuelve `InsertResult`; admite también lista de filas. `update(values)` y `delete()` devuelven recuentos. **Sin filtro afectan a todas las filas**. No añadas `limit()` suponiendo que limita la escritura: los planes update/delete se construyen con las condiciones, no con la paginación de lectura.
+
+Las filas de una llamada a `insert()` pueden proporcionar columnas distintas. Cada campo omitido usa su valor por defecto y un `None` explícito enlaza `NULL` de SQL. El lote conserva el orden de entrada e informa del número de filas afectadas. En tablas transaccionales, un fallo revierte el lote. En Redshift el builder envía una sola sentencia con `DEFAULT` en las celdas omitidas.
 
 Las escrituras masivas no hidratan cada modelo ni ejecutan su `fillable`, mutadores o eventos de instancia. Usa instancias cuando necesites esas reglas. El builder de modelos mantiene timestamps de actualización y políticas de soft delete; las tablas crudas no.
 

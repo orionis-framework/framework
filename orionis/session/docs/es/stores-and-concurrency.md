@@ -1,6 +1,6 @@
 # Elegir almacenamiento y entender concurrencia
 
-Selecciona `SESSION_DRIVER` según el alcance de tus procesos y la disponibilidad necesaria. Todos los stores intercambian `SessionRecord`, que contiene identificador, datos y expiración UTC. La cookie no contiene el payload.
+Selecciona `SESSION_DRIVER` según el alcance de tus procesos y la disponibilidad necesaria. Todos los stores intercambian `SessionRecord`, con un identificador, los datos y el vencimiento `expires_at` en la zona de `config/app.py`. Los stores de archivo y caché representan el vencimiento en UTC y el de base de datos usa segundos Unix. La renovación, el TTL y la recolección de sesiones expiradas comparan instantes. La cookie contiene el identificador de sesión.
 
 | Driver | Cuándo usarlo | Límite operativo |
 |---|---|---|
@@ -15,9 +15,9 @@ Selecciona `SESSION_DRIVER` según el alcance de tus procesos y la disponibilida
 
 ```python
 import asyncio
-from datetime import UTC, datetime, timedelta
 from orionis.session.entities.record import SessionRecord
 from orionis.session.stores.memory import MemorySessionStore
+from orionis.support.facades import DateTime
 
 
 async def example():
@@ -25,7 +25,7 @@ async def example():
     record = SessionRecord(
         id="docs-example",
         data={"count": 1},
-        expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        expires_at=DateTime.now().add(minutes=5),
     )
     await store.write(record)
     loaded = await store.read(record.id)

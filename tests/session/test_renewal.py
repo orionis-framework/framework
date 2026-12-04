@@ -8,6 +8,7 @@ from orionis.foundation.config.session.entities.session import Session as Sessio
 from orionis.session.entities.record import SessionRecord
 from orionis.session.manager import SessionManager
 from orionis.session.stores.memory import MemorySessionStore
+from orionis.support.facades.datetime import DateTime
 from orionis.test import TestCase
 from tests.session.test_manager import (
     _FakeApplication,
@@ -55,6 +56,35 @@ def make_manager(
 
 class TestSessionRenewal(TestCase):
     """Exercise persistence, cookie and revocation rules with renewal intervals."""
+
+    async def testExpiryAndRenewalAcrossDaylightSavingTransitions(self) -> None:
+        """Renew after elapsed seconds when New York skips or repeats an hour."""
+        for last_save in (
+            datetime(2024, 3, 10, 6, 55, tzinfo=UTC),
+            datetime(2024, 11, 3, 5, 55, tzinfo=UTC),
+        ):
+            with (
+                self.subTest(last_save=last_save),
+                patch.object(DateTime, "getTimezone", return_value="America/New_York"),
+                patch("orionis.session.manager.datetime") as clock,
+            ):
+                manager, store = make_manager()
+                store.record = SessionRecord(
+                    id="current", data={}, expires_at=last_save + _LIFETIME,
+                )
+                response = _FakeResponse()
+                clock.now.return_value = last_save + timedelta(seconds=59)
+                session = await manager.start(_FakeRequest({"sessionid": "current"}))
+                await manager.save(response, session)
+                self.assertEqual(store.written, [])
+                clock.now.return_value = last_save + timedelta(seconds=60)
+                await manager.save(response, session)
+                expiry = store.written[0].expires_at
+                self.assertEqual(expiry.tzinfo.key, "America/New_York")
+                self.assertEqual(
+                    expiry.timestamp(), clock.now.return_value.timestamp() + 7200,
+                )
+                self.assertEqual(response.set_calls[0][2]["max_age"], 7200)
 
     def testConfigurationPreservesDefaultsAndRejectsInvalidIntervals(self) -> None:
         """Validate explicit types and interval bounds without changing defaults.

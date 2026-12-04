@@ -47,6 +47,7 @@ _COLUMNS = (
     "name",
     "abilities",
     "expires_at",
+    "expires_at_us",
     "created_at",
     "last_used_at",
     "revoked_at",

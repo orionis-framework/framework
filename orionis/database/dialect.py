@@ -12,9 +12,9 @@ from importlib import import_module
 import re
 from threading import Lock
 from typing import Any, Protocol
-from sqlalchemy import URL, event
+from sqlalchemy import URL, Engine, event
 from sqlalchemy.dialects import registry
-from sqlalchemy.pool import AsyncAdaptedQueuePool, QueuePool
+from sqlalchemy.pool import AsyncAdaptedQueuePool, ConnectionPoolEntry, QueuePool
 from orionis.database.exceptions import (
     DatabaseException,
     MissingDatabaseDependencyException,
@@ -24,10 +24,11 @@ from orionis.database.exceptions import (
 from orionis.database.threaded.worker import _wait_for_completion
 from collections.abc import Awaitable, Callable
 from sqlalchemy.engine import Connection as SqlConnection
-from sqlalchemy.engine.interfaces import Dialect
+from sqlalchemy.engine.interfaces import DBAPIConnection, Dialect
 from sqlalchemy.exc import NoSuchModuleError
 from sqlalchemy.ext.asyncio import AsyncEngine
 from orionis.database.threaded.engine import ThreadedEngine
+from orionis.support.facades.datetime import DateTime
 
 # Map of Orionis driver names to SQLAlchemy async dialect names.
 _ASYNC_DIALECTS: dict[str, str] = {
@@ -109,8 +110,13 @@ _MYSQL_STRICT_MODE: str = (
 _MYSQL_RELAXED_MODE: str = "NO_ENGINE_SUBSTITUTION"
 """MySQL relaxed sql_mode applied when strict mode is disabled."""
 
-_MYSQL_UTC_SESSION = "SET SESSION time_zone='+00:00'"
-"""Make MySQL TIMESTAMP conversion independent of the server timezone."""
+_SESSION_TIMEZONE_SQL = {
+    "mysql": "SET SESSION time_zone='{}'",
+    "postgresql": "SET TIME ZONE '{}'",
+    "redshift": "SET timezone TO '{}'",
+    "oracle": "ALTER SESSION SET TIME_ZONE='{}'",
+}
+"""Per-connection SQL for installing a validated application timezone."""
 
 # SQLite database markers that identify an in-memory database.
 _SQLITE_MEMORY_MARKERS: frozenset[str] = frozenset({":memory:", ""})
@@ -432,10 +438,6 @@ def engine_options(
         options["connect_args"] = connect_args
         return options
 
-    if driver == "mysql" and sync:
-        options["connect_args"] = {"init_command": _MYSQL_UTC_SESSION}
-        return options
-
     if driver == "pgsql":
         connect_args = _pgsql_connect_args(config, sync=sync)
         if connect_args:
@@ -526,6 +528,46 @@ def _pgsql_sync_connect_args(config: dict[str, Any]) -> dict[str, Any]:
     return connect_args
 
 
+def configure_session_timezone(engine: Engine) -> None:
+    """Apply the active application zone before using a pooled SQL session.
+
+    Returns
+    -------
+    None
+        Register a checkout listener on dialects with session timezones.
+    """
+    driver = engine.dialect.name
+    template = _SESSION_TIMEZONE_SQL.get(driver)
+    if template is None:
+        return
+
+    @event.listens_for(engine, "checkout")
+    def _apply_timezone(
+        dbapi_connection: DBAPIConnection,
+        _record: ConnectionPoolEntry,
+        _proxy: object,
+    ) -> None:
+        zone = DateTime.getTimezone()
+        # A previous borrower can change the SQL session directly. Reapply
+        # the zone on every lease even if application configuration is stable.
+        # SET/ALTER SESSION do not uniformly accept parameter markers. IANA
+        # keys use ASCII letters, digits and a small set of punctuation marks.
+        if re.fullmatch(r"[a-zA-Z0-9_./+-]+", zone) is None:
+            message = f"Invalid SQL session timezone name {zone!r}."
+            raise ValueError(message)
+        # MySQL accepts UTC by offset even without named timezone tables.
+        value = "+00:00" if driver == "mysql" and zone == "UTC" else zone
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute(template.format(value))
+        finally:
+            cursor.close()
+        if driver in {"postgresql", "redshift"}:
+            # These drivers begin a transaction for SET. Persist the setting
+            # before the caller starts its own transaction or rolls it back.
+            dbapi_connection.commit()
+
+
 def configure_engine(
     engine: AsyncEngine | ThreadedEngine,
     config: dict[str, Any],
@@ -555,6 +597,7 @@ def configure_engine(
     """
     statements = _session_statements(config)
     driver = resolve_driver(config)
+    configure_session_timezone(engine.sync_engine)
     native_creator = (driver, engine.sync_engine.dialect.driver) in {
         ("sqlserver", "aioodbc"),
         ("oracle", "oracledb"),
@@ -568,6 +611,7 @@ def configure_engine(
 
     if sqlite:
         event.listen(engine.sync_engine, "begin", _begin_sqlite_transaction)
+        event.listen(engine.sync_engine, "before_cursor_execute", _begin_pending_sqlite)
 
     # Register a Core pool event on the underlying sync engine; the async
     # adapters expose a synchronous cursor facade suitable for session setup.
@@ -619,12 +663,35 @@ def _begin_sqlite_transaction(connection: SqlConnection) -> None:
     None
         No return value.
     """
-    statement = (
-        "BEGIN IMMEDIATE"
-        if connection.get_execution_options().get("sqlite_begin_immediate")
-        else "BEGIN"
-    )
-    connection.exec_driver_sql(statement)
+    options = connection.get_execution_options()
+    pending = options.get("orionis_sqlite_begin")
+    if pending is None:
+        connection.exec_driver_sql(
+            "BEGIN IMMEDIATE" if options.get("sqlite_begin_immediate") else "BEGIN",
+        )
+    else:
+        pending["begin"] = True
+
+
+def _begin_pending_sqlite(connection: SqlConnection, *_details: object) -> None:
+    """Start an explicit SQLite transaction before its first cursor operation.
+
+    Returns
+    -------
+    None
+        Acquire the requested reservation before SQLite reads its catalog.
+    """
+    options = connection.get_execution_options()
+    pending = options.get("orionis_sqlite_begin")
+    if pending and pending.pop("begin", False):
+        try:
+            connection.exec_driver_sql(
+                "BEGIN IMMEDIATE" if options.get("sqlite_begin_immediate") else "BEGIN",
+            )
+        except BaseException:
+            pending["begin"] = True
+            connection.execution_options(sqlite_begin_immediate=False)
+            raise
 
 
 class _AsyncDBAPIClient(Protocol):
@@ -791,8 +858,7 @@ def _mysql_session_commands(config: dict[str, Any]) -> tuple[str, ...]:
     """
     Build the MySQL session commands for a configuration.
 
-    Pin TIMESTAMP reads and writes to UTC independently of the server's
-    timezone. Apply the configured charset, collation and SQL mode.
+    Apply the configured charset, collation and SQL mode.
 
     Parameters
     ----------
@@ -804,7 +870,7 @@ def _mysql_session_commands(config: dict[str, Any]) -> tuple[str, ...]:
     tuple of str
         Session commands to run on each new pooled connection.
     """
-    commands = [_MYSQL_UTC_SESSION]
+    commands: list[str] = []
 
     # Charset and collation are validated as identifiers before being
     # embedded; both originate from trusted configuration entities.

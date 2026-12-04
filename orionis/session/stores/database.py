@@ -225,6 +225,7 @@ class DatabaseSessionStore(ISessionStore):
 
         try:
             expires_at = datetime.fromtimestamp(expiration, tz=UTC)
+            return SessionRecord(id=session_id, data=data, expires_at=expires_at)
         except (OverflowError, OSError, ValueError) as error:
             from orionis.failure.runtime import capture_nowait
 
@@ -235,7 +236,6 @@ class DatabaseSessionStore(ISessionStore):
                 operation="database.read",
             )
             return None
-        return SessionRecord(id=session_id, data=data, expires_at=expires_at)
 
     async def write(self, record: SessionRecord) -> None:
         """

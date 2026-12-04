@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from typing import TYPE_CHECKING
-from datetime import UTC, datetime
+from unittest.mock import patch
 from orionis.storage.drivers.memory import MemoryStorageDriver
 from orionis.storage.entities.file_info import FileInfo
 from orionis.storage.exceptions import (
@@ -13,6 +13,7 @@ from orionis.storage.exceptions import (
     UnsupportedStorageOperationException,
 )
 from orionis.test import TestCase
+from orionis.support.facades.datetime import DateTime
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -276,7 +277,7 @@ class TestMemoryStorageDriver(TestCase):
         self.assertEqual(await self._driver.mimeType("photo.png"), "image/png")
 
     async def testLastModifiedIsTimezoneAware(self) -> None:
-        """Return a timezone-aware UTC timestamp.
+        """Read memory timestamps in the timezone configured at the time of access.
 
         Validates the datetime contract of lastModified().
 
@@ -285,10 +286,17 @@ class TestMemoryStorageDriver(TestCase):
         None
             No return value.
         """
-        await self._driver.write("f.txt", b"x")
-        stamp = await self._driver.lastModified("f.txt")
-        self.assertIsInstance(stamp, datetime)
-        self.assertEqual(stamp.tzinfo, UTC)
+        with patch.object(DateTime, "getTimezone", return_value="UTC"):
+            await self._driver.write("f.txt", b"x")
+            initial = await self._driver.info("f.txt")
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            stamp = await self._driver.lastModified("f.txt")
+            info = await self._driver.info("f.txt")
+        self.assertEqual(str(stamp.tzinfo), "America/Bogota")
+        self.assertEqual(str(info.createdAt.tzinfo), "America/Bogota")
+        self.assertEqual(info.lastModified.isoformat(), stamp.isoformat())
+        self.assertEqual(stamp.timestamp(), initial.lastModified.timestamp())
+        self.assertEqual(info.createdAt.timestamp(), initial.createdAt.timestamp())
 
     async def testVisibilityDefaultsToPrivate(self) -> None:
         """Store files as private when no visibility is given.

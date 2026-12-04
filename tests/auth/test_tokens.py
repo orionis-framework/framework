@@ -6,21 +6,23 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 from unittest.mock import patch
 from orionis.auth.exceptions import TokenException
 from orionis.auth.guards.token_guard import TokenGuard
 from orionis.auth.tokens import repository as token_module
 from orionis.auth.tokens.functions import generate_token_secret, hash_token_secret
 from orionis.auth.tokens.repository import AccessTokenRepository
+from orionis.auth.tokens.schema import build_tokens_table
 from orionis.database.compiler import SQLCompiler
 from orionis.database.connection_manager import ConnectionManager
 from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
-from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import BigInteger, DateTime, String, Text
 from orionis.test import TestCase
 from orionis.support.facades import DateTime as Clock
+
+if TYPE_CHECKING:
+    from orionis.orm.schema.table import TableDefinition
 
 
 class _StubApp:
@@ -239,26 +241,7 @@ def tokens_table() -> TableDefinition:
     TableDefinition
         Value produced by the helper.
     """
-    columns = {
-        "id": BigInteger().primary().autoIncrement(),
-        "tokenable_type": String(255),
-        "tokenable_id": String(255),
-        "name": String(255),
-        "token": String(64).unique(),
-        "abilities": Text().nullable(),
-        "last_used_at": DateTime().nullable(),
-        "expires_at": DateTime().nullable(),
-        "revoked_at": DateTime().nullable(),
-        "created_at": DateTime().nullable(),
-        "updated_at": DateTime().nullable(),
-    }
-    for name, column in columns.items():
-        column.name = name
-    return TableDefinition(
-        name="personal_access_tokens",
-        columns=columns,
-        primary_key="id",
-    )
+    return build_tokens_table("personal_access_tokens")
 
 
 def bearer_request(token: str | None) -> SimpleNamespace:
@@ -364,14 +347,14 @@ class TestAccessTokenRepository(_TokenCase):
     Use SQLite to exercise token lookup, expiration and revocation.
     """
 
-    async def testLocalDeadlineAndHistoricalUtcRow(self) -> None:
+    async def testTokenDatesUseTheApplicationTimezone(self) -> None:
         """
-        Read legacy UTC rows and present new token metadata in application time.
+        Store and present token dates in the application timezone.
 
         Returns
         -------
         None
-            Verify that public dates use application time and stored deadlines use UTC.
+            Verify the wall clock stored for both issuance and expiration.
         """
         with patch.object(Clock, "getTimezone", return_value="America/Bogota"):
             local_deadline = Clock.now().add(days=3).naive()
@@ -385,25 +368,16 @@ class TestAccessTokenRepository(_TokenCase):
             self.assertEqual(
                 issued.access_token.created_at.timezone_name, "America/Bogota",
             )
-            row = await self.db.table("personal_access_tokens").first()
-            self.assertEqual(
-                token_module._as_datetime(row["expires_at"]), expected.astimezone(UTC),
+            row, = await self.connection.select(
+                "SELECT id, created_at, expires_at FROM personal_access_tokens",
             )
-            await (
-                self.db.table("personal_access_tokens")
-                .where("id", row["id"])
-                .update(
-                    {
-                        "created_at": datetime(2026, 1, 15, 2, tzinfo=UTC).replace(
-                            tzinfo=None,
-                        ),
-                    },
-                )
+            self.assertEqual(datetime.fromisoformat(row["expires_at"]), local_deadline)
+            self.assertEqual(
+                datetime.fromisoformat(row["created_at"]),
+                issued.access_token.created_at.naive(),
             )
             retrieved = await self.repository.findByPlainText(issued.plain_text)
-            self.assertEqual(
-                retrieved.created_at.isoformat(), "2026-01-14T21:00:00-05:00",
-            )
+            self.assertEqual(retrieved.created_at, issued.access_token.created_at)
             self.assertEqual(retrieved.expires_at.isoformat(), expected.isoformat())
             self.assertTrue(await self.repository.touch(row["id"]))
 
@@ -804,32 +778,38 @@ class TestAccessTokenRepository(_TokenCase):
         self.assertIsNotNone(issued.access_token.id)
         self.assertTrue(await self.repository.revoke(issued.access_token.id))
 
-    async def testHistoricalUtcDeadlinesWithColdCompiler(self) -> None:
+    async def testRepeatedLocalDeadlineWithColdCompiler(self) -> None:
         """
-        Check both sides of a UTC expiration after dropping schema metadata.
+        Distinguish repeated local expiration times after dropping schema metadata.
 
         Returns
         -------
         None
             Verify lookup, usage and cleanup at the stored expiration boundary.
         """
-        boundary = datetime(2026, 11, 1, 6, 30, tzinfo=UTC)
-        expired = await self.repository.create(self.identity, "expired")
-        valid = await self.repository.create(self.identity, "valid")
-        for token, delta in ((expired, 0), (valid, 1)):
-            timestamp = (boundary + timedelta(microseconds=delta)).replace(tzinfo=None)
-            await (
-                self.db.table("personal_access_tokens")
-                .where(
-                    "id",
-                    token.access_token.id,
-                )
-                .update({"expires_at": timestamp})
-            )
+        first = datetime(2026, 11, 1, 5, 30, tzinfo=UTC)
+        second = first + timedelta(hours=1)
         self.connection._compiler = SQLCompiler()
+        with patch.object(Clock, "getTimezone", return_value="America/New_York"):
+            boundary = Clock.fromDatetime(first)
+            expired = await self.repository.create(
+                self.identity, "expired", expires_at=first,
+            )
+            valid = await self.repository.create(
+                self.identity, "valid", expires_at=second,
+            )
+            rows = await self.connection.select(
+                "SELECT expires_at, expires_at_us FROM personal_access_tokens "
+                "ORDER BY id",
+            )
+            self.assertNotEqual(rows[0]["expires_at_us"], rows[1]["expires_at_us"])
+            self.assertEqual(
+                datetime.fromisoformat(rows[0]["expires_at"]).hour,
+                datetime.fromisoformat(rows[1]["expires_at"]).hour,
+            )
         with (
             patch.object(Clock, "getTimezone", return_value="America/New_York"),
-            patch.object(token_module, "_utc_now", return_value=boundary),
+            patch.object(Clock, "now", return_value=boundary),
         ):
             self.assertIsNone(await self.repository.findByPlainText(expired.plain_text))
             self.assertFalse(await self.repository.touch(expired.access_token.id))

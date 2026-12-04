@@ -8,10 +8,13 @@ from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from functools import lru_cache
 from importlib import import_module
+from itertools import groupby
+import re
 from typing import Any
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import NoSuchModuleError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.dialects.postgresql.asyncpg import PGDialect_asyncpg
 from orionis.database.compiler import SQLCompiler
 from orionis.database.contracts.connection import IConnection
 from orionis.database.dialect import (
@@ -37,7 +40,7 @@ from orionis.database.threaded.worker import (
     _wait_for_completion,
 )
 from orionis.database.transaction import Transaction
-from collections.abc import AsyncGenerator, Mapping, Sequence
+from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncTransaction
@@ -51,6 +54,11 @@ from orionis.orm.schema.table import TableDefinition
 # Error message used when transaction control has no active transaction.
 _NO_ACTIVE_TRANSACTION: str = "No active transaction on this connection."
 """Error message used when transaction control has no active transaction."""
+
+_DATA_STATEMENT = re.compile(
+    r"\s*(?:SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|VALUES)\b", re.IGNORECASE,
+)
+"""Common data statements that leave PostgreSQL's prepared result types unchanged."""
 
 
 @lru_cache(maxsize=256)
@@ -74,7 +82,7 @@ def _text_statement(sql: str) -> TextClause:
 class _TransactionState:
     """Per-task stack of open transactions bound to one raw connection."""
 
-    __slots__ = ("connection", "owner", "transactions")
+    __slots__ = ("catalog_changed", "connection", "owner", "transactions")
     """Declare the instance attribute slots reserved by this class."""
 
     def __init__(
@@ -101,6 +109,8 @@ class _TransactionState:
         """Open connection shared by all transaction levels."""
         self.owner = current_task()
         """Owner produced by ``current_task``."""
+        self.catalog_changed = False
+        """Whether settling this transaction can change prepared statement types."""
         self.transactions: list[AsyncTransaction | ThreadedTransaction] = [transaction]
         """Transaction scopes currently associated with the connection context."""
 
@@ -299,15 +309,20 @@ class Connection(IConnection):
             If compilation, execution, or connection cleanup fails.
         """
         if isinstance(query, str):
-            statement: Any = _text_statement(query)
-            parameters = bindings
-        else:
-            statement = self._compiler.compileSelect(query)
-            parameters = None
+            async with self._catalogOperation(query) as connection:
+                result = await self._run(connection, _text_statement(query), bindings)
+                return [dict(row) for row in result.mappings()]
 
-        async with self._acquire() as connection:
-            result = await self._run(connection, statement, parameters)
-            # Materialize rows before the connection is released.
+        async with self._plannedStatement(
+            query, lambda compiler: compiler.compileSelect(query),
+        ) as (connection, statement):
+            result = await self._run(connection, statement)
+            keys = statement.get_execution_options().get("orionis_projection_keys")
+            if keys is not None:
+                return [
+                    dict(zip(keys, row.values(), strict=True))
+                    for row in result.mappings()
+                ]
             return [dict(row) for row in result.mappings()]
 
     async def insert(
@@ -333,18 +348,52 @@ class Connection(IConnection):
         orionis.database.QueryException
             If compilation, execution, or connection cleanup fails.
         """
-        parameters = plan.values if self._compiler.supportsBatchInsert(plan) else None
-        statement = self._compiler.compileInsert(
-            plan,
-            parameterized=parameters is not None,
-        )
-        if resolve_driver(self._config) in {"oracle", "sqlserver", "redshift"}:
-            # Oracle closes executemany cursors before lazy rowcount access;
-            # Paged insertmanyvalues needs aggregated actual row counts.
-            statement = statement.execution_options(preserve_rowcount=True)
+        driver = resolve_driver(self._config)
+        if driver == "redshift" or not self._compiler.hasMixedInsertColumns(plan):
+            return await self._insertRows(plan)
 
-        async with self._acquire() as connection:
-            result = await self._run(connection, statement, parameters)
+        # Different key sets omit different database defaults. Keep their
+        # order and roll back the entire call if a later group fails.
+        state = self._transactionState()
+        if state is not None and driver == "sqlite":
+            await state.connection.execution_options(sqlite_begin_immediate=True)
+        count = 0
+        async with self.transaction():
+            for _, rows in groupby(plan.values, key=dict.keys):
+                group = InsertPlan(table=plan.table, values=list(rows))
+                result = await self._insertRows(group)
+                count += result.row_count
+        return InsertResult(last_insert_id=None, row_count=count)
+
+    async def _insertRows(self, plan: InsertPlan) -> InsertResult:
+        """Execute one insert statement and collect the actual database row count.
+
+        Parameters
+        ----------
+        plan : InsertPlan
+            Rows for one statement and their target table.
+
+        Returns
+        -------
+        InsertResult
+            Database row count and a generated key for a single-row insert.
+        """
+        parameters = plan.values if self._compiler.supportsBatchInsert(plan) else None
+        async with self._plannedStatement(
+            plan,
+            lambda compiler: compiler.compileInsert(
+                plan, parameterized=parameters is not None,
+            ),
+        ) as (connection, statement):
+            # Materialize row counts before the driver closes executemany cursors
+            # or advances to the next insertmanyvalues page.
+            preserve = resolve_driver(self._config) in {
+                "oracle", "sqlserver", "redshift",
+            }
+            result = await self._run(
+                connection, statement.execution_options(preserve_rowcount=preserve),
+                parameters,
+            )
             # The generated key is only reported for single-row inserts.
             last_id: Any = None
             if len(plan.values) == 1:
@@ -391,8 +440,9 @@ class Connection(IConnection):
         orionis.database.QueryException
             If compilation, execution, or connection cleanup fails.
         """
-        statement = self._compiler.compileUpdate(plan)
-        async with self._acquire() as connection:
+        async with self._plannedStatement(
+            plan, lambda compiler: compiler.compileUpdate(plan),
+        ) as (connection, statement):
             result = await self._run(connection, statement)
             return int(result.rowcount or 0)
 
@@ -418,8 +468,9 @@ class Connection(IConnection):
         orionis.database.QueryException
             If compilation, execution, or connection cleanup fails.
         """
-        statement = self._compiler.compileDelete(plan)
-        async with self._acquire() as connection:
+        async with self._plannedStatement(
+            plan, lambda compiler: compiler.compileDelete(plan),
+        ) as (connection, statement):
             result = await self._run(connection, statement)
             return int(result.rowcount or 0)
 
@@ -445,8 +496,9 @@ class Connection(IConnection):
         orionis.database.QueryException
             If compilation, execution, or connection cleanup fails.
         """
-        statement = self._compiler.compileSelect(plan)
-        async with self._acquire() as connection:
+        async with self._plannedStatement(
+            plan, lambda compiler: compiler.compileSelect(plan),
+        ) as (connection, statement):
             result = await self._run(connection, statement)
             return result.scalar()
 
@@ -475,7 +527,7 @@ class Connection(IConnection):
         orionis.database.QueryException
             If execution or cleanup fails; SQL and bound values are omitted.
         """
-        async with self._acquire() as connection:
+        async with self._catalogOperation(sql) as connection:
             result = await self._run(connection, _text_statement(sql), bindings)
             return int(result.rowcount or 0)
 
@@ -506,7 +558,7 @@ class Connection(IConnection):
         orionis.database.QueryException
             If execution or connection cleanup fails.
         """
-        async with self._acquire() as connection:
+        async with self._catalogOperation(sql) as connection:
             await self._run(connection, _text_statement(sql), bindings)
             return True
 
@@ -542,7 +594,7 @@ class Connection(IConnection):
             table,
             if_not_exists=if_not_exists,
         )
-        async with self._acquire(sqlite_immediate=True) as connection:
+        async with self._catalogOperation(sqlite_immediate=True) as connection:
             try:
                 run_sync = (
                     connection.runSync
@@ -589,7 +641,7 @@ class Connection(IConnection):
             schema,
             if_exists=if_exists,
         )
-        async with self._acquire() as connection:
+        async with self._catalogOperation() as connection:
             await self._run(connection, statement)
             return True
 
@@ -613,43 +665,54 @@ class Connection(IConnection):
         state = self._transactionState()
         try:
             if state is None:
-                # Open a dedicated raw connection with a root transaction.
-                raw = await self._getEngine().connect()
-                try:
-                    transaction = (
-                        await raw.begin()
-                        if isinstance(raw, ThreadedConnection)
-                        else await _wait_for_completion(ensure_future(raw.begin()))
-                    )
-                except BaseException as exc:
-                    try:
-                        if isinstance(exc, CancelledError):
-                            await _complete_cleanup(raw.invalidate(), exc)
-                    finally:
-                        await _complete_cleanup(raw.close(), exc)
-                    raise
-                self._tx_state.set(_TransactionState(raw, transaction))
+                self._tx_state.set(await self._beginRoot())
+                return
+            if resolve_driver(self._config) == "redshift":
+                error_msg = "Amazon Redshift does not support nested transactions."
+                raise TransactionException(error_msg)
+            if isinstance(state.connection, ThreadedConnection):
+                savepoint = await state.connection.beginNested()
             else:
-                # Nested calls open a savepoint on the same connection.
-                if resolve_driver(self._config) == "redshift":
-                    error_msg = "Amazon Redshift does not support nested transactions."
-                    raise TransactionException(error_msg)
-                if isinstance(state.connection, ThreadedConnection):
-                    savepoint = await state.connection.beginNested()
-                else:
-                    savepoint = await _wait_for_completion(
-                        ensure_future(state.connection.begin_nested()),
-                        on_cancel=lambda late: _wait_for_completion(
-                            create_task(late.rollback()),
-                        ),
-                    )
-                state.transactions.append(savepoint)
+                savepoint = await _wait_for_completion(
+                    ensure_future(state.connection.begin_nested()),
+                    on_cancel=lambda late: _wait_for_completion(
+                        create_task(late.rollback()),
+                    ),
+                )
+            state.transactions.append(savepoint)
         except SQLAlchemyError as exc:
             error_msg = (  # NOSONAR(S1110) - Preserve multiline grouping.
                 f"Unable to begin transaction on connection '{self._name}' "
                 f"({database_error_label(exc)})."
             )
             raise TransactionException(error_msg) from None
+
+    async def _beginRoot(self) -> _TransactionState:
+        """Open the connection owned by the current task's root transaction.
+
+        Returns
+        -------
+        _TransactionState
+            Open transaction and its connection, ready to publish to the task.
+        """
+        raw = await self._getEngine().connect()
+        try:
+            if isinstance(raw, AsyncConnection) and raw.dialect.name == "sqlite":
+                # Defer the SQLite lock mode until the first read or write.
+                await raw.execution_options(orionis_sqlite_begin={})
+            transaction = (
+                await raw.begin()
+                if isinstance(raw, ThreadedConnection)
+                else await _wait_for_completion(ensure_future(raw.begin()))
+            )
+        except BaseException as exc:
+            try:
+                if isinstance(exc, CancelledError):
+                    await _complete_cleanup(raw.invalidate(), exc)
+            finally:
+                await _complete_cleanup(raw.close(), exc)
+            raise
+        return _TransactionState(raw, transaction)
 
     async def commit(self) -> None:
         """
@@ -696,6 +759,9 @@ class Connection(IConnection):
             primary = error
             raise
         finally:
+            self._compiler.invalidateReflection()
+            if state.catalog_changed:
+                self._expirePreparedStatements()
             await self._releaseIfSettled(state, primary)
 
     async def rollback(self) -> None:
@@ -743,6 +809,9 @@ class Connection(IConnection):
             primary = error
             raise
         finally:
+            self._compiler.invalidateReflection()
+            if state.catalog_changed:
+                self._expirePreparedStatements()
             await self._releaseIfSettled(state, primary)
 
     def transaction(self) -> ITransaction:
@@ -965,6 +1034,101 @@ class Connection(IConnection):
                 raise self._queryException(exc) from None
 
         return protected()
+
+    @asynccontextmanager
+    async def _plannedStatement(
+        self,
+        plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
+        compile_plan: Callable[[SQLCompiler], Any],
+    ) -> AsyncGenerator[tuple[AsyncConnection | ThreadedConnection, Any]]:
+        """Compile against the same session that reads or writes the table.
+
+        Parameters
+        ----------
+        plan : SelectPlan or InsertPlan or UpdatePlan or DeletePlan
+            Query whose sources determine which tables need catalog metadata.
+        compile_plan : collections.abc.Callable
+            Compile the plan using the selected connection's compiler.
+
+        Yields
+        ------
+        tuple
+            Acquired connection and a statement using its physical column types.
+        """
+        sources = self._compiler.reflectionSources(plan)
+        if not sources:
+            statement = compile_plan(self._compiler)
+        sqlite_write = (
+            bool(sources) and not isinstance(plan, SelectPlan)
+            and resolve_driver(self._config) == "sqlite"
+        )
+        async with self._acquire(sqlite_immediate=sqlite_write) as connection:
+            if sources:
+                if sqlite_write and self.inTransaction():
+                    await connection.execution_options(sqlite_begin_immediate=True)
+                try:
+                    if isinstance(connection, ThreadedConnection):
+                        compiler = await connection.runSync(
+                            self._compiler.forConnection, sources,
+                        )
+                    else:
+                        operation = connection.run_sync(
+                            self._compiler.forConnection, sources,
+                        )
+                        compiler = await _wait_for_completion(create_task(operation))
+                except SQLAlchemyError as exc:
+                    raise self._queryException(exc) from None
+                statement = compile_plan(compiler)
+            yield connection, statement
+
+    @asynccontextmanager
+    async def _catalogOperation(
+        self, sql: str | None = None, *, sqlite_immediate: bool = False,
+    ) -> AsyncGenerator[AsyncConnection | ThreadedConnection]:
+        """Refresh reflected metadata after an operation with arbitrary SQL.
+
+        Parameters
+        ----------
+        sql : str or None, optional
+            Native SQL text, or None for a framework DDL operation.
+        sqlite_immediate : bool, optional
+            Reserve the SQLite writer before a temporary schema operation.
+
+        Yields
+        ------
+        ``sqlalchemy.ext.asyncio.AsyncConnection`` or ThreadedConnection
+            Checked-out database connection for DDL or a native SQL statement.
+        """
+        try:
+            async with self._acquire(sqlite_immediate=sqlite_immediate) as connection:
+                yield connection
+        finally:
+            # SQL can alter the schema or search path, including through routines.
+            self._compiler.invalidateReflection()
+            if resolve_driver(self._config) == "pgsql" and (
+                sql is None
+                or not _DATA_STATEMENT.match(sql)
+                or "set_config" in sql.lower()
+            ):
+                state = self._tx_state.get()
+                if state is not None and state.owner is current_task():
+                    state.catalog_changed = True
+                self._expirePreparedStatements()
+
+    def _expirePreparedStatements(self) -> None:
+        """Refresh asyncpg's prepared result descriptors after native catalog changes.
+
+        Returns
+        -------
+        None
+            Use the driver's SQLAlchemy DDL invalidation for subsequent statements.
+        """
+        if isinstance(self._engine, AsyncEngine) and isinstance(
+            dialect := self._engine.dialect, PGDialect_asyncpg,
+        ):
+            # SQLAlchemy performs this for schema constructs. Native SQL and
+            # search-path changes can change a prepared statement's output as well.
+            dialect._invalidate_schema_cache()  # noqa: SLF001
 
     async def _run(
         self,

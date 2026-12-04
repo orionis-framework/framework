@@ -121,6 +121,8 @@ Facade targets are configured by their owning modules and resolved from the curr
 
 `Inspire` keeps the supplied nonempty quote list by reference. Later changes to that list affect selection; if it becomes empty, `random()` returns the fallback quote. Callers remain responsible for valid entries added after construction.
 
+`DateTime.local()` and calendar operations use `app.timezone`. In `America/New_York`, the local time `2024-03-10 02:30` falls in the spring gap. With `fold=0` it becomes `01:30-05:00`, and with `fold=1` it becomes `03:30-04:00`. An input with an explicit offset retains its instant when converted.
+
 ## Integration with Orionis
 
 Use facades at application boundaries—controllers, commands, jobs, listeners, and providers—where concise access to a configured service is useful. Prefer constructor injection inside reusable domain services when explicit dependencies and isolated tests matter.

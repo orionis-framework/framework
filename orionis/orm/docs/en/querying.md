@@ -4,6 +4,12 @@
 
 `Article.query()` and class entry points such as `Article.where(...)` create fresh builders returning models. `DB.table("articles")` creates a builder returning dictionaries. They share a query language, but raw table queries do not apply model scopes, events, hidden attributes, or soft deletion. A gateway obtained from a particular connection manager keeps that manager and its selected connection; another application's global resolver does not replace that ownership.
 
+`DB.table(name)` reads temporal column types from the database when the query runs. Writes, filters and result rows use the timezone from `config/app.py` for datetimes. A `DATE` or `TIME` keeps its calendar day or clock time. You can also pass a `TableDefinition` to supply the column types explicitly. On SQLite, text and untyped result columns keep their native representation. Handwritten SQL follows the database engine’s rules.
+
+`toSql()` is synchronous and shows the logical query. At execution, the builder looks up each named table on the checked-out connection. It reuses that information for subsequent queries in the same transaction until an operation can change the catalog or search path. A wildcard uses the database’s visible columns in their native order. A hidden column that the database allows you to name can be requested explicitly. The executed SQL may therefore contain column conversions or a longer projection than the preview.
+
+A binary column read by name keeps its native representation. Use a model or an explicit `TableDefinition` with `PickleType` to deserialize trusted pickle data.
+
 Clauses are synchronous. Await only the terminal: `await query.get()`, rather than `await query.where(...)`. This plan can be inspected without a connection:
 
 ```python
@@ -106,6 +112,8 @@ async def articles_by_author():
 ## Writes and locks
 
 `await DB.table("articles").insert({...})` returns `InsertResult` and also accepts a list of rows. `update(values)` and `delete()` return counts. **Without filters they affect every row**. Do not assume `limit()` bounds writes: update/delete plans use conditions, rather than read pagination.
+
+Rows in one `insert()` call may supply different columns. An omitted field uses its default, while an explicit `None` binds SQL `NULL`. The batch preserves input order and reports the affected row count. On transactional tables, a failure rolls back the batch. On Redshift the builder sends a single statement with `DEFAULT` for omitted cells.
 
 Bulk writes do not hydrate each model or run its `fillable`, mutators, or instance events. Use instances when those rules are required. Model builders maintain update timestamps and soft-delete policy; raw tables do not.
 

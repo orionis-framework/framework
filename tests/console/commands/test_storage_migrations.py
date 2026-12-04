@@ -298,6 +298,7 @@ class TestStorageMigrations(TestCase):
                 "abilities",
                 "last_used_at",
                 "expires_at",
+                "expires_at_us",
                 "revoked_at",
                 "created_at",
                 "updated_at",

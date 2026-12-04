@@ -323,7 +323,7 @@ class SessionManager:
         session = Session(id=record.id, data=record.data, started=True, is_new=False)
         if self._renewal_window is not None:
             session._setRenewalDeadline(
-                record.expires_at - self._renewal_window,
+                record.expires_at.astimezone(UTC) - self._renewal_window,
             )
         return session
 

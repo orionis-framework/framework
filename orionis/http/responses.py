@@ -30,6 +30,7 @@ from orionis.http.contracts.response import IResponse
 from orionis.http.payload.estructures.headers import _validate_header
 from orionis.http.sse import ServerSentEvent, _EventStreamIterator
 from orionis.session.flash import _FlashData
+from orionis.support import facades
 
 if TYPE_CHECKING:
     from orionis.http.enums.status import HTTPStatus
@@ -445,7 +446,7 @@ class Response(_FlashData, IResponse):
         max_age : int | None, optional
             The maximum age of the cookie in seconds.
         expires : datetime.datetime | str | int | None, optional
-            The expiration date of the cookie.
+            Cookie expiry. A naive datetime uses the application timezone.
         path : str | None, optional
             The path for which the cookie is valid.
         domain : str | None, optional
@@ -476,8 +477,8 @@ class Response(_FlashData, IResponse):
             morsel["max-age"] = str(max_age)
 
         if isinstance(expires, datetime):
-            if expires.tzinfo is None:
-                expires = expires.replace(tzinfo=UTC)
+            if expires.utcoffset() is None:
+                expires = facades.DateTime.fromDatetime(expires)
             expires = format_datetime(
                 expires.astimezone(UTC),
                 usegmt=True,
@@ -572,7 +573,7 @@ class Response(_FlashData, IResponse):
         max_age : int | None, optional
             The maximum age of the cookie in seconds.
         expires : datetime.datetime | str | int | None, optional
-            The expiration date of the cookie.
+            Cookie expiry. A naive datetime uses the application timezone.
         path : str | None, optional
             The path for which the cookie is valid.
         domain : str | None, optional

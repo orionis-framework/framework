@@ -40,17 +40,17 @@ The table name is derived through snake case and pluralization. Set `table = "co
 
 Declare `created_at` and `updated_at` with date/time types for automatic timestamp maintenance. `timestamps=True` alone **does not add columns**. Customize names with `CREATED_AT` and `UPDATED_AT`. `table_definition` shares a versioned definition with [migrations](../../../database/docs/en/schema.md); it cannot be combined with inline columns or conflicting table/PK settings.
 
-`freshTimestamp()` returns an aware instant in the application timezone. The ORM stores its managed creation, update, and soft-delete timestamps in UTC using each column's own timezone flag. Reading an offset-less value from these columns treats it as UTC, including historical rows. Assigning an offset-less timestamp to the model uses application time. Override `newUniqueId()` for a custom client-generated identity.
+`freshTimestamp()` returns the current datetime in the timezone configured in `config/app.py`. The ORM uses that zone when reading and writing `created_at`, `updated_at`, `deleted_at`, and application `DateTime` or `StrictTimestamp` columns. In `America/Bogota`, for example, the instant `2026-11-24T02:00:00+00:00` is stored as `2026-11-23 21:00:00` in an offset-less column and read as `2026-11-23T21:00:00-05:00`. Override `newUniqueId()` for a custom client-generated identity.
 
 ## Control input and output
 
 The constructor, `fill()`, and `update(attributes)` apply mass-assignment rules. `fillable` is an allowlist; `guarded` blocks attributes and supports `"*"`. Unknown or disallowed columns raise `MassAssignmentException`. An empty `fillable` allows every non-guarded column: define an explicit policy for external input.
 
-Direct assignment (`article.status = "published"`) and `setAttribute` apply mutators/casts but bypass `fillable`. Use them only in trusted logic. A mutator returns the stored value; casting follows. Available casts are `int`, `float`, `bool`, `datetime`, `date`, `json`, and `uuid`; `None` remains `None`. Casting does not replace input validation or SQL constraints.
+Direct assignment (`article.status = "published"`) and `setAttribute` apply mutators/casts but bypass `fillable`. Use them only in trusted logic. A mutator returns the stored value; casting follows. Available casts are `int`, `float`, `bool`, `datetime`, `date`, `time`, `json`, and `uuid`; `None` remains `None`. Casting does not replace input validation or SQL constraints.
 
 The `datetime` cast returns a `pendulum.DateTime` in the application timezone. It interprets naive values as application-local time and converts timezone-aware values and POSIX timestamps without changing the instant they represent.
 
-A user-defined column with a `datetime` cast stores local application time when its SQL type discards the offset. Historical values use the same convention. During a fall-back transition two instants can share that wall time. Preserving the distinction for user-defined fields requires a type and backend that retain the offset or an explicit UTC representation. The `date` cast extracts the application-local day from a `datetime` and preserves plain dates.
+The model infers `datetime` for `DateTime` and `StrictTimestamp`, `date` for `Date`, and `time` for `Time`. An explicit cast takes precedence. Calendar dates and times of day retain their civil values. When given a `datetime`, `date` and `time` extract the day or time in the application timezone. When the clock moves back, an offset-less column stores the same local value for both occurrences of the repeated hour.
 
 `toDict()`/`serialize()` convert attributes and loaded relationships; `hidden` excludes secrets and `appends` adds computed accessors. `toJson(**kwargs)` produces JSON. `only(*keys)` and `exclude(*keys)` select from the serialized representation. Hiding a column neither encrypts it nor prevents queries.
 

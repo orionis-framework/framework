@@ -3,14 +3,13 @@
 
 from __future__ import annotations
 import copy
-from datetime import datetime
 from collections.abc import AsyncIterator, Callable, Iterable
 from typing import Any, Self
 from orionis.database.contracts.connection import IConnection
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.entities.result import InsertResult
 from orionis.orm.collections.paginator import Paginator
-from orionis.orm.attributes import DateTimeStorage
+from orionis.orm.temporal import DateTimeStorage
 from orionis.orm.exceptions import InvalidQueryException
 from orionis.orm.query.expressions import (
     SUPPORTED_OPERATORS,
@@ -2132,9 +2131,7 @@ class QueryBuilderBase:
             return value
         if isinstance(value, tuple):
             return tuple(self._filterValue(column, item) for item in value)
-        if isinstance(value, (datetime, str, int, float)):
-            return storage.bind(value)
-        return value
+        return storage.bind(value)
 
     def _addTyped(
         self: Self,

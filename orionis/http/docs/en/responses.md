@@ -58,6 +58,8 @@ The web application applies this data to its session. `withErrors()` accepts nor
 
 `setHeader()` replaces a header's values; `addHeader()` appends one. `withHeaders(mapping)` replaces the supplied names while preserving unrelated headers and returns the response for chaining. `getHeader()` returns a list or `None`; lookups ignore case. Do not insert newlines in names or values. `withCookie()` supports chaining; `setCookie()` returns `None`.
 
+Pass a `datetime` as `expires` to `setCookie()` or `withCookie()` to set a cookie deadline. An offset-less `datetime` uses the timezone from `config/app.py`. The `Expires` header represents that instant in GMT.
+
 Outgoing headers reject invalid field-name tokens and unsafe control characters before transport emission, including mutations through returned header lists and template copies. Horizontal tabs and Latin-1 field values remain accepted.
 
 Built-in response types initialize standard metadata directly where possible, without sharing mutable headers between responses. Custom headers keep their existing precedence, including redirect and file metadata overrides. Subclasses still use their header hooks during construction; JSON serialization and stream consumption remain unchanged.

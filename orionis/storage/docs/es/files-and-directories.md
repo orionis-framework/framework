@@ -152,7 +152,7 @@ else:
 
 La raíz se representa con `disk.directory()` y puede existir aunque aún no hayas guardado archivos. En object storage los directorios también pueden derivarse de prefijos implícitos: no dependas de que un directorio vacío sea una entidad persistente idéntica en todos los proveedores. Los listados se materializan como listas, no como cursores paginados públicos. Para árboles grandes considera su memoria y el número de peticiones del SDK.
 
-`lastModified` contiene una fecha consciente de zona horaria en UTC; `createdAt` puede ser `None` cuando el proveedor no expone una fecha de creación. El hash admite algoritmos de resumen de tamaño fijo; los de salida extensible como SHAKE lanzan `UnsupportedStorageOperationException`.
+`lastModified()` y los campos `FileInfo.lastModified` y `FileInfo.createdAt` se expresan en la zona configurada en `config/app.py`. `createdAt` puede ser `None` si el proveedor no informa la fecha de creación. Para obtener estas fechas desde un listado de `directory.files()` o `directory.allFiles()`, consulta `info()` en el archivo devuelto. El hash admite algoritmos de resumen de tamaño fijo; los de salida extensible como SHAKE lanzan `UnsupportedStorageOperationException`.
 
 Un snapshot no se actualiza después de escribir: solicita otro `info()` si necesitas el estado posterior.
 

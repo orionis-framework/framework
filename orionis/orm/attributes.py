@@ -1,19 +1,16 @@
-# ruff: noqa: ANN401, TC001, TC002, TC003
+# ruff: noqa: ANN401, TC001, TC003
 # Retain runtime annotations and dynamic attribute values.
 """Attribute handling behavior shared by every model."""
 
 from __future__ import annotations
 import json
-import pendulum
 import uuid
-from dataclasses import dataclass
-from datetime import UTC, date, datetime
 from collections.abc import Callable
 from typing import Any, Self
 from orionis.orm import metaclass as metaclass_module
 from orionis.orm.exceptions import MassAssignmentException, OrmException
 from orionis.orm.schema.types import ColumnType
-from orionis.support.facades import DateTime
+from orionis.orm.temporal import cast_date, cast_datetime, cast_time
 
 # Strings interpreted as truthy when casting to bool.
 _TRUTHY_STRINGS: frozenset[str] = frozenset({"1", "true", "yes", "on"})
@@ -37,53 +34,6 @@ def _cast_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.strip().lower() in _TRUTHY_STRINGS
     return bool(value)
-
-
-def _cast_datetime(value: Any) -> pendulum.DateTime:
-    """
-    Cast a raw value to ``datetime``.
-
-    Parameters
-    ----------
-    value : typing.Any
-        Datetime instance, ISO-8601 string, or POSIX timestamp.
-
-    Returns
-    -------
-    ``pendulum.DateTime``
-        Datetime in the application timezone.
-    """
-    if isinstance(value, (int, float)):
-        value = datetime.fromtimestamp(value, tz=UTC)
-    elif not isinstance(value, datetime):
-        value = datetime.fromisoformat(str(value))
-    return DateTime.fromDatetime(value)
-
-
-def _cast_date(value: Any) -> date:
-    """
-    Cast a raw value to ``date``.
-
-    Parameters
-    ----------
-    value : typing.Any
-        Date, datetime, or ISO-8601 string.
-
-    Returns
-    -------
-    datetime.date
-        Date representation of the value.
-
-    Raises
-    ------
-    ValueError
-        If the input string is not an ISO calendar date.
-    """
-    if isinstance(value, datetime):
-        return DateTime.fromDatetime(value).date()
-    if isinstance(value, date):
-        return value
-    return date.fromisoformat(str(value))
 
 
 def _cast_json(value: Any) -> Any:
@@ -129,8 +79,9 @@ _CAST_HANDLERS: dict[str, Callable[[Any], Any]] = {
     "int": int,
     "float": float,
     "bool": _cast_bool,
-    "datetime": _cast_datetime,
-    "date": _cast_date,
+    "datetime": cast_datetime,
+    "date": cast_date,
+    "time": cast_time,
     "json": _cast_json,
     "uuid": _cast_uuid,
 }
@@ -164,73 +115,6 @@ def get_cast_handler(cast: str) -> Callable[[Any], Any]:
     return handler
 
 
-def local_stored_timestamp(value: datetime | str) -> pendulum.DateTime:
-    """
-    Read an ORM-managed UTC timestamp, including offset-less legacy rows.
-
-    Parameters
-    ----------
-    value : datetime.datetime or str
-        Driver value or ISO text from a managed timestamp column.
-
-    Returns
-    -------
-    ``pendulum.DateTime``
-        The stored UTC instant in the application timezone.
-
-    Raises
-    ------
-    ValueError
-        If a string cannot be parsed as an ISO datetime.
-    """
-    if isinstance(value, str):
-        value = datetime.fromisoformat(value)
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=UTC)
-    return DateTime.fromDatetime(value)
-
-
-@dataclass(frozen=True, slots=True)
-class DateTimeStorage:
-    """
-    Bind a datetime according to its column's storage policy.
-
-    Attributes
-    ----------
-    aware : bool
-        Whether the column accepts a datetime with an offset.
-    managed : bool
-        Whether the ORM maintains this timestamp in UTC.
-    """
-
-    aware: bool
-    managed: bool
-
-    def bind(self, value: datetime | str | float) -> datetime:
-        """
-        Store managed timestamps in UTC and user casts in application time.
-
-        Parameters
-        ----------
-        value : datetime.datetime, str or float
-            Datetime, ISO text or POSIX timestamp supplied to the model.
-
-        Returns
-        -------
-        datetime.datetime
-            Value using the timezone representation accepted by the column.
-
-        Raises
-        ------
-        ValueError
-            If a string cannot be parsed as an ISO datetime.
-        """
-        moment = _cast_datetime(value)
-        if self.managed:
-            moment = moment.astimezone(UTC)
-        return moment if self.aware else moment.replace(tzinfo=None)
-
-
 def serialize_for_storage(
     meta: metaclass_module.ModelMetadata,
     values: dict[str, Any],
@@ -240,7 +124,7 @@ def serialize_for_storage(
 
     Structures stored outside JSON or PickleType columns are serialized to
     strings, UUID objects are stringified outside native UUID or PickleType
-    columns, and ORM-maintained timestamps are normalized to UTC per column.
+    columns, and temporal values use the application timezone.
 
     Parameters
     ----------
@@ -260,7 +144,7 @@ def serialize_for_storage(
         if value is None:
             continue
         storage = meta.datetime_storage.get(key)
-        if storage is not None and isinstance(value, (datetime, str, int, float)):
+        if storage is not None:
             serialized[key] = storage.bind(value)
             continue
         column = columns.get(key)
@@ -348,8 +232,6 @@ class AttributesMixin:
         handler = meta.cast_lookup.get(key)
         if handler is not None and value is not None:
             value = handler(value)
-        elif key in meta.datetime_storage and value is not None:
-            value = _cast_datetime(value)
         self._attributes[key] = value
 
     def getAttribute(self, key: str, default: Any = None) -> Any:

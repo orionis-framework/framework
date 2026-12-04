@@ -1,11 +1,10 @@
-# ruff: noqa: TC003
-# Resolve the public record's datetime annotation during native reflection.
 """Persistent representation of a single session."""
 
 from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from orionis.support import facades
 
 
 @dataclass(slots=True)
@@ -24,9 +23,24 @@ class SessionRecord:
     data : dict[str, typing.Any]
         Serialisable payload stored alongside the session.
     expires_at : datetime.datetime
-        UTC datetime at which the record must be considered expired.
+        Expiration instant in the configured application timezone.
     """
 
     id: str
     data: dict[str, Any]
     expires_at: datetime
+
+    def __post_init__(self) -> None:
+        """Expose an aware deadline and keep it serializable by the session stores.
+
+        Returns
+        -------
+        None
+            Normalize the session deadline to the application timezone.
+        """
+        if self.expires_at.utcoffset() is None:
+            message = "Session expiration must include a timezone."
+            raise ValueError(message)
+        local = self.expires_at.astimezone(facades.DateTime.getZoneInfo())
+        # Store codecs accept a native datetime, including its DST fold.
+        self.expires_at = datetime.combine(local.date(), local.timetz())

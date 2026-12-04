@@ -12,7 +12,7 @@ import secrets
 import shutil
 from collections.abc import AsyncIterable, AsyncIterator, Iterator
 from errno import EXDEV
-from datetime import UTC, datetime
+from datetime import datetime
 from functools import partial
 from pathlib import Path, PurePosixPath
 from stat import S_ISDIR, S_ISREG
@@ -30,6 +30,7 @@ from orionis.storage.exceptions import (
 from orionis.storage.paths import normalizeFilePath, normalizePath
 from orionis.storage.stream import AsyncStream
 from orionis.support.concurrency import complete_on_cancel
+from orionis.support.facades.datetime import DateTime
 
 # Default chunk size for streaming operations (64 KiB).
 _CHUNK_SIZE: int = 64 * 1024
@@ -746,7 +747,7 @@ class LocalStorageDriver(IStorageDriver):
         # Prefer the true birth time where the platform provides it.
         created_raw = getattr(stats, "st_birthtime", None)
         created_at = (
-            datetime.fromtimestamp(created_raw, tz=UTC)
+            DateTime.fromTimestamp(created_raw)
             if created_raw is not None
             else None
         )
@@ -754,7 +755,7 @@ class LocalStorageDriver(IStorageDriver):
         return FileInfo(
             path=normalized,
             size=stats.st_size,
-            lastModified=datetime.fromtimestamp(stats.st_mtime, tz=UTC),
+            lastModified=DateTime.fromTimestamp(stats.st_mtime),
             visibility=self.__visibilityFromMode(stats.st_mode),
             mimeType=mimetypes.guess_type(normalized)[0],
             createdAt=created_at,
@@ -1117,7 +1118,7 @@ class LocalStorageDriver(IStorageDriver):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp (UTC).
+            Modification timestamp in the application timezone.
 
         Raises
         ------
@@ -1130,7 +1131,7 @@ class LocalStorageDriver(IStorageDriver):
                 normalizeFilePath(path),
             ),
         )
-        return datetime.fromtimestamp(stats.st_mtime, tz=UTC)
+        return DateTime.fromTimestamp(stats.st_mtime)
 
     async def visibility(self: Self, path: str) -> str:
         """

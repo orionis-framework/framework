@@ -77,9 +77,18 @@ class ApplicationTimeResolver(SuffixResolver):
         zone = self.tz
         if value is None:
             return datetime.now(zone)
-        if value.tzinfo is None:
-            return value.replace(tzinfo=zone)
-        return value.astimezone(zone)
+        if value.utcoffset() is not None:
+            return value.astimezone(zone)
+        first = value.replace(tzinfo=zone, fold=0)
+        second = first.replace(fold=1)
+        before, after = first.utcoffset(), second.utcoffset()
+        if before is None or after is None:
+            message = "The rotation timezone must provide a UTC offset."
+            raise ValueError(message)
+        if after > before:
+            # Normalize skipped wall times in the same direction as DateTime.
+            return first + (after - before if value.fold else before - after)
+        return second if value.fold else first
 
     @staticmethod
     def _upcoming(candidate: datetime, current: datetime) -> bool:

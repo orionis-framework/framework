@@ -80,3 +80,10 @@ class TableDefinition:
             ``True`` when the column exists in the definition.
         """
         return name in self.columns
+
+
+class TableProjection(TableDefinition):
+    """Known column types for one query that selects part of a physical table."""
+
+    __slots__ = ()
+    """Use the existing table fields without introducing additional state."""

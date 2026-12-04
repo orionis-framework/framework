@@ -1,6 +1,6 @@
-# ruff: noqa: ANN401, PLC0415, SIM115, TC003
+# ruff: noqa: ANN401, PLC0415, TC003
 # Keep optional SDK payloads dynamic and defer failure-runtime imports.
-# Preserve temporary-buffer ownership and runtime reflection of public annotations.
+# Keep public annotations available to runtime reflection.
 """Storage driver backed by Google Cloud Storage."""
 
 from __future__ import annotations
@@ -10,25 +10,25 @@ from pathlib import Path
 import base64
 import hashlib
 import mimetypes
-import tempfile
 from threading import Lock
 from contextlib import suppress
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any, BinaryIO, Self
 from urllib.parse import quote
 from orionis.storage.buffering import _close_buffer, read_chunks, spool_stream
 from orionis.support.concurrency import complete_on_cancel
 from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.drivers.functions import (
+    _SPOOL_THRESHOLD,
     _ModeBuffer,
-    _close_failed_buffer,
+    _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
     filterFiles,
     importDriverDependency,
     resolveDownloadTarget,
 )
-from orionis.storage.entities.file_info import FileInfo
+from orionis.storage.entities.file_info import FileInfo, modification_time
 from orionis.storage.enums.visibility import Visibility
 from orionis.storage.exceptions import (
     StorageFileNotFoundException,
@@ -41,10 +41,6 @@ from orionis.storage.stream import AsyncStream
 # Default chunk size for streaming operations (64 KiB).
 _CHUNK_SIZE: int = 64 * 1024
 """Default chunk size for streaming operations (64 KiB)."""
-
-# In-memory bytes before spooled buffers spill to disk (8 MiB).
-_SPOOL_THRESHOLD: int = 8 * 1024 * 1024
-"""In-memory bytes before spooled buffers spill to disk (8 MiB)."""
 
 # Content type applied when the MIME type cannot be guessed.
 _DEFAULT_CONTENT_TYPE: str = "application/octet-stream"
@@ -734,7 +730,7 @@ class GoogleStorageDriver(IStorageDriver):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp.
+            Modification timestamp in the application timezone.
 
         Raises
         ------
@@ -745,7 +741,7 @@ class GoogleStorageDriver(IStorageDriver):
         blob = await complete_on_cancel(
             asyncio.to_thread(self.__blobOrFail, normalized),
         )
-        return blob.updated or datetime.now(tz=UTC)
+        return modification_time(blob.updated)
 
     async def visibility(self: Self, path: str) -> str:
         """
@@ -930,7 +926,7 @@ class GoogleStorageDriver(IStorageDriver):
             return FileInfo(
                 path=normalized,
                 size=int(blob.size or 0),
-                lastModified=blob.updated or datetime.now(tz=UTC),
+                lastModified=modification_time(blob.updated),
                 visibility=(
                     Visibility.PUBLIC.value
                     if self.__isPublicSync(blob)
@@ -1231,28 +1227,6 @@ class GoogleStorageDriver(IStorageDriver):
         normalized = normalizeFilePath(path)
         assertBinaryMode(mode)
 
-        def opener() -> BinaryIO:
-            """
-            Open the binary stream backing this object.
-
-            Returns
-            -------
-            typing.BinaryIO
-                Stream handle for reading or writing.
-            """
-            buffer = tempfile.SpooledTemporaryFile(
-                max_size=_SPOOL_THRESHOLD,
-            )
-
-            try:
-                # Seed the buffer for modes that read existing content.
-                if mode in ("rb", "rb+", "ab", "ab+"):
-                    self.__seedStream(buffer, normalized, mode)
-                return _ModeBuffer(buffer, mode)
-            except BaseException as error:
-                _close_failed_buffer(buffer, error)
-                raise
-
         def flush(handle: _ModeBuffer) -> None:
             """
             Persist the writable stream content to storage.
@@ -1279,7 +1253,10 @@ class GoogleStorageDriver(IStorageDriver):
             )
 
         on_close = None if mode == "rb" else flush
-        return AsyncStream(opener, on_close)
+        return AsyncStream(
+            lambda: _open_spooled_buffer(normalized, mode, self.__seedStream),
+            on_close,
+        )
 
     def __seedStream(
         self: Self,

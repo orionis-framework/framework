@@ -1603,6 +1603,12 @@
     <loc>https://api.orionis-framework.com/orionis.database.UnsupportedDriverException.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.database.compiler._ApplicationTemporal.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.compiler._SQLiteUntypedColumn.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.database.compiler.html</loc>
   </url>
   <url>
@@ -1697,6 +1703,15 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.database.migrations.migrator.module.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.mysql_timestamp.MySQLZonedTimestamp.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.mysql_timestamp._TimestampEpoch.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.mysql_timestamp.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.database.oracle_timestamp.OracleZonedTimestamp.html</loc>
@@ -1817,6 +1832,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.database.seeders.seeder.module.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.temporal_reflection.ReflectedColumns.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.database.temporal_reflection.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.database.threaded.connection.ThreadedConnection.html</loc>
@@ -3059,6 +3080,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.adapters.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.adapters.request._headers.RequestHeadersAdapter.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.adapters.request._headers.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.adapters.request.asgi.ASGITransportAdapter.html</loc>
@@ -4843,9 +4870,6 @@
     <loc>https://api.orionis-framework.com/orionis.orm.attributes.AttributesMixin.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.orm.attributes.DateTimeStorage.html</loc>
-  </url>
-  <url>
     <loc>https://api.orionis-framework.com/orionis.orm.attributes.html</loc>
   </url>
   <url>
@@ -5200,6 +5224,9 @@
     <loc>https://api.orionis-framework.com/orionis.orm.schema.table.TableDefinition.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.orm.schema.table.TableProjection.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.orm.schema.table.html</loc>
   </url>
   <url>
@@ -5459,6 +5486,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.orm.state.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.orm.temporal.DateTimeStorage.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.orm.temporal.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.queues.BaseJob.html</loc>

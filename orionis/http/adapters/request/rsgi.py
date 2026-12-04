@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 from typing import TYPE_CHECKING, Self
-from orionis.http.adapters.request.contracts.transport import TransportAdapter
+from orionis.http.adapters.request._headers import RequestHeadersAdapter
 from orionis.http.payload.estructures.headers import Headers
 
 if TYPE_CHECKING:
@@ -16,7 +16,7 @@ _MISSING: Any = object()
 """Sentinel that marks per-request lazy fields as "not yet resolved"."""
 
 
-class RSGITransportAdapter(TransportAdapter):
+class RSGITransportAdapter(RequestHeadersAdapter):
     """
     Adapt a Granian RSGI scope to the transport adapter contract.
 
@@ -29,10 +29,8 @@ class RSGITransportAdapter(TransportAdapter):
     # Store scope data, request state, and resolved fields.
     __slots__ = (
         "__client",
-        "__headers",
         "__overrides",
         "__scope",
-        "__wants_json",
     )
     """Store scope data, request state, and resolved fields."""
 
@@ -59,11 +57,7 @@ class RSGITransportAdapter(TransportAdapter):
         # Resolve lazy fields on first access using the _MISSING sentinel.
         self.__client: Any = _MISSING
         """Resolve lazy fields on first access using the _MISSING sentinel."""
-        self.__wants_json: Any = _MISSING
-        """Wants json supplied through ``_MISSING``."""
-        # Parse the request headers.
-        self.__headers: Headers = self.__buildHeadersRSGI()
-        """Parse the request headers."""
+        super().__init__(Headers._fromRSGI(scope.headers))
 
     def __getitem__(self: Self, key: str) -> object | None:
         """
@@ -134,17 +128,6 @@ class RSGITransportAdapter(TransportAdapter):
         """
         # Remove from the override/state store if present.
         self.__overrides.pop(key, None)
-
-    def __buildHeadersRSGI(self: Self) -> Headers:
-        """
-        Build headers from the scope and cache them.
-
-        Returns
-        -------
-        orionis.http.payload.estructures.headers.Headers
-            Return parsed headers as lowercase name/value pairs.
-        """
-        return Headers._fromRSGI(self.__scope.headers)
 
     def client(self: Self) -> str | None:
         """
@@ -251,16 +234,14 @@ class RSGITransportAdapter(TransportAdapter):
         return self.__scope.path
 
     def headers(self: Self) -> Headers:
-        """
-        Return parsed request headers.
+        """Return the normalized headers for this request.
 
         Returns
         -------
         orionis.http.payload.estructures.headers.Headers
-            Return the cached ``Headers`` instance built at initialization.
+            The headers parsed when this adapter was constructed.
         """
-        # Return the cached headers object.
-        return self.__headers
+        return self._headers
 
     def setState(self: Self, key: str, value: Any) -> None:
         """
@@ -280,31 +261,6 @@ class RSGITransportAdapter(TransportAdapter):
         """
         # Store arbitrary state in the override layer.
         self.__overrides[key] = value
-
-    def wantsJson(self: Self) -> bool:
-        """
-        Determine whether the request prefers a JSON response.
-
-        Returns
-        -------
-        bool
-            Return ``True`` when the Accept header indicates JSON support.
-        """
-        # Return cached result on subsequent calls.
-        cached = self.__wants_json
-        if cached is not _MISSING:
-            return cached
-
-        # Inspect Accept once and cache the result.
-        accept = self.__headers.get("accept")
-        if not accept:
-            result = False
-        else:
-            lower = accept.lower()
-            result = "application/json" in lower or "+json" in lower
-
-        self.__wants_json = result
-        return result
 
     def getScope(self: Self) -> dict:
         """

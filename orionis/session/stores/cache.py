@@ -83,19 +83,19 @@ class CacheSessionStore(ISessionStore):
                 expiration = datetime.fromisoformat(expiration)
             except ValueError:
                 return None
-        if (
-            not isinstance(expiration, datetime)
-            or expiration.tzinfo is None
-            or expiration <= datetime.now(UTC)
-            or not isinstance(payload.get("data"), dict)
-        ):
+        data = payload.get("data")
+        if not isinstance(expiration, datetime) or not isinstance(data, dict):
             return None
 
-        return SessionRecord(
-            id=payload["id"],
-            data=payload["data"],
-            expires_at=expiration,
-        )
+        try:
+            record = SessionRecord(
+                id=payload["id"],
+                data=data,
+                expires_at=expiration,
+            )
+        except (ValueError, OverflowError):
+            return None
+        return record if record.expires_at > datetime.now(UTC) else None
 
     async def write(self, record: SessionRecord) -> None:
         """
@@ -123,7 +123,7 @@ class CacheSessionStore(ISessionStore):
         payload = {
             "id": record.id,
             "data": record.data,
-            "expires_at": record.expires_at,
+            "expires_at": record.expires_at.astimezone(UTC),
         }
         await self._repository.set(_KEY_PREFIX + record.id, payload, ttl=ttl)
 
@@ -150,7 +150,7 @@ class CacheSessionStore(ISessionStore):
             {
                 "id": record.id,
                 "data": record.data,
-                "expires_at": record.expires_at,
+                "expires_at": record.expires_at.astimezone(UTC),
             },
             ttl=ttl,
         )

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from orionis.http.adapters.request.contracts.transport import TransportAdapter
+from orionis.http.adapters.request._headers import RequestHeadersAdapter
 from orionis.http.payload.estructures.headers import Headers
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ _MISSING: Any = object()
 """Sentinel that marks per-request lazy fields as "not yet resolved"."""
 
 
-class ASGITransportAdapter(TransportAdapter):
+class ASGITransportAdapter(RequestHeadersAdapter):
     """
     Adapt an ASGI scope dictionary to the transport adapter contract.
 
@@ -28,10 +28,8 @@ class ASGITransportAdapter(TransportAdapter):
     # Store scope data, request state, and resolved fields.
     __slots__ = (
         "__client",
-        "__headers",
         "__overrides",
         "__scope",
-        "__wants_json",
     )
     """Store scope data, request state, and resolved fields."""
 
@@ -58,11 +56,7 @@ class ASGITransportAdapter(TransportAdapter):
         # Mark fields to be resolved on their first access.
         self.__client: Any = _MISSING
         """Mark fields to be resolved on their first access."""
-        self.__wants_json: Any = _MISSING
-        """Wants json supplied through ``_MISSING``."""
-        # Parse the request headers.
-        self.__headers: Headers = self.__buildHeadersASGI()
-        """Parse the request headers."""
+        super().__init__(Headers(scope.get("headers", ()), decode=True))
 
     def __getitem__(self, key: str) -> object | None:
         """
@@ -133,18 +127,6 @@ class ASGITransportAdapter(TransportAdapter):
         """
         # Remove key safely if present.
         self.__overrides.pop(key, None)
-
-    def __buildHeadersASGI(self) -> Headers:
-        """
-        Build a ``Headers`` object from ASGI raw headers.
-
-        Returns
-        -------
-        orionis.http.payload.estructures.headers.Headers
-            Return decoded and indexed request headers.
-        """
-        # Decode raw byte pairs to latin-1 strings.
-        return Headers(self.__scope.get("headers", ()), decode=True)
 
     def client(self) -> str | None:
         """
@@ -247,16 +229,14 @@ class ASGITransportAdapter(TransportAdapter):
         return self.__scope.get("path")
 
     def headers(self) -> Headers:
-        """
-        Get request headers.
+        """Return the normalized headers for this request.
 
         Returns
         -------
         orionis.http.payload.estructures.headers.Headers
-            Return the prebuilt ``Headers`` instance.
+            The headers parsed when this adapter was constructed.
         """
-        # Return cached headers object built at initialization.
-        return self.__headers
+        return self._headers
 
     def setState(self, key: str, value: Any) -> None:
         """
@@ -276,31 +256,6 @@ class ASGITransportAdapter(TransportAdapter):
         """
         # Store custom state in override mapping.
         self.__overrides[key] = value
-
-    def wantsJson(self) -> bool:
-        """
-        Determine whether the client prefers JSON.
-
-        Returns
-        -------
-        bool
-            Return ``True`` when Accept includes JSON media types.
-        """
-        # Return cached decision when already computed.
-        cached = self.__wants_json
-        if cached is not _MISSING:
-            return cached
-
-        # Inspect Accept header once and cache result.
-        accept = self.__headers.get("accept")
-        if not accept:
-            result = False
-        else:
-            lower = accept.lower()
-            result = "application/json" in lower or "+json" in lower
-
-        self.__wants_json = result
-        return result
 
     def getScope(self) -> dict:
         """

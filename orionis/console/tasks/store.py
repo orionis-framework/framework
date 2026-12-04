@@ -142,6 +142,7 @@ class ScheduleStore(IScheduleStore):
         # Resolve the connection config and derive the sync engine URL.
         from orionis.database.dialect import (
             build_engine_url,
+            configure_session_timezone,
             engine_options,
             initialize_oracle_driver,
             missing_dependency_error,
@@ -167,6 +168,7 @@ class ScheduleStore(IScheduleStore):
                 tablename=database_store.table,
                 engine_options=options,
             )
+            configure_session_timezone(store.engine)
 
             # Apply Oracle-specific column type adjustments for
             # the next_run_time column.

@@ -5,6 +5,7 @@
 from __future__ import annotations
 from collections.abc import AsyncIterable, AsyncIterator
 from datetime import datetime
+from orionis.support.facades.datetime import DateTime
 from pathlib import Path
 from orionis.storage.contracts.file import IFile
 from orionis.storage.exceptions import StoragePathException
@@ -351,14 +352,14 @@ class File(IFile):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp (UTC).
+            Modification timestamp in the application timezone.
 
         Raises
         ------
         orionis.storage.exceptions.StorageFileNotFoundException
             If the file does not exist.
         """
-        return await self._driver.lastModified(self._path)
+        return DateTime.fromDatetime(await self._driver.lastModified(self._path))
 
     async def url(self) -> str:
         """

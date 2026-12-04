@@ -1,6 +1,6 @@
-# ruff: noqa: ANN401, PLC0415, SIM115, TC003
+# ruff: noqa: ANN401, PLC0415, TC003
 # Keep optional SDK payloads dynamic and defer failure-runtime imports.
-# Preserve temporary-buffer ownership and runtime reflection of public annotations.
+# Keep public annotations available to runtime reflection.
 """Storage driver backed by Amazon S3 (or S3-compatible services)."""
 
 from __future__ import annotations
@@ -9,24 +9,24 @@ from collections.abc import AsyncIterable, AsyncIterator
 from pathlib import Path
 import hashlib
 import mimetypes
-import tempfile
 from threading import Lock
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, BinaryIO, Self
 from urllib.parse import quote
 from orionis.storage.buffering import _close_buffer, read_chunks, spool_stream
 from orionis.support.concurrency import complete_on_cancel
 from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.drivers.functions import (
+    _SPOOL_THRESHOLD,
     _ModeBuffer,
-    _close_failed_buffer,
+    _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
     filterFiles,
     importDriverDependency,
     resolveDownloadTarget,
 )
-from orionis.storage.entities.file_info import FileInfo
+from orionis.storage.entities.file_info import FileInfo, modification_time
 from orionis.storage.enums.visibility import Visibility
 from orionis.storage.exceptions import (
     StorageFileNotFoundException,
@@ -39,10 +39,6 @@ from orionis.storage.stream import AsyncStream
 # Default chunk size for streaming operations (64 KiB).
 _CHUNK_SIZE: int = 64 * 1024
 """Default chunk size for streaming operations (64 KiB)."""
-
-# In-memory bytes before spooled buffers spill to disk (8 MiB).
-_SPOOL_THRESHOLD: int = 8 * 1024 * 1024
-"""In-memory bytes before spooled buffers spill to disk (8 MiB)."""
 
 # Maximum number of keys per S3 batch-delete request.
 _DELETE_BATCH: int = 1000
@@ -830,7 +826,7 @@ class S3StorageDriver(IStorageDriver):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp.
+            Modification timestamp in the application timezone.
 
         Raises
         ------
@@ -840,7 +836,7 @@ class S3StorageDriver(IStorageDriver):
         normalized = normalizeFilePath(path)
         head = await complete_on_cancel(asyncio.to_thread(self.__headSync, normalized))
         stamp = head.get("LastModified")
-        return stamp if stamp is not None else datetime.now(tz=UTC)
+        return modification_time(stamp)
 
     async def visibility(self: Self, path: str) -> str:
         """
@@ -1029,7 +1025,7 @@ class S3StorageDriver(IStorageDriver):
                 )
                 visibility = Visibility.PRIVATE.value
 
-            stamp = head.get("LastModified") or datetime.now(tz=UTC)
+            stamp = modification_time(head.get("LastModified"))
             return FileInfo(
                 path=normalized,
                 size=int(head.get("ContentLength", 0)),
@@ -1351,28 +1347,6 @@ class S3StorageDriver(IStorageDriver):
         normalized = normalizeFilePath(path)
         assertBinaryMode(mode)
 
-        def opener() -> BinaryIO:
-            """
-            Open the binary stream backing this object.
-
-            Returns
-            -------
-            typing.BinaryIO
-                Stream handle for reading or writing.
-            """
-            buffer = tempfile.SpooledTemporaryFile(
-                max_size=_SPOOL_THRESHOLD,
-            )
-
-            try:
-                # Seed the buffer for modes that read existing content.
-                if mode in ("rb", "rb+", "ab", "ab+"):
-                    self.__seedStream(buffer, normalized, mode)
-                return _ModeBuffer(buffer, mode)
-            except BaseException as error:
-                _close_failed_buffer(buffer, error)
-                raise
-
         def flush(handle: _ModeBuffer) -> None:
             """
             Persist the writable stream content to storage.
@@ -1399,7 +1373,10 @@ class S3StorageDriver(IStorageDriver):
             )
 
         on_close = None if mode == "rb" else flush
-        return AsyncStream(opener, on_close)
+        return AsyncStream(
+            lambda: _open_spooled_buffer(normalized, mode, self.__seedStream),
+            on_close,
+        )
 
     def __seedStream(
         self: Self,

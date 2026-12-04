@@ -2,7 +2,11 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from __future__ import annotations
 import traceback
+from datetime import datetime
 from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import create_async_engine
 from orionis.database.connection import Connection
@@ -14,6 +18,8 @@ from orionis.database.exceptions import (
     UnsupportedDriverException,
 )
 from orionis.database.threaded.engine import ThreadedEngine
+from orionis.database.contracts.connection_manager import IConnectionManager
+from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.query.expressions import (
     DeletePlan,
     InsertPlan,
@@ -25,6 +31,7 @@ from orionis.orm.query.expressions import (
 from orionis.orm.schema.table import TableDefinition
 from orionis.orm.schema.types import Integer, String
 from orionis.test import TestCase
+from orionis.support.facades import DateTime
 
 from typing import TYPE_CHECKING
 
@@ -210,6 +217,112 @@ class TestConnection(TestCase):
         self.assertIsNone(await self._connection.scalar(plan))
 
     # ── Raw SQL ───────────────────────────────────────────────────────────────
+
+    def _gateway(self) -> QueryBuilder:
+        """Return the application query builder bound to this SQLite database."""
+        manager = Mock(spec=IConnectionManager)
+        manager.connection.return_value = self._connection
+        return QueryBuilder(manager)
+
+    async def testNamedBuilderUsesPhysicalTemporalColumns(self) -> None:
+        """Apply the database column types to ordinary name-only queries."""
+        await self._connection.statement(
+            "CREATE TABLE moments (id INTEGER, stamp DATETIME, note TEXT, untyped)",
+        )
+        stamp = datetime.fromisoformat("2026-11-24T02:00:00.123456+00:00")
+        note = "2026-11-24 02:00:00.123456"
+        gateway = self._gateway()
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            await gateway.table("moments").insert(
+                [
+                    {"id": key, "stamp": stamp, "note": note, "untyped": note}
+                    for key in (1, 2)
+                ],
+            )
+            row = await gateway.table("moments").where("id", 1).first()
+            self.assertEqual(
+                row["stamp"].isoformat(), "2026-11-23T21:00:00.123456-05:00",
+            )
+            self.assertEqual(row["note"], note)
+            self.assertEqual(row["untyped"], note)
+            self.assertEqual(
+                await gateway.table("moments").whereIn("stamp", [stamp]).count(), 2,
+            )
+            await gateway.table("moments").where("id", 1).update(
+                {"stamp": "2026-12-01T12:00"},
+            )
+            self.assertEqual(
+                await gateway.table("moments")
+                .whereBetween("stamp", (stamp, stamp))
+                .delete(),
+                1,
+            )
+            physical = await self._connection.select("SELECT stamp FROM moments")
+            self.assertEqual(physical, [{"stamp": "2026-12-01 12:00:00.000000"}])
+
+    async def testNamedBuilderTracksSchemaChangesAcrossSavepointRollback(self) -> None:
+        """Read the type visible on the active transaction after DDL and rollback."""
+        gateway = self._gateway()
+        async with self._connection.transaction():
+            await self._connection.statement("CREATE TABLE events (stamp DATETIME)")
+            await self._connection.statement(
+                "INSERT INTO events (stamp) VALUES ('2026-11-23 21:00:00.123456')",
+            )
+            self.assertIsInstance(
+                (await gateway.table("events").first())["stamp"], datetime,
+            )
+            await self._connection.begin()
+            await self._connection.statement("DROP TABLE events")
+            await self._connection.statement("CREATE TABLE events (stamp TEXT)")
+            await self._connection.statement(
+                "INSERT INTO events (stamp) VALUES ('text')",
+            )
+            self.assertEqual((await gateway.table("events").first())["stamp"], "text")
+            await self._connection.rollback()
+            row = await gateway.table("events").first()
+            self.assertIsInstance(row["stamp"], datetime)
+            self.assertEqual(row["stamp"].microsecond, 123456)
+
+    async def testFailedFirstWriteAllowsReadingTheSameSQLiteTransaction(self) -> None:
+        """Keep a timed-out writer usable as a reader while another writer is active."""
+        directory = self.enterContext(TemporaryDirectory())
+        config = {
+            "driver": "sqlite", "database": str(Path(directory) / "busy.sqlite"),
+            "busy_timeout": 50,
+        }
+        writer, reader = (Connection(name, config) for name in ("writer", "reader"))
+        self.addAsyncCleanup(writer.disconnect)
+        self.addAsyncCleanup(reader.disconnect)
+        await writer.statement("CREATE TABLE entries (value INTEGER)")
+        await writer.execute("INSERT INTO entries VALUES (1)")
+        async with writer.transaction():
+            await writer.execute("UPDATE entries SET value = 2")
+            async with reader.transaction():
+                with self.assertRaises(QueryException):
+                    await reader.update(
+                        UpdatePlan(
+                            table=TableDefinition("entries"), values={"value": 3},
+                        ),
+                    )
+                self.assertTrue(reader.inTransaction())
+                self.assertEqual(
+                    await reader.select("SELECT value FROM entries"), [{"value": 1}],
+                )
+        self.assertEqual(
+            await reader.select("SELECT value FROM entries"), [{"value": 2}],
+        )
+
+    async def testEmptySQLiteTransactionsAndSavepointsCanSettle(self) -> None:
+        """Commit and roll back an empty root or nested transaction."""
+        for finish in (self._connection.commit, self._connection.rollback):
+            await self._connection.begin()
+            await finish()
+            self.assertFalse(self._connection.inTransaction())
+            async with self._connection.transaction():
+                await self._connection.begin()
+                await finish()
+                self.assertTrue(self._connection.inTransaction())
+        self.assertEqual(await self._connection.select("SELECT 1 AS ok"), [{"ok": 1}])
 
     async def testRawSelectWithNamedBindings(self) -> None:
         """Run raw SQL with named parameter bindings.

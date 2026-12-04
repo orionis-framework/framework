@@ -1,7 +1,7 @@
 """
 Preserve Oracle timestamp instants across database session timezones.
 
-Use explicit UTC offsets for bound values and UTC projections for results.
+Store the application offset and preserve instants across driver conversions.
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from sqlalchemy import TIMESTAMP, cast, func, literal_column
 from sqlalchemy.types import TypeDecorator
+from orionis.orm.temporal import cast_datetime
 from orionis.support.facades.datetime import DateTime
 
 if TYPE_CHECKING:
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
 
 class OracleZonedTimestamp(TypeDecorator[datetime]):
     """
-    Bind and read Oracle TIMESTAMP WITH TIME ZONE values in UTC.
+    Bind and read Oracle TIMESTAMP WITH TIME ZONE in the application zone.
 
     The driver binds Python datetimes without their offsets and returns
     timestamps without timezone metadata.
@@ -29,14 +30,16 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
     cache_ok = True
     """Allow SQLAlchemy to cache statements that use this stateless type."""
 
-    def _bindValue(self, value: datetime | None, _dialect: Dialect) -> datetime | None:
+    def _bindValue(
+        self, value: datetime | str | float | None, _dialect: Dialect,
+    ) -> datetime | None:
         """
         Normalize an input instant before the driver discards its offset.
 
         Parameters
         ----------
-        value : datetime.datetime or None
-            Timestamp to bind. Interpret naive inputs in the application zone.
+        value : datetime.datetime or str or float or None
+            Datetime, ISO text or epoch. Interpret naive inputs in the application zone.
         _dialect : ``sqlalchemy.engine.Dialect``
             Oracle dialect supplied by SQLAlchemy.
 
@@ -47,13 +50,11 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
         """
         if value is None:
             return None
-        if value.utcoffset() is None:
-            value = DateTime.fromDatetime(value)
-        return value.astimezone(UTC).replace(tzinfo=None)
+        return cast_datetime(value).astimezone(UTC).replace(tzinfo=None)
 
     def _bindExpression(self, bindvalue: BindParameter) -> ColumnElement:
         """
-        Attach the UTC offset explicitly to each bound Oracle timestamp.
+        Store the application's numeric offset at the supplied instant.
 
         Parameters
         ----------
@@ -63,9 +64,14 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
         Returns
         -------
         ``sqlalchemy.sql.elements.ColumnElement``
-            Oracle timestamp with its UTC offset and fractional seconds.
+            Oracle timestamp with its application offset and fractional seconds.
         """
-        return func.from_tz(cast(bindvalue, TIMESTAMP()), literal_column("'+00:00'"))
+        instant = func.from_tz(cast(bindvalue, TIMESTAMP()), literal_column("'+00:00'"))
+        local = instant.op("AT TIME ZONE")(literal_column("SESSIONTIMEZONE"))
+        # Thin-mode drivers cannot fetch region-encoded TSTZ values directly.
+        # Persist the offset for this instant, including either side of a fold.
+        mask = literal_column("""'YYYY-MM-DD"T"HH24:MI:SS.FF6TZH:TZM'""")
+        return func.to_timestamp_tz(func.to_char(local, mask), mask)
 
     def _columnExpression(self, column: ColumnElement) -> ColumnElement:
         """
@@ -85,7 +91,7 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
 
     def _readValue(self, value: datetime | None, _dialect: Dialect) -> datetime | None:
         """
-        Restore the UTC metadata of a timestamp extracted by Oracle.
+        Present an instant extracted by Oracle in the application timezone.
 
         Parameters
         ----------
@@ -97,9 +103,11 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
         Returns
         -------
         datetime.datetime or None
-            Aware UTC datetime, or None for SQL NULL.
+            Aware application datetime, or None for SQL NULL.
         """
-        return value.replace(tzinfo=UTC) if value is not None else None
+        if value is None:
+            return None
+        return DateTime.fromDatetime(value.replace(tzinfo=UTC))
 
     process_bind_param = _bindValue
     bind_expression = _bindExpression

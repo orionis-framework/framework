@@ -8,13 +8,17 @@ PostgreSQL applies `charset`, `search_path`, and `sslmode` to both async and syn
 
 TLS options matter. The SQL Server template includes `DB_TRUST_SERVER_CERTIFICATE=True`; adapt that to your certificate-validation policy before production. Keep credentials out of application manuals, logs, and repositories. Pool options depend on the dialect and effective configuration; do not assume undocumented `DB_POOL_*` environment variables exist.
 
-Orionis opens MySQL connections in UTC. New `DateTime` and `StrictTimestamp` columns use `DATETIME(6)` and `TIMESTAMP(6)` to retain microseconds. For existing tables with second precision, write an explicit migration to precision 6 preserving nullability, defaults, keys and update clauses. Fractions discarded under the previous schema cannot be recovered.
+PostgreSQL, MySQL, Oracle, and Redshift sessions use the timezone configured in `config/app.py`. To use an IANA zone such as `America/Bogota` on MySQL, load the server’s timezone tables. The `UTC` setting works with the `+00:00` offset.
 
-On Oracle, `StrictTimestamp(timezone=True)` uses `TIMESTAMP WITH TIME ZONE`. Typed inserts, updates and predicates send the UTC instant and retain microseconds. Typed reads extract UTC even when another client stored a different offset. The ORM presents managed timestamps and datetime casts in the application timezone. In handwritten SQL, use `SYS_EXTRACT_UTC(column)` when the caller needs the UTC value.
+PostgreSQL `TIMESTAMP WITH TIME ZONE` and MySQL `TIMESTAMP` represent an instant. When you query one from an external SQL client, the displayed time depends on that client’s session timezone.
 
-An older Orionis writer could bind UTC wall time using a non-UTC Oracle session offset. For historical zoned timestamps from those sessions, compare the stored UTC instant with the original event time before correcting affected rows. Other clients may have written valid timestamps with the same offset.
+On MySQL 8.0.19 and later, a typed `StrictTimestamp(timezone=True)` column preserves both occurrences of a repeated hour and their microseconds. For example, `2026-11-01T01:30:00-04:00` and `2026-11-01T01:30:00-05:00` can be read and filtered independently in `America/New_York`. On earlier MySQL versions and MariaDB, writes use local wall time and can lose that distinction. A handwritten SQL query selecting the `TIMESTAMP` returns local time without an offset through the driver. Use `UNIX_TIMESTAMP(column)` to retrieve the instant.
 
-Oracle `DateTime` columns, including `DateTime(timezone=True)`, use the existing `DATE` type with second precision. Managed timestamps in these columns store UTC wall time. Custom datetime casts store application wall time. This preserves the interpretation of earlier rows.
+On MySQL, the framework creates `Time`, `DateTime`, and `StrictTimestamp` columns as `TIME(6)`, `DATETIME(6)`, and `TIMESTAMP(6)` to retain microseconds.
+
+On Oracle, `StrictTimestamp(timezone=True)` uses `TIMESTAMP WITH TIME ZONE` and preserves the instant, microseconds, and the application’s numeric offset on that date. Typed reads return application time with the offset in effect on that date. Oracle `DateTime` columns use `DATE` with second precision and store application-local wall time.
+
+SQLite and SQL Server have no equivalent session timezone. Native SQL functions and server-side defaults follow the database’s rules. For example, SQLite’s `CURRENT_TIMESTAMP` produces UTC.
 
 ## Amazon Redshift
 

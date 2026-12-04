@@ -12,6 +12,7 @@ from orionis.orm.contracts.belongs_to_many_relation import IBelongsToManyRelatio
 from orionis.orm.metaclass import snake_case
 from orionis.orm.query.raw_builder import RawQueryBuilder
 from orionis.orm.relations.relation import Relation
+from orionis.orm.schema.table import TableProjection
 from orionis.support.types.collection import Collection
 from orionis.orm.query.expressions import AggregateFunction, WhereClause
 
@@ -226,6 +227,29 @@ class BelongsToManyRelation[TRelated: _orm.Model](
         builder._connection_manager = self._connection_manager
         return builder.table(self._table)
 
+    def _pivotKeyQuery(self) -> RawQueryBuilder:
+        """Prepare a lookup that only reads the two pivot keys.
+
+        Returns
+        -------
+        orionis.orm.query.raw_builder.RawQueryBuilder
+            Key lookup with known model types, or the subclass's custom query.
+        """
+        builder = self._pivotQuery()
+        # Custom builders can reference additional pivot columns or another table.
+        if type(self)._pivotQuery is not BelongsToManyRelation._pivotQuery:
+            return builder
+        parent = self._parent.__meta__.table.columns.get(self._parent_key)
+        related = self._model.__meta__.table.columns.get(self._related_key)
+        if parent is None or related is None:
+            return builder
+        target = builder.toPlan().table
+        return builder.table(TableProjection(
+            name=target.name, schema=target.schema, columns={
+                self._foreign_pivot_key: parent, self._related_pivot_key: related,
+            },
+        ))
+
     async def getResults(self) -> Collection[TRelated]:
         """
         Retrieve every related row linked to the parent instance.
@@ -350,7 +374,7 @@ class BelongsToManyRelation[TRelated: _orm.Model](
         """
         if not self._parent_keys:
             return {}
-        builder = self._pivotQuery()
+        builder = self._pivotQuery() if self._pivot_wheres else self._pivotKeyQuery()
         builder.select(self._foreign_pivot_key, self._related_pivot_key)
         builder.whereIn(self._foreign_pivot_key, self._parent_keys)
         for column, args in self._pivot_wheres:
@@ -634,7 +658,7 @@ class BelongsToManyRelation[TRelated: _orm.Model](
             Related ids currently linked to the parent instance.
         """
         parent_value = getattr(self._parent, self._parent_key)
-        builder = self._pivotQuery()
+        builder = self._pivotKeyQuery()
         builder.where(self._foreign_pivot_key, parent_value)
         builder.select(self._related_pivot_key)
         rows = await builder.get()

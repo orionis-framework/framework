@@ -608,7 +608,7 @@ class Model(
         """
         Produce the current timestamp for persistence operations.
 
-        Persistence normalizes this instant to UTC for each target column.
+        Persistence uses this local wall time for offset-less columns.
 
         Returns
         -------

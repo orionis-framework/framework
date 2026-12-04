@@ -15,7 +15,7 @@ from orionis.orm import attributes as attributes_module
 from orionis.orm.exceptions import OrmConfigurationException
 from orionis.orm.schema.column import ColumnDefinition
 from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import ColumnType
+from orionis.orm.temporal import DateTimeStorage
 
 if TYPE_CHECKING:
     # The forwarded methods exist only as declarations in a .pyi file.
@@ -235,8 +235,8 @@ class ModelMetadata:
         Update timestamp column, when present.
     deleted_column : str or None
         Soft delete timestamp column, when the model soft deletes.
-    datetime_storage : dict[str, orionis.orm.attributes.DateTimeStorage]
-        Map column names to storage rules for timestamps and explicit datetime casts.
+    datetime_storage : dict[str, orionis.orm.temporal.DateTimeStorage]
+        Map temporal column names to their local storage rules.
     uses_unique_ids : bool
         Whether the primary key is a client-generated unique identifier.
     accessors : dict of str ``to`` str
@@ -268,7 +268,7 @@ class ModelMetadata:
     created_column: str | None = None
     updated_column: str | None = None
     deleted_column: str | None = None
-    datetime_storage: dict[str, attributes_module.DateTimeStorage] = field(
+    datetime_storage: dict[str, DateTimeStorage] = field(
         default_factory=dict,
     )
     uses_unique_ids: bool = False
@@ -316,10 +316,6 @@ class ModelMetadata:
         dict
             The same mapping with cast values applied.
         """
-        for key, storage in self.datetime_storage.items():
-            value = attributes.get(key)
-            if storage.managed and value is not None:
-                attributes[key] = attributes_module.local_stored_timestamp(value)
         for key, handler in self.cast_lookup.items():
             value = attributes.get(key)
             if value is not None:
@@ -392,19 +388,15 @@ class ModelMeta(_ModelQueryMeta):
         updated = str(getattr(cls, "UPDATED_AT", "updated_at"))
         timestamps = bool(getattr(cls, "timestamps", True))
         deleted_column = mcs._resolveDeletedColumn(cls, columns)
-        managed = {created, updated} if timestamps else set()
-        if deleted_column is not None:
-            managed.add(deleted_column)
-        datetime_storage = {
-            key: attributes_module.DateTimeStorage(
-                aware=column.timezone, managed=key in managed,
-            )
-            for key, column in columns.items()
-            if column.column_type in (ColumnType.DATETIME, ColumnType.TIMESTAMP)
-            and (
-                key in managed or str(casts.get(key, "")).strip().lower() == "datetime"
-            )
+        cast_lookup = {
+            key: attributes_module.get_cast_handler(cast) for key, cast in casts.items()
         }
+        datetime_storage = {}
+        for key, column in columns.items():
+            storage = DateTimeStorage.forColumn(column, cast_lookup.get(key))
+            if storage is not None:
+                datetime_storage[key] = storage
+                cast_lookup.setdefault(key, storage.cast)
 
         cls.__meta__ = ModelMetadata(
             table_name=table.name,
@@ -412,10 +404,7 @@ class ModelMeta(_ModelQueryMeta):
             columns=columns,
             primary_key=table.primary_key,
             casts=casts,
-            cast_lookup={
-                key: attributes_module.get_cast_handler(cast)
-                for key, cast in casts.items()
-            },
+            cast_lookup=cast_lookup,
             fillable=frozenset(getattr(cls, "fillable", ()) or ()),
             guarded=frozenset(getattr(cls, "guarded", ()) or ()),
             hidden=frozenset(getattr(cls, "hidden", ()) or ()),

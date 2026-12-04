@@ -4,8 +4,10 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 from urllib.parse import urlparse
+from setuptools import find_namespace_packages
 from orionis.metadata import framework
 from orionis.test import TestCase
 
@@ -354,6 +356,21 @@ class TestFrameworkProjectManifest(TestCase):
 
         """
         self.assertEqual(self.project["version"], framework.VERSION)
+
+    def testDistributionDiscoversOnlyFrameworkPackages(self) -> None:
+        """Keep development tools in sibling namespaces out of release wheels."""
+        with _PYPROJECT.open("rb") as source:
+            discovery = tomllib.load(source)["tool"]["setuptools"]["packages"]["find"]
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for package in ("orionis/support", "resources/docs/pydoctor"):
+                (root / package).mkdir(parents=True)
+            selected = find_namespace_packages(
+                where=temporary,
+                include=discovery.get("include", ("*",)),
+                exclude=discovery.get("exclude", ()),
+            )
+        self.assertEqual(set(selected), {"orionis", "orionis.support"})
 
     def testDevelopmentStatusIsProductionStable(self) -> None:
         """Advertise a single stable production status."""

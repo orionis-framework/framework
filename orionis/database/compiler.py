@@ -1,27 +1,36 @@
-# ruff: noqa: ANN401, PLC0415, TC001, TC002
+# ruff: noqa: ANN401, PLC0415, SLF001, TC001, TC002
 # Preserve heterogeneous bound values and defer the optional Oracle type import.
 # Keep compiler annotations resolvable for runtime dependency reflection.
+# Checkout clones isolate the owning compiler's private metadata.
 """Translate Orionis query plans into engine-executable statements."""
 
 from __future__ import annotations
 import operator
 from collections.abc import Callable, Iterable, Sequence
+from copy import copy
+from datetime import date, datetime, time
 from typing import Any, ClassVar
 from uuid import UUID
+from weakref import WeakKeyDictionary
 import sqlalchemy
 from sqlalchemy import Column as SqlColumn
 from sqlalchemy import ForeignKey, MetaData, Table, and_, func, or_
-from sqlalchemy.dialects import mysql
+from sqlalchemy.dialects import mssql, mysql
+from sqlalchemy.engine import Connection as SqlConnection
+from sqlalchemy.engine import Dialect
 from sqlalchemy.exc import NoSuchModuleError
 from sqlalchemy.schema import CreateTable, DropTable
-from sqlalchemy.sql import CompoundSelect, Delete, Insert, Select, Update
+from sqlalchemy.sql import CompoundSelect, Delete, Insert, Select, Update, operators
 from sqlalchemy.sql.elements import ClauseElement, ColumnElement
 from sqlalchemy.sql.expression import Executable
-from sqlalchemy.types import TypeEngine
+from sqlalchemy.sql.selectable import Alias, Join, TableClause
+from sqlalchemy.types import NullType, TypeDecorator, TypeEngine
 
 from orionis.database.dialect import missing_dependency_error
 from orionis.database.exceptions import QueryException
+from orionis.database.mysql_timestamp import MySQLZonedTimestamp
 from orionis.database.oracle_timestamp import OracleZonedTimestamp
+from orionis.database.temporal_reflection import ReflectedColumns, reflect_columns
 from orionis.orm.query.expressions import (
     COLUMNLESS_WHERE_TYPES,
     AggregateClause,
@@ -42,8 +51,9 @@ from orionis.orm.query.expressions import (
 )
 from orionis.orm.schema.column import ColumnDefinition
 from orionis.orm.schema.constraints import ForeignReference
-from orionis.orm.schema.table import TableDefinition
+from orionis.orm.schema.table import TableDefinition, TableProjection
 from orionis.orm.schema.types import ColumnType
+from orionis.orm.temporal import DateTimeStorage, cast_datetime
 
 # A resolvable FROM/JOIN source: either the raw engine Table or an
 # aliased projection of it (``Table.alias(name)``).
@@ -110,6 +120,116 @@ _SIMPLE_CLAUSES: dict[WhereType, Callable[[Any, Any], Any]] = {
 """Handlers for where clause kinds with a single-expression translation."""
 
 
+class _SQLiteUntypedColumn(NullType):
+    """Bind Python temporal objects to columns whose SQL type is unknown."""
+
+    def _bindValue(self, _dialect: Any) -> Callable[[Any], Any]:
+        """Use the same wire format as SQLite's typed date and time bindings.
+
+        Returns
+        -------
+        collections.abc.Callable
+            A parameter converter for the current SQLite dialect.
+        """
+        def bind(value: Any) -> Any:
+            if isinstance(value, datetime):
+                local = cast_datetime(value).replace(tzinfo=None)
+                return local.isoformat(sep=" ", timespec="microseconds")
+            if isinstance(value, time):
+                return value.replace(tzinfo=None).isoformat(timespec="microseconds")
+            if isinstance(value, date):
+                return value.isoformat()
+            return value
+
+        return bind
+
+    def _comparisonType(self, op: Any, value: Any) -> TypeEngine:
+        """Compare Python temporal parameters using their local representation.
+
+        Returns
+        -------
+        ``sqlalchemy.types.TypeEngine``
+            Type that binds the compared value.
+        """
+        if isinstance(value, (date, time)):
+            return self
+        return super().coerce_compared_value(op, value)
+
+    bind_processor = _bindValue
+    coerce_compared_value = _comparisonType
+
+
+class _ApplicationTemporal(TypeDecorator):
+    """Apply application time to typed SQL bindings, defaults and result rows."""
+
+    impl = TypeEngine
+    """The native column type is installed when the decorator is constructed."""
+    cache_ok = True
+    """Include the decorated type and immutable storage rule in statement caching."""
+
+    def __init__(self, impl: TypeEngine, storage: DateTimeStorage) -> None:
+        """Retain the native SQL type with its precision and dialect variants.
+
+        Returns
+        -------
+        None
+            Set the decorated type and column storage rule.
+        """
+        super().__init__()
+        self.impl = impl
+        """Native SQLAlchemy type of the temporal column."""
+        self.storage = storage
+        """Column policy governing timezone, cast and representation."""
+
+    def _bindValue(self, value: Any, dialect: Any) -> Any:
+        """Normalize literal, statement and executemany parameters at execution.
+
+        Returns
+        -------
+        object
+            A parameter accepted by the native column type.
+        """
+        local = self.storage.bind(value)
+        if isinstance(local, datetime) and dialect.name in (
+            "sqlite", "mysql", "mariadb", "oracle",
+        ):
+            # Zoned Oracle TIMESTAMP has its own variant. These remaining
+            # native types accept application-local wall time.
+            return local.replace(tzinfo=None)
+        return local
+
+    def _readValue(self, value: Any, _dialect: Any) -> Any:
+        """Interpret temporal driver values in the application's configured zone.
+
+        Returns
+        -------
+        object
+            A cast temporal value, or None for SQL NULL.
+        """
+        return self.storage.cast(value) if value is not None else None
+
+    def _comparisonType(self, op: Any, value: Any) -> TypeEngine:
+        """Apply the same storage policy to comparisons and preserve text patterns.
+
+        Returns
+        -------
+        ``sqlalchemy.types.TypeEngine``
+            Parameter type used by the comparison operator.
+        """
+        if op in (
+            operators.eq, operators.ne, operators.lt, operators.le, operators.gt,
+            operators.ge, operators.in_op, operators.not_in_op, operators.between_op,
+            # SQLAlchemy uses AND to coerce the two literal bounds of BETWEEN.
+            operators.not_between_op, operators.and_,
+        ):
+            return self
+        return self.impl.coerce_compared_value(op, value)
+
+    process_bind_param = _bindValue
+    process_result_value = _readValue
+    coerce_compared_value = _comparisonType
+
+
 class SQLCompiler:
     """
     Translate Orionis query plans into engine-executable statements.
@@ -123,7 +243,10 @@ class SQLCompiler:
         Factories translating logical column definitions into SQLAlchemy types.
     """
 
-    __slots__ = ("_definitions", "_driver", "_metadata", "_prefix", "_tables")
+    __slots__ = (
+        "_checkouts", "_definitions", "_driver", "_metadata", "_prefix",
+        "_reflected", "_tables",
+    )
     """Declare the instance attribute slots reserved by this class."""
 
     # Builders translating logical column types into engine types.
@@ -162,7 +285,9 @@ class SQLCompiler:
             asdecimal=c.as_decimal,
         ),
         ColumnType.DATE: lambda _c: sqlalchemy.Date(),
-        ColumnType.TIME: lambda _c: sqlalchemy.Time(),
+        ColumnType.TIME: lambda c: sqlalchemy.Time(timezone=c.timezone).with_variant(
+            mysql.TIME(fsp=6), "mysql", "mariadb",
+        ),
         ColumnType.DATETIME: lambda c: sqlalchemy.DateTime(
             timezone=c.timezone,
         ).with_variant(mysql.DATETIME(fsp=6), "mysql", "mariadb"),
@@ -251,6 +376,183 @@ class SQLCompiler:
         """Table metadata indexed for query compilation or route lookup."""
         self._definitions: dict[str, TableDefinition] = {}
         """Schema definitions cached for statement compilation."""
+        self._checkouts: WeakKeyDictionary[SqlConnection, SQLCompiler] = (
+            WeakKeyDictionary()
+        )
+        """Execution compilers scoped to the live SQLAlchemy checkout."""
+        self._reflected: dict[tuple[str, str | None], Table] = {}
+        """Catalog tables and name-only placeholders separate from model definitions."""
+
+    def invalidateReflection(self) -> None:
+        """Discard catalogs after a change to schema or name resolution.
+
+        Returns
+        -------
+        None
+            The next name-only query reflects against its current connection.
+        """
+        self._checkouts = WeakKeyDictionary()
+
+    def reflectionSources(
+        self, plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
+    ) -> tuple[tuple[str, str | None], ...]:
+        """Find name-only sources referenced by a query and its nested plans.
+
+        Returns
+        -------
+        tuple
+            Unique logical names with their optional schema, in discovery order.
+        """
+        if self._driver is None:
+            return ()
+        names: dict[tuple[str, str | None], None] = {}
+        pending: list[Any] = [plan]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, TableDefinition):
+                if not node.columns:
+                    names[node.name, node.schema] = None
+            elif isinstance(node, WhereClause):
+                if node.where_type is WhereType.NESTED:
+                    pending.extend(node.value or ())
+                elif isinstance(node.value, SelectPlan):
+                    pending.append(node.value)
+            else:
+                self._appendPlanSources(node, pending)
+        return tuple(names)
+
+    @staticmethod
+    def _appendPlanSources(
+        plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan, pending: list[Any],
+    ) -> None:
+        """Add the plan's table and nested query expressions to the traversal.
+
+        Returns
+        -------
+        None
+            Extend the caller's stack without recursing into nested plans.
+        """
+        pending.append(plan.table)
+        if not isinstance(plan, InsertPlan):
+            pending.extend(plan.wheres)
+        if isinstance(plan, SelectPlan):
+            pending.extend(plan.havings)
+            pending.extend(join.table for join in plan.joins)
+            pending.extend(union.plan for union in plan.unions)
+            pending.extend(
+                entry.plan for entry in plan.columns
+                if isinstance(entry, SubQueryColumn)
+            )
+
+    def forConnection(
+        self, connection: SqlConnection, sources: tuple[tuple[str, str | None], ...],
+    ) -> SQLCompiler:
+        """Reflect name-only query sources on the connection executing the plan.
+
+        The live checkout identifies the visible namespace, including temporary
+        tables. Missing catalog entries are retried on the next query.
+
+        Returns
+        -------
+        SQLCompiler
+            Compiler with physical temporal adapters for this checkout.
+        """
+        compiler: SQLCompiler | None = self._checkouts.get(connection)
+        if compiler is None:
+            # Preserve compiler extensions and constructor state while isolating
+            # SQLAlchemy tables and catalog entries for this physical checkout.
+            compiler = copy(self)
+            compiler._metadata = MetaData()
+            compiler._tables = {}
+            compiler._definitions = {}
+            compiler._reflected = {}
+            compiler._checkouts = WeakKeyDictionary()
+            self._checkouts[connection] = compiler
+        for name, schema in sources:
+            physical = self._physicalName(name)
+            key = (physical, schema)
+            existing = compiler._reflected.get(key)
+            if existing is not None and "orionis_visible_columns" in existing.info:
+                continue
+            catalog = reflect_columns(connection, self._driver, physical, schema)
+            if catalog.columns:
+                declared = self._definitions.get(self._cacheKey(physical, schema))
+                compiler._reflected[key] = Table(
+                    physical, MetaData(),
+                    *self._catalogColumns(catalog, declared, connection.dialect),
+                    schema=schema, info={"orionis_visible_columns": catalog.visible},
+                )
+        return compiler
+
+    def _catalogColumns(
+        self, catalog: ReflectedColumns, declared: TableDefinition | None,
+        dialect: Dialect,
+    ) -> list[SqlColumn]:
+        """Build physical temporal columns and retain compatible declared adapters.
+
+        Returns
+        -------
+        list
+            Isolated SQLAlchemy columns for a name-only query on this checkout.
+        """
+        fallback = _SQLiteUntypedColumn() if dialect.name == "sqlite" else None
+        definitions = declared.columns if declared else {}
+        columns = []
+        for field, temporal in catalog.columns:
+            column_type = self._sqlType(temporal) if temporal else None
+            definition = definitions.get(field)
+            if (
+                definition is not None
+                and definition.column_type is not ColumnType.PICKLE_TYPE
+            ):
+                candidate = self._sqlType(definition)
+                physical = catalog.physical_types.get(field, "")
+                if self._matchesPhysicalType(candidate, physical, dialect):
+                    columns.append(self._declaredCatalogColumn(
+                        field, definition, column_type or candidate, dialect,
+                    ))
+                    continue
+            columns.append(SqlColumn(field, column_type or fallback))
+        return columns
+
+    def _declaredCatalogColumn(
+        self, name: str, declared: ColumnDefinition, column_type: TypeEngine,
+        dialect: Dialect,
+    ) -> SqlColumn:
+        """Restore model options when the physical type accepts its declared adapter.
+
+        Returns
+        -------
+        ``sqlalchemy.Column``
+            Physical temporal rules take precedence over model casting.
+        """
+        options = self._columnOptions(declared, column_type)
+        if dialect.name == "oracle" and declared.is_auto_increment:
+            return SqlColumn(name, column_type, sqlalchemy.Identity(), **options)
+        return SqlColumn(name, column_type, **options)
+
+    @staticmethod
+    def _matchesPhysicalType(
+        candidate: TypeEngine, physical: str, dialect: Dialect,
+    ) -> bool:
+        """Compare a declared SQL type with the engine's native catalog spelling.
+
+        Returns
+        -------
+        bool
+            Whether the declared adapter can be applied to the physical column.
+        """
+        physical = physical.upper()
+        # Collation qualifies a column without changing the underlying type.
+        expected = candidate.compile(dialect=dialect).upper().split(" COLLATE ", 1)[0]
+        if dialect.name in {"mysql", "mariadb"}:
+            expected = {"INTEGER": "INT", "BOOL": "TINYINT(1)"}.get(expected, expected)
+        if dialect.name == "oracle":
+            if expected in {"INTEGER", "INT", "SMALLINT"}:
+                expected = "NUMBER(38)"
+            if physical.startswith("NUMBER(") and physical.endswith(",0)"):
+                physical = physical.removesuffix(",0)") + ")"
+        return physical == expected
 
     # ── Statement compilation ───────────────────────────────────────────────
 
@@ -428,7 +730,7 @@ class SQLCompiler:
         sources: SourceMap = (
             {**outer_sources, **own_sources} if outer_sources else own_sources
         )
-        statement = self._selectProjection(default, sources, plan)
+        statement = self._selectProjection(default, sources, plan, from_clause)
         if plan.joins:
             statement = statement.select_from(from_clause)
         if plan.distinct and plan.aggregate is None:
@@ -654,9 +956,10 @@ class SQLCompiler:
             return
 
         engine_table = self._sqlTable(table)
+        column_type = _SQLiteUntypedColumn() if self._driver == "sqlite" else None
         for column in bare_names:
             if column not in engine_table.c:
-                engine_table.append_column(SqlColumn(column))
+                engine_table.append_column(SqlColumn(column, column_type))
 
     def _ensureSelectRawColumns(self, plan: SelectPlan) -> None:
         """
@@ -709,8 +1012,7 @@ class SQLCompiler:
         orionis.database.QueryException
             If a joined source or its ON conditions cannot be compiled.
         """
-        table = self._sqlTable(plan.table)
-        default = table.alias(plan.alias) if plan.alias else table
+        default = self._readSource(plan.table, plan.alias)
         sources: SourceMap = {plan.alias or plan.table.name: default}
 
         from_clause = default
@@ -749,9 +1051,27 @@ class SQLCompiler:
                 raise QueryException(error_msg)
             return join.alias, self.compileSelect(join.table).subquery(join.alias)
 
-        joined_table = self._sqlTable(join.table)
-        source = joined_table.alias(join.alias) if join.alias else joined_table
-        return join.alias or join.table.name, source
+        return join.alias or join.table.name, self._readSource(join.table, join.alias)
+
+    def _readSource(self, definition: TableDefinition, alias: str | None) -> SqlSource:
+        """Resolve a table or typed partial projection for a SELECT source.
+
+        Returns
+        -------
+        ``sqlalchemy.sql.selectable.FromClause``
+            Source with its requested alias. Partial projections have structural
+            SQLAlchemy cache keys based on schema, physical name, columns and types.
+        """
+        if isinstance(definition, TableProjection):
+            source = sqlalchemy.table(
+                self._physicalName(definition.name),
+                *(sqlalchemy.column(name, self._sqlType(kind))
+                  for name, kind in definition.columns.items()),
+                schema=definition.schema,
+            )
+        else:
+            source = self._sqlTable(definition)
+        return source.alias(alias) if alias else source
 
     def _applyJoin(
         self,
@@ -877,19 +1197,20 @@ class SQLCompiler:
         orionis.database.QueryException
             If either reference is unknown or the comparison operator is unsupported.
         """
-        left = self._resolveColumn(sources, default, condition.first)
-        right = self._resolveColumn(sources, default, condition.second)
+        left = self._resolveColumn(sources, default, condition.first, native=True)
+        right = self._resolveColumn(sources, default, condition.second, native=True)
         comparator = _COMPARATORS.get(condition.operator.strip().lower())
         if comparator is None:
             error_msg = f"Unsupported join operator '{condition.operator}'."
             raise QueryException(error_msg)
-        return comparator(left, right)
+        return self._compareColumns(comparator, left, right)
 
     def _selectProjection(
         self,
         default: SqlSource,
         sources: SourceMap,
         plan: SelectPlan,
+        from_clause: SqlSource,
     ) -> Select[Any]:
         """
         Build a SELECT projection from an aggregate or projected entries.
@@ -902,11 +1223,13 @@ class SQLCompiler:
             Sources indexed by alias or logical table name.
         plan : orionis.orm.query.SelectPlan
             Aggregate, explicit projections, or default table selection.
+        from_clause : ``sqlalchemy.sql.FromClause``
+            Complete table or join in physical projection order.
 
         Returns
         -------
         ``sqlalchemy.sql.Select``
-            SELECT of the requested projection; use literal ``*`` for raw tables.
+            SELECT of the requested expressions or all visible columns.
         """
         # An explicit FROM is only added when the plan has no joins: with
         # joins the caller sets the composed FROM clause instead, and
@@ -924,12 +1247,41 @@ class SQLCompiler:
             statement = sqlalchemy.select(*projected)
             return statement if plan.joins else statement.select_from(default)
         if not plan.table.columns:
-            # Schemaless table: its real column list is unknowable up
-            # front, so project literally instead of guessing a subset.
+            projected = self._wildcardColumns(from_clause)
+            if projected is not None:
+                statement = sqlalchemy.select(*projected)
+                keys = tuple(column.key for column in projected)
+                if len(set(keys)) != len(keys):
+                    statement = statement.execution_options(
+                        orionis_projection_keys=keys,
+                    )
+                return statement
             return sqlalchemy.select(
                 sqlalchemy.literal_column("*"),
             ).select_from(default)
         return sqlalchemy.select(default)
+
+    def _wildcardColumns(self, source: SqlSource) -> list[SqlColumn] | None:
+        """Expand SQL star in physical order when every source exposes its fields.
+
+        Returns
+        -------
+        list or None
+            Projectable columns, or None for a source whose shape is unknown.
+        """
+        if isinstance(source, Join):
+            left = self._wildcardColumns(source.left)
+            right = self._wildcardColumns(source.right)
+            return None if left is None or right is None else [*left, *right]
+        table = source.element if isinstance(source, Alias) else source
+        if isinstance(table, Table):
+            names = table.info.get("orionis_visible_columns")
+            return [source.c[name] for name in names] if names else None
+        if isinstance(table, TableClause):
+            # A typed pivot projection describes its keys, not its physical wildcard.
+            return None
+        columns = list(source.c)
+        return columns if columns and all(col.key != "*" for col in columns) else None
 
     @staticmethod
     def _rawElement(raw: RawExpression) -> ColumnElement[Any]:
@@ -997,7 +1349,7 @@ class SQLCompiler:
             return subquery.scalar_subquery().label(entry.alias)
         if isinstance(entry, RawExpression):
             return self._rawElement(entry)
-        return self._resolveColumn(sources, default, entry)
+        return self._resolveColumn(sources, default, entry, native=True)
 
     def _applyOrderingAndPaging(
         self,
@@ -1053,6 +1405,24 @@ class SQLCompiler:
         if plan.offset_value is not None:
             statement = statement.offset(plan.offset_value)
         return statement
+
+    @staticmethod
+    def hasMixedInsertColumns(plan: InsertPlan) -> bool:
+        """Determine whether rows omit different columns.
+
+        Parameters
+        ----------
+        plan : InsertPlan
+            Rows for the requested insert operation.
+
+        Returns
+        -------
+        bool
+            True when at least two rows supply different sets of keys.
+        """
+        rows = iter(plan.values)
+        first = next(rows, None)
+        return first is not None and any(row.keys() != first.keys() for row in rows)
 
     @staticmethod
     def supportsBatchInsert(plan: InsertPlan) -> bool:
@@ -1116,15 +1486,15 @@ class SQLCompiler:
             error_msg = "Cannot compile an INSERT statement without values."
             raise QueryException(error_msg)
 
-        # Schemaless tables need their referenced columns backfilled first;
-        # model-backed tables already declare them, so this is skipped.
-        if not plan.table.columns:
+        table = self._sqlTable(plan.table)
+        mixed = self._driver == "redshift" and self.hasMixedInsertColumns(plan)
+        if not plan.table.columns or mixed:
             names: set[str] = set()
             for row in plan.values:
                 names.update(row)
             self._ensureRawColumns(plan.table, None, names)
-
-        table = self._sqlTable(plan.table)
+            if mixed:
+                table = self._mixedInsertTable(table, names, plan.table.name)
         if parameterized:
             statement = sqlalchemy.insert(table)
             if self._driver == "pgsql":
@@ -1134,6 +1504,27 @@ class SQLCompiler:
             return statement
         rows = plan.values if len(plan.values) > 1 else plan.values[0]
         return sqlalchemy.insert(table).values(rows)
+
+    @staticmethod
+    def _mixedInsertTable(table: Table, names: set[str], logical_name: str) -> Table:
+        """Supply SQL DEFAULT for absent Redshift cells in one atomic INSERT.
+
+        Returns
+        -------
+        ``sqlalchemy.Table``
+            Independent metadata retaining the table's existing client defaults.
+        """
+        mixed = table.to_metadata(MetaData())
+        for name in names:
+            if name not in mixed.c:
+                msg = f"Unknown column '{name}' on table '{logical_name}'."
+                raise QueryException(msg)
+            column = mixed.c[name]
+            if column.default is None:
+                column.default = sqlalchemy.ColumnDefault(
+                    sqlalchemy.literal_column("DEFAULT"),
+                )
+        return mixed
 
     def compileUpdate(self, plan: UpdatePlan) -> Update:
         """
@@ -1324,11 +1715,25 @@ class SQLCompiler:
             If a column type has no registered SQL type builder.
         """
         physical = self._physicalName(definition.name)
+        if isinstance(definition, TableProjection):
+            # A relation may know the types of its two keys without describing
+            # every pivot column, index, or constraint.
+            return Table(
+                physical, MetaData(),
+                *(SqlColumn(name, self._sqlType(kind))
+                  for name, kind in definition.columns.items()),
+                schema=definition.schema,
+            )
+        if not definition.columns:
+            key = (physical, definition.schema)
+            named = self._reflected.get(key)
+            if named is None:
+                named = Table(physical, MetaData(), schema=definition.schema)
+                self._reflected[key] = named
+            return named
         cache_key = self._cacheKey(physical, definition.schema)
         cached = self._tables.get(cache_key)
-        if cached is not None and (
-            not definition.columns or self._definitions.get(cache_key) is definition
-        ):
+        if cached is not None and self._definitions.get(cache_key) is definition:
             return cached
 
         # Replace metadata when a different declared schema version is supplied.
@@ -1357,10 +1762,11 @@ class SQLCompiler:
             schema=definition.schema,
             comment=definition.comment,
             extend_existing=True,
+            info={"orionis_visible_columns": tuple(definition.columns)},
         )
         self._tables[cache_key] = table
-        if definition.columns:
-            self._definitions[cache_key] = definition
+        self._definitions[cache_key] = definition
+        self.invalidateReflection()
         return table
 
     def _tableConstraints(self, definition: TableDefinition) -> list[Any]:
@@ -1560,7 +1966,10 @@ class SQLCompiler:
             # Static defaults are also emitted in the DDL, so rows written
             # without the column still receive the declared value.
             if value is not None and not callable(value):
-                options["server_default"] = sqlalchemy.literal(value, column_type)
+                options["server_default"] = (
+                    value if isinstance(value, ClauseElement)
+                    else sqlalchemy.literal(value, column_type)
+                )
 
         return options
 
@@ -1593,7 +2002,15 @@ class SQLCompiler:
 
         column_type = builder(definition)
 
+        if (storage := DateTimeStorage.forColumn(definition)) is not None:
+            column_type = _ApplicationTemporal(column_type, storage)
+
+        if definition.column_type is ColumnType.TIMESTAMP:
+            column_type = column_type.with_variant(mssql.TIMESTAMP(), "mssql")
+
         if definition.column_type is ColumnType.TIMESTAMP and definition.timezone:
+            if self._driver == "mysql":
+                return MySQLZonedTimestamp()
             column_type = column_type.with_variant(OracleZonedTimestamp(), "oracle")
 
         if (
@@ -1651,6 +2068,8 @@ class SQLCompiler:
         sources: SourceMap,
         default: SqlSource,
         name: str,
+        *,
+        native: bool = False,
     ) -> ColumnElement[Any]:
         """
         Resolve a column by source qualifier or default table.
@@ -1666,6 +2085,8 @@ class SQLCompiler:
             Source used for unqualified column names.
         name : str
             Bare column name or dot-qualified source reference.
+        native : bool
+            Keep the physical representation for projections or SQL expressions.
 
         Returns
         -------
@@ -1686,11 +2107,14 @@ class SQLCompiler:
                 error_msg = f"Unknown table reference '{qualifier}' in '{name}'."
                 raise QueryException(error_msg)
         try:
-            return source.c[column]
+            field = source.c[column]
         except KeyError as exc:
             origin = qualifier or getattr(default, "name", "?")
             error_msg = f"Unknown column '{column}' on table '{origin}'."
             raise QueryException(error_msg) from exc
+        if isinstance(field.type, MySQLZonedTimestamp) and not native:
+            return field.type.asInstant(field).label(field.key)
+        return field
 
     # ── Clause compilation ──────────────────────────────────────────────────
 
@@ -1854,7 +2278,16 @@ class SQLCompiler:
         if kind in COLUMNLESS_WHERE_TYPES:
             return self._columnlessExpression(sources, default, clause)
 
-        column = self._resolveColumn(sources, default, clause.column)
+        # SQL expressions and subqueries supply their own temporal semantics.
+        native = (
+            kind not in (
+                WhereType.BASIC, WhereType.IN, WhereType.NOT_IN,
+                WhereType.BETWEEN, WhereType.NOT_BETWEEN,
+            )
+            or isinstance(clause.value, (SelectPlan, ClauseElement, RawExpression))
+            or clause.operator.lower() in _PATTERN_OPERATORS
+        )
+        column = self._resolveColumn(sources, default, clause.column, native=native)
 
         if kind is WhereType.BASIC:
             return self._basicExpression(column, clause)
@@ -1992,12 +2425,29 @@ class SQLCompiler:
             If the right-hand column cannot be resolved or the operator is
             unsupported.
         """
-        other = self._resolveColumn(sources, default, str(clause.value))
+        other = self._resolveColumn(sources, default, str(clause.value), native=True)
         comparator = _COMPARATORS.get(clause.operator.strip().lower())
         if comparator is None:
             error_msg = f"Unsupported comparison operator '{clause.operator}'."
             raise QueryException(error_msg)
-        return comparator(column, other)
+        return self._compareColumns(comparator, column, other)
+
+    @staticmethod
+    def _compareColumns(
+        comparator: Callable, left: ColumnElement, right: ColumnElement,
+    ) -> ColumnElement:
+        """Compare two zoned instants, or let SQL compare their native types.
+
+        Returns
+        -------
+        ``sqlalchemy.sql.elements.ColumnElement``
+            Predicate suitable for a column comparison or a join.
+        """
+        if isinstance(left.type, MySQLZonedTimestamp) and isinstance(
+            right.type, MySQLZonedTimestamp,
+        ):
+            return comparator(left.type.asInstant(left), right.type.asInstant(right))
+        return comparator(left, right)
 
     def _basicExpression(
         self,

@@ -25,6 +25,7 @@ from orionis.session.stores.cache import CacheSessionStore
 from orionis.session.stores.database import DatabaseSessionStore
 from orionis.session.stores.file import FileSessionStore
 from orionis.session.stores.memory import MemorySessionStore
+from orionis.support.facades.datetime import DateTime
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
@@ -106,6 +107,33 @@ def _record(identifier: str = "owned") -> SessionRecord:
 
 class TestStoreRegressions(TestCase):
     """Exercise real files and SQLite while controlling failure boundaries."""
+
+    async def testStoresReturnExpiryInTheCurrentZoneAfterAConfigChange(self) -> None:
+        """Read the same instant in the current application timezone on each load."""
+        with (
+            TemporaryDirectory() as directory,
+            patch.object(
+                DateTime, "getTimezone", return_value="America/Bogota",
+            ) as zone,
+        ):
+            root = Path(directory)
+            cache = CacheRepository(FileCacheBackend(root / "cache"))
+            stores = (
+                MemorySessionStore(), FileSessionStore(root / "sessions"),
+                CacheSessionStore(SimpleNamespace(store=Mock(return_value=cache))),
+            )
+            record = _record()
+            for store in stores:
+                await store.write(record)
+            self.assertEqual(record.expires_at.tzinfo.key, "America/Bogota")
+            zone.return_value = "America/New_York"
+            for store in stores:
+                with self.subTest(store=type(store).__name__):
+                    loaded = await store.read(record.id)
+                    self.assertEqual(loaded.expires_at.tzinfo.key, "America/New_York")
+                    self.assertEqual(
+                        loaded.expires_at.timestamp(), record.expires_at.timestamp(),
+                    )
 
     def testPublicStoreAnnotationsResolveAtRuntime(self) -> None:
         """Resolve every public store contract and implementation annotation.

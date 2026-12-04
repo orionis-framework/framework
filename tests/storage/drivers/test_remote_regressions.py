@@ -3,6 +3,7 @@
 """Check remote-driver ownership with controlled transports and real buffers."""
 
 import asyncio
+from datetime import datetime
 from contextlib import aclosing, suppress
 import hashlib
 import importlib
@@ -23,6 +24,7 @@ from orionis.storage.exceptions import (
     UnsupportedStorageOperationException,
 )
 from orionis.test import TestCase
+from orionis.support.facades.datetime import DateTime
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
@@ -124,6 +126,26 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
 
 class TestRemoteRegressions(TestCase):
     """Exercise transport contracts without authenticating to remote services."""
+
+    async def testRemoteModificationTimesPreserveTheProviderInstant(self) -> None:
+        """Present cloud modification times in the configured timezone."""
+        stamp = datetime.fromisoformat("2026-11-24T04:15:00+02:00")
+        cases = (
+            (S3StorageDriver, "_S3StorageDriver__headSync", {"LastModified": stamp}),
+            (AzureStorageDriver, "_AzureStorageDriver__propsSync",
+             SimpleNamespace(last_modified=stamp)),
+            (GoogleStorageDriver, "_GoogleStorageDriver__blobOrFail",
+             SimpleNamespace(updated=stamp)),
+        )
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            for kind, method, metadata in cases:
+                with self.subTest(kind=kind), patch.object(
+                    kind, method, return_value=metadata,
+                ):
+                    config = SimpleNamespace(bucket="fixture", container="fixture")
+                    driver = kind(config)
+                    modified = await driver.lastModified("f.txt")
+                    self.assertEqual(modified.isoformat(), "2026-11-23T21:15:00-05:00")
 
     def testRemoteAnnotationsResolveAtRuntime(self) -> None:
         """Resolve every public driver method and shared helper annotation."""

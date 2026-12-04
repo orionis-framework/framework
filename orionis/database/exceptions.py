@@ -30,7 +30,7 @@ def oracle_error_code(error: BaseException) -> str | None:
         if original.args:
             code = getattr(original.args[0], "full_code", None)
             if isinstance(code, str) and re.fullmatch(
-                r"DP[IY]-[0-9]{4}|ORA-[0-9]{5}", code,
+                r"DP[IY]-\d{4}|ORA-\d{5}", code, flags=re.ASCII,
             ) and code not in codes:
                 codes.append(code)
         original = original.__cause__

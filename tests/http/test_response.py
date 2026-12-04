@@ -23,6 +23,7 @@ from orionis.http.responses import (
     StreamingResponse,
 )
 from orionis.session.flash import ERRORS_KEY, OLD_INPUT_KEY
+from orionis.support.facades import Application
 from orionis.test import TestCase
 
 if TYPE_CHECKING:
@@ -515,11 +516,8 @@ class TestResponseCookies(TestCase):
         result.setCookie("sid", "1", max_age=60)
         self.assertIn("Max-Age=60", result.getHeader("set-cookie")[0])
 
-    def testNormalisesANaiveExpiryToUtc(self) -> None:
-        """Treat a naive expiry datetime as UTC.
-
-        Validates that a developer omitting the timezone does not shift
-        the expiry by the machine offset.
+    async def testNaiveCookieExpiryUsesTheApplicationTimezone(self) -> None:
+        """Serialize a naive application-local expiration as an HTTP date.
 
         Returns
         -------
@@ -527,9 +525,12 @@ class TestResponseCookies(TestCase):
             Assertions verify the behavior described above.
         """
         result = Response()
+        app = await Application.resolve()
+        self.addCleanup(app.config, "app.timezone", app.config("app.timezone"))
+        app.config("app.timezone", "America/Bogota")
         result.setCookie("sid", "1", expires=datetime(2026, 1, 2, 3, 4, 5))
         self.assertIn(
-            "expires=Fri, 02 Jan 2026 03:04:05 GMT",
+            "expires=Fri, 02 Jan 2026 08:04:05 GMT",
             result.getHeader("set-cookie")[0],
         )
 

@@ -3,10 +3,12 @@
 from __future__ import annotations
 import asyncio
 import hashlib
+import os
 from typing import TYPE_CHECKING
 import tempfile
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 from orionis.storage.drivers.local import LocalStorageDriver
 from orionis.storage.entities.file_info import FileInfo
 from orionis.storage.exceptions import (
@@ -15,6 +17,7 @@ from orionis.storage.exceptions import (
     UnsupportedStorageOperationException,
 )
 from orionis.test import TestCase
+from orionis.support.facades.datetime import DateTime
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -342,7 +345,7 @@ class TestLocalStorageDriver(TestCase):
         self.assertEqual(await self._driver.size("f.bin"), 5)
 
     async def testLastModifiedIsTimezoneAware(self) -> None:
-        """Return a timezone-aware UTC timestamp.
+        """Expose the filesystem modification time in the application timezone.
 
         Validates the datetime contract of lastModified().
 
@@ -352,9 +355,13 @@ class TestLocalStorageDriver(TestCase):
             No return value.
         """
         await self._driver.write("f.txt", b"x")
-        stamp = await self._driver.lastModified("f.txt")
-        self.assertIsInstance(stamp, datetime)
-        self.assertEqual(stamp.tzinfo, UTC)
+        instant = datetime.fromisoformat("2026-11-24T02:15:00+00:00").timestamp()
+        os.utime(self._root / "f.txt", (instant, instant))
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            stamp = await self._driver.lastModified("f.txt")
+            info = await self._driver.info("f.txt")
+        self.assertEqual(stamp.isoformat(), "2026-11-23T21:15:00-05:00")
+        self.assertEqual(info.lastModified.isoformat(), stamp.isoformat())
 
     async def testVisibilityReturnsSupportedLevel(self) -> None:
         """Return one of the supported visibility levels.
@@ -418,7 +425,7 @@ class TestLocalStorageDriver(TestCase):
         self.assertEqual(info.size, 3)
         self.assertEqual(info.checksum, hashlib.sha256(b"abc").hexdigest())
         self.assertEqual(info.mimeType, "text/plain")
-        self.assertEqual(info.lastModified.tzinfo, UTC)
+        self.assertEqual(str(info.lastModified.tzinfo), DateTime.getTimezone())
 
     # ── directories ──────────────────────────────────────────────────────────
 

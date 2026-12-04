@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 from sqlalchemy import create_pool_from_url
 from orionis.database.dialect import (
     _mysql_session_commands,
+    configure_session_timezone,
     build_engine_url,
     engine_options,
     initialize_oracle_driver,
@@ -410,7 +411,7 @@ class TestDialect(TestCase):
 
     def testMysqlSessionAppliesCharsetCollationAndStrictMode(self) -> None:
         """
-        Verify the MySQL charset, collation, SQL mode and UTC session settings.
+        Verify the MySQL charset, collation and SQL mode settings.
 
         Returns
         -------
@@ -426,12 +427,47 @@ class TestDialect(TestCase):
             },
         )
         self.assertIn("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci", commands)
-        self.assertIn("SET SESSION time_zone='+00:00'", commands)
-        options = engine_options({"driver": "mysql"}, sync=True)
-        self.assertEqual(options["connect_args"]["init_command"], commands[0])
         self.assertTrue(
             any("STRICT_TRANS_TABLES" in command for command in commands),
         )
+
+    def testPooledSessionFollowsApplicationTimezone(self) -> None:
+        """Set the application zone on checkout and refresh it after a config change."""
+        for driver, statement in (
+            ("mysql", "SET SESSION time_zone='America/New_York'"),
+            ("postgresql", "SET TIME ZONE 'America/New_York'"),
+            ("redshift", "SET timezone TO 'America/New_York'"),
+            ("oracle", "ALTER SESSION SET TIME_ZONE='America/New_York'"),
+        ):
+            with (
+                self.subTest(driver=driver),
+                patch("orionis.database.dialect.event.listens_for") as listens,
+                patch("orionis.database.dialect.DateTime.getTimezone") as timezone,
+            ):
+                engine = Mock()
+                engine.dialect.name = driver
+                configure_session_timezone(engine)
+                listens.assert_called_once_with(engine, "checkout")
+                checkout = listens.return_value.call_args.args[0]
+                connection, record = Mock(), Mock(info={})
+                timezone.return_value = "America/New_York"
+                checkout(connection, record, None)
+                checkout(connection, record, None)
+                executed = connection.cursor.return_value.execute
+                self.assertEqual(executed.call_count, 2)
+                self.assertEqual([call.args for call in executed.call_args_list],
+                                 [(statement,), (statement,)])
+                timezone.return_value = "UTC"
+                checkout(connection, record, None)
+                expected = "+00:00" if driver == "mysql" else "UTC"
+                connection.cursor.return_value.execute.assert_called_with(
+                    statement.replace("America/New_York", expected),
+                )
+                self.assertEqual(connection.cursor.return_value.close.call_count, 3)
+                self.assertEqual(
+                    connection.commit.call_count,
+                    3 if driver in {"postgresql", "redshift"} else 0,
+                )
 
     def testMysqlRelaxedModeWhenStrictDisabled(self) -> None:
         """Apply the relaxed sql_mode preset when strict is disabled.

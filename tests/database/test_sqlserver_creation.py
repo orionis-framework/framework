@@ -194,7 +194,9 @@ class TestSQLServerNativeCreation(TestCase):
             No return value.
         """
         engine = SimpleNamespace(
-            sync_engine=SimpleNamespace(dialect=SimpleNamespace(driver="aioodbc")),
+            sync_engine=SimpleNamespace(
+                dialect=SimpleNamespace(name="mssql", driver="aioodbc"),
+            ),
         )
         listeners = []
 

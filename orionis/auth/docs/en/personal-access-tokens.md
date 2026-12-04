@@ -5,16 +5,15 @@ Personal tokens represent an authorizable identity without a browser session. Cl
 ## Issuing and showing a secret once
 
 ```python
-from datetime import UTC, datetime, timedelta
 from orionis.http import response
-from orionis.support.facades import Auth
+from orionis.support.facades import Auth, DateTime
 
 
 async def issue_read_token():
     issued = await Auth.createToken(
         "report-client",
         abilities=("reports.read",),
-        expires_at=datetime.now(UTC) + timedelta(days=7),
+        expires_at=DateTime.now().add(days=7),
     )
     return response.json({"token": issued.plain_text, "metadata": issued.toDict()}, 201)
 ```
@@ -23,7 +22,9 @@ Protect this handler with session authentication, CSRF and authorization to issu
 
 The secret appears only in `NewAccessToken.plain_text`. `repr` and `toDict()` omit it. Deliver it once over a protected channel and keep it out of logs. `AccessToken` holds immutable metadata; the repository stores a digest rather than a recoverable secret.
 
-An explicit `expires_at` with an offset identifies an instant. A deadline without an offset uses `app.timezone`. The repository stores and compares UTC instants, reads historical offset-less database values as UTC, and returns token metadata in the application timezone.
+An explicit `expires_at` with an offset identifies an instant. A deadline without an offset uses `app.timezone`. The repository stores `created_at`, `updated_at`, `last_used_at`, `revoked_at`, and `expires_at` in the timezone from `config/app.py`. It also records the exact deadline as Unix microseconds in `expires_at_us` so expiration checks distinguish both occurrences of a repeated local hour, even on databases with offset-less columns. A token with no deadline stores `NULL` in both expiration columns.
+
+`auth:migrate` creates the token table with a nullable `BIGINT` column named `expires_at_us`.
 
 ## Restricting permission
 

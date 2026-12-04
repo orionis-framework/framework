@@ -4,6 +4,18 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
+from orionis.support.facades.datetime import DateTime
+
+
+def modification_time(value: datetime | None) -> datetime:
+    """Convert an SDK modification time, falling back to the application clock.
+
+    Returns
+    -------
+    datetime.datetime
+        An aware modification time in the application timezone.
+    """
+    return DateTime.fromDatetime(value) if value is not None else DateTime.now()
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -22,13 +34,13 @@ class FileInfo:
     size : int
         File size in bytes.
     lastModified : datetime.datetime
-        Timezone-aware timestamp of the last modification.
+        Last modification instant in the application timezone.
     visibility : str
         Visibility level of the file (``'public'`` or ``'private'``).
     mimeType : str | None
         Guessed MIME type, or ``None`` when it cannot be determined.
     createdAt : datetime.datetime | None
-        Timezone-aware creation timestamp, or ``None`` when the driver
+        Creation instant in the application timezone, or ``None`` when the driver
         cannot provide it.
     etag : str | None
         Backend entity tag, which need not be a complete-content MD5 digest,
@@ -51,3 +63,16 @@ class FileInfo:
     etag: str | None = None
     checksum: str | None = None
     url: str | None = None
+
+    def __post_init__(self) -> None:
+        """Expose modification and creation instants in the application timezone.
+
+        Returns
+        -------
+        None
+            Normalize the datetimes on the constructed file metadata.
+        """
+        modified = DateTime.fromDatetime(self.lastModified)
+        object.__setattr__(self, "lastModified", modified)
+        if self.createdAt is not None:
+            object.__setattr__(self, "createdAt", DateTime.fromDatetime(self.createdAt))

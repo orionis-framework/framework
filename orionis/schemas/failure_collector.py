@@ -9,7 +9,7 @@ import msgspec.structs
 from orionis.schemas.entities.failure import ValidationFailure
 from orionis.schemas.constraint_plan import annotation_messages, constraint_plan
 from orionis.schemas.exception_parser import ValidationErrorParser
-from orionis.schemas.instance_payload import matching_schema, matching_type
+from orionis.schemas.instance_payload import matching_type
 from orionis.schemas.rules_executor import (
     _build_plan as _build_rule_plan,
     _cache_get as _rule_plan_get,
@@ -454,7 +454,7 @@ class FailureCollector:
         """
         base_type, probes = constraint_plan(nested)
         failures = cls._constraints(value, probes, root, path)
-        annotation = cls._matchingType(base_type, value)
+        annotation = matching_type(base_type, value)
         schema = _nested_schema(annotation)
         if schema is not None:
             nested_failures: list[ValidationFailure] = []
@@ -485,47 +485,6 @@ class FailureCollector:
         return [original]
 
     @classmethod
-    def _matchingType(cls, annotation: object, value: object) -> object | None:
-        """
-        Select a nested annotation matching the value's shape and schema tag.
-
-        Parameters
-        ----------
-        annotation : object
-            Field or element annotation, possibly annotated or a union.
-        value : object
-            Rejected input used to match object or array-like representations.
-
-        Returns
-        -------
-        object | None
-            Matching schema or collection annotation, if one applies.
-        """
-        return matching_type(annotation, value)
-
-    @staticmethod
-    def _matchingSchema(
-        schema: type[msgspec.Struct],
-        value: object,
-    ) -> type[msgspec.Struct] | None:
-        """
-        Match a schema's object or array representation and optional tag.
-
-        Parameters
-        ----------
-        schema : type[``msgspec.Struct``]
-            Schema class whose representation is checked.
-        value : object
-            Rejected input to compare with the schema configuration.
-
-        Returns
-        -------
-        type[``msgspec.Struct``] | None
-            Schema when its shape and tag match, otherwise ``None``.
-        """
-        return matching_schema(schema, value)
-
-    @classmethod
     async def _blameCollection(
         cls,
         error: msgspec.ValidationError,
@@ -542,7 +501,7 @@ class FailureCollector:
         error : ``msgspec.ValidationError``
             Error raised by converting the entire collection.
         value : object
-            Collection selected by ``_matchingType``.
+            Collection selected by its annotation and the input's shape.
         annotation : object
             Concrete collection annotation.
         root : type

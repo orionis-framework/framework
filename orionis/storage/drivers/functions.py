@@ -6,7 +6,8 @@
 from __future__ import annotations
 import importlib
 import asyncio
-from collections.abc import Iterable, Iterator
+import tempfile
+from collections.abc import Callable, Iterable, Iterator
 from io import BufferedIOBase, UnsupportedOperation
 from pathlib import Path, PurePosixPath
 from types import ModuleType
@@ -15,6 +16,9 @@ from orionis.storage.exceptions import (
     MissingStorageDependencyException,
     UnsupportedStorageOperationException,
 )
+
+_SPOOL_THRESHOLD = 8 * 1024 * 1024
+"""Maximum in-memory bytes before a cloud driver's temporary buffer spills to disk."""
 
 # Binary modes accepted by driver open() implementations.
 _ALLOWED_MODES: frozenset[str] = frozenset(
@@ -284,6 +288,36 @@ class _ModeBuffer(BufferedIOBase):
             _close_failed_buffer(self.raw, error)
             raise
         self.raw.close()
+
+
+def _open_spooled_buffer(
+    path: str, mode: str, seed: Callable[[BinaryIO, str, str], None],
+) -> _ModeBuffer:
+    """Open a temporary buffer and seed it when the mode reads existing content.
+
+    Parameters
+    ----------
+    path : str
+        Normalized object path.
+    mode : str
+        Validated binary access mode.
+    seed : collections.abc.Callable
+        Driver callback that downloads the object and positions the cursor.
+
+    Returns
+    -------
+    _ModeBuffer
+        Mode-checked stream that owns the buffer until close.
+    """
+    # The returned stream owns the buffer after successful initialization.
+    buffer = tempfile.SpooledTemporaryFile(max_size=_SPOOL_THRESHOLD)  # noqa: SIM115
+    try:
+        if mode in ("rb", "rb+", "ab", "ab+"):
+            seed(buffer, path, mode)
+        return _ModeBuffer(buffer, mode)
+    except BaseException as error:
+        _close_failed_buffer(buffer, error)
+        raise
 
 
 def _close_failed_buffer(buffer: BinaryIO, primary: BaseException) -> None:

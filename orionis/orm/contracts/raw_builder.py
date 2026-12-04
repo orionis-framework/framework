@@ -4,6 +4,7 @@
 from __future__ import annotations
 from abc import abstractmethod
 from typing import Any, Self
+from orionis.orm.schema.table import TableDefinition
 from orionis.orm.collections.paginator import Paginator
 from orionis.orm.contracts.base_builder import IQueryBuilderBase
 from orionis.support.types.collection import Collection
@@ -40,14 +41,14 @@ class IRawQueryBuilder(IQueryBuilderBase):
         """
 
     @abstractmethod
-    def table(self, name: str, *, alias: str | None = None) -> Self:
+    def table(self, name: str | TableDefinition, *, alias: str | None = None) -> Self:
         """
         Change the table this builder queries against.
 
         Parameters
         ----------
-        name : str
-            Logical table name, without the connection prefix.
+        name : str or TableDefinition
+            Logical table name or its schema with typed columns.
         alias : str or None, optional
             Alias the table is referred to by inside the query.
 

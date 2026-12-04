@@ -3,6 +3,7 @@
 # Preserve SQLAlchemy's positional boolean in the before_cursor_execute listener.
 from __future__ import annotations
 import asyncio
+from datetime import datetime
 from types import MappingProxyType
 from unittest.mock import AsyncMock, MagicMock
 from sqlalchemy import event, literal
@@ -327,6 +328,48 @@ class TestRuntimeRegressions(TestCase):
         self.assertEqual(result.row_count, 3)
         rows = await self.connection.select(SelectPlan(table=definition))
         self.assertEqual([row["value"] for row in rows], [7, 7, 7])
+
+    async def testHeterogeneousTemporalRowsRetainDefaultsAndAtomicity(self) -> None:
+        """Preserve per-row defaults, order and caller writes around a failed batch.
+
+        Returns
+        -------
+        None
+            Check generated IDs, affected rows and rollback at both transaction levels.
+        """
+        await self.connection.statement(
+            "CREATE TABLE stamped (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "tag TEXT NOT NULL UNIQUE, moment DATETIME DEFAULT '2001-01-01')",
+        )
+        table = TableDefinition("stamped")
+        moment = datetime.fromisoformat("2024-11-03T06:30:00+00:00")
+        result = await self.connection.insert(InsertPlan(table, [
+            {"tag": "one"}, {"tag": "two", "moment": moment},
+            {"moment": None, "tag": "three"}, {"tag": "four"},
+        ]))
+        self.assertEqual(result.row_count, 4)
+        self.assertIsNone(result.last_insert_id)
+        rows = await self.connection.select("SELECT * FROM stamped ORDER BY id")
+        self.assertEqual([row["id"] for row in rows], [1, 2, 3, 4])
+        self.assertEqual([row["tag"] for row in rows], ["one", "two", "three", "four"])
+        self.assertEqual(rows[0]["moment"], "2001-01-01")
+        self.assertEqual(rows[3]["moment"], "2001-01-01")
+        self.assertIsNone(rows[2]["moment"])
+        self.assertNotEqual(rows[1]["moment"], rows[0]["moment"])
+        self.assertIsNotNone(rows[1]["moment"])
+        invalid = InsertPlan(table, [{"tag": "lost"}, {"tag": "one", "moment": None}])
+        with self.assertRaises(QueryException):
+            await self.connection.insert(invalid)
+        async with self.connection.transaction():
+            await self.connection.insert(InsertPlan(table, [{"tag": "before"}]))
+            with self.assertRaises(QueryException):
+                await self.connection.insert(invalid)
+            await self.connection.insert(InsertPlan(table, [{"tag": "after"}]))
+        tags = await self.connection.select("SELECT tag FROM stamped ORDER BY id")
+        self.assertEqual(
+            [row["tag"] for row in tags],
+            ["one", "two", "three", "four", "before", "after"],
+        )
 
     async def testInsertExpressionsKeepTheirSqlSemantics(self) -> None:
         """Keep per-row SQL expressions on the explicit VALUES path.

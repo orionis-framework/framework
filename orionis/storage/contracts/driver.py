@@ -316,7 +316,7 @@ class IStorageDriver(ABC):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp (UTC).
+            Modification timestamp in the application timezone.
 
         Raises
         ------

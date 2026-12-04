@@ -1,7 +1,9 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from typing import Self
+from orionis.http.adapters.request.asgi import ASGITransportAdapter
 from orionis.http.adapters.request.rsgi import RSGITransportAdapter
+from orionis.http.payload.estructures.headers import Headers
 from orionis.test import TestCase
 from tests.http.test_kernel import (
     _StubRsgiHeaders,
@@ -9,6 +11,7 @@ from tests.http.test_kernel import (
     _StubRsgiScope,
     boot_kernel,
 )
+from tests.http.test_support import replace_attribute
 
 
 class TestRsgiHeaders(TestCase):
@@ -78,3 +81,28 @@ class TestRsgiHeaders(TestCase):
                 scope.headers = _StubRsgiHeaders(values)
                 response = await kernel.handleRSGI(scope, _StubRsgiProtocol())
                 self.assertEqual(response.getStatusCode(), 400)
+
+    def testAcceptNegotiationMatchesAsgiAndCachesBothOutcomes(self: Self) -> None:
+        """Resolve Accept once per request, including missing and repeated fields.
+
+        Returns
+        -------
+        None
+            Verify identical negotiation and a single header lookup in both transports.
+        """
+        cases = (
+            ([], False),
+            ([""], False),
+            (["text/html", "APPLICATION/JSON; charset=utf-8"], True),
+            (["text/html, application/problem+JSON"], True),
+            (["application/json", "text/html"], False),
+        )
+        for values, expected in cases:
+            rsgi = _StubRsgiScope("/")
+            rsgi.headers = _StubRsgiHeaders({"AcCePt": values})
+            asgi = {"headers": [(b"AcCePt", value.encode()) for value in values]}
+            for adapter in (ASGITransportAdapter(asgi), RSGITransportAdapter(rsgi)):
+                with self.subTest(values=values, adapter=type(adapter).__name__):
+                    self.assertIs(adapter.wantsJson(), expected)
+                    with replace_attribute(Headers, "get", None):
+                        self.assertIs(adapter.wantsJson(), expected)

@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 from __future__ import annotations
+from datetime import UTC, datetime
+from unittest.mock import patch
 from orionis.database.connection_manager import ConnectionManager
 from orionis.orm.exceptions import InvalidQueryException
 from orionis.orm.query_builder import QueryBuilder
@@ -9,6 +11,7 @@ from orionis.orm.resolver import ConnectionResolver
 from orionis.orm.schema.table import TableDefinition
 from orionis.orm.schema.types import Boolean, Integer, String
 from orionis.support.facades.db import DB
+from orionis.support.facades.datetime import DateTime
 from orionis.test import TestCase
 
 
@@ -105,6 +108,27 @@ class TestRawQueryBuilder(TestCase):
         await connection.createTable(_users_table())
         await connection.createTable(_posts_table())
 
+    async def testDatetimeBindsWithoutCachedTableMetadata(self) -> None:
+        """Use local wall time for SQLite writes and filters on a bare table.
+
+        Returns
+        -------
+        None
+            Check stored values and matching rows without schema metadata.
+        """
+        connection = self._manager.connection()
+        await connection.statement("CREATE TABLE moments (recorded DATETIME)")
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            utc = datetime(2026, 12, 3, 15, tzinfo=UTC)
+            local = DateTime.fromDatetime(utc)
+            await DB.table("moments").insert([{"recorded": utc}, {"recorded": local}])
+            matches = await DB.table("moments").where("recorded", utc).count()
+            self.assertEqual(matches, 2)
+            self.assertEqual(
+                await connection.select("SELECT DISTINCT recorded FROM moments"),
+                [{"recorded": "2026-12-03 10:00:00.000000"}],
+            )
+
     async def testInsertAndGetReturnPlainDictionaries(self) -> None:
         """Insert a row and read it back as a plain dictionary.
 
@@ -119,6 +143,29 @@ class TestRawQueryBuilder(TestCase):
         rows = await DB.table("users").get()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["name"], "John")
+
+    async def testReservedIdentifiersAndTemporalParametersRemainDistinct(self) -> None:
+        """Quote reserved identifiers and bind text alongside a temporal predicate.
+
+        Returns
+        -------
+        None
+            Verify a synthetic value with punctuation survives the round trip.
+        """
+        await self._manager.connection().statement(
+            'CREATE TABLE "order" ("group" TEXT, recorded DATETIME)',
+        )
+        book = "L'heure: édition 1"
+        instant = datetime(2024, 11, 3, 5, 30, tzinfo=UTC)
+        with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
+            await DB.table("order").insert({"group": book, "recorded": instant})
+            query = DB.table("order").where("group", book).where("recorded", instant)
+            sql = query.toSql()
+            self.assertIn('"order"', sql)
+            self.assertIn('"group"', sql)
+            self.assertNotIn(book, sql)
+            self.assertNotIn("2024-11-03", sql)
+            self.assertEqual(await query.value("group"), book)
 
     async def testWhereFiltersRows(self) -> None:
         """Filter rows by an equality condition.

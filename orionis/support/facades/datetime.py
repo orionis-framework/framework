@@ -342,7 +342,7 @@ class DateTime:
         microsecond: int = 0,
     ) -> pendulum.DateTime:
         """
-        Create a datetime object in the local system timezone.
+        Create a wall-clock datetime in the application timezone.
 
         Parameters
         ----------
@@ -364,16 +364,11 @@ class DateTime:
         Returns
         -------
         ``pendulum.DateTime``
-            Datetime object expressed in the local system timezone.
+            Datetime expressed in the configured timezone.
         """
-        return pendulum.local(
-            year,
-            month,
-            day,
-            hour,
-            minute,
-            second,
-            microsecond,
+        return pendulum.datetime(
+            year, month, day, hour, minute, second, microsecond,
+            tz=cls.getTimezone(), fold=0,
         )
 
     @classmethod
@@ -616,6 +611,17 @@ class DateTime:
         ``pendulum.Interval``
             The resulting Interval instance.
         """
+        start = cls.fromDatetime(start)
+        end = cls.fromDatetime(end)
+        if start.utcoffset() != end.utcoffset():
+            start_utc = start.in_timezone("UTC")
+            end_utc = end.in_timezone("UTC")
+            # Pendulum orders same-zone endpoints by wall time. Across a
+            # repeated hour that order can be reversed, or the clocks equal.
+            if (start < end) != (start_utc < end_utc) or (
+                (start > end) != (start_utc > end_utc)
+            ):
+                start, end = start_utc, end_utc
         return pendulum.interval(start, end, absolute=absolute)
 
     @classmethod
@@ -927,7 +933,7 @@ class DateTime:
             The resulting date after adding the specified days.
         """
         # Add the specified number of days to the date
-        return dt.add(days=days)
+        return cls.fromDatetime(dt).add(days=days)
 
     @classmethod
     def addHours(cls, dt: pendulum.DateTime, hours: int) -> pendulum.DateTime:
@@ -947,7 +953,7 @@ class DateTime:
             The resulting datetime after adding the specified hours.
         """
         # Add the specified number of hours to the datetime
-        return dt.add(hours=hours)
+        return cls.fromDatetime(dt).add(hours=hours)
 
     @classmethod
     def addMinutes(
@@ -971,7 +977,7 @@ class DateTime:
             The resulting datetime after adding the specified minutes.
         """
         # Add the specified number of minutes to the datetime
-        return dt.add(minutes=minutes)
+        return cls.fromDatetime(dt).add(minutes=minutes)
 
     @classmethod
     def diffInDays(
@@ -995,7 +1001,7 @@ class DateTime:
             The difference in days between the two dates.
         """
         # Return the number of complete elapsed days.
-        return abs(int((dt2.timestamp() - dt1.timestamp()) / 86400))
+        return cls.diff(dt1, dt2).in_seconds() // 86400
 
     @classmethod
     def diffInHours(
@@ -1019,7 +1025,7 @@ class DateTime:
             The difference in hours between the two dates.
         """
         # Return the number of complete elapsed hours.
-        return abs(int((dt2.timestamp() - dt1.timestamp()) / 3600))
+        return cls.diff(dt1, dt2).in_seconds() // 3600
 
     @classmethod
     def isWeekend(
@@ -1159,7 +1165,9 @@ class DateTime:
         ``pendulum.DateTime``
             The candidate closest to ``dt``.
         """
-        return dt.closest(*others)
+        reference = cls.fromDatetime(dt).in_timezone("UTC")
+        instants = (cls.fromDatetime(other).in_timezone("UTC") for other in others)
+        return cls.fromDatetime(reference.closest(*instants))
 
     @classmethod
     def farthest(
@@ -1182,7 +1190,9 @@ class DateTime:
         ``pendulum.DateTime``
             The candidate farthest from ``dt``.
         """
-        return dt.farthest(*others)
+        reference = cls.fromDatetime(dt).in_timezone("UTC")
+        instants = (cls.fromDatetime(other).in_timezone("UTC") for other in others)
+        return cls.fromDatetime(reference.farthest(*instants))
 
     @classmethod
     def add(
@@ -1227,7 +1237,7 @@ class DateTime:
         ``pendulum.DateTime``
             The resulting datetime after adding the specified units.
         """
-        return dt.add(
+        return cls.fromDatetime(dt).add(
             years=years,
             months=months,
             weeks=weeks,
@@ -1281,7 +1291,7 @@ class DateTime:
         ``pendulum.DateTime``
             The resulting datetime after subtracting the specified units.
         """
-        return dt.subtract(
+        return cls.fromDatetime(dt).subtract(
             years=years,
             months=months,
             weeks=weeks,
@@ -1319,7 +1329,8 @@ class DateTime:
             The Interval instance exposing in_years()/in_months()/
             in_weeks()/in_days()/in_hours()/in_minutes()/in_seconds().
         """
-        return dt1.diff(dt2, abs=absolute)
+        reference = cls.now() if dt2 is None else dt2
+        return cls.interval(dt1, reference, absolute=absolute)
 
     @classmethod
     def diffForHumans(
@@ -1352,8 +1363,9 @@ class DateTime:
         str
             A human-readable string such as '3 weeks ago'.
         """
-        return dt.diff_for_humans(
-            other,
+        return pendulum.format_diff(
+            cls.diff(dt, other),
+            is_now=other is None,
             absolute=absolute,
             locale=locale if locale is not None else cls._locale,
         )
@@ -1385,7 +1397,7 @@ class DateTime:
         ``pendulum.DateTime``
             The datetime of the next matching day.
         """
-        return dt.next(day_of_week, keep_time=keep_time)
+        return cls.fromDatetime(dt).next(day_of_week, keep_time=keep_time)
 
     @classmethod
     def previous(
@@ -1414,7 +1426,7 @@ class DateTime:
         ``pendulum.DateTime``
             The datetime of the previous matching day.
         """
-        return dt.previous(day_of_week, keep_time=keep_time)
+        return cls.fromDatetime(dt).previous(day_of_week, keep_time=keep_time)
 
     @classmethod
     def average(
@@ -1438,7 +1450,9 @@ class DateTime:
         ``pendulum.DateTime``
             The datetime halfway between ``dt1`` and ``dt2``.
         """
-        return dt1.average(dt2)
+        first = cls.fromDatetime(dt1).in_timezone("UTC")
+        second = cls.fromDatetime(dt2).in_timezone("UTC")
+        return cls.fromDatetime(first.average(second))
 
     @classmethod
     def firstOf(
@@ -1466,7 +1480,7 @@ class DateTime:
         ``pendulum.DateTime``
             The resulting datetime.
         """
-        return dt.first_of(unit, day_of_week)
+        return cls.fromDatetime(dt).first_of(unit, day_of_week)
 
     @classmethod
     def lastOf(
@@ -1494,7 +1508,7 @@ class DateTime:
         ``pendulum.DateTime``
             The resulting datetime.
         """
-        return dt.last_of(unit, day_of_week)
+        return cls.fromDatetime(dt).last_of(unit, day_of_week)
 
     @classmethod
     def nthOf(
@@ -1528,4 +1542,4 @@ class DateTime:
         ``PendulumException``
             If the given occurrence does not exist within the unit.
         """
-        return dt.nth_of(unit, nth, day_of_week)
+        return cls.fromDatetime(dt).nth_of(unit, nth, day_of_week)

@@ -4,6 +4,7 @@
 
 from datetime import timedelta
 from typing import get_type_hints
+from unittest.mock import patch
 
 from orionis.support.types.stringable import Stringable
 from orionis.test.cases import TestCase
@@ -123,6 +124,15 @@ class TestStringableRegressions(TestCase):
         result = Stringable("2025-01-02T03:04:05+02:00").toDate(None)
         self.assertEqual(result.utcoffset(), timedelta(hours=2))
         self.assertEqual((result.year, result.month, result.day), (2025, 1, 2))
+
+    def testDateNormalizesTheSpringGapInTheApplicationZone(self) -> None:
+        """Normalize a skipped local hour like other offset-free inputs."""
+        with patch(
+            "orionis.support.facades.datetime.DateTime.getTimezone",
+            return_value="America/New_York",
+        ):
+            result = Stringable("2024-03-10T02:30").toDate(None)
+        self.assertEqual(result.isoformat(), "2024-03-10T01:30:00-05:00")
 
     def testCryptAnnotationsDescribeReturnedStrings(self) -> None:
         """Describe the existing facade return type accurately."""

@@ -2,7 +2,8 @@
 # Keep runtime types; token is a column name and lookup loads lazily.
 """Persist personal access tokens through the Orionis query builder."""
 
-from datetime import UTC, datetime, timedelta, tzinfo
+from calendar import timegm
+from datetime import UTC, datetime, timedelta
 from typing import Self
 import msgspec
 from orionis.auth.concerns.functions import authorizable_key
@@ -10,11 +11,13 @@ from orionis.auth.contracts.token_repository import IAccessTokenRepository
 from orionis.auth.entities.access_token import AccessToken
 from orionis.auth.entities.new_access_token import NewAccessToken
 from orionis.auth.exceptions import TokenException
+from orionis.auth.tokens.schema import build_tokens_table
 from orionis.auth.tokens.functions import generate_token_secret, hash_token_secret
 from orionis.foundation.contracts.application import IApplication
 from orionis.orm.contracts.query_builder import IQueryBuilder
 from collections.abc import Iterable
 from orionis.auth.contracts.authorizable import IAuthorizable
+from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.query.base_builder import QueryBuilderBase
 from orionis.support.facades import DateTime
 
@@ -34,6 +37,8 @@ _MAX_ABILITIES: int = 256
 # Column holding the digest of the presented secret.
 _TOKEN_COLUMN: str = "token"
 """Column holding the digest of the presented secret."""
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+"""Origin for exact, timezone-independent token expiry comparisons."""
 
 
 class AccessTokenRepository(IAccessTokenRepository):
@@ -74,8 +79,10 @@ class AccessTokenRepository(IAccessTokenRepository):
         """
         self.__db = db
         """Gateway used to build queries over the token table."""
-        self.__table: str = app.config("auth.tokens.table") or _DEFAULT_TABLE
-        """Database table used to persist access-token records."""
+        table = app.config("auth.tokens.table") or _DEFAULT_TABLE
+        # Supply bind types on a cold connection. Custom gateways accept table names.
+        self.__table = build_tokens_table(table) if type(db) is QueryBuilder else table
+        """Typed token table or the table name used by a custom gateway."""
         self.__expiration: int | None = app.config("auth.tokens.expiration")
         """Expiration produced by ``app.config``."""
         self.__secret_bytes: int = (
@@ -128,11 +135,11 @@ class AccessTokenRepository(IAccessTokenRepository):
 
         plain_text = generate_token_secret(self.__secret_bytes)
         digest = hash_token_secret(plain_text)
-        issued_at = _utc_now()
+        issued_at = DateTime.now()
 
         # Fall back to the configured lifetime when no explicit moment is
         # requested; a null expiration keeps the token alive until revoked.
-        deadline = _as_datetime(expires_at, naive_zone=DateTime.getZoneInfo())
+        deadline = _as_datetime(expires_at)
         if deadline is None and self.__expiration is not None:
             deadline = issued_at + timedelta(minutes=self.__expiration)
 
@@ -147,6 +154,7 @@ class AccessTokenRepository(IAccessTokenRepository):
                 _TOKEN_COLUMN: digest,
                 "abilities": _encode_abilities(granted),
                 "expires_at": deadline,
+                "expires_at_us": _epoch_microseconds(deadline) if deadline else None,
                 "last_used_at": None,
                 "revoked_at": None,
                 "created_at": issued_at,
@@ -173,8 +181,8 @@ class AccessTokenRepository(IAccessTokenRepository):
             tokenable_id=tokenable_id,
             name=name,
             abilities=granted,
-            created_at=DateTime.fromDatetime(issued_at),
-            expires_at=DateTime.fromDatetime(deadline) if deadline else None,
+            created_at=issued_at,
+            expires_at=deadline,
         )
         return NewAccessToken(access_token=access_token, plain_text=plain_text)
 
@@ -269,13 +277,20 @@ class AccessTokenRepository(IAccessTokenRepository):
             return None
 
         try:
-            expires_at = _as_datetime(row.get("expires_at"))
+            deadline_us = row.get("expires_at_us")
+            if (deadline_us is None) != (row.get("expires_at") is None):
+                return None
+            expires_at = None
+            if deadline_us is not None:
+                if deadline_us <= _epoch_microseconds(DateTime.now()):
+                    return None
+                expires_at = DateTime.fromDatetime(
+                    _EPOCH + timedelta(microseconds=int(deadline_us)),
+                )
             abilities = _decode_abilities(row.get("abilities"))
             created_at = _as_datetime(row.get("created_at"))
             last_used_at = _as_datetime(row.get("last_used_at"))
-        except TokenException:
-            return None
-        if _is_expired(expires_at):
+        except (TokenException, OverflowError, TypeError, ValueError):
             return None
 
         return AccessToken(
@@ -284,9 +299,9 @@ class AccessTokenRepository(IAccessTokenRepository):
             tokenable_id=row.get("tokenable_id"),
             name=str(row.get("name")),
             abilities=abilities,
-            created_at=DateTime.fromDatetime(created_at) if created_at else None,
-            expires_at=DateTime.fromDatetime(expires_at) if expires_at else None,
-            last_used_at=DateTime.fromDatetime(last_used_at) if last_used_at else None,
+            created_at=created_at,
+            expires_at=expires_at,
+            last_used_at=last_used_at,
         )
 
     async def touch(self: Self, token_id: object) -> bool:
@@ -312,7 +327,7 @@ class AccessTokenRepository(IAccessTokenRepository):
             .where("id", token_id)
             .whereNull("revoked_at")
             .where(_unexpired_tokens)
-            .update({"last_used_at": _utc_now()})
+            .update({"last_used_at": DateTime.now()})
         )
         return affected > 0
 
@@ -333,7 +348,7 @@ class AccessTokenRepository(IAccessTokenRepository):
         if token_id is None:
             return False
 
-        now = _utc_now()
+        now = DateTime.now()
         affected = await (
             self.__db.table(self.__table)
             .where("id", token_id)
@@ -356,7 +371,7 @@ class AccessTokenRepository(IAccessTokenRepository):
         int
             Number of tokens revoked by this call.
         """
-        now = _utc_now()
+        now = DateTime.now()
         tokenable_type, tokenable_id = authorizable_key(tokenable)
         return await (
             self.__db.table(self.__table)
@@ -375,11 +390,9 @@ class AccessTokenRepository(IAccessTokenRepository):
         int
             Number of rows removed from the store.
         """
-        now = _utc_now()
         expired = await (
             self.__db.table(self.__table)
-            .whereNotNull("expires_at")
-            .where("expires_at", "<=", now)
+            .where("expires_at_us", "<=", _epoch_microseconds(DateTime.now()))
             .delete()
         )
         revoked = await (
@@ -388,33 +401,30 @@ class AccessTokenRepository(IAccessTokenRepository):
         return expired + revoked
 
 
-def _utc_now() -> datetime:
-    """
-    Return the current UTC instant for persistence and validity checks.
+def _epoch_microseconds(value: datetime) -> int:
+    """Represent an instant exactly even when its local clock hour repeats.
 
     Returns
     -------
-    datetime.datetime
-        Current UTC moment with timezone information.
+    int
+        Whole microseconds since the Unix epoch.
     """
-    return datetime.now(UTC)
+    return timegm(value.utctimetuple()) * 1_000_000 + value.microsecond
 
 
-def _as_datetime(value: object, *, naive_zone: tzinfo = UTC) -> datetime | None:
+def _as_datetime(value: object) -> datetime | None:
     """
-    Convert a token deadline or stored timestamp to UTC.
+    Read a token deadline or stored timestamp in the application timezone.
 
     Parameters
     ----------
     value : object
         Expiration supplied by the caller or a timestamp read as text or datetime.
-    naive_zone : datetime.tzinfo, optional
-        Source timezone for an offset-less value. Stored timestamps use UTC.
 
     Returns
     -------
     datetime.datetime | None
-        Parsed UTC moment, or ``None`` for SQL NULL.
+        Parsed application datetime, or ``None`` for SQL NULL.
 
     Raises
     ------
@@ -432,9 +442,7 @@ def _as_datetime(value: object, *, naive_zone: tzinfo = UTC) -> datetime | None:
     if not isinstance(value, datetime):
         error_msg = "Invalid token timestamp."
         raise TokenException(error_msg)
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=naive_zone)
-    return value.astimezone(UTC)
+    return DateTime.fromDatetime(value)
 
 
 def _unexpired_tokens(query: QueryBuilderBase) -> None:
@@ -451,30 +459,13 @@ def _unexpired_tokens(query: QueryBuilderBase) -> None:
     None
         No return value.
     """
-    query.whereNull("expires_at").orWhere("expires_at", ">", _utc_now())
-
-
-def _is_expired(value: datetime | None) -> bool:
-    """
-    Report whether an expiration moment already elapsed.
-
-    Parameters
-    ----------
-    value : datetime.datetime | None
-        Normalised expiration moment of the token.
-
-    Returns
-    -------
-    bool
-        True when the moment is in the past. A missing value means the
-        token never expires on its own.
-    """
-    if value is None:
-        return False
-
-    # Values stored without an offset are UTC by construction.
-    moment = value if value.tzinfo is not None else value.replace(tzinfo=UTC)
-    return moment <= _utc_now()
+    query.where(
+        lambda q: q.whereNull("expires_at").whereNull("expires_at_us"),
+    ).orWhere(
+        lambda q: q.whereNotNull("expires_at").where(
+            "expires_at_us", ">", _epoch_microseconds(DateTime.now()),
+        ),
+    )
 
 
 def _encode_abilities(abilities: frozenset[str] | None) -> str | None:

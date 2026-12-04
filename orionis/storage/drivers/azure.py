@@ -18,15 +18,17 @@ from orionis.storage.buffering import _close_buffer, iterate_chunks, spool_strea
 from orionis.support.concurrency import complete_on_cancel
 from orionis.storage.contracts.driver import IStorageDriver
 from orionis.storage.drivers.functions import (
+    _SPOOL_THRESHOLD,
     _ModeBuffer,
     _close_failed_buffer,
+    _open_spooled_buffer,
     assertBinaryMode,
     deriveDirectories,
     filterFiles,
     importDriverDependency,
     resolveDownloadTarget,
 )
-from orionis.storage.entities.file_info import FileInfo
+from orionis.storage.entities.file_info import FileInfo, modification_time
 from orionis.storage.enums.visibility import Visibility
 from orionis.storage.exceptions import (
     StorageFileNotFoundException,
@@ -39,10 +41,6 @@ from orionis.storage.stream import AsyncStream
 # Default chunk size for streaming operations (64 KiB).
 _CHUNK_SIZE: int = 64 * 1024
 """Default chunk size for streaming operations (64 KiB)."""
-
-# In-memory bytes before spooled buffers spill to disk (8 MiB).
-_SPOOL_THRESHOLD: int = 8 * 1024 * 1024
-"""In-memory bytes before spooled buffers spill to disk (8 MiB)."""
 
 
 class AzureStorageDriver(IStorageDriver):
@@ -752,7 +750,7 @@ class AzureStorageDriver(IStorageDriver):
         Returns
         -------
         datetime.datetime
-            Timezone-aware modification timestamp.
+            Modification timestamp in the application timezone.
 
         Raises
         ------
@@ -763,7 +761,7 @@ class AzureStorageDriver(IStorageDriver):
         props = await complete_on_cancel(
             asyncio.to_thread(self.__propsSync, normalized),
         )
-        return props.last_modified or datetime.now(tz=UTC)
+        return modification_time(props.last_modified)
 
     async def visibility(self: Self, path: str) -> str:
         """
@@ -973,7 +971,7 @@ class AzureStorageDriver(IStorageDriver):
             return FileInfo(
                 path=normalized,
                 size=int(props.size or 0),
-                lastModified=props.last_modified or datetime.now(tz=UTC),
+                lastModified=modification_time(props.last_modified),
                 visibility=(
                     Visibility.PUBLIC.value if is_public else Visibility.PRIVATE.value
                 ),
@@ -1297,28 +1295,6 @@ class AzureStorageDriver(IStorageDriver):
         normalized = normalizeFilePath(path)
         assertBinaryMode(mode)
 
-        def opener() -> BinaryIO:
-            """
-            Open the binary stream backing this object.
-
-            Returns
-            -------
-            typing.BinaryIO
-                Stream handle for reading or writing.
-            """
-            buffer = tempfile.SpooledTemporaryFile(
-                max_size=_SPOOL_THRESHOLD,
-            )
-
-            try:
-                # Seed the buffer for modes that read existing content.
-                if mode in ("rb", "rb+", "ab", "ab+"):
-                    self.__seedStream(buffer, normalized, mode)
-                return _ModeBuffer(buffer, mode)
-            except BaseException as error:
-                _close_failed_buffer(buffer, error)
-                raise
-
         def flush(handle: _ModeBuffer) -> None:
             """
             Persist the writable stream content to storage.
@@ -1345,7 +1321,10 @@ class AzureStorageDriver(IStorageDriver):
             )
 
         on_close = None if mode == "rb" else flush
-        return AsyncStream(opener, on_close)
+        return AsyncStream(
+            lambda: _open_spooled_buffer(normalized, mode, self.__seedStream),
+            on_close,
+        )
 
     def __seedStream(
         self: Self,

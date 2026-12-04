@@ -4,7 +4,7 @@
 # Exercise required hook signatures, synthetic secrets, and declared column names.
 from __future__ import annotations
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 from typing import ClassVar
 from unittest.mock import patch
 import tests.orm.test_events as feature_fixtures
@@ -18,7 +18,7 @@ from orionis.orm.exceptions import (
 )
 from orionis.orm.attributes import serialize_for_storage
 from orionis.orm.resolver import ConnectionResolver
-from orionis.orm.schema.types import Boolean
+from orionis.orm.schema.types import Boolean, Date, Time
 from orionis.support.types.collection import Collection
 from orionis.support.facades import DateTime as Clock
 from orionis.test import TestCase
@@ -883,9 +883,14 @@ class TestModelConnectionRouting(TestCase):
             updated_at = DateTime(timezone=True)
             deleted_at = DateTime().nullable()
             appointment = DateTime().nullable()
+            scheduled_at = StrictTimestamp().nullable()
+            business_day = Date().nullable()
+            opening_time = Time().nullable()
+            schedule_text = String().nullable()
             soft_deletes = True
             casts: ClassVar[dict[str, str]] = {
                 "created_at": "datetime", "appointment": "datetime",
+                "schedule_text": "datetime",
             }
 
             @classmethod
@@ -905,7 +910,7 @@ class TestModelConnectionRouting(TestCase):
 
     async def testManagedTimestampsPreserveInstantAcrossSQLiteRoundTrip(self) -> None:
         """
-        Expose application time and bind each managed column in UTC.
+        Store and expose managed timestamps in the configured application timezone.
 
         Returns
         -------
@@ -935,10 +940,20 @@ class TestModelConnectionRouting(TestCase):
             self.assertEqual(await model.where("appointment", appointment).count(), 1)
             self.assertIsNone(stored["created_at"].tzinfo)
             self.assertEqual(
-                stored["created_at"].hour,
-                entry.created_at.astimezone(UTC).hour,
+                stored["created_at"], entry.created_at.replace(tzinfo=None),
             )
-            self.assertEqual(stored["updated_at"].utcoffset().total_seconds(), 0)
+            self.assertEqual(
+                stored["updated_at"].isoformat(), entry.updated_at.isoformat(),
+            )
+            raw = await model.getConnection().select(
+                "SELECT created_at, updated_at FROM entries WHERE id = :id",
+                {"id": entry.id},
+            )
+            for column in ("created_at", "updated_at"):
+                self.assertEqual(
+                    datetime.fromisoformat(raw[0][column]).replace(tzinfo=None),
+                    getattr(entry, column).replace(tzinfo=None),
+                )
             self.assertEqual(
                 await model.where("created_at", entry.created_at).count(), 1,
             )
@@ -961,12 +976,12 @@ class TestModelConnectionRouting(TestCase):
                 entry.deleted_at.isoformat(), trashed.deleted_at.isoformat(),
             )
 
-            legacy = model._newFromDatabase({"created_at": "2026-11-24 02:00:00"})
-            self.assertEqual(legacy.created_at.isoformat(), "2026-11-23T21:00:00-05:00")
+            naive = model._newFromDatabase({"created_at": "2026-11-24 02:00:00"})
+            self.assertEqual(naive.created_at.isoformat(), "2026-11-24T02:00:00-05:00")
 
-    async def testBulkWritesPreserveBothOccurrencesOfRepeatedLocalTime(self) -> None:
+    async def testBulkWritesUseApplicationWallTimeDuringRepeatedHour(self) -> None:
         """
-        Track and persist each occurrence of a repeated local time.
+        Match both instances of a repeated wall time in an offset-less column.
 
         Returns
         -------
@@ -991,9 +1006,71 @@ class TestModelConnectionRouting(TestCase):
             self.assertTrue(await repeat.save())
             self.assertTrue(repeat.wasChanged("created_at"))
             fetched = await model.findOrFail(repeat.id)
-            self.assertEqual(fetched.created_at.isoformat(), second)
+            self.assertEqual(fetched.created_at.isoformat(), first)
             self.assertFalse(fetched.isDirty())
-            self.assertEqual(await model.where("created_at", second).delete(), 1)
+            self.assertEqual(await model.where("created_at", second).delete(), 2)
+
+    async def testTemporalColumnsUseLocalTimeWithoutExplicitCasts(self) -> None:
+        """Round-trip temporal fields through instance and bulk writes and filters.
+
+        Returns
+        -------
+        None
+            Verify persisted and hydrated fields use the application's timezone.
+        """
+        model = await self._timestampModel()
+        instant = datetime(2026, 11, 24, 2, 30, tzinfo=UTC)
+        local_naive = datetime.fromisoformat("2026-11-23T21:30:00")
+        with patch.object(Clock, "getTimezone", return_value="America/Bogota"):
+            entry = await model.create({
+                "name": "schedule",
+                "scheduled_at": instant,
+                "schedule_text": instant,
+                "business_day": instant,
+                "opening_time": instant,
+            })
+            for record in (entry, await model.findOrFail(entry.id)):
+                self.assertEqual(
+                    record.scheduled_at.isoformat(), "2026-11-23T21:30:00-05:00",
+                )
+                self.assertEqual(record.business_day, date(2026, 11, 23))
+                self.assertEqual(record.opening_time, time(21, 30))
+                self.assertEqual(
+                    record.schedule_text.isoformat(), record.scheduled_at.isoformat(),
+                )
+            self.assertEqual(await model.where("scheduled_at", local_naive).count(), 1)
+            self.assertEqual(await model.whereIn("business_day", [instant]).count(), 1)
+            self.assertEqual(await model.where("opening_time", instant).count(), 1)
+            self.assertEqual(await model.where("schedule_text", instant).count(), 1)
+            await model.where("id", entry.id).update({
+                "scheduled_at": local_naive,
+                "business_day": date(2026, 11, 24),
+                "opening_time": time(2, 30),
+            })
+            changed = await model.findOrFail(entry.id)
+            self.assertEqual(
+                changed.scheduled_at.isoformat(), entry.scheduled_at.isoformat(),
+            )
+            self.assertEqual(changed.business_day, date(2026, 11, 24))
+            self.assertEqual(changed.opening_time, time(2, 30))
+
+    def testSqlServerRowversionIsPreservedOnHydrationAndFilters(self) -> None:
+        """Keep SQL Server's binary TIMESTAMP usable for concurrency predicates.
+
+        Returns
+        -------
+        None
+            Verify the rowversion bytes survive hydration and predicate binding.
+        """
+
+        class Versioned(Model):
+            version = StrictTimestamp()
+
+        version = bytes.fromhex("0000000000000001")
+        row = Versioned._newFromDatabase({"version": version})
+        self.assertEqual(row.version, version)
+        query = Versioned.where("version", version).toPlan()
+        self.assertEqual(query.wheres[0].value, version)
 
     async def testWritesUseDeclaredConnectionHookAndOneTimestamp(self) -> None:
         """Route all writes through the hook and share creation timestamps.

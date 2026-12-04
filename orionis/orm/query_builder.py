@@ -3,6 +3,7 @@
 """Entry point of the model-less query API, backing the ``DB`` facade."""
 
 from typing import Self
+from orionis.orm.schema.table import TableDefinition
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.contracts.transaction import ITransaction
 from orionis.database.migrations.context import current_migration_connection
@@ -80,7 +81,7 @@ class QueryBuilder(IQueryBuilder):
 
     def table(
         self,
-        name: str,
+        name: str | TableDefinition,
         *,
         alias: str | None = None,
         connection: str | None = None,
@@ -94,8 +95,8 @@ class QueryBuilder(IQueryBuilder):
 
         Parameters
         ----------
-        name : str
-            Logical table name, without the connection prefix.
+        name : str or TableDefinition
+            Logical table name or its schema with typed columns.
         alias : str or None, optional
             Alias the table is referred to by inside the query.
         connection : str or None, optional

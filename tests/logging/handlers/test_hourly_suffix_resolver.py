@@ -1,6 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 from datetime import UTC, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from orionis.logging.handlers.hourly_suffix_resolver import HourlySuffixResolver
 from orionis.test import TestCase
 
@@ -50,6 +51,21 @@ class TestHourlySuffixResolverSuffix(TestCase):
             _make_resolver().getSuffix(),
             r"^\d{4}-\d{2}-\d{2}_\d{2}$",
         )
+
+    def testSkippedAndRepeatedWallTimesUseTheSelectedFold(self) -> None:
+        """Route naive readings on either side of both DST transitions."""
+        resolver = HourlySuffixResolver()
+        resolver.tz = ZoneInfo("America/New_York")
+        readings = (
+            ("2024-03-10T02:30", 0, "2024-03-10_01"),
+            ("2024-03-10T02:30", 1, "2024-03-10_03"),
+            ("2024-11-03T01:30", 0, "2024-11-03_01"),
+            ("2024-11-03T01:30", 1, "2024-11-03_01_-0500"),
+        )
+        for wall, fold, suffix in readings:
+            with self.subTest(wall=wall, fold=fold):
+                value = datetime.fromisoformat(wall).replace(fold=fold)
+                self.assertEqual(resolver.getSuffix(value), suffix)
 
 
 class TestHourlySuffixResolverRotation(TestCase):

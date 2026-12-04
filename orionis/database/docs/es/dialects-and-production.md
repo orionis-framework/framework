@@ -8,13 +8,17 @@ PostgreSQL aplica `charset`, `search_path` y `sslmode` a sus rutas async y sync.
 
 Las opciones TLS tienen consecuencias reales. La plantilla de SQL Server incluye `DB_TRUST_SERVER_CERTIFICATE=True`; adapta ese valor a tu política de validación de certificados antes de producción. No publiques credenciales en manuales de aplicación, logs ni repositorios. Las opciones de pool dependen del dialecto y configuración efectiva; no presupongas variables `DB_POOL_*` inexistentes.
 
-Orionis abre las conexiones MySQL en UTC. Las columnas nuevas de tipo `DateTime` y `StrictTimestamp` se crean como `DATETIME(6)` y `TIMESTAMP(6)` para conservar microsegundos. En tablas existentes que usan precisión de segundos, prepara una migración explícita a precisión 6 conservando nulabilidad, valores predeterminados, claves y cláusulas de actualización. Las fracciones descartadas por el esquema anterior no se pueden recuperar.
+Las sesiones de PostgreSQL, MySQL, Oracle y Redshift usan la zona configurada en `config/app.py`. Para usar una zona IANA como `America/Bogota` en MySQL, el servidor debe tener cargadas sus tablas de zonas horarias. La configuración `UTC` funciona con el desplazamiento `+00:00`.
 
-En Oracle, `StrictTimestamp(timezone=True)` usa `TIMESTAMP WITH TIME ZONE`. Las inserciones, actualizaciones y condiciones sobre columnas tipadas envían el instante en UTC y conservan los microsegundos. Las lecturas tipadas extraen UTC incluso cuando otro cliente guardó un desplazamiento distinto. El ORM muestra las marcas de tiempo gestionadas y los atributos con conversión a fecha y hora en la zona de la aplicación. En consultas SQL escritas a mano, usa `SYS_EXTRACT_UTC(columna)` cuando necesites obtener el valor UTC.
+PostgreSQL `TIMESTAMP WITH TIME ZONE` y MySQL `TIMESTAMP` representan un instante. Al consultarlo desde un cliente SQL externo, la hora que muestra depende de la zona horaria de esa sesión.
 
-Una versión anterior de Orionis podía guardar la hora UTC con el desplazamiento de una sesión Oracle configurada en otra zona. Para revisar marcas históricas de esas sesiones, compara el instante UTC almacenado con la hora original del evento antes de corregir las filas afectadas. Otros clientes pueden haber escrito marcas válidas con ese mismo desplazamiento.
+En MySQL 8.0.19 y posteriores, una columna tipada `StrictTimestamp(timezone=True)` conserva los dos instantes de una hora repetida y sus microsegundos. Por ejemplo, `2026-11-01T01:30:00-04:00` y `2026-11-01T01:30:00-05:00` se leen y filtran por separado en `America/New_York`. En MySQL anterior a 8.0.19 y MariaDB, la escritura usa la hora local y puede perder esa distinción. Al leer un `TIMESTAMP` con SQL directo, el driver devuelve la hora local sin desplazamiento. `UNIX_TIMESTAMP(columna)` recupera el instante.
 
-Las columnas `DateTime` de Oracle, incluidas las declaradas con `DateTime(timezone=True)`, conservan el tipo `DATE` y su precisión de segundos. En estas columnas las marcas de tiempo gestionadas guardan la hora UTC y las conversiones personalizadas guardan la hora local de la aplicación. Las filas existentes conservan su interpretación.
+En MySQL, el framework crea las columnas `Time`, `DateTime` y `StrictTimestamp` como `TIME(6)`, `DATETIME(6)` y `TIMESTAMP(6)` para conservar microsegundos.
+
+En Oracle, `StrictTimestamp(timezone=True)` usa `TIMESTAMP WITH TIME ZONE` y conserva el instante, los microsegundos y el desplazamiento numérico de la aplicación en esa fecha. Las lecturas tipadas devuelven la hora de la aplicación con el desplazamiento correspondiente a esa fecha. Las columnas `DateTime` de Oracle usan `DATE` con precisión de segundos y guardan la hora local de la aplicación.
+
+SQLite y SQL Server carecen de una zona de sesión equivalente. Las funciones nativas de SQL y los defaults que ejecuta el servidor siguen las reglas del motor. Por ejemplo, `CURRENT_TIMESTAMP` en SQLite produce UTC.
 
 ## Amazon Redshift
 

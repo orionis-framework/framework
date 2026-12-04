@@ -34,6 +34,7 @@ from orionis.auth.middleware.resolve_identity import (
     ResolveSessionIdentityMiddleware,
 )
 from orionis.auth.tokens.repository import AccessTokenRepository
+from orionis.auth.tokens.schema import build_tokens_table
 from orionis.auth.tokens.functions import hash_token_secret
 from orionis.container.context.manager import ScopeManager
 from orionis.container.context.scope import ScopedContext
@@ -46,7 +47,6 @@ from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
 from orionis.orm.schema.constraints import UniqueConstraint
 from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import DateTime, Text
 from orionis.session.session import Session
 from orionis.test import TestCase
 
@@ -340,25 +340,7 @@ class _ManagerCase(TestCase):
                 composite_primary_key=("permission_id", "role_id"),
             ),
         )
-        await self.connection.createTable(
-            build_table(
-                "personal_access_tokens",
-                {
-                    "id": BigInteger().primary().autoIncrement(),
-                    "tokenable_type": String(255),
-                    "tokenable_id": String(255),
-                    "name": String(255),
-                    "token": String(64).unique(),
-                    "abilities": Text().nullable(),
-                    "last_used_at": DateTime().nullable(),
-                    "expires_at": DateTime().nullable(),
-                    "revoked_at": DateTime().nullable(),
-                    "created_at": DateTime().nullable(),
-                    "updated_at": DateTime().nullable(),
-                },
-                primary_key="id",
-            ),
-        )
+        await self.connection.createTable(build_tokens_table("personal_access_tokens"))
 
         self.db = QueryBuilder(self.manager_db)
         self.hasher = HashManager(self.app)

@@ -4,6 +4,7 @@
 """In-process session store backed by a plain dictionary."""
 
 from copy import deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime
 from orionis.session.contracts.store import ISessionStore
 from orionis.session.entities.record import SessionRecord
@@ -60,7 +61,7 @@ class MemorySessionStore(ISessionStore):
             del self._storage[session_id]
             return None
 
-        return deepcopy(record)
+        return replace(record, data=deepcopy(record.data))
 
     async def write(self, record: SessionRecord) -> None:
         """

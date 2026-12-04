@@ -1454,19 +1454,50 @@ class TestDateTimeAdditionalInstantiation(_DateTimeTestCase):
         self.assertEqual(result.month, 6)
         self.assertEqual(result.day, 15)
 
-    def testLocalUsesLocalTimezone(self) -> None:
-        """Express the result of local() in the local system timezone.
-
-        Validates that the timezone name is not UTC unless the local
-        system timezone happens to be UTC.
+    def testLocalUsesTheConfiguredTimezone(self) -> None:
+        """Use the application zone when Pendulum has another process zone.
 
         Returns
         -------
         None
             No return value.
         """
-        result = DateTime.local(2024, 1, 1)
-        self.assertEqual(result.timezone_name, pendulum.local_timezone().name)
+        with (
+            patch.object(DateTime, "getTimezone", return_value="America/New_York"),
+            pendulum.test_local_timezone(pendulum.timezone("Asia/Tokyo")),
+        ):
+            self.assertEqual(
+                DateTime.local(2024, 11, 3, 1, 30).isoformat(),
+                "2024-11-03T01:30:00-04:00",
+            )
+            naive = DateTime.naive(2024, 11, 3, 1, 30).replace(fold=0)
+            second = DateTime.parse("2024-11-03T06:30Z")
+            self.assertEqual(DateTime.diffInHours(naive, second), 1)
+            self.assertEqual(DateTime.diffInHours(second, naive), 1)
+            self.assertEqual(DateTime.diff(second, naive, absolute=False).in_seconds(),
+                             -3600)
+            with patch.object(DateTime, "now", return_value=second):
+                self.assertEqual(DateTime.diff(naive).in_seconds(), 3600)
+
+    def testCalendarOperationsConvertExplicitOffsetsBeforeChoosingTheDay(self) -> None:
+        """Choose calendar boundaries and add civil days in the application zone.
+
+        Returns
+        -------
+        None
+            Verify month boundaries and a day spanning the spring transition.
+        """
+        with patch.object(DateTime, "getTimezone", return_value="America/New_York"):
+            instant = DateTime.parse("2024-03-01T01:00Z", tz="UTC")
+            self.assertEqual(
+                DateTime.firstOf(instant, "month").isoformat(),
+                "2024-02-01T00:00:00-05:00",
+            )
+            before_jump = DateTime.parse("2024-03-09T17:00Z", tz="UTC")
+            self.assertEqual(
+                DateTime.addDays(before_jump, 1).isoformat(),
+                "2024-03-10T12:00:00-04:00",
+            )
 
     # ------------------------------------------------ naive
 

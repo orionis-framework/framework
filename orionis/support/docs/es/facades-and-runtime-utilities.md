@@ -121,6 +121,8 @@ Los destinos de las fachadas se configuran en sus módulos propietarios y se res
 
 `Inspire` conserva por referencia la lista no vacía de citas proporcionada. Sus modificaciones posteriores afectan a la selección; si queda vacía, `random()` devuelve la cita de respaldo. El llamador debe mantener válidas las entradas añadidas después de construir el servicio.
 
+`DateTime.local()` y las operaciones de calendario usan `app.timezone`. En `America/New_York`, la hora local `2024-03-10 02:30` cae en el salto de primavera. Con `fold=0` se normaliza a `01:30-05:00` y con `fold=1` a `03:30-04:00`. Un instante con desplazamiento explícito conserva su identidad al convertirlo.
+
 ## Integración con Orionis
 
 Usa fachadas en límites de aplicación —controladores, comandos, trabajos, listeners y proveedores— donde resulte útil acceder concisamente a un servicio configurado. Prefiere inyección por constructor dentro de servicios de dominio reutilizables cuando importen las dependencias explícitas y las pruebas aisladas.

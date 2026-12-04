@@ -225,7 +225,7 @@ class IResponse(ABC):
         max_age : int | None, optional
             The maximum age of the cookie in seconds.
         expires : datetime.datetime | str | int | None, optional
-            The expiration date of the cookie.
+            Cookie expiry. A naive datetime uses the application timezone.
         path : str | None, optional
             The path for which the cookie is valid.
         domain : str | None, optional
@@ -298,7 +298,7 @@ class IResponse(ABC):
         max_age : int | None, optional
             The maximum age of the cookie in seconds.
         expires : datetime.datetime | str | int | None, optional
-            The expiration date of the cookie.
+            Cookie expiry. A naive datetime uses the application timezone.
         path : str | None, optional
             The path for which the cookie is valid.
         domain : str | None, optional

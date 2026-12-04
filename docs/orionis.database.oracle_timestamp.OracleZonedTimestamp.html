@@ -255,7 +255,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5457"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5519"> 
                     
                 </input>
 
@@ -430,25 +430,25 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">OracleZonedTimestamp</span>(TypeDecorator[<wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a>]): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L19" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.oracle_timestamp.OracleZonedTimestamp">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">OracleZonedTimestamp</span>(TypeDecorator[<wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a>]): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L20" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.oracle_timestamp.OracleZonedTimestamp">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Bind and read Oracle TIMESTAMP WITH TIME ZONE values in UTC.</p>
+          <div><p>Bind and read Oracle TIMESTAMP WITH TIME ZONE in the application zone.</p>
 <p>The driver binds Python datetimes without their offsets and returns
 timestamps without timezone metadata.</p>
 </div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id573">
+          <table class="children sortable" id="id578">
   
   
   <tr class="method">
     
     <td>Method</td>
     <td><code><a href="#_bindExpression" class="internal-link" title="orionis.database.oracle_timestamp.OracleZonedTimestamp._bindExpression">_bind<wbr></wbr>Expression</a></code></td>
-    <td>Attach the UTC offset explicitly to each bound Oracle timestamp.</td>
+    <td>Store the application's numeric offset at the supplied instant.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -463,7 +463,7 @@ timestamps without timezone metadata.</p>
     
     <td>Method</td>
     <td><code><a href="#_readValue" class="internal-link" title="orionis.database.oracle_timestamp.OracleZonedTimestamp._readValue">_read<wbr></wbr>Value</a></code></td>
-    <td>Restore the UTC metadata of a timestamp extracted by Oracle.</td>
+    <td>Present an instant extracted by Oracle in the application timezone.</td>
   </tr><tr class="classvariable">
     
     <td>Class Variable</td>
@@ -495,7 +495,7 @@ timestamps without timezone metadata.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindExpression</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">bindvalue: <code>BindParameter</code></span>) -&gt; <code>ColumnElement</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L54">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L55">
       
       (source)
     </a>
@@ -507,7 +507,7 @@ timestamps without timezone metadata.</p>
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Attach the UTC offset explicitly to each bound Oracle timestamp.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">bindvalue:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.BindParameter</tt></code></td><td class="fieldArgDesc">UTC wall time passed to the timestamp driver variable.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.ColumnElement</tt></code></td><td class="fieldArgDesc">Oracle timestamp with its UTC offset and fractional seconds.</td></tr></table></div>
+    <div><p>Store the application's numeric offset at the supplied instant.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">bindvalue:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.BindParameter</tt></code></td><td class="fieldArgDesc">UTC wall time passed to the timestamp driver variable.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.ColumnElement</tt></code></td><td class="fieldArgDesc">Oracle timestamp with its application offset and fractional seconds.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -521,8 +521,8 @@ timestamps without timezone metadata.</p>
   <div class="functionHeader">
     
     
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">_dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L32">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindValue</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">_dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L33">
       
       (source)
     </a>
@@ -534,7 +534,7 @@ timestamps without timezone metadata.</p>
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Normalize an input instant before the driver discards its offset.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Timestamp to bind. Interpret naive inputs in the application zone.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.engine.Dialect</tt></code></td><td class="fieldArgDesc">Oracle dialect supplied by SQLAlchemy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">UTC wall time, or None for SQL NULL.</td></tr></table></div>
+    <div><p>Normalize an input instant before the driver discards its offset.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Datetime, ISO text or epoch. Interpret naive inputs in the application zone.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.engine.Dialect</tt></code></td><td class="fieldArgDesc">Oracle dialect supplied by SQLAlchemy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">UTC wall time, or None for SQL NULL.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -549,7 +549,7 @@ timestamps without timezone metadata.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_columnExpression</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">column: <code>ColumnElement</code></span>) -&gt; <code>ColumnElement</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L70">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L76">
       
       (source)
     </a>
@@ -576,7 +576,7 @@ timestamps without timezone metadata.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_readValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">_dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L86">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L92">
       
       (source)
     </a>
@@ -588,7 +588,7 @@ timestamps without timezone metadata.</p>
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Restore the UTC metadata of a timestamp extracted by Oracle.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">UTC wall time returned by the driver.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.engine.Dialect</tt></code></td><td class="fieldArgDesc">Oracle dialect supplied by SQLAlchemy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Aware UTC datetime, or None for SQL NULL.</td></tr></table></div>
+    <div><p>Present an instant extracted by Oracle in the application timezone.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">UTC wall time returned by the driver.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><tt class="rst-docutils rst-literal">sqlalchemy.engine.Dialect</tt></code></td><td class="fieldArgDesc">Oracle dialect supplied by SQLAlchemy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Aware application datetime, or None for SQL NULL.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
   
@@ -602,7 +602,7 @@ timestamps without timezone metadata.</p>
   <div class="functionHeader">
     
     <span class="py-defname">cache_ok</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L29">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L30">
       
       (source)
     </a>
@@ -629,7 +629,7 @@ timestamps without timezone metadata.</p>
   <div class="functionHeader">
     
     <span class="py-defname">impl</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L27">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/oracle_timestamp.py#L28">
       
       (source)
     </a>
@@ -655,7 +655,7 @@ timestamps without timezone metadata.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-03 16:29:55.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-03 22:07:49.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

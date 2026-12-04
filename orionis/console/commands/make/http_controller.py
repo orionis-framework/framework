@@ -67,27 +67,19 @@ class MakeHttpController(MakeStubCommand):
         """
         api = self.getArgument("api", default=False)
         response_type = "JSONResponse" if api else "HttpResponse"
-        if self.getArgument("invoke", default=False):
-            return "\n".join(
-                [
-                    f"    async def __call__(self) -> {response_type}:",
-                    '        """Handle the request for this controller.',
-                    "",
-                    "        Returns",
-                    "        -------",
-                    f"        {response_type}",
-                    "            Response produced by the implemented action.",
-                    '        """',
-                ],
-            )
-
+        actions = (
+            (("__call__", "Handle the request for this controller"),)
+            if self.getArgument("invoke", default=False)
+            else _RESOURCE_ACTIONS
+        )
         declarations: list[str] = []
-        for action, description in _RESOURCE_ACTIONS:
+        for action, description in actions:
             declarations.append(
                 "\n".join(
                     [
                         f"    async def {action}(self) -> {response_type}:",
-                        f'        """{description}.',
+                        '        """',
+                        f"        {description}.",
                         "",
                         "        Returns",
                         "        -------",

@@ -1932,12 +1932,12 @@ class SQLCompiler:
         definition: ColumnDefinition,
         column_type: TypeEngine[Any],
     ) -> dict[str, Any]:
-        """Build column constraints, identity options and static defaults.
+        """Build column constraints, identity options and column defaults.
 
         Parameters
         ----------
         definition : orionis.orm.schema.column.ColumnDefinition
-            Logical column flags and client default value.
+            Logical column flags and default declaration.
         column_type : ``sqlalchemy.types.TypeEngine``
             Resolved type used to render a static server default.
 
@@ -1960,7 +1960,12 @@ class SQLCompiler:
             options["autoincrement"] = False
         if self._driver == "redshift" and definition.is_auto_increment:
             options["redshift_identity"] = (1, 1)
-        if definition.hasDefault():
+        if definition.default_sql is not None:
+            # Preserve native SQL, including colon-prefixed text in quoted literals.
+            options["server_default"] = sqlalchemy.literal_column(
+                definition.default_sql,
+            )
+        elif definition.hasDefault():
             value = definition.default_value
             options["default"] = value
             # Static defaults are also emitted in the DDL, so rows written

@@ -29,7 +29,9 @@ async def create_projects() -> None:
         table.index("active")
 ```
 
-An exception in the body prevents creation. `timestamps()` adds nullable `created_at` and `updated_at`. The blueprint delegates column factories to `Column`, including `integer`, `bigInteger`, `string`, `text`, `boolean`, `dateTime`, and `uuid`. `ColumnDefinition` modifiers include `.nullable()`, `.default(value)`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()`, and `.comment(text)`.
+An exception in the body prevents creation. `timestamps()` adds nullable `created_at` and `updated_at`. The blueprint delegates column factories to `Column`, including `integer`, `bigInteger`, `string`, `text`, `boolean`, `dateTime`, and `uuid`. `ColumnDefinition` modifiers include `.nullable()`, `.default(value)`, `.defaultRaw(sql)`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()`, and `.comment(text)`.
+
+To have the database supply the time when an `INSERT` omits a column, declare the expression for your database. On Oracle, use `table.dateTime("created_at").defaultRaw("SYSDATE")`. On MySQL and MariaDB, Orionis creates a `DATETIME(6)` column, so use `.defaultRaw("CURRENT_TIMESTAMP(6)")`. The database applies the default even to inserts issued through direct SQL.
 
 Table constraints use `primaryKey(*columns)`, `unique(*columns, name=None)`, `index(*columns, name=None, unique=False)`, `foreignKey(column, ref_table, ref_column, name=None)`, and `comment(text)`. For example, `table.foreignKey("owner_id", "users", "id")` references `users.id`. An ORM relationship does not automatically create a foreign key: declare the constraint and enable enforcement in the backend. See [types and constraints](../../../orm/docs/en/schema-and-type-reference.md) for composite keys and the full type catalog.
 

@@ -29,7 +29,9 @@ async def create_projects() -> None:
         table.index("active")
 ```
 
-Si el cuerpo lanza una excepción, no se crea la tabla. `timestamps()` añade `created_at` y `updated_at` anulables. El blueprint delega las fábricas de columnas en `Column`, por ejemplo `integer`, `bigInteger`, `string`, `text`, `boolean`, `dateTime` y `uuid`. Los modificadores de `ColumnDefinition` incluyen `.nullable()`, `.default(value)`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()` y `.comment(text)`.
+Si el cuerpo lanza una excepción, no se crea la tabla. `timestamps()` añade `created_at` y `updated_at` anulables. El blueprint delega las fábricas de columnas en `Column`, por ejemplo `integer`, `bigInteger`, `string`, `text`, `boolean`, `dateTime` y `uuid`. Los modificadores de `ColumnDefinition` incluyen `.nullable()`, `.default(value)`, `.defaultRaw(sql)`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()` y `.comment(text)`.
+
+Para que la base de datos asigne la fecha cuando un `INSERT` omita la columna, declara la expresión SQL del motor. En Oracle, usa `table.dateTime("created_at").defaultRaw("SYSDATE")`. En MySQL y MariaDB, Orionis crea una columna `DATETIME(6)`, por lo que corresponde `.defaultRaw("CURRENT_TIMESTAMP(6)")`. La base de datos aplica el valor incluso en inserciones por SQL directo.
 
 Para restricciones de tabla, usa `primaryKey(*columns)`, `unique(*columns, name=None)`, `index(*columns, name=None, unique=False)`, `foreignKey(column, ref_table, ref_column, name=None)` y `comment(text)`. Por ejemplo, `table.foreignKey("owner_id", "users", "id")` referencia `users.id`. Una relación ORM no crea por sí misma una clave foránea: declara la restricción y activa su enforcement en el motor. Para claves compuestas y el catálogo completo de tipos consulta [tipos y restricciones](../../../orm/docs/es/schema-and-type-reference.md).
 

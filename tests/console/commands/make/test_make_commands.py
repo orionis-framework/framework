@@ -20,11 +20,19 @@ from orionis.console.commands.make.database_migration import MakeDatabaseMigrati
 from orionis.console.commands.make.database_schema import MakeDatabaseSchema
 from orionis.console.commands.make.database_seeder import MakeDatabaseSeeder
 from orionis.console.commands.make.facade import MakeFacade
+from orionis.console.commands.make.factory import MakeFactory
 from orionis.console.commands.make.http_controller import MakeHttpController
 from orionis.console.commands.make.http_middleware import MakeHttpMiddleware
 from orionis.console.commands.make.http_schema import MakeHttpSchema
 from orionis.console.commands.make.http_schema_rule import MakeHttpSchemaRule
+from orionis.console.commands.make.job import MakeJob
 from orionis.console.commands.make.mail import MakeMail
+from orionis.console.commands.make.mcp import (
+    MakeMcpPrompt,
+    MakeMcpResource,
+    MakeMcpServer,
+    MakeMcpTool,
+)
 from orionis.console.commands.make.model import MakeModel
 from orionis.console.commands.make.provider import MakeProvider
 from orionis.console.commands.make.realtime import MakeRealtimeHub, MakeRealtimeSocket
@@ -1209,8 +1217,24 @@ class TestMakeCommands(TestCase):
             ):
                 await rule.validate("quantity", 1, object())
 
+    def _assertDocstringLayout(self, module: ast.Module, path: Path) -> None:
+        """Check that multiline docstrings start their summary on the second line."""
+        for node in ast.walk(module):
+            if not isinstance(
+                node,
+                ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
+            ):
+                continue
+            doc = ast.get_docstring(node, clean=False)
+            if doc and "\n" in doc:
+                opening, summary = doc.split("\n", 2)[:2]
+                location = f"{path}:{node.body[0].lineno}: D213"
+                self.assertFalse(opening.strip(), location)
+                self.assertTrue(summary.strip(), location)
+
     async def testEveryMakeStubProducesDocumentedPython(self) -> None:
-        """Verify make templates render valid Python and document their classes.
+        """
+        Verify make templates render valid Python and document their classes.
 
         Returns
         -------
@@ -1229,13 +1253,20 @@ class TestMakeCommands(TestCase):
             (MakeProvider, {"deferred": True}),
             (MakeService, {}),
             (MakeModel, {}),
+            (MakeFactory, {}),
+            (MakeJob, {}),
             (MakeMail, {}),
             (MakeHttpController, {}),
+            (MakeHttpController, {"invoke": True}),
             (MakeHttpMiddleware, {}),
             (MakeHttpSchema, {}),
             (MakeHttpSchemaRule, {}),
             (MakeRealtimeSocket, {}),
             (MakeRealtimeHub, {}),
+            (MakeMcpServer, {}),
+            (MakeMcpTool, {}),
+            (MakeMcpResource, {}),
+            (MakeMcpPrompt, {}),
             (MakeTest, {}),
             (MakeDatabaseMigration, {}),
             (MakeDatabaseSeeder, {}),
@@ -1270,6 +1301,7 @@ class TestMakeCommands(TestCase):
                     )
                     self.assertNotIn("TYPE_CHECKING", content)
                     module = ast.parse(content)
+                    self._assertDocstringLayout(module, file_path)
                     classes = [
                         node for node in module.body if isinstance(node, ast.ClassDef)
                     ]

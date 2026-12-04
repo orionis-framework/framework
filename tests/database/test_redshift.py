@@ -45,7 +45,7 @@ from orionis.orm.query.expressions import (
     UpdatePlan,
 )
 from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import BigInteger, Integer, String
+from orionis.orm.schema.types import BigInteger, DateTime, Integer, String
 from orionis.queues.drivers.database import DatabaseQueueDriver
 from orionis.queues.exceptions import QueueStorageError
 from orionis.session.stores.database import DatabaseSessionStore
@@ -317,6 +317,30 @@ class TestRedshiftDialect(TestCase):
             self.assertNotIn("id", insert.params)
         finally:
             engine.dispose()
+
+    def testRawTimestampDefaultEmitsRedshiftGetdate(self) -> None:
+        """Keep the Redshift clock expression in the physical column default.
+
+        Returns
+        -------
+        None
+            Verify the server default in DDL and its omission from an INSERT.
+        """
+        dialect = import_module("orionis.database.redshift").RedshiftDialect()
+        compiler = SQLCompiler(driver="redshift")
+        table = TableDefinition(
+            name="events",
+            columns={
+                "created_at": DateTime().defaultRaw("GETDATE()"),
+                "name": String(),
+            },
+        )
+        ddl = compiler.compileCreateTable(table).compile(dialect=dialect)
+        self.assertIn("DEFAULT GETDATE()", str(ddl))
+        insert = compiler.compileInsert(
+            InsertPlan(table=table, values=[{"name": "event"}]),
+        ).compile(dialect=dialect)
+        self.assertNotIn("created_at", str(insert))
 
     def testCheckfirstUsesBindingsForQuotedAndMaliciousIdentifiers(self) -> None:
         """Keep catalog lookups separate from identifier values.

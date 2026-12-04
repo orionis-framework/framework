@@ -60,6 +60,7 @@ class ColumnDefinition[TValue = Any]:
         "create_constraint",
         "day_precision",
         "decimal_return_scale",
+        "default_sql",
         "default_value",
         "dimensions",
         "enum_name",
@@ -157,7 +158,9 @@ class ColumnDefinition[TValue = Any]:
         self.is_auto_increment: bool = False
         """Is auto increment flag used by ``ColumnDefinition``."""
         self.default_value: Any = _NO_DEFAULT
-        """Default value supplied through ``_NO_DEFAULT``."""
+        """Value or callable registered by :meth:`default`."""
+        self.default_sql: str | None = None
+        """Native database expression registered by :meth:`defaultRaw`."""
         self.foreign_ref: ForeignReference | None = None
         """Foreign-key target referenced by this column."""
         self.comment_text: str | None = None
@@ -204,6 +207,42 @@ class ColumnDefinition[TValue = Any]:
             The same definition, enabling fluent chaining.
         """
         self.default_value = value
+        self.default_sql = None
+        return self
+
+    def defaultRaw(self, sql: str) -> Self:
+        """
+        Set a native SQL expression as the database-side column default.
+
+        The database evaluates the expression when an insert omits the column.
+        Calling this method or :meth:`default` replaces the previous default.
+
+        Parameters
+        ----------
+        sql : str
+            Trusted SQL expression valid in a DEFAULT clause on the target
+            database. Supply the expression without the DEFAULT keyword.
+
+        Returns
+        -------
+        orionis.orm.schema.column.ColumnDefinition
+            The same definition, enabling fluent chaining.
+
+        Raises
+        ------
+        TypeError
+            If the expression is not a string.
+        ValueError
+            If the expression is empty or contains only whitespace.
+        """
+        if not isinstance(sql, str):
+            message = "A raw column default must be a SQL expression string."
+            raise TypeError(message)
+        if not sql.strip():
+            message = "A raw column default must contain a SQL expression."
+            raise ValueError(message)
+        self.default_sql = sql
+        self.default_value = _NO_DEFAULT
         return self
 
     def unique(self) -> Self:
@@ -290,9 +329,9 @@ class ColumnDefinition[TValue = Any]:
         Returns
         -------
         bool
-            ``True`` when :meth:`default` was called with any value.
+            ``True`` when :meth:`default` or :meth:`defaultRaw` assigned a default.
         """
-        return self.default_value is not _NO_DEFAULT
+        return self.default_value is not _NO_DEFAULT or self.default_sql is not None
 
     def __repr__(self) -> str:
         """

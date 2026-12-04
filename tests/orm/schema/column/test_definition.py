@@ -87,6 +87,25 @@ class TestColumnDefinitions(TestCase):
         self.assertTrue(with_none.hasDefault())
         self.assertIsNone(with_none.default_value)
 
+    def testRawDefaultIsFluentAndValidatesSql(self) -> None:
+        """Accept SQL text and preserve fluent column declarations.
+
+        Returns
+        -------
+        None
+            Verify validation, fluent identity and copy semantics.
+        """
+        column = Integer()
+        for invalid in (None, 1, b"1"):
+            with self.subTest(invalid=invalid), self.assertRaises(TypeError):
+                column.defaultRaw(invalid)
+        for blank in ("", " \t\n"):
+            with self.subTest(blank=blank), self.assertRaises(ValueError):
+                column.defaultRaw(blank)
+        self.assertFalse(column.hasDefault())
+        self.assertIs(column.defaultRaw("1 + 2"), column)
+        self.assertTrue(copy(column).hasDefault())
+
     def testForeignParsesQualifiedReference(self) -> None:
         """Parse a table.column reference into a value object.
 

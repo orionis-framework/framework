@@ -52,6 +52,7 @@ if TYPE_CHECKING:
             Assert the inferred types of model and collection operations.
         """
         assert_type(customer.name, str | None)
+        assert_type(String[str]().defaultRaw("'draft'").nullable(), String[str])
         assert_type(await Customer.findOrFail(1), Customer)
         assert_type(await Customer.where("id", 1).firstOrFail(), Customer)
         assert_type(customer.fill({"name": "Ana"}), Customer)

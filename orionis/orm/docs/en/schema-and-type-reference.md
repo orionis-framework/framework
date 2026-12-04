@@ -45,9 +45,11 @@ Text variants accept `length` and `collation`; `StrictVarChar` defaults to 255 w
 
 ## Common modifiers
 
-All column types provide `.primary()`, `.nullable()`, `.default(value)`, `.unique()`, `.index()`, `.foreign("table.column")`, `.autoIncrement()`, and `.comment(text)`. These return the same definition. Inline model declarations copy each column definition when binding it to a model and attribute, so reusing a declaration does not rename another model's column. Explicit `TableDefinition` objects still contain mutable column definitions; keep a compiled definition stable and create a new version for changes.
+All column types provide `.primary()`, `.nullable()`, `.default(value)`, `.defaultRaw(sql)`, `.unique()`, `.index()`, `.foreign("table.column")`, `.autoIncrement()`, and `.comment(text)`. These return the same definition. Inline model declarations copy each column definition when binding it to a model and attribute, so reusing a declaration does not rename another model's column. Explicit `TableDefinition` objects still contain mutable column definitions; keep a compiled definition stable and create a new version for changes.
 
-`default` accepts a static value or zero-argument callable evaluated during compatible insert workflows. It is not an arbitrary SQL default expression. `hasDefault()` distinguishes explicitly supplied defaults, including `None`, from absence. `.foreign()` accepts exactly `table.column`; use appropriate structures for schemas or composite keys rather than inventing longer reference strings.
+`.default(value)` accepts a static value or a zero-argument callable evaluated during typed inserts. `.defaultRaw(sql)` takes a fixed SQL expression without bind parameters. The database evaluates it when an insert omits the column. For an Oracle model, declare `created_at = DateTime().defaultRaw("SYSDATE")` with `DateTime` from `orionis.orm`. The last call to `default` or `defaultRaw` sets the column's default. `hasDefault()` recognizes both forms, including `.default(None)`.
+
+`.foreign()` accepts exactly `table.column`; use appropriate structures for schemas or composite keys rather than inventing longer reference strings.
 
 ## Define composite keys and shared tables
 

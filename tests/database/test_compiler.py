@@ -1029,6 +1029,40 @@ class TestSQLCompiler(TestCase):
         engine_table = compiler._sqlTable(table)
         self.assertEqual(engine_table.c["status"].default.arg, "draft")
 
+    def testRawDefaultIsOnlyEvaluatedByTheDatabase(self) -> None:
+        """Render native SQL in CREATE TABLE without injecting it into INSERT.
+
+        Returns
+        -------
+        None
+            Check the native timestamp and both default replacement orders.
+        """
+        for driver, dialect_name, expression in (
+            ("sqlite", "sqlite", "CURRENT_TIMESTAMP"),
+            ("pgsql", "postgresql", "CURRENT_TIMESTAMP"),
+            ("mysql", "mysql", "CURRENT_TIMESTAMP(6)"),
+            ("sqlserver", "mssql", "GETDATE()"),
+            ("oracle", "oracle", "SYSDATE"),
+        ):
+            with self.subTest(driver=driver):
+                timestamp = DateTime().default(ApplicationDateTime.now)
+                table = TableDefinition(
+                    name="events",
+                    columns={
+                        "created_at": timestamp.defaultRaw(expression),
+                        "status": String().defaultRaw(expression).default("draft"),
+                    },
+                )
+                compiler = SQLCompiler(driver=driver)
+                dialect = sqlalchemy_registry.load(dialect_name)()
+                ddl = str(compiler.compileCreateTable(table).compile(dialect=dialect))
+                self.assertEqual(ddl.count(f"DEFAULT {expression}"), 1)
+                self.assertIn("DEFAULT 'draft'", ddl)
+                insert = compiler.compileInsert(InsertPlan(table=table, values=[{}]))
+                sql = str(insert.compile(dialect=dialect))
+                self.assertNotIn("created_at", sql)
+                self.assertIn("status", sql)
+
     def testCompileCreateTableEmitsColumns(self) -> None:
         """Compile the table definition into a CREATE TABLE statement.
 

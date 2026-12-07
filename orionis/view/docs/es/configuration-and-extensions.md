@@ -1,6 +1,6 @@
 # Configurar, extender y diagnosticar vistas
 
-View renderiza HTML en el servidor mediante Jinja2 async y lo entrega como una respuesta Orionis.
+[Índice de vistas](README.md) · [English](../en/configuration-and-extensions.md)
 
 ## Configurar carga y caché
 
@@ -34,24 +34,29 @@ Para un motor alternativo implementa `IViewEngine.render(template, context) -> s
 
 ## Configuración
 
-| Variable de entorno | Predeterminado | Significado |
+| Campo / variable de entorno | Predeterminado | Significado |
 | --- | --- | --- |
-| `VIEW_PATHS` | `["resources/views"]` | Directorios ordenados de búsqueda. |
-| `VIEW_CACHE_SIZE` | `400` | Caché de plantillas compiladas; `0` desactiva, `-1` es ilimitado. |
-| `VIEW_CACHE_PATH` | `storage/framework/views` | Directorio de bytecode; usa `None` en configuración para desactivarlo. |
-| `APP_DEBUG` | `True` | Proporciona `auto_reload`; normalmente se desactiva en producción. |
-| `VIEW_AUTOESCAPE` | `True` | Escape HTML automático para plantillas de aplicación. |
+| `paths` / `VIEW_PATHS` | `["resources/views"]` | Directorios ordenados de búsqueda. |
+| `cache_size` / `VIEW_CACHE_SIZE` | `400` | Caché de plantillas compiladas en memoria; `0` la desactiva, `-1` no limita la capacidad. |
+| `cache_path` / `VIEW_CACHE_PATH` | `storage/framework/views` | Directorio de bytecode; `None` lo desactiva. Si está configurado, se crea al construir el entorno. |
+| `auto_reload` / `APP_DEBUG` | `True` | Comprueba si la plantilla cargada sigue vigente. |
+| `autoescape` / `VIEW_AUTOESCAPE` | `True` | Escapa plantillas de aplicación. Los nombres bajo `__orionis__/default/` siempre activan el autoescape. |
 
-Las rutas y el directorio de caché pueden ser absolutos; los valores relativos parten de la base de la aplicación. `paths` debe ser una lista o tupla no vacía de cadenas y `cache_size` debe ser al menos `-1`.
+La [configuración incluida](../../../../config/view.py) lee el entorno al
+construir la configuración. `paths` requiere una lista o tupla no vacía de
+cadenas no vacías ni en blanco; `cache_path` admite `None` o texto no vacío
+ni en blanco. `cache_size` es un entero ≥ -1 (no booleano); los dos flags
+son booleanos. Las opciones inválidas producen `TypeError` o `ValueError`
+antes del renderizado.
 
 
 
 ### Validar la configuración
 
 ```python
-from orionis.foundation.config.view import View
+from orionis.foundation.config.view import View as ViewConfig
 
-config = View(
+config = ViewConfig(
     paths=["resources/views", "packages/admin/views"],
     cache_size=400,
     cache_path="storage/framework/views",
@@ -63,31 +68,21 @@ assert config.paths[0] == "resources/views"
 assert config.autoescape is True
 ```
 
-### Personalización del entorno
-
-- `ViewEnvironment.addGlobal(name, value)` registra un valor o callable global.
-- `addFilter(name, callback)` registra una operación `value | filter`.
-- `addTest(name, callback)` registra un predicado `value is test`.
-- `addExtension(extension)` registra una extensión Jinja2 y envuelve fallos en `ViewException`.
-- `getJinjaEnvironment()` devuelve el entorno compartido; el código externo debe tratarlo como solo lectura.
-
-## Errores y casos límite
-
-- Las plantillas ausentes conservan `ViewTemplateNotFoundException`; una `ViewRenderException` existente se propaga intacta. Los demás fallos inesperados del render pendiente se envuelven en `ViewRenderException` preservando su causa.
-- Los errores de plantilla Jinja durante carga, compilación o renderizado se envuelven una vez en `ViewRenderException`, conservando su causa nativa.
-- Una cola de workers de plantillas llena lanza `WorkQueueFullError`; el llamador puede aplicar su política de saturación.
-- Atributos encadenados desconocidos de `PendingView` lanzan `AttributeError`; solo pueden ponerse en cola atributos invocables de `HTMLResponse`.
-- Las operaciones flash no hacen nada si no está disponible el servicio de sesión.
-- `errors.first()` devuelve el primer mensaje disponible y la bolsa normaliza mensajes escalares a listas.
-- El filtro JSON devuelve `str(value)` cuando msgspec no puede codificarlo.
-- El filtro Markdown emite HTML; las reglas de autoescape determinan si la cadena se trata como markup al insertarla.
-- La extensión `{% csrf %}` lanza `ViewRenderException` si `csrf_field` no está registrado.
-- Una ruta con nombre desconocida o un parámetro faltante lanza `ViewRouteException`.
-- El `Undefined` predeterminado de Jinja es permisivo; una variable ausente suele renderizarse vacía en vez de lanzar.
-
-
-
 ## Rendimiento y concurrencia
+
+La carga inicial de la plantilla principal, la compilación y las comprobaciones
+de recarga usan un pool dedicado (dos workers y hasta 64 trabajos adicionales
+pendientes). Sin auto-recarga, una plantilla ya cargada puede leerse de la
+caché en memoria de Jinja. El render y los globals async permanecen en el
+loop del llamador. `include`, `extends` e imports de Jinja aún pueden hacer
+lecturas síncronas de dependencias en ese loop.
+
+`await engine.warmup("reports.index", "layouts/base", "partials/navigation")`
+carga los nombres en secuencia sin evaluar globals. Enumera las dependencias
+conocidas: no renderiza el árbol recursivamente ni garantiza que siga en
+caché tras una expulsión. En `Jinja2Engine` la precarga llama al loader
+directamente y puede propagar excepciones nativas de Jinja, a diferencia de
+`render`. Ambas operaciones pueden lanzar `WorkQueueFullError` por saturación.
 
 El entorno, el motor y la fábrica son singletons. Jinja conserva hasta `cache_size` plantillas compiladas en memoria y opcionalmente persiste bytecode en disco. Los nombres de caché combinan el nombre aplanado y legible con un digest SHA-1 de ocho caracteres para distinguir nombres que producen el mismo prefijo. Se normalizan los caracteres y dispositivos reservados de Windows para mantener cada archivo generado dentro del directorio configurado. El digest truncado no garantiza ausencia de colisiones.
 

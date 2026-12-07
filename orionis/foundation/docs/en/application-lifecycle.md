@@ -1,99 +1,56 @@
 # Application lifecycle and resource ownership
 
-## Core concepts
+Foundation separates bootstrap configuration, provider startup, and runtime entry points. Use the readiness signal that corresponds to your consumer. An `Application` is a singleton per concrete subclass, so constructing the same class again reuses its first root. Use a fresh process for an independent application with its own facade bindings.
 
-### Bootstrap versus runtime state
+## Choose the stage your code needs
 
-Before `create()`, fluent `with...` methods build mutable bootstrap metadata. Creation loads configuration and providers, freezes the bootstrap snapshot, registers the application, and exposes a separate mutable runtime-config copy. `config(key, value)` changes only runtime config; `resetRuntimeConfig()` restores it from the frozen snapshot.
+| Stage | Behavior and readiness |
+| --- | --- |
+| `Application(base_path=...)` | Resolves the root and initializes the container. `Application.current()` can return the instance before configuration is available. |
+| `app.create()` | Loads or restores bootstrap configuration, registers services, and queues async eager provider hooks. `isCreated` and `isBooted` indicate this stage. |
+| `await app.boot()` | Ensures creation and awaits eager provider startup. Acquires the headless lifetime for outbound HTTP and failure reporting. `areProvidersBooted` tracks eager providers. |
+| HTTP startup | Completes eager provider startup, invokes HTTP and global startup hooks, and boots the kernel. `isHttpReady` requires eager providers and both HTTP handlers. |
+| `await app.handleCommand(args)` | Initializes the console kernel, completes eager provider startup, invokes CLI and global hooks, runs the command, and returns its exit status. |
 
-Orionis applies `app.timezone` before eager providers register or run their synchronous boot hooks, including when restoring a compiled configuration. Set `app.config("app.timezone", "America/Bogota")` to switch the worker's timezone. An invalid name raises `ValueError` and keeps the previous setting. Date operations also observe edits to the live configuration mapping. Resetting runtime config restores the bootstrap timezone. Scheduled triggers retain the timezone used when they were created.
+`create()` registers the instance as `IApplication` and publishes deferred-provider metadata before eager registration. Configuration validation, timezone and locale are applied before eager registration, including on a bootstrap cache hit. Use [configuration](configuration.md) for runtime changes, timezone behavior, and restoring the bootstrap values.
 
-### Creation and readiness stages
+Eager providers register synchronously. A synchronous boot method runs during creation. Async boot methods run in order under a shared lock. If one fails or is cancelled, the unfinished provider stays at the front for retry. Deferred providers register and boot when a declared service is resolved. See [providers and facades](../../../container/docs/en/providers-and-facades.md).
 
-`create()` completes configuration and provider registration. `boot()` also awaits eager provider boot methods for headless use, but intentionally does not run HTTP/CLI hooks or kernels. `isCreated`/`isBooted`, `areProvidersBooted`, and `isHttpReady` distinguish these stages.
+## Web, console, and MCP entry points
 
-### Runtime ownership
+ASGI calls the exported application with `http`, `websocket`, or `lifespan` scopes. RSGI servers use `__rsgi__` for requests and `__rsgi_init__` and `__rsgi_del__` for startup and shutdown on the server's event loop. HTTP readiness describes preparation inside the process. Verify listening sockets and external dependencies using your deployment's own readiness checks.
 
-ASGI `http`, `websocket`, and `lifespan` scopes dispatch through `Application.__call__`; RSGI uses the protocol hooks. `handleCommand()` owns CLI startup, command execution, and guaranteed shutdown. HTTP startup publishes both ASGI and RSGI handlers before readiness is reported.
+During normal server startup, Foundation runs the startup hooks before publishing both HTTP handlers. A first request without lifespan startup can initialize the HTTP kernel lazily and complete eager providers. This fallback leaves the application startup hooks unrun. Use server lifecycle support when those hooks initialize resources. If a monitored HTTP handler or disconnect watcher cannot be scheduled, Foundation closes the rejected coroutine and drains any owned handler task before propagating the error. [HTTP request lifecycle](../../../http/docs/en/request-lifecycle.md)
 
-If a task factory rejects an HTTP handler or its disconnect monitor, Application closes unadmitted coroutines and cancels/drains an already admitted handler before propagating the admission error.
+The console entry point starts its kernel before running the command lifecycle. Once command execution begins, Foundation attempts shutdown even if execution fails or is cancelled. Tests launched by the console use this lifecycle. The MCP provider loads `ai` declarations during eager provider startup, including when a headless caller boots the app. Local MCP STDIO commands such as `mcp:start` run through the CLI and reserve stdout for the protocol. [MCP transports](../../../mcp/docs/en/transports-and-configuration.md) · [Testing guide](../../../test/docs/en/writing-and-running-tests.md)
 
-Repeated construction of the same Application class reuses its singleton and original root. `boot()` and `aclose()` do not reset route declarations or reload modules. The ordinary facades retain process-level application bindings; use a separate process for another independent application root.
+## Register callbacks and close owned resources
 
-## Common workflows
+Register `Lifespan.STARTUP` or `Lifespan.SHUTDOWN` callbacks with `app.on(..., runtime=...)`. Use `Runtime.HTTP` or `Runtime.CLI` to select one runtime. Only `None` applies to both. The matching strings `"http"` and `"cli"` are accepted. An unknown string raises `ValueError`, and a runtime selector of another type raises `TypeError`.
 
-### Bootstrap a web application
+Callbacks can be synchronous or asynchronous. The container resolves their arguments. Global and runtime callbacks form a set for each event, so group dependent steps in one callback when order matters. Shutdown attempts the remaining callbacks after an ordinary callback exception and preserves the first such failure.
 
-Construct `Application`, optionally enable compilation, register lifecycle callbacks, routing, scheduler, exception handler, providers, and middleware, then call `create()`. Export that instance from `bootstrap.app`; the server invokes it through ASGI or RSGI.
+Use `await app.boot()` and `await app.aclose()` for work without a server or command. Headless startup and closure leave registered HTTP and CLI callbacks with those runtimes. Closure releases the headless outbound HTTP lifetime. The final failure-reporting owner drains supervised work and closes the shared logger. If another runtime still owns shared resources, it keeps them. Close resources owned by the calling worker in its own cleanup. Creation state and registered services persist across headless close. [Failure lifecycle](../../../failure/docs/en/handling-exceptions.md)
 
-### Run headless services
-
-Use `await app.boot()` when a worker needs registered and fully booted eager providers without starting a kernel. Concurrent calls share an async lock; a failed provider remains pending so a later call can retry.
-
-### Change request-time configuration
-
-Read with dot notation (`app.config("http.cors.allow_origins")`) and set with a second argument. Missing or unreachable keys return `None`; writes create intermediate dictionaries. Reset when a test or worker must discard runtime overrides.
-
-### Enter maintenance mode
-
-The configured `app.maintenance` is the fallback. The shared `storage/framework/maintenance` marker overrides it with `down` or `up`; each worker refreshes the marker at most every 100 ms and fails closed on read/decoding errors.
-
-## Integration with Orionis
-
-Foundation loads core providers in deterministic order, auto-discovers concrete providers under `app/providers`, registers eager providers, and publishes deferred-provider metadata before eager registration. Synchronous provider `boot` runs during creation; async boot runs during `boot()` or a runtime startup.
-
-It resolves the CLI and HTTP kernels from metadata, validates route-file facade imports, injects the configured scheduler/exception handler, and exposes itself as `IApplication` with alias `x-orionis-IApplication`. All service modules ultimately consume its config, container, paths, scopes, or lifecycle.
-
-## Examples
-
-### Register lifecycle callbacks
-
-```python
-from orionis.foundation.enums import Lifespan, Runtime
-
-
-async def open_resources() -> None:
-    pass
-
-
-async def close_resources() -> None:
-    pass
-
-
-app.on(Lifespan.STARTUP, open_resources, runtime=Runtime.HTTP)
-app.on(Lifespan.SHUTDOWN, close_resources, runtime=Runtime.HTTP)
-```
-
-## Choose the correct stage
-
-| Operation | What it prepares | What to expect afterward |
-|---|---|---|
-| `Application(root)` | Container identity and root | Configuration cannot yet be read with `config()`. |
-| `app.create()` | Configuration and provider registration | `isCreated` and its historical alias `isBooted` are true. |
-| `await app.boot()` | Also completes eager provider boot | `areProvidersBooted` is true; no hooks or kernels are started. |
-| Server HTTP startup | HTTP hooks and kernel | `isHttpReady` means handlers are published, not that sockets or external dependencies are healthy. |
-| `await app.handleCommand(args)` | CLI kernel and hooks | Runs shutdown in `finally` after entering kernel execution. |
-
-Global and runtime hooks are stored in sets. Do not rely on registration order to initialize dependent resources: put that sequence into one callback that performs both steps. A deferred provider registers and boots when one of its services is resolved; `areProvidersBooted` describes eager providers only.
-
-Unknown runtime selectors raise `ValueError` rather than registering global hooks; non-string selectors other than `None` raise `TypeError`. Existing `"http"` and `"cli"` values remain accepted. Only `None` selects global callbacks.
-
-## Resources in a headless process
-
-Save this as a standalone program. The provider registers a dependency and its `boot` performs initialization requiring an event loop. The temporary application does not discover checkout providers. Close your own resources afterward: `boot()` alone does not run a kernel's shutdown sequence.
+This standalone example confirms that creation leaves the async provider pending and that headless boot and close leave HTTP hooks to the server.
 
 ```python
 import asyncio
+import os
+from base64 import b64encode
 from pathlib import Path
+from secrets import token_bytes
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from orionis import Application
-from orionis.environment.core.dot_env import DotEnv
 from orionis.container.providers import ServiceProvider
+from orionis.environment.core.dot_env import DotEnv
+from orionis.foundation.enums import Lifespan, Runtime
 
 
 class Catalog:
-    def __init__(self) -> None:
-        self.ready = False
+    ready: bool = False
 
 
 class CatalogProvider(ServiceProvider):
@@ -105,16 +62,29 @@ class CatalogProvider(ServiceProvider):
         catalog.ready = True
 
 
+async def expect_http_runtime() -> None:
+    raise AssertionError("This hook belongs to an HTTP server")
+
+
 async def main() -> None:
-    with TemporaryDirectory() as directory:
-        DotEnv(str(Path(directory) / ".env"))
-        app = Application(Path(directory))
-        app.withConfigApp(key=b"x" * 32, debug=False, env="testing")
+    key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
+    with TemporaryDirectory() as directory, patch.dict(
+        os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+    ):
+        root = Path(directory)
+        DotEnv(str(root / ".env"))
+        app = Application(base_path=root)
+        app.withConfigApp(key=key, env="testing", debug=False)
         app.withProviders(CatalogProvider)
+        app.on(Lifespan.STARTUP, expect_http_runtime, runtime=Runtime.HTTP)
+        app.on(Lifespan.SHUTDOWN, expect_http_runtime, runtime=Runtime.HTTP)
+
         app.create()
-        assert app.isCreated
-        await app.boot()
+        assert app.isCreated and app.isBooted
+        assert not app.areProvidersBooted
+
         try:
+            await app.boot()
             assert app.areProvidersBooted
             assert not app.isHttpReady
             assert (await app.make(Catalog)).ready
@@ -125,8 +95,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-## Evidence and next steps
+## Effective maintenance mode
 
-[application.py](../../application.py) · [lifespan.py](../../enums/lifespan.py) · [runtimes.py](../../enums/runtimes.py)
+After creation, `app.underMaintenance()` checks `app.path("storage_framework") / "maintenance"`. The marker `down` enables maintenance and `up` disables it. Missing or unrecognized content falls back to whether `app.maintenance` is `True`. Read or decoding failures enable maintenance. Each worker caches the result for up to 100 ms. See [deployment](deployment-and-reference.md) for operator entry points.
 
-[Return to the module index](README.md).
+[Application implementation](../../application.py) · [Readiness tests](../../../../tests/foundation/test_application_readiness.py) · [API reference](api-reference.md) · [Module index](README.md) · [Español](../es/application-lifecycle.md)

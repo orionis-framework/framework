@@ -1,8 +1,8 @@
 # Bases de datos
 
-El manual oficial está organizado por idioma:
+`orionis.database` administra conexiones SQL con nombre, compila planes del ORM y ejecuta consultas parametrizadas, transacciones, cambios de esquema, migraciones y seeders.
 
-- [Español](es/README.md)
-- [English](en/README.md)
-
-Este índice de compatibilidad conserva los enlaces anteriores a la documentación.
+- [Manual en español](es/README.md)
+- [English manual](en/README.md)
+- [Índice bilingüe](README.md)
+- [Referencia para agentes de programación](llms.txt)

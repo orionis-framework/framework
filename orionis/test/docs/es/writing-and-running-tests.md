@@ -1,6 +1,10 @@
 # Escribir y ejecutar pruebas
 
+[Manual](README.md) · [English](../en/writing-and-running-tests.md)
+
 ## Inicio rápido
+
+Guarda esta clase en `tests/test_arithmetic.py` de la aplicación que vas a probar:
 
 ```python
 from orionis.test import TestCase
@@ -14,9 +18,8 @@ class TestArithmetic(TestCase):
 Ejecuta la suite desde la raíz del proyecto:
 
 ```powershell
-python reactor test
-python reactor test --start-dir tests/unit --no-panel --verbosity 1
-python reactor test --start-dir tests/test_example.py --no-panel --verbosity 1
+python -B reactor test --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
+python -B reactor test --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
 ```
 
 ## Conceptos principales
@@ -35,19 +38,20 @@ El patrón de métodos se aplica a nombres cortos, incluidos prefijos personaliz
 
 `reactor test` devuelve 1 y muestra un diagnóstico explícito si el descubrimiento o los filtros no producen resultados. Una ejecución vacía no constituye una validación exitosa. Los resultados no vacíos siguen distinguiendo pruebas aprobadas, fallidas, con error y omitidas; las omisiones no se cuentan como aprobaciones.
 
-### Resultados estructurados
-
-`TestResultProcessor` convierte éxitos, fallos, errores, omisiones, fallos esperados, éxitos inesperados y resultados de subpruebas en entidades `TestResult`. Un resultado registra estado, duración, ubicación, documentación, detalles de excepción, traceback y código fuente cercano. La caché JSON opcional serializa estas entidades bajo `storage/framework/cache/testing`.
-
-### Pruebas MCP a nivel de protocolo
-
-`McpTestClient` compila un servidor una vez, envía mensajes JSON-RPC codificados mediante `McpDispatcher` y crea un ámbito nuevo del contenedor por petición o stream. `McpTestResponse` expone el mensaje final decodificado junto a las notificaciones recopiladas y aserciones breves de éxito y texto retornado.
+El descubrimiento importa módulos en el hilo del llamador, antes de ejecutar
+la suite en otro hilo. No es una simulación: el código a nivel de módulo se
+ejecuta y los errores de importación son observables. Selecciona un directorio
+de pruebas público conocido; la exclusión del directorio privado en el script
+de CI del framework no es un filtro general del motor.
 
 ## Flujos de trabajo comunes
 
 ### Probar dependencias resueltas
 
-Anota el método como cualquier callable invocado por la aplicación. Orionis resuelve el parámetro cuando el runner invoca el caso:
+Anota el método como cualquier callable invocado por la aplicación. La
+importación debe estar disponible en tiempo de ejecución. Configura una caché
+de pruebas aislada (por ejemplo, en memoria): este ejemplo escribe y elimina
+una clave única.
 
 ```python
 from uuid import uuid4
@@ -65,47 +69,12 @@ class TestHealth(TestCase):
             await cache.delete(key)
 ```
 
-### Comprobar una respuesta MCP
-
-```python
-from orionis.test import McpTestResponse
-
-response = McpTestResponse(
-    {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "result": {
-            "content": [{"type": "text", "text": "Hello, Ada"}],
-            "isError": False,
-        },
-    }
-)
-response.assertOk()
-response.assertTextContains("Ada")
-assert response.notifications == ()
-```
-
-### Inspeccionar un resultado estructurado
-
-```python
-from orionis.test.entities.result import TestResult
-from orionis.test.enums.status import TestStatus
-
-result = TestResult(
-    id="case-1",
-    name="tests.unit.TestUsers.testCreate",
-    status=TestStatus.PASSED,
-    execution_time=0.012,
-)
-
-payload = result.toDict()
-assert payload["status"] == "PASSED"
-assert payload["execution_time"] == 0.012
-```
-
 ## Configuración
 
-La entidad de configuración `testing` lee estas variables de entorno:
+La [configuración incluida](../../../../config/testing.py) y la entidad
+`Testing` usan estos valores predeterminados. Rutas y patrones deben ser
+cadenas no vacías ni en blanco, los flags booleanos y la verbosidad un entero
+admitido o `VerbosityMode`.
 
 | Variable de entorno | Predeterminado | Significado |
 | --- | --- | --- |
@@ -118,11 +87,20 @@ La entidad de configuración `testing` lee estas variables de entorno:
 
 Los argumentos CLI sustituyen los valores configurados correspondientes. `--no-panel` oculta los paneles Rich inicial y final independientemente de la verbosidad por prueba.
 
+Usa `--start-dir` (`-s`), `--file-pattern`, `--method-pattern`, `--verbosity`
+(`-v`) y `--fail-fast` (`-f`, con `1` o `0`). `--fail-fast=0` permite
+sobrescribir un `True` configurado. La caché se activa mediante
+`testing.cache_results`, no con un flag `--cache`. Para silenciar el runner
+combina **ambos** `--verbosity 0` y `--no-panel`; ninguno silencia la salida
+del código probado.
+
 ## Integración con Orionis
 
 `TestingProvider` enlaza `ITestingEngine` como singleton y fija la fachada `Test` durante el arranque. El comando `reactor test` resuelve ese motor, aplica las opciones de línea de comandos, lo ejecuta y deriva el estado del proceso a partir de los resultados estructurados.
 
-`TestCase.mcp()` reutiliza por defecto la aplicación ya arrancada. Pasa `app=` solo cuando una prueba posea deliberadamente otro contenedor compatible. Esto evita que el cliente MCP cree silenciosamente una aplicación paralela con bindings distintos.
+Para automatización, distingue el código de salida de Reactor de la
+[lista de resultados del motor](results-and-reference.md). Para aserciones
+de protocolo o cierre de suscripciones, consulta las [pruebas MCP](mcp-testing.md).
 
 ## Aislar el estado de una prueba
 

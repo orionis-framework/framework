@@ -1,0 +1,64 @@
+# orionis.introspection
+
+> Orionis Framework utilities for reflecting Python objects, reading dependency signatures, and discovering importable modules. The package runs synchronously on Python 3.14 or later and can be used without booting an application.
+
+### Architecture and public entry points
+
+- Import `Reflection`, `ReflectionAbstract`, `ReflectionCallable`, `ReflectionConcrete`, `ReflectionInstance`, `ReflectionModule`, `ReflectDependencies`, and `ModuleInspector` from `orionis.introspection`.
+- `Reflection.callable(fn)`, `Reflection.concrete(cls)`, `Reflection.abstract(cls)`, `Reflection.instance(value)`, and `Reflection.module(name)` construct specialized wrappers. Class and instance wrappers classify member names and distinguish synchronous, asynchronous, class, and static methods. Inspectors may need a real source file or importable module for some metadata.
+- `ReflectDependencies(target)` exposes `constructorSignature()`, `methodSignature(name)`, and `callableSignature()`. The result is a `Signature` with `resolved`, `unresolved`, and `ordered` maps of `Argument` records. Import these entity types from `orionis.introspection.dependencies.entities.signature` and `orionis.introspection.dependencies.entities.argument` respectively.
+- `ModuleInspector.discoverModules(base_path, target_path)` enumerates dotted names. `fileImportsAny(file_path, target_modules)` parses source into an AST. `loadClass(module_path, class_name)` reads the current imported module attribute. `discoverFrozenDataclasses(modules)` imports and inspects the supplied modules.
+
+### Operational rules for coding agents
+
+- Use `inspect.Signature` for Python's call shape and `Signature` for Orionis dependency metadata. `getPositionalOnly()` includes positional-or-keyword parameters. `noArgumentsRequired()` checks whether the recorded map is empty. True binding determines whether a receiver is omitted. Variadic parameters are excluded from dependency metadata.
+- Treat `resolved` as a metadata category. A missing forward reference may be preserved as text and marked resolved without an available runtime type. Required builtins and unannotated parameters may need an explicit value. Keep cached signature maps read-only and use the conversion helpers for copies.
+- Most wrappers memoize reflection results, and dependency signatures use a shared bounded cache. After external mutation, call `clearCache()` on the affected wrapper. Clearing a callable, class, or instance reflector also invalidates shared dependency metadata and registered invocation plans. A module reflector clears its own cache and keeps its original module object.
+- `Reflection.instance()` requires a user-defined instance from an importable module. Source and file lookups can fail for synthetic or extension objects. Use member reads appropriate to the target. A property getter can execute code, and mutations modify the reflected object itself.
+- Filesystem enumeration and AST import checks read files without importing the discovered modules. Use trusted code for operations that import modules, load a class, or evaluate annotations. Perform filesystem discovery during startup or in tooling.
+
+### Inspect a callable and its dependencies
+
+```python
+from orionis.introspection import Reflection
+
+
+class Repository:
+    pass
+
+
+def handler(repo: Repository, label: str, *, limit: int = 10) -> str:
+    return label
+
+
+reflected = Reflection.callable(handler)
+assert list(reflected.getSignature().parameters) == ["repo", "label", "limit"]
+metadata = reflected.getDependencies()
+assert metadata.getResolved()["repo"].type is Repository
+assert list(metadata.getUnresolved()) == ["label"]
+assert metadata.getKeywordOnly()["limit"].default == 10
+```
+
+### Load and inspect a known module
+
+```python
+from orionis.introspection import ModuleInspector, Reflection
+
+name = "orionis.introspection.reflection"
+assert ModuleInspector.loadClass(name, "Reflection") is Reflection
+assert Reflection.module(name).getClass("Reflection") is Reflection
+```
+
+## English documentation
+
+- [Introspection index](en/README.md): Overview, prerequisites, and integration points.
+- [Reflection](en/reflection.md): Wrapper selection, member classification, mutation, and caches.
+- [Dependencies and discovery](en/dependencies-and-discovery.md): Parameter metadata, annotation resolution, module discovery, and import behavior.
+- [API reference](en/api-reference.md): Public imports, selected signatures, defaults, and result types.
+
+## Documentación en español
+
+- [Índice de introspección](es/README.md): Arquitectura general, requisitos e integración.
+- [Reflexión](es/reflection.md): Selección de reflectores, clasificación de miembros, mutación y caché.
+- [Dependencias y descubrimiento](es/dependencies-and-discovery.md): Metadatos de parámetros, anotaciones, descubrimiento e importación de módulos.
+- [Referencia de API](es/api-reference.md): Importaciones públicas, firmas seleccionadas, valores por defecto y tipos de retorno.

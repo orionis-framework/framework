@@ -1,0 +1,91 @@
+# orionis.mail
+
+> Orionis Framework email composition and transport for Python 3.14 or later. The module builds MIME from an envelope, literal content or views, and storage attachments. It supports SMTP, local `.eml` files, and custom transport factories.
+
+### Architecture
+
+- The application binds `IMailManager` and pins `Mail` at boot. The manager resolves the sender and named mailer, composes the message through the view and storage services, and sends a `PreparedMail` through an `IMailTransport`.
+- Import `Address`, `Attachment`, `Content`, `Envelope`, `Mailable`, `Message`, `PendingMail`, `MailResult`, and `MailStatus` from `orionis.mail`. Import `IMailManager` and `IMailTransport` from `orionis.mail.contracts`.
+- Configure `mail.default`, `mail.from_address`, and `mail.mailers` in the application. A named mailer selects one driver and its settings. Use `file` to verify MIME locally and SMTP when sending via a configured server.
+
+### Public entry points
+
+- Import `Mail` from `orionis.support.facades` or inject `IMailManager`. Use an application-built branch such as `Mail.mailer("file").to(address).subject(subject)`. Fluent calls produce independent branches, with recipients and attachments accumulated on each branch.
+- Await a terminal call. Use `raw(text, callback=None)`, `html(html, callback=None)`, `send(view, data=None, callback=None)`, or `send(content, callback=...)`. Pass a mailable instance or class as the sole argument to `send()`. The application container builds a class.
+- The optional callback receives a mutable `Message` for one send. It can return `None` or a `Message`. Awaitable callback results are awaited. A `Mailable` declares its envelope, content, and optional attachments using synchronous methods.
+- Use `Attachment.fromStorage(path, disk=..., name=..., mime_type=...)` for a storage-relative attachment. Use `IMailManager.extend(driver, factory)` for a custom transport implementation.
+
+### Operational rules for coding agents
+
+- Always provide a sender through the envelope, builder, or application configuration. Use a local file mailer for application examples. Bcc recipients remain in the delivery envelope and are omitted from MIME headers. Treat a stored `.eml` as message content rather than a complete transport record.
+- Interpret `ACCEPTED` and `PARTIAL` as SMTP outcomes and `STORED` as local file publication. Compare recipient lists before deciding how to handle a partial acceptance. Transport failure or cancellation can leave delivery uncertain. The module performs no automatic retry.
+- An SMTP batch uses `SmtpTransport.sendMany()` with at most 100 prepared messages over one connection. When a batch raises `MailBatchException`, inspect `completed` and `failed_index`. The ordinary facade sends one message per terminal call.
+- Close a headless application with `await app.aclose()` after boot and use finite SMTP settings appropriate to the deployment. Keep SMTP credentials out of examples and logs.
+
+### Declare an envelope and body
+
+```python
+from orionis.mail import Content, Envelope
+
+envelope = Envelope(
+    subject="Status",
+    from_address="notifications@example.com",
+    to="ana@example.com",
+    bcc="archive@example.com",
+)
+content = Content(text="The report is ready.")
+assert envelope.recipients() == ("ana@example.com", "archive@example.com")
+assert content.text == "The report is ready."
+```
+
+### Store one message without sending SMTP mail
+
+```python
+import asyncio
+from pathlib import Path
+from secrets import token_bytes
+from tempfile import TemporaryDirectory
+
+from orionis import Application
+from orionis.mail import MailStatus
+from orionis.support.facades import Mail
+
+
+async def preview(root: Path) -> None:
+    app = Application(base_path=root)
+    app.withConfigApp(key=token_bytes(32))
+    app.withConfigMail(default="file", mailers={"file": {"path": "outbox"}})
+    await app.boot()
+    try:
+        result = await (
+            Mail.fromAddress("notifications@example.com")
+            .to("ana@example.com")
+            .subject("Status")
+            .raw("The report is ready.")
+        )
+        assert result.status is MailStatus.STORED
+        assert result.file_path is not None
+        assert result.file_path.is_file()
+    finally:
+        await app.aclose()
+
+
+with TemporaryDirectory() as directory:
+    asyncio.run(preview(Path(directory)))
+```
+
+## English documentation
+
+- [Mail index](en/README.md): Overview, requirements, and navigation.
+- [Composing mail](en/composing-mail.md): Message definitions, content, recipients, and attachments.
+- [Sending and results](en/sending-and-results.md): Terminal calls, callbacks, results, and uncertain outcomes.
+- [Transports and extensions](en/transports-and-extensions.md): SMTP, file delivery, batching, and custom factories.
+- [API reference](en/api-reference.md): Imports, signatures, return values, and error types.
+
+## Documentación en español
+
+- [Índice de correo](es/README.md): Descripción, requisitos y navegación.
+- [Composición](es/composing-mail.md): Declaraciones, contenido, destinatarios y adjuntos.
+- [Envíos y resultados](es/sending-and-results.md): Métodos terminales, callbacks, resultados y entregas inciertas.
+- [Transportes y extensiones](es/transports-and-extensions.md): SMTP, archivos, lotes y factorías propias.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, retornos y errores.

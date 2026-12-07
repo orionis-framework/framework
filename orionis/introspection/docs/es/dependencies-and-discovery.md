@@ -1,109 +1,24 @@
-# Dependencias, descubrimiento y referencia
+# Dependencias y descubrimiento de módulos
 
-## API pública
+Usa `ReflectDependencies` para describir los argumentos de un invocable, `ModuleInspector` para descubrir o cargar componentes de la aplicación y `Reflection.module()` para inspeccionar el espacio de nombres de un módulo. Estas herramientas son síncronas y pueden usarse antes del arranque de Orionis.
 
-### `Reflection`
+## Firmas de dependencias
 
-- `instance(value)`, `abstract(cls)`, `concrete(cls)`, `module(name)` y `callable(fn)` construyen wrappers.
-- `isAbstract`, `isConcreteClass`, `isInstance`, `isGeneric`, `isProtocol` e `isTypingConstruct` aplican clasificaciones de Orionis.
-- `isAsyncGen`, `isAsyncGenFunction`, `isAwaitable`, `isBuiltIn`, `isClass`, `isCode`, `isCoroutine`, `isCoroutineFunction`, `isDataDescriptor`, `isFrame`, `isFunction`, `isGenerator`, `isGeneratorFunction`, `isGetSetDescriptor`, `isMemberDescriptor`, `isMethod`, `isMethodDescriptor`, `isModule`, `isRoutine` e `isTraceback` exponen predicados de runtime.
+Pasa una clase o instancia a `ReflectDependencies(target)` para usar `constructorSignature()` o `methodSignature(name)`. Usa `callableSignature()` para un invocable y `Reflection.callable(fn).getSignature()` cuando necesites la firma de Python `inspect.Signature`. La firma de dependencias omite `*args`, `**kwargs` y el receptor que Python aporta al enlazar un método. Los parámetros `self` o `cls` de una función libre siguen siendo argumentos ordinarios. Un método sin enlazar que se inspecciona como invocable conserva su receptor.
 
-### `ReflectionCallable`
+Un `Signature` agrupa objetos `Argument` por nombre en `ordered`, `resolved` y `unresolved`. Cada argumento contiene el tipo, los nombres del módulo y la clase, la ruta del tipo, el valor predeterminado y los indicadores de parámetro de palabra clave y esquema. Los parámetros explícitos se clasifican en el orden en que se declararon.
 
-Proporciona `getCallable`, `getName`, `getModuleName`, `getModuleWithCallableName`, `getDocstring`, `getSourceCode`, `getFile`, `getSignature`, `getDependencies` y `clearCache`. Su protocolo de items es una pequeña caché en memoria accesible al usuario.
-
-### Wrappers de clase e instancia
-
-Ambas familias exponen identidad, módulo, docstring, bases, fuente, archivo, anotaciones, atributos, métodos, propiedades, firmas inspect, firmas de dependencias y limpieza de caché. Los numerosos métodos `getPublic*`, `getProtected*` y `getPrivate*` seleccionan visibilidad; `Sync` y `Async` refinan el tipo de método. Los wrappers concretos y de instancia también permiten mutación controlada de atributos/métodos.
-
-`ReflectionAbstract` ofrece la misma superficie orientada a lectura para clases abstractas y conserva la semántica de miembros abstractos.
-
-### `ReflectionModule`
-
-Importa un módulo dotted y expone clases, constantes, funciones, imports, fuente y archivo. Los getters dividen clases y constantes por visibilidad; los de funciones separan además sync de async. Su protocolo de items lee o modifica la caché en memoria del wrapper. `setClass()` y `removeClass()` modifican el módulo e invalidan todas las categorías de miembros almacenadas.
-
-### `ReflectDependencies` y `Signature`
-
-`constructorSignature()`, `methodSignature(name)` y `callableSignature()` devuelven un `Signature`. La entidad ofrece predicados y selectores: `hasParameters`, `noArgumentsRequired`, `hasUnresolvedArguments`, `getResolved`, `getUnresolved`, `getAllOrdered`, `getPositionalOnly`, `getKeywordOnly`, conversiones y `arguments()`.
-
-`getPositionalOnly()` devuelve todos los argumentos que no son exclusivamente de palabra clave, incluidos los que admiten ambas formas. Use la firma inspect para distinguir parámetros exclusivamente posicionales (`/`) al construir una llamada.
-
-### `ModuleInspector`
-
-- `discoverModules(base_path, target_path)` devuelve módulos dotted bajo una base segura.
-- `loadClass(module_path, class_name)` o `loadClass(metadata=...)` importa una clase.
-- `fileImportsAny(path, targets, allow_empty=False)` analiza imports sin ejecutar el archivo.
-- `discoverFrozenDataclasses(modules)` importa módulos y devuelve dataclasses frozen declaradas allí.
-
-## Flujos de trabajo comunes
-
-### Construir argumentos del contenedor
-
-Refleje el constructor o handler seleccionado. Resuelva valores de `Signature.resolved` desde el contenedor o decodificador de schema y exija al llamador los builtins sin resolver o parámetros sin anotación. Conserve `ordered` e `is_keyword_only` al invocar el objetivo.
-
-### Descubrir componentes de aplicación
-
-Use `discoverModules()` bajo una raíz conocida, filtre opcionalmente archivos con `fileImportsAny()` y cargue una clase declarada con `loadClass()`. Orionis aplica este patrón a comandos, migraciones, seeders, entidades de configuración y jobs en cola.
-
-### Inspeccionar código sin mutarlo
-
-Elija el wrapper más específico y use sus getters clasificados. Recuperar fuente/archivo puede fallar para objetos dinámicos o builtin; aun así pueden estar disponibles metadatos y firmas inspect. Trate diccionarios/listas mutables devueltos como resultados de reflexión, no como registros vivos autoritativos.
-
-### Modificar miembros reflejados
-
-`setAttribute`, `removeAttribute`, `setMethod`, `removeMethod`, `setClass` y `removeClass` afectan la clase, instancia o módulo real. Limpie la caché tras mutación externa; los métodos de mutación del wrapper invalidan los datos afectados. La mutación de clases abstractas también actualiza su estado de métodos abstractos en Python. Los métodos propios de una instancia se inspeccionan antes que los de clase; eliminar un método propio vuelve a exponer el de clase. Sin un método propio, `ReflectionInstance.removeMethod()` elimina la definición de clase y afecta a sus otras instancias. Restrinja la mutación a bootstrap, pruebas y metaprogramación controlada.
-
-## Configuración
-
-Este módulo no tiene archivo de configuración de aplicación, variables de entorno, service provider, facade ni ajustes de I/O externo. Sus constantes operativas relevantes son límites de implementación: las firmas usan cachés LRU de 1.024 entradas, el descubrimiento excluye `__pycache__` y `site-packages`, y se omiten nombres reconocidos de entornos virtuales cuando contienen `pyvenv.cfg`.
-
-## Integración con Orionis
-
-El contenedor usa firmas de dependencias para resolver constructores e invocaciones sin inspeccionarlos repetidamente. Foundation descubre dataclasses frozen de configuración. Console descubre módulos de comandos; database descubre migraciones y seeders; queues carga clases de jobs; realtime lee metadatos de handlers. Estos consumidores importan utilidades concretas directamente en vez de resolver un servicio del contenedor.
-
-Como la inspección está por debajo del contenedor, el paquete no depende de una instancia de aplicación. Puede usarse en bootstrap y herramientas antes de iniciar Orionis.
-
-## Errores y casos límite
-
-- Cada wrapper rechaza una categoría incorrecta; por ejemplo, reflexión concreta rechaza clases abstractas, builtin, genéricas, protocolos y construcciones de typing.
-- `ReflectionInstance` rechaza objetos de clase, instancias builtin/ABC e instancias cuya clase se define en `__main__`.
-- `ReflectionCallable` acepta funciones Python, métodos ligados, lambdas y callables con `__code__`; otros callables pueden rechazarse.
-- Buscar fuente y archivo puede producir `AttributeError`, `TypeError` o errores de inspección para objetos generados, interactivos o builtin.
-- Los métodos o propiedades desconocidos producen `ValueError` en wrappers de clase o `AttributeError` en wrappers de instancia. Un atributo de clase ausente devuelve `None`; nombres de mutación inválidos y métodos no callable fallan en validación.
-- Anotaciones builtin requeridas como `int` quedan sin resolver intencionalmente; un valor predeterminado resuelve el parámetro desde su tipo concreto.
-- Las referencias futuras se resuelven cuando es posible. Los nombres no disponibles permanecen como metadatos conservadores sin importarlos especulativamente.
-- `discoverModules` falla si el objetivo queda fuera de la base o no puede leerse un directorio del recorrido. Un directorio opcional ausente produce un conjunto vacío. El análisis AST admite declaraciones de codificación Python y BOM UTF-8, y devuelve `False` para archivos ausentes, inválidos o no decodificables.
-- El descubrimiento de archivos y el análisis AST no ejecutan código de módulos. `loadClass()`, la reflexión de módulos y el descubrimiento de dataclasses frozen importan código; úselos con paquetes confiables.
-
-## Rendimiento y concurrencia
-
-Los scans de clase/miembros recorren una vez y se guardan por wrapper. Las firmas inspect y de dependencias se memoizan, y la carga de módulos/clases usa la caché de importación de Python y lee el atributo de clase actual. Reutilice wrappers en hot paths y llame `clearCache()` solo tras mutación intencional.
-
-Las cachés son locales al proceso. Las lecturas sirven para concurrencia normal bajo las garantías del runtime, pero mutar objetos reflejados y limpiar cachés no es transaccional. No modifique una clase/módulo compartido mientras otros threads o tasks lo inspeccionan o invocan. El recorrido del filesystem es síncrono y corresponde a bootstrap/herramientas, no al hot path de solicitudes.
-
-## Compatibilidad
-
-Orionis declara Python 3.14+. La reflexión depende del comportamiento de inspección de CPython/Python, incluidos descriptores, `inspect.signature`, resolución de anotaciones, name mangling y metadatos de importación. Objetos de extensiones, funciones generadas dinámicamente, aplicaciones congeladas y runtimes alternativos pueden no exponer fuente o archivo aunque otros métodos funcionen.
-
-## Estructura del módulo
-
-| Ruta | Responsabilidad |
-|---|---|
-| `reflection.py` | Factory y predicados generales de clasificación. |
-| `callables/` | Metadatos, código, firma inspect y dependencias de funciones/métodos. |
-| `abstract/` | Reflexión y clasificación de miembros de clases abstractas. |
-| `concretes/` | Reflexión, mutación y firmas de clases concretas. |
-| `instances/` | Estado de instancia y reflexión de miembros/propiedades de clase. |
-| `modules/reflection.py` | Clases, constantes, funciones, código y caché de módulos importados. |
-| `modules/inspector.py` | Descubrimiento, análisis AST, carga de clases y dataclasses frozen. |
-| `dependencies/` | Resolución de firmas y entidades `Argument` / `Signature`. |
-| `*/contracts/` | Contratos abstractos para cada especialización. |
-
-## Ejemplos
-
-### Analizar argumentos de inyección
+| Parámetro | Metadatos de dependencia |
+| --- | --- |
+| Declara un valor predeterminado, incluido `None` | Resuelto. `type` se toma del valor predeterminado y `default` conserva ese valor. |
+| Obligatorio, con un tipo integrado o sin anotación | Sin resolver. Normalmente el llamador suministra el valor. |
+| Obligatorio, con una clase de aplicación disponible | Metadatos resueltos. El contenedor puede seleccionar un binding o construir la clase según sus reglas de resolución. |
+| Obligatorio, con una subclase de `msgspec.Struct` | Metadatos resueltos con `is_schema=True`. Inyectar el esquema requiere un payload en el ámbito correspondiente de la aplicación. |
+| Obligatorio, con una referencia adelantada no disponible | Conserva el nombre bajo `module_name="typing"` con `type is str`. La entrada tiene `resolved=True`, pero la resolución automática necesita un tipo disponible. |
 
 ```python
+from msgspec import Struct
+
 from orionis.introspection import ReflectDependencies
 
 
@@ -111,48 +26,115 @@ class Repository:
     pass
 
 
-def handler(repository: Repository, raw, *, limit=25):
-    return repository, raw, limit
+class Payload(Struct):
+    title: str
+
+
+def handler(
+    repository: Repository,
+    raw: str,
+    /,
+    tag,
+    *extras,
+    payload: Payload,
+    limit=25,
+    **options,
+):
+    return repository, raw, tag, payload, limit
 
 
 signature = ReflectDependencies(handler).callableSignature()
-assert list(signature.getAllOrdered()) == ["repository", "raw", "limit"]
-assert list(signature.getResolved()) == ["repository", "limit"]
-assert list(signature.getUnresolved()) == ["raw"]
+assert list(signature.getAllOrdered()) == ["repository", "raw", "tag", "payload", "limit"]
+assert list(signature.getResolved()) == ["repository", "payload", "limit"]
+assert list(signature.getUnresolved()) == ["raw", "tag"]
+assert list(signature.getPositionalOnly()) == ["repository", "raw", "tag"]
+assert signature.getKeywordOnly()["payload"].is_schema
 assert signature.getKeywordOnly()["limit"].default == 25
-print(signature.hasUnresolvedArguments())
 ```
 
-### Descubrir módulos y cargar una clase
+`getKeywordOnly()` selecciona los parámetros exclusivos de palabra clave. `getPositionalOnly()` devuelve todos los argumentos fijos que se pueden pasar por posición, incluidos los que también admiten palabra clave. Usa `inspect.Signature.parameters` e `inspect.Parameter.POSITIONAL_ONLY` para identificar un parámetro marcado con `/`. `noArgumentsRequired()` comprueba si la firma recopilada está vacía. Una firma compuesta solo por parámetros con valores predeterminados admite una llamada sin argumentos y aun así devuelve `False`.
+
+`Argument` y `Signature` son dataclasses inmutables. Los diccionarios de la firma siguen siendo mutables y se pueden compartir en la caché. Trátalos como datos de solo lectura. Usa `toDict()`, `resolvedToDict()` o `unresolvedToDict()` para obtener una copia superficial antes de editar un diccionario. `arguments()` devuelve una vista de los pares en orden.
+
+### Anotaciones en tiempo de ejecución y caché
+
+Las anotaciones de texto se evalúan en el módulo que define el invocable cuando es posible. En Python 3.14, una anotación diferida nativa cuyo nombre no está disponible puede conservarse como `ForwardRef` en la firma de inspección. Los metadatos de dependencias guardan ese nombre y usan `str` como marcador. Mantén los tipos inyectables disponibles en tiempo de ejecución o suministra los valores explícitamente. Inspecciona anotaciones de código de confianza, ya que su evaluación puede ejecutar expresiones de Python. Consulta la [guía del contenedor](../../../container/docs/es/README.md) para la invocación y la inyección.
+
+```python
+from annotationlib import ForwardRef
+
+from orionis.introspection import ReflectDependencies, Reflection
+
+
+def handler(missing: ExternalService, retries: int):
+    return missing, retries
+
+
+dependency = ReflectDependencies(handler).callableSignature().ordered["missing"]
+assert (dependency.module_name, dependency.class_name) == ("typing", "ExternalService")
+assert dependency.type is str and dependency.resolved
+annotation = Reflection.callable(handler).getSignature().parameters["missing"].annotation
+assert isinstance(annotation, ForwardRef)
+```
+
+Dos cachés LRU locales al proceso conservan hasta 1024 entradas cada una para las firmas de inspección y las de dependencias. Los métodos enlazados de Python usan la función subyacente y el modo de enlace como claves, por lo que la inspección puede reutilizar firmas sin retener cada receptor. También se pueden inspeccionar invocables no hashables. Usa firmas estables. Si cambias intencionalmente los valores predeterminados, las anotaciones o un `__signature__` explícito, llama a `clearCache()` en el [reflector](reflection.md) correspondiente antes de volver a inspeccionar o invocar el objetivo. Esa invalidación no se coordina con cambios ni llamadas concurrentes.
+
+Un método ausente provoca `AttributeError`. `callableSignature()` lanza `TypeError` para un objeto no invocable. Si no se puede inspeccionar la firma, se lanza `ValueError`.
+
+## Descubrir archivos y cargar un componente
+
+| Operación | Resultado |
+| --- | --- |
+| `ModuleInspector.discoverModules(base_path, target_path)` | Conjunto de nombres de módulos separados por puntos, relativos a la base resuelta. Cada `__init__.py` de un subdirectorio aporta el nombre del paquete. |
+| `ModuleInspector.fileImportsAny(file_path, target_modules, allow_empty=False)` | Resultado booleano de buscar nombres exactos de módulos en los nodos `import` y `from ... import ...` del AST. En las importaciones relativas se compara el nombre del módulo sin resolver los puntos iniciales. |
+| `ModuleInspector.loadClass(module_path, class_name)` o `loadClass(metadata=...)` | Atributo de clase actual. Proporciona ambos nombres u omítelos y pasa un mapeo con las claves `module` y `class`. También se admite un mapeo de solo lectura creado con `MappingProxyType`. |
+| `ModuleInspector.discoverFrozenDataclasses(modules)` | Conjunto de tuplas `(file_stem, dotted_module, attribute_name, class_type)` para las dataclasses inmutables declaradas y decoradas en esos módulos. |
+
+El descubrimiento devuelve un conjunto vacío si no existe el directorio objetivo. Lanza `ValueError` si el objetivo queda fuera de la raíz resuelta y propaga un `OSError` del recorrido. Omite `__pycache__` y `site-packages` y salta los directorios `.env`, `.venv`, `env` y `venv` que contienen un archivo `pyvenv.cfg`. Trata los nombres como candidatos y ordénalos si el proceso requiere un orden determinista. La raíz de la aplicación debe estar en la ruta de importación al cargar un candidato.
+
+El análisis del AST respeta las codificaciones de archivos fuente de Python. Un archivo ausente, un conjunto de objetivos vacío o un código inválido o que no se puede decodificar producen `False`. `allow_empty=True` admite un archivo vacío o compuesto solo por espacios en blanco si el conjunto de objetivos contiene algún nombre. Se detectan importaciones escritas en cualquier parte del archivo, incluidas ramas condicionales. Los errores de acceso o de lectura del archivo se pueden propagar.
+
+El descubrimiento en el sistema de archivos y el análisis del AST dejan el código fuente sin ejecutar. La carga de clases, la reflexión de módulos y el descubrimiento de dataclasses pueden ejecutar la inicialización del módulo. Úsalos con código importable de confianza. `loadClass()` reutiliza la caché de módulos de Python y lee el atributo actual en cada llamada. Lanza `ImportError` si falla la importación, `AttributeError` si falta el nombre y `TypeError` si el atributo no es una clase. El descubrimiento de dataclasses encapsula los errores de importación e inspección en `RuntimeError`.
+
+El siguiente ejemplo usa el árbol del paquete instalado y una clase de la biblioteca estándar.
 
 ```python
 from pathlib import Path
+
+import orionis.introspection
 from orionis.introspection import ModuleInspector
 
-root = Path.cwd()
-modules = ModuleInspector.discoverModules(root, root / "orionis" / "introspection")
-assert "orionis.introspection" in modules
-assert "orionis.introspection.reflection" in modules
-loaded = ModuleInspector.loadClass("pathlib", "Path")
-assert loaded is Path
-print(len(modules))
+package = Path(orionis.introspection.__file__).resolve().parent
+root = package.parent.parent
+modules = ModuleInspector.discoverModules(root, package)
+assert {"orionis.introspection", "orionis.introspection.modules.inspector"} <= modules
+source = package / "modules" / "inspector.py"
+assert ModuleInspector.fileImportsAny(source, {"pathlib"})
+assert not ModuleInspector.fileImportsAny(source, {"pathlib.Path"})
+assert ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
 ```
 
-### Detectar imports mediante AST
+## Inspeccionar un módulo importado
+
+`Reflection.module(name)` construye un `ReflectionModule` a partir de un nombre de módulo separado por puntos. El reflector agrupa el espacio de nombres actual según el tipo de miembro y el prefijo del nombre. Las clases y funciones Python pueden incluir nombres importados o reexportados. Las constantes son valores no invocables cuyo nombre satisface `str.isupper()`. Los selectores de funciones síncronas y asíncronas usan `inspect.iscoroutinefunction()`. `getImports()` devuelve los atributos cuyo valor es un módulo. Para analizar importaciones escritas en el código usa `fileImportsAny()`.
+
+`getClass()` y `getConstant()` devuelven `None` cuando el nombre no existe. Un nombre inválido o una importación fallida producen `TypeError` al construir el reflector. `getSourceCode()` lee el archivo con las reglas de codificación de Python y lanza `ValueError` si no puede leerlo. `getFile()` puede propagar errores de inspección para objetos sin un archivo accesible.
+
+Los diccionarios de miembros se almacenan en la caché de cada reflector. `setClass()` y `removeClass()` modifican el módulo real y vacían la caché del reflector, incluidas clases, funciones, constantes, importaciones, código fuente y valores guardados mediante el acceso por clave. Tras cambios externos, llama a `clearCache()` en cada reflector que quieras reutilizar. Limita las mutaciones a módulos que controle tu código.
 
 ```python
-from pathlib import Path
-from orionis.introspection import ModuleInspector
+from orionis.introspection import ModuleInspector, Reflection
+from orionis.introspection.dependencies.entities.argument import Argument
 
-source = Path("orionis/container/entities/invocation.py")
-targets = {"orionis.introspection.callables.reflection"}
-assert ModuleInspector.fileImportsAny(source, targets)
-assert not ModuleInspector.fileImportsAny(source, {"package.that.is.not.imported"})
-print(source.name)
+name = "orionis.introspection.dependencies.entities.argument"
+module = Reflection.module(name)
+assert module.getClass("Argument") is Argument
+assert module.getImports()["builtins"].__name__ == "builtins"
+assert ("argument", name, "Argument", Argument) in ModuleInspector.discoverFrozenDataclasses({name})
 ```
 
-## Fuentes y siguientes pasos
+Foundation encuentra entidades de configuración inmutables. El cargador de consola, el descubrimiento de migraciones y el gestor de colas buscan módulos candidatos en sus rutas configuradas. Usa el descubrimiento de archivos durante el arranque o desde herramientas de desarrollo para evitar recorridos síncronos mientras se atienden peticiones.
 
-[reflection.py](../../dependencies/reflection.py) · [signature.py](../../dependencies/entities/signature.py) · [inspector.py](../../modules/inspector.py)
+Consulta la [referencia de API](api-reference.md) para las firmas. El código está en la [implementación de dependencias](../../dependencies/reflection.py), el [inspector de módulos](../../modules/inspector.py) y el [reflector de módulos](../../modules/reflection.py). Las pruebas cubren el [enlace de métodos](../../../../tests/introspection/test_binding_regressions.py), las [anotaciones diferidas](../../../../tests/introspection/test_deferred_annotations.py), las [cachés de firmas](../../../../tests/introspection/dependencies/test_signature_cache.py) y el [descubrimiento](../../../../tests/introspection/modules/test_inspector.py).
 
-[Volver al índice del módulo](README.md).
+[Índice del módulo](README.md) · [English](../en/dependencies-and-discovery.md)

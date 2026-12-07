@@ -1,15 +1,18 @@
 # Mail
 
-Mail separates message declarations, MIME composition, and transport. Prepare sender, content, and delivery policy before the first send.
+Orionis composes email from a message envelope, content, and attachments. It renders configured views, reads attachments from storage, and passes the resulting MIME message to a transport. The usual application entry points are `Mail` and an injected `IMailManager`.
 
-## Learning path
+| Goal | Guide |
+| --- | --- |
+| Declare recipients, compose bodies, and add storage attachments | [Composing mail](composing-mail.md) |
+| Send from a booted app, use callbacks, and interpret delivery results | [Sending and results](sending-and-results.md) |
+| Choose a mailer, configure SMTP, publish an `.eml`, or add a driver | [Transports and extensions](transports-and-extensions.md) |
+| Look up public imports, signatures, and exception types | [API reference](api-reference.md) |
 
-1. [Declaring messages](composing-mail.md): mailables, bodies, recipients, and attachments.
-2. [Sending and handling results](sending-and-results.md): facade, callbacks, concurrency, and failures.
-3. [Transports and extensions](transports-and-extensions.md): SMTP, security, file publication, and custom factories.
+## Requirements
 
-## Bounded execution and performance
+Orionis requires Python 3.14 or later. Application sends need a booted app, a sender declared in the message or mail config, and a configured mailer. View-backed bodies and storage attachments use the application's view and storage services. Use the `file` mailer for an isolated local delivery check.
 
-At the prepared-message transport boundary, `await smtp.sendMany(messages, mailer="notifications", driver="smtp")` accepts up to 100 `PreparedMail` objects. It opens, negotiates TLS and authenticates once, then sends each envelope in order and closes the connection. A dedicated executor admits four batches and 16 pending batches. The ordinary single-message API remains compatible; no connection is pooled across batches or credentials.
+Read the [View manual](../../../view/docs/en/README.md) for templates and the [Storage manual](../../../storage/docs/en/README.md) for disks and attachment paths.
 
-`MailBatchException.completed` retains confirmed results and `failed_index` identifies the first uncertain transaction; later messages are not attempted after failure. There are no automatic retries. Cancellation of a running batch waits for its native execution and resource cleanup; it is not proof of non-delivery and may allow the accepted batch to finish. Configure a finite socket timeout. The batch API requires already composed messages and does not retain an unbounded message generator.
+[Module index and compatibility examples](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

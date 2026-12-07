@@ -1,69 +1,88 @@
-# Building a server with typed tools
+# Servers and typed tools
 
-Tools receive contract-defined data and return content or typed values. Perform work through injected services; `Server`/`Tool` declarations hold static metadata, not mutable state from earlier calls.
+Define a `Server` subclass and put `Tool`, `Resource`, or `Prompt` classes in its declaration tuples. The manager compiles the declarations and handler signatures before serving calls. The dispatcher builds handlers in the active request scope. Keep per-call data in the handler or scoped services.
 
-## A complete tool and a network-free test
+## Call a tool without opening a socket
+
+The example uses a typed payload, an injected request, and an application-owned access policy. `McpTestClient` exercises JSON-RPC serialization and the native dispatcher in memory.
 
 ```python
 import asyncio
+
 from orionis.container.container import Container
-from orionis.mcp import McpResponse, Server, Tool, ToolAnnotations
-from orionis.mcp.server.compiler import compile_server
+from orionis.mcp import McpRequest, McpResponse, Server, Tool, ToolAnnotations
 from orionis.schemas import Schema
 from orionis.test import McpTestClient
 
 
-class GreetInput(Schema):
+class GreetingInput(Schema):
     name: str
 
 
-class GreetTool(Tool[GreetInput, str]):
+class GreetingPolicy:
+    def __init__(self, allowed: bool) -> None:
+        self.allowed = allowed
+
+
+class GreetingTool(Tool[GreetingInput, str]):
+    name = "greet"
     description = "Return a greeting."
     annotations = ToolAnnotations(read_only=True, destructive=False)
 
-    def handle(self, payload: GreetInput) -> McpResponse:
+    def authorize(self, policy: GreetingPolicy) -> bool:
+        return policy.allowed
+
+    def handle(self, payload: GreetingInput, request: McpRequest) -> McpResponse:
+        assert request.method == "tools/call"
         return McpResponse.structured(f"Hello, {payload.name}!")
 
 
 class DemoServer(Server):
     name = "Demo"
-    version = "1.0.0"
-    tools = (GreetTool,)
+    tools = (GreetingTool,)
 
 
-assert tuple(compile_server(DemoServer).tools) == ("greet",)
-
-
-async def example():
-    client = McpTestClient(Container(), DemoServer)
+async def example() -> None:
+    app = Container()
+    policy = GreetingPolicy(allowed=True)
+    app.instance(GreetingPolicy, policy)
+    client = McpTestClient(app, DemoServer)
     result = await client.tool("greet", {"name": "Ada"})
     result.assertOk()
     result.assertTextContains("Hello, Ada!")
+
+    policy.allowed = False
+    listing = await client.request("tools/list")
+    listing.assertOk()
+    assert listing.message["result"]["tools"] == []
+    denied = await client.tool("greet", {"name": "Ada"})
+    assert "error" in denied.message
 
 
 asyncio.run(example())
 ```
 
-Inferred names remove primitive suffixes and use kebab-case. Set `name` for a stable contract. Explicit names match `[A-Za-z0-9_.-]{1,128}`; duplicate names and invalid metadata fail compilation. Subclass `Tool`; it is not configured through `Tool(name=..., handler=...)`.
+Use an explicit `name` when clients depend on it. Inferred names remove the primitive suffix and convert the class name to kebab case. Explicit names accept 1 to 128 ASCII letters, digits, periods, underscores, or hyphens. The compiler validates metadata and rejects duplicate tool names.
 
-## Input, output and injection
+## Input, output, and injection
 
-`Tool[Input, Output]` declares validation and JSON Schema; `input` and `output` attributes are also available. Handlers may be synchronous or asynchronous. Orionis converts payloads, validates schemas and separately resolves services and `McpRequest`. Client keys cannot replace injected services with matching names.
+- Declare types with `Tool[Input, Output]` or with the class attributes `input` and `output`. A declared input describes an object. When the tool has no input declaration, send empty arguments.
+- Give `handle()` a runtime annotation for its payload and any required injectable dependencies. The invocation plan binds at most one typed payload. It binds `McpRequest`, `IAuthenticationContext`, and container dependencies separately from client arguments. A native HTTP `Request` or `IRequest` requires an HTTP call.
+- Synchronous and asynchronous handlers are supported. The validator applies schema rules and explicit `Coerce` markers, including within nullable types, collections, and native `msgspec.Struct` wrappers. Keep required service annotations resolvable at runtime.
+- Return `McpResponse` for content and `McpResponse.structured(value)` for typed data. Declare an output type that matches the structured value. The native dispatcher also accepts a list or tuple of content responses and validates explicit protocol results. See [responses and content](responses-and-content.md).
 
-Input and output conversion also applies explicit `Coerce` markers and framework schema rules inside nullable types, collections and native `msgspec.Struct` wrappers. Unmarked fields remain strict. Conversion does not mutate the supplied data; nested rules run once on the converted values.
+An invalid tool payload yields a tool result with `isError=true`. Use `McpResponse.error(message)` for an expected application failure. Unexpected execution failures use a sanitized message.
 
-Declared output is validated before serialization. Return `McpResponse.structured(value)` containing a compatible value; handlers must return `McpResponse` or response sequences rather than raw strings/dicts. Contract failures become protocol failures. Do not promise a response structure incompatible with the generic output type. The test client passes bytes through the dispatcher, exercising actual serialization rather than calling the method directly.
+## Visibility and authorization
 
-## Availability and authorization
+Define `shouldRegister()` when a declaration's availability varies with the request. Define `authorize()` to check permission. Both hooks can receive injected context and services. The dispatcher filters listings through those hooks and runs them again for direct calls. Access checks precede payload conversion and handler execution.
 
-Add `shouldRegister(self, request: McpRequest) -> bool` for request-specific visibility and `authorize(...) -> bool` for access. The actual hook name is **shouldRegister**, not `available`. Both run during listing and direct invocation; hiding a tool does not leave an unchecked direct path.
+For protected data, make the authorization decision from trusted application policy and `request.authentication` or `request.identity`. Request input mappings are detached, read-only snapshots. `request.clientCapabilities` contains the current call's declarations. `ToolAnnotations` advertises behavior to clients. Application policy still controls access.
 
-`request.identity` and `request.authentication` expose context identity; `clientCapabilities` contains only this call's declarations. Requests are immutable snapshots, including nested mappings. Injected services retain their own concurrency rules; do not retain calls in singleton services.
+## Register the application server
 
-`ToolAnnotations` describes read-only, destructive, idempotent and open-world behavior. These are client hints: they do not authorize actions or make transactions idempotent. Return `McpResponse.error(message)` for expected business failures; unexpected failures are sanitized before reaching clients.
+Import `Mcp` from `orionis.support.facades`. Register `Mcp.local("demo", DemoServer)` or `Mcp.web("/mcp/demo", DemoServer)` in an AI route file configured through `app.withRouting(ai=...)`. The same server declaration can be reused for each transport. See [transports and configuration](transports-and-configuration.md) for startup and endpoint policy.
 
-## Application registration
+[API reference](api-reference.md) · [Resources and prompts](resources-and-prompts.md) · [Index](README.md) · [Español](../es/servers-and-tools.md)
 
-During application boot use `Mcp.web("/mcp/demo", DemoServer)` or `Mcp.local("demo", DemoServer)`, importing Mcp from `orionis.support.facades`. The manager compiles once per class and retains immutable definitions; handlers are constructed in call scopes. Read [transports](transports-and-configuration.md) for headers and endpoint protection.
-
-Evidence: [primitives](../../server/primitives.py), [compiler](../../server/compiler.py), [invoker](../../invoker.py), [dispatcher](../../dispatcher.py), [test client](../../../test/clients/mcp.py). Tests: [compiler](../../../../tests/mcp/server/test_compiler.py), [invoker](../../../../tests/mcp/server/test_invoker.py), [dispatcher](../../../../tests/mcp/test_dispatcher.py).
+[Server declarations](../../server/primitives.py) · [Compiler](../../server/compiler.py) · [Invoker](../../invoker.py) · [Dispatcher](../../dispatcher.py) · [Dispatcher tests](../../../../tests/mcp/test_dispatcher.py)

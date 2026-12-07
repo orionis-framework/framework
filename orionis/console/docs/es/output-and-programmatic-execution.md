@@ -1,49 +1,25 @@
 # Salida y ejecución programática
 
-## Escribir una salida útil
+Elige el alcance que necesita la operación. Un lanzamiento desde la raíz de
+la aplicación ejecuta el ciclo de vida de la CLI. Una llamada a Reactor
+despacha un comando registrado en el proceso activo.
 
-`BaseCommand` hereda `Console`, por lo que un comando puede llamar a `self.writeLine()`, `self.success()` o `self.table()` directamente. Fuera de un comando puedes construir `Console` desde `orionis.console.output.console`.
+## Elegir cómo invocar la operación
 
-```python
-from orionis.console.output.console import Console
+| Punto de entrada | Alcance y resultado |
+| --- | --- |
+| `python -B reactor …` u `orionis …` instalado | Cargan `bootstrap.app`, ejecutan el ciclo de vida de la CLI y devuelven un código de salida del proceso. El ejecutable instalado usa el directorio de trabajo. |
+| `await app.handleCommand(args)` | Ejecuta los hooks de inicio y cierre de la CLI alrededor del despacho. El kernel puede eliminar de la lista un token inicial del lanzador y opciones iniciales del intérprete. Pasa una lista nueva si necesitas conservar la original. Una lista vacía o la ayuda de nivel superior despachan `list`. |
+| `await Reactor.call(signature, args=None)` | Despacha dentro del proceso inicializado, con una operación aislada de fallos y un ámbito de dependencias marcado como consola. Recibe la firma y los argumentos por separado. Ejecuta el comando sin otro ciclo de inicio y cierre de la CLI. |
+| `await app.invoke(fn, *args, **kwargs)` o `await app.call(instance, method_name, *args, **kwargs)` | Usan la inyección de dependencias y devuelven el resultado del servicio. Estas llamadas carecen de análisis de argumentos CLI y normalización del código. |
 
-console = Console()
-console.writeLine("Import summary")
-console.table(["Status", "Rows"], [["created", 12], ["skipped", 3]])
-console.success("Finished", timestamp=False)
-```
+El kernel reconoce un token inicial `reactor` por el nombre del archivo,
+incluso con extensión como `reactor.py`. `app:reactor-status` sigue siendo
+una firma de comando. Usa ambos lanzadores desde la raíz de la aplicación.
+[Punto de entrada CLI](../../cli.py) · [Kernel CLI](../../kernel.py) · [Inyección de dependencias](../../../container/docs/es/README.md)
 
-`success`, `info`, `warning`, `fail` y `error` son mensajes de estado con timestamp opcional. `textSuccess`, `textInfo`, `textWarning`, `textError`, variantes Bold, `textMuted` y `textUnderline` escriben estilos inline. `write`, `writeLine`, `line` y `newLine` organizan texto; `clear` y `clearLine` controlan el terminal.
-
-Los métodos de salida son síncronos. Llamarlos desde `async handle()` no los convierte en I/O asíncrona. Evita imprimir una línea por fila en trabajos masivos; resume por lotes. No imprimas contraseñas, tokens ni payloads sensibles al informar errores.
-
-## Solicitar datos y controlar el proceso
-
-`ask(question)` devuelve texto, `secret(question)` oculta la entrada y `confirm(question, default=False)` devuelve booleano. `choice(question, choices, default_index=0)` y `anticipate(question, options, default=None)` ayudan a elegir. Son interacciones bloqueantes: para automatización ofrece argumentos explícitos y no dependas de stdin disponible.
-
-`exitSuccess()` y `exitError()` lanzan `SystemExit`; si tu intención es devolver un código al reactor, devuelve un entero desde `handle`. `exception(error)` muestra diagnósticos; `dump(...)` y `Dumper` sirven para desarrollo. `dd` termina después del volcado, por lo que no debe quedar en código operativo.
-
-Los helpers de salida conservan los bloques `finally` y el vaciado normal de buffers. `VarDumper.redirectOutput()` usa temporalmente los streams originales del intérprete y restaura los streams del llamador actual después de imprimir, también ante fallos y llamadas repetidas.
-
-El printer de depuración HTTP mantiene temporizadores por contexto de petición. Las llamadas repetidas a `start()` reutilizan su worker; `stop()` drena las líneas admitidas o propaga un fallo de escritura sin bloquearse. Su cola acotada sigue descartando líneas de depuración excedentes cuando está llena; no es un backend de logging durable.
-
-## Mostrar progreso
-
-```python
-from orionis.console.dynamic.progress_bar import ProgressBar
-
-bar = ProgressBar(total=3, width=12)
-bar.start()
-for _ in range(3):
-    bar.advance()
-bar.finish()
-```
-
-El progreso debe tener total y ancho positivos. La barra actualiza el mismo terminal mediante retorno de carro; no es un evento de negocio ni un registro durable. No mezcles varias barras concurrentes en el mismo stdout. Para pausas cooperativas existe `await console.sleep(seconds)`; no confundas ese método async con prompts y escritura síncronos.
-
-## Llamar comandos desde código
-
-Con la aplicación inicializada y `app:greet` registrado como en [comandos](commands-and-arguments.md):
+Con la aplicación inicializada y `app:greet` registrado, invócalo con los
+mismos argumentos individuales que pasarías en la terminal.
 
 ```python
 from orionis.support.facades import Reactor
@@ -55,8 +31,128 @@ async def run_greeting() -> int:
     return await Reactor.call("app:greet", ["Ada", "--quiet"])
 ```
 
-`call(signature, args=None)` acepta una lista de strings, como el CLI. Cada llamada abre un scope de contenedor marcado como consola, construye el handler e invoca el método con DI. Un fallo se registra y se pasa a `ICatch`; el llamador recibe 1 en el flujo normal, no necesariamente la excepción original. Comprueba el código y no uses `try/except` como única detección del fallo.
+Importa `Reactor` desde `orionis.support.facades`. Si prefieres inyectar el
+servicio, usa `IReactor` desde `orionis.console.core.contracts.reactor`.
+`await Reactor.hasCommand(signature)` comprueba directamente el registro.
+`await Reactor.info()` devuelve una lista cacheada ordenada por firma y
+excluye las firmas delimitadas por dobles guiones bajos. Cada entrada contiene
+`signature`, `timestamps`, `description`, `arguments`, `object` y `method`.
+La clase de comando y el analizador de argumentos son objetos Python. Extrae
+los campos que necesites antes de transportar la metadata y trata la lista
+cacheada como de solo lectura. [Implementación de Reactor](../../core/reactor.py)
 
-`await Reactor.info()` devuelve metadatos ordenados y cacheados; `await Reactor.hasCommand(signature)` consulta el registro. Registra comandos fluidos antes de ese cache/boot. Si cambias clases o rutas de consola con compilación activa, el flujo de [optimización](built-in-commands.md) debe reflejar la versión desplegada.
+## Interpretar resultados y fallos
 
-Las llamadas programáticas no crean un nuevo proceso ni aíslan efectos del comando. Comparte lógica de negocio en servicios cuando necesites resultados ricos; usa comandos para orquestación operativa y códigos de salida. Esto facilita reutilizar el servicio desde HTTP, jobs y comandos sin depender de parsing de texto de terminal.
+- `Reactor.call()` conserva el entero del handler y convierte otros
+  resultados normales en `0`. Un código distinto de cero se conserva y se
+  reporta como resultado fallido.
+- Una excepción manejada de despacho o ejecución suele devolver `1`. Reactor
+  la reporta al runtime de fallos activo y al manejador de excepciones de
+  consola, con un registro alternativo si el runtime carece de observación.
+  Las excepciones fuera del límite manejado pueden propagarse.
+- La ayuda de un comando individual y los errores de análisis lanzan
+  `SystemExit`, incluso al invocar desde código. La ayuda usa el código `0`
+  y una entrada inválida de argparse suele usar `2`. La cancelación puede
+  propagarse.
+
+Usa el código de salida para interpretar el resultado. Mantén la lógica de
+negocio en servicios cuando el llamador necesite valores estructurados. El
+despacho programático comparte el proceso y sus efectos. Registra los
+comandos fluidos antes de la primera consulta de metadata. Si los metadatos
+persistidos están desactualizados, usa `optimize:clear` y deja que la
+próxima carga de la aplicación los reconstruya. [Comandos incluidos](built-in-commands.md) ·
+[Declaración de comandos](commands-and-arguments.md) · [Manejo de fallos](../../../failure/docs/es/README.md)
+
+## Escribir salida y solicitar datos
+
+`BaseCommand` hereda `Console`. Un comando puede llamar directamente a
+`self.writeLine()`, `self.success()` o `self.table()`. Fuera del comando,
+importa `Console` desde `orionis.console` u `orionis.console.output.console`.
+
+```python
+from orionis.console import Console
+
+console = Console()
+console.writeLine("Import summary")
+console.table(["Status", "Rows"], [["created", 12], ["skipped", 3]])
+console.success("Finished", timestamp=False)
+```
+
+`success`, `info`, `warning`, `fail` y `error` muestran mensajes de estado
+síncronos con `timestamp=True` nombrado. Las familias `textSuccess`,
+`textInfo`, `textWarning`, `textError` y `textMuted` y sus variantes Bold
+aplican estilos ANSI en línea. `textUnderline` subraya el texto. `write()`
+acepta `sep`, `end`, `file` y `flush` como `print()`. Usa `writeLine`,
+`newLine` o `line` para organizar texto. `clear` y `clearLine` controlan la
+terminal.
+
+| Interacción | Comportamiento |
+| --- | --- |
+| `ask(question)` | Devuelve el texto ingresado. |
+| `secret(question)` | Usa `getpass` para ocultar la entrada en una terminal compatible. |
+| `confirm(question, *, default=False)` | Una entrada vacía selecciona el valor predeterminado. `Y` y `YES` se aceptan sin distinguir mayúsculas. |
+| `choice(question, choices, default_index=0)` | Muestra una lista numerada, vuelve a preguntar tras una entrada inválida y devuelve la opción elegida. Una lista vacía o un índice predeterminado inválido generan `ValueError`. |
+| `anticipate(question, options, default=None)` | Lee una línea y devuelve la primera coincidencia de prefijo, la opción predeterminada o el texto ingresado. |
+
+Las interacciones y escrituras bloquean el hilo incluso desde `async handle()`.
+Expón argumentos explícitos para la automatización y excluye los secretos
+de los valores impresos. `await console.sleep(seconds)` es una pausa
+cooperativa. `exitSuccess(message=None)` y `exitError(message=None)` lanzan
+`SystemExit` con códigos `0` y `1`. Devolver un entero de `handle()` mantiene
+el reporte dentro del flujo de Reactor.
+
+## Mostrar progreso
+
+```python
+from orionis.console import ProgressBar
+
+bar = ProgressBar(total=3, width=12)
+bar.start()
+for _ in range(3):
+    bar.advance()
+bar.finish()
+```
+
+`total` y `width` usan `100` y `50` por defecto. Usa dimensiones positivas
+e incrementos no negativos. El dibujo divide por `total`. `start()` reinicia
+el progreso, `advance(increment=1)` limita al valor máximo y `finish()`
+dibuja el 100 % y salta de línea. La barra captura stdout al construirse
+y actualiza con retornos de carro. Usa una barra por flujo de salida
+a la vez. `console.progressBar` devuelve una instancia nueva con los
+valores predeterminados en cada acceso.
+Las tablas y las barras de progreso emiten caracteres Unicode. Si capturas
+estos ejemplos mediante una tubería, usa una codificación que los admita,
+como UTF-8.
+
+## Usar salida de diagnóstico
+
+`Console.exception(error)` muestra diagnósticos. `Console.dump(...)` y
+`Dumper.dump(...)` muestran valores. Importa `Dumper` desde
+`orionis.console` para uso directo o `Debug` desde `orionis.support.facades`
+para el servicio de la aplicación inicializada. `Console.dump` muestra los
+tipos por defecto. `Dumper.dump` y `Dumper.dd` usan `show_types=False`.
+Las opciones incluyen `show_index`, `expand_all`, `max_depth` y la ubicación
+del código fuente.
+
+Fuera de HTTP, `Dumper.dd()` muestra los valores y termina con código `1`.
+Con la salida habitual lanza `SystemExit` y con `redirect_output=True`
+usa `os._exit(1)`, que omite la limpieza normal. Dentro de una petición HTTP
+con ámbito activo lanza una interrupción `HttpDump`. El kernel en modo de
+depuración puede renderizar esa petición en HTML. Con la depuración
+desactivada la trata como error de ejecución.
+`VarDumper.redirectOutput()` usa temporalmente los flujos originales del
+intérprete y restaura los del llamador después de imprimir, incluso si
+falla la impresión.
+
+El impresor de depuración HTTP mide cada petición en su contexto, reutiliza
+el worker en llamadas repetidas a `start()` y en `stop()` drena las líneas
+aceptadas o propaga un fallo de escritura. Su cola acotada descarta el
+exceso de líneas. [Salida de peticiones HTTP](../../output/http_request.py) ·
+[Registro](../../../logging/docs/es/README.md)
+
+La CLI de MCP por stdio reserva stdout para los bytes del protocolo y
+redirige los diagnósticos de stdout a stderr durante la ejecución. El
+indicador de inicio se omite para este comando y con salida fuera de una
+terminal. [MCP](../../../mcp/docs/es/README.md)
+
+[Índice en español](README.md) · [Referencia de API](api-reference.md)

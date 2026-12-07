@@ -1,99 +1,56 @@
-# Ciclo de vida y recursos de aplicación
+# Ciclo de vida y propiedad de recursos
 
-## Conceptos principales
+Foundation distingue la configuración de arranque, el inicio de los proveedores y los puntos de entrada de cada runtime. Usa la señal de disponibilidad correspondiente a quien consume la aplicación. Existe una sola instancia de `Application` por subclase concreta. Construir la misma clase otra vez reutiliza su primera raíz. Usa un proceso nuevo para una aplicación independiente con sus propias fachadas.
 
-### Bootstrap frente a runtime
+## Elegir la etapa que necesita el código
 
-Antes de `create()`, métodos `with...` construyen metadata mutable. La creación carga config/providers, congela el snapshot, registra aplicación y expone una copia runtime mutable. `config(key, value)` cambia solo runtime; `resetRuntimeConfig()` restaura desde el snapshot.
+| Etapa | Comportamiento y disponibilidad |
+| --- | --- |
+| `Application(base_path=...)` | Resuelve la raíz e inicializa el contenedor. `Application.current()` puede devolver la instancia antes de que la configuración esté disponible. |
+| `app.create()` | Carga o restaura la configuración de arranque, registra servicios y deja pendientes los hooks asíncronos de los proveedores de arranque inmediato. `isCreated` e `isBooted` indican esta etapa. |
+| `await app.boot()` | Asegura la creación y espera el arranque de los proveedores de inicio inmediato. Adquiere el ciclo de vida sin servidor para HTTP saliente y el reporte de fallos. `areProvidersBooted` refleja el estado de los proveedores de inicio inmediato. |
+| Inicio HTTP | Completa el arranque de los proveedores, ejecuta los callbacks globales y de HTTP e inicia el kernel. `isHttpReady` exige que los proveedores y ambos manejadores HTTP estén listos. |
+| `await app.handleCommand(args)` | Inicializa el kernel de consola, completa el arranque de los proveedores, ejecuta los callbacks globales y de CLI, ejecuta el comando y devuelve su código de salida. |
 
-Orionis aplica `app.timezone` antes del registro de los proveedores y de sus métodos de arranque síncronos, también al cargar la configuración compilada. La llamada `app.config("app.timezone", "America/Bogota")` actualiza la zona del proceso. Un nombre inválido produce `ValueError` y conserva el valor anterior. Las operaciones con fechas también consultan los cambios hechos sobre el diccionario de configuración. Al restablecer la configuración se recupera la zona de arranque. Las tareas ya programadas conservan la zona con la que se crearon.
+`create()` registra la instancia como `IApplication` y publica los metadatos de los proveedores diferidos antes del registro de los proveedores de arranque inmediato. La validación de la configuración, la zona horaria y el idioma se aplican antes de ese registro, incluso cuando se restaura la caché de arranque. Consulta la [configuración](configuration.md) para los cambios en ejecución, el manejo de la zona horaria y la restauración de los valores de arranque.
 
-### Etapas de creación y readiness
+Los proveedores de arranque inmediato se registran de forma síncrona. Un método de inicio síncrono se ejecuta durante la creación. Los métodos asíncronos se ejecutan en orden bajo un bloqueo compartido. Si uno falla o se cancela, el proveedor pendiente queda al frente para el reintento. Los proveedores diferidos se registran e inician cuando se resuelve un servicio declarado. Consulta [proveedores y fachadas](../../../container/docs/es/providers-and-facades.md).
 
-`create()` completa config y registro de providers. `boot()` además espera boots de providers eager para uso headless, sin ejecutar hooks ni kernels HTTP/CLI. `isCreated`/`isBooted`, `areProvidersBooted` e `isHttpReady` distinguen etapas.
+## Puntos de entrada web, consola y MCP
 
-### Propiedad del runtime
+ASGI invoca la aplicación exportada con ámbitos `http`, `websocket` o `lifespan`. Los servidores RSGI usan `__rsgi__` para atender peticiones y `__rsgi_init__` y `__rsgi_del__` para el arranque y el cierre en su bucle de eventos. La disponibilidad HTTP describe la preparación dentro del proceso. Verifica los sockets en escucha y las dependencias externas mediante las comprobaciones de tu despliegue.
 
-Scopes ASGI `http`, `websocket` y `lifespan` se despachan por `Application.__call__`; RSGI usa sus hooks. `handleCommand()` posee startup CLI, comando y shutdown garantizado. Startup HTTP publica handlers ASGI y RSGI antes de readiness.
+Durante el arranque normal del servidor, Foundation ejecuta los callbacks de inicio antes de publicar ambos manejadores HTTP. Una primera petición sin arranque de lifespan puede inicializar el kernel HTTP bajo demanda y completar los proveedores. En ese caso quedan sin ejecutar los callbacks de inicio de la aplicación. Usa un servidor con soporte de ciclo de vida cuando esos callbacks inicialicen recursos. Si no se puede programar un manejador HTTP monitorizado o su monitor de desconexión, Foundation cierra la corrutina rechazada y espera la finalización de la tarea bajo su control antes de propagar el error. [Ciclo de vida de una petición HTTP](../../../http/docs/es/request-lifecycle.md)
 
-Si una task factory rechaza el handler HTTP o su monitor de desconexión, Application cierra las coroutines no admitidas y cancela/espera el handler ya admitido antes de propagar el error de admisión.
+El punto de entrada de consola inicia su kernel antes del ciclo de vida del comando. Una vez que comienza la ejecución del comando, Foundation intenta el cierre incluso si la ejecución falla o se cancela. Las pruebas lanzadas por consola usan este ciclo. El proveedor MCP carga las declaraciones `ai` durante el arranque de los proveedores de inicio inmediato, también cuando un llamador arranca la aplicación sin servidor. Los comandos MCP locales por STDIO, como `mcp:start`, recorren el ciclo de CLI y reservan stdout para el protocolo. [Transportes MCP](../../../mcp/docs/es/transports-and-configuration.md) · [Guía de pruebas](../../../test/docs/es/writing-and-running-tests.md)
 
-Construir de nuevo la misma clase Application reutiliza su singleton y raíz originales. `boot()` y `aclose()` no reinician declaraciones de rutas ni recargan módulos. Las fachadas ordinarias conservan bindings de aplicación por proceso; usa otro proceso para una raíz de aplicación independiente.
+## Registrar callbacks y cerrar recursos propios
 
-## Flujos de trabajo comunes
+Registra callbacks de `Lifespan.STARTUP` o `Lifespan.SHUTDOWN` con `app.on(..., runtime=...)`. Usa `Runtime.HTTP` o `Runtime.CLI` para elegir un runtime. Solo `None` se aplica a ambos. Se aceptan las cadenas correspondientes `"http"` y `"cli"`. Una cadena desconocida lanza `ValueError` y un selector de otro tipo lanza `TypeError`.
 
-### Iniciar aplicación web
+Los callbacks pueden ser síncronos o asíncronos. El contenedor resuelve sus argumentos. Los callbacks globales y del runtime forman un conjunto por evento. Agrupa los pasos dependientes en un solo callback cuando el orden sea importante. El cierre intenta los callbacks restantes después de una excepción ordinaria en otro callback y conserva el primero de esos fallos.
 
-Construye `Application`, opcionalmente activa compilación, registra callbacks, rutas, scheduler, handler, providers y middleware, llama `create()` y expórtala desde `bootstrap.app`; el servidor la invoca por ASGI/RSGI.
+Usa `await app.boot()` y `await app.aclose()` para trabajar sin servidor ni comando. El arranque y el cierre sin servidor dejan los callbacks HTTP y CLI bajo el control de sus respectivos runtimes. El cierre libera el ciclo de vida de HTTP saliente para el proceso sin servidor. El último responsable del reporte de fallos espera las tareas supervisadas y cierra el registrador compartido. Si otro runtime sigue usando los recursos compartidos, los conserva. Cierra los recursos propios del worker en su rutina de limpieza. El estado de creación y los servicios registrados persisten después del cierre sin servidor. [Ciclo de vida del reporte de fallos](../../../failure/docs/es/handling-exceptions.md)
 
-### Ejecutar servicios headless
-
-Usa `await app.boot()` para providers eager registrados e iniciados sin kernel. Llamadas concurrentes comparten lock; un provider fallido queda pendiente para reintento.
-
-### Cambiar configuración runtime
-
-Lee con puntos (`app.config("http.cors.allow_origins")`) y escribe con segundo argumento. Claves ausentes/inaccesibles retornan `None`; escrituras crean diccionarios intermedios. Reinicia para descartar overrides.
-
-### Entrar en mantenimiento
-
-`app.maintenance` es fallback. El marcador compartido `storage/framework/maintenance` sobrescribe con `down` o `up`; cada worker refresca máximo cada 100 ms y falla cerrado ante errores de lectura/decodificación.
-
-## Integración con Orionis
-
-Foundation carga los providers core en orden determinista, descubre providers concretos en `app/providers`, registra eager y publica metadata deferred antes del registro eager. `boot` síncrono corre en creación; async durante `boot()` o startup runtime.
-
-Resuelve kernels CLI/HTTP desde metadata, valida imports de fachadas en rutas, inyecta scheduler/handler y se expone como `IApplication` con alias `x-orionis-IApplication`. Todos los módulos consumen su config, contenedor, rutas, scopes o lifecycle.
-
-## Ejemplos
-
-### Registrar callbacks de ciclo de vida
-
-```python
-from orionis.foundation.enums import Lifespan, Runtime
-
-
-async def open_resources() -> None:
-    pass
-
-
-async def close_resources() -> None:
-    pass
-
-
-app.on(Lifespan.STARTUP, open_resources, runtime=Runtime.HTTP)
-app.on(Lifespan.SHUTDOWN, close_resources, runtime=Runtime.HTTP)
-```
-
-## Elegir la fase correcta
-
-| Operación | Qué prepara | Qué debes esperar después |
-|---|---|---|
-| `Application(root)` | Identidad del contenedor y raíz | Aún no se puede leer configuración con `config()`. |
-| `app.create()` | Configuración y registro de providers | `isCreated` y el alias histórico `isBooted` son verdaderos. |
-| `await app.boot()` | También completa el boot de providers eager | `areProvidersBooted` es verdadero; no inicia hooks ni kernels. |
-| Inicio HTTP del servidor | Hooks y kernel de HTTP | `isHttpReady` indica handlers publicados, no sockets ni salud de dependencias externas. |
-| `await app.handleCommand(args)` | Kernel y hooks CLI | Ejecuta shutdown en `finally` después de entrar en la ejecución del kernel. |
-
-Los hooks globales y los de runtime se guardan en conjuntos. No dependas del orden de registro para inicializar dos recursos dependientes: agrupa esa secuencia en un callback que haga ambos pasos. Un provider deferred se registra y arranca al resolver uno de sus servicios; `areProvidersBooted` solo describe los eager.
-
-Los selectores de runtime desconocidos lanzan `ValueError` en vez de registrar hooks globales; los valores que no sean texto ni `None` lanzan `TypeError`. Se conservan los valores `"http"` y `"cli"`. Solo `None` selecciona callbacks globales.
-
-## Recursos en un proceso sin servidor
-
-Guarda este ejemplo como programa independiente. El provider registra una dependencia y su `boot` añade la inicialización que requiere un event loop. La aplicación temporal no descubre los providers del checkout. Al terminar, cierra tus propios recursos: `boot()` por sí solo no ejecuta shutdown de un kernel.
+Este ejemplo independiente confirma que la creación deja pendiente el proveedor asíncrono y que el arranque y el cierre sin servidor dejan los callbacks HTTP bajo el control del servidor.
 
 ```python
 import asyncio
+import os
+from base64 import b64encode
 from pathlib import Path
+from secrets import token_bytes
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from orionis import Application
-from orionis.environment.core.dot_env import DotEnv
 from orionis.container.providers import ServiceProvider
+from orionis.environment.core.dot_env import DotEnv
+from orionis.foundation.enums import Lifespan, Runtime
 
 
 class Catalog:
-    def __init__(self) -> None:
-        self.ready = False
+    ready: bool = False
 
 
 class CatalogProvider(ServiceProvider):
@@ -105,16 +62,29 @@ class CatalogProvider(ServiceProvider):
         catalog.ready = True
 
 
+async def expect_http_runtime() -> None:
+    raise AssertionError("This hook belongs to an HTTP server")
+
+
 async def main() -> None:
-    with TemporaryDirectory() as directory:
-        DotEnv(str(Path(directory) / ".env"))
-        app = Application(Path(directory))
-        app.withConfigApp(key=b"x" * 32, debug=False, env="testing")
+    key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
+    with TemporaryDirectory() as directory, patch.dict(
+        os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+    ):
+        root = Path(directory)
+        DotEnv(str(root / ".env"))
+        app = Application(base_path=root)
+        app.withConfigApp(key=key, env="testing", debug=False)
         app.withProviders(CatalogProvider)
+        app.on(Lifespan.STARTUP, expect_http_runtime, runtime=Runtime.HTTP)
+        app.on(Lifespan.SHUTDOWN, expect_http_runtime, runtime=Runtime.HTTP)
+
         app.create()
-        assert app.isCreated
-        await app.boot()
+        assert app.isCreated and app.isBooted
+        assert not app.areProvidersBooted
+
         try:
+            await app.boot()
             assert app.areProvidersBooted
             assert not app.isHttpReady
             assert (await app.make(Catalog)).ready
@@ -125,8 +95,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-## Fuentes y siguientes pasos
+## Modo de mantenimiento efectivo
 
-[application.py](../../application.py) · [lifespan.py](../../enums/lifespan.py) · [runtimes.py](../../enums/runtimes.py)
+Después de la creación, `app.underMaintenance()` consulta `app.path("storage_framework") / "maintenance"`. El marcador `down` activa el mantenimiento y `up` lo desactiva. Si el archivo falta o contiene otro valor, el método comprueba si `app.maintenance` es `True`. Los fallos de lectura o decodificación activan el mantenimiento. Cada worker guarda el resultado durante un máximo de 100 ms. Consulta el [despliegue](deployment-and-reference.md) para las opciones de operación.
 
-[Volver al índice del módulo](README.md).
+[Implementación de Application](../../application.py) · [Pruebas de disponibilidad](../../../../tests/foundation/test_application_readiness.py) · [Referencia de API](api-reference.md) · [Índice del módulo](README.md) · [English](../en/application-lifecycle.md)

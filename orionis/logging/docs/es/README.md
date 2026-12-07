@@ -1,16 +1,18 @@
 # Logging
 
-El logger registra eventos de aplicación en archivos UTF-8 con un canal activo y filtros de severidad.
+Usa `Log` o inyecta `ILogger` para registrar eventos desde una aplicación Orionis iniciada. El servicio `Logger` inicializa el canal configurado en el primer uso. El canal predeterminado es `stack`, un solo archivo sin rotación.
 
-## Recorrido
+| Objetivo | Guía |
+| --- | --- |
+| Escribir mensajes, consultar canales o usar el logger estándar de Python | [Registro de eventos](writing-logs.md) |
+| Configurar rutas, umbrales, rotación y retención | [Canales y rotación](rotation-and-lifecycle.md) |
+| Dimensionar una cola, manejar saturación, cambiar de canal o cerrar el logger | [Entrega y cierre](delivery-and-shutdown.md) |
+| Consultar firmas, importaciones y puntos de extensión | [Referencia de API](api-reference.md) |
 
-1. [Registrar eventos](writing-logs.md): facade, inyección, severidad y diagnóstico.
-2. [Rotación y operación](rotation-and-lifecycle.md): configuración, retención, recarga y concurrencia.
+## Requisitos
 
-Relacionados: [foundation](../../../foundation/docs/es/README.md) · [failure](../../../failure/docs/es/README.md)
+Orionis requiere Python 3.14 o posterior. El proceso necesita acceso de escritura a los destinos configurados. Define los valores compartidos en la sección `logging` de la aplicación. Usa una aplicación iniciada para la fachada y los servicios del contenedor, o construye un logger independiente y hazte cargo de su cierre.
 
-## Logging en cola
+Consulta el [manual de Foundation](../../../foundation/docs/es/README.md) para el ciclo de vida de la aplicación y el [manual de Failure](../../../failure/docs/es/README.md) para la gestión centralizada de errores.
 
-Configura `LOG_QUEUE_CAPACITY=1024`, `Application(...).withConfigLogging(queue_capacity=1024)` o el campo de configuración `Logging` para trasladar emisión, rotación y compresión a colas acotadas en segundo plano. Cero, el valor predeterminado, conserva la emisión síncrona. La capacidad se aplica por handler. Una cola llena lanza `queue.Full` en todos los niveles, incluido crítico; no descarta silenciosamente ni vuelve al I/O bloqueante. Los fallos del destino se notifican con `LoggingDeliveryError` en una emisión posterior, flush o cierre.
-
-`await logger.aclose()` detiene la admisión, vacía los registros aceptados y cierra todos los handlers, notificando fallos después de la limpieza. El apagado HTTP/CLI drena el registro configurado en cola después de los callbacks de ciclo de vida, incluso si un callback falla. Los loggers independientes deben cerrarse explícitamente. Estas colas no garantizan entrega durable ante terminación del proceso ni añaden bloqueos de rotación entre procesos.
+[Índice del módulo](../README.es.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

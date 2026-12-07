@@ -1927,12 +1927,13 @@ class SQLCompiler:
                 raise missing_dependency_error(self._driver, error) from error
             raise
 
-    def _columnOptions(
+    def _columnOptions( # NOSONAR
         self,
         definition: ColumnDefinition,
         column_type: TypeEngine[Any],
     ) -> dict[str, Any]:
-        """Build column constraints, identity options and column defaults.
+        """
+        Build column constraints, identity options and column defaults.
 
         Parameters
         ----------

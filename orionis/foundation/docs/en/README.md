@@ -1,31 +1,27 @@
-# Orionis foundations
+# Orionis Foundation
 
-## Overview
+Import `Application` from `orionis`. The application is a container with bootstrap settings, a mutable runtime configuration, named paths, and protocol-specific entry points. Most consuming projects configure it in `bootstrap/app.py` and let their HTTP server or console command manage startup.
 
-`Application` extends the dependency-injection `Container` and is the object exported from `orionis`. It is simultaneously the bootstrap coordinator, ASGI/RSGI entry point, CLI dispatcher, configuration repository, path registry, provider loader, and lifecycle owner.
+## Where to start
 
-Foundation also defines frozen configuration entities for every major subsystem, immutable core metadata, the `Directory` path service, runtime/lifespan enums, and startup/shutdown presentation. Most applications configure it in `bootstrap/app.py`, call `create()`, and let the HTTP server or Reactor drive runtime startup.
+| Goal | Guide |
+| --- | --- |
+| Install the distribution or choose a scaffold | [Installation](installation.md) |
+| Build a bootstrap and run a headless application | [Getting started](getting-started.md) |
+| Check readiness, register lifecycle hooks, or close resources | [Application lifecycle](application-lifecycle.md) |
+| Combine configuration sources or change live settings | [Configuration](configuration.md) |
+| Resolve directories, compile bootstrap state, or invalidate a snapshot | [Paths and caching](paths-and-caching.md) |
+| Run HTTP or console entry points and diagnose startup | [Deployment](deployment-and-reference.md) |
+| Look up a signature, property, or contract | [API reference](api-reference.md) |
 
-## Requirements
+## Components and prerequisites
 
-- Python 3.14 or newer; construction rejects older interpreters.
-- An application root represented by `str` or `pathlib.Path`.
-- Valid frozen dataclass configuration modules under the configured `config` path.
-- Route files that exist and import their required facade when registered.
-- One event loop per application worker; mutable runtime state is not designed for cross-loop or cross-thread sharing.
+- `Application` implements `IApplication` and extends the dependency-injection container. `create()` loads configuration and registers eager services. `boot()` additionally finishes asynchronous eager startup and acquires headless runtime ownership.
+- The configuration registry selects a typed entity for each core section and keeps runtime changes separate from the bootstrap snapshot.
+- `Directory` provides a typed view of resolved paths. Optional compilation persists bootstrap metadata for reuse when its monitored inputs stay valid.
 
-## Module learning path
+Orionis requires Python 3.14 or later. Pass the project root explicitly when code can run from another working directory. Use a supported HTTP entry point to start the HTTP kernel and use `aclose()` for the lifecycle acquired by headless `boot()`.
 
-- [Application lifecycle and resource ownership](application-lifecycle.md)
-- [Typed configuration and runtime values](configuration.md)
-- [Deployment, diagnostics, and Application reference](deployment-and-reference.md)
-- [Creating and starting an application](getting-started.md)
-- [Directories and bootstrap caching](paths-and-caching.md)
+Related manuals [environment](../../../environment/docs/en/README.md) · [container](../../../container/docs/en/README.md) · [HTTP](../../../http/docs/en/README.md) · [console](../../../console/docs/en/README.md).
 
-Continue with: [environment](../../../environment/docs/en/README.md) · [container](../../../container/docs/en/README.md) · [http](../../../http/docs/en/README.md) · [console](../../../console/docs/en/README.md).
-
-Examples that require bootstrap, a request, or external services state that context. Verification for this reconstruction is distinct from historical notes; a production integration is not assumed to have been executed.
-
-- [Installation and your first project](installation.md)
-
-- [Documentation audit and coverage](documentation-audit.md)
+[Historical documentation audit](documentation-audit.md) · [Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

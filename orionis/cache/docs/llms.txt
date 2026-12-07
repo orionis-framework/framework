@@ -1,0 +1,72 @@
+# orionis.cache
+
+> Orionis Framework's cache for regenerable values and local source-derived artifacts. Use Python 3.14 or later. Value caching uses an asynchronous repository, while `FileBasedCache` uses a synchronous file API for one compiled dictionary.
+
+### Public entry points and architecture
+
+- `from orionis.support.facades import Cache` provides access to the default repository in a booted application. Await value methods such as `Cache.get()` and `Cache.set()`. Use `await Cache.pin()` for direct returns from `Cache.store()` and `Cache.lock()`, or get the manager with `await Cache.resolve()`. An `async with Cache.lock(...)` block can resolve the facade on entry.
+- `from orionis.cache import CacheManager, CacheRepository, FileBasedCache` resolves the public classes lazily. The manager lazily builds and reuses one repository for each selected store. `CacheRepository(backend, prefix="")` wraps a backend directly. Inject `ICacheManager` or use the repository and artifact contracts from `orionis.cache.contracts` where appropriate.
+- The built-in stores are `memory`, `file`, `redis`, `memcached`, and `database`. Check the application's cache configuration, actual connection and backend capabilities. `cache:migrate` prepares the configured SQL tables for the database store. `FileBasedCache` is independent of that store selection.
+
+### Rules for generating code
+
+- Use seconds for value TTLs. `ttl=None` requests no expiry. Configure keys and invalidation around the authoritative data source. A repository prefix only namespaces keys. `clear()` delegates to backend-wide clearing without filtering on that prefix.
+- Use `remember(key, ttl, resolver)` for cache-aside and `rememberOnce(key, ttl, resolver)` to coalesce overlapping misses on the same backend instance, fully prefixed key and loop. Its optional keywords are `wait_timeout=10` and `lease=None`. Pass a zero-argument resolver. Synchronous resolvers run on the caller's loop, and returned awaitables are awaited there. `get()` returns `None` for a miss or cached null. Cache-aside reads can distinguish them on built-in stores for valid entries.
+- Treat `wait_timeout` as a bound on admission phases and Redis lease cleanup. Resolver execution and ordinary cache I/O have their own timing. A supplied `lease` uses backend-specific coordination, including a separate polling lease for Redis. Use the store guide to interpret `lock(timeout=...)` and lease expiry. Design resolver side effects for possible repeated execution.
+- Call `replace()` on a repository obtained from `store()`. `pull()` reads and deletes in separate operations. Check backend support before assuming batch atomicity, counter behavior or round-trip type preservation. Value stores use msgspec JSON.
+- `FileBasedCache(path, filename, monitored_dirs=None, monitored_files=None)` persists one versioned dictionary. Call `get()` and rebuild on a miss, then `save(data)`. Its fingerprint uses source path, timestamp and size, with a short per-instance refresh interval. Use `Serializer` from `orionis.cache.serializer` for trusted local artifacts because decoding can resolve importable Python types.
+
+### Minimal examples
+
+Read and regenerate a value using a standalone memory repository:
+
+```python
+import asyncio
+
+from orionis.cache import CacheRepository
+from orionis.cache.stores.memory import build
+
+
+async def main() -> None:
+    backend = build()
+    cache = CacheRepository(backend, prefix="docs")
+    try:
+        assert await cache.rememberOnce("label", 30, lambda: "ready") == "ready"
+        assert await cache.get("label") == "ready"
+    finally:
+        await backend.close()
+
+
+asyncio.run(main())
+```
+
+Save and reload one local artifact:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from orionis.cache import FileBasedCache
+
+with TemporaryDirectory() as directory:
+    artifact = FileBasedCache(Path(directory), "compiled.cache")
+    assert artifact.get() is None
+    artifact.save({"routes": ["/"]})
+    assert artifact.get() == {"routes": ["/"]}
+```
+
+## Documentation
+
+- [Module index](README.md): Architecture and bilingual navigation.
+- [Caching values](en/caching-values.md): Keys, TTLs, value operations, and coalesced resolvers.
+- [Stores and locks](en/stores-and-locks.md): Configuration, preparation, and backend-specific lock behavior.
+- [Source-derived artifacts](en/source-artifacts.md): Fingerprints, local publication, and rich serialization.
+- [API reference](en/api-reference.md): Imports, method signatures, defaults, and errors.
+
+## Español
+
+- [Índice en español](es/README.md): Entradas al manual del módulo.
+- [Caché de valores](es/caching-values.md): Claves, TTL, operaciones y resolvers concurrentes.
+- [Almacenes y bloqueos](es/stores-and-locks.md): Configuración, preparación, y alcance de bloqueos y leases.
+- [Artefactos derivados de fuentes](es/source-artifacts.md): Huellas, publicación local y serialización enriquecida.
+- [Referencia de API](es/api-reference.md): Imports, firmas, valores predeterminados y errores.

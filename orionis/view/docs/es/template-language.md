@@ -1,6 +1,6 @@
 # Construir layouts y utilizar helpers
 
-Combina la sintaxis Jinja con los servicios Orionis sin mezclar lógica de negocio y presentación.
+[Índice de vistas](README.md) · [English](../en/template-language.md)
 
 ## Componer layouts reutilizables
 
@@ -60,6 +60,25 @@ Los parámetros de `route` usados en el path se codifican; los restantes forman 
 `cache(key, default)` considera `None` como ausencia. `errors` es una bolsa con métodos, no un dict. `errors.any()` requiere al menos una lista de mensajes no vacía; las claves asociadas a listas vacías no cuentan. Fuera del scope de sesión, cada resultado vacío es independiente; con sesión, `errors.all()` devuelve el mapping de errores existente. `old` devuelve texto vacío para un valor `None`. `auth()` no cachea identidad: conserva el scope de la solicitud; comprueba `auth().check()` antes de acceder a atributos del usuario. Para locales concurrentes pasa `locale=` explícitamente, porque `locale()` refleja el valor global compartido.
 
 `today()` devuelve un `pendulum.DateTime` a medianoche. `encrypt` y `decrypt` utilizan el encrypter configurado.
+
+### Renderizar sin petición
+
+Un render de correo o CLI no es una petición web. `config(key, default)` y
+`cache(key, default)` usan el valor predeterminado para `None`, no para
+`False` ni cero. Si no se puede resolver el servicio del ámbito,
+`flash(key, default)` devuelve el valor predeterminado; `old(key, default)`
+lo devuelve, salvo que sea `None`, en cuyo caso devuelve `""`.
+`errors.get(field)` y `errors.first(field=None)` devuelven `[]` y `""` si no
+hay mensajes. La bolsa lee los mensajes de la sesión: es la **sesión**, no
+el helper de plantilla, la que normaliza los detalles de validación.
+
+`csrf_token()` sí necesita un `ISession` resoluble. Lee la clave
+`http.csrf.session_key` (por defecto `_csrf_token`) y devuelve `""` si no se
+ha emitido un token. Ni el helper ni `{% csrf %}` generan el token. La
+etiqueta emite el campo oculto `_csrf`; habilita el middleware CSRF de HTTP
+para el formulario. Para enlaces usa rutas con nombre o controladas por la
+aplicación. `url()` puede conservar una URL absoluta o relativa al esquema;
+no comprueba que el destino sea del mismo origen.
 
 ## Escape y contenido confiable
 

@@ -1,135 +1,194 @@
 # Configurar stores y coordinar regeneraciones
 
-La elección del store determina dónde se comparte la caché y qué significa un lock.
+Elige el store según el ámbito en que los llamadores deban compartir valores
+y coordinar la regeneración de claves ausentes.
 
-## Elegir un backend según su alcance
+| Store | Alcance de los valores | Coordinación con `lock()` |
+| --- | --- | --- |
+| `memory` | Una instancia en un proceso. Los valores se pierden al reiniciar. | Lease de aiocache limitado a la instancia. |
+| `file` | Entradas JSON en un directorio compartido por llamadores con acceso al mismo sistema de archivos. | Lock de asyncio para el mismo bucle, directorio resuelto y clave con prefijo. Las operaciones sobre archivos usan otros locks. |
+| `redis` | El endpoint y la base Redis configurados. La persistencia y la expulsión dependen del servidor. | Lease de aiocache que comprueba el propietario al liberar. Las notificaciones de espera son locales al proceso. |
+| `memcached` | El endpoint Memcached configurado. El servidor puede expulsar valores. | Lease de aiocache que elimina la clave al liberar, sin comparar el propietario. |
+| `database` | La conexión y las tablas SQL configuradas. | Fila única por clave y un token de propietario, con un lease de tiempo limitado. |
 
-| Store | Persistencia y alcance | Coordinación |
-|---|---|---|
-| `memory` | Solo esta instancia/proceso; se pierde al reiniciar | RedLock sobre el mismo backend; no coordina workers. |
-| `file` | JSON en un directorio local compartido | Escrituras con locks de archivo y reemplazo; `cache.lock()` solo coordina el mismo loop y directorio. |
-| `redis` | Servicio Redis configurado | Lease RedLock de aiocache; no es una transacción de negocio. |
-| `memcached` | Servicio Memcached, sujeto a eviction | Lease RedLock con las garantías del backend. |
-| `database` | Tablas en una conexión Orionis | Filas únicas y leases; requiere constraints únicos efectivos. |
+Cada gestor crea y reutiliza un repositorio por store, incluso cuando varias
+llamadas lo solicitan por primera vez a la vez. `manager.store()` selecciona
+el store predeterminado. `manager.store("redis")` selecciona un nombre
+canónico explícito. Los nombres desconocidos y los stores Redis, Memcached o
+database deshabilitados lanzan `CacheStoreException`. La configuración admite
+los cinco nombres anteriores. Para aportar otra implementación, inyecta tu
+propio `ICacheManager` o construye un `CacheRepository` con un backend
+compatible. [Referencia de API](api-reference.md)
 
-El manager acepta los nombres integrados `memory`, `file`, `redis`, `memcached` y `database`; no ofrece un registro `extend()` de stores nombrados. Para un backend propio puedes construir `CacheRepository(backend, prefix)` con la API aiocache utilizada por el repositorio, o reemplazar `ICacheManager` mediante el contenedor. La propiedad `driver` de una entidad store no selecciona arbitrariamente otra implementación.
+Los stores asíncronos de clave y valor codifican los datos en JSON con msgspec.
+Los tipos de Python pueden cambiar al leerlos, por ejemplo de tupla a lista.
+Usa la caché de artefactos si necesitas su serializador con más tipos.
+[Valores en caché](caching-values.md) · [Artefactos de código](source-artifacts.md)
 
-Los stores serializan con JSON de msgspec: limita el contrato de tus valores a estructuras JSON y verifica round trips si necesitas fechas, tuplas o tipos propios. El `Serializer` enriquecido documentado en [artefactos](source-artifacts.md) no participa en estos stores. Una fecha puede volver como texto y una tupla como lista; no presupongas identidad de tipos.
+## Configurar los stores
 
-El store database crea sus tablas de entradas y locks de forma lazy; la conexión necesita permisos de creación. Rechaza conexiones sin restricciones únicas efectivas, como Redshift. No depende de que ejecutes una migración de caché específica. Mantén los nombres de tablas exclusivos de la aplicación. El store file guarda los vencimientos como timestamps Unix; reiniciar la máquina no reinicia el TTL. Estos vencimientos dependen del reloj de pared. Los vencimientos del antiguo formato monotónico no se migran; las entradas antiguas vencidas se regeneran cuando faltan.
+Define las variables de entorno antes de iniciar la aplicación. Tanto las
+entidades del núcleo en `orionis.foundation.config.cache` como la plantilla
+`config/cache.py` leen estas claves. Los valores predeterminados siguientes
+se aplican en ausencia de las variables.
+Con la carga automática de dotenv habilitada, el valor de `.env` para una
+variable como `CACHE_STORE` sustituye al del proceso al cargar el archivo.
+[Configuración del entorno](../../../environment/docs/es/typed-configuration.md)
 
-### Evitar regeneraciones simultáneas
+| Opción | Variable de entorno | Valor predeterminado |
+| --- | --- | --- |
+| `cache.default` | `CACHE_STORE` | `file` |
+| `cache.prefix` | `CACHE_PREFIX` | `"orionis"` en el núcleo y `""` en la plantilla |
+| `cache.stores.file.path` | `CACHE_FILE_PATH` | `storage/framework/cache/data` |
+| `cache.stores.redis.endpoint` | `REDIS_HOST` | `127.0.0.1` |
+| `cache.stores.redis.port` | `REDIS_PORT` | `6379` |
+| `cache.stores.redis.db` | `REDIS_DB` | `0` |
+| `cache.stores.redis.password` | `REDIS_PASSWORD` | `None` |
+| `cache.stores.memcached.endpoint` | `MEMCACHED_HOST` | `127.0.0.1` |
+| `cache.stores.memcached.port` | `MEMCACHED_PORT` | `11211` |
+| `cache.stores.database.connection` | `DB_CACHE_CONNECTION` | `None`, la conexión predeterminada de la aplicación |
+| `cache.stores.database.table` | `DB_CACHE_TABLE` | `cache` |
+| `cache.stores.database.lock_table` | `DB_CACHE_LOCK_TABLE` | `cache_locks`, también si la opción es `None` |
 
-`remember()` por sí solo puede ejecutar varios resolvers para la misma ausencia. Adquiere un lock y vuelve a comprobar dentro de la sección antes de calcular. El significado de `timeout` cambia según store: en file limita la espera para adquirir; en database sirve además como lease; en RedLock es la duración del lease. La expiración del lease no cancela tu código y puede permitir otro escritor mientras aún estás dentro.
+Las rutas relativas de `file` se resuelven desde `app.basePath`. Los puertos
+son enteros entre `1` y `65535`, el índice de Redis es un entero no negativo,
+y los nombres de tablas SQL solo admiten letras minúsculas y guiones bajos.
+El campo `driver` de cada store debe coincidir con su tipo. `Stores` crea
+las cinco configuraciones por defecto. Puedes pasar `None` para deshabilitar
+Redis, Memcached o database. Memory solo tiene el nombre fijo del driver y
+se puede seleccionar incluso si su configuración es `None`.
 
-Usa locks de caché para reducir trabajo duplicado. Para invariantes de saldo, inventario o unicidad, utiliza transacciones o constraints en el sistema persistente. No se incluye renovación automática de leases ni fencing tokens.
+La aplicación admite `app.withConfigCache(...)` antes de bloquear la
+configuración de arranque. En una carga nueva, la aplicación combina primero
+esos campos y después aplica los campos coincidentes de las dataclasses de
+configuración detectadas, incluida la plantilla `BootstrapCache`. Al reutilizar
+un bootstrap compilado puede mantenerse la configuración anterior. Aplica
+los cambios al iniciar la aplicación, porque el gestor ya resuelto conserva
+su configuración y sus repositorios.
+[Entidades del núcleo](../../../foundation/config/cache/__init__.py) ·
+[Configuración de la plantilla](../../../../config/cache.py) ·
+[Configuración de la aplicación](../../../foundation/docs/es/configuration.md)
 
-
-### Proteger una sección crítica
+Este ejemplo independiente valida la configuración sin abrir un backend.
 
 ```python
-import asyncio
+from orionis.foundation.config.cache import Cache as CacheConfig
 
-from orionis.cache import CacheRepository
-from orionis.cache.stores.memory import build
-
-
-async def main() -> None:
-    cache = CacheRepository(build())
-    async with cache.lock("inventory:7", timeout=2):
-        current = await cache.get("inventory:7") or 0
-        await cache.set("inventory:7", current + 1)
-    print(await cache.get("inventory:7"))  # 1
-
-
-asyncio.run(main())
+settings = CacheConfig(
+    default=" MEMORY ",
+    prefix="catalog",
+    stores={"file": {"path": "storage/framework/cache/catalog"}},
+)
+assert settings.default == "memory"
+assert settings.prefix == "catalog"
+assert settings.stores.file.path == "storage/framework/cache/catalog"
 ```
 
-Para memory esto usa el `RedLock` basado en lease de aiocache y coordina usuarios de la misma instancia backend. Las instancias memory independientes no comparten eventos de notificación del lock; el vencimiento del lease aún puede admitir varios llamadores.
+### Preparar un store de base de datos
 
-## Configuración
+Usa una conexión que haga cumplir las restricciones de unicidad. El backend
+rechaza motores que carecen de esa capacidad, incluido Redshift. Usa nombres
+de tabla distintos para las entradas y los locks en la misma conexión y
+reserva esas tablas para esta caché. Orionis las crea en el primer uso según
+las reglas de prefijos de la conexión. La conexión debe
+poder consultar el esquema y crear las tablas faltantes. Para prepararlas
+explícitamente al desplegar, ejecuta este comando en la raíz de la aplicación.
 
-| Clave | Variable de entorno | Valor predeterminado |
-|---|---|---|
-| `cache.default` | `CACHE_STORE` | `file` |
-| `cache.prefix` | `CACHE_PREFIX` | vacío |
-| `cache.stores.file.path` | `CACHE_FILE_PATH` | `storage/framework/cache/data` |
-| `cache.stores.redis.endpoint/port/db/password` | `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB`, `REDIS_PASSWORD` | `127.0.0.1`, `6379`, `0`, `None` |
-| `cache.stores.memcached.endpoint/port` | `MEMCACHED_HOST`, `MEMCACHED_PORT` | `127.0.0.1`, `11211` |
-| `cache.stores.database.connection` | `DB_CACHE_CONNECTION` | conexión DB predeterminada |
-| `cache.stores.database.table` | `DB_CACHE_TABLE` | `cache` |
-| `cache.stores.database.lock_table` | `DB_CACHE_LOCK_TABLE` | `cache_locks` |
+```shell
+python -B reactor cache:migrate
+```
 
-Las rutas file relativas se resuelven contra `app.basePath`. Las entidades validan nombres de driver y opciones durante la preparación.
+El comando usa el store database configurado con independencia del store
+predeterminado. Crea las tablas faltantes, conserva los datos existentes y usa
+el mismo esquema que la inicialización diferida. El historial de migraciones
+de la aplicación se gestiona por separado. El comando devuelve `0` si termina
+correctamente y `1` si falta la configuración del store o falla
+la base de datos. Para cambios en un esquema existente, usa las migraciones
+normales de base de datos.
+[Comandos de almacenamiento interno](../../../database/docs/es/migrations-and-seeders.md#preparar-tablas-internas-del-framework) ·
+[Implementación del comando](../../../console/commands/cache/migrate.py)
 
+## Coordinar la regeneración con locks
 
-El `BootstrapCache` incluido usa prefijo vacío; la entidad base `Cache` usa `orionis` cuando se construye directamente sin override. Verifica qué configuración crea tu aplicación.
+`CacheRepository.lock(key, timeout=None)` devuelve un gestor de contexto
+asíncrono. La adquisición ocurre al entrar en `async with`. El contexto
+entrega la propia instancia de `CacheLock` e intenta liberarla al salir.
+`Cache.lock(...)` usa el store predeterminado. Llama a `await Cache.pin()`
+antes de esperar que `Cache.store()` o `Cache.lock()` devuelvan el objeto
+concreto directamente. Un `async with Cache.lock(...)` sin fijar la fachada
+también puede resolverla al entrar. Usa el mismo prefijo y clave de lock para
+los llamadores que deban coordinarse.
 
+| Backend | Aplicación de `timeout` |
+| --- | --- |
+| `file` | Tiempo límite en segundos para adquirir el lock. `None` espera indefinidamente. Una espera finita puede lanzar `TimeoutError`. El lock sigue activo hasta salir del contexto. |
+| `database` | Un valor finito fija el tiempo de espera y la duración del lease. Con `None` la espera es indefinida y el lease dura diez segundos. Se sondea cada 0,05 segundos y puede lanzarse `TimeoutError`. Solo el propietario cuyo token coincide puede eliminar la fila. |
+| `memory`, `redis`, `memcached` | Duración del lease en segundos, diez por defecto con `None`. aiocache puede dejar pasar a quien espera sin volver a adquirir el lease. |
 
-## Integración con Orionis
+La expiración del lease de database usa el reloj de pared y el tiempo de
+espera se mide con el reloj del bucle de eventos. Si el lease vence, otro
+llamador puede entrar mientras el cuerpo anterior sigue en ejecución.
+Redis comprueba el token al liberar, pero `lock()` puede avanzar en otro
+proceso al faltar una notificación local. En Memcached, la liberación puede
+borrar el lease de un sucesor al vencer el anterior. Usa estos locks para
+reducir trabajo duplicado de caché. Protege las invariantes de negocio con
+transacciones o restricciones. Los locks de caché carecen de renovación
+automática del lease y de tokens de fencing.
 
-`CacheProvider` es diferible: el contenedor registra el manager singleton cuando se necesita `ICacheManager` y después fija la fachada `Cache`. El store database obtiene su conexión mediante `ConnectionResolver`. Los stores file y database serializan mediante JSON de msgspec.
+`remember()` puede calcular varias veces una misma clave ausente. Haz que
+cada llamador adquiera el mismo lock y vuelva a consultar el valor dentro
+del bloque o usa `rememberOnce()` para agrupar consultas concurrentes en el
+mismo bucle, con el mismo backend y clave. Con un lease explícito,
+`rememberOnce()` usa para Redis un bucle de adquisición independiente con
+límite de espera y comprueba el token al liberar. `wait_timeout` se aplica
+por separado a cada fase de espera y limpieza en Redis. Los demás stores
+conservan las garantías de su backend. [Agrupación de consultas](caching-values.md)
 
-El paquete también se usa en compilación del framework y otros módulos con estado almacenado. Importar `orionis.cache` no construye un backend ni conecta un servicio.
-
-
-
-## Errores y casos límite
-
-- Ausencia y `None` almacenado son indistinguibles mediante `get`; `remember` y `rememberOnce` los distinguen en los stores JSON de Orionis. Un backend propio debe conservar la ausencia separadamente para ofrecer la misma garantía.
-- `clear()` vacía el namespace del backend y no filtra por prefijo.
-- `pull` es lectura seguida de eliminación, no una primitiva backend atómica.
-- Misses concurrentes de `remember` pueden ejecutar varias veces el resolver.
-- Stores inválidos o no configurados lanzan `CacheStoreException`; pueden propagarse errores de conexión, serializer y backend.
-- `add` convierte el `ValueError` de duplicado en `False`; no suprime excepciones no relacionadas.
-- Locks file/database con timeout finito pueden lanzar `TimeoutError`. El lease puede expirar durante una sección crítica larga.
-- `FileBasedCache.save` solo acepta diccionarios y actualiza su hash con un intervalo interno corto (0,5 segundos).
-
-
-
-## Rendimiento y concurrencia
-
-La creación de repositorios es diferida y se almacena por manager; los llamadores concurrentes publican un único repositorio por store. Memory es local al proceso; file desplaza operaciones bloqueantes y usa file locks/reemplazo atómico; Redis y Memcached delegan a aiocache; database asegura su esquema de forma diferida y usa operaciones DB para coordinación compartida.
-
-Los locks async de file se comparten solo dentro del mismo event loop y directorio. Database hace polling cada 0,05 segundos y usa lease predeterminado de 10 segundos sin timeout. Los demás backends usan RedLock con lease predeterminado de 10 segundos. Los métodos por lotes delegan a multi-operaciones del backend. La cancelación de operaciones individuales de archivo espera a que termine el worker activo. Los lotes completan la operación actual y se detienen antes de iniciar otra entrada. Vaciar un store memory también cancela sus temporizadores de expiración anteriores.
-
-
-
-### Fachada `Cache` y `CacheManager`
-
-Usa `from orionis.support.facades.cache import Cache` en una aplicación iniciada. `CacheProvider` registra `ICacheManager` como singleton y fija la fachada. `store(name=None)` es síncrono y devuelve un repositorio; los demás métodos delegan al store predeterminado:
+Este helper se ejecuta en una aplicación inicializada. Selecciona memory de
+forma explícita y usa un lock en torno a la consulta y la regeneración. La
+clave del ejemplo solo coordina las llamadas que usan esta instancia de
+repositorio.
 
 ```python
 from orionis.support.facades import Cache
 
 
-async def cache_example() -> None:
+async def load_listing(product_id: int) -> dict[str, int]:
     await Cache.pin()
-    repo = Cache.store("redis")
-    value = await repo.get("key")
-    await repo.set("key", value, ttl=60)
+    store = Cache.store("memory")
+    key = f"listing:{product_id}"
+    async with store.lock(f"refresh:{key}", timeout=2):
+        return await store.remember(key, 30, lambda: {"id": product_id})
 ```
 
-El provider de caché es diferible: iniciar la aplicación no necesariamente lo resuelve. Espera `Cache.pin()` antes de llamadas síncronas de la fachada como `store()`; después del pin, esas llamadas devuelven sus valores directamente. Las llamadas asíncronas normales de la fachada ya esperan la resolución del servicio.
+## Límites operativos
 
-Los nombres soportados son `file`, `memory`, `redis`, `memcached` y `database`. Un store desconocido o ausente provoca `CacheStoreException`.
+- `clear()` vacía todo el store. El prefijo califica las claves individuales
+  y los nombres de locks, pero el vaciado lo ignora. La operación vacía la
+  instancia de memoria, los archivos JSON y temporales del directorio de
+  caché, la base Redis seleccionada, el servidor Memcached o la tabla de
+  entradas SQL. El store memory también cancela los temporizadores de las
+  entradas borradas. Usa un store dedicado si necesitas vaciarlo de forma
+  independiente. En Memcached, usa segundos enteros para los TTL finitos y
+  los leases de locks.
+- Las operaciones de archivo se ejecutan en hilos de trabajo. Las
+  escrituras y eliminaciones usan locks de archivo que abarcan varios
+  procesos, y las escrituras se publican mediante reemplazo atómico. Esto
+  protege operaciones individuales. `lock()` protege un bloque solo entre
+  usuarios del mismo bucle y directorio. Las operaciones individuales
+  terminan el trabajo activo antes de propagar la cancelación. Un lote
+  cancelado termina su paso actual y se detiene antes de la siguiente
+  entrada. Los timestamps Unix de vencimiento sobreviven a reinicios. Los
+  timestamps monotónicos antiguos se interpretan sin conversión.
+- La liberación de un lock puede fallar. Cuando el cuerpo ya ha fallado,
+  Orionis conserva esa excepción y reporta el fallo de liberación mediante
+  un runtime de fallos activo. Un fallo al liberar tras completar el cuerpo
+  puede propagarse.
+- Resolver un store no comprueba la disponibilidad de un servicio remoto.
+  Los repositorios se reutilizan y sus clientes siguen el ciclo de vida
+  del backend seleccionado. El gestor carece de un método público para
+  cerrar un store individual.
 
-### API de extensión
-
-`ICacheManager`, `ICacheRepository` e `IFileBasedCache` definen contratos sustituibles. Backends personalizados entregados a `CacheRepository` deben proporcionar los métodos estilo aiocache utilizados (`get`, `set`, `exists`, `delete`, lotes, `add` e `increment`).
-
-## Referencia de implementación para extensiones
-
-| Área | Responsabilidad |
-|---|---|
-| `cache_manager.py`, `provider.py` | Construcción/reutilización de stores, proxy predeterminado y registro de fachada/contenedor. |
-| `repository.py` | Operaciones async uniformes y prefijos. |
-| `stores/` | Backends memory, file, Redis, Memcached y database. |
-| `locks/` | Context manager async adaptado al backend. |
-| `serializer.py`, `serializers/` | Codificación enriquecida compatible con JSON y serializer aiocache. |
-| `file_based_cache.py` | Caché de un archivo invalidada por hash de fuentes. |
-| `contracts/`, `exceptions.py` | Interfaces de extensión y errores. |
-
----
-
-[Índice](README.md) · [database](../../../database/docs/es/README.md) · [orm](../../../orm/docs/es/README.md)
+[Índice en español](README.md) · [Store file](../../stores/file.py) ·
+[Store database](../../stores/database.py) · [Implementación de locks](../../locks/lock.py) ·
+[Leases de regeneración](../../locks/coalescing.py) · [Pruebas de locks](../../../../tests/cache/test_cache_lock.py)

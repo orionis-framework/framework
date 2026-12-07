@@ -1,140 +1,101 @@
-# Error policies and reference
+# Failure handling policies
 
-## Public API
+An application handler receives the original exception or a result that the execution owner has declared a failure. The handler selects deferred effects. The runtime completes logging, and the execution owner decides whether to request presentation. See the [API reference](api-reference.md) for interfaces and [capture and presentation](handling-exceptions.md) for the execution lifecycle.
 
-### Application handler contract
+## Register an application handler
 
-`IBaseExceptionHandler`, available from `orionis.failure.contracts.handler`, declares two abstract async methods:
+Define an importable subclass of `BaseExceptionHandler` and call `app.withExceptionHandler(YourHandler)` in bootstrap before `app.create()`. The application records the class's module and name. The framework default is `BaseExceptionHandler`. A compiled bootstrap reuses its saved handler selection until the snapshot is invalidated. [Example application handler](../../../../app/exceptions/handler.py) · [Bootstrap caching](../../../foundation/docs/en/paths-and-caching.md)
 
-| Method | Return | Responsibility |
-|---|---|---|
-| `handleFailure(exception, context)` | `FailureHandling \| None` | Receive the original exception and select deferred effects once per incident. |
-| `handleResult(value, context)` | `FailureHandling \| None` | Receive a declared failed outcome without manufacturing an exception. |
+The application builds the configured handler through the container and caches a shared instance. Its construction runs outside request and operation scopes. Keep request-specific or incident-specific state inside the hook and its callbacks. For a direct implementation of `IBaseExceptionHandler`, implement both async hooks:
 
-`BaseExceptionHandler` implements both. Its `handleFailure` returns a plan preserving default logging and HTTP/CLI presentation; its `handleResult` returns `None`. The helper `toThrowable(exception)` uses `str(exception)` for the message, preserving custom exception text and native details such as an `OSError` filename. It stringifies each original argument without adding entries to an empty argument tuple and retains the native traceback. `isExceptionIgnored(exception)` tests exact exception-class membership in `dont_catch` and rejects non-exceptions with `TypeError`.
+- `handleFailure(exception, context)` receives the original exception. Return a `FailureHandling` plan, or return `None` to deliver the event without effects.
+- `handleResult(value, context)` receives an explicitly declared failed result. The base implementation returns `None`. A custom plan can log the result and the owner still decides what to do with the result. The runtime does not request presentation for result capture.
 
-### `FailureHandling`
+## Select or suppress the default effects
 
-Import from `orionis.failure.entities`. This mutable, incident-local plan is separate from immutable context and receipts.
+| Condition | Logging selected by the base handler | Presentation selected by the base handler |
+| --- | --- | --- |
+| The exact exception class is in `dont_catch` | None | None |
+| The exception is expected or reporting is disallowed | None | Available |
+| Other exceptions | One ERROR record with the original exception and traceback | Available |
 
-| Member | Meaning |
-|---|---|
-| `logging` | Optional async callable with no arguments. The runtime owns execution. |
-| `presentation` | Optional async callable accepting keyword arguments `flow` and `request=None`. The protocol owner requests execution. |
-| `complete()` | Runs logging once; success marks `reported=True`. Repeated calls do not retry a failed callback. |
-| `present(*, flow, request=None)` | Runs presentation once and caches its result or failure. |
-| `reported`, `degraded` | Status of the plan's handling. Runtime receipts expose delivery status without retaining the plan or exception. |
+`dont_catch` defaults to an empty class-level `frozenset`. Adding a class excludes that exact type from the base effects. Subclasses must be listed separately to exclude them. The runtime still delivers the incident to the hook. Use `context.expected` when the execution owner expects the failure and presentation should remain available. Custom policies decide how to handle expected failures. The runtime gates deferred logging when reporting is disabled and marks delivery as degraded, with a stderr diagnostic for unexpected failures. [Base handler](../../base/handler.py) · [Runtime](../../runtime.py)
 
-Calling `complete()` recursively from its logging callback, or `present()` recursively from its presentation callback in the same task, raises `RuntimeError` instead of waiting on itself. Cached callback failures preserve the original exception and its first callback traceback; repeated callers do not append an ever-growing chain of previous rethrows.
+To preserve existing behavior in an override, start from the inherited plan and return it with any replacements. Leave the callbacks deferred and avoid capturing the same event inside its hook or callbacks. A custom HTTP presenter on a path delegated to the handler should return a framework response when the execution owner needs one.
 
-The handler selects callbacks and returns the plan. Runtime reporting protection wraps completion; `complete()` is not an independent emergency reporter. Presentation is deferred until the execution owner has its live request. Keep plans out of singleton attributes and never retain them across independent incidents.
+## Understand default presentation
 
-### Context, receipt, and throwable
+For HTTP, the base presenter needs the live request or a transport adapter. It walks the exception type's MRO and selects the first mapped status.
 
-`FailureContext`, `FailureReceipt`, and `Throwable` are exported from `orionis.failure.entities`.
+| Exception | Status |
+| --- | --- |
+| `AuthenticationException` | 401 |
+| `AuthorizationException` | 403 |
+| `RouteNotFound` | 404 |
+| `MethodNotAllowed` | 405 |
+| `PayloadTooLargeException` | 413 |
+| `UnsupportedMediaTypeException` | 415 |
+| `CSRFTokenMismatchException` | 419 |
 
-- `FailureContext` is immutable and contains flow, phase, operation, correlation/event identifiers, `expected`, `reporting_allowed`, and bounded scalar metadata. It does not retain transport objects. The runtime disables `reporting_allowed` when reporting resources begin closing.
-- `FailureReceipt` contains `event_id`, `delivered`, `reported`, `duplicate`, and `degraded`. Delivery does not imply logging: expected, ignored, or observation-only failures can be delivered without an ERROR record.
-- `Throwable` is frozen, keyword-only, and slotted, with `classtype`, `message`, stringified `args`, and optional native `traceback`. It does not serialize or format itself.
+Mapped responses use the framework's public error messages. With the `token` auth guard, an authentication response includes `WWW-Authenticate: Bearer`. Unmapped exceptions return a sanitized 500 with `Internal Server Error` when `app.debug` is false. These paths use `request.wantsJson()` for JSON or HTML selection. With `app.debug` true, unmapped exceptions render diagnostic HTML with the request path, method, and exception details. Choose debug mode only where those details may be disclosed. [Default responses](../../../http/default/responses.py)
 
-### Catch, facade, and runtime helpers
+The HTTP kernel observes ordinary exceptions before choosing a response. Endpoint policies and built-in paths for payload limits, validation, or a configured route fallback can supply their own response. The other paths delegate to `Catch.exception()`. For CLI, native presentation calls `Console.exception()` and returns `None`. Other execution flows can report through their own boundaries. [HTTP kernel](../../../http/kernel.py) · [Console reactor](../../../console/core/reactor.py)
 
-`Catch` is exported by `orionis.failure`; `ICatch` by `orionis.failure.contracts`. Applications normally receive `ICatch` by injection or use `orionis.support.facades.Catch`. `CatchProvider` binds the singleton service and pins the facade.
+## Customize one response while preserving the plan
 
-`Catch.exception(exception, request=None)` reads the active scope's `kernel`, captures the incident, and asks its plan for HTTP/CLI presentation. Existing incident state is reused without a second application-hook call. `Catch.capture(exception, *, context)` requires no scope and requests no presentation.
+This handler ignores the exact `PreviewAborted` class and chooses a fixed JSON 503 for `ServiceBusy` when HTTP presentation has a live request. It leaves the inherited logging callback and other presentation paths intact. Use the class in your existing bootstrap registration.
 
-`capture`, `capture_result`, and `operation` are available from `orionis.failure.runtime`. Capture requires an active post-startup runtime. Owners explicitly notify failures and retain their response, retry, recovery, and propagation behavior. A custom result plan may log, but `capture_result` does not replace the original result or render automatically.
+```python
+from typing import ClassVar
 
-`capture_nowait` submits observation without awaiting it, returning an event-loop
-task or a thread-safe future according to the caller, or `None` when observation
-is unavailable. Cancelling the returned future does not let `drain()` overtake
-cleanup of an already running report.
-If scheduling rejects a submission, the runtime closes the unstarted coroutine,
-releases its incident claim, and diagnoses the scheduling failure once.
+from orionis.failure.base import BaseExceptionHandler
+from orionis.failure.entities import FailureContext, FailureHandling
+from orionis.http.responses import JSONResponse
 
-When cleanup crosses a task boundary, an owner may pass the original receipt's
-`event_id` as `capture(..., parent_event_id=...)`. This preserves causal incident
-metadata without changing the secondary exception's Python cause or context.
-Cause lookup compares exception identity without evaluating the exception as a
-boolean. Tasks that outlive their operation do not reuse that closed operation's
-metadata or incident ledger.
 
-## Configuration and defaults
+class PreviewAborted(Exception):
+    pass
 
-There is no dedicated configuration file. Register the handler class through `app.withExceptionHandler(...)` before `create()`. The base HTTP policy reads `app.debug`:
 
-| Value | Unknown HTTP exception behavior |
-|---|---|
-| `False` | Sanitized status 500 with `Internal Server Error`. |
-| `True` | Detailed exception response with request path and method. |
+class ServiceBusy(Exception):
+    pass
 
-Known exceptions map to 401 authentication, 403 authorization, 404 route not found, 405 method not allowed, 413 payload too large, 415 unsupported media type, and 419 CSRF mismatch. HTTP mapping walks the MRO and therefore includes subclasses. Content negotiation uses `request.wantsJson()`.
 
-`dont_catch` is a class-level `frozenset` of exact classes. Matching suppresses both default logging and presentation. Subclasses are not implicitly ignored. `context.expected=True` suppresses default ERROR logging while retaining presentation. `context.reporting_allowed=False` suppresses default logger use during final shutdown; custom logging callbacks must honor this flag.
+class ExceptionHandler(BaseExceptionHandler):
+    dont_catch: ClassVar[frozenset[type[BaseException]]] = frozenset({PreviewAborted})
 
-## Failure and lifecycle boundaries
+    async def handleFailure(
+        self,
+        exception: BaseException,
+        context: FailureContext,
+    ) -> FailureHandling:
+        plan = await super().handleFailure(exception, context)
+        fallback = plan.presentation
+        if not isinstance(exception, ServiceBusy) or fallback is None:
+            return plan
 
-- Missing scope or `kernel` raises `RuntimeError` in `Catch.exception()`; use capture for observation without a scope.
-- Pass the live request or adapter for HTTP presentation. The base plan has no HTTP output without it.
-- The runtime protects hook execution and deferred logging with recursion checks, a cooperative timeout, and a bounded stderr fallback. Reporting failure can degrade delivery while allowing presentation.
-- Presentation requested through `Catch` uses the same cooperative timeout and reentry guard. A failed or internally cancelled presenter is diagnosed once on stderr and propagates the primary failure without replacing its cause. Genuine caller cancellation still propagates. Output that may have partially completed is never retried; subsequent calls reuse the failed plan.
-- Cancellation, `KeyboardInterrupt`, `SystemExit`, and `GeneratorExit` are not converted into server failures, including direct and nonblocking capture. Mixed exception groups retain their original structure when they include an ordinary failure.
-- Before activation, capture returns `None`. `create()` alone does not activate the runtime, and failures before successful startup are outside the coverage guarantee.
-- External code that consumes exceptions must notify explicitly. Orionis installs no global Python exception hooks for arbitrary external execution.
-- A failed result must be explicitly declared by its execution owner; the runtime does not infer failure from every ordinary return value.
+        async def present(*, flow: str, request: object | None = None) -> object:
+            if flow == "http" and request is not None:
+                return JSONResponse(
+                    content={"message": "Service temporarily unavailable"},
+                    status_code=503,
+                )
+            return await fallback(flow=flow, request=request)
 
-## Performance and concurrency
+        plan.presentation = present
+        return plan
+```
 
-The application reuses one prepared handler. Operation context, deduplication, and handling plans isolate incident state; completed operations release retained references. Independent operations and retry attempts are not one global incident. Constructor dependencies and custom policy must be safe for the shared handler lifetime.
+## Interpret context and callback results
 
-Shutdown closes admission of supervised work and waits for shared cleanup.
-Supervised work that has not started is cancelled before its body runs.
-An external asynchronous start waits for shutdown to finish; starting from the
-runtime's own cleanup or reporting callback raises `RuntimeError` to avoid
-waiting on itself. Synchronous activation also rejects an unfinished shutdown.
-Once shutdown finishes, the runtime can be activated again. If discarding a
-cancelled task's awaitable fails, its original cleanup exception is reported
-once with phase `cancelled_cleanup`.
+- `FailureContext` is immutable. Its flow, phase, operation, and incident identifiers describe the execution without retaining a request. Metadata keeps up to 32 entries with string keys and scalar values, truncates keys and string values, and replaces values under credential-like keys such as `token` or `authorization` with `[REDACTED]`. Put safe diagnostic values in metadata. The default logger uses the original exception, and metadata filtering does not sanitize its message or traceback.
+- `FailureHandling` is mutable and belongs to one incident. `complete()` and `present()` coordinate concurrent consumers, each running its callback at most once. Failed callbacks retain their error and first callback traceback. Calling the same action recursively from its own task raises `RuntimeError`.
+- `FailureReceipt.delivered` reflects successful delivery to the configured hook. `reported` indicates successful logging and `degraded` indicates that an effect required fallback or could not complete normally. Expected, ignored, and observation-only events can be delivered with no ERROR record.
 
-When an already running `Task` or `Future` from the same event loop is passed
-directly to `FailureRuntime.createTask()`, cancelling its supervision wrapper
-before entry still leaves `drain()` responsible for waiting for the original
-cleanup. An already cancelling task is not cancelled again, and a task already
-supervised by that runtime does not produce a duplicate failure report.
+The runtime uses a cooperative timeout for handler selection, logging and runtime-managed presentation. A failed or invalid exception hook can fall back to the base policy. A logging failure can still leave the plan available for presentation. A failed presenter is diagnosed once and the original failure propagates, preserving its cause. Genuine caller cancellation and process-control signals propagate from the reporting path. The stderr fallback omits exception messages and tracebacks. [Context](../../entities/context.py) · [Handling plan](../../entities/handling.py) · [Runtime](../../runtime.py)
 
-Incident records and identifiers are allocated on failure paths. Execution boundaries and supervised tasks still perform context and lifecycle work during successful execution; this is not a zero-overhead guarantee. Deferred logging and presentation avoid doing protocol work where the execution owner does not request it.
+## Migrate a legacy handler
 
-## Migrate a custom handler
+`BaseExceptionHandler.report()`, `handleHTTP()`, and `handleCLI()` remain available for direct calls and emit `DeprecationWarning`. Runtime and facade dispatch select the current hooks. Move exception policy into `handleFailure()`, return the inherited plan when native effects should remain, and put explicitly failed-result policy in `handleResult()`. [Handler contract](../../contracts/handler.py) · [Base handler](../../base/handler.py)
 
-The handler contract exposes only `handleFailure` and `handleResult`. `BaseExceptionHandler` retains `report`, `handleHTTP`, and `handleCLI` for direct calls and delegation through `super()`, preserving their previous behavior. These compatibility methods emit `DeprecationWarning` and will be removed in a future release.
-
-The runtime and Catch continue routing exceptions through `handleFailure`; they do not automatically invoke legacy overrides. Migrate custom handling to the two current hooks:
-
-1. Move exception policy into `handleFailure(exception, context)` and failed-result policy into `handleResult(value, context)`.
-2. Start from `plan = await super().handleFailure(exception, context)` to retain native behavior. Return that plan; awaiting and discarding it loses the deferred effects.
-3. Replace logging or presentation by assigning async callbacks to the plan. Preserve the inherited presentation callback when other flows still need it. Use `context.reporting_allowed` when adding logging.
-4. Keep callback state local to the incident. Let the runtime complete logging and the protocol owner request presentation. Do not call capture again from either hook.
-
-Direct implementations of `IBaseExceptionHandler` must implement both abstract methods and may return `None` for observation without effects. The base `handleResult` returns `None`, so delegating overrides should return its result too.
-
-Orionis requires Python 3.14+ and uses its HTTP, auth, logging, console, and container services without adding a separate third-party dependency for this module.
-
-## Module structure
-
-| Path | Responsibility |
-|---|---|
-| `catch.py` | Capture and presentation dispatch using the selected incident plan. |
-| `runtime.py` | Post-startup activation, protected completion, capture, supervision, and deduplication. |
-| `entities/context.py` | Immutable context and delivery receipt. |
-| `entities/handling.py` | Deferred logging and cached presentation for one incident. |
-| `base/handler.py` | Default policy selected through the two application hooks. |
-| `entities/throwable.py` | Structured exception record with native traceback. |
-| `enums/kernel_type.py` | `CONSOLE` and `HTTP` scope markers. |
-| `contracts/` | Catch and two-hook handler interfaces. |
-| `provider.py` | Singleton binding and facade pinning. |
-
-## Sources and next steps
-
-[Handler contract](../../contracts/handler.py) · [Base handler](../../base/handler.py) · [Handling plan](../../entities/handling.py) · [Context](../../entities/context.py)
-
-[Return to the module index](README.md).
+[Return to the module index](README.md) · [Español](../es/policies-and-reference.md)

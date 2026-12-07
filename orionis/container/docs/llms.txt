@@ -1,0 +1,79 @@
+# orionis.container
+
+> Orionis Framework's dependency injection container for class and alias resolution, callable invocation, application providers, and context-local services. Requires Python 3.14 or later.
+
+### Architecture
+
+- `Container` implements `IContainer` and owns bindings and singleton instances. Each concrete container class has one container instance. For application services, `Application` extends it and drives the provider lifecycle.
+- A `Binding` associates a contract class with a concrete class and a lifetime. Optional aliases address the same contract key. `ScopeManager` holds scoped values in an async context that child tasks can inherit.
+- Types in runtime annotations drive dependency injection. Providers register services and can start them asynchronously. A facade forwards member access to a service in the application or active scope.
+
+### Public entry points
+
+- Import `Container` from `orionis.container.container` and `IContainer` from `orionis.container.contracts.container`.
+- Register a class with `transient(abstract, concrete, *, alias=None, override=False)`, `singleton(...)`, or `scoped(...)`. Pass `None` as the contract to register under the concrete type. For a prebuilt object use `instance(abstract, instance, *, alias=None, override=False)`.
+- Await `make(key, *args, **kwargs)` to resolve a type or registered alias, `build(type_, *args, **kwargs)` to instantiate that class, `invoke(fn, *args, **kwargs)` for function injection, or `call(instance, method_name, *args, **kwargs)` for method injection. `bound(key)` is synchronous.
+- Use `async with container.beginScope() as scope:`. The scope exposes `isActive`, `set(key, value)`, `await get(key)`, `await resolve(key)`, and `clear()`.
+- Import `ServiceProvider` and `DeferrableProvider` from `orionis.container.providers`. Implement synchronous `register()` and asynchronous `boot()` as needed. A deferred provider also implements the class method `provides()` with its class and alias keys.
+- Import `Facade` and `ScopedFacade` from `orionis.container.facades.facade`. Set the key with `getFacadeAccessor()`. Import `CircularDependencyException` from `orionis.container.exceptions`.
+
+### Operational rules for coding agents
+
+- Prefer the public methods and verify signatures in the reference before generating code. Invocation plans, provider caches, creation locks, and the scope context variable are implementation details.
+- `make()` respects bindings and caches and can construct an unbound class. Unknown aliases raise `ValueError`. `build()` constructs the exact supplied class even when a binding exists. `bound()` checks installed registrations and current scope entries without activating deferred providers.
+- Use explicit arguments for runtime data, and import dependency classes where annotations can resolve them. Check the binding and invocation guide for omissions, defaults, and which callables injection supports.
+- Each transient resolution creates a new instance. Singleton instances are cached per container and scoped instances per active scope. `instance()` writes into the current scope when present, otherwise it registers a singleton. A scoped instance can shadow a global binding.
+- Keep child work inside its scope. Child tasks may inherit the same scope and retain a closed reference after exit. The scope clears cached values and closes stored unstarted native coroutines. Manage resource cleanup and externally supplied tasks in their owner.
+- Use `Application` to discover and boot providers. Check `areProvidersBooted` for eager hook completion or await `app.boot()` in a headless entry point. A deferred binding starts through resolution. An independent resolver can wait for that provider's boot.
+- Use `await SomeFacade.method(...)` for ordinary unpinned facade calls. Reserve `pin()` for a service whose instance may persist on the facade class. `ScopedFacade` accesses an already published value in an active scope. Resolve a lazy scoped binding within the scope before using its scoped facade.
+
+### Minimal example
+
+```python
+import asyncio
+
+from orionis.container.container import Container
+
+
+class ExampleContainer(Container):
+    pass
+
+
+class RequestState:
+    pass
+
+
+def handle(state: RequestState) -> RequestState:
+    return state
+
+
+async def main() -> None:
+    container = ExampleContainer()
+    container.scoped(None, RequestState, alias="request.state")
+
+    async with container.beginScope():
+        state = await container.make("request.state")
+        assert await container.invoke(handle) is state
+
+    async with container.beginScope():
+        assert await container.make(RequestState) is not state
+
+
+asyncio.run(main())
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Entry points and architecture.
+- [Bindings and invocation](en/bindings-and-invocation.md): Registration, aliases, and runtime dependency injection.
+- [Providers and facades](en/providers-and-facades.md): Application startup, deferred activation, and facade dispatch.
+- [Scopes and concurrency](en/scopes-and-concurrency.md): Scope inheritance, cleanup, and concurrent resolution.
+- [API reference](en/api-reference.md): Import paths, signatures, defaults, and exceptions.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Arquitectura y recorrido de la documentación.
+- [Registro e invocación](es/bindings-and-invocation.md): Registro, alias e inyección de dependencias.
+- [Proveedores y fachadas](es/providers-and-facades.md): Inicio de la aplicación, activación diferida y acceso mediante fachadas.
+- [Ámbitos y concurrencia](es/scopes-and-concurrency.md): Herencia de contexto, limpieza y resolución concurrente.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, valores predeterminados y excepciones.

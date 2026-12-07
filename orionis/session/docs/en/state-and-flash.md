@@ -1,5 +1,7 @@
 # User state and form flash data
 
+[Session index](README.md) · [Español](../es/state-and-flash.md)
+
 Use sessions for small preferences or temporary browser state. Data outlives one request object, but sessions are not permanent domain storage. Avoid passwords, secrets and complete ORM objects.
 
 ## Accessing state from a handler
@@ -14,7 +16,12 @@ async def choose_theme(session: ISession):
     return response.redirect("/settings", 303).withFlash("notice", "Theme saved")
 ```
 
-Injection requires an active web scope. Alternatively, `from orionis.support.facades import Session` resolves the same contract. `get`, `put`, `has`, `forget`, `clear` and `all` are synchronous: do not add `await`. Store and manager operations are asynchronous.
+The web middleware binds `ISession` in the active scope and attaches the
+same object to `request.state.session` before CSRF checks and session
+identity resolution. The `Session` facade from `orionis.support.facades`
+uses that binding. Booting an application alone does not provide it to a
+CLI job or a stateless API route. State methods are synchronous; see the
+[API reference](api-reference.md) for return values.
 
 ```python
 from orionis.session.session import Session
@@ -46,9 +53,28 @@ assert session.getOldInput("password") is None
 assert session.getErrors() == {"email": ["Already registered"]}
 ```
 
-`flashInput` filters known credential and CSRF field names. Exclude application-specific secrets yourself. `flashErrors` accepts mappings or validation exceptions and normalizes values into lists of strings, preserving scalar messages such as `0` and `False`. A missing or `None` message in a single validation failure becomes an empty string. Repeated writes to reserved bags merge.
+Use `getFlash(key, default=None)` for flash, not `get(key)`. Reading flash
+does not consume it; a value flashed again takes precedence over the old
+value. `flashInput` excludes six **top-level, case-sensitive** names:
+`_csrf`, `csrf_token`, `current_password`, `new_password`, `password`,
+`password_confirmation`. It does not recursively redact values. Prefer
+passing only form fields the next page needs.
 
-Response `withInput`, `withErrors` and `withFlash` queue the same data for middleware to apply; do not write it twice. Sessions expose `setPreviousUrl`/`getPreviousUrl`; the web layer updates navigation only for eligible requests/responses. Redirect-back flows must check safe destinations through HTTP helpers rather than trust arbitrary `Referer` input.
+`flashErrors` accepts a mapping or a validation exception. It extracts
+`message` from structured details and returns lists of strings through
+`getErrors()`; rule codes are not part of this presentation format.
+Scalar `0` and `False` are preserved as text. A missing or `None` message
+on a single failure object becomes an empty string. Repeated input/error
+bags merge **within the current request**, replacing an existing field's
+value rather than appending to it. They do not merge with last request's bag.
+
+Response `withInput`, `withErrors` and `withFlash` queue data for middleware
+to apply before saving; do not write it twice. With tracking enabled, a
+`GET` or `HEAD` with a 2xx response that is neither AJAX nor requesting
+JSON records `request.url` as the previous URL. This **is a write**: even
+a read-only handler can result in a new session and cookie. Form submissions,
+redirects and error responses do not replace the last successful page.
+Use HTTP's redirect-back helpers rather than trusting an arbitrary `Referer`.
 
 ## Lifetime and testing
 

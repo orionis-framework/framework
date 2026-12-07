@@ -1,16 +1,18 @@
 # Logging
 
-The logger records application events in UTF-8 files with one active channel and severity filtering.
+Use `Log` or an injected `ILogger` to record events from a booted Orionis application. The singleton `Logger` initializes its configured channel on first use. The default channel is `stack`, a single file without rotation.
 
-## Learning path
+| Goal | Guide |
+| --- | --- |
+| Write messages, inspect configured channels, or use the standard Python logger | [Recording events](writing-logs.md) |
+| Configure log paths, severity thresholds, rotation, and retention | [Channels and rotation](rotation-and-lifecycle.md) |
+| Size a queue, handle overload, switch channels, or close the logger safely | [Delivery and shutdown](delivery-and-shutdown.md) |
+| Look up signatures, public imports, and extension points | [API reference](api-reference.md) |
 
-1. [Recording events](writing-logs.md): facade, injection, severity, and diagnostics.
-2. [Rotation and operations](rotation-and-lifecycle.md): configuration, retention, reload, and concurrency.
+## Requirements
 
-Related: [foundation](../../../foundation/docs/en/README.md) · [failure](../../../failure/docs/en/README.md)
+Orionis requires Python 3.14 or later. The process needs write access to its configured file destinations. Set shared defaults in the application's `logging` section. Use a booted app for the facade and container integration, or construct a standalone logger explicitly and own its shutdown.
 
-## Queued logging
+Read the [Foundation manual](../../../foundation/docs/en/README.md) for runtime ownership and the [Failure manual](../../../failure/docs/en/README.md) for centralized error reporting.
 
-Set `LOG_QUEUE_CAPACITY=1024`, `Application(...).withConfigLogging(queue_capacity=1024)` or the `Logging` configuration field to move handler emission, file rotation and compression to bounded background queues. Zero (the default) retains synchronous emission. Capacity is per handler. A full queue raises `queue.Full` for every level, including critical; the framework neither silently drops nor falls back to blocking file I/O. Sink failures surface as `LoggingDeliveryError` on subsequent emission, flush or close.
-
-`await logger.aclose()` stops admission, drains accepted records and closes every handler, reporting background failures after cleanup. Application HTTP/CLI shutdown drains configured queued logging after lifecycle callbacks, including when a callback fails. Standalone loggers must be explicitly closed. These queues provide no durable delivery guarantee after process termination and do not add cross-process rotation locks.
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

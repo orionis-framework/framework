@@ -1,15 +1,18 @@
 # Localization
 
-Organize resources by locale, choose a fallback, and pass a locale explicitly when it depends on a request. Lookup, fallback, and plural selection are synchronous operations with a process-local cache.
+Use `orionis.localization` for translated messages, plural selection, and literal placeholder replacement. The configured `ITranslator` and the `Lang` facade use the same application translator. Each lookup is synchronous, including cache misses that read catalog files.
 
-## Learning path
+| Goal | Guide |
+| --- | --- |
+| Look up messages, choose plurals, or translate in a Jinja template | [Translating content](translating-content.md) |
+| Publish JSON resources, check discovery, or refresh cached catalogs | [Catalogs and cache](catalogs.md) |
+| Choose a locale per request or format dates using the app timezone | [Locales and dates](locales-and-dates.md) |
+| Look up public signatures, defaults, and errors | [API reference](api-reference.md) |
 
-1. [Publishing and translating localized content](translating-content.md): prerequisites, progressive usage, configuration, integration, failures, and public reference.
+## Requirements
 
-The file examples use the application's `resources/lang/en.json` and `resources/lang/es.json`; the memory examples run independently. Facades require a booted Orionis application and its providers.
+Orionis requires Python 3.14 or later. Use a booted application for `Lang`, injected translation services, and the standard Jinja helpers. A directly constructed `Translator` can run independently with either file-backed or in-memory catalogs. The file loader expects UTF-8 JSON objects.
 
-Related: [view](../../../view/docs/en/README.md) · [foundation](../../../foundation/docs/en/README.md)
+Read the [Foundation manual](../../../foundation/docs/en/README.md) for application configuration and the [View manual](../../../view/docs/en/README.md) for template rendering.
 
-## Cache limits
-
-`TranslationRepository(loader, max_locales=256, negative_ttl=30)` bounds both successful and missing locale maps. LRU eviction releases the oldest unused map; empty maps are retried after 30 seconds by default. Hits refresh recency. `forget`, `flush` and existing reload APIs still invalidate explicitly. Positive maps do not watch files; preload required locales during bootstrap because loading remains synchronous.
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

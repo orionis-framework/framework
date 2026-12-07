@@ -1,0 +1,62 @@
+# Orionis HTTP Sessions
+
+> Server-side per-browser state, one-request flash and cookie lifecycle.
+> The cookie holds an opaque ID, not serialized application state.
+
+## Application pattern
+
+```python
+from orionis.http import response
+from orionis.session.contracts import ISession
+
+
+async def choose_language(session: ISession):
+    session.put("language", "es")
+    return response.redirect("/settings", 303).withFlash("notice", "Saved")
+```
+
+Use in a web handler with session middleware. On the redirected request,
+`session.get("language")` reads persistent state; `session.getFlash("notice")`
+reads the notice. Both calls are synchronous. No explicit save is needed.
+
+## Imports and lifecycle
+
+- Inject `ISession` or import the scoped `Session` facade from
+  `orionis.support.facades`. Boot alone does not provide a session: the
+  active scope must contain the binding. For a state-only test, import
+  `Session` from `orionis.session.session`. For settings use `Session as
+  SessionConfig` from `orionis.foundation.config.session`. The module root
+  does not re-export these classes.
+- Middleware restores a live record or allocates an unstarted session, ages
+  flash, binds the state and attaches it to `request.state.session`. A first
+  changed write allocates an ID. Response flash and eligible previous-URL
+  tracking are applied before persistence. A read alone does not activate
+  state, but middleware can write during an otherwise read-only request.
+- `get`, `put`, `has`, `forget`, `clear`, `all`, flash helpers, `regenerate`
+  and `invalidate` are synchronous. Only the manager/store operations and
+  facade `resolve()` need `await`. Do not call private lifecycle helpers or
+  retain a request binding for background work. `all()` copies only the outer
+  mapping and includes internal bags.
+- `regenerate()` requests rotation **at save**; `invalidate()` clears data
+  and requests deletion and cookie expiry. `clear()` alone does not revoke
+  an ID. Use Auth for login/logout. Flash input filtering is top-level only;
+  pass an allowlist of fields to repopulate, not arbitrary request bodies.
+- Configure `session.driver` (`memory`, `file`, `cache`, `database`).
+  `lifetime` is minutes; `renewal_interval` is seconds. Zero renews every
+  started session on save; a positive interval can skip unchanged scalar
+  state and its cookie refresh. Flash aging and mutable payloads still write.
+  Keep cookie policy, HTTPS and CSRF protections aligned.
+- `ISessionStore` (`orionis.session.contracts`) has async `read`, `write`,
+  `update`, `delete`, `gc`. The manager writes new IDs and conditionally updates
+  restored ones; never upsert after a failed update. Concurrent live writes
+  do not merge. A memory store is not cross-worker storage. The SQL store
+  needs an enforced primary key; `session:migrate` prepares the configured table.
+  Do not assume encryption, automatic migration or a universal backend error.
+
+## Documentation map
+
+- [State and flash](en/state-and-flash.md): request binding, forms, flash aging and navigation.
+- [Configuration and security](en/configuration-and-security.md): settings, defaults, renewals, rotation and exceptional exits.
+- [Stores and concurrency](en/stores-and-concurrency.md): expiry, cleanup, conditional updates and SQL preparation.
+- [API reference](en/api-reference.md): public signatures, sync/async boundaries, ownership and errors.
+- [Manual en español](es/README.md): equivalent guides in Spanish.

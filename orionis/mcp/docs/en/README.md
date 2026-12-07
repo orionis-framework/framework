@@ -1,13 +1,20 @@
 # Native MCP servers
 
-Orionis declares tools, resources and prompts as Python classes and compiles their contract once for HTTP, STDIO and tests. This checkout implements protocol `2026-07-28`, the only value in `SUPPORTED_VERSIONS`; check compatibility with your intended client.
+Declare typed tools, resources, and prompts as Python classes. Orionis compiles the registered declarations, validates each call, and resolves handlers in a container scope. Native HTTP and STDIO share the dispatcher with `McpTestClient`.
 
-1. [Your first server and typed tools](servers-and-tools.md).
-2. [Resources, URI templates and prompts](resources-and-prompts.md).
-3. [Content, serialization and metadata](responses-and-content.md).
-4. [HTTP, STDIO and configuration](transports-and-configuration.md).
-5. [Progress, continuation, subscriptions and extensions](advanced-workflows.md).
+| Goal | Guide |
+| --- | --- |
+| Build a server and test its tools and access rules | [Servers and tools](servers-and-tools.md) |
+| Publish a resource or prompt and list a catalog | [Resources and prompts](resources-and-prompts.md) |
+| Return content, structured values, or metadata | [Responses and content](responses-and-content.md) |
+| Register endpoints, select a transport, and configure limits | [Transports and configuration](transports-and-configuration.md) |
+| Report progress, resume a call, subscribe, or add an extension | [Advanced workflows](advanced-workflows.md) |
+| Look up public imports, signatures, and lifecycle methods | [API reference](api-reference.md) |
 
-Requires Python 3.14+, schemas/msgspec for typed contracts and a booted application for transport registration. Examples using `compile_server` and `McpTestClient(Container(), ServerClass)` work without a server or external data. RFC 6570 expansion uses the declared `uritemplate` dependency; publishing resources does not implicitly grant filesystem access.
+## Requirements
 
-Each call has independent context. Descriptive annotations never replace [authentication/authorization](../../../auth/docs/en/README.md). Web endpoints use the [HTTP kernel](../../../http/docs/en/README.md) and handlers use the [container](../../../container/docs/en/README.md).
+Orionis requires Python 3.14 or later. This checkout supports protocol revision `2026-07-28`. Use the application boot sequence for HTTP or STDIO registration. For testing a declaration, use `McpTestClient` with a container that supplies its dependencies.
+
+See the [HTTP manual](../../../http/docs/en/README.md) for endpoint middleware, the [auth manual](../../../auth/docs/en/README.md) for access rules, and [MCP testing](../../../test/docs/en/mcp-testing.md) for in-process tests.
+
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

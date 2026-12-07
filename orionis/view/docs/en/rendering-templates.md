@@ -1,15 +1,6 @@
 # Rendering pages and HTML responses
 
-View renders server-side HTML with async Jinja2 and returns an Orionis response.
-
-## Requirements
-
-- Python 3.14 or newer.
-- At least one configured template directory; the default is `resources/views` relative to the application base path.
-- A bootstrapped Orionis application for the facade and service-backed template globals.
-- Jinja2, MarkupSafe, Markdown, and msgspec as installed by the project dependencies.
-
-
+[View index](README.md) · [API reference](api-reference.md) · [Español](../es/rendering-templates.md)
 
 ## Quick start
 
@@ -21,7 +12,9 @@ Create `resources/views/users/profile.html`:
 <a href="{{ route('users.edit', id=user.id) }}">Edit</a>
 ```
 
-Return it from an async controller:
+Return it from an async controller in a booted application. This template
+expects a `user` with `name` and `id`, and a named `users.edit` route with
+an `id` path parameter:
 
 ```python
 from orionis.support.facades import View
@@ -40,6 +33,14 @@ async def profile(user):
 A pending response retains a context dict and mutable queues. Create one per operation, pass prepared data, and avoid sharing it across requests. Awaiting the same object twice renders twice and may apply flash again. It is not a memoized promise. `make()` also does not check template existence.
 
 Dot notation omits the extension: `users.profile` looks for `users/profile.html`. For an explicit extension use `/`, such as `users/profile.j2`; `users.profile.html` is transformed as a dotted identifier, not as a path with an extension. `{% extends %}` and `{% include %}` names belong to Jinja and must use actual paths including extensions.
+
+Even a top-level `View.make("welcome.html")` is interpreted as a dotted
+identifier (`welcome/html.html`). Use `"welcome"` for `welcome.html`.
+A slash path keeps its final extension or gains `.html` when it has none.
+For a GET page requiring no controller variables, register
+`Route.view("/welcome", "welcome")` from `orionis.support.facades` in
+your route file. `Route.view` registers a route; `response.view` prepares
+a response, not a route.
 
 ### Configure the HTTP response
 
@@ -146,12 +147,14 @@ assert html == "Hello Ada!"
 ```python
 import asyncio
 
+from markupsafe import escape
+from orionis.view.contracts.engine import IViewEngine
 from orionis.view.factory import ViewFactory
 
 
-class Engine:
+class Engine(IViewEngine):
     async def render(self, template: str, context: dict) -> str:
-        return f"<h1>{context['title']}</h1>"
+        return f"<h1>{escape(context['title'])}</h1>"
 
 
 pending = ViewFactory(Engine()).make("pages.home", title="Welcome")
@@ -163,14 +166,8 @@ assert response.getHeader("X-Page") == ["home"]
 assert response.getHeader("X-Orionis-Render") == ["SSR"]
 ```
 
-### Rendering API
-
-- `View.make(template, *, status_code=200, headers=None, background=None, context=None, **variables) -> PendingView`: primary facade API after application boot.
-- `ViewFactory.make(...) -> PendingView`: injectable equivalent with the same arguments.
-- `PendingView.render() -> HTMLResponse`: explicit async render; awaiting the pending object is equivalent.
-- `PendingView.withStatusCode(status_code)`, `withHeaders(headers)`, and `withBackground(background)`: queue HTTP response changes and return the pending view.
-- `PendingView.withFlash(key, value=None)`, `withInput(values)`, and `withErrors(errors)`: queue session flash state.
-- `IViewFactory`, `IViewEngine`, and `IViewEnvironment`: contracts for application extensions and alternate implementations.
+See the [API reference](api-reference.md) for all three contracts and the
+order in which preparation, rendering and HTTP errors become observable.
 
 ---
 

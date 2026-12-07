@@ -1,6 +1,8 @@
-# Auditoría documental de la FASE 1
+# Auditoría documental histórica
 
-Revisión del 14 de octubre de 2026 contra Orionis `0.901.0` en la raíz Git `framework/`. Esta fase reconstruye manuales y propone navegación; no publica el portal Astro. La matriz siguiente se deriva del inventario final, no de una cantidad de páginas planificada. Los conteos incluyen el README de cada idioma y este informe.
+> Este registro corresponde a la revisión del 14 de octubre de 2026 sobre Orionis `0.901.0`. Sus conteos, hallazgos, resultados de pruebas y propuesta de navegación corresponden a esa revisión. Consulta el [manual actual de Foundation](README.md).
+
+La Fase 1 reconstruyó los manuales y propuso una estructura de navegación. Las tablas conservan el inventario y los resultados registrados en ese momento. Los conteos incluyen el README de cada idioma y este informe.
 
 ## Cobertura por módulo
 
@@ -112,7 +114,7 @@ El problema de reflexión observado anteriormente en `AuthorizationSnapshot` ya 
 
 ## Navegación y preparación de FASE 2
 
-El archivo [documentation-menu.proposal.json](../../../../documentation-menu.proposal.json) está en la raíz Git real. Contiene 11 secciones principales, 115 páginas conceptuales con fuentes ES/EN y dos archivos de índice auxiliar localizados, explícitamente no publicados. El idioma predeterminado es `en`; las rutas públicas propuestas conservan el mismo sufijo tras `/en/` y `/es/`. La validación comprueba IDs, orden, parentId, slugs únicos, fuentes existentes, paridad y cobertura completa, sin páginas publicables huérfanas.
+La fase registró la propuesta como `documentation-menu.proposal.json` en la raíz del framework. Describía 11 secciones principales, 115 páginas conceptuales con fuentes ES/EN y dos índices auxiliares localizados fuera de la publicación. El idioma predeterminado era `en` y las rutas públicas propuestas compartían el mismo sufijo tras `/en/` y `/es/`. La validación cubrió IDs, orden, parentId, slugs únicos, fuentes existentes, paridad y cobertura.
 
 Los manuales usan Markdown portable y permanecen en sus módulos. Astro no se modificó: no se copiaron contenidos, no se instaló nada ni se activaron rutas o i18n. La FASE 2 deberá transformar enlaces relativos entre módulos a rutas públicas y resolver los enlaces a código/tests mediante enlaces de repositorio o una política de recursos; el JSON es una propuesta y no configuración activa de Astro. Los Markdown no requieren MDX ni componentes específicos del portal.
 

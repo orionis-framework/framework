@@ -1,12 +1,31 @@
 # Transmitir contenido y guardar uploads
 
-Controla memoria, cierre y publicación antes de aplicar streaming a archivos grandes.
+[Índice de Storage](README.md) · [Referencia de API](api-reference.md) · [English](../en/streaming-and-uploads.md)
 
 ## Elegir entre bytes, chunks y handles
 
 `read()` materializa el objeto completo. Para un consumidor incremental utiliza `async for chunk in file.readStream(chunk_size=65536)`. `writeStream()` consume un iterable async de bytes y solo pide el siguiente chunk después del trabajo correspondiente. No todas las implementaciones usan la misma cantidad de memoria: memory acumula todos los chunks; cloud spolea la entrada a un temporal antes de invocar el SDK; local escribe a un temporal y publica al finalizar.
 
-Los drivers cloud usan `SpooledTemporaryFile` para `open()`, de modo que abrir para lectura puede descargar el objeto completo antes de que puedas leerlo. `readStream()` es el camino incremental. Azure delega el tamaño de chunks al SDK e ignora `chunk_size`; no supongas límites idénticos en todos los proveedores.
+Los drivers cloud usan `SpooledTemporaryFile` para `open()`: al abrir para
+lectura pueden descargar el objeto entero antes de la primera lectura. Las
+subidas por bloques también reúnen toda la entrada antes de subirla con el
+SDK. El umbral de 8 MiB indica cuándo pasar de memoria a disco, no un
+tamaño máximo de archivo.
+
+`readStream()` es la vía incremental. Local, S3 y GCS leen primero un
+bloque solicitado y después agrupan lecturas nativas dentro de 1 MiB (al
+menos un bloque solicitado). Azure **valida** `chunk_size`, pero entrega
+los bloques de su SDK: después del primero agrupa hasta 16 y se detiene
+cuando el total alcanza 1 MiB. Un bloque del SDK puede superar ese tamaño
+o estar vacío. No hay un productor adelantando lecturas mientras el
+consumidor está en pausa.
+
+Con un handle abierto, `async for chunk in stream.chunks(65536, buffer_size=1048576)`
+lee desde la posición actual. No lo mezcles con `seek`, escrituras u otras
+lecturas del mismo handle. Los tamaños de bloque y buffer deben ser enteros
+positivos (no booleanos); un tamaño inválido produce `ValueError` durante
+la iteración. Configura timeouts adecuados en el SDK: la cancelación espera
+el trabajo nativo activo en vez de terminarlo por la fuerza.
 
 `open()` es síncrono y devuelve un handle lazy con operaciones async. Los modos son `rb`, `wb`, `ab`, `rb+`, `wb+` y `ab+`; los modos de texto no están admitidos. Usa siempre `async with` para cerrar. En memory/cloud los modos de escritura publican al cerrar: cerrar después de una excepción también puede ejecutar flush. Un handle no es una transacción ni ofrece rollback. En local `open("wb")` utiliza el archivo directamente; si necesitas publicación atómica de contenido completo, utiliza `write()`/`writeStream()`.
 
@@ -65,6 +84,24 @@ asyncio.run(example())
 ```
 
 Si fallan tanto el cuerpo del contexto como la persistencia al cerrar, se propaga el error original del cuerpo y los errores de limpieza se envían al runtime central de fallos. Cerrar correctamente tampoco revierte el contenido tras un error del cuerpo.
+
+En una transferencia entre dos discos, el llamador controla el iterador de
+origen. `aclosing` lo libera aunque el destino deje de consumir o falle:
+
+```python
+from contextlib import aclosing
+from orionis.storage.contracts import IDisk, IFile
+
+
+async def copy_report(source: IDisk, destination: IDisk) -> IFile:
+    report = source.file("reports/monthly.csv")
+    async with aclosing(report.readStream()) as chunks:
+        return await destination.file("archive/monthly.csv").writeStream(chunks)
+```
+
+El ejemplo usa los generadores asíncronos de los drivers incluidos. Solo
+transfiere el contenido: no copia metadatos ni visibilidad, no elimina el
+origen y no hay una transacción entre discos.
 
 ## Persistir una carga HTTP
 

@@ -1,5 +1,11 @@
 # Contributing to the framework core
 
+Start with [the index](INDEX.md) for the task's component references. Read the
+component's `docs/llms.txt` and the applicable manual topics, then verify them
+against the contract, implementation and public tests in this checkout.
+Use [Application](APPLICATION.md) as well when the change affects application
+code or generated files.
+
 ## Public interfaces and runtime behavior
 
 - Locate the implementation, its contract, public imports and tests before
@@ -55,17 +61,25 @@ conventions live in `tests/http/test_conventions.py`.
    Report actual platform and suite results. Real-backend coverage requires an
    identified test connection and verified fixtures. See
    `.github/workflows/test.yml` and `.github/scripts/run_tests.py`.
-3. For distribution resource changes, inspect the artifacts produced by
-   `uv build`, then verify the installed wheel from outside the checkout.
+3. For distribution resource changes, run `uv build` and check both the source
+   distribution and the wheel for the guides, component `docs/llms.txt` files
+   and all Markdown topics in both languages under each module's `docs/`
+   directory. Compare their paths and contents with the checkout.
    `pyproject.toml`, `MANIFEST.in` and `setup.py` define package discovery,
-   resource inclusion and config-template generation. For changes to the
-   published API reference, `.github/workflows/pages.yml` validates it with
+   resource inclusion and config-template generation. Install the wheel into
+   a disposable environment and use the reader from outside the checkout to
+   open the index, a component summary and a localized topic. Check the
+   printed version and confirm that the origin belongs to the wheel installed
+   in that environment. For changes to the published API reference,
+   `.github/workflows/pages.yml` validates it with
    `python -m resources.docs.pydoctor.validate --published docs`.
 
-When a framework change revises an instruction in these guides, update the
-affected guide and its source references in the same change. Update the
-reading order in [the index](INDEX.md) when adding or moving a guide. Run
-the focused checks from the checkout root using the project interpreter.
+When a public API, command or convention changes, update the affected
+component's English and Spanish topics and any affected instructions in its
+`llms.txt`. Use these guides for reading order and cross-component decisions.
+Keep technical reference material in the component manuals. Update
+[the index](INDEX.md) when adding or moving a guide or component. Run the
+focused checks from the checkout root using the project interpreter.
 
 ```shell
 python -B -m unittest discover -s tests/docs -p test_agent_guidelines.py

@@ -1,125 +1,162 @@
 # Connecting synchronous and asynchronous code
 
-`Loop` provides event-loop ownership, task scheduling, and callable dispatch. Import it directly; no Orionis application, provider, configuration file, or external service is required.
+`Loop` coordinates asyncio loop ownership, task scheduling and callable
+dispatch. The examples run as standalone Python scripts with Orionis installed
+on Python 3.14 or later. They require no application bootstrap, provider or
+external service.
 
-## Requirements
+## Architecture
 
-- Python 3.14 or newer, as declared by the project.
-- A normal Orionis installation; there is no separate `aio` extra.
-- Outside Windows, Orionis uses `uvloop` when importable. On Windows it selects `asyncio.ProactorEventLoop` when available. Otherwise it uses the standard asyncio factory.
+The package initializer resolves and caches the public `Loop` class on first
+access. Importing the package does not start a loop, executor or application.
+The class uses asyncio for the calling thread's running loop and registration,
+`asyncio.Runner` for owned loop cleanup, and the active loop's default executor
+for synchronous callable dispatch. Internal concurrency helpers coordinate
+worker completion and disposal of abandoned results. [Package initializer](../../__init__.py) · [Loop implementation](../../loop.py)
 
-## Choose the right operation
+| Where your code runs | Operation |
+| --- | --- |
+| Script or CLI with no running loop in this thread | `Loop.run(main())` |
+| Async code calling a known coroutine function | `await main()` |
+| Async code calling a blocking or dynamically selected callable | `await Loop.execute(callback, ...)` |
+| Async code scheduling a coroutine for concurrent progress | `task = Loop.createTask(work())`, then `await task` |
+| Integration that needs an event loop object for a block | `with Loop.eventLoopContext() as loop:` |
+| Synchronous adapter with no running loop in this thread | `Loop.runSync(work())` |
 
-| Situation | Operation | Behavior |
-|---|---|---|
-| Script or CLI without a running loop | `Loop.run(main())` | Own a loop and return the coroutine's result. |
-| Already inside an async function | `await main()` | Use the current loop and its resources. |
-| Sync or async callable | `await Loop.execute(callback, ...)` | Offload synchronous execution and await asynchronous results. |
-| Concurrent work on the current loop | `task = Loop.createTask(work())` | Schedule immediately; await `task` for its result. |
-| Synchronous API without a running loop | `Loop.runSync(work())` | Use the same ownership and validation as `run`. |
-| Synchronous block requiring a managed loop | `with Loop.eventLoopContext() as loop:` | Borrow an existing loop or own a new one. |
-
-`run` and `runSync` reject a call from a thread already running an event loop. They do not move that coroutine to a private worker. A rejected coroutine remains the caller's responsibility: await it or close it.
-
-## Start a script and offload blocking work
+## Run a script and dispatch callables
 
 ```python
+from collections.abc import Coroutine
+from time import sleep
+from typing import Any
+
 from orionis.aio import Loop
 
 
-def blocking_label(value: int) -> str:
+def blocking_label(*, value: int) -> str:
+    sleep(0.01)
     return f"job-{value}"
 
 
-async def main() -> str:
-    label = await Loop.execute(blocking_label, 7)
+async def format_label(label: str) -> str:
     return label.upper()
 
 
-print(Loop.run(main()))  # JOB-7
-```
-
-`run` creates and registers an owned loop before starting the coroutine. On exit, `asyncio.Runner` cancels and drains pending tasks, finalizes asynchronous generators, shuts down the default executor, and closes that loop. A previously registered open loop is restored; a closed previous loop is not registered again. Coroutine failures and `KeyboardInterrupt` propagate to the caller.
-
-`execute` accepts a callable, rather than an already-created coroutine object. It awaits coroutine functions on the calling loop. Other callables run on that loop's default executor with a copy of the caller's `contextvars` context. Changes made to context variables inside the worker do not change the caller's context. A synchronous callable's awaitable result, including a generator-based coroutine, is then awaited on the calling loop. Ordinary generators remain ordinary returned values.
-
-Keyword arguments are forwarded unchanged:
-
-```python
-from orionis.aio import Loop
-
-
-def sync_join(*, left: str, right: str) -> str:
-    return f"{left}:{right}"
-
-
-async def async_join(*, left: str, right: str) -> str:
-    return f"{left}/{right}"
+def defer_formatting(label: str) -> Coroutine[Any, Any, str]:
+    return format_label(label)
 
 
 async def main() -> tuple[str, str]:
-    first = await Loop.execute(sync_join, left="a", right="b")
-    second = await Loop.execute(async_join, left="a", right="b")
-    return first, second
+    label = await Loop.execute(blocking_label, value=7)
+    direct = await Loop.execute(format_label, label)
+    deferred = await Loop.execute(defer_formatting, label)
+    return direct, deferred
 
 
-print(Loop.run(main()))  # ('a:b', 'a/b')
+print(Loop.run(main()))  # ('JOB-7', 'JOB-7')
 ```
 
-Cancelling the awaiting task cannot forcibly stop a synchronous callable already running in a worker. In particular, cancellation does not prove that an SMTP send or file operation did not complete. Awaitable results belong on the calling loop; do not return pending futures bound to a different loop.
+Pass the callable itself to `execute`. Functions recognized by
+`inspect.iscoroutinefunction` run on the caller's loop. Other callables go
+to its default executor. For example, a callable instance with an async
+`__call__` typically enters through the executor and returns a coroutine
+that `Loop` awaits on the caller's loop. Generator-based coroutines also
+work as awaitable worker results. An ordinary generator is returned as-is,
+so consuming it later runs its body wherever it is iterated.
 
-Queued work checks cancellation before invoking its callable. After an already-running callable finishes, an abandoned coroutine result is closed and cancellation of an abandoned future is requested on its owning loop when that loop remains open. A failed future's exception is still observed if it completes before cancellation. A late worker or cleanup exception is captured by the active Orionis failure runtime, or delivered to the loop's exception handler when no runtime is active.
+The worker starts with a copy of the caller's `contextvars` bindings. A
+worker setting a `ContextVar` does not rebind it in the caller. Mutable
+objects held by those bindings can still be shared. When returning a pending
+`asyncio.Future` from a worker, it must belong to the caller's loop for
+the caller to await it. Keep loop-bound state on its owning loop. Use
+`execute` for blocking synchronous work and keep asynchronous callables
+cooperative so they yield control to the event loop.
 
-## Schedule and observe a task
-
-`createTask` is synchronous. Retain the returned task and await it to receive its result or exception:
+## Schedule and observe work
 
 ```python
+from contextvars import ContextVar
+
 from orionis.aio import Loop
 
 
-async def fetch_total() -> int:
-    return 42
+request_id = ContextVar("request_id", default="missing")
 
 
-async def main() -> tuple[str, int]:
-    task = Loop.createTask(fetch_total(), name="fetch-total")
-    return task.get_name(), await task
+async def read_request() -> str:
+    return request_id.get()
 
 
-print(Loop.run(main()))  # ('fetch-total', 42)
+async def main() -> tuple[str, str]:
+    token = request_id.set("req-42")
+    try:
+        task = Loop.createTask(read_request(), name="read-request")
+        request_id.set("next-request")
+        return task.get_name(), await task
+    finally:
+        request_id.reset(token)
+
+
+print(Loop.run(main()))  # ('read-request', 'req-42')
 ```
 
-The task captures the creation-time context and is scheduled without waiting for a separate `await` on the factory. When an Orionis failure runtime is active, scheduling delegates to that runtime's task supervision. Otherwise it delegates to `asyncio.create_task`. Creating a task does not provide persistence or retries.
+Task creation captures the current context and schedules the coroutine.
+Keep the task and await it to observe its result or error. If you cancel
+it explicitly, await it to give cancellation and cleanup a chance to
+complete. With an active failure runtime in the current Orionis operation,
+the runtime wraps the coroutine as supervised background work, observes its
+failures and can cancel it during application shutdown. Otherwise `Loop`
+uses `asyncio.create_task`. Tasks live in memory for the current process.
+Use the [background task guide](../../../background/docs/en/README.md) for
+response-specific hooks and the [queue guide](../../../queues/docs/en/README.md)
+for persistent work.
 
 ## Own or borrow a loop
 
-The asyncio registration for the calling thread is the source of truth. `getEventLoop()` returns a running loop first, then an open registered loop, or creates and registers one. If it creates the loop, the caller owns it and must close it.
-
-`eventLoopContext()` has two distinct lifecycles:
-
-- With an open registered or running loop, it borrows that loop. It neither cancels the loop's tasks nor closes it, including when the block raises.
-- Without an open registered loop, it creates one and uses Runner cleanup on exit. Nested contexts borrow the outer loop and leave cleanup to the owner.
-
-For automatic cleanup, enter the context directly before acquiring a loop:
+`Loop.getEventLoop()` checks the running loop, then the open asyncio
+registration in the current thread. With neither, it creates and registers
+a loop and makes the caller responsible for its lifecycle. If that call has
+already registered a loop, `eventLoopContext()` borrows it. Close a loop only
+when you own it, after finishing its work. For automatic ownership, enter the
+context directly in a synchronous thread with no open loop registered.
 
 ```python
+from asyncio import AbstractEventLoop
+
 from orionis.aio import Loop
 
 
-async def calculate() -> int:
+async def calculate(expected_loop: AbstractEventLoop) -> int:
+    assert Loop.isLoopRunning()
+    assert Loop.getEventLoop() is expected_loop
     return 42
 
 
-with Loop.eventLoopContext() as loop:
-    result = loop.run_until_complete(calculate())
+with Loop.eventLoopContext() as outer:
+    assert not Loop.isLoopRunning()
+    with Loop.eventLoopContext() as inner:
+        assert inner is outer
+        result = inner.run_until_complete(calculate(inner))
+    assert not outer.is_closed()
 
-print(result, loop.is_closed())  # 42 True
+print(result, outer.is_closed())  # 42 True
 ```
 
-This example belongs in a synchronous thread with no registered loop. If you call `getEventLoop()` first, a later context borrows that loop and does not take ownership. Do not close an owned loop manually or leave it running when its context exits; either condition raises `RuntimeError` rather than silently skipping cleanup.
+The outer context creates and owns the loop in a fresh process. The inner
+context borrows it and leaves its tasks and resources untouched. A context
+inside async code also borrows the running loop. In that case, await work
+directly. Drive a loop with `run_until_complete` only from synchronous code
+when the loop is idle and the current thread has no running event loop.
 
-## Adapt a coroutine to a synchronous API
+`Loop.run` and `Loop.runSync` always create a fresh owned loop. On exit
+from an owned scope, `asyncio.Runner` cancels and drains pending tasks,
+finalizes async generators, shuts down the default executor and closes the
+loop. The previous open registration is restored, or the registration is
+cleared if it is absent or closed. Cleanup also runs when the body raises.
+Leave the managed loop open and stopped on exit so the runner can do that
+work. Loop lookup follows changes made through asyncio's registration API.
+
+## Call an async operation from a synchronous adapter
 
 ```python
 from orionis.aio import Loop
@@ -129,38 +166,58 @@ async def lookup(code: str) -> str:
     return code.upper()
 
 
-print(Loop.runSync(lookup("orionis")))  # ORIONIS
+def lookup_sync(code: str) -> str:
+    return Loop.runSync(lookup(code))
+
+
+print(lookup_sync("orionis"))  # ORIONIS
 ```
 
-`runSync` is a direct synchronous entry point on the calling thread. Inside async code, use `await lookup(...)` instead. It has no shared executor, and independent synchronous callers do not serialize through a single worker. Resources tied to another event loop cannot be transferred merely by calling this bridge.
+`runSync` uses the same loop and cleanup policy as `run`, on the calling
+thread. Independent callers in different threads can run concurrently.
+From async code, use `await lookup(...)`. If you attempt a synchronous
+entry point under a running loop, it rejects the call and leaves the
+coroutine yours to await or close.
 
-## Configuration and integration
+## Cancellation and late results
 
-Factory selection is cached at class level; uvloop detection uses a lock. There are no Orionis configuration keys or environment variables for this package, and no public factory override. Loop registration remains thread-specific through asyncio; Orionis does not maintain a second thread-local loop cache.
+With an async callable, cancellation propagates through the ordinary await.
+For a synchronous callable, cancellation of the awaiting task can prevent
+queued work if cancellation reaches the startup check first. Once the
+callable starts, it can finish and perform side effects after the awaiting
+task receives `asyncio.CancelledError`. For example, an SMTP send or file
+write may still complete. If the worker result is already being awaited,
+cancellation follows that awaitable's ordinary asyncio behavior.
 
-Direct consumers include the `reactor` entry point and console CLI (`run`), mail composition and transports (`execute`), and failure-runtime task supervision (`createTask`). Importing `orionis.aio` does not itself create a loop, executor, or application.
+When cancellation interrupts the executor wait, `Loop` observes the
+worker's eventual outcome. It closes abandoned coroutine results. For
+other awaitables, closing requires a synchronous `close()`. It requests
+cancellation of an abandoned future or task on its owner loop while that
+loop remains open. If the future fails before cancellation takes effect,
+the original failure is observed. Late worker exceptions and cleanup
+failures go to the active Orionis failure runtime in the caller's operation,
+or to the originating loop's exception handler when no runtime is active.
+Keep the loop alive until any worker completion and resource cleanup your
+application depends on has finished.
 
-## API and errors
+## Platform defaults and framework integration
 
-| Signature | Return value and constraints |
-|---|---|
-| `Loop.getEventLoop() -> asyncio.AbstractEventLoop` | Return an open loop; the caller owns only a loop newly created by this call. |
-| `Loop.run(coro: Coroutine[Any, Any, T]) -> T` | Accept a native coroutine object; reject an active loop in this thread. |
-| `await Loop.execute(func, /, *args, **kwargs) -> Any` | Accept a callable; preserve its result and exception semantics across dispatch. |
-| `Loop.eventLoopContext()` | Yield a borrowed or owned loop using the lifecycle described above. |
-| `Loop.isLoopRunning() -> bool` | Report whether this thread is currently running a loop; an idle registration is insufficient. |
-| `Loop.createTask(coro, *, name=None) -> asyncio.Task[T]` | Require a running loop and return the scheduled task immediately. |
-| `Loop.runSync(coro: Coroutine[Any, Any, T]) -> T` | Delegate to `run` without a private executor. |
+For newly created loops, the class resolves and caches its factory. On
+non-Windows systems it tries `uvloop.new_event_loop` and falls back to
+`asyncio.new_event_loop` on `ImportError`. The framework declares `uvloop`
+as a non-Windows dependency. On Windows, it uses `asyncio.ProactorEventLoop`
+if available, otherwise `asyncio.new_event_loop`. Detection of `uvloop` is
+guarded by a lock. Factory caching is class-level, while loop registration
+is per thread. Orionis provides no AIO configuration keys, environment
+variables, separate installation extra or public factory override. Worker
+capacity and shutdown follow the default executor of the actual loop.
 
-`run` and `runSync` raise `TypeError("A coroutine object is required")` for coroutine functions, plain values, and general awaitables that are not native coroutine objects. They raise `RuntimeError` when called from a running loop. `execute` raises `TypeError("The provided object is not callable")` before dispatching a non-callable. Exceptions from executed code propagate; no error is converted to a successful return value.
+The `reactor` script and console CLI use `Loop.run` for asynchronous entry
+points. Mail composition and single-message SMTP and file transports use
+`Loop.execute` to dispatch synchronous work. Task supervision and observation
+of abandoned errors integrate with the [failure runtime](../../../failure/docs/en/README.md).
+Source evidence includes the [package export tests](../../../../tests/aio/test_package.py),
+[loop and dispatch tests](../../../../tests/aio/test_loop.py) and
+[worker cancellation tests](../../../../tests/aio/test_cancellation.py).
 
-Worker capacity and shutdown belong to the loop's default executor. Cached factory selection avoids repeated detection; it does not establish a throughput or latency guarantee. Cooperative tasks must yield for other work on the same loop to progress.
-
-## Implementation reference
-
-| Path | Responsibility |
-|---|---|
-| `__init__.py` | Expose `Loop` through the package's lazy exports. |
-| `loop.py` | Select factories, manage ownership, dispatch callables, and schedule tasks. |
-
-[Index](README.md) · [background](../../../background/docs/en/README.md) · [foundation](../../../foundation/docs/en/README.md)
+[English index](README.md) · [API reference](api-reference.md)

@@ -1,21 +1,31 @@
-# HTTP: from routes to responses
+# HTTP server and client
 
-Orionis provides a common HTTP API over ASGI and RSGI. The same controller can receive a normalized request, validate input and return JSON, HTML, a file, a stream or SSE. WebSocket connections use a separate connection API within the same routing system.
+Orionis exposes one application-facing HTTP API over ASGI and RSGI. The kernel resolves routes and middleware in a request scope. A handler can read the normalized `Request` and return an ordinary response, a file, a stream, or server-sent events. WebSocket routes receive a `WebSocket` connection. Use `Http` for outbound calls.
 
-You need Python 3.14+, the framework's declared dependencies and a booted application to use facades and container services. Function examples are application code executed when the kernel handles a request. Examples that only construct responses can run without starting a server.
+## Where to start
 
-## Recommended path
+| Goal | Guide |
+| --- | --- |
+| Follow a request through the kernel, container, and controller | [Request lifecycle](request-lifecycle.md) |
+| Register HTTP or WebSocket routes, parameters, and groups | [Routing](routing.md) |
+| Read metadata and body formats or validate incoming input | [Requests and validation](requests-and-validation.md) |
+| Process forms, repeated fields, and temporary uploads | [Forms and uploads](forms-and-uploads.md) |
+| Build responses, redirects, files, headers, and cookies | [Responses](responses.md) |
+| Stream bytes or send server-sent events | [Streaming and SSE](streaming-and-sse.md) |
+| Manage a WebSocket handshake, messages, and close | [WebSockets](websockets.md) |
+| Configure middleware, host checks, CORS, CSRF, and limits | [Middleware and security](middleware-and-security.md) |
+| Use health, error, or optional authentication routes | [Default responses](default-responses.md) |
+| Configure an outbound profile, make a call, or test it with a fake | [Outbound HTTP client](http-client.md) |
+| Look up a public import or signature | [API reference](api-reference.md) |
 
-1. [Request lifecycle and controllers](request-lifecycle.md): services, scopes and asynchronous execution.
-2. [Routes, parameters and groups](routing.md): design an API and organize access.
-3. [Input and validation](requests-and-validation.md): read metadata and bodies correctly.
-4. [Forms and uploads](forms-and-uploads.md): repeated input and temporary resources.
-5. [Responses and cookies](responses.md): JSON, views, redirects and downloads.
-6. [Streaming and SSE](streaming-and-sse.md): progressive delivery and cleanup.
-7. [WebSocket](websockets.md): connections, messages and middleware.
-8. [Middleware and security](middleware-and-security.md): CSRF, CORS, proxies and limits.
-9. [Default pages and routes](default-responses.md): health, errors and optional authentication.
-10. [Outbound HTTP client](http-client.md) for configuring, calling and testing external integrations.
+## Components and prerequisites
 
-Continue with [sessions](../../../session/docs/en/README.md), [authentication](../../../auth/docs/en/README.md), [schemas](../../../schemas/docs/en/README.md), [views](../../../view/docs/en/README.md) and [Realtime hubs](../../../realtime/docs/en/README.md).
+- `Route` registers HTTP and WebSocket endpoints. The kernel handles admission, policy, scoping, routing, dispatch, and cleanup.
+- `Request`, the response classes, and `WebSocket` present application-level interfaces over the underlying transport. Some streaming and handshake capabilities depend on the adapter.
+- `Http` and `IHttpManager` expose the outbound client. Configure it under `http_client`. Server policy belongs under `http`.
 
+Orionis requires Python 3.14 or later. Use an initialized application for facades and container services. Standalone response and codec examples identify their own prerequisites.
+
+Related manuals [Foundation](../../../foundation/docs/en/README.md) · [Sessions](../../../session/docs/en/README.md) · [Authentication](../../../auth/docs/en/README.md) · [Schemas](../../../schemas/docs/en/README.md) · [Views](../../../view/docs/en/README.md) · [Realtime](../../../realtime/docs/en/README.md).
+
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

@@ -1,6 +1,8 @@
-# http: manuales oficiales
+# HTTP en Orionis
+
+`orionis.http` atiende tráfico HTTP y WebSocket sobre ASGI y RSGI. También ofrece un cliente HTTP saliente cuyo ciclo de vida gestiona la aplicación.
 
 - [Manual en español](es/README.md)
 - [English manual](en/README.md)
-
-Los capítulos bilingües por tareas sustituyen el manual anterior de una sola página.
+- [Índice bilingüe](README.md)
+- [Referencia para agentes de programación](llms.txt)

@@ -1,109 +1,24 @@
-# Dependencies, discovery, and reference
+# Dependencies and module discovery
 
-## Public API
+Use `ReflectDependencies` to describe a callable's arguments, `ModuleInspector` to discover or load application components, and `Reflection.module()` to inspect a module's current namespace. These tools are synchronous and work without booting an Orionis application.
 
-### `Reflection`
+## Dependency signatures
 
-- `instance(value)`, `abstract(cls)`, `concrete(cls)`, `module(name)`, and `callable(fn)` construct wrappers.
-- `isAbstract`, `isConcreteClass`, `isInstance`, `isGeneric`, `isProtocol`, and `isTypingConstruct` apply Orionis classifications.
-- `isAsyncGen`, `isAsyncGenFunction`, `isAwaitable`, `isBuiltIn`, `isClass`, `isCode`, `isCoroutine`, `isCoroutineFunction`, `isDataDescriptor`, `isFrame`, `isFunction`, `isGenerator`, `isGeneratorFunction`, `isGetSetDescriptor`, `isMemberDescriptor`, `isMethod`, `isMethodDescriptor`, `isModule`, `isRoutine`, and `isTraceback` expose runtime predicates.
+Pass a class or an instance to `ReflectDependencies(target)` for `constructorSignature()` or `methodSignature(name)`. Use `callableSignature()` for a callable and `Reflection.callable(fn).getSignature()` when you need Python's `inspect.Signature`. A dependency signature throws away `*args` and `**kwargs` and omits the receiver that binding supplies. A free function's parameters named `self` or `cls` remain ordinary arguments. An unbound method passed as a callable still exposes its receiver.
 
-### `ReflectionCallable`
+A `Signature` groups `Argument` objects by name in `ordered`, `resolved`, and `unresolved`. Each argument carries its type, module and class names, dotted type path, default, and keyword-only and schema flags. The collector classifies explicit parameters in declaration order.
 
-Provides `getCallable`, `getName`, `getModuleName`, `getModuleWithCallableName`, `getDocstring`, `getSourceCode`, `getFile`, `getSignature`, `getDependencies`, and `clearCache`. Its item protocol is a small user-accessible memory cache.
-
-### Class and instance wrappers
-
-Both families expose identity, module, docstring, bases, source, file, annotations, attributes, methods, properties, inspect signatures, dependency signatures, and cache clearing. The many `getPublic*`, `getProtected*`, and `getPrivate*` methods select visibility; `Sync` and `Async` selectors narrow method kind. Concrete and instance wrappers also support controlled attribute/method mutation.
-
-`ReflectionAbstract` supplies the same read-oriented classification surface for abstract classes while preserving abstract member semantics.
-
-### `ReflectionModule`
-
-Imports a dotted module and exposes classes, constants, functions, imports, source, and file. Class and constant getters divide names by visibility; function getters additionally divide sync from async. Its item protocol reads or mutates the wrapper's memory cache. `setClass()` and `removeClass()` mutate the module and invalidate all cached member categories.
-
-### `ReflectDependencies` and `Signature`
-
-`constructorSignature()`, `methodSignature(name)`, and `callableSignature()` return a `Signature`. The entity offers predicates and selectors: `hasParameters`, `noArgumentsRequired`, `hasUnresolvedArguments`, `getResolved`, `getUnresolved`, `getAllOrdered`, `getPositionalOnly`, `getKeywordOnly`, conversion helpers, and `arguments()`.
-
-`getPositionalOnly()` returns all arguments that are not keyword-only, including parameters that also accept keywords. Use the inspect signature to distinguish Python positional-only (`/`) parameters when constructing a call.
-
-### `ModuleInspector`
-
-- `discoverModules(base_path, target_path)` returns dotted modules below a safe base.
-- `loadClass(module_path, class_name)` or `loadClass(metadata=...)` imports a class.
-- `fileImportsAny(path, targets, allow_empty=False)` parses imports without executing the file.
-- `discoverFrozenDataclasses(modules)` imports modules and returns declared frozen dataclasses.
-
-## Common workflows
-
-### Build container arguments
-
-Reflect the selected constructor or handler. Resolve `Signature.resolved` values from the container or schema decoder, and require the caller to provide unresolved builtins or unannotated parameters. Preserve `ordered` and `is_keyword_only` when invoking the target.
-
-### Discover application components
-
-Use `discoverModules()` below a known application root, optionally filter source files with `fileImportsAny()`, and load a declared class with `loadClass()`. Orionis uses this pattern for console commands, migrations, seeders, configuration entities, and queued jobs.
-
-### Inspect code without mutation
-
-Choose the narrowest wrapper, then use its categorized getters. Source/file retrieval can fail for dynamic or built-in objects; metadata and inspect signatures may still be available. Treat returned mutable dictionaries/lists as reflection results, not as authoritative live registries.
-
-### Modify reflected members
-
-`setAttribute`, `removeAttribute`, `setMethod`, `removeMethod`, `setClass`, and `removeClass` affect the actual reflected class, instance, or module. Clear the wrapper cache after external mutation; wrapper mutation methods invalidate affected data themselves. Abstract-class mutation also refreshes Python's abstract-method state. Instance method overrides are inspected before class methods; removing an instance override exposes the class method again. Without an instance override, `ReflectionInstance.removeMethod()` removes the class definition, affecting its other instances. Restrict mutation to bootstrapping, tests, and controlled metaprogramming.
-
-## Configuration
-
-This module has no application configuration file, environment variables, service provider, facade, or external I/O settings. Its relevant operational constants are implementation bounds: dependency signatures use 1,024-entry LRU caches, discovery excludes `__pycache__` and `site-packages`, and recognized virtual-environment directory names are skipped when they contain `pyvenv.cfg`.
-
-## Integration with Orionis
-
-The container uses dependency signatures to resolve constructors and callable invocations without repeatedly inspecting them. Foundation discovers frozen configuration dataclasses. Console discovers command modules; database discovers migrations and seeders; queues load job classes; realtime reads handler metadata. These consumers import concrete utilities directly rather than resolving a service from the container.
-
-Because inspection sits below the container, the package deliberately has no dependency on an application instance. It can be used in framework bootstrap code and focused tooling before Orionis boots.
-
-## Errors and edge cases
-
-- Each specialized wrapper rejects the wrong category: for example, concrete reflection rejects abstract, builtin, generic, protocol, and typing classes.
-- `ReflectionInstance` rejects class objects, builtin/ABC instances, and instances whose class is defined in `__main__`.
-- `ReflectionCallable` accepts Python functions, bound methods, lambdas, and callable objects exposing `__code__`; other callables can be rejected.
-- Source and file lookup can raise `AttributeError`, `TypeError`, or underlying inspection errors for generated, interactive, or built-in objects.
-- Unknown methods/properties raise `ValueError` in class wrappers or `AttributeError` in instance wrappers. An absent class attribute returns `None`; invalid mutation names and non-callable methods raise validation errors.
-- Required builtin annotations such as `int` remain unresolved by design; defaults make a parameter resolved from the default's concrete type.
-- Forward references are resolved when possible. Unavailable names remain conservative metadata instead of being imported speculatively.
-- `discoverModules` raises when the target is outside the base or a traversed directory cannot be read. An absent optional discovery directory yields an empty set. AST checks support Python encoding cookies and UTF-8 BOMs and return `False` for absent, invalid, or undecodable files.
-- Filesystem discovery and AST checks do not execute module code. `loadClass()`, module reflection, and frozen-dataclass discovery import code; use them with trusted packages.
-
-## Performance and concurrency
-
-Class/member scans are single-pass and cached per wrapper. Inspect and dependency signatures are memoized, and module/class loading uses Python's import cache and reads the current class attribute. Reuse wrappers in hot paths and call `clearCache()` only after intentional mutation.
-
-The caches are process-local. Reads are suitable for normal concurrent application use under Python's runtime guarantees, but reflected object mutation and cache clearing are not transactional. Do not mutate a shared class/module while other threads or tasks inspect or invoke it. Discovery walks the filesystem synchronously and belongs in bootstrap or tooling, not request hot paths.
-
-## Compatibility
-
-Orionis declares Python 3.14+. Reflection depends on CPython/Python inspection behavior, including descriptors, `inspect.signature`, annotation resolution, name mangling, and import metadata. Objects implemented by extensions, dynamically generated functions, frozen applications, and alternative runtimes may not expose source or file information even when other reflection methods work.
-
-## Module structure
-
-| Path | Responsibility |
-|---|---|
-| `reflection.py` | Factory and general-purpose classification predicates. |
-| `callables/` | Function/method metadata, source, inspect signature, and dependencies. |
-| `abstract/` | Reflection and member classification for abstract classes. |
-| `concretes/` | Reflection, mutation, and dependency signatures for concrete classes. |
-| `instances/` | Instance state plus class member/property reflection. |
-| `modules/reflection.py` | Imported-module classes, constants, functions, source, and cache. |
-| `modules/inspector.py` | Filesystem discovery, AST import checks, class loading, frozen dataclasses. |
-| `dependencies/` | Signature resolution and `Argument` / `Signature` entities. |
-| `*/contracts/` | Abstract contracts for each reflection specialization. |
-
-## Examples
-
-### Analyze injection arguments
+| Parameter | Dependency metadata |
+| --- | --- |
+| Declares a default, including `None` | Resolved. `type` comes from the default value and `default` holds that value. |
+| Required, with a built-in type or without an annotation | Unresolved. The caller normally supplies the value. |
+| Required, with a runtime application class | Resolved metadata. The container can select a binding or build the class according to its resolution rules. |
+| Required, with a `msgspec.Struct` subclass | Resolved metadata with `is_schema=True`. Schema injection needs a payload in the relevant application scope. |
+| Required, with an unavailable forward reference | The name is retained under `module_name="typing"` with `type is str`. These entries have `resolved=True`, but automatic type resolution needs an available type. |
 
 ```python
+from msgspec import Struct
+
 from orionis.introspection import ReflectDependencies
 
 
@@ -111,48 +26,115 @@ class Repository:
     pass
 
 
-def handler(repository: Repository, raw, *, limit=25):
-    return repository, raw, limit
+class Payload(Struct):
+    title: str
+
+
+def handler(
+    repository: Repository,
+    raw: str,
+    /,
+    tag,
+    *extras,
+    payload: Payload,
+    limit=25,
+    **options,
+):
+    return repository, raw, tag, payload, limit
 
 
 signature = ReflectDependencies(handler).callableSignature()
-assert list(signature.getAllOrdered()) == ["repository", "raw", "limit"]
-assert list(signature.getResolved()) == ["repository", "limit"]
-assert list(signature.getUnresolved()) == ["raw"]
+assert list(signature.getAllOrdered()) == ["repository", "raw", "tag", "payload", "limit"]
+assert list(signature.getResolved()) == ["repository", "payload", "limit"]
+assert list(signature.getUnresolved()) == ["raw", "tag"]
+assert list(signature.getPositionalOnly()) == ["repository", "raw", "tag"]
+assert signature.getKeywordOnly()["payload"].is_schema
 assert signature.getKeywordOnly()["limit"].default == 25
-print(signature.hasUnresolvedArguments())
 ```
 
-### Discover modules and load a class
+`getKeywordOnly()` selects arguments marked keyword-only. `getPositionalOnly()` returns all fixed arguments that can be passed positionally, including positional-or-keyword arguments. Use `inspect.Signature.parameters` and `inspect.Parameter.POSITIONAL_ONLY` to identify a `/` parameter. `noArgumentsRequired()` tests whether the collected signature is empty. A signature containing only defaulted arguments can be called without arguments and still returns `False` from this predicate.
+
+`Argument` and `Signature` are frozen dataclasses. The signature's dictionaries remain mutable and can be shared by cached results. Treat them as read-only. Use `toDict()`, `resolvedToDict()`, or `unresolvedToDict()` to obtain a shallow copy before editing a mapping. `arguments()` views the ordered items.
+
+### Runtime annotations and caching
+
+String annotations are evaluated against the callable's defining module when possible. On Python 3.14, native deferred annotation lookup can preserve an unavailable name as a `ForwardRef` in an inspect signature. Dependency metadata converts that reference to its name and a `str` placeholder. Keep injectable types importable at runtime or supply unresolved values explicitly. Inspect annotations from code you trust, since evaluation can execute Python expressions. See the [container guide](../../../container/docs/en/README.md) for invocation and injection.
+
+```python
+from annotationlib import ForwardRef
+
+from orionis.introspection import ReflectDependencies, Reflection
+
+
+def handler(missing: ExternalService, retries: int):
+    return missing, retries
+
+
+dependency = ReflectDependencies(handler).callableSignature().ordered["missing"]
+assert (dependency.module_name, dependency.class_name) == ("typing", "ExternalService")
+assert dependency.type is str and dependency.resolved
+annotation = Reflection.callable(handler).getSignature().parameters["missing"].annotation
+assert isinstance(annotation, ForwardRef)
+```
+
+Two process-local LRU caches retain up to 1,024 entries each for inspect signatures and dependency signatures. Bound Python methods use their underlying function and binding mode as cache keys, so inspection does not retain each receiver. Unhashable callable objects can still be inspected. Prefer stable signatures. After intentional changes to defaults, annotations, or an explicit `__signature__`, call `clearCache()` on the corresponding [reflection wrapper](reflection.md) before inspecting or invoking the target again. This invalidation does not coordinate with concurrent mutation or calls.
+
+An absent method raises `AttributeError`. `callableSignature()` raises `TypeError` for a non-callable. A target whose signature cannot be inspected raises `ValueError`.
+
+## Discover files, then import a selected component
+
+| Operation | Result |
+| --- | --- |
+| `ModuleInspector.discoverModules(base_path, target_path)` | A set of dotted names relative to the resolved base. Nested `__init__.py` files contribute their package name. |
+| `ModuleInspector.fileImportsAny(file_path, target_modules, allow_empty=False)` | A Boolean check of exact module names in `import` and `from ... import ...` AST nodes. For relative imports, the check compares the module part without resolving the leading dots. |
+| `ModuleInspector.loadClass(module_path, class_name)` or `loadClass(metadata=...)` | The current class attribute. Provide both names explicitly or omit both and pass a mapping with `module` and `class` keys. A read-only mapping created with `MappingProxyType` is accepted. |
+| `ModuleInspector.discoverFrozenDataclasses(modules)` | A set of `(file_stem, dotted_module, attribute_name, class_type)` tuples for frozen dataclasses declared and decorated in those modules. |
+
+Discovery returns an empty set for an absent target. It raises `ValueError` for a target outside the resolved base and propagates a traversal `OSError`. It excludes `__pycache__` and `site-packages` and skips `.env`, `.venv`, `env`, and `venv` directories with a `pyvenv.cfg` file. Treat results as candidates and sort if your workflow requires deterministic order. The application root must be on the import path before loading a candidate.
+
+The AST check honors Python source encodings. A missing file, an empty target set, and invalid or undecodable source return `False`. `allow_empty=True` accepts an empty or whitespace-only file with a nonempty target set. The check detects syntactic imports anywhere in the file, including conditional branches. File I/O errors can propagate.
+
+Filesystem discovery and AST parsing leave source code unexecuted. Class loading, module reflection, and frozen-dataclass discovery can execute module initialization. Use those operations with trusted, importable code. `loadClass()` uses Python's module cache and reads the current attribute each time. It raises `ImportError` for a failed import, `AttributeError` for a missing name, or `TypeError` if the attribute is not a class. Frozen-dataclass discovery wraps import and inspection failures in `RuntimeError`.
+
+The following example uses the installed package tree and a standard library class.
 
 ```python
 from pathlib import Path
+
+import orionis.introspection
 from orionis.introspection import ModuleInspector
 
-root = Path.cwd()
-modules = ModuleInspector.discoverModules(root, root / "orionis" / "introspection")
-assert "orionis.introspection" in modules
-assert "orionis.introspection.reflection" in modules
-loaded = ModuleInspector.loadClass("pathlib", "Path")
-assert loaded is Path
-print(len(modules))
+package = Path(orionis.introspection.__file__).resolve().parent
+root = package.parent.parent
+modules = ModuleInspector.discoverModules(root, package)
+assert {"orionis.introspection", "orionis.introspection.modules.inspector"} <= modules
+source = package / "modules" / "inspector.py"
+assert ModuleInspector.fileImportsAny(source, {"pathlib"})
+assert not ModuleInspector.fileImportsAny(source, {"pathlib.Path"})
+assert ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
 ```
 
-### Detect imports through the AST
+## Inspect an imported module
+
+`Reflection.module(name)` constructs a `ReflectionModule` from a dotted name. The wrapper groups the current namespace by member kind and name prefix. Classes and Python functions can include imported or re-exported names. Constants are non-callable values whose names pass `str.isupper()`. Sync and async function selectors use `inspect.iscoroutinefunction()`. `getImports()` returns namespace attributes holding module objects. Import analysis belongs to `fileImportsAny()`.
+
+`getClass()` and `getConstant()` return `None` for an absent name. An invalid name or failed module import at construction raises `TypeError`. `getSourceCode()` reads the file with Python's encoding rules and raises `ValueError` when source cannot be read. `getFile()` can raise inspection errors for objects without an inspectable file.
+
+Member dictionaries are cached per wrapper. `setClass()` and `removeClass()` mutate the actual module and clear that wrapper's cache, including classes, functions, constants, imports, source and user entries stored via the item protocol. After external changes, call `clearCache()` on each wrapper you reuse. Use mutations only on modules your code owns.
 
 ```python
-from pathlib import Path
-from orionis.introspection import ModuleInspector
+from orionis.introspection import ModuleInspector, Reflection
+from orionis.introspection.dependencies.entities.argument import Argument
 
-source = Path("orionis/container/entities/invocation.py")
-targets = {"orionis.introspection.callables.reflection"}
-assert ModuleInspector.fileImportsAny(source, targets)
-assert not ModuleInspector.fileImportsAny(source, {"package.that.is.not.imported"})
-print(source.name)
+name = "orionis.introspection.dependencies.entities.argument"
+module = Reflection.module(name)
+assert module.getClass("Argument") is Argument
+assert module.getImports()["builtins"].__name__ == "builtins"
+assert ("argument", name, "Argument", Argument) in ModuleInspector.discoverFrozenDataclasses({name})
 ```
 
-## Evidence and next steps
+Foundation finds frozen configuration entities. The console loader, migration discovery, and queue manager discover candidate modules from their configured paths. Use filesystem discovery during bootstrap or in tooling to keep synchronous walks away from active request handling.
 
-[reflection.py](../../dependencies/reflection.py) · [signature.py](../../dependencies/entities/signature.py) · [inspector.py](../../modules/inspector.py)
+See the [API reference](api-reference.md) for signatures. Compare the [dependency implementation](../../dependencies/reflection.py), [module inspector](../../modules/inspector.py), and [module reflection](../../modules/reflection.py). The tests cover [binding](../../../../tests/introspection/test_binding_regressions.py), [deferred annotations](../../../../tests/introspection/test_deferred_annotations.py), [signature caches](../../../../tests/introspection/dependencies/test_signature_cache.py), and [discovery](../../../../tests/introspection/modules/test_inspector.py).
 
-[Return to the module index](README.md).
+[Module index](README.md) · [Español](../es/dependencies-and-discovery.md)

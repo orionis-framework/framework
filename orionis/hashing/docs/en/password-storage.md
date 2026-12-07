@@ -1,229 +1,98 @@
-# Storing, verifying, and upgrading passwords
+# Store, verify, and upgrade passwords
 
-A password workflow consists of validation, hashing, storing the result, and verification on the next login. Cost policy and algorithm migration belong to the same workflow.
+Hash a password when it is set and verify the submitted candidate at login. Orionis uses Argon2id by default and supports bcrypt for existing records. See [configuration](configuration.md) for cost and worker limits and the [API reference](api-reference.md) for signatures.
 
-## Requirements
+## Store and verify a password
 
-- Python 3.14 or newer.
-- `pwdlib[argon2,bcrypt]>=0.3.1`, installed by Orionis.
-- Sufficient worker-thread capacity and memory for the configured cost.
-- A booted Orionis container when using the `Hash` facade.
-## Quick start
+1. Apply your application's password policy to the submitted text before hashing.
+2. Call `await Hash.make(password)` and store the complete returned string in a column that can hold the supported formats. Each call creates a fresh salt, so two calls with the same password can produce different strings.
+3. At login, load the encoded hash from trusted credential storage and call `await Hash.check(candidate, stored_hash)`. Treat the Boolean result as the password check. The application owns rate limiting, session creation, record updates, and the response to a failed login.
+
+After the application's provider startup, use `Hash` from `orionis.support.facades` or inject `IHashManager` from `orionis.hashing.contracts`. The core `HashProvider` binds the manager as a singleton and pins the facade during boot. Standalone code can instantiate `Argon2Hasher` or `BcryptHasher` directly. Keep passwords and encoded hashes out of logs. For application values that must be recovered later, use the [encrypter](../../../encrypter/docs/en/README.md).
+
+## Upgrade after successful verification
+
+Call `needsRehash(stored_hash)` synchronously after a successful `check()`. It compares the encoded parameters with the current driver's policy. Both cheaper and costlier compatible hashes can differ from that policy. Set the desired target policy before rolling out a change.
+
+The verification, policy check, and hash creation are separate calls. Generate a replacement only when verification succeeds and a change is required. Have the application persist it conditionally on the stored hash still matching the verified snapshot. That avoids overwriting a password reset or another concurrent update. The default identity provider checks through its injected manager. The application owns any login-time upgrade. [Identity provider](../../../auth/identity/provider.py)
+
+The example uses reduced costs to test the flow with synthetic credentials.
 
 ```python
 import asyncio
+
 from orionis.hashing import Argon2Hasher
+from orionis.hashing.contracts import IHasher
+
+
+async def verify_password(
+    hasher: IHasher,
+    candidate: str,
+    stored_hash: str,
+) -> tuple[bool, str | None]:
+    if not await hasher.check(candidate, stored_hash):
+        return False, None
+    if hasher.needsRehash(stored_hash):
+        return True, await hasher.make(candidate)
+    return True, None
 
 
 async def main() -> None:
-    hasher = Argon2Hasher(memory=32, threads=1, time=1)
-    encoded = await hasher.make("correct horse")
-    assert await hasher.check("correct horse", encoded)
-    assert not await hasher.check("wrong", encoded)
-    assert not hasher.needsRehash(encoded)
-    print(hasher.getAlgorithm())
-
-
-asyncio.run(main())
-```
-
-## Design registration and login
-
-Validate password policy before calling `make()`, store the complete encoded result, and verify the next attempt with `check()`. Do not compare against a freshly generated hash: each execution uses a salt and changes the output. This service does not persist records, rate-limit attempts, or maintain sessions; those responsibilities belong to your authentication flow.
-
-Upgrade only after successful verification. When a record is outdated, compute the replacement and persist it with the concurrency mechanism used by your user model. Never replace a hash after a failed attempt. During a bcrypt migration, explicitly select `driver("bcrypt")` when verifying legacy records; the default Argon2 driver does not automatically choose another algorithm.
-
-Reduced costs in examples are exclusively for tests. Measure production latency and memory under real concurrency: the default Argon2 memory cost of `65536` KiB is approximately 64 MiB per operation, in addition to process and backend overhead. The executor prevents loop blocking but does not eliminate resource consumption. Bound concurrent login and account-creation work.
-
-`HashManager` exposes no `extend()`. For a custom implementation, satisfy `IHasher` and, when replacing global selection, `IHashManager`, then register the service according to provider ordering. Do not mutate `_drivers` or depend on private hasher methods. Prefer configuration or per-call overrides; setters such as `setRounds()` affect the shared instance.
-
-## Core concepts
-
-### One-way password storage
-
-`make()` produces a salted encoded hash. `check()` sends a candidate and stored hash to the same algorithm; plaintext cannot be recovered. Store the encoded result as-is and never compare hashes directly, because a new random salt changes each result.
-
-### Driver and algorithm
-
-Configuration driver `argon2` reports algorithm `argon2id`; `bcrypt` reports `bcrypt`. `HashManager.make/check/needsRehash` always use the configured default. To verify a known legacy algorithm explicitly, select `manager.driver("bcrypt")`.
-
-### Rehash policy
-
-`needsRehash()` compares an encoded hash with the current driver's parameters. Empty, foreign, and malformed hashes require rehash; verification rejects them with `False`. A rehash indication does not authenticate a password or repair a corrupt record. After a successful login, generate and persist a replacement when this method returns `True`.
-
-## Common workflows
-
-### Register a password
-
-Call `await Hash.make(password)` and persist only the result. Do not log either input or hash. Application-level validation should apply password length/policy before hashing.
-
-### Authenticate and upgrade
-
-Call `await Hash.check(candidate, stored)`. Only after a successful match, call `Hash.needsRehash(stored)` and replace the stored hash with `await Hash.make(candidate)` when necessary.
-
-### Migrate from bcrypt to Argon2id
-
-Identify legacy records in application data, verify them with `await manager.driver("bcrypt").check(...)`, and rewrite a successful login through the default Argon2 manager. A default Argon2 checker deliberately returns `False` for a bcrypt hash.
-
-## Examples
-
-### Use bcrypt explicitly
-
-```python
-import asyncio
-from orionis.hashing import BcryptHasher
-
-
-async def main() -> None:
-    hasher = BcryptHasher(rounds=4)
-    encoded = await hasher.make("secret")
-    assert await hasher.check("secret", encoded)
-    assert not await hasher.check("other", encoded)
-    print(hasher.getAlgorithm())
-
-
-asyncio.run(main())
-```
-
-
-### Resolve drivers through the manager
-
-```python
-import asyncio
-from orionis.hashing import HashManager
-
-
-class App:
-    def config(self, name: str):
-        assert name == "hashing"
-        return {
-            "driver": "argon2",
-            "argon2": {"memory": 32, "threads": 1, "time": 1},
-            "bcrypt": {"rounds": 4},
-        }
-
-
-async def main() -> None:
-    manager = HashManager(App())
-    encoded = await manager.make("password")
-    assert manager.getDefaultDriver() == "argon2"
-    assert await manager.check("password", encoded)
-    assert manager.driver("bcrypt").getAlgorithm() == "bcrypt"
-    print(manager.getAlgorithm())
-
-
-asyncio.run(main())
-```
-
-
-### Upgrade cost parameters
-
-```python
-import asyncio
-from orionis.hashing import Argon2Hasher
-
-
-async def main() -> None:
+    # Reduced costs for this test only.
     old = Argon2Hasher(memory=32, threads=1, time=1)
-    encoded = await old.make("secret")
-    stronger = Argon2Hasher(memory=64, threads=1, time=2)
-    assert stronger.needsRehash(encoded)
-    replacement = await stronger.make("secret")
-    assert await stronger.check("secret", replacement)
-    print("rehash required")
+    current = Argon2Hasher(memory=64, threads=1, time=2)
+
+    candidate = "example password"
+    stored_hash = await old.make(candidate)
+
+    assert await verify_password(current, "wrong password", stored_hash) == (
+        False,
+        None,
+    )
+    valid, replacement = await verify_password(current, candidate, stored_hash)
+    assert valid and replacement is not None
+    assert replacement != stored_hash
+    assert not current.needsRehash(replacement)
+    assert await verify_password(current, candidate, replacement) == (True, None)
 
 
 asyncio.run(main())
 ```
 
+## Migrate records between algorithms
 
-### Use the application facade
+`Hash.make()`, `Hash.check()`, and `Hash.needsRehash()` use the configured default. When switching from bcrypt to Argon2id, select the driver for the record explicitly with `Hash.driver("bcrypt")` or `manager.driver("bcrypt")`. Use a trusted stored algorithm label or a validated format from your own credential store. On a successful check, write the replacement using the configured target driver. If you store a driver label, update it with the hash in the same conditional write.
+
+Call this example in an application that has booted its providers. It returns a replacement for the application to persist. During a bcrypt-to-Argon2id rollout the configured default is `argon2` and `stored_driver` can be `bcrypt` for existing records.
 
 ```python
+from typing import Literal
+
 from orionis.support.facades import Hash
 
 
-async def verify_example() -> None:
-    encoded = await Hash.make("secret")
-    valid = await Hash.check("secret", encoded)
-    if valid and Hash.needsRehash(encoded):
-        encoded = await Hash.make("secret")
+async def verify_stored_password(
+    candidate: str,
+    stored_hash: str,
+    stored_driver: Literal["argon2", "bcrypt"],
+) -> tuple[bool, str | None]:
+    verifier = Hash.driver(stored_driver)
+    if not await verifier.check(candidate, stored_hash):
+        return False, None
+
+    if stored_driver == Hash.getDefaultDriver() and not Hash.needsRehash(stored_hash):
+        return True, None
+
+    return True, await Hash.make(candidate)
 ```
 
-## Configuration
+The bcrypt driver verifies compatible hashes with the `$2a$`, `$2b$`, `$2x$`, and `$2y$` markers. Newly generated bcrypt hashes use `$2b$`. A compatible legacy prefix can therefore require rehash at the same cost. The `argon2` driver generates Argon2id and can verify compatible Argon2 family records, including Argon2i and Argon2d with the installed backend. [Hash-format regression tests](../../../../tests/hashing/test_invalid_hashes.py)
 
-`config/hashing.py` maps environment values to frozen native entities:
+## Handle failed checks and service errors
 
-| Setting | Environment | Default | Constraint |
-|---|---|---:|---|
-| `hashing.driver` | `HASH_DRIVER` | `argon2` | `argon2` or `bcrypt`. |
-| `hashing.argon2.memory` | `ARGON_MEMORY` | `65536` KiB | Positive integer; at least `8 * threads`. |
-| `hashing.argon2.threads` | `ARGON_THREADS` | `4` | Positive integer. |
-| `hashing.argon2.time` | `ARGON_TIME` | `3` | Positive integer. |
-| `hashing.bcrypt.rounds` | `BCRYPT_ROUNDS` | `12` | Integer from 4 through 31. |
+- For a string hash, a wrong password, an empty hash, an unsupported format for the selected driver, or invalid encoding yields `False` on verification. `needsRehash()` can return `True` for an unusable or foreign hash. Require a successful match before using that result to replace a credential.
+- The public methods expect strings for the password and stored hash. Validate input types at the application boundary. Backend type or encoding errors can propagate independently of the Boolean result.
+- bcrypt accepts passwords up to 72 UTF-8 bytes. `make()` raises `ValueError` for an oversized candidate. `check()` returns `False` when an oversized candidate is compared with a valid bcrypt hash. Preserve the submitted string and use an appropriate driver and application policy for longer passwords.
+- `make()` and `check()` perform native work on a bounded hashing executor. Verification uses the costs encoded in the stored record. Treat `WorkQueueFullError`, invalid configuration, and missing dependencies as operational failures. See [configuration and execution limits](configuration.md) and the [API reference](api-reference.md).
 
-Tune costs on production-class hardware and monitor latency/memory. Changing settings does not invalidate verification of old hashes; it makes `needsRehash` signal an upgrade.
-
-## Integration with Orionis
-
-`HashProvider` is a core provider. It binds `IHashManager` to `HashManager` as a singleton and pins `orionis.support.facades.Hash` during boot so both async and synchronous members resolve correctly.
-
-Authentication, registration, password-reset, seeders, and user models can use the facade or inject `IHashManager`. Package-level concrete classes remain useful for migrations and focused tests.
-
-## Errors and edge cases
-
-- Invalid costs raise `HashConfigurationException`; config entities may raise `TypeError`/`ValueError` earlier during application creation.
-- Unknown driver names raise `HashDriverNotSupportedException` when resolved.
-- Missing backend modules become `MissingHashDependencyException` with a `uv add` hint.
-- `check` returns `False` for empty, foreign, and malformed stored hashes; `needsRehash` returns `True` for those values. bcrypt validates its encoded cost, alphabet, length, and final Base64 bits before treating a record as current.
-- Per-call overrides create a temporary backend and do not mutate configured defaults.
-- `setRounds` mutates the cached singleton driver application-wide; prefer configuration or per-call overrides unless global mutation is intentional.
-- bcrypt supports passwords of at most 72 UTF-8 bytes. Creating a hash with longer input raises the backend's `ValueError`; verification returns `False` and never truncates the candidate. Backend type restrictions still apply.
-
-## Performance and concurrency
-
-Every `make` and `check` uses the dedicated bounded hashing executor (two active and 14 pending calls by default), keeping the event loop responsive without occupying its default worker pool. Overload raises `WorkQueueFullError`. Argon2 also consumes its configured memory and parallel lanes; size a custom executor according to host capacity.
-
-Managers cache driver objects, and drivers lazily cache backend classes/instances. A short lock protects cost snapshots, cache publication, and setter updates. Backend construction and hashing run outside that lock. An operation already in progress can finish with the previous costs, but it cannot reinstall a backend invalidated by a setter. Prefer configuring shared drivers before serving requests; setters still change policy for every caller using that instance.
-
-Cancellation waits for running native work to finish before releasing its executor capacity; queued work can be cancelled before it starts. Hash verification uses the costs encoded in the stored record. Pass hashes from trusted credential storage and account for those costs when sizing the worker budget.
-
-## Public API
-
-### `HashManager(app)`
-
-Reads `hashing`, falling back to the native `Hashing` entity when missing. `driver(name=None)` returns a cached `IHasher`; `getDefaultDriver()` returns `argon2` or `bcrypt`. Manager-level `make`, `check`, `needsRehash`, `getAlgorithm`, and `setRounds` delegate to the default driver.
-
-### `Argon2Hasher(memory=65536, threads=4, time=3, executor=None)`
-
-Uses Argon2id. `memory` is KiB, `threads` is parallelism, and `time` is iteration cost. Costs must be positive integers, with at least 8 KiB of memory per thread. The driver limits memory and time to `2**32 - 1`, and threads to `2**24 - 1`, matching the native parameter representation. These upper bounds are validation limits, not practical resource budgets. Construction, per-call overrides, and setters validate the complete combination. An invalid setter leaves the previous configuration intact. Per-call `rounds` maps to `time`. `setMemory`, `setThreads`, and `setRounds` change defaults and clear the cached backend.
-
-### `BcryptHasher(rounds=12, executor=None)`
-
-Accepts integer cost factors from 4 through 31 inclusive. `memory` and `threads` call overrides are ignored because bcrypt does not support them. `setRounds` changes the default and clears the cached backend.
-
-Both hashers accept a caller-owned `BoundedExecutor` through `executor`. Sharing one custom executor gives both algorithms a combined capacity limit. Close it with `await executor.aclose()` when its owner shuts down; omitting the argument uses the process-wide hashing executor.
-
-### Shared methods
-
-- `await make(value, *, rounds=None, memory=None, threads=None) -> str`
-- `await check(value, hashed) -> bool`
-- `needsRehash(hashed) -> bool`
-- `getAlgorithm() -> str`
-- `setRounds(rounds) -> Self`
-
-## Implementation reference for extensions
-
-| Path | Responsibility |
-|---|---|
-| `hash_manager.py` | Configuration, lazy driver selection, common delegation. |
-| `hashers/argon2_hasher.py` | Argon2id costs, async hashing, verification, rehash checks. |
-| `hashers/bcrypt_hasher.py` | bcrypt cost factor, async hashing, verification, rehash checks. |
-| `hashers/functions.py` | Lazy optional-backend import with installation guidance. |
-| `contracts/` | `IHasher` and `IHashManager` interfaces. |
-| `exceptions.py` | Configuration, driver, and dependency error hierarchy. |
-| `provider.py` | Manager singleton binding and facade pinning. |
-
----
-
-[Index](README.md) · [auth](../../../auth/docs/en/README.md) · [encrypter](../../../encrypter/docs/en/README.md)
+[Module index](README.md) · [Authentication](../../../auth/docs/en/README.md) · [Español](../es/password-storage.md)

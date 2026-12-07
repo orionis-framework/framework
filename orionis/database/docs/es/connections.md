@@ -1,29 +1,30 @@
 # Configurar conexiones y ejecutar SQL
 
-## Elegir un motor
+## Elegir y configurar un motor
 
-La configuración de la aplicación está en `config/database.py`, sección `database`. `BootstrapDatabase` extiende la entidad `Database` y reúne una conexión predeterminada y conexiones con nombre. `DB_CONNECTION` selecciona `sqlite` por defecto. Una conexión se crea al resolver su nombre y su engine se inicializa al ejecutar la primera operación.
+La aplicación de la plantilla carga la sección `database` desde `config/database.py`. `BootstrapDatabase` amplía la configuración tipada `Database` con una conexión predeterminada y seis entradas incorporadas. `DB_CONNECTION` selecciona `sqlite` por defecto. Configura la entrada elegida antes del arranque. El bootstrap también puede aplicar opciones con `app.withConfigDatabase(...)` mientras la configuración sea modificable. Los puertos y las variables de entorno de la tabla son los de la plantilla. [Plantilla de aplicación](../../../../config/database.py) · [Tipos de configuración](../../../foundation/config/database/__init__.py)
 
-| Driver | Instalación adicional | Configuración habitual |
-|---|---|---|
-| `sqlite` | Ninguna | `DB_DATABASE`, `DB_FOREIGN_KEYS`, `DB_BUSY_TIMEOUT` |
-| `mysql` | `uv add 'orionis[mysql]'` | host, puerto 3306, base, usuario, contraseña, charset/collation |
-| `pgsql` | `uv add 'orionis[pgsql]'` | puerto 5432, `DB_SEARCH_PATH`, `DB_SSLMODE` |
-| `oracle` | `uv add 'orionis[oracle]'` | puerto 1521, servicio/SID/DSN/TNS |
-| `sqlserver` | `uv add 'orionis[sqlserver]'` | puerto 1433, driver ODBC y TLS |
-| `redshift` | `uv add 'orionis[redshift]'` | puerto 5439, TLS y opciones del conector AWS |
+| Driver | Instalación adicional | Opciones de la plantilla |
+| --- | --- | --- |
+| `sqlite` | Incluido mediante `aiosqlite` | `DB_DATABASE`, `DB_FOREIGN_KEYS`, `DB_BUSY_TIMEOUT`, `DB_JOURNAL_MODE`, `DB_SYNCHRONOUS` |
+| `mysql` | `uv add 'orionis[mysql]'` | Puerto 3306, `DB_SOCKET`, `DB_CHARSET`, `DB_COLLATION`, `DB_STRICT`, `DB_ENGINE` |
+| `pgsql` | `uv add 'orionis[pgsql]'` | Puerto 5432, `DB_SEARCH_PATH`, `DB_SSLMODE`, `DB_CHARSET` |
+| `oracle` | `uv add 'orionis[oracle]'` | Puerto 1521, `DB_DSN`, `DB_TNS`, `DB_SID`, `DB_SERVICE_NAME`, `DB_ORACLE_THICK_MODE` |
+| `sqlserver` | `uv add 'orionis[sqlserver]'` | Puerto 1433, `DB_ODBC_DRIVER`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE` |
+| `redshift` | `uv add 'orionis[redshift]'` | Puerto 5439, TLS y opciones del conector AWS bajo `DB_REDSHIFT_*` |
 
-`orionis[database]` reúne los drivers opcionales. En un checkout del framework se puede usar `uv sync --extra pgsql`, por ejemplo. Instalar el paquete no crea un servidor ni instala un driver ODBC del sistema. La ausencia de una dependencia opcional se informa como `MissingDatabaseDependencyException` al inicializar ese backend.
+`orionis[database]` instala todos los drivers opcionales. En un checkout del framework se puede usar `uv sync --extra pgsql` para instalar un extra concreto. SQL Server también requiere ODBC en el sistema. La plantilla selecciona `ODBC Driver 18 for SQL Server`. Orionis expone una API asíncrona para todos los motores. Oracle Thick y Redshift ejecutan las operaciones bloqueantes de base de datos en hilos de trabajo. [Dependencias](../../../../pyproject.toml) · [Dialectos y producción](dialects-and-production.md)
 
-## Modos Thin y Thick de Oracle
+### Direcciones y opciones de sesión
 
-Oracle usa el modo Thin por defecto. Para usar el modo Thick, instala Oracle Instant Client Basic o Basic Light en el equipo que ejecuta Python. Configura las bibliotecas antes de iniciar la aplicación. En Windows, añade a `PATH` el directorio que contiene `oci.dll`. En Linux, configura la ruta de búsqueda de bibliotecas con `ldconfig`. [Guía de inicialización de Oracle Client](https://python-oracledb.readthedocs.io/en/stable/user_guide/initialization.html).
+- **SQLite.** Define `DB_DATABASE` con la ruta al archivo o con `:memory:`. El motor siempre deriva su URL del campo `database`. La propiedad `url` de la entidad SQLite, tomada de `DB_URL` o derivada de la ruta, es informativa. La ruta de la plantilla es `database/database.sqlite`, con espera de bloqueo de 5000 ms, journal `DELETE`, sincronización `NORMAL` y claves foráneas `OFF`. Activa `DB_FOREIGN_KEYS` cuando la aplicación depende de su comprobación. Una base en memoria dispone de una conexión física en el pool y la presta de forma exclusiva.
+- **Drivers con host.** MySQL, PostgreSQL, SQL Server y Redshift usan campos separados para host, puerto, base y credenciales. Las variables de la plantilla son `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`. La contraseña conserva espacios y cadenas explícitamente vacías. Configura los valores por entrada en el código si las conexiones requieren direcciones o credenciales distintas.
+- **Dirección de Oracle.** Un DSN tiene prioridad sobre un nombre TNS y ambos sustituyen a host y puerto. En su ausencia, el SID tiene prioridad sobre el nombre de servicio. La plantilla también expone `DB_ENCODING` y `DB_NENCODING`. El modo predeterminado es Thin. Define `DB_ORACLE_THICK_MODE=True` o configura `Oracle(thick_mode=True)` para activar Thick y habilita las bibliotecas de Oracle Client antes de iniciar Python. Añade a `PATH` el directorio que contiene `oci.dll` en Windows o configura la búsqueda de bibliotecas, preferiblemente con `ldconfig`, en Linux. Usa un solo modo de Oracle por proceso y reinicia los procesos cuando cambies de modo. [Inicialización de Oracle Client](https://python-oracledb.readthedocs.io/en/stable/user_guide/initialization.html)
+- **Prefijos y sesiones.** `DB_PREFIX` y `DB_PREFIX_INDEXES` configuran prefijos en las entidades que exponen esos campos. El SQL directo usa los nombres físicos escritos en la sentencia. La plantilla aplica `DB_CHARSET` solo al driver seleccionado entre MySQL, PostgreSQL y SQL Server. Orionis vuelve a aplicar la zona horaria de la aplicación al prestar una sesión de MySQL, PostgreSQL, Oracle o Redshift. [Implementación de dialectos](../../dialect.py)
 
-Define `DB_ORACLE_THICK_MODE=True` en `.env` o pasa `thick_mode=True` a la configuración `Oracle` en `config/database.py`. Todas las conexiones Oracle de un proceso comparten el modo del controlador. Usa el mismo valor para todas las conexiones Oracle con nombre y reinicia los procesos de la aplicación al cambiar de modo.
+## Ejecutar SQL en memoria
 
-## Primer programa con SQLite
-
-Este programa crea datos únicamente en memoria. Los valores del usuario se enlazan mediante marcadores `:name`.
+Pasa los datos de entrada en un diccionario separado mediante marcadores `:param` con nombre. Para los identificadores de tablas o columnas, usa nombres controlados por la aplicación, por ejemplo, de una lista permitida.
 
 ```python
 import asyncio
@@ -32,27 +33,18 @@ from orionis.database import Connection
 
 
 async def main() -> None:
-    """Create and query an isolated in-memory database."""
-
     db = Connection("docs", {"driver": "sqlite", "database": ":memory:"})
-
     try:
         await db.statement(
             "CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL)"
         )
-
-        affected = await db.execute(
-            "INSERT INTO notes (body) VALUES (:body)", {"body": "Hello"}
-        )
-
+        values = {"body": "Hello"}
+        affected = await db.execute("INSERT INTO notes (body) VALUES (:body)", values)
         rows = await db.select(
-            "SELECT id, body FROM notes WHERE body = :body", {"body": "Hello"}
+            "SELECT id, body FROM notes WHERE body = :body", values
         )
-
         assert affected == 1
-
         assert rows == [{"id": 1, "body": "Hello"}]
-
     finally:
         await db.disconnect()
 
@@ -60,38 +52,44 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-`select()` materializa `list[dict]`; no devuelve un cursor abierto. `execute()` devuelve filas afectadas y `statement()` devuelve `True` cuando la sentencia finaliza correctamente. Para `insert(plan)`, el resultado es `InsertResult` con `last_insert_id` y `row_count`; un insert por lotes no garantiza una identidad generada. `scalar(plan)` devuelve la primera columna o `None`. Estos últimos métodos reciben planes del query builder, no SQL arbitrario.
+| Método de la conexión directa | Resultado |
+| --- | --- |
+| `select(query, bindings=None)` | Lista materializada de diccionarios, vacía si ninguna fila coincide. Los parámetros enlazados se aplican al SQL directo. |
+| `execute(sql, bindings=None)` | Número de filas afectadas que comunica el driver. Algunas operaciones y drivers carecen de un recuento significativo. |
+| `statement(sql, bindings=None)` | `True` después de ejecutar correctamente. Úsalo cuando puedas descartar el resultado de la sentencia. |
+| `scalar(plan)` | Primera columna de la primera fila, o `None` si no hay filas. |
+| `insert(plan)` | Un `InsertResult` con `row_count` y un posible `last_insert_id` para una sola fila. |
+| `update(plan)`, `delete(plan)` | Recuento del driver. Una actualización puede contar las filas que cumplen el filtro. |
 
-## Trabajar dentro de una aplicación
+`scalar()`, `insert()`, `update()` y `delete()` reciben planes del ORM. Una inserción por lotes sobre una tabla declarada rechaza las claves ausentes de esa declaración. Consulta la [referencia de API](api-reference.md) y la [guía de consultas del ORM](../../../orm/docs/es/querying.md).
 
-Tras el arranque, utiliza la facade; no construyas y desconectes una conexión en cada petición:
+## Seleccionar una conexión en la aplicación
+
+Usa `DB` cuando hayan arrancado los proveedores de la aplicación. Este ejemplo presupone una conexión registrada con nombre `reporting` y una tabla `notes`.
 
 ```python
 from orionis.support.facades import DB
 
 
 async def find_note(body: str) -> dict[str, object] | None:
-    """Find the first note matching the supplied body."""
-
-    return await DB.table("notes").where("body", body).first()
+    reporting = DB.connection("reporting")
+    return await reporting.table("notes").where("body", body).first()
 
 
 async def count_notes() -> list[dict[str, object]]:
-    """Return the note count as a materialized result row."""
-
-    return await DB.select("SELECT COUNT(*) AS total FROM notes")
+    return await DB.select("SELECT COUNT(*) AS total FROM notes", name="reporting")
 ```
 
-`DB.connection("reporting")` devuelve un gateway nuevo. `DB.connection("reporting").table("notes")` dirige esa consulta a la conexión registrada; no cambia la conexión de otros consumidores. El gestor ofrece `connection(name)`, `hasConnection(name)`, `configFor(name)`, `addConnection(name, config)` y `setDefaultName(name)`. Cambiar el predeterminado sí afecta a futuros consumidores sin selección explícita: hazlo durante configuración, no como mecanismo de aislamiento por petición.
+`DB.connection("reporting")` devuelve un gateway nuevo asociado a ese nombre. Usa `DB.table("notes", connection="reporting")` para elegir la conexión de un solo constructor de consultas, o el argumento `name` en `DB.select()`, `DB.execute()` y `DB.statement()`. El nombre de la llamada tiene prioridad sobre el del gateway. Si no se especifica ninguno, la llamada usa la conexión de la migración activa cuando existe o la predeterminada del gestor. Un constructor para tabla fija la selección al crearse. Las lecturas y escrituras usan la misma conexión seleccionada. Para usar una réplica de lectura, indica explícitamente su nombre registrado.
 
-Los nombres registrados conservan sus mayúsculas y minúsculas. La selección predeterminada busca primero el nombre exacto; si no existe, conserva el fallback histórico a minúsculas (por ejemplo, `SQLITE` puede seleccionar `sqlite`). Las resoluciones concurrentes del gestor publican un único objeto por nombre configurado; esto no convierte una conexión asíncrona en un recurso compartible entre bucles de eventos.
+Inyecta `IConnectionManager` desde `orionis.database.contracts` para acceder al registro de conexiones de la aplicación. `manager.connection(name)` conserva una `Connection` por nombre. El objeto valida el driver al construirse y crea el motor cuando una operación requiere acceso a la base. Mantén un motor asíncrono activo en su bucle de eventos.
 
-## Valores de configuración y fallos frecuentes
+- La configuración tipada de la plantilla admite los seis nombres incorporados. Para añadir un nombre propio en ejecución, llama a `manager.addConnection(name, config)` con un diccionario de configuración del driver. El método valida el nombre y el tipo del diccionario. Los nombres registrados distinguen mayúsculas y minúsculas. Cuando recibe un diccionario al inicializarse, el gestor comprueba primero el nombre predeterminado exacto y, como alternativa, el nombre en minúsculas.
+- `hasConnection(name)` comprueba el registro. `configFor(name)` expone la configuración registrada, que puede contener credenciales. `setDefaultName(name)` cambia las selecciones futuras que usan la conexión predeterminada. Configúralo durante el arranque de la aplicación.
+- Reemplazar una configuración con `addConnection()` conserva la conexión anterior en la caché hasta que `await manager.disconnect(name)` la retira y libera su motor. Sin nombre, el gestor retira todas las conexiones de la caché e intenta liberar sus motores. Espera a que termine el trabajo que las usa antes de liberarlas. En una `Connection` independiente, llama a `await db.disconnect()` al terminar.
 
-SQLite usa `database/database.sqlite`, timeout ocupado de 5000 ms, journal `DELETE`, sincronización `NORMAL` y claves foráneas `OFF` en la plantilla actual. Activa deliberadamente `DB_FOREIGN_KEYS` si tu aplicación depende de referencias. Las conexiones de servidor comparten `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`; MySQL añade `DB_SOCKET`, `DB_COLLATION`, `DB_STRICT` y `DB_ENGINE`. Una URL configurada tiene prioridad en los dialectos que la admiten; revisa la entidad del driver antes de copiar `DB_URL` entre motores.
+## Diagnosticar errores
 
-Otros selectores de la plantilla son `DB_PREFIX` y `DB_PREFIX_INDEXES`; SQLite expone `DB_JOURNAL_MODE` y `DB_SYNCHRONOUS`; Oracle, `DB_SERVICE_NAME`, `DB_SID`, `DB_DSN`, `DB_TNS`, `DB_ENCODING` y `DB_NENCODING`; SQL Server, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE` y `DB_ODBC_DRIVER`. `DB_CHARSET` se aplica según el driver activo; no copies valores de charset incompatibles entre motores.
+Resolver un nombre desconocido genera `ConnectionNotFoundException`. Un driver inválido genera `UnsupportedDriverException` al construir la conexión. Un driver opcional ausente genera `MissingDatabaseDependencyException` cuando se inicializa el motor. Los errores de ejecución convertidos en `QueryException` muestran el nombre de la conexión y una etiqueta de diagnóstico sin incluir el SQL, los valores enlazados ni el mensaje original del driver. Mantén las credenciales y los datos enlazados fuera de los diagnósticos de la aplicación. [Tipos de excepción](../../exceptions.py)
 
-Un nombre desconocido produce `ConnectionNotFoundException`; un driver inválido, `UnsupportedDriverException`; un fallo SQL, `QueryException`. Los errores de ejecución sanitizan SQL, bindings y credenciales. Registra el contexto de negocio y el nombre de conexión sin registrar secretos. Los nombres de tablas/columnas no son valores enlazables: elige identificadores de una lista controlada. El SQL crudo tampoco añade automáticamente prefijos de tabla.
-
-Continúa con [consultas del ORM](../../../orm/docs/es/querying.md) o [transacciones](transactions.md).
+[Índice del módulo](README.md) · [Transacciones](transactions.md) · [English](../en/connections.md)

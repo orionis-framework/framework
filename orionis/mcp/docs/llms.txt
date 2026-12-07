@@ -1,0 +1,112 @@
+# orionis.mcp
+
+> Native Model Context Protocol servers for Orionis Framework on Python 3.14 or later. This checkout supports revision `2026-07-28`. Declare tools, resources, and prompts once and use the same compiled server with native HTTP, STDIO, or an in-process client.
+
+### Architecture
+
+- `Server` groups subclasses of `Tool`, `Resource`, and `Prompt`. Orionis compiles their metadata and schemas, validates client parameters, opens a call scope, and resolves handlers and annotated services through the container.
+- `McpRequest` represents a call. Its JSON fields are read-only snapshots. It exposes the current identity, client capabilities, and resource or continuation arguments. `McpContext` is an alias.
+- `Mcp` registers server classes during application startup. Native HTTP and STDIO share dispatch and response normalization. `McpTestClient` tests a declaration and its wire-format results using the supplied container.
+
+### Public entry points
+
+- Import declarations, `McpConfig`, `McpRequest`, `McpResponse`, `InputRequiredResult`, `McpState`, and `MCP_PROTOCOL_VERSION` from `orionis.mcp`. Import `Mcp` from `orionis.support.facades` and `McpTestClient` from `orionis.test`.
+- Define `Tool[Input, Output]` and a `handle()` method. Keep injectable parameter annotations available at runtime. Use `McpResponse.structured(value)` for a declared output schema, `McpResponse.text(value)` for plain content, and `McpResponse.error(message)` for an expected tool failure.
+- Use `Mcp.web(path, ServerClass)` for a fixed native POST endpoint. Use `Mcp.local(name, ServerClass)` and `reactor mcp:start <name>` for a registered STDIO server. Put HTTP registration in the configured bootstrap or AI route file and apply the application's authentication policy before route compilation.
+
+### Operational rules for coding agents
+
+- The HTTP transport uses a JSON request envelope. For a normal call supply the supported revision and dispatcher metadata, request JSON and SSE in `Accept`, and keep the transport headers consistent with the body. Consult the transport guide for discovery and notifications. Reserve STDIO stdout for complete protocol frames and send diagnostics to stderr.
+- Use `shouldRegister()` and `authorize()` for visibility and access, respectively. Treat annotations such as read-only or idempotent as client hints. Apply native HTTP middleware when the entire endpoint requires authentication. Configure allowed browser origins explicitly for your deployment.
+- A resource handler supplies content for its declared URI. Tool calls validate typed inputs and declared structured output. Keep long-lived state in an appropriate application service. Progress uses the current call's `progressToken` and still requires a final result.
+- `InputRequiredResult` requests a fresh call with client answers. Validate answers and continuation state before effects. `McpState` can seal state with a configured AES-GCM encrypter. Default subscription notifications are process-local and live. Close test or application streams with the owning scope.
+- Use tests with benign, deterministic declarations. `McpTestClient.request()` collects finite exchanges. Iterate and close `stream()` explicitly for a live subscription. Consult the dedicated guides for pagination, response budgets, and extension negotiation.
+
+### Test a typed tool without a listener
+
+```python
+import asyncio
+
+from orionis.container.container import Container
+from orionis.mcp import McpResponse, Server, Tool
+from orionis.schemas import Schema
+from orionis.test import McpTestClient
+
+
+class GreetingInput(Schema):
+    name: str
+
+
+class GreetingTool(Tool[GreetingInput, str]):
+    name = "greet"
+
+    def handle(self, payload: GreetingInput) -> McpResponse:
+        return McpResponse.structured(f"Hello, {payload.name}!")
+
+
+class GreetingServer(Server):
+    name = "greetings"
+    tools = (GreetingTool,)
+
+
+async def verify() -> None:
+    result = await McpTestClient(Container(), GreetingServer).tool("greet", {"name": "Ada"})
+    result.assertOk()
+    result.assertTextContains("Hello, Ada!")
+
+
+asyncio.run(verify())
+```
+
+### Read a declared resource
+
+```python
+import asyncio
+
+from orionis.container.container import Container
+from orionis.mcp import McpResponse, Resource, Server
+from orionis.test import McpTestClient
+
+
+class GuideResource(Resource):
+    name = "guide"
+    uri = "guide://orionis/about"
+
+    def handle(self) -> McpResponse:
+        return McpResponse.text("Orionis guide")
+
+
+class GuideServer(Server):
+    name = "guide"
+    resources = (GuideResource,)
+
+
+async def verify() -> None:
+    client = McpTestClient(Container(), GuideServer)
+    response = await client.request("resources/read", {"uri": GuideResource.uri})
+    response.assertOk()
+    assert response.message["result"]["contents"][0]["text"] == "Orionis guide"
+
+
+asyncio.run(verify())
+```
+
+## English documentation
+
+- [MCP index](en/README.md): Overview, requirements, and navigation.
+- [Servers and tools](en/servers-and-tools.md): Typed declarations, access hooks, and tests.
+- [Resources and prompts](en/resources-and-prompts.md): URI templates, prompt arguments, completion, and pagination.
+- [Responses and content](en/responses-and-content.md): Output builders, codecs, metadata, and errors.
+- [Transports and configuration](en/transports-and-configuration.md): Native HTTP, STDIO, bootstrap, and limits.
+- [Advanced workflows](en/advanced-workflows.md): Progress, continuation, subscriptions, and extensions.
+- [API reference](en/api-reference.md): Public imports, signatures, and testing contracts.
+
+## Documentación en español
+
+- [Índice de MCP](es/README.md): Descripción, requisitos y navegación.
+- [Servidores y herramientas](es/servers-and-tools.md): Declaraciones tipadas, controles de acceso y pruebas.
+- [Recursos y prompts](es/resources-and-prompts.md): Plantillas URI, argumentos, completado y paginación.
+- [Respuestas y contenido](es/responses-and-content.md): Constructores de salida, códecs, metadatos y errores.
+- [Transportes y configuración](es/transports-and-configuration.md): HTTP nativo, STDIO, arranque y límites.
+- [Flujos avanzados](es/advanced-workflows.md): Progreso, continuación, suscripciones y extensiones.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas y contratos de pruebas.

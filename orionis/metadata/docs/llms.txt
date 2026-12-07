@@ -1,0 +1,57 @@
+# orionis.metadata
+
+> Static metadata for Orionis Framework. Use this package to report the identity and release of the loaded framework, compare its minimum Python version, and retrieve official project locations. Normal module loading is sufficient.
+
+### Public imports
+
+- Import `NAME`, `VERSION`, `DESCRIPTION`, `AUTHOR`, `AUTHOR_EMAIL`, `PYTHON_REQUIRES`, `API`, `DOCS`, `FRAMEWORK`, and `SKELETON` from `orionis.metadata`.
+- `orionis.metadata.framework` defines these ten values. The package root re-exports the same objects and lists them in `__all__`. Use `from orionis.metadata import framework` if a grouped namespace is more convenient.
+- All values are strings except `PYTHON_REQUIRES`, a tuple of two integers. `API` is the PyPI JSON endpoint. `DOCS`, `FRAMEWORK`, and `SKELETON` identify documentation and source repositories.
+
+### Operational rules for coding agents
+
+- Use `VERSION` to report the Orionis code imported by the process. Use `importlib.metadata.version(NAME)` to inspect distribution metadata for the selected interpreter, and handle `PackageNotFoundError` for a checkout without distribution metadata.
+- Compare `sys.version_info[:2]` to `PYTHON_REQUIRES` for the interpreter floor. For dependency resolution or published package compatibility, use the distribution's `Requires-Python` declaration.
+- Import values directly instead of copying version literals or project URLs into application code. The module defines values at import time and does not read environment variables or query project endpoints.
+- Treat the exports as read-only. For a release, keep the corresponding values in `orionis/metadata/framework.py` and the repository's `pyproject.toml` aligned. The consistency tests cover identity, release, author, compatibility, and selected project URLs.
+- Consumers include `about`, the child environment prepared for `serve`, the Jinja `framework_version()` global, and the default HTTP exception page. The startup Python check belongs to `Application`; reading the constants can occur before initialization.
+
+### Read the release and compare the running interpreter
+
+```python
+import sys
+
+from orionis.metadata import NAME, PYTHON_REQUIRES, VERSION
+
+minimum = ".".join(map(str, PYTHON_REQUIRES))
+assert sys.version_info[:2] >= PYTHON_REQUIRES
+assert len(VERSION.split(".")) == 3
+print(f"{NAME} {VERSION} (Python >= {minimum})")
+```
+
+### Inspect the installed distribution when available
+
+```python
+from importlib.metadata import PackageNotFoundError, version
+
+from orionis.metadata import NAME, VERSION
+
+try:
+    installed_version = version(NAME)
+except PackageNotFoundError:
+    installed_version = None
+
+print({"loaded_code": VERSION, "installed_distribution": installed_version})
+```
+
+## English documentation
+
+- [Metadata index](en/README.md): Overview, navigation, and a minimal import.
+- [API reference](en/api-reference.md): The ten constants, types, imports, and URL structure.
+- [Runtime and releases](en/runtime-and-release.md): Version sources, the interpreter floor, consumers, and release checks.
+
+## Documentación en español
+
+- [Índice de metadatos](es/README.md): Descripción, navegación y una importación mínima.
+- [Referencia de API](es/api-reference.md): Las diez constantes, tipos, importaciones y estructura de las URL.
+- [Ejecución y versiones](es/runtime-and-release.md): Fuentes de versión, mínimo de Python, consumidores y comprobaciones de publicación.

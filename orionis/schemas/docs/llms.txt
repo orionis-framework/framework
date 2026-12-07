@@ -1,0 +1,79 @@
+# Orionis Schemas
+
+> Typed Python input and output records backed by `msgspec.Struct`. Orionis
+> compiles structural constraints, prepares explicitly coercible values and
+> awaits domain rules. It reports field paths, machine-readable rule codes
+> and messages. This is not the database schema/DDL API.
+
+## Public pattern
+
+```python
+import asyncio
+from orionis.schemas import Schema
+from orionis.schemas.constraints import GreaterThan
+from orionis.schemas.exceptions import ValidationException
+from orionis.schemas.fields import Field
+from orionis.schemas.metadata import Coerce
+from orionis.schemas.validator import Schema as Validator
+
+
+class Quantity(Schema, forbid_unknown_fields=True):
+    units: Field[int, Coerce(), GreaterThan(0, message="Must be positive.")]
+
+
+async def main():
+    assert (await Validator.validate({"units": "2"}, Quantity)).units == 2
+    try:
+        await Validator.validate({"units": "0"}, Quantity)
+    except ValidationException as error:
+        assert error.errors["units"] == [{"rule": "gt", "message": "Must be positive."}]
+    else:
+        raise AssertionError("invalid input accepted")
+
+
+asyncio.run(main())
+```
+
+## Rules for generating code
+
+- The root exports **only** the declaration class `Schema`. Alias the
+  separate validation utility as above. Pass the schema **class** as the
+  second argument. `validate` always needs `await`, even for pure fields.
+  Run `asyncio.run` only at a synchronous outer boundary. Neither constructing
+  a record nor calling `toDict()` validates it.
+- `Field` is `typing.Annotated`: `name: Field[str, MinLength(2)]`, not a
+  descriptor or a call with `default=`. Use an ordinary field default to
+  allow omission. Nullable permits `None`, not absence. Unknown fields are
+  normally ignored; opt in to rejection with `forbid_unknown_fields=True`.
+- Coercion is opt-in. Mark just the item or field that needs conversion.
+  Marking a collection/schema extends coercion to descendant values, not
+  dictionary keys or unrelated siblings. Existing structs can be revalidated
+  with their wire names and defaults. `toDict()` uses Python names, preserves
+  native leaves and is not a JSON serializer.
+- Use `orionis.schemas.constraints` for native bounds, `orionis.schemas.rules`
+  for executable predicates, and `orionis.schemas.metadata` for conversion,
+  documentation and type-error messages. Put executable rules on schema
+  fields, not inside a collection item or union branch. Use a child schema
+  when each record needs rules. Structural constraints can annotate items.
+- Inherit `Rule` from `orionis.schemas.rule`. Implement `async def
+  enforce(self, field, value, instance) -> bool`; define `__code__` and
+  `__message__`. Plans reuse rule objects: do not store per-request state.
+  When conversion fails elsewhere, `instance` may contain only available
+  siblings. Compatible fields still run their rules; invalid types do not.
+- Catch `ValidationException` for rejected input. Inspect `failures` or
+  `errors[path]`, not parsed message text; `error()` returns the summary
+  and grouped details. Do not mask declaration errors, cancellation, or
+  service failures as invalid input.
+- There is no global schema configuration. `Unique` queries the selected
+  SQL connection; enforce database uniqueness separately. `ActiveUrl` does
+  DNS resolution only. Upload rules borrow files and do not close them.
+  Do not assume Pydantic validators, synchronous validation, or JSON Schema
+  enforcement of Python rules. Do not call internal planners or collectors.
+
+## Documentation map
+
+- [Declaration](en/declaring-schemas.md): types, aliases, optionality and `Coerce`.
+- [Public API and constraints](en/constraints-and-reference.md): imports, signatures, codes, metadata and implementation map.
+- [Application rules](en/application-rules.md): catalog, external dependencies and custom async rules.
+- [Validation and errors](en/validation-and-errors.md): nested failures, revalidation, HTTP, MCP and realtime integration.
+- [Manual en español](es/README.md): the same topics in Spanish.

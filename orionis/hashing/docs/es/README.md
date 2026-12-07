@@ -1,17 +1,23 @@
-# Contraseñas
+# Hashing de contraseñas
 
-El flujo de una contraseña consta de validación, hashing, almacenamiento del resultado y comprobación en el siguiente acceso. La política de costes y la migración de algoritmos forman parte de ese mismo flujo.
+Guarda el valor codificado que devuelve `make()` y verifica las credenciales con `check()`. Después de una comprobación correcta, usa `needsRehash()` para decidir si debes generar un reemplazo y persistirlo desde la aplicación.
 
-## Recorrido
+## Por dónde empezar
 
-1. [Almacenar, comprobar y actualizar contraseñas](password-storage.md): requisitos, uso progresivo, configuración, integración, errores y referencia pública.
+| Objetivo | Guía |
+| --- | --- |
+| Generar y comprobar un hash, actualizar costes o gestionar registros de distintos algoritmos | [Almacenamiento de contraseñas](password-storage.md) |
+| Configurar el driver, entender la capacidad de ejecución o usar un ejecutor propio | [Configuración](configuration.md) |
+| Consultar una importación, firma, valor de retorno o excepción | [Referencia de API](api-reference.md) |
 
-Los ejemplos aislados usan objetos de aplicación mínimos; las facades requieren una aplicación Orionis inicializada y sus providers. El código fuente y los contratos determinan las capacidades descritas.
+## Componentes y requisitos
 
-Relacionados: [auth](../../../auth/docs/es/README.md) · [encrypter](../../../encrypter/docs/es/README.md)
+- `HashManager` implementa `IHashManager` y delega en el driver configurado. El proveedor central registra un singleton y fija la fachada `Hash` durante el arranque asíncrono.
+- `Argon2Hasher` y `BcryptHasher` implementan `IHasher`. `make()` y `check()` son asíncronos. La selección del driver y `needsRehash()` son síncronos en el servicio resuelto.
+- El ejecutor predeterminado limita el hashing y la verificación de ambos drivers dentro de un mismo proceso. Los parámetros del hash determinan el trabajo de cada operación.
 
-## Ejecución acotada y rendimiento
+Orionis requiere Python 3.14 o posterior y declara `pwdlib[argon2,bcrypt]` como dependencia base. Consulta el [manifiesto de dependencias](../../../../pyproject.toml). Usa los drivers concretos para trabajo aislado o resuelve la fachada después del arranque de la aplicación.
 
-Argon2 y bcrypt comparten ahora un ejecutor dedicado y acotado: dos llamadas activas y 14 pendientes por proceso, separado del ejecutor predeterminado del loop. Los parámetros criptográficos no cambian. `WorkQueueFullError` informa explícitamente la saturación; aplica la política de admisión/respuesta de la aplicación sin reducir el coste de hashing. El trabajo nativo activo retiene capacidad aunque se cancele su solicitante, hasta terminar.
+Manuales relacionados [autenticación](../../../auth/docs/es/README.md) · [cifrado](../../../encrypter/docs/es/README.md).
 
-Para otro presupuesto de recursos, inyecta `executor=BoundedExecutor(max_workers, max_pending=...)` en cada hasher; compartir la instancia mantiene un presupuesto conjunto. El consumidor es responsable de cerrar un pool propio. Dimensiona la memoria y los threads nativos de Argon2 por operación activa, contando también los distintos procesos del servidor.
+[Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

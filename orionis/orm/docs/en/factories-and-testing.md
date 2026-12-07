@@ -1,5 +1,7 @@
 # Factories and testing
 
+[ORM index](README.md) | [API reference](api-reference.md) | [Español](../es/factories-and-testing.md)
+
 A factory builds example models through their normal constructor. Use factories for tests and development data; they do not discover relationships, migrate tables, or automatically hash passwords.
 
 ## Generate reproducible data without persistence
@@ -35,23 +37,43 @@ assert [product.status for product in products] == ["draft", "published"]
 assert all(product.isDirty("name") for product in products)
 ```
 
-`definition()` must be synchronous and return a dictionary. `model` must be concrete. `make()` neither accesses the database nor fires persistence events: count 1 returns a model; other counts return a `Collection`. `count(0)` allows an empty collection. `seed` applies to that instance's random generator, avoiding dependence on another test's random state.
+Set `model` to a concrete subclass of `Model` and implement synchronous
+`definition() -> dict` with string keys. `Factory(*, locale=None, seed=None)`
+takes a nonempty explicit locale string and an optional integer seed (not a
+boolean). Each instance has its own random generator. `count(n)` takes a
+nonnegative integer, defaulting to one. `make(**overrides)` does not
+access the database or fire persistence events: count one returns a model;
+all other counts return a `Collection`, empty for `count(0)`.
 
 ## States, sequences, and overrides
 
-`state({...})` adds fixed attributes; `state(callable)` derives attributes from the preceding dictionary. States apply in order, then the sequence, then overrides supplied to `make(name="Fixed")` or `create(name="Fixed")`. Every level must respect model column names and `fillable` rules. Nested attributes are copied to avoid sharing a dictionary between models accidentally.
+`state({...})` adds fixed attributes; `state(callback)` takes a synchronous
+callable receiving a detached copy of the current attributes and returning
+a dictionary. Precedence is `definition()` → states in registration order
+→ sequence → keyword overrides passed to the terminal. The merged result
+goes through the model constructor, so columns and mass-assignment rules
+still apply. Nested attributes are copied between generated models.
 
-`Sequence({...}, {...})` rotates states; callable states follow the sequence contract. Its index belongs to the factory and advances between generations. Do not rely on a global index shared by tests.
+`Sequence(*entries)` needs at least one dictionary or synchronous callback.
+A callback receives the absolute zero-based index and returns a dictionary.
+Entries cycle; the index belongs to the factory, advances across calls and
+resets when `factory.sequence(sequence)` is called.
 
 `self.fake` wraps Faker with camelCase names such as `firstName()`, `safeEmail()`, and `word()`. `locale=` selects a locale; otherwise the factory attempts `app.locale` and falls back to `en_US` when configuration or a usable locale is unavailable. `fake.unique` remembers values seen by that instance; `clearUnique()` resets that registry. A derived unique view initially shares the seen-value history; clearing that view starts an independent history, matching Faker's behavior. Faker uniqueness does not ensure uniqueness against existing database rows. Do not use generated data for real credentials.
 
 Faker's temporal methods with a `tzinfo` parameter default to the application timezone. Pass another timezone or use `tzinfo=None` for the provider's native behavior.
 
-`fake.optional` exposes a provider view accepting `prob`; `fake.addProvider(provider)` registers custom providers and invalidates cached methods. `seedInstance(seed)` and `seedLocale(locale, seed)` provide explicit reseeding; `locales` returns a detached list. `UniqueFake` and `OptionalFake` are exported for typing and extending these views without placing services in generated attributes.
+`fake.optional` exposes a provider view accepting `prob` and may return
+`None`; `fake.addProvider(provider)` registers custom providers and
+invalidates cached methods. `seedInstance(seed=None)` and
+`seedLocale(locale, seed=None)` provide explicit reseeding; `locales`
+returns a detached list. `UniqueFake` and `OptionalFake` are the public
+types of these views. See the [typed Faker facade](../../factories/fake.pyi)
+for provider and extension signatures.
 
 ## Persist with controlled failures
 
-With the application booted and `products` migrated:
+With the application booted and `products` migrated on the default connection:
 
 ```python
 from orionis.support.facades import DB
@@ -62,11 +84,20 @@ async def create_catalog():
         return await ProductFactory(seed=7).count(3).create(status="published")
 ```
 
-`create()` awaits each model's `save()`, including mutators/casts/events, and returns the same cardinality as `make()`. **It does not open a transaction itself**: earlier models survive a later failure unless the caller provides a transaction. Event veto raises `FactoryPersistenceException`, unlike convenience `Model.create()`, which returns its instance without exposing that veto as a boolean.
+`create(**overrides)` constructs each model with its normal mutators and
+casts, awaits its `save()` with the normal event lifecycle, and returns the
+same cardinality as `make()`. **It opens no transaction itself**: earlier
+writes can survive a later failure. Use a transaction on the model's
+connection and let errors propagate out of it when the batch must succeed
+or roll back as one unit. A veto raises `FactoryPersistenceException`,
+unlike `Model.create()`, which returns the instance.
 
 ## Generate incrementally
 
-`iterMake()` yields models without a complete result collection; `iterCreate()` is an async iterator that saves one at a time. Close partially consumed iterators before reusing the factory. Use `contextlib.aclosing` when stopping async iteration early:
+`iterMake(**overrides)` yields unsaved models without a complete result
+collection; `iterCreate(**overrides)` is an async iterator that saves one
+at a time. Close partially consumed iterators before reusing the factory.
+Use `contextlib.aclosing` when stopping async iteration early:
 
 ```python
 from contextlib import aclosing
@@ -81,6 +112,27 @@ async def create_first_product():
 
 This example persists only the first model and requires database infrastructure. It is not ORM query streaming.
 
-A factory retains count, states, sequence, and Faker state. Overlapping use or reconfiguration while iterating raises `FactoryConcurrencyException`: create an instance per task. `FactoryConfigurationException` reports invalid factory configuration; `FactoryDefinitionException` reports invalid generated definitions. `FactoryPersistenceException` reports a save veto or unusable persistence result. SQL failures retain database-layer errors.
+A factory retains count, states, sequence position and Faker state.
+Use one instance per task. The factory exceptions are available from
+`orionis.orm.factories` and extend `FactoryException`:
 
-For isolated tests, use in-memory SQLite with a dedicated manager/resolver, as the module tests do. `ConnectionResolver.setManager(manager)` installs the global bridge and `clear()` removes it; do not replace that global while other tests/tasks query. Dialect tests need the corresponding server. Combine these practices with [Testing](../../../test/docs/en/README.md).
+| Exception | Meaning |
+| --- | --- |
+| `FactoryConfigurationException` | Invalid model, count, locale, seed, state or sequence configuration. |
+| `FactoryDefinitionException` | Missing or non-synchronous definition, or invalid attributes returned by a definition, state or sequence. |
+| `FactoryPersistenceException` | A model did not save, such as when an event vetoes persistence. |
+| `FactoryConcurrencyException` | Overlapping use of the same factory or reconfiguration while iteration is active. |
+| `FactoryDependencyException` | Legacy export; the normal factory generation and save paths do not raise it. |
+
+Mass-assignment and SQL errors retain their ORM or Database exception types.
+If a factory requires constructor dependencies, build it through the booted
+application (`await app.build(ProductFactory, seed=7)`), or pass them
+explicitly to its constructor.
+
+For persistence tests, use a dedicated SQLite `:memory:` manager or a
+temporary database. `ConnectionResolver.setManager(manager)` installs the
+process-wide bridge; restore the previous manager or call `clear()` in a
+standalone test, and disconnect the test-owned manager at teardown. Do not
+replace the global resolver while other tasks use it. Run the public ORM
+suite in the core checkout with `uv run python -B reactor test --start-dir=tests/orm`.
+Other backend tests need their own fixtures. See [Testing](../../../test/docs/en/README.md).

@@ -1,61 +1,147 @@
 # Storing and regenerating values
 
-A cache stores regenerable data to avoid repeated queries or calculations. Design the key, lifetime, and invalidation first: no backend replaces the persistent source of truth.
+Use a value cache for data that can be regenerated. Keep the authoritative
+record in persistent storage and choose keys, lifetimes and invalidation
+according to how stale the cached result can be.
 
-## Requirements
+## Use a repository directly
 
-- Python 3.14 or newer.
-- `aiocache[redis,memcached]>=0.12.3`, installed by Orionis.
-- Redis or Memcached services when those stores are selected.
-- A configured Orionis database connection for the database store; non-SQLite databases may need the corresponding project extra.
-- A writable directory for the file store and for `FileBasedCache`.
-
-## Quick start
-
-This standalone example uses the in-memory backend through the public repository API:
+This standalone example uses the built-in memory store and Python 3.14 or
+later. It runs without booting an Orionis application or contacting a
+service. The example owns the backend, so it closes it after use.
 
 ```python
 import asyncio
+from datetime import date
 
 from orionis.cache import CacheRepository
 from orionis.cache.stores.memory import build
 
 
 async def main() -> None:
-    cache = CacheRepository(build(), prefix="docs")
-    await cache.set("greeting", {"message": "hello"}, ttl=30)
-    print(await cache.get("greeting"))
+    backend = build()
+    cache = CacheRepository(backend, prefix="docs")
+    try:
+        assert await cache.setMany(
+            {"report": (date(2025, 4, 1), 4), "empty": None}, ttl=30
+        )
+        assert await cache.getMany(["report", "empty", "missing"]) == {
+            "report": ["2025-04-01", 4],
+            "empty": None,
+            "missing": None,
+        }
+        assert await cache.has("empty")
+        assert not await cache.has("missing")
+
+        assert await cache.add("ticket", "ready")
+        assert not await cache.add("ticket", "duplicate")
+        assert await cache.replace("ticket", "claimed", ttl=30)
+        assert await cache.pull("ticket") == "claimed"
+        assert not await cache.has("ticket")
+        assert await cache.increment("hits") == 1
+    finally:
+        await backend.close()
 
 
-asyncio.run(main())  # {'message': 'hello'}
+asyncio.run(main())
 ```
 
-The physical key is `docs:greeting`; callers continue using the unprefixed name.
+The repository passes the key `docs:report` to its backend. Application
+callers use `"report"`, including in the mapping returned by `getMany()`.
 
-## Design keys and invalidation
+## Select a store in an application
 
-Include every input that changes a result in its key: entity, tenant, locale, and format version where appropriate. `cache.prefix` separates names but does not enforce authorization. A predictable key does not make private data public; authorize access before retrieving or returning content.
+`CacheProvider` is deferred. It binds `ICacheManager` to a singleton
+`CacheManager` and pins the `Cache` facade when the provider boots.
+Asynchronous facade operations such as `await Cache.get(key)` can resolve
+the service on demand. Before using the synchronous facade method `store()`,
+pin the facade explicitly as in this example, or use a resolved manager
+with `manager = await Cache.resolve()` and `manager.store("memory")`. A
+controller or service can also receive `ICacheManager` from the container.
 
-`remember(key, ttl, resolver)` implements cache-aside: calculate and store on a miss. The resolver receives no arguments. Synchronous resolvers are called directly on the loop; when they perform blocking I/O, use an async resolver that delegates that work to an executor. The method also stores `None`, so a negative result remains cached for its TTL.
-
-After updating the source, commit the persistent write and delete affected keys with `delete()`, or choose a TTL that tolerates the resulting staleness. Orionis does not infer dependencies between keys and models or invalidate automatically. Avoid `clear()` when invalidating one user's data: it flushes the complete backend even when the repository has a prefix.
-
-If a cache read fails, decide in application code whether to regenerate from the source or abort. The repository propagates network and serialization errors; it has no automatic memory fallback. Store information that must not be lost in your database first.
-
-### Understand operation boundaries
-
-`add()` and `replace()` condition writes on absence or existence. `pull()` performs separate read and delete operations; two consumers could obtain the same value. `getMany()` returns a dict using requested keys and `None` for misses. `setMany()` does not imply a transaction across all backends. Counters accept integer deltas; behavior for missing keys or nonnumeric values depends on the backend.
+```python
+from orionis.support.facades import Cache
 
 
-### Manager, repository, and backend
+async def featured_products() -> list[str]:
+    await Cache.pin()
+    cache = Cache.store("memory")
 
-`CacheManager` resolves configuration and owns repository instances. `CacheRepository` normalizes the application API and prefixes keys. A backend performs storage-specific primitives. Calls made directly on the manager proxy to the configured default repository.
+    async def load() -> list[str]:
+        return ["desk", "lamp"]
 
-### Cache-aside resolution
+    return await cache.remember("catalog:featured:v1", 60, load)
+```
 
-`remember(key, ttl, resolver)` reads with a private sentinel, so a stored `None` is a cache hit. On a miss it invokes a zero-argument sync or async resolver, stores the result, and returns it. It does not coalesce concurrent misses; use `rememberOnce()` to share a local in-flight resolution, or `lock()` with a second read before regeneration.
+Run `featured_products()` inside a booted application. The resolver returns
+example data. It can be replaced by an asynchronous read from the source
+that supplies the catalog. The named store lets this example avoid network
+backends and disk storage.
 
-### Cache a resolver result, including `None`
+Manager operations such as `get()` and `remember()` use the default store.
+`store()` selects that same default, and `store(name)` selects a built-in
+store by name. The manager reads its default and prefix on construction and
+builds a repository once per selected store, on first use. The framework
+defaults to `file` unless `CACHE_STORE` changes it. The stock configuration's
+`CACHE_PREFIX` fallback is empty, while the core entity's fallback is
+`orionis`. [Stores and configuration](stores-and-locks.md)
+
+## Understand reads, writes and expiry
+
+| Operation | Behavior |
+| --- | --- |
+| `get`, `has`, `getMany` | A miss and a stored `None` both read as `None` through `get` or a batch read. `has` checks for a live entry. A separate existence check and read can race with another caller. |
+| `set`, `setMany` | Overwrite values. A batch forwards one TTL to the backend's multi-set operation. Transaction guarantees depend on the store. |
+| `add`, `replace` | `add` creates an entry only when absent and turns a backend `ValueError` into `False`. Built-in stores use that error for a conflict. `replace` is a repository operation that updates only a live entry using a backend primitive or aiocache compare-and-set. |
+| `increment`, `decrement` | Forward an integer delta and return the resulting value. Missing keys, noninteger values and expiration behavior depend on the store. |
+| `pull`, `delete` | `pull` reads and then deletes. Concurrent consumers can both read the same value. `delete` removes one key and reports whether it was removed. |
+
+TTL arguments use seconds. With the built-in default store settings,
+`None` requests an entry without expiry. Use positive TTLs for bounded
+caching and verify fractional TTL support on the selected store. Entry
+expiration is separate from acquisition timeouts and lock leases.
+
+Include inputs such as tenant, entity, locale and format version in result
+keys where applicable. A prefix provides a naming convention. Apply access
+checks before serving protected data. After the source write commits, delete
+the affected keys or keep a TTL that tolerates the resulting staleness.
+The repository delegates `clear()` to the whole configured backend without
+filtering by its own key prefix. Use `delete()` for targeted invalidation.
+
+## Choose a serialization contract
+
+The built-in value stores use msgspec JSON. Memory, Redis and Memcached
+wrap it with `MsgspecSerializer`. The file and database stores encode their
+payloads directly with msgspec. Favor JSON-shaped data. The first example
+shows a tuple coming back as a list and a date as an ISO string. Encode
+business types explicitly when the caller needs a stable representation.
+The rich `Serializer` used for source-derived artifacts has a separate
+format. [Source-derived artifacts](source-artifacts.md)
+
+## Resolve values on a miss
+
+`remember(key, ttl, resolver)` applies cache-aside behavior. It checks the
+cache, calls a zero-argument resolver on a miss, awaits an awaitable result
+and attempts to store the value before returning it. Sync resolvers run on
+the calling loop. For blocking work, use an async resolver that delegates
+that work to an executor. `rememberForever()` uses the same procedure with
+`ttl=None`.
+
+The built-in stores distinguish cached `None` from an absent key in this
+path. With a custom backend, preserve the distinction through its default
+handling or serialized representation. Concurrent `remember()` calls can
+run the resolver several times for the same miss.
+
+### Share overlapping resolutions
+
+`rememberOnce(key, ttl, resolver, wait_timeout=10, lease=None)` coordinates
+overlapping misses on the same event loop, backend instance and fully
+prefixed key. Callers can share a result of `None`. The weak registry keeps
+a completed result only while concurrent callers retain it. Later reads
+use the backend's normal TTL and serialization. A failed or cancelled
+owner releases its place so another caller can retry. Recursion into the
+same key raises `RuntimeError` while the original resolution is active.
+An inherited child context can resolve again after that owner finishes.
 
 ```python
 import asyncio
@@ -65,70 +151,48 @@ from orionis.cache.stores.memory import build
 
 
 async def main() -> None:
-    cache = CacheRepository(build())
+    backend = build()
+    cache = CacheRepository(backend)
     calls = 0
 
-    async def resolve() -> None:
+    async def find_banner() -> None:
         nonlocal calls
         calls += 1
+        await asyncio.sleep(0.01)  # Simulate an asynchronous lookup.
         return None
 
-    await cache.remember("nullable", 60, resolve)
-    await cache.remember("nullable", 60, resolve)
-    print(calls)  # 1
+    try:
+        results = await asyncio.gather(
+            cache.rememberOnce("banner:en:v1", 30, find_banner),
+            cache.rememberOnce("banner:en:v1", 30, find_banner),
+        )
+        assert results == [None, None]
+        assert calls == 1
+        assert await cache.has("banner:en:v1")
+    finally:
+        await backend.close()
 
 
 asyncio.run(main())
 ```
 
-Orionis JSON stores distinguish a stored `None` from an absent key. A custom backend that represents both as the same raw `None` cannot provide that distinction atomically.
+`wait_timeout` and a supplied `lease` must be finite and positive. The wait
+timeout bounds local admission and, for Redis with a lease, each admission
+or cleanup phase. It does not impose an end-to-end deadline on the resolver
+or normal I/O. Supplying a lease acquires backend coordination and rechecks
+storage before running the resolver. Choose idempotent work when duplicate
+execution matters. For explicit mutual exclusion, acquire `lock()` and
+recheck inside it. [Store-specific lock and lease behavior](stores-and-locks.md)
 
-### Add conditionally and read before deleting
+## Handle failures deliberately
 
-```python
-import asyncio
+Resolver, connection, serialization and backend errors may reach the caller.
+The repository neither switches stores nor retries the resolver on its own.
+The file store reports read or decode errors through the active failure
+runtime and returns a miss. The database store reports corrupt JSON and
+returns `None` for the existing entry. In that case `has()` still reports a
+live row and `remember()` treats it as present until deletion or expiry.
+Choose in application code whether to fall back to the source or surface an
+error.
 
-from orionis.cache import CacheRepository
-from orionis.cache.stores.memory import build
-
-
-async def main() -> None:
-    cache = CacheRepository(build())
-    print(await cache.add("ticket", "A"))  # True
-    print(await cache.add("ticket", "B"))  # False
-    print(await cache.pull("ticket"))  # A
-    print(await cache.has("ticket"))  # False
-
-
-asyncio.run(main())
-```
-
-`add` leaves the original value intact on conflict; `pull` removes it after reading.
-
-### `CacheRepository`
-
-```text
-CacheRepository(backend: Any, prefix: str = "")
-```
-
-| Method | Behavior |
-|---|---|
-| `get(key)` / `has(key)` | Read a value or test a live entry. Missing `get` returns `None`. |
-| `set(key, value, ttl=None)` | Store or overwrite a value. TTL is seconds. |
-| `replace(key, value, ttl=None)` | Atomically replace only an existing live entry. |
-| `delete(key)` / `clear()` | Delete one entry or flush the selected backend. |
-| `getMany(keys)` | Return a mapping preserving the requested unprefixed keys. |
-| `setMany(values, ttl=None)` | Store a mapping with one shared TTL. |
-| `remember(key, ttl, resolver)` | Return cached data or compute/store a sync or async result. |
-| `rememberOnce(key, ttl, resolver, *, wait_timeout=10, lease=None)` | Share a concurrent resolution on the same backend, prefix, key, and loop. |
-| `rememberForever(key, resolver)` | `remember` without expiry. |
-| `pull(key)` | Read and then delete; missing returns `None`. |
-| `add(key, value, ttl=None)` | Atomically store only if absent; conflicts return `False`. |
-| `increment(key, amount=1)` / `decrement(...)` | Apply integer deltas and return the new value. |
-| `lock(key, timeout=None)` | Return an async context manager for the prefixed key. |
-
-Backend or serialization errors can propagate. `replace` raises `CacheStoreException` when a custom backend has no atomic replacement mechanism.
-
----
-
-[Index](README.md) · [orm](../../../orm/docs/en/README.md) · [foundation](../../../foundation/docs/en/README.md)
+[Index](README.md) · [API reference](api-reference.md) · [ORM](../../../orm/docs/en/README.md) · [Application lifecycle](../../../foundation/docs/en/README.md)

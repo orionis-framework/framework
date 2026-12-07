@@ -1,55 +1,53 @@
-# Declaring content, recipients, and attachments
+# Compose mail
 
-Mail separates message declarations, MIME composition, and transport. Prepare sender, content, and delivery policy before the first send.
+Declare recipients and content before sending. `Envelope`, `Address`, `Content`, and `Attachment` can be constructed without booting Orionis. Boot an application to use the `Mail` facade with its configured view engine, storage disks, and mailers.
 
-## Requirements
+## Choose the message body
 
-- Python 3.14 or newer.
-- A booted Orionis application for the `Mail` facade, dependency injection, views, and configured storage disks.
-- A reachable SMTP server for the SMTP driver, or a local filesystem supporting hard links for the file driver.
-- Valid sender and recipient mailbox addresses; at least one body and one transport recipient per send.
+| Input | Call |
+| --- | --- |
+| Literal plain text | `await pending.raw(text, callback=None)` |
+| Literal HTML | `await pending.html(html, callback=None)` |
+| HTML template with view context | `await pending.send("emails.welcome", {"name": name})` |
+| Explicit text and HTML alternatives | `await pending.send(Content(...))` |
+| Reusable declaration | `await pending.send(mailable)` |
 
+Each `Content` requires at least one body. Use `view` or `html` for HTML, and `text_view` or `text` for plain text. The two body types may coexist. An empty literal string is a body. Template identifiers must be nonempty. With the standard view engine, `emails.welcome` resolves to `emails/welcome.html`. Use an explicit path such as `emails/welcome.txt` for a plain-text template. The renderer uses the same explicit `data` mapping for both views.
 
+Context keys must be strings. Orionis snapshots containers such as dictionaries and lists, and rejects cyclic containers. Values such as application objects keep their original identity. Prefer plain data for templates, especially when reusing a declaration. Literal HTML bypasses template rendering. Use the configured view engine and its escaping settings for dynamic template content. [View rendering](../../../view/docs/en/README.md)
 
-## Quick start
+## Address the message
+
+`Address` accepts one mailbox and a separate optional display name. Orionis normalizes the domain to lowercase ASCII using IDNA and preserves the local part's case. Header controls are rejected. A Unicode local part requires SMTPUTF8 when sent through SMTP. Unicode display names alone use ordinary header encoding. See [SMTP configuration](transports-and-extensions.md).
+
+`Envelope` deduplicates within each address collection by normalized mailbox. The transport recipient list deduplicates the union in To, Cc, Bcc order. `reply_to` sets a reply header only. A mailbox shared between To/Cc and Bcc is invalid. Bcc is absent from MIME headers, but Bcc recipients remain in the delivery envelope and can appear in `MailResult`. Limit access to results that include hidden recipients.
 
 ```python
 from orionis.mail import Address, Content, Envelope
 
-sender = Address("notifications@example.com", "Example App")
+address = Address("Ana@EXAMPLE.COM", "Ana")
 envelope = Envelope(
-    subject="Welcome",
-    from_address=sender,
-    to=("ana@example.com", "ops@example.com"),
+    subject="Receipt 42",
+    from_address="billing@example.com",
+    to=(address, "Ana@example.com"),
+    cc="audit@example.com",
+    bcc="archive@example.com",
     reply_to="support@example.com",
 )
-content = Content(text="Welcome to Orionis.", html="<p>Welcome to Orionis.</p>")
-assert envelope.recipients() == ("ana@example.com", "ops@example.com")
-assert content.text == "Welcome to Orionis."
-print(sender.asHeader())
+assert envelope.to == (address,)
+assert envelope.recipients() == (
+    "Ana@example.com", "audit@example.com", "archive@example.com"
+)
+
+data = {"items": ["Tea"]}
+content = Content(view="emails.receipt", text="Receipt 42", data=data)
+data["items"].append("Coffee")
+assert content.data["items"] == ("Tea",)
 ```
 
+## Reuse declarations and derive independent sends
 
-
-
-## Choose a reusable message or a direct send
-
-A `Mailable` represents a reusable business notification, such as invoice confirmation. Implement synchronous `envelope()` and `content()` methods; optional `attachments()` returns a sequence of `Attachment` declarations. Prepare required data before constructing it: avoid queries or sending inside these methods. The manager invokes them when the async terminal runs.
-
-For a one-off note use `raw(text)` or `html(html)`; for a template use `send("emails.welcome", data, callback)`. `html()` treats its input literally and does not process Jinja syntax. HTML and plain-text alternatives can coexist through `Content(view=..., text=...)` or `Content(view=..., text_view=...)`; the same `data` feeds both views. Do not combine `view` with `html` or `text_view` with `text` in one `Content`.
-
-`Content` requires at least one body; an empty literal string is valid, an empty template identifier is not. Context must be a mapping with string keys. Owned containers are copied and frozen, but opaque objects retain identity: do not assume a model's internal state is frozen. A `Mailable` is an application class and may have mutable attributes; the guarantee is that the pipeline does not mutate its declaration while sending.
-
-### Addresses, privacy, and precedence
-
-Use `Address("ana@example.com", "Ana")` to separate a mailbox and its display name. Validation normalizes IDNA domains and rejects header control characters. An `Envelope` normalizes and deduplicates recipients. `reply_to` only sets reply destinations; it adds no transport recipient. A mailbox visible in To/Cc cannot also appear in Bcc.
-
-Explicit chain options replace a mailable's sender and subject and append recipients and attachments. When no sender is declared, `mail.from_address` is used; if that is also absent, composition fails. Neither address validation nor SMTP acceptance verifies account existence.
-
-The composer removes Bcc from MIME headers while retaining its recipients in the transport envelope. Do not expose a `MailResult`'s complete recipient list to users who must not see it.
-
-
-### Declare a reusable mailable
+Implement synchronous `envelope()` and `content()` on a `Mailable`. Override `attachments()` to return a sequence of declarations when needed. Orionis calls these methods at send time, so supply any data they need before constructing the mailable. Pass the instance to `send()` or pass its class so the application container constructs it for that send. A mailable carries its own content and accepts no extra `data` or callback argument.
 
 ```python
 from orionis.mail import Content, Envelope, Mailable
@@ -72,20 +70,19 @@ class WelcomeMail(Mailable):
 
 mail = WelcomeMail("Ana")
 assert mail.envelope().subject == "Welcome"
+assert mail.content().text == "Welcome, Ana."
 assert mail.attachments() == ()
-print(mail.content().text)
 ```
 
-## Attach storage content
+Fluent methods return new `PendingMail` branches. They share the configured service, but each branch owns a snapshot of its options. Explicit sender and subject replace the values in the mailable. Recipients, reply addresses, and attachment declarations are appended. If the merged envelope has no sender, Orionis tries `mail.from_address`. Composition requires a sender and at least one To, Cc, or Bcc recipient.
 
-`Attachment.fromStorage(path, disk=None, name=None, mime_type=None)` only declares intent. Paths are logical and disk-relative; display names are basenames without separators. The file opens during sending and may disappear or change between declaration and reading. Authorize document access before attaching it and use a configured disk, such as `local` for private data.
+A direct send callback configures the operation's mutable `Message`. It starts from the chain options, so its scalar changes take precedence on that send. The original chain is available for a separate branch afterward. See [send overloads and callbacks](sending-and-results.md) and the [API reference](api-reference.md).
 
-An explicit MIME type takes precedence over storage metadata; otherwise the filename is used for inference, falling back to `application/octet-stream`. This inference does not inspect content or provide antivirus scanning. This module has no remote-URL attachments, inline/CID attachments, or bytes-based attachment API. Store validated content first when that workflow is needed.
+## Attach a file from storage
 
-Every attachment is read completely and the resulting MIME message is built in memory. Even with a streaming driver, mail is not constant-memory: bound attachment count and combined size before sending. For large files, send an authorized or temporary link according to your policy.
+Use `Attachment.fromStorage(path, *, disk=None, name=None, mime_type=None)` with a logical disk-relative path. `disk=None` selects the default storage disk. A custom display name must be a basename. The file opens during composition and can change or disappear after declaration. Authorize access to the file before preparing its attachment.
 
-
-### Declare a named storage attachment
+The MIME type comes from the explicit value, the disk's metadata, or the visible filename, in that order. Unknown types fall back to `application/octet-stream`. An explicit or reported value must be a bare `type/subtype` pair. The MIME type describes the part and does not validate the file's contents. Attachments are read completely before the message is serialized in memory. Bound attachment count and combined size at the application level. For large documents, consider an authorized download link. [Storage disks](../../../storage/docs/en/README.md)
 
 ```python
 from orionis.mail import Attachment
@@ -99,21 +96,73 @@ attachment = Attachment.fromStorage(
 assert attachment.path == "reports/annual.pdf"
 assert attachment.disk == "local"
 assert attachment.name == "Annual Report.pdf"
-print(attachment.mime_type)
+assert attachment.mime_type == "application/pdf"
 ```
 
-### Value objects
+## Inspect a composed message with the file driver
 
-- `Address(address, name=None)` accepts one addr-spec and normalizes its IDNA domain.
-- `Envelope(...)` validates headers, normalizes/deduplicates recipients, and prevents a mailbox being both visible and Bcc.
-- `Content(view=None, html=None, text=None, text_view=None, data=None)` requires at least one body and forbids view/literal conflicts for the same alternative.
-- `Attachment.fromStorage(path, disk=None, name=None, mime_type=None)` declares deferred storage I/O with safe logical paths and metadata.
-- `MailResult` returns message ID, mailer/driver, intended/accepted/rejected recipients, status, and optional file path.
+This preview boots a disposable application, writes a local attachment, and opens the stored MIME file. It verifies both body alternatives and the absence of a Bcc header. It also sends a second message from the original fluent branch to verify recipient isolation. Run it in a separate Python process on a filesystem that supports hard links.
 
-### `Mailable`
+```python
+import asyncio
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+from secrets import token_bytes
+from tempfile import TemporaryDirectory
 
-Implement `envelope()` and `content()`; optionally implement `attachments()`. Pass an instance to `Mail.send()`, or pass the class so the container constructs it with dependency injection for each send.
+from orionis import Application
+from orionis.mail import Attachment, Content, MailStatus
+from orionis.storage.contracts import IStorageManager
+from orionis.support.facades import Mail
 
----
 
-[Index](README.md) · [view](../../../view/docs/en/README.md) · [storage](../../../storage/docs/en/README.md)
+async def preview(root: Path) -> None:
+    templates = root / "resources" / "views" / "emails"
+    templates.mkdir(parents=True)
+    (templates / "receipt.html").write_text("<p>Receipt {{ number }}</p>", encoding="utf-8")
+
+    app = Application(base_path=root)
+    app.withConfigApp(key=token_bytes(32))
+    app.withConfigMail(default="file", mailers={"file": {"path": "outbox"}})
+    app.withConfigFilesystems(
+        default="local", disks={"local": {"driver": "local", "path": "attachments"}}
+    )
+    await app.boot()
+    try:
+        storage = await app.make(IStorageManager)
+        await storage.disk("local").file("receipt.txt").write(b"Receipt 42\n")
+
+        base = Mail.fromAddress("billing@example.com")
+        receipt = (
+            base.to("ana@example.com")
+            .bcc("archive@example.com")
+            .subject("Receipt 42")
+            .attach(Attachment.fromStorage("receipt.txt", disk="local"))
+        )
+        result = await receipt.send(
+            Content(view="emails.receipt", text="Receipt 42", data={"number": 42})
+        )
+        assert result.status is MailStatus.STORED
+        assert result.file_path is not None
+        assert result.recipients == ("ana@example.com", "archive@example.com")
+
+        mime = BytesParser(policy=policy.default).parsebytes(result.file_path.read_bytes())
+        assert mime["Bcc"] is None
+        assert mime.get_body(("plain",)).get_content().strip() == "Receipt 42"
+        assert mime.get_body(("html",)).get_content().strip() == "<p>Receipt 42</p>"
+        assert next(mime.iter_attachments()).get_payload(decode=True) == b"Receipt 42\n"
+
+        check = await base.to("ops@example.com").subject("Status").raw("Ready")
+        assert check.recipients == ("ops@example.com",)
+    finally:
+        await app.aclose()
+
+
+with TemporaryDirectory() as directory:
+    asyncio.run(preview(Path(directory)))
+```
+
+Rendering and attachment reads finish before the transport sends or writes a message. View and MIME failures raise `MailCompositionException`. Attachment errors raise its more specific subclass `MailAttachmentException`. See [sending and results](sending-and-results.md) for delivery outcomes and [the composer tests](../../../../tests/mail/test_composer.py) for MIME, storage, and cancellation behavior.
+
+[Module index](README.md) · [Español](../es/composing-mail.md)

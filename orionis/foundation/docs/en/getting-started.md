@@ -1,48 +1,67 @@
-# Creating and starting an application
+# Create and start an application
 
-Orionis combines a service container, typed configuration, and HTTP and CLI kernels around an asynchronous runtime. Its entry point is an `Application` instance: constructing it does not start a server. This example uses a temporary root to demonstrate configuration independently of an application skeleton. Its fixed key is only for testing; use a private random key in an actual application.
+Use `Application` to set up configuration, paths, providers, and routes for an application. Its constructor establishes the container and project root. `create()` loads the bootstrap and registers services. The HTTP server, console command, or headless worker then owns startup for its runtime.
 
-## Quick start
+## Try the bootstrap in isolation
+
+Run this example as a standalone program. It selects a fresh dotenv file before loading application configuration, uses an ephemeral encryption key, and restores the process environment at the end.
 
 ```python
-import base64
+import os
+from base64 import b64encode
 from pathlib import Path
+from secrets import token_bytes
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from orionis import Application
-from orionis.environment import Env
+from orionis.environment.core.dot_env import DotEnv
 
 
-class DocsApplication(Application):
-    pass
+key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
 
+with TemporaryDirectory() as directory, patch.dict(
+    os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+):
+    root = Path(directory)
+    DotEnv(str(root / ".env"))
 
-key = "base64:" + base64.b64encode(b"k" * 32).decode()
-Env.set("APP_KEY", key, only_os=True)
-try:
-    with TemporaryDirectory() as directory:
-        app = DocsApplication(Path(directory))
-        app.withConfigApp(
-            name="Docs",
-            env="testing",
-            debug=False,
-            key=key,
-            cipher="AES-256-GCM",
-        ).withConfigPaths(storage="var")
-        app.create()
-        assert app.isCreated and DocsApplication.current() is app
-        assert app.config("app.name") == "Docs"
-        assert app.path("storage") == (Path(directory) / "var").resolve()
-        app.config("app.name", "Runtime Docs")
-        assert app.config("app.name") == "Runtime Docs"
-        app.resetRuntimeConfig()
-        assert app.config("app.name") == "Docs"
-        print(app.config("app.name"), app.routeHealthCheck)
-finally:
-    Env.unset("APP_KEY", only_os=True)
+    app = Application(base_path=root)
+    app.withConfigApp(name="Docs", env="testing", debug=False, key=key)
+    app.withConfigPaths(storage="var")
+    app.withRouting(health="/ready")
+    app.create()
+
+    assert Application.current() is app
+    assert app.isCreated and app.isBooted
+    assert app.routeHealthCheck == "/ready"
+    assert app.path("storage") == (root / "var").resolve()
+    assert app.config("app.name") == "Docs"
+
+    app.config("app.name", "Runtime Docs")
+    assert app.config("app.name") == "Runtime Docs"
+    app.resetRuntimeConfig()
+    assert app.config("app.name") == "Docs"
 ```
 
-## Evidence and next steps
+The fluent configuration calls prepare the bootstrap. `config(key, value)` changes the live configuration after creation. Resetting it restores the bootstrap values. A project's own configuration dataclasses can override the values supplied by `withConfig…`. See [configuration](configuration.md) and [paths and caching](paths-and-caching.md).
 
-[application.py](../../application.py) · [pyproject.toml](../../../../pyproject.toml)
+## Use the project bootstrap
 
-[Return to the module index](README.md).
+From the project's root, read `bootstrap/app.py` before changing its registrations. Create `Application(base_path=...)` with the project's root, register its required routes, middleware, providers, and hooks, then export the instance as `app`. Call `create()` during bootstrap. The core checkout shows one setup in [bootstrap/app.py](../../../../bootstrap/app.py) and its callback registration in [bootstrap/lifespan.py](../../../../bootstrap/lifespan.py).
+
+| Bootstrap registration | What the execution entry point uses |
+| --- | --- |
+| `withRouting(web=…, api=…)` | Route files for HTTP endpoints. |
+| `withRouting(websocket=…)` | WebSocket and Hub route files. |
+| `withRouting(console=…)` | Console route files. |
+| `withRouting(ai=…)` | MCP declarations loaded by the eager MCP provider. |
+| `withRouting(health=…)` | Health-check path, with `/up` as the default. |
+
+Each route-file argument accepts one path, a list of paths, or `None`. Put relative paths under the application root. Nonempty files must import from `orionis.support.facades`. Files intended for an ordinary startup must exist. Replacing a routing registration replaces the stored configuration for all contexts. Keep related file choices in one call. See [HTTP routing](../../../http/docs/en/routing.md), [console](../../../console/docs/en/README.md), and [MCP transports](../../../mcp/docs/en/transports-and-configuration.md).
+
+Use `orionis test` from an installed project's root, or `python -B reactor test` if the checkout includes the Reactor launcher. Both run through the application's console lifecycle. For selective test execution, see the [testing guide](../../../test/docs/en/writing-and-running-tests.md).
+
+See [installation](installation.md) to prepare an environment, [application lifecycle](application-lifecycle.md) to choose a runtime entry point, and [deployment](deployment-and-reference.md) for server configuration.
+
+[API reference](api-reference.md) · [Module index](README.md) · [Español](../es/getting-started.md)

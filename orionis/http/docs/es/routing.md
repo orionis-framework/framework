@@ -1,19 +1,21 @@
 # Rutas, parámetros y grupos
 
-Declara rutas durante el arranque, normalmente en `routes/web.py` o `routes/api.py`. La facade `Route` necesita un router registrado en la aplicación. Conserva las acciones y clases de middleware en módulos importables para permitir su reconstrucción desde caché.
+Declara las rutas en los archivos registrados por `Application.withRouting(web=..., api=..., websocket=...)`. Cada argumento acepta un path o una lista de paths relativos a la raíz de la aplicación. El proveedor vincula el router de la aplicación y fija la fachada `Route` durante el arranque. El cargador importa primero los archivos web, después los de API y por último los configurados para WebSockets. La categoría del archivo determina el perfil de middleware. Los archivos de WebSockets usan el perfil web para sus rutas de conexión.
 
-## Construir una pequeña API
+## Una pequeña API
+
+Coloca este ejemplo en el archivo de rutas API configurado.
 
 ```python
-from orionis.http import Request, response
+from orionis.http import Response, response
 from orionis.support.facades import Route
 
 
-async def show_product(request: Request):
-    return response.json({"id": request.routeParam("product_id")})
+async def show_product(product_id: int) -> Response:
+    return response.json({"id": product_id})
 
 
-async def create_product():
+async def create_product() -> Response:
     return response.json({"created": True}, status_code=201)
 
 
@@ -26,41 +28,50 @@ Route.group(
 )
 ```
 
-La URL de lectura es `/catalog/products/42`. El grupo recibe rutas ya registradas; no es un context manager ni una función decoradora. Puedes incluir otros `RouteGroup` para anidar prefijos. `middleware`, `without_middleware` y `public` son opciones del grupo; un `public` explícito en una ruta conserva prioridad sobre el heredado. Un grupo vacío no configura declaraciones posteriores.
+Un GET a `/catalog/products/42` devuelve `{"id":42}` con un ID entero. Un POST a `/catalog/products` devuelve HTTP `201`. Un grupo recibe objetos `FluentRoute` ya registrados y puede incluir otros objetos `RouteGroup`. El grupo exterior antepone su prefijo y su middleware a todos sus descendientes. Cada grupo requiere al menos un miembro.
 
-## Convertir parámetros
+`middleware`, `without_middleware` y `public` son opciones del grupo. Una ruta con `.public()` o `.public(enabled=False)` explícito tiene prioridad sobre la configuración heredada. En grupos anidados, el grupo descendiente conserva su ajuste explícito de `public`. Al compilar, el orden del middleware es aplicación, grupos desde el exterior hasta el interior y luego ruta. Las exclusiones afectan a toda la cadena y cada clase repetida se ejecuta una vez.
 
-| Sintaxis | Valor y restricción |
+## Parámetros del path
+
+| Sintaxis | Valor |
 |---|---|
-| `{name}` o `{name:str}` | Texto no vacío sin `/`. |
+| `{name}` o `{name:str}` | Texto no vacío dentro de un único segmento. |
 | `{name:slug}` | Letras minúsculas ASCII, dígitos y guiones. |
-| `{name:int}` | Dígitos convertidos a `int`; el patrón no acepta signo negativo. |
-| `{name:uuid}` | UUID canónico convertido a `uuid.UUID`. |
+| `{name:int}` | Un `int` obtenido de una secuencia de dígitos. |
+| `{name:uuid}` | Un `uuid.UUID` obtenido de un UUID con guiones. |
 
-`request.routeParam("name")` obtiene un valor y `routeParams()` devuelve el mapping. Un valor que no satisface el patrón no coincide con la ruta; no equivale a una validación de cuerpo. No hay convertidores `float`, `path` ni parámetros opcionales declarados en el registro actual.
+Orionis pasa a la acción los parámetros convertidos del path como argumentos nombrados. Acepta cada parámetro por el nombre declarado o recíbelos con `**kwargs`. En middleware o al trabajar con `Request`, usa `request.routeParam("name")` para consultar un valor convertido y `request.routeParams()` para consultarlos todos. Los patrones y las conversiones determinan si coincide la URL. Valida el cuerpo por separado según [peticiones y validación](requests-and-validation.md).
 
-## Acciones, nombres y middleware
+## Métodos de registro
 
-Los helpers disponibles son `get`, `post`, `put`, `patch`, `delete` y `query`. `query` declara el método HTTP `QUERY`: no añade parámetros de URL. `view(path, template)` crea una ruta GET de plantilla. `websocket` y `hub` registran conexiones independientes de las rutas HTTP.
+- `get`, `post`, `put`, `patch` y `delete` registran acciones HTTP. `query` registra el método HTTP `QUERY` para una lectura con cuerpo. Los parámetros de consulta de la URL se leen desde `Request`.
+- `view(path, template)` registra una ruta GET que renderiza una plantilla. `auth()` registra las rutas de autenticación web incorporadas y acepta controladores opcionales de inicio de sesión, registro y recuperación de contraseña. Llámalo una vez desde un archivo de rutas web.
+- `websocket` y `hub` registran rutas de conexión en una tabla de despacho aparte. Consulta [WebSockets y Hubs](websockets.md).
+- Una acción puede ser una función, una clase invocable o `[Controller, "method"]`. Una acción de controlador diferida debe definirse con `.action(Controller, "method")` antes de compilar. El objeto de configuración también ofrece `.name(...)`, `.prefix(...)`, `.middleware(...)`, `.withOutMiddleware(...)` y `.public()`. El nombre se guarda como metadato de la ruta compilada.
 
-Una acción puede ser una función, una clase invokable o `[Controller, "method"]`. Los builders admiten `.name(...)`, `.prefix(...)`, `.middleware(...)`, `.withOutMiddleware(...)` y `.public()`. Respeta la mayúscula interna de `withOutMiddleware`; la opción del grupo se escribe `without_middleware`.
+Amplía el archivo de rutas API anterior para exigir un token en otra ruta.
 
 ```python
 from orionis.auth.middleware import AuthenticateTokenMiddleware
 
-Route.get("/private/product/{product_id:int}", show_product).middleware(
+Route.get("/private/products/{product_id:int}", show_product).middleware(
     AuthenticateTokenMiddleware
 )
 ```
 
-Los nombres sirven para identificar rutas y generar enlaces en servicios que consumen el router.
+## Despacho, fallback y caché
 
-## Conflictos, fallback y caché
+El compilador rechaza rutas estáticas duplicadas para un método, nombres en conflicto y patrones dinámicos con la misma estructura para un método. Las rutas estáticas usan búsqueda directa. Los patrones dinámicos se ordenan por especificidad. Los GET predeterminados de `/favicon.ico`, `/robots.txt` y `/sitemap.xml` se pueden reemplazar en los mismos paths.
 
-Las rutas estáticas tienen búsqueda directa; las dinámicas se compilan y ordenan por especificidad. Los conflictos estáticos, estructuras dinámicas ambiguas, nombres incompatibles y acciones sin completar fallan en registro/compilación. Solo existe un fallback, declarado con `Route.fallback(handler)`. Un método incorrecto tiene tratamiento distinto de una ruta ausente.
+GET habilita HEAD automáticamente. Un OPTIONS ordinario devuelve HTTP `200` y enumera los métodos disponibles en `Allow`, incluidos HEAD para GET y OPTIONS para un path reconocido. La introspección requiere que los convertidores del path tengan éxito. Si QUERY está disponible, la respuesta incluye `Accept-Query: application/json, application/x-www-form-urlencoded`. Si el path no coincide con una ruta, `Allow` queda vacío o muestra `GET, HEAD, OPTIONS` cuando existe un fallback. Las solicitudes previas CORS siguen la política de [middleware y seguridad](middleware-and-security.md).
 
-La respuesta `OPTIONS` y el encabezado `Allow` de una respuesta `405` enumeran métodos cuya conversión completa de parámetros es válida. Una coincidencia de regex rechazada por su convertidor, como un entero demasiado grande, no constituye una ruta disponible. GET también permite HEAD; los paths reconocidos incluyen OPTIONS.
+Un método que no coincide pasa por el manejo de HTTP `405` y el kernel añade `Allow` si se devuelve ese estado. Registra un solo fallback para peticiones sin coincidencia con `Route.fallback(handler)`. El handler debe devolver un `Response` y elegir su estado, por ejemplo `404`.
 
-Los GET predeterminados de favicon, robots y sitemap pueden reemplazarse declarando la misma ruta. No dependas de sobrescribir rutas normales. Cuando uses modo compilado, conserva clases y funciones con nombres importables; lambdas y clases locales no son un contrato portable de caché. La caché contiene versión y se rechaza si es incompatible.
+Una aplicación compilada puede restaurar las rutas directamente desde una caché versionada. Mantén los handlers y el middleware importables por nombre desde módulos estables para poder resolver sus referencias. Si no hay caché válida o cambia su versión, el cargador importa los archivos de rutas configurados y compila sus declaraciones.
 
-Evidencia: [router](../../routes/router.py), [builder](../../routes/fluent.py), [convertidores](../../routes/params_types.py), [compiler](../../routes/route_compiler.py), [caché](../../routes/route_cache.py). Pruebas: [anidación](../../../../tests/http/routes/test_nested_routing.py), [runtime](../../../../tests/http/routes/test_routing_runtime.py), [colisiones](../../../../tests/http/routes/test_route_compiler.py). Sigue con [entrada](requests-and-validation.md).
+## Documentación relacionada y código
+
+Consulta la [referencia de la API HTTP](api-reference.md), el [ciclo de petición](request-lifecycle.md) y la [guía de autenticación](../../../auth/docs/es/README.md).
+
+La implementación está en el [proveedor del router](../../routes/provider.py), el [cargador de rutas](../../routes/loader.py), el [objeto de configuración](../../routes/fluent.py), el [compilador](../../routes/route_compiler.py), el [resolutor](../../routes/route_resolver.py) y la [caché](../../routes/route_cache.py). Las pruebas cubren [rutas anidadas](../../../../tests/http/routes/test_nested_routing.py), [resolución de rutas](../../../../tests/http/routes/test_routing_runtime.py) y [conflictos de compilación](../../../../tests/http/routes/test_route_compiler.py).

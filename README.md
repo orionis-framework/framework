@@ -83,6 +83,11 @@ application from the [application skeleton](https://github.com/orionis-framework
 The [official documentation](https://docs.orionis-framework.com/) is the place
 to start, with guides and reference material for building with Orionis.
 
+For coding assistants, the [agent guide index](orionis/guidelines/INDEX.md)
+maps tasks to the framework's English and Spanish component manuals. From an
+application, run `python -I -B -m orionis.guidelines` with its selected
+interpreter to read the index for the installed release without starting the app.
+
 Visit the [project website](https://orionis-framework.com/) for an overview,
 explore the [package on PyPI](https://pypi.org/project/orionis/), or ask questions
 in [GitHub Discussions](https://github.com/orgs/orionis-framework/discussions).

@@ -1,76 +1,89 @@
-# Crear esquemas
+# Crear esquemas de base de datos
 
-Un esquema físico describe tablas, columnas y restricciones. Declarar un modelo no crea su tabla. Orionis puede construir tablas con un blueprint fluido o con `TableDefinition`, la misma representación que utiliza el ORM.
+Usa el servicio de esquemas para crear y eliminar tablas. Un modelo declara metadatos independientemente de su tabla física. Tanto la declaración fluida como una `TableDefinition` versionada usan la misma conexión y el mismo compilador SQL. Consulta la [referencia de API](api-reference.md) para ver las firmas e importaciones públicas.
 
-## Crear una tabla en una aplicación
+## Declarar una tabla en una aplicación iniciada
 
-La facade `Schema` requiere una aplicación inicializada. `create()` es síncrono y devuelve un contexto asíncrono; el SQL se ejecuta al salir correctamente del bloque:
+Importa la fachada `Schema` desde `orionis.support.facades`. Usa `async with Schema.create(name)` para resolver el servicio, reunir las declaraciones en un `Blueprint` y aplicar el DDL cuando el cuerpo termina correctamente. Si el cuerpo lanza una excepción, esta se propaga y se descarta la declaración. Un contexto `TableCreation` rechaza entradas solapadas con `RuntimeError`. Volver a entrar tras la salida inicia una declaración nueva.
 
 ```python
 from orionis.support.facades import Schema
 
 
 async def create_projects() -> None:
-    """Create the project table and its declared constraints."""
-
     async with Schema.create("projects") as table:
         table.id()
-
         table.string("name", 120)
-
         table.string("slug", 160)
-
         table.boolean("active").default(True)
-
         table.timestamps()
-
         table.unique("slug")
-
         table.index("active")
+
+
+async def drop_projects() -> bool:
+    return await Schema.drop("projects")
 ```
 
-Si el cuerpo lanza una excepción, no se crea la tabla. `timestamps()` añade `created_at` y `updated_at` anulables. El blueprint delega las fábricas de columnas en `Column`, por ejemplo `integer`, `bigInteger`, `string`, `text`, `boolean`, `dateTime` y `uuid`. Los modificadores de `ColumnDefinition` incluyen `.nullable()`, `.default(value)`, `.defaultRaw(sql)`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()` y `.comment(text)`.
+El servicio concreto es `orionis.database.schema.schema.Schema` e implementa `ISchema`. Su método `create(name)` es síncrono y devuelve un gestor de contexto asíncrono `TableCreation`. En el contenedor de la aplicación el servicio tiene un ciclo de vida transitorio, así que cada resolución de la fachada tiene su propia selección de conexión.
 
-Para que la base de datos asigne la fecha cuando un `INSERT` omita la columna, declara la expresión SQL del motor. En Oracle, usa `table.dateTime("created_at").defaultRaw("SYSDATE")`. En MySQL y MariaDB, Orionis crea una columna `DATETIME(6)`, por lo que corresponde `.defaultRaw("CURRENT_TIMESTAMP(6)")`. La base de datos aplica el valor incluso en inserciones por SQL directo.
+## Declarar columnas, valores predeterminados y restricciones
 
-Para restricciones de tabla, usa `primaryKey(*columns)`, `unique(*columns, name=None)`, `index(*columns, name=None, unique=False)`, `foreignKey(column, ref_table, ref_column, name=None)` y `comment(text)`. Por ejemplo, `table.foreignKey("owner_id", "users", "id")` referencia `users.id`. Una relación ORM no crea por sí misma una clave foránea: declara la restricción y activa su enforcement en el motor. Para claves compuestas y el catálogo completo de tipos consulta [tipos y restricciones](../../../orm/docs/es/schema-and-type-reference.md).
+El blueprint registra las llamadas a las fábricas expuestas por `Column`, como `id()`, `integer(name)`, `string(name, length=255)`, `boolean(name)`, `dateTime(name, timezone=False)` y `uuid(name)`. `id(name="id")` declara una clave primaria de tipo entero grande y autoincremental, con la variante `INTEGER` para esa clave en SQLite. Estas fábricas devuelven una `ColumnDefinition` con modificadores encadenables como `.nullable()`, `.primary()`, `.autoIncrement()`, `.unique()`, `.index()`, `.foreign("users.id")` y `.comment(text)`.
 
-## Compartir una definición versionada
+`timestamps()` añade las columnas de fecha y hora anulables `created_at` y `updated_at`. Usa `timezone=True` para solicitar un tipo con zona horaria donde el motor lo admita. Declara explícitamente valores predeterminados cuando corresponda a la base de datos asignarlos.
 
-Los modelos aceptan `table_definition`. Una definición es útil para mantener consistente el esquema entre migración y modelo, pero una migración histórica debe importar una versión estable, no el estado futuro del modelo.
+`.default(value)` guarda un valor predeterminado del lado del cliente y también emite un valor predeterminado del servidor si es estático y distinto de `None`. Un callable se evalúa en el cliente. `.defaultRaw(sql)` acepta una expresión SQL fija que la base de datos evalúa cuando la inserción omite la columna. Pasa solo la expresión y usa SQL de confianza. Algunas expresiones son `SYSDATE` para `DATE` en Oracle, `CURRENT_TIMESTAMP(6)` para `DATETIME(6)` en MySQL o MariaDB y `CURRENT_TIMESTAMP` para SQLite. Se aplica la última declaración de valor predeterminado.
+
+Usa `primaryKey("project_id", "tag_id")` para una clave compuesta. Declara una sola estrategia de clave primaria por tabla. Combinar `.primary()` a nivel de columna con un `primaryKey(...)` explícito, declarar dos veces una columna o llamar a `primaryKey()` sin columnas lanza `ValueError` antes del DDL. Una clave foránea requiere una restricción explícita de columna o tabla y que el motor la haga cumplir. `foreignKey()` declara una referencia de una columna. Para una referencia compuesta, usa `TableDefinition` con `CompositeForeignKey`. Consulta el [catálogo de tipos y restricciones del ORM](../../../orm/docs/es/schema-and-type-reference.md) y las [diferencias entre motores](dialects-and-production.md).
+
+## Compartir una definición versionada con un modelo
+
+Guarda la definición que usa una migración en un módulo estable y versionado y pásala al modelo como `table_definition`. Conserva `await Schema.createFromDefinition(PROJECTS_V1)` en la migración. Usa `await Schema.createFromModel(Project)` para la inicialización o bases temporales que deban seguir los metadatos actuales del modelo. El servicio requiere una clase de modelo concreta y lanza `TypeError` cuando esta carece de metadatos de tabla.
+
+El compilador cachea metadatos SQL de cada definición declarada según la identidad del objeto. Mantén estables la definición y sus constructores anidados una vez compilados. Una versión nueva necesita una definición nueva porque el diccionario de columnas y sus constructores aún son mutables.
+
+Este programa independiente usa la misma definición con una conexión SQLite directa.
 
 ```python
-from orionis.orm import Integer, String
+import asyncio
 
+from orionis.database import Connection
+from orionis.database.schema import Column
 from orionis.orm.schema.table import TableDefinition
-
-
-project_id = Integer().primary().autoIncrement()
-
-project_id.name = "id"
-
-project_name = String(120)
-
-project_name.name = "name"
 
 
 PROJECTS_V1 = TableDefinition(
     name="projects",
-    columns={"id": project_id, "name": project_name},
+    columns={"id": Column.id(), "name": Column.string("name", 120)},
     primary_key="id",
 )
+
+
+async def main() -> None:
+    connection = Connection("docs", {"driver": "sqlite", "database": ":memory:"})
+    try:
+        assert await connection.createTable(PROJECTS_V1)
+        await connection.execute(
+            "INSERT INTO projects (name) VALUES (:name)", {"name": "Orionis"}
+        )
+        assert await connection.select("SELECT id, name FROM projects") == [
+            {"id": 1, "name": "Orionis"},
+        ]
+        assert await connection.dropTable("projects")
+    finally:
+        await connection.disconnect()
+
+
+asyncio.run(main())
 ```
 
-`await Schema.createFromDefinition(PROJECTS_V1)` materializa esa definición. `await Schema.createFromModel(Project)` usa los metadatos actuales del modelo; resulta apropiado para bootstrap y bases temporales, pero cambiar el modelo alteraría la reproducción de una migración que lo importe directamente.
+## Elegir la conexión y gestionar cambios de esquema
 
-## Selección de conexión y eliminación
+- Para seleccionar una conexión por nombre desde la fachada, usa `schema = await Schema.connection("reporting")` y luego `async with schema.create("projects")` o `await schema.drop("projects")`. Un servicio concreto admite una sola selección. Una llamada posterior a su método `connection()` lanza `ValueError`.
+- `create()`, `createFromDefinition()` y `drop()` usan la conexión actual de la migración cuando no hay selección explícita y, en su ausencia, la predeterminada de la aplicación. Para `createFromModel()` se usa la selección explícita, la conexión nombrada del modelo, la conexión de la migración o la predeterminada, en ese orden. `connection(None)` selecciona explícitamente la predeterminada.
+- Usa nombres `tabla` o `esquema.tabla` con `create()` y `drop()`. En `TableDefinition` usa los campos separados `name` y `schema`. El prefijo de la conexión se aplica a nombres de tablas estructurados. Usa identificadores controlados.
+- `createFromDefinition()`, `createFromModel()` y `drop()` devuelven `True` cuando terminan correctamente. La creación conserva una tabla existente de forma predeterminada. Aplica los cambios de esquema en una migración. En una `Connection` directa, `createTable(..., if_not_exists=False)` solicita la creación sin comprobar la existencia y `dropTable(..., if_exists=False)` solicita la eliminación sin protección para una tabla ausente.
+- Para alterar un esquema, usa SQL específico del motor en una [migración](migrations-and-seeders.md) con el correspondiente `up()` y `down()`. Comprueba el soporte del destino antes de combinar DDL con transacciones.
 
-`Schema.connection("reporting")` selecciona explícitamente una conexión para ese servicio. La selección de una instancia `Schema` solo puede hacerse una vez: reutilizarla con otra selección produce `ValueError`. La facade está respaldada por una resolución de servicio transitoria, mientras que una instancia directa conserva su selección. Dentro de una migración, la conexión contextual seleccionada por el migrador se usa si no hay una selección explícita. `createFromModel` también respeta la conexión del modelo, salvo selección explícita.
-
-`await Schema.drop("projects")` elimina la tabla. Se admite `schema.table` para nombres calificados. Los planes estructurados aplican el prefijo de conexión; los nombres y esquemas deben proceder de configuración controlada.
-
-## Alcance del constructor
-
-El servicio actual expone creación y eliminación. No ofrece una API pública general de alteración de tablas equivalente a `Schema.table(...)`. Para cambios no cubiertos, escribe SQL específico del motor en una migración y documenta tanto `up()` como `down()`. Comprueba compatibilidad de tipos estrictos, índices y DDL en [motores](dialects-and-production.md), especialmente en Redshift.
-
-No uses creación condicional como verificador de esquema: que una tabla ya exista no garantiza que sus columnas coincidan. El historial de [migraciones](migrations-and-seeders.md) debe describir la evolución real.
+[Índice del módulo](README.md) · [English](../en/schema.md)

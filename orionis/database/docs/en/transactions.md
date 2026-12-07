@@ -1,26 +1,24 @@
 # Transactions and concurrency
 
-A transaction groups operations that must commit or roll back together. Use one connection name throughout that unit of work. Orionis does not implement distributed transactions across connections.
+## Commit and roll back a unit of work
 
-## Automatic commit and rollback
+Use `async with connection.transaction():` to run several operations atomically on a single connection. The context commits on normal exit and rolls back if an exception escapes, including cancellation raised in the body. Catch exceptions outside the block whose work you want to roll back. If the body handles an error and exits normally, the context attempts to commit.
 
-The async context commits when its body completes normally and rolls back when an exception escapes. This program shows an inner operation failing while preserving the outer operation:
+A root transaction checks out a physical connection and holds it until the root settles. Nested calls in the same task use savepoints and end the innermost level on commit or rollback. The outer transaction still determines whether released savepoint changes persist. Redshift rejects nesting with `TransactionException`.
 
 ```python
 import asyncio
 
-from orionis.database import Connection
+from orionis.database import Connection, TransactionException
 
 
 async def main() -> None:
-    """Verify nested rollback while preserving the outer transaction."""
-
     db = Connection("tx", {"driver": "sqlite", "database": ":memory:"})
-
     try:
         await db.statement("CREATE TABLE events (name TEXT NOT NULL)")
 
         async with db.transaction():
+            assert db.inTransaction()
             await db.execute("INSERT INTO events VALUES (:name)", {"name": "outer"})
 
             try:
@@ -28,14 +26,20 @@ async def main() -> None:
                     await db.execute(
                         "INSERT INTO events VALUES (:name)", {"name": "inner"}
                     )
-
                     raise ValueError("discard inner work")
-
             except ValueError:
                 pass
 
-        assert await db.select("SELECT name FROM events") == [{"name": "outer"}]
+            child = asyncio.create_task(db.select("SELECT name FROM events"))
+            try:
+                await child
+            except TransactionException:
+                pass
+            else:
+                raise AssertionError("The child must not use the parent's transaction")
 
+        assert not db.inTransaction()
+        assert await db.select("SELECT name FROM events") == [{"name": "outer"}]
     finally:
         await db.disconnect()
 
@@ -43,26 +47,36 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Inside an application, use `async with DB.transaction():` or `async with DB.transaction("reporting"):`. Manual facade control uses `beginTransaction()`, `commit()`, and `rollback()`; direct connections use `begin()`, `commit()`, and `rollback()`. Prefer the context manager: manual control must handle failures and cancellation on every path. Committing or rolling back without an active transaction raises `TransactionException`.
+Each operation outside an explicit transaction uses a temporary transaction. It commits on success or rolls back on failure before releasing its checkout. Within an explicit transaction, operations reuse that checkout and leave control of the transaction to its owner. See [Connections](connections.md).
 
-Rollback remains in the task that owns the transaction. If rollback or connection cleanup fails while an exception is already escaping the body, the body exception remains primary. Secondary or delayed SQL failures reach the central failure runtime with SQL and bound values redacted.
+## Keep the same task and connection
 
-## Nesting and task ownership
+Transaction state belongs to a connection object and its owning asyncio task. A child task can inherit a reference to an active transaction, and using that connection in the child while the parent transaction is active raises `TransactionException`. `db.inTransaction()` reports whether the **current** task owns an active level. A child can use the connection independently once the inherited transaction has settled. Run queries and public transaction-control calls sequentially in the owning task. `asyncio.gather()` and `asyncio.create_task()` can move a coroutine into a child task.
 
-The first level opens a dedicated connection and root transaction. Further levels create savepoints, except on Redshift, where nesting is rejected. Each `commit` or `rollback` ends only the innermost level.
+The ORM's pagination count and page query run sequentially inside a transaction. Outside a transaction, independent operations may use separate pooled connections and pagination can run both steps concurrently. In-memory SQLite has one physical connection and serializes independent checkouts. [ORM queries](../../../orm/docs/en/querying.md)
 
-State belongs to the asyncio task that opened the transaction. A child task inherits context but does not own the transaction: Orionis rejects its use with `TransactionException`. Execute transactional queries sequentially in the owning task; do not use `asyncio.gather()` or `create_task()` to share that connection inside the block. Outside a transaction, independent queries may use separate pooled connections.
+In a booted application, use `async with DB.transaction():` with the default connection. For a named transaction, keep a gateway scoped to that name for both the context and the statements. This example assumes the registered `reporting` connection has the `notes` table.
 
-This also affects [pagination](../../../orm/docs/en/querying.md): the ORM counts and fetches sequentially inside a transaction and may run them concurrently outside one.
+```python
+from orionis.support.facades import DB
 
-## Cancellation and uncertain outcomes
 
-Transaction-control operations wait for the driver to settle before propagating cancellation. Once `COMMIT` has been requested, changes may persist even if the caller receives `CancelledError`. Cancellation does not prove rollback. Waiting to acquire a pooled connection remains cancellable.
+async def add_note(body: str) -> None:
+    reporting = DB.connection("reporting")
+    async with reporting.transaction():
+        await reporting.execute("INSERT INTO notes (body) VALUES (:body)", {"body": body})
+```
 
-The implementation drains operations and cleans up or invalidates interrupted connections as appropriate, including the Redshift thread bridge. It does not promise to abort server work immediately. If a business outcome becomes uncertain after commit, query using a stable identity or apply idempotency before retrying.
+Entering `DB.transaction("reporting")` does not change the connection chosen by later unnamed `DB` calls. Use the scoped gateway or pass the same name to each call. Orionis transactions do not span multiple named connections.
 
-## Practical boundaries
+For manual control, use `await db.begin()`, `await db.commit()`, and `await db.rollback()`. The facade and its gateway use `beginTransaction(name=None)`, `commit(name=None)`, and `rollback(name=None)`, all awaited. Committing or rolling back with no active level raises `TransactionException`. Prefer the context manager to keep failure and cancellation cleanup with the transaction. [API reference](api-reference.md)
 
-Keep blocks short. Avoid HTTP requests or email delivery inside transactions: they retain resources longer and are not undone by SQL rollback. When updating data and submitting a job, examine the [queue backend](../../../queues/docs/en/drivers-and-configuration.md): a database queue participates in its connection's transaction; Redis does not share the SQL transaction. There is no general `afterCommit` API here that makes both systems atomic.
+## Cancellation, cleanup, and driver limits
 
-DDL and savepoints depend on the backend. Opening a transaction in the migrator does not make every server's DDL reversible. Test successful and failed migration paths on the selected backend before production use.
+- Waiting for a pooled connection remains cancellable. After a commit or rollback is submitted, Orionis waits for the operation to settle before propagating cancellation and releases or invalidates the connection as appropriate. Oracle Thin execution and the worker-backed drivers also drain pending I/O before releasing the session. The server may finish an operation even if the caller is cancelled.
+- If `COMMIT` was submitted, the changes may persist even when the caller receives `CancelledError`. Check the durable outcome before retrying an operation that was committing.
+- If ordinary rollback or cleanup fails while an exception is escaping the block, Orionis keeps the body's exception primary and reports secondary errors through the failure runtime. SQLAlchemy diagnostics are redacted before reporting. A transaction-control failure can raise `TransactionException`, and a failure releasing a settled checkout can raise `QueryException`.
+- Keep transactions short. A database-backed queue dispatch stored by the owning task on that same connection joins its transaction. A Redis dispatch or an external HTTP request is outside it. Database-queue reservations and any work outside the SQL connection have their own lifecycle. [Queue drivers](../../../queues/docs/en/drivers-and-configuration.md)
+- DDL and savepoint behavior are backend-specific. Test a migration's failure path on its target engine before relying on DDL rollback. [Migrations and seeders](migrations-and-seeders.md)
+
+[Module index](README.md) · [Connection](../../connection.py) · [Transaction context](../../transaction.py) · [Español](../es/transactions.md)

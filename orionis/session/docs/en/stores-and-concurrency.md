@@ -1,5 +1,7 @@
 # Choosing storage and understanding concurrency
 
+[Session index](README.md) · [Español](../es/stores-and-concurrency.md)
+
 Select `SESSION_DRIVER` for your process topology and availability needs. All stores exchange a `SessionRecord` containing an identifier, the data and the `expires_at` deadline in the timezone from `config/app.py`. File and cache stores represent the deadline in UTC, and the database store uses Unix seconds. Renewal, TTL, and garbage collection compare instants. The cookie contains the session identifier.
 
 | Driver | Appropriate use | Operational limit |
@@ -9,7 +11,30 @@ Select `SESSION_DRIVER` for your process topology and availability needs. All st
 | `cache` | Reuse configured cache TTL and atomic replacement. | Guarantees and availability depend on the backend. |
 | `database` | Share records across workers through a configured database. | Dedicated table and schema permissions for lazy creation. |
 
-`SESSION_FILES` defaults to `storage/framework/sessions` under the application root. `SESSION_CACHE_STORE` selects a cache repository; `SESSION_DB_CONNECTION` and `SESSION_DB_TABLE` select connection/table (`sessions` by default). Do not change driver or serialization format assuming existing records migrate automatically.
+See the [configuration table](configuration-and-security.md) for the store
+options. Use small JSON-compatible values if sessions must work across
+drivers: memory deep-copies records while file and database encode data
+with `msgspec.json`; the cache repository uses its configured serializer.
+Changing driver does not move existing sessions.
+
+### Prepare a database table
+
+The database store uses a string primary key `id`, JSON text `payload`
+and whole Unix seconds `expires_at`. It requires a connection with enforced
+unique constraints or construction raises `orionis.database.QueryException`.
+In a deployment, prepare the configured connection and table explicitly:
+
+```shell
+python reactor session:migrate
+```
+
+The command calls `await DatabaseSessionStore.migrate()` to create a missing
+table without dropping existing data. It targets `session.connection` and
+`session.table` even if `session.driver` is not `database`. It does not switch
+the application driver, migrate existing sessions or upgrade incompatible
+columns. Without pre-creation, normal store operations initialize the table
+on first use. The store borrows the application's SQL connection; it does not
+close it.
 
 ## An isolated store contract check
 
@@ -43,11 +68,23 @@ The example ID belongs to the store API. The manager validates cookie IDs before
 
 `ISessionStore` defines asynchronous `read`, `write`, `update`, `delete` and `gc`. `write` persists a record; `update` must replace only an existing live record and return `False` when this is no longer possible. Do not implement `update` as an unconditional upsert: a delayed request could recreate a session removed by logout.
 
-Rotation deletes the previous ID before storing the new one. Conditional updates preserve revocation, but do not merge business data from simultaneous requests updating a still-valid session. Avoid critical counters or financial transactions in session payloads; use domain storage with its concurrency controls.
+For a restored session, if `update` returns `False` the manager invalidates
+the request-local state and returns without issuing a replacement cookie.
+Rotation likewise stops if deletion of a restored ID reports it was already
+gone. Neither operation recreates the revoked session. Conditional updates
+are **not** version checks: two writers can both update a live ID, and the
+last whole payload stored can overwrite the other's edits. Keep critical
+counters and transactions in domain storage.
 
 ## I/O and cleanup
 
 File storage uses compact JSON, atomic replacement and bounded lock stripes. Cache delegates expiry to backend TTL; database performs conditional updates and creates its structure lazily. `gc()` collects expired records where needed; do not assume every backend removes files immediately at expiry.
+
+Memory and file discard expired records on read; their `gc()` sweeps stale
+entries. Database `gc()` deletes expired rows. Cache `gc()` does nothing:
+keys use the `session:` prefix and the repository's TTL. The session manager
+does not run a sweep on each save. Use a directory dedicated to sessions;
+filenames matching the session format are candidates for the file sweep.
 
 File paths are fixed when the store is constructed, including relative directories. Cancellation waits for active file work to finish before it propagates; it does not undo an operation already completed. Garbage collection only considers session filenames and staging names produced by the writer, leaving unrelated files in place. Staging cleanup acquires the session lock and rechecks the file age after active writers have finished.
 

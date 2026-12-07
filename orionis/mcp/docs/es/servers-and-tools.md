@@ -1,69 +1,88 @@
-# Crear un servidor con herramientas tipadas
+# Servidores y herramientas tipadas
 
-Una herramienta recibe datos definidos por un contrato y devuelve contenido o un valor tipado. Usa servicios inyectados para realizar trabajo; las declaraciones `Server`/`Tool` guardan metadata estática, no estado mutable de llamadas anteriores.
+Define una subclase de `Server` y coloca las clases `Tool`, `Resource` o `Prompt` en las tuplas de declaraciones. El gestor compila las declaraciones y las firmas antes de atender llamadas. El dispatcher construye los handlers en el ámbito activo de cada petición. Mantén los datos de cada llamada en el handler o en servicios vinculados a ese ámbito.
 
-## Herramienta completa y prueba sin red
+## Invocar una herramienta sin abrir un socket
+
+El ejemplo usa un payload tipado, una petición inyectada y una política de acceso de la aplicación. `McpTestClient` comprueba en memoria la serialización JSON-RPC y el dispatcher nativo.
 
 ```python
 import asyncio
+
 from orionis.container.container import Container
-from orionis.mcp import McpResponse, Server, Tool, ToolAnnotations
-from orionis.mcp.server.compiler import compile_server
+from orionis.mcp import McpRequest, McpResponse, Server, Tool, ToolAnnotations
 from orionis.schemas import Schema
 from orionis.test import McpTestClient
 
 
-class GreetInput(Schema):
+class GreetingInput(Schema):
     name: str
 
 
-class GreetTool(Tool[GreetInput, str]):
+class GreetingPolicy:
+    def __init__(self, allowed: bool) -> None:
+        self.allowed = allowed
+
+
+class GreetingTool(Tool[GreetingInput, str]):
+    name = "greet"
     description = "Return a greeting."
     annotations = ToolAnnotations(read_only=True, destructive=False)
 
-    def handle(self, payload: GreetInput) -> McpResponse:
+    def authorize(self, policy: GreetingPolicy) -> bool:
+        return policy.allowed
+
+    def handle(self, payload: GreetingInput, request: McpRequest) -> McpResponse:
+        assert request.method == "tools/call"
         return McpResponse.structured(f"Hello, {payload.name}!")
 
 
 class DemoServer(Server):
     name = "Demo"
-    version = "1.0.0"
-    tools = (GreetTool,)
+    tools = (GreetingTool,)
 
 
-assert tuple(compile_server(DemoServer).tools) == ("greet",)
-
-
-async def example():
-    client = McpTestClient(Container(), DemoServer)
+async def example() -> None:
+    app = Container()
+    policy = GreetingPolicy(allowed=True)
+    app.instance(GreetingPolicy, policy)
+    client = McpTestClient(app, DemoServer)
     result = await client.tool("greet", {"name": "Ada"})
     result.assertOk()
     result.assertTextContains("Hello, Ada!")
+
+    policy.allowed = False
+    listing = await client.request("tools/list")
+    listing.assertOk()
+    assert listing.message["result"]["tools"] == []
+    denied = await client.tool("greet", {"name": "Ada"})
+    assert "error" in denied.message
 
 
 asyncio.run(example())
 ```
 
-Los nombres inferidos eliminan el sufijo de primitiva y usan kebab-case. Fija `name` para un contrato estable. Los nombres explícitos admiten `[A-Za-z0-9_.-]{1,128}`; duplicados y metadata inválida fallan al compilar. `Tool` se subclase: no se configura como `Tool(name=..., handler=...)`.
+Fija `name` explícitamente cuando los clientes dependan de ese nombre. Por defecto, Orionis quita el sufijo de la primitiva y convierte el nombre de la clase a kebab-case. Los nombres explícitos admiten entre 1 y 128 letras ASCII, dígitos, puntos, guiones bajos o guiones. El compilador valida los metadatos y rechaza los nombres duplicados de herramientas.
 
 ## Entrada, salida e inyección
 
-`Tool[Input, Output]` declara validación y JSON Schema; también existen atributos `input` y `output`. El handler puede ser síncrono o asíncrono. Orionis convierte payload, valida schemas y resuelve por separado parámetros de servicios y `McpRequest`. El cliente no puede reemplazar un servicio inyectado usando una clave con el mismo nombre.
+- Declara los tipos mediante `Tool[Input, Output]` o con los atributos de clase `input` y `output`. La entrada declarada describe un objeto. Si la herramienta carece de una declaración de entrada, envía argumentos vacíos.
+- Anota en `handle()` el payload y las dependencias inyectables que necesites. El plan de invocación admite un único payload tipado. Resuelve `McpRequest`, `IAuthenticationContext` y las dependencias del contenedor por separado de los argumentos del cliente. Un `Request` HTTP nativo o `IRequest` requiere una llamada HTTP.
+- Los handlers pueden ser síncronos o asíncronos. El validador aplica las reglas de los esquemas y los marcadores explícitos `Coerce`, también en tipos anulables, colecciones y estructuras nativas `msgspec.Struct`. Mantén resolubles en ejecución las anotaciones de los servicios requeridos.
+- Devuelve `McpResponse` para contenido y `McpResponse.structured(value)` para datos tipados. Declara un tipo de salida compatible con el valor estructurado. El dispatcher nativo también admite listas o tuplas de respuestas de contenido y valida los resultados explícitos del protocolo. Consulta [respuestas y contenido](responses-and-content.md).
 
-La conversión de entrada y salida también aplica los marcadores explícitos `Coerce` y las reglas de schemas dentro de tipos anulables, colecciones y envoltorios nativos `msgspec.Struct`. Los campos sin marcador siguen siendo estrictos. La conversión no muta los datos recibidos y ejecuta las reglas anidadas una sola vez sobre los valores convertidos.
+Un payload de herramienta inválido produce un resultado con `isError=true`. Usa `McpResponse.error(message)` para un fallo de aplicación esperado. Las excepciones inesperadas de ejecución se comunican con un mensaje saneado.
 
-Una salida declarada se valida antes de serializar. Devuelve `McpResponse.structured(value)` con un valor compatible; los handlers deben devolver `McpResponse` o secuencias de respuestas, no un string/dict crudo. Los errores de contrato se convierten en fallos del protocolo. No prometas una estructura de respuesta incompatible con el tipo genérico. El test client pasa bytes por el dispatcher, de modo que prueba serialización real, no solo llamada directa al método.
+## Visibilidad y autorización
 
-## Disponibilidad y autorización
+Define `shouldRegister()` cuando la disponibilidad dependa de la petición. Define `authorize()` para comprobar permisos. Ambos métodos pueden recibir contexto y servicios inyectados. El dispatcher aplica esas comprobaciones al filtrar listados y las vuelve a ejecutar en las llamadas directas. Las comprobaciones de acceso ocurren antes de convertir el payload y ejecutar el handler.
 
-Añade `shouldRegister(self, request: McpRequest) -> bool` para visibilidad por petición y `authorize(...) -> bool` para acceso. El nombre real del hook es **shouldRegister**, no `available`. Ambos se revisan al listar y al invocar directamente; ocultar una herramienta no deja una vía directa sin comprobar.
+Para datos protegidos, basa la autorización en la política de la aplicación y en `request.authentication` o `request.identity`. Los mappings de entrada son copias de solo lectura. `request.clientCapabilities` contiene las declaraciones de la llamada actual. `ToolAnnotations` anuncia el comportamiento a los clientes. La política de la aplicación controla el acceso.
 
-`request.identity` y `request.authentication` exponen la identidad del contexto; `clientCapabilities` contiene únicamente lo declarado por esta llamada. Es un snapshot inmutable: mappings anidados son de solo lectura. Los servicios inyectados conservan sus propias reglas de concurrencia, así que evita guardar una llamada en servicios singleton.
+## Registrar el servidor de la aplicación
 
-`ToolAnnotations` describe read-only, destructive, idempotent y open-world. Son hints de cliente; no autorizan acciones ni hacen una transacción idempotente. Para errores de negocio previstos devuelve `McpResponse.error(message)`; fallos inesperados se sanea antes de presentarlos al cliente.
+Importa `Mcp` desde `orionis.support.facades`. Registra `Mcp.local("demo", DemoServer)` o `Mcp.web("/mcp/demo", DemoServer)` en un archivo de rutas AI configurado mediante `app.withRouting(ai=...)`. Puedes reutilizar la declaración del servidor en ambos transportes. Consulta [transportes y configuración](transports-and-configuration.md) para el arranque y las políticas del endpoint.
 
-## Registro de aplicación
+[Referencia de API](api-reference.md) · [Recursos y prompts](resources-and-prompts.md) · [Índice](README.md) · [English](../en/servers-and-tools.md)
 
-Desde el boot de tu aplicación usa `Mcp.web("/mcp/demo", DemoServer)` o `Mcp.local("demo", DemoServer)`, importando Mcp de `orionis.support.facades`. El manager compila una vez por clase y mantiene definiciones inmutables; construye handlers en scopes de llamada. Consulta [transportes](transports-and-configuration.md) para encabezados y protección del endpoint.
-
-Evidencia: [primitivas](../../server/primitives.py), [compiler](../../server/compiler.py), [invoker](../../invoker.py), [dispatcher](../../dispatcher.py), [cliente de pruebas](../../../test/clients/mcp.py). Pruebas: [compiler](../../../../tests/mcp/server/test_compiler.py), [invoker](../../../../tests/mcp/server/test_invoker.py), [dispatcher](../../../../tests/mcp/test_dispatcher.py).
+[Declaraciones del servidor](../../server/primitives.py) · [Compilador](../../server/compiler.py) · [Invocador](../../invoker.py) · [Dispatcher](../../dispatcher.py) · [Pruebas del dispatcher](../../../../tests/mcp/test_dispatcher.py)

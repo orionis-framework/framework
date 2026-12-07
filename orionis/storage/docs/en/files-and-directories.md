@@ -1,15 +1,6 @@
 # Saving files and listing directories
 
-Storage lets you save content and work with files through the same async contract on local, ephemeral, and cloud disks.
-
-## Requirements
-
-- Python 3.14 or newer.
-- A booted Orionis application and `filesystems` configuration for the `Storage` facade.
-- A writable application directory for local disks.
-- Optional official SDKs and credentials for S3 (`boto3`), Azure (`azure-storage-blob`), or GCS (`google-cloud-storage`).
-
-
+[Storage index](README.md) · [API reference](api-reference.md) · [Español](../es/files-and-directories.md)
 
 ## Quick start
 
@@ -34,7 +25,12 @@ asyncio.run(example())
 
 ## Save a business result
 
-After generating a report, choose a disk and a stable logical path. In a booted application, call `await Storage.pin()` once before using `await Storage.disk("local").put("reports/42.txt", content)`. `disk()` is synchronous; `put()` is async and returns a `File`. Retain the object or its `path()` for later operations. The logical path contains neither physical directories nor provider credentials.
+After generating a report, choose a disk and a stable logical path. In a
+booted application, pin the [Storage facade](disks-and-drivers.md) before
+using its synchronous selectors, or inject `IStorageManager` directly.
+`await disk.put("reports/42.txt", content)` returns an `IFile`. To reopen
+the same file later, retain the **disk name and logical path**, not a
+machine-specific path or a temporary URL.
 
 `disk.file(path)` and `disk.directory(path)` only create references; they do not check existence. `await file.exists()` helps presentation, but checking then reading can race: catch `StorageFileNotFoundException` around the read that matters. No transaction spans database and storage. When publishing a row and a file, design cleanup or compensation if either operation fails.
 
@@ -58,10 +54,6 @@ After generating a report, choose a disk and a stable logical path. In a booted 
 `FileInfo` contains `path`, `size`, `lastModified`, `visibility`, `mimeType`, `createdAt`, `etag`, `checksum`, and `url`. Optional fields may be `None`; a cloud ETag is not guaranteed to be an MD5 of complete content. `info()` may read content to compute checksums: request only size when that is all you need.
 
 
-### Disks, files, and directories
-
-A disk is a named driver boundary. `disk.file(path)` and `disk.directory(path)` normalize paths immediately but perform no I/O. Disk convenience methods delegate to those domain objects, so behavior remains consistent whether using `put`, `file(...).write`, or directory traversal.
-
 ### Safe root-relative paths
 
 Paths use `/`, ignore empty/`.` components, resolve internal `..`, and reject traversal above the disk root, null bytes, colons, and an empty file target. Local drivers resolve paths beneath their configured root inside the native operation and reject escapes through symbolic links or Windows junctions. Recursive listings do not enter junctions. Ordinary user files ending in `.tmp` remain visible; only the framework's reserved `.<16 hexadecimal digits>.tmp` staging names are hidden.
@@ -75,11 +67,15 @@ For an application rooted at `/var/www/orionis` with the `local` disk configured
 ```python
 from orionis.support.facades import Storage
 
-file = Storage.disk("local").file("logs/app.log")
-file.path()  # logs/app.log
-file.absolutePath()  # /var/www/orionis/storage/logs/app.log
-file.relativePath()  # storage/logs/app.log
+
+async def log_paths():
+    await Storage.pin()
+    file = Storage.disk("local").file("logs/app.log")
+    return file.path(), file.absolutePath(), file.relativePath()
 ```
+
+With that configuration the three results on Linux are `logs/app.log`,
+`/var/www/orionis/storage/logs/app.log` and `storage/logs/app.log`.
 
 `absolutePath()` uses native separators on Windows; `relativePath()` uses `/`. Both retain the local driver's protection against escapes from the disk root. A disk configured outside the project can produce leading `..` segments in `relativePath()`; paths on another Windows drive raise `StoragePathException` because no relative path exists.
 

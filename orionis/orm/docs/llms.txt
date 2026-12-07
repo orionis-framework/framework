@@ -1,0 +1,90 @@
+# Orionis ORM
+
+> `orionis.orm` is the Python 3.14+ Active Record and fluent query layer of
+> Orionis Framework. It maps attributes and relationships, assembles SQL
+> plans, and builds or persists models with test-data factories.
+
+**Architecture.** Model declarations produce metadata, not DDL. Compose
+queries synchronously; await terminals that read or write. Database owns
+named connections, dialect compilation with SQLAlchemy Core, transactions,
+and migrations. Application boot installs the manager in `ConnectionResolver`
+and binds the `DB` gateway. Use `database.default` and `database.connections`
+for routing, `app.timezone` for temporal values and `app.locale` for factories.
+
+**Public entry points.** Import `Model`, column types, `Collection` and
+`Paginator` from `orionis.orm`; `TableDefinition` and constraints from
+`orionis.orm.schema`; `Factory` and `Sequence` from `orionis.orm.factories`;
+`DB` and `Schema` from `orionis.support.facades`. The facade `DateTime` is
+the clock, not the ORM column type. Import `ScopeNotFoundException` from
+`orionis.orm.exceptions`. Prefer `Model.query()` and `DB.table(...)` to
+constructing a builder directly. Read the relevant guide before using advanced
+operations; do not assume Eloquent, Django or SQLAlchemy ORM compatibility.
+
+**Rules for generating code.**
+
+- Use camelCase API names as documented. Builder clauses mutate their query;
+  clone before branching and do not share builders across tasks. `toPlan()`
+  exposes a live plan. `toSql()` previews a SELECT using the configured
+  dialect without I/O; it is not the full SQL emitted by every terminal.
+- `get()` returns a `Collection` of models or table-row dictionaries.
+  `first()` can return `None`; `findOrFail(key)` is model-only. `chunks()`
+  needs deterministic `orderBy(...)` and `async for`, not `await`. It uses
+  offset paging, not a server cursor. Close a partially consumed iterator.
+- Model bulk operations and `DB.table(...)` do not run instance assignment
+  rules or events. `await model.save()` returns `False` on veto;
+  `Model.create()` can return an unsaved model. Factories instead raise on veto
+  and do not open a batch transaction. A nonempty `fillable` overrides
+  `guarded`. `hidden` does not affect `only()` or `exclude()`.
+- Declare timestamp and soft-delete columns explicitly. Without the deletion
+  column, `soft_deletes = True` does not prevent physical deletion. Raw
+  queries bypass model scopes and soft deletes. Bind values, allowlist
+  identifiers, and use an explicit filter for writes: read limits do not
+  bound `update()` or `delete()`. `forceDelete()` bypasses soft-delete
+  visibility; filter explicitly when purging only deleted rows.
+- Declare relations as methods returning `hasOne`, `hasMany`, `belongsTo`
+  or `belongsToMany` builders. `withRelations(*names)` takes direct names;
+  read loaded data via `getRelation(name)`, not model serialization.
+  `detach()` removes links, not related rows. Use an explicit transaction for
+  atomic multi-step pivot or factory writes, in the owning task and on the
+  correct connection. Hydrated models retain their read connection.
+- Use documented public methods and imports; do not depend on metaclass
+  metadata, private attributes, compiler helpers, or provider wiring. Check
+  supported signatures and dialect limits before generating code.
+
+**Minimal examples.** Declaration and composition need no database.
+
+```python
+from orionis.orm import Integer, Model, String
+
+
+class Note(Model):
+    id = Integer().primary().autoIncrement()
+    title = String(120)
+    timestamps = False
+
+
+note = Note({"title": "Draft"})
+query = Note.query().where("title", note.title).orderBy("id")
+assert note.isDirty("title")
+```
+
+Run the read below only in a booted application with the `notes` table.
+
+```python
+async def first_note():
+    return await Note.query().orderBy("id").first()
+```
+
+## English guides
+
+- [API reference](en/api-reference.md): exports, signatures, connection ownership and errors.
+- [Models and attributes](en/models-and-attributes.md): declarations, assignments, casting, serialization and persistence.
+- [Queries](en/querying.md): clauses, SQL preview, pagination, chunks and bulk writes.
+- [Relationships](en/relationships.md): key conventions, eager loading and pivot mutations.
+- [Events and scopes](en/events-and-scopes.md): callbacks, vetoes, query policies and soft deletes.
+- [Factories](en/factories-and-testing.md): Faker, states, sequences and isolated persistence.
+- [Schema types](en/schema-and-type-reference.md): columns, defaults, constraints and migration integration.
+
+## Spanish guides
+
+- [Índice del ORM](es/README.md): the same guides in Spanish.

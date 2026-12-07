@@ -1,5 +1,7 @@
 # Estado de usuario y formularios con flash
 
+[Índice de sesiones](README.md) · [English](../en/state-and-flash.md)
+
 Usa una sesión para preferencias pequeñas o estado temporal del navegador. Los datos no pertenecen al objeto request de una sola petición, pero tampoco son almacenamiento de dominio permanente. Evita contraseñas, secretos y objetos ORM completos.
 
 ## Acceder desde un handler
@@ -14,7 +16,12 @@ async def choose_theme(session: ISession):
     return response.redirect("/settings", 303).withFlash("notice", "Theme saved")
 ```
 
-La inyección requiere un scope web activo. Como alternativa, `from orionis.support.facades import Session` accede al mismo contrato. `get`, `put`, `has`, `forget`, `clear` y `all` son síncronos: no añadas `await`. Las operaciones de store y manager sí son asíncronas.
+El middleware web vincula `ISession` al ámbito activo y adjunta el mismo
+objeto a `request.state.session` antes de las comprobaciones CSRF y la
+resolución de identidad. La fachada `Session` de `orionis.support.facades`
+usa ese vínculo. Arrancar la aplicación no basta para tener sesión en una
+tarea CLI o una ruta API sin estado. Los métodos de estado son síncronos;
+consulta sus retornos en la [referencia de API](api-reference.md).
 
 ```python
 from orionis.session.session import Session
@@ -46,9 +53,29 @@ assert session.getOldInput("password") is None
 assert session.getErrors() == {"email": ["Already registered"]}
 ```
 
-`flashInput` filtra nombres de credenciales y CSRF conocidos. Excluye por tu cuenta campos secretos específicos de tu aplicación. `flashErrors` acepta mappings o excepciones de validación; normaliza valores a listas de strings y conserva mensajes escalares como `0` y `False`. Un mensaje ausente o `None` en un fallo de validación individual se convierte en un string vacío. Varias escrituras en las bolsas reservadas se combinan.
+Lee el flash con `getFlash(key, default=None)`, no con `get(key)`. Leerlo
+no lo consume; un valor vuelto a guardar tiene prioridad sobre el anterior.
+`flashInput` excluye seis nombres **del primer nivel y con coincidencia
+exacta de mayúsculas**: `_csrf`, `csrf_token`, `current_password`,
+`new_password`, `password` y `password_confirmation`. No oculta valores
+anidados. Pasa solo los campos que necesite el formulario siguiente.
 
-Las respuestas `withInput`, `withErrors` y `withFlash` encolan los mismos datos para que el middleware los aplique. No necesitas escribir dos veces. La sesión expone `setPreviousUrl`/`getPreviousUrl`; la capa web solo actualiza la navegación cuando la respuesta y petición son elegibles. Al construir un redirect-back utiliza comprobación de destino seguro del flujo HTTP, no cualquier `Referer` sin validar.
+`flashErrors` acepta un mapping o una excepción de validación. Extrae
+`message` de los detalles estructurados y `getErrors()` devuelve listas de
+cadenas, sin los códigos de regla. `0` y `False` se conservan como texto.
+Un mensaje ausente o `None` en un objeto de fallo individual se convierte
+en una cadena vacía. Varias escrituras de entradas o errores se combinan
+**dentro de la petición actual**: se sustituye el valor del campo repetido,
+sin concatenarlo ni mezclarlo con la bolsa de la petición anterior.
+
+Los métodos de respuesta `withInput`, `withErrors` y `withFlash` encolan
+datos para que el middleware los aplique antes de guardar. Con el
+seguimiento activo, un `GET` o `HEAD` con respuesta 2xx que no sea AJAX
+ni solicite JSON registra `request.url` como URL anterior. **Es una
+escritura**: incluso un controlador que solo lee puede acabar creando la
+sesión y la cookie. Un formulario enviado por POST, una redirección o una
+respuesta de error no sustituyen la última página visitada con éxito.
+Usa los helpers HTTP de redirección en vez de confiar en un `Referer` arbitrario.
 
 ## Duración y pruebas
 

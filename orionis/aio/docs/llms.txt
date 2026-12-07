@@ -1,0 +1,60 @@
+# orionis.aio
+
+> Orionis Framework's asyncio bridge for running coroutine entry points, dispatching callables, scheduling tasks, and managing the lifetime of event loops. Use Python 3.14 or newer. The public class is `Loop`, imported with `from orionis.aio import Loop`.
+
+### Public entry points
+
+- `Loop.run(coro)` and `Loop.runSync(coro)` return the coroutine's result on a fresh, owned loop in the calling thread. Use a native coroutine object such as `main()` and call from a thread without a running loop. Use `await main()` inside async code. If a running loop causes a rejection, the caller still owns the rejected coroutine and must await or close it.
+- `await Loop.execute(func, *args, **kwargs)` takes `func` positionally and forwards the remaining arguments to it. Coroutine functions recognized by `inspect.iscoroutinefunction` are awaited on the caller's loop. Other callables run in the loop's default executor with copied `contextvars` bindings. Awaitable worker results are then awaited on the caller's loop. Each route resolves one level of awaitable.
+- `Loop.createTask(coro, *, name=None)` synchronously schedules a coroutine on the running loop and returns an `asyncio.Task`. Retain and await the task to collect its result or exception. Orionis supervises it when a failure runtime is active in the current operation. Otherwise scheduling uses `asyncio.create_task`.
+- `Loop.getEventLoop()` returns the running loop or the thread's open registered loop. If it creates and registers one, the caller owns its cleanup. `Loop.isLoopRunning()` reports whether the calling thread has a running loop.
+- `with Loop.eventLoopContext() as loop:` borrows an existing open loop or creates and owns one. Borrowed loops remain the responsibility of their owner. For automatic cleanup, enter the context directly in a synchronous thread with no open registration.
+
+### Ownership, cancellation, and agent rules
+
+- Import the public class and use its methods directly. The package loads the class lazily. Factory selection and cancellation helpers are internal. Look up signatures in the reference before adding arguments or depending on a behavior.
+- New loops use `uvloop.new_event_loop` on non-Windows when importable, `asyncio.ProactorEventLoop` on Windows when available, or `asyncio.new_event_loop` as the fallback. The factory choice is cached and asyncio tracks loop registration per thread. The module requires no application bootstrap or AIO configuration.
+- `asyncio.Runner` handles owned-loop cleanup, including pending tasks, async generators, the default executor, and loop closure. Leave managed loops open and stopped at scope exit. A previous open registration is restored. Use loop-bound resources on their owning loop.
+- Cancellation while waiting on a worker can skip queued work if it reaches the startup check in time. Running synchronous work may still finish and produce side effects. `Loop` closes abandoned coroutines and requests cancellation of abandoned futures on their owning loops when possible. Late failures go to the active Orionis failure runtime or the originating loop's asyncio exception handler.
+
+### Minimal examples
+
+Run a script, dispatch a synchronous callable, and collect a scheduled task:
+
+```python
+from orionis.aio import Loop
+
+
+async def main() -> str:
+    task = Loop.createTask(Loop.execute(str.upper, "orionis"), name="label")
+    return await task
+
+
+assert Loop.run(main()) == "ORIONIS"
+```
+
+Own a loop explicitly in a fresh synchronous process:
+
+```python
+from asyncio import sleep
+
+from orionis.aio import Loop
+
+
+with Loop.eventLoopContext() as loop:
+    assert loop.run_until_complete(sleep(0, result=42)) == 42
+
+assert loop.is_closed()
+```
+
+## Documentation
+
+- [Module index](README.md): Scope, architecture summary, and bilingual navigation.
+- [Execution guide](en/async-execution.md): Choose an operation, handle loop ownership and cancellation, and follow examples.
+- [API reference](en/api-reference.md): Signatures, overloads, defaults, return values, and exceptions for all seven methods.
+
+## Español
+
+- [Índice en español](es/README.md): Entradas a la guía práctica y la referencia.
+- [Guía de ejecución](es/async-execution.md): Ejemplos, ciclo de vida, concurrencia y cancelación.
+- [Referencia de API](es/api-reference.md): Firmas, valores predeterminados, retornos y errores de `Loop`.

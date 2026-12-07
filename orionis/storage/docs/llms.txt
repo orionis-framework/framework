@@ -1,0 +1,62 @@
+# Orionis Storage
+
+> Async file and directory operations over named disks. Built-in drivers
+> cover local files, per-instance memory, S3, Azure Blob Storage and GCS.
+> Disk paths are logical keys; a key, a local OS path and a URL are distinct.
+
+## Minimal isolated example
+
+```python
+import asyncio
+from orionis.storage import Disk, MemoryStorageDriver
+
+
+async def main():
+    disk = Disk("scratch", MemoryStorageDriver())
+    report = await disk.put("reports/summary.txt", "Ready")
+    assert report.path() == "reports/summary.txt"
+    assert await report.read() == b"Ready"
+
+
+asyncio.run(main())
+```
+
+## Architecture and public entry points
+
+- Import `Storage` from `orionis.support.facades`, or inject `IStorageManager`
+  from `orionis.storage.contracts`. The deferred `StorageProvider` registers
+  the manager singleton and pins the facade on boot. Use `await Storage.pin()`
+  before synchronous facade selectors when first accessing a deferred service.
+- The manager reads `filesystems`, builds one cached `Disk` per selected name
+  and delegates to `IStorageDriver`. `disk()`/`default()`, `file(path)`,
+  `directory(path="")`, `uploaded(source)` and `extend(driver, factory)` are
+  synchronous. First resolution of a local driver can create its root.
+  Selection of a cloud disk does not test connectivity.
+- Await I/O: `put()` and file writes return `IFile`, `read()` returns bytes,
+  listings return lists, and `info()` returns a `FileInfo` snapshot. Persist
+  the disk name and `file.path()` together. Only local files have physical
+  filesystem paths. `download(destination)` writes on the server.
+- Consume `file.readStream()` with `async for`; `writeStream` takes an async
+  iterable of bytes. Use `async with file.open("rb")` for a seekable handle
+  and close a built-in stream iterator on early exit. Cloud handles may
+  preload the full object and cloud streamed writes spool before upload.
+  Memory accumulates content. Do not assume constant memory or rollback on close.
+- A storage `UploadedFile` wraps, but does not replace, the HTTP multipart
+  object. Validate the original first. `store`/`storeAs`/`copy` retain
+  the borrowed source; `move` closes it after successful persistence.
+- Disk names select configuration entries; `extend` registers a synchronous
+  **driver factory**, not a new disk name. Use the documented extras for
+  optional SDKs. URLs do not grant ACLs; signed URLs, per-object visibility
+  and directory semantics are provider-dependent. Cloud moves are not atomic.
+- Use the public contracts, not private path/SDK helpers. Distinguish an
+  absent file from permission, dependency or service failure. Directory
+  deletion is recursive, and an empty directory path selects the disk root.
+  Do not assume multi-file transactions, cross-disk rename or a unified retry policy.
+
+## Documentation map
+
+- [Files and directories](en/files-and-directories.md): paths, metadata and listing semantics.
+- [Streaming and uploads](en/streaming-and-uploads.md): chunk limits, cross-disk transfer, cancellation and ownership.
+- [Disks and drivers](en/disks-and-drivers.md): configuration fields, cloud extras, visibility and extension factories.
+- [API reference](en/api-reference.md): public imports, signatures, returns and errors.
+- [Manual en español](es/README.md): equivalent guides in Spanish.

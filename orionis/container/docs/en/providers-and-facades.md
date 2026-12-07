@@ -1,113 +1,92 @@
-# Service Providers, facades, and extension
+# Service providers and facades
 
-## Public API
+A service provider declares bindings and initializes services for `Application`.
+A facade exposes a service through a class. Use injection when a dependency
+belongs in the consumer's signature. Use a facade when the consuming API
+needs class-level access. See the [API reference](api-reference.md) for imports
+and signatures.
 
-### `Container`
+## Register and start providers
 
-Import from `orionis.container.container`; the package root intentionally has no re-export surface.
+Import `ServiceProvider` from `orionis.container.providers`. Its constructor
+stores the application in `self.app`. Override synchronous `register()` to
+declare bindings. Override `async def boot()` to initialize a service or resolve
+another service with `await self.app.make(...)`. The base hooks are no-ops.
+Keep the inherited constructor and call the container explicitly for any
+dependencies your hooks need. Application invokes the hooks without arguments.
 
-#### Registration
+Pass provider classes to `app.withProviders(...)` before `app.create()` or
+`await app.boot()`. Declare them at module level so Application can load them
+by module and class name. Application also discovers concrete `ServiceProvider`
+subclasses defined in modules under the configured `app_providers` path, which
+defaults to `app/providers`. Discovery skips classes imported from other modules.
 
-```text
-container.instance(Contract, object, alias=None, override=False)
-container.transient(Contract, Concrete, alias=None, override=False)
-container.singleton(Contract, Concrete, alias=None, override=False)
-container.scoped(Contract, Concrete, alias=None, override=False)
-```
+`app.create()` applies configuration, registers eager providers and queues their
+asynchronous startup hooks for the runtime. `app.isBooted` becomes true after
+creation and `app.areProvidersBooted` becomes true after the eager hooks finish.
+HTTP and CLI startup run the pending hooks. Use `await app.boot()` for headless
+code that needs initialized providers. Concurrent startup shares the same eager
+hooks. A failed or cancelled hook remains pending for a retry. Keep `boot()` safe
+to retry and let the runtime drive startup. Calling `await self.app.boot()` from
+a provider's startup hook can wait on startup that already depends on that
+hook. [Application documentation](../../../foundation/docs/en/README.md)
 
-All return `True`. Concrete classes/instances must implement the supplied contract. Passing `None` as contract uses the concrete/runtime type. Aliases are global only; an instance registered inside a scope cannot declare one. `bound(key)` checks current scope and global registrations.
+## Defer a provider until first resolution
 
-#### Resolution
+Inherit from both `ServiceProvider` and `DeferrableProvider` and implement
+`provides()` as a class method. Application calls it while building the provider
+registry. List every contract and alias that should activate the provider on
+first resolution, and bind them during `register()`. An alias left out of
+`provides()` is usable once `register()` creates it. Calling `bound()` checks
+current registrations. Resolving a published key with `make()` can trigger the
+provider.
 
-```text
-await container.make(ContractOrAlias, *args, **kwargs)
-await container.build(SomeClass, *args, **kwargs)
-```
+The first resolution imports the provider's module if necessary, registers its
+bindings, then runs its `boot()` hook. The first request for any key triggers the
+whole provider. Concurrent resolutions of its published services share the same
+startup, and the provider's own hook can resolve its already registered services
+without restarting the provider. If `boot()` fails or is cancelled after
+registration succeeds, a later resolution can retry `boot()` with that same
+provider instance. Keep startup dependencies acyclic and assign each contract
+and alias to one provider. A later declaration of the same deferred key replaces
+the earlier lookup entry. A pre-existing binding can satisfy a request before
+the deferred provider runs. See [bindings](bindings-and-invocation.md) for the
+rules for replacing explicit bindings.
 
-`make` honors bindings and lifetimes; an unbound class is auto-built. An unbound string alias raises `ValueError`. `build` always expects a class and auto-wires its constructor, after giving a deferred provider a chance to register it.
+## Access a service through a facade
 
-#### Invocation
+Subclass `Facade` from `orionis.container.facades` and implement
+`getFacadeAccessor()` as a class method returning a contract class or alias.
+`await MyFacade.resolve()` asks the created application to resolve that key
+each time, including when the facade is pinned. Await full application startup
+first if the service depends on eager hooks.
 
-```text
-await container.invoke(function, *args, **kwargs)
-await container.call(instance, "method", *args, **kwargs)
-```
+An unpinned `await MyFacade.method(...)` resolves the service on each call,
+forwards the method arguments and awaits an awaitable result. Use
+`await MyFacade.value()` for a plain attribute, or
+`async with MyFacade.open(...)` when `open()` returns an async context manager
+directly, as with a factory decorated by `@asynccontextmanager`. The generated
+dispatchers share a bounded cache of 1,024 facade-class and attribute pairs.
+Missing Python special methods such as `__wrapped__` raise `AttributeError`.
 
-Both inject missing annotated parameters and await functions declared with `async def`. Results of synchronous callables are returned unchanged. `invoke` rejects classes; `call` distinguishes a missing attribute from a non-callable one.
+`await MyFacade.pin()` retains the current resolution on that facade class.
+After pinning, attributes and methods are forwarded directly, so synchronous
+methods return values immediately, async methods still need `await`, and plain
+attributes are read as `MyFacade.value`. Use pinning for process-wide services
+such as singletons. Pinning a transient service keeps the one resolved
+instance. Pinning a scoped service lets that instance escape its scope.
+`MyFacade.unpin()` clears the retained instance and restores deferred dispatch.
 
-#### Scopes
+### Example with a deferred singleton
 
-```text
-async with container.beginScope() as scope:
-    service = await container.make(ScopedContract)
-```
-
-`getCurrentScope()` returns the active `ScopeManager` or `None`. A scope may be entered only once. `scope.set`, `get`, and `resolve` support explicitly stored values or coroutines; `resolve` raises `KeyError` for an absent key or a resolved value of `None`.
-
-### `ServiceProvider` and `DeferrableProvider`
-
-Subclass `ServiceProvider` and override synchronous `register` for bindings or async `boot` for initialization. Both base hooks are optional no-ops. Boot is for work that requires all providers to exist. A deferrable provider implements `provides()` to list contracts that trigger lazy registration/boot.
-
-### `Facade` and `ScopedFacade`
-
-Subclass and implement `getFacadeAccessor() -> str | type`. `resolve` requires a booted application, `pin` caches the current instance, and `unpin` clears it. Attribute calls before pinning produce an awaitable dispatcher; providers pin facades whose synchronous methods must be directly available. `ScopedFacade.scopedInstance()` requires an active scope containing its accessor.
-
-### Supporting public types
-
-`Lifetime` is exported from `orionis.container.enums`; `Binding` from `orionis.container.entities`; `CircularDependencyException` from `orionis.container.exceptions`; providers and `Facade` have their own subpackage exports.
-
-## Common workflows
-
-### Bind an interface to one implementation
-
-Choose lifetime, call the corresponding registration method during a provider's `register`, then type-hint the contract in consumers. The container validates subclass compatibility immediately.
-
-### Isolate request state
-
-Register the service with `scoped`, open `async with beginScope()`, and resolve it within that block. Repeated calls share one instance; another scope gets another instance.
-
-### Invoke a handler with DI
-
-Pass the callable to `invoke`, supplying values the caller owns. The container fills remaining annotated service arguments. Use `call` when selecting a method name dynamically, as the console reactor does.
-
-### Expose a service through a facade
-
-Define the accessor, bind the service in a provider, and pin the facade during `boot` for singleton APIs. Use `ScopedFacade` when each request already owns a different instance.
-
-## Integration with Orionis
-
-`Application` uses the container as its service registry and provider lifecycle. HTTP and console kernels open scopes; controller, command, middleware, schema, listener, and provider dependencies are resolved from signatures. Nearly every Orionis facade maps to a container contract or alias.
-
-Deferred core providers reduce startup imports until a service is first requested. When concurrently triggered, registration/boot is serialized and dependent resolutions wait for pending provider boot.
-
-## Module structure
-
-| Area | Responsibility |
-|---|---|
-| `container.py` | Registration, resolution, auto-wiring, invocation, deferred providers, concurrency guards. |
-| `context/` | Async scope lifecycle and current-scope `ContextVar`. |
-| `entities/` | Validated bindings and cached invocation plans. |
-| `providers/` | Normal and deferrable service-provider bases. |
-| `facades/` | Async dispatch, pinning, scoped facade access, metaclasses. |
-| `contracts/` | Container, provider, deferrable provider, and facade interfaces. |
-| `enums/`, `exceptions/` | `Lifetime` and circular-dependency error. |
-
-## Compatibility
-
-The project declares Python 3.14+. The module is platform independent and depends only on standard async/threading/introspection behavior plus Orionis types. Its annotation resolution assumes Python 3.14 semantics used by the project.
-
-## Publish your own service
-
-Save this module as `app/providers/catalog_provider.py`. It defines a contract, implementation, and facade in one file to show their relationship; larger applications can separate them. `register` creates bindings synchronously. `boot` may resolve other services and must await `pin()`. Register `CatalogProvider` using `app.withProviders(CatalogProvider)` before `create()`, or allow discovery under `app/providers`.
-
-After `await app.boot()` in the application process, `CatalogFacade.names()` is synchronous because the provider pinned the singleton. Before pinning, a facade call resolves through an awaitable dispatcher: the facade's appearance alone does not determine whether `await` is needed. The service contract determines whether the actual result is synchronous or asynchronous.
-
-For a deferred provider, inherit from both `ServiceProvider` and `DeferrableProvider` and implement `provides()` with exactly the contracts or aliases you register. An omitted service cannot trigger the provider. Do not pin request state as a singleton facade; a `ScopedFacade` reads an instance already registered in the scope and does not construct it automatically.
+Save the provider in `app/providers/catalog_provider.py`. Both the type and
+the alias can trigger it. The facade uses the alias.
 
 ```python
 from abc import ABC, abstractmethod
-from orionis.container.providers import ServiceProvider
+
 from orionis.container.facades import Facade
+from orionis.container.providers import DeferrableProvider, ServiceProvider
 
 
 class ICatalog(ABC):
@@ -123,20 +102,98 @@ class MemoryCatalog(ICatalog):
 
 class CatalogFacade(Facade):
     @classmethod
-    def getFacadeAccessor(cls) -> type:
-        return ICatalog
+    def getFacadeAccessor(cls) -> str:
+        return "catalog"
 
 
-class CatalogProvider(ServiceProvider):
+class CatalogProvider(ServiceProvider, DeferrableProvider):
+    @classmethod
+    def provides(cls) -> list[type | str]:
+        return [ICatalog, "catalog"]
+
     def register(self) -> None:
-        self.app.singleton(ICatalog, MemoryCatalog)
-
-    async def boot(self) -> None:
-        await CatalogFacade.pin()
+        self.app.singleton(ICatalog, MemoryCatalog, alias="catalog")
 ```
 
-## Evidence and next steps
+Run this headless example from the consuming project's root after adding the
+provider module. In a project with its own bootstrap, use the application
+configured there. An eager provider can pin its own singleton during its async
+`boot()` hook when consumers need direct synchronous facade access.
 
-[service_provider.py](../../providers/service_provider.py) · [deferrable_provider.py](../../providers/deferrable_provider.py) · [facade.py](../../facades/facade.py)
+```python
+import asyncio
+from pathlib import Path
 
-[Return to the module index](README.md).
+from app.providers.catalog_provider import CatalogFacade, CatalogProvider, ICatalog
+from orionis import Application
+
+
+async def main() -> None:
+    app = Application(base_path=Path.cwd()).withProviders(CatalogProvider)
+    await app.boot()
+    try:
+        assert await CatalogFacade.names() == ["book", "lamp"]
+        assert await CatalogFacade.resolve() is await app.make(ICatalog)
+        await CatalogFacade.pin()
+        assert CatalogFacade.names() == ["book", "lamp"]
+    finally:
+        CatalogFacade.unpin()
+        await app.aclose()
+
+
+asyncio.run(main())
+```
+
+## Access an active scope through a facade
+
+Import `ScopedFacade` from `orionis.container.facades.facade`. Its accessor must
+match a key containing a materialized instance in the current active scope.
+Bind a ready instance within the scope, or resolve a `scoped` binding by its
+contract to populate the scope before facade access. `scopedInstance()` and
+forwarded attributes raise `RuntimeError` when there is no active scope or the
+entry is missing. An inherited scope stops being active for child tasks when its
+owner exits. `await ScopedFacadeSubclass.resolve()` returns the same instance.
+`pin()` only checks its presence, and `unpin()` leaves ownership with the scope.
+[Scopes and concurrency](scopes-and-concurrency.md)
+
+```python
+import asyncio
+
+from orionis.container.container import Container
+from orionis.container.facades.facade import ScopedFacade
+
+
+class LocalContainer(Container):
+    pass
+
+
+class RequestLabel:
+    def __init__(self, value: str) -> None:
+        self.value = value
+
+
+class LabelFacade(ScopedFacade):
+    @classmethod
+    def getFacadeAccessor(cls) -> type[RequestLabel]:
+        return RequestLabel
+
+
+async def main() -> None:
+    container = LocalContainer()
+    async with container.beginScope():
+        label = RequestLabel("request-123")
+        container.instance(RequestLabel, label)
+        assert LabelFacade.scopedInstance() is label
+        assert LabelFacade.value == "request-123"
+
+
+asyncio.run(main())
+```
+
+For an example in the framework, see the request-local
+[`Session` facade](../../../support/facades/session.py) and its
+[scope registration](../../../session/manager.py). See also
+[provider implementation](../../providers/service_provider.py), [facade implementation](../../facades/facade.py)
+and [Application](../../../foundation/application.py).
+
+[Module index](README.md)

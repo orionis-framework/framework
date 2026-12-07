@@ -1,22 +1,27 @@
-# Create commands and arguments
+# Declare, discover and run commands
 
-A command combines an identity (`signature`), help description, arguments, and a `handle` method. The loader combines built-in commands, classes discovered under `app_console_commands`, and fluent registrations from console routes. In the template, command classes live under `app/console/commands` and fluent routes in `routes/console.py`.
+Orionis supports command classes discovered in the application and fluent
+registrations loaded from console routes. Both run through Reactor and send
+arguments through `argparse`. The two styles expose parsed values differently.
 
-## Create an application command
+## Define a command class
 
-Use `make:console-command` to create `app:sync_users`, then check its help.
+With the stock application paths, the generator below writes
+`app/console/commands/sync_users_command.py` with the class `SyncUsersCommand`.
+It checks the signature and refuses a registered duplicate. Implement `handle()`
+before running the generated operation. [Generator implementation](../../commands/make/console.py)
 
 ```shell
-python reactor make:console-command sync_users --signature app:sync_users --description "Sync application users."
-python reactor app:sync_users --help
+python -B reactor make:console-command sync_users --signature app:sync_users --description "Sync application users."
+python -B reactor app:sync_users --help
 ```
 
-With the default paths, this creates `SyncUsersCommand` in `app/console/commands/sync_users_command.py`. The generator writes `signature` and `description` as double-quoted Python strings. Implement the operation in `handle()`.
-
-You can also define a command class directly, as in this greeting command.
+For a class written directly, save this example as
+`app/console/commands/greet_command.py` under the default command path.
 
 ```python
 from typing import ClassVar
+
 from orionis.console import Argument
 from orionis.console.base import BaseCommand
 
@@ -24,6 +29,7 @@ from orionis.console.base import BaseCommand
 class GreetCommand(BaseCommand):
     signature = "app:greet"
     description = "Print a greeting."
+    timestamps = False
     arguments: ClassVar[list[Argument]] = [
         Argument(name_or_flags="name", help="Name to greet."),
         Argument(name_or_flags=("-n", "--times"), type_=int, default=1),
@@ -42,25 +48,52 @@ class GreetCommand(BaseCommand):
 ```
 
 ```shell
-python reactor app:greet Ada --times 2
-python reactor app:greet --help
+python -B reactor app:greet Ada --times 2
+python -B reactor app:greet --help
 ```
 
-The loader scans importable modules and registers the `BaseCommand` subclasses defined in each module. Choose a unique signature. The command name starts with a lowercase ASCII letter and can include digits and single hyphens or underscores between words. An optional namespace such as `app:` starts with a lowercase ASCII letter and contains only lowercase letters and digits. Reactor preserves the spelling, so `app:sync_users` and `app:sync-users` identify separate commands.
+`BaseCommand` is importable from `orionis.console.base`. Declare `signature`,
+an optional `description`, `timestamps=True` or `False`, and a class-level
+`arguments` list of `Argument` objects. The defaults are timestamps enabled, an
+empty argument list and a generic description. Implement `async def handle(...)`
+and annotate dependencies that the container should inject. Reactor constructs
+the command in a console scope and calls `setArguments()` with the parsed values
+before invoking `handle`. On this path CLI values belong in `getArgument()` or
+`getArguments()`, and method parameters are available for injected services.
+If you override `__init__()` for injection, call `super().__init__()`.
 
-`handle()` may request typed container dependencies. Read CLI values through `getArgument()` or receive them through Reactor dispatch. When overriding `__init__` for service injection, call `super().__init__()` to initialize `BaseCommand` state.
+`getArgument(key, default=None)` uses the fallback for a missing key and
+preserves an explicit `None`. `getArguments()` returns a shallow copy.
+`setArguments(args)` merges a dictionary into the instance's argument state.
 
-## Describe arguments correctly
+## Define CLI arguments
 
-`Argument` is an immutable validated entity feeding `argparse`. `name_or_flags` accepts a positional name or flags; `type_` converts values; `choices` restricts them; `nargs` controls cardinality; `dest` selects the command's argument key. Additional fields include `default`, `const`, `required`, `help`, `metavar`, `version`, and `extra`.
+Construct `Argument` with keyword arguments. It validates its field values
+and normalizes `name_or_flags` to a tuple. The table lists options by purpose.
 
-Check parsing without bootstrapping an application:
+| Purpose | Fields |
+| --- | --- |
+| Spelling and destination | `name_or_flags` is required. Use one positional name or one or more option flags. `dest=None` lets argparse derive the parsed name. |
+| Conversion and accepted values | `type_=None` accepts an optional converter. `choices=None` accepts an optional non-string iterable. |
+| Arity and actions | `nargs=None` can be an integer, `"?"`, `"*"`, or `"+"`. `action=None` accepts an argparse action name or `ArgumentAction`. `required=False` applies to options. |
+| Defaults and constants | Omitted `default` and `const` use the `MISSING` sentinel. Reactor removes arguments with that sentinel from parsed results. Use an explicit default to include a value when an option is omitted. |
+| Help and extensions | `help`, `metavar`, and `version` default to `None`. `extra` defaults to a new dictionary and is forwarded last to argparse, so it can override options. |
+
+`-h` and `--help` are reserved. To make a positional optional, use
+`nargs="?"` and a default. Boolean and constant actions such as `store_true`
+and `store_const` reject `type_`. Set `version` for the `version` action.
+Field validation happens at construction. Argparse validates additional
+combinations when building the parser or parsing input. Reactor disables
+long-option abbreviation.
+
+You can check an argument independently of the application.
 
 ```python
 import argparse
+
 from orionis.console import Argument
 
-parser = argparse.ArgumentParser(add_help=False)
+parser = argparse.ArgumentParser(allow_abbrev=False)
 Argument(
     name_or_flags=("-f", "--format"),
     choices=["json", "csv"],
@@ -70,37 +103,77 @@ Argument(
 assert vars(parser.parse_args(["--format", "csv"])) == {"format_name": "csv"}
 ```
 
-Orionis reserves `-h`/`--help`. `required` does not make a positional argument optional: use `nargs="?"` and a default. Boolean/const actions reject `type_`; `choices` must be a collection rather than a string; the `version` action requires version text. Invalid definitions fail during `Argument` construction, before work begins.
+Use importable, module-qualified converters for registered commands. Their paths
+are stored in command metadata and resolved back to callables. Use a named
+module-level function for a custom converter. Missing converters, failed
+imports and non-callable references fail explicitly. Current metadata preserves
+a literal `"__MISSING__"` default or constant separately from the sentinel.
 
-`getArgument("missing", default)` applies the default only when the key is absent: explicitly supplied `None` is preserved. `getArguments()` returns a shallow copy. Do not use `bool("false")` for boolean parsing; use actions such as `store_true`/`store_false`.
+## Register a fluent handler
 
-Command metadata preserves literal defaults and constants, including `"__MISSING__"`, when cached. A restored `type_` must resolve to a callable: missing converters, missing converter dependencies, and non-callable references fail explicitly instead of silently disabling conversion.
-
-## Register a fluent operation
-
-In a console route loaded by the application:
+Place the following in a configured console route module such as
+`routes/console.py` and call `register_reports()` at module scope. It exposes
+`reports:build --format csv`. A fluent operation can use a regular class.
 
 ```python
+from orionis.console import Argument
 from orionis.support.facades import Reactor
 
 
 class ReportHandler:
-    async def run(self) -> int:
+    async def run(self, format_name: str) -> int:
+        print(f"Report format: {format_name}")
         return 0
 
 
 def register_reports() -> None:
-    Reactor.command("reports:build", [ReportHandler, "run"]).description(
-        "Build reports."
-    ).timestamp(enabled=False)
+    (
+        Reactor.command("reports:build", [ReportHandler, "run"])
+        .description("Build a report.")
+        .arguments([
+            Argument(
+                name_or_flags="--format",
+                choices=["json", "csv"],
+                default="json",
+                dest="format_name",
+            ),
+        ])
+        .timestamp(enabled=False)
+    )
 ```
 
-Call `register_reports()` while loading the route, before metadata is cached; the function wrapper lets the example be imported without a booted facade. The handler is a list containing a class and method name, rather than an arbitrary import string. Add `.arguments([...])` as needed.
+Use `[HandlerClass, "method"]` with an importable handler class and callable
+method. Use `[HandlerClass]` when its instances implement `__call__`. For a handler that
+does not implement `IBaseCommand`, Reactor passes the parsed values as named
+arguments using each argument's `dest` or argparse-derived name. For a fluent
+handler that implements `IBaseCommand`, use the same instance argument access
+as for a discovered class. The builder's `description(str)`,
+`arguments(list[Argument])` and `timestamp(*, enabled=True)` methods return the
+builder for chaining.
 
-## Results and diagnostics
+## Discovery and exit status
 
-Return an integer to control the exit code; other successful results become 0. Normal Reactor failures are logged, delegated to the failure catcher, and return 1. Help and parsing errors use `SystemExit` internally. Test invalid arguments and business results: a process ending without a traceback does not imply exit code 0.
+The loader builds metadata from the core catalog, then classes defined in
+importable modules under `app_console_commands`, then configured fluent console
+routes. Use unique signatures. If two definitions share a signature, the later
+registration replaces the earlier metadata. For discovered classes the loader
+strips surrounding whitespace and validates an ASCII lowercase name with
+optional single hyphens or underscores between words. An optional namespace
+before `:` starts with a lowercase letter and uses only lowercase letters and
+digits. Use the same convention for fluent commands. Hyphens and underscores
+remain distinct. [Command loader](../../core/loader.py)
 
-Nonzero results retain their exit code and produce failure feedback, not a successful completion message. They are reported through the active failure runtime, with a fallback error log when no runtime is active.
+Register fluent commands while loading routes or before the first metadata
+lookup. `Reactor.call()`, `hasCommand()`, and `info()` can trigger that lookup.
+When compilation is enabled, the loader can reuse valid persisted command
+metadata. Use `optimize:clear` for stale compiled metadata, and restart a
+running process after registration changes. [Optimization](built-in-commands.md)
 
-The kernel recognizes a launcher by its basename, such as `reactor` or `reactor.py`. Command names merely containing that word, such as `app:reactor-status`, remain command names.
+Return an integer for the status code. Other normal results become `0`.
+Handled dispatch or execution exceptions return `1`. Command help and
+argument errors raise `SystemExit`; invalid argparse input normally uses code
+`2`. For programmatic callers and terminal output, see the
+[execution guide](output-and-programmatic-execution.md). Scheduler lifecycle
+hooks belong to the [scheduling guide](task-scheduling.md).
+
+[English index](README.md) · [API reference](api-reference.md)

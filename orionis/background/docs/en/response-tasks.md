@@ -1,219 +1,176 @@
 # Running actions after responding
 
-A background task belongs to the serving process and runs after response delivery. Use it for short side effects whose loss is acceptable; the queues module covers work requiring persistence and retries.
+`orionis.background` wraps synchronous and asynchronous callables for
+deferred execution. Attach a short side effect to a response when the work
+can be lost if delivery fails or the process exits. For persistence and
+retries, use a durable queues backend. The examples use Orionis on Python
+3.14 or later. [Queues](../../../queues/docs/en/README.md)
 
-## Requirements
+## Attach one action to a response
 
-- Python 3.14 or newer.
-- A normal Orionis installation; there is no module-specific extra or configuration.
-- Direct execution expects a running event loop and a booted Orionis logger facade.
-- No external service is required unless the wrapped callable requires one.
-## Quick start
-
-Attach a task to an HTTP response; Orionis runs it after sending the response:
+Return a response with `background=BackgroundTask(...)` from a controller.
+Use the `response` factory or construct a `Response` directly. The callback
+has its own arguments. Constructing the response returns immediately and
+leaves the callback pending for the HTTP adapter.
 
 ```python
 from orionis.background import BackgroundTask
-from orionis.http.responses import Response
+from orionis.http import JSONResponse, response
 
 
-def record_delivery(message_id: int) -> None:
-    print(f"delivered:{message_id}")
+def record_acceptance(*, record_id: int) -> None:
+    print(f"accepted:{record_id}")
 
 
-task = BackgroundTask(record_delivery, 42)
-response = Response("accepted", status_code=202, background=task)
+def accept_record(record_id: int) -> JSONResponse:
+    task = BackgroundTask(record_acceptance, record_id=record_id)
+    return response.json(
+        {"id": record_id, "status": "accepted"},
+        status_code=202,
+        background=task,
+    )
 
-print(response.getStatusCode())  # 202
-print(response.background is task)  # True
+
+result = accept_record(42)
+assert result.getStatusCode() == 202
+assert isinstance(result.background, BackgroundTask)
 ```
 
-The snippet constructs the response without executing the task. The active ASGI/RSGI adapter calls it after completing the response body.
+The last two lines verify construction. When a registered route returns
+`accept_record(42)`, the adapter handles delivery and then awaits the task,
+which prints `accepted:42`. Use `.withBackground(task)` to set or replace
+the slot on a constructed response, and `.withBackground(None)` to clear it.
+For a rendered view, `response.view(..., background=task)` and
+`response.view(...).withBackground(task)` both configure the `PendingView`.
+Await the view to render the response and apply its options. The callback
+still belongs to transport delivery. [HTTP responses](../../../http/docs/en/responses.md) ·
+[Rendering templates](../../../view/docs/en/rendering-templates.md)
 
-## Design a reliable side effect
+## Group actions that must run in order
 
-Attach work with `Response(..., background=BackgroundTask(...))`. The adapter awaits `runBackground()` after sending the body. A client may already have received `202` when the callback fails; that status cannot be retroactively turned into an HTTP error. The callback needs its own diagnostics and recovery policy.
-
-Pass identifiers and stable data instead of a mutable request or a file that will be closed when the flow ends. Commit any transaction the callback depends on before returning. There is no automatic after-commit hook. If the effect must survive process restarts, use a persistent queues connection and design the consumer for retries.
-
-Collections preserve order and stop at the first failure. If two actions must be attempted independently, catch failures inside separate callbacks according to your policy; do not assume `BackgroundTasks` will continue. Running the collection again repeats every item: execution does not consume the list. Make operations idempotent when they may be invoked again.
-
-To extend an attached task, subclass `BackgroundTask` and override `async __call__()`. Implementing only `IBackgroundTask` does not satisfy the concrete `Response` check. Manual execution requires an available `Log` facade; logger failures can also interrupt execution.
-
-## Core concepts
-
-### Deferred response work
-
-A response owns at most one `BackgroundTask`. Because `BackgroundTasks` inherits from `BackgroundTask`, a collection can fill that slot. “Background” means after response delivery, not a detached daemon: the adapter awaits completion before it finishes handling the response.
-
-### Callable classification
-
-At construction, `BackgroundTask` detects coroutine functions, async callable objects, and `functools.partial` wrappers of async functions. These execute directly on the current loop. Other callables execute in the loop's default executor with a copy of the caller's context variables. Worker-side context changes do not propagate back. If a synchronous callable returns an awaitable, the task awaits that result back on the loop and discards its final return value.
-
-### Ordered collections
-
-`BackgroundTasks` keeps a mutable public `tasks` list. `addTask` wraps the supplied callable and appends it. Execution awaits each item in insertion order; the first exception stops the collection, so later tasks do not run.
-
-## Common workflows
-
-### Run one action after a response
-
-Create `BackgroundTask(callable, ...)` and pass it as the response's `background` argument. Return immediately from the controller; the transport sends the body and then awaits the task.
-
-### Group related actions
-
-Create `BackgroundTasks`, call `addTask` in the required order, and attach the collection to the response. Use this when ordering matters; it does not run tasks concurrently.
-
-### Run a task manually
-
-Inside a booted async Orionis context, use `await task.run()` or `await task()`. Manual invocation is useful outside HTTP adapters, but still uses the logger facade and current loop.
-
-## Examples
-
-### Build an ordered collection
+`BackgroundTasks` is a `BackgroundTask` subclass that fits the single
+response slot. In this example the adapter runs `record` and `refresh`
+in that order, producing `['recorded:42', 'refreshed:42']`. The list is
+local to the example response so the order can be inspected.
 
 ```python
 from orionis.background import BackgroundTasks
-from orionis.http.responses import Response
+from orionis.http import Response
 
 
-def audit(event: str) -> None:
-    print(event)
+def record(events: list[str], *, record_id: int) -> None:
+    events.append(f"recorded:{record_id}")
 
 
-async def notify(address: str) -> None:
-    print(f"notify:{address}")
+async def refresh(events: list[str], record_id: int) -> None:
+    events.append(f"refreshed:{record_id}")
 
 
-tasks = BackgroundTasks()
-tasks.addTask(audit, "account-created")
-tasks.addTask(notify, "user@example.test")
+def build_response(record_id: int, events: list[str]) -> Response:
+    tasks = BackgroundTasks()
+    tasks.addTask(record, events, record_id=record_id)
+    tasks.addTask(refresh, events, record_id)
+    return Response("accepted", status_code=202).withBackground(tasks)
 
-response = Response({"created": True}, status_code=201, background=tasks)
-print(len(tasks.tasks))  # 2
+
+events: list[str] = []
+result = build_response(42, events)
+assert events == []
 ```
 
-When the transport runs the collection, `audit` completes before `notify` starts.
+The collection waits for each item before calling the next. The first
+exception or cancellation stops the sequence. Running the collection again
+repeats its current items. Assemble it before delivery and keep it local to
+the response. Give work that must finish independently its own error handling
+or a separate durable job.
 
+## Delivery and request lifetime
 
-### Execute manually in an async Orionis context
+The response adapter awaits `Response.runBackground()` at the end of a
+successful send path. The default hook then awaits the attached task as a callable.
+Completion at this boundary describes what the transport accepted. A client
+can disconnect before observing the result.
+
+| Response path | When the adapter reaches background work |
+| --- | --- |
+| ASGI buffered, empty, file, or ordinary stream | After final body framing. Stream and file iterator cleanup must finish on the successful path. |
+| RSGI buffered, empty, file, or range response | After handoff to the native protocol operation. In an ordinary streamed response, after iteration and iterator cleanup. |
+| Server-sent events (SSE) | After successful stream completion and producer cleanup. An earlier observed disconnect skips the task. A send, producer, or cleanup failure can also prevent it. |
+| `HEAD` on either transport | After empty-body framing and stream cleanup. A `HEAD` SSE response closes the unstarted source and can still run background work. |
+
+The kernel keeps the request scope and its admission slot open while the
+adapter awaits background work for an admitted route. Middleware that saves
+session state does so before delivery, so complete session mutations before
+returning the response. Likewise, commit a transaction the callback depends on
+before returning. Pass stable identifiers and data, and open any callback-owned
+resources inside the callback. These tasks can extend server request time even
+if the transport has already accepted the body. A callback failure cannot
+change a status already sent to the client.
+[Request lifecycle](../../../http/docs/en/request-lifecycle.md) ·
+[Streaming and SSE](../../../http/docs/en/streaming-and-sse.md)
+
+## Execution, cancellation and failure reporting
+
+- The task classifies the callable once at construction. Coroutine functions,
+  callable objects with an async `__call__`, and partial wrappers of these
+  run on the current event loop. Each async call is awaited once.
+- Other callables run in the loop's default executor, with a copy of the
+  caller's context variables. Worker assignments to these variables stay in
+  the worker's context. Positional and keyword arguments are forwarded.
+  If the worker returns an awaitable, Orionis awaits it on the event loop.
+  The final return value is discarded. Use an async callback for work that
+  needs services bound to the event loop thread.
+- If the caller is cancelled while waiting for a sync worker, Orionis waits
+  for the submitted work to finish even if it was still queued. It then
+  propagates `CancelledError`. An awaitable that arrives after cancellation
+  is released where possible without awaiting it. Coroutines are closed.
+  Custom awaitables need a synchronous `close()` method for this cleanup.
+  Futures receive a cancellation request on their owning loop when possible,
+  and an already failed future retains its original exception. With an active
+  failure runtime, a late worker error is observed as `cancelled_work`, and
+  errors releasing the result as `cancelled_cleanup`. The async callback
+  and the awaitable handed back to the loop follow regular asyncio
+  cancellation while they are being awaited.
+- With an active failure runtime in the current operation, an ordinary
+  callback exception is reported in an isolated `background` operation and
+  re-raised. Without it, `Log.error` is the fallback. A fallback logging
+  error leaves the original error intact. Successful execution attempts a
+  `Log.info` message. If that logging call fails, its error propagates after
+  the side effect has already run.
+
+The package has no configuration keys or service provider. Executor
+capacity and shutdown are managed by the event loop. Logging and failure
+policies use the application's regular configuration. The built-in
+registration and password-reset controllers use response tasks to send mail.
+[Logging](../../../logging/docs/en/README.md) ·
+[Failure handling](../../../failure/docs/en/handling-exceptions.md) ·
+[Account recovery](../../../auth/docs/en/account-recovery.md)
+
+## Run a task manually
+
+Inside an already booted async application, use `await task.run()` or
+`await task()`. Both return `None`. For a headless entry point that owns
+startup and shutdown, pass your configured application to the following
+helper and await `refresh_after_import(app, 17)`. It prints `indexed:17`.
+The explicit operation supplies the application's failure context.
 
 ```python
+from orionis import Application
 from orionis.background import BackgroundTask
+from orionis.failure.runtime import operation
 
 
 async def refresh_index(document_id: int) -> None:
     print(f"indexed:{document_id}")
 
 
-async def after_import() -> None:
-    await BackgroundTask(refresh_index, 17).run()
-```
-
-Awaiting `after_import()` prints `indexed:17` and records a success log.
-
-
-### Preserve keyword arguments for synchronous work
-
-```python
-from orionis.background import BackgroundTask
-
-
-def export_report(*, report_id: int, format_name: str) -> None:
-    print(f"{report_id}.{format_name}")
-
-
-task = BackgroundTask(export_report, report_id=8, format_name="csv")
-```
-
-The implementation uses `functools.partial` so keyword arguments reach a callable executed by `run_in_executor`.
-
-
-### Handle a failure at the execution boundary
-
-```python
-from orionis.background import BackgroundTask
-
-
-def fail_delivery() -> None:
-    raise RuntimeError("delivery unavailable")
-
-
-async def run_delivery() -> None:
+async def refresh_after_import(app: Application, document_id: int) -> None:
+    await app.boot()
     try:
-        await BackgroundTask(fail_delivery).run()
-    except RuntimeError as error:
-        print(str(error))
+        with operation(app, flow="worker", operation="document-import"):
+            await BackgroundTask(refresh_index, document_id).run()
+    finally:
+        await app.aclose()
 ```
 
-The task reports the failure through the active Orionis failure runtime and re-raises the original `RuntimeError`. Without an active runtime, it uses the logger fallback. A broken fallback logger cannot replace the original application error. In a collection, subsequent tasks are not executed.
-
-## Configuration
-
-The module consumes no Orionis configuration keys or environment variables. Executor sizing belongs to the running asyncio loop. Logging behavior comes from the normal Orionis logging configuration, not from this package.
-
-## Integration with Orionis
-
-`orionis.http.responses.Response` accepts a `BackgroundTask` in its `background` argument. ASGI and RSGI response adapters await `runBackground()` after buffered bodies, ordinary streams, files, empty responses, and HEAD framing are delivered. Orionis's registration and password-reset controllers use this mechanism to send mail outside the response's critical path.
-
-Each invocation opens an isolated background failure operation while retaining the active application's reporting runtime. Failures use the centralized handler; the `Log` facade records success and provides a fallback when no failure runtime is active. It has no service provider or container binding of its own.
-
-## Errors and edge cases
-
-- Construction does not reject a non-callable; invoking it follows the synchronous path, logs the resulting `TypeError`, and re-raises it.
-- Exceptions are never swallowed. A failing collection item prevents every later item from running.
-- Async-callable cancellation propagates normally. For a synchronous callable, cancellation waits for the worker to finish before propagating, so its resources are not released while it still uses them. A late worker failure is reported through the centralized failure mechanism. An awaitable returned after cancellation is released without executing it; coroutine results are closed and future cancellation is requested on their owning open loop. A failed future's exception is still observed if it completes before cancellation. This failure or a failing synchronous cleanup hook is reported with phase `cancelled_cleanup`, while the caller still receives `CancelledError`.
-- The callable style is classified once at construction. Replacing internals is unsupported.
-- Ordinary response-delivery failures or stream disconnect paths can prevent background work from running. Use `orionis.queues` for durable or retryable work.
-- A synchronous function returning an awaitable is supported: the function runs in the executor and the awaitable then runs on the event loop.
-
-## Performance and concurrency
-
-Synchronous functions run in the event loop's default executor and therefore do not occupy the loop thread while executing. Their concurrency limit and shutdown lifecycle belong to the loop. Async functions run normally and must yield control to permit concurrency.
-
-`BackgroundTasks` is strictly sequential and creates no task group. Its public list is not protected against concurrent mutation; populate a collection before response delivery. A response adapter awaits background completion, so long-running tasks still consume worker capacity even though the client has received the response.
-
-## Public API
-
-### `BackgroundTask`
-
-```text
-BackgroundTask(func: Callable, *args: object, **kwargs: object)
-```
-
-The constructor stores the callable and arguments and classifies the callable once. It does not validate callability or execute work. Invoke an instance with `await task()` or `await task.run()`; both return `None`.
-
-On success the task logs an info message containing the callable name. On failure it reports through the active runtime or logger fallback and re-raises the original exception. A success-log failure is itself reported and propagated, even though the callable has already completed. A callable object without `__qualname__` is identified by its class name.
-
-### `BackgroundTasks`
-
-```text
-BackgroundTasks(tasks: Sequence[BackgroundTask] | None = None)
-```
-
-The constructor copies the supplied sequence into `tasks`; later changes to the source sequence do not affect the collection. `None` and an empty sequence create an empty collection.
-
-#### `addTask(func, *args, **kwargs)`
-
-Wraps the callable in `BackgroundTask`, appends it, and returns `None`. Passing another `BackgroundTasks` object is supported because collections themselves are async callable objects, enabling nested sequential groups.
-
-#### `run()` and `__call__()`
-
-`__call__` awaits stored tasks one by one. `run` is inherited from `BackgroundTask` and dispatches dynamically to the collection's `__call__`. Running an empty collection is a no-op.
-
-### `IBackgroundTask`
-
-The extension contract requires only `async run() -> None`. HTTP responses currently validate against `BackgroundTask`, so custom response tasks should normally subclass `BackgroundTask` rather than implementing the contract alone.
-
-## Implementation reference for extensions
-
-| Path | Responsibility |
-|---|---|
-| `task.py` | Callable detection, single-task execution, executor dispatch, and logging. |
-| `tasks.py` | Ordered collection and `addTask` convenience method. |
-| `contracts/task.py` | `IBackgroundTask` extension contract exposing async `run()`. |
-| `__init__.py` | Re-exports `BackgroundTask` and `BackgroundTasks`. |
-
----
-
-[Index](README.md) · [http](../../../http/docs/en/README.md) · [queues](../../../queues/docs/en/README.md) · [logging](../../../logging/docs/en/README.md)
+[English index](README.md) · [API reference](api-reference.md)

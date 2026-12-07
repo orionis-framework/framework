@@ -1,8 +1,8 @@
 # Respuestas, cookies y descargas
 
-Importa `response` desde `orionis.http`. Es una fábrica compartida que construye una respuesta independiente por llamada. Devuelve respuestas desde el controlador; los adaptadores se encargan de encabezados y envío ASGI/RSGI.
+Importa `response` desde `orionis.http`. La fábrica compartida crea una respuesta independiente en cada llamada. Devuélvela desde un controlador y deja que el adaptador ASGI o RSGI se encargue de la entrega.
 
-## Seleccionar una representación
+## Elegir una respuesta
 
 ```python
 import json
@@ -15,11 +15,11 @@ assert json.loads(result.getBody()) == {"id": 7, "status": "created"}
 assert result.getHeader("x-request-id") == ["docs-example"]
 ```
 
-`html()` y `text()` aceptan texto o bytes. `json()` serializa valores de aplicación y ofrece opciones como `indent`, `ensure_ascii` y `default`. `make()` construye una respuesta genérica; establece explícitamente el media type cuando el contenido lo necesite. `noContent()` crea por defecto un 204. Una respuesta HTML no sanea HTML de entrada: escapa datos ajenos mediante el motor de plantillas.
+Usa `html()` o `text()` para texto o bytes. Escapa los datos no confiables antes de incorporarlos a HTML sin procesar o pásalos como variables de plantilla con el escape activado. `json()` serializa valores y admite opciones como `indent`, `ensure_ascii`, `separators` y `default`. `make()` crea una respuesta genérica con un tipo de medio opcional. `noContent()` usa 204 de forma predeterminada.
 
-Para una plantilla usa `return await response.view("catalog/index", products=products)` dentro de tu handler; `products` debe ser el resultado obtenido por tu servicio. `view()` devuelve un `PendingView`, por lo que no es intercambiable con un `Response` ya construido sin esperar su render. Consulta [vistas](../../../view/docs/es/README.md).
+## Renderizar plantillas
 
-`response.view()` y `View.make()` también aceptan opciones HTTP exclusivamente por nombre: `status_code=200`, `headers=None` y `background=None`. El valor de background debe ser una `BackgroundTask`; se ejecuta después del envío, no durante el render. Por ejemplo, con una plantilla `errors/401.html` existente:
+`response.view()` devuelve un `PendingView`. Usa `await` para obtener el `HTMLResponse` renderizado. La fábrica y `View.make()` reciben `status_code`, `headers` y `background` como opciones HTTP que se pasan por nombre. Con una plantilla `errors/401.html` existente, un manejador puede fijar el estado y la política de caché de esta forma. [Vistas](../../../view/docs/es/README.md)
 
 ```python
 from orionis.http import response
@@ -34,35 +34,27 @@ async def unauthorized(ip: str):
     )
 ```
 
-El equivalente por encadenamiento es `await response.view("errors.401", ip=ip).withStatusCode(401).withHeaders({"Cache-Control": "no-store"})`. Usa `.withBackground(task)` para añadir una tarea o `.withBackground(None)` para eliminarla. Primero se aplican las opciones y luego las mutaciones encadenadas en orden, con validación al esperar la vista pendiente. Estos mismos métodos funcionan sobre respuestas construidas y devuelven `self`, con validación inmediata.
+`withStatusCode()`, `withHeaders()` y `withBackground()` encolan cambios que se aplican en el orden de llamada después de las opciones iniciales, con validación al usar `await`. Estos métodos validan de inmediato en una respuesta ya construida. `withBackground(None)` elimina la tarea adjunta. Usa `context={...}` para pasar una variable de plantilla llamada `status_code`, `headers`, `background` o `context`. Las demás variables pasadas por nombre tienen prioridad sobre las claves coincidentes de ese mapa. La respuesta renderizada incluye `X-Orionis-Render: SSR` salvo que las cabeceras proporcionadas la reemplacen, sin distinguir mayúsculas.
 
-Las opciones HTTP no son variables de plantilla. Para pasar una variable llamada `status_code`, `headers`, `background` o `context`, usa `context={...}`. Las variables adicionales por nombre prevalecen sobre las entradas de ese mapping. Las cabeceras personalizadas conservan el valor predeterminado `X-Orionis-Render: SSR` salvo que lo reemplacen explícitamente, sin distinguir mayúsculas.
-
-## Redirigir con estado de formulario
+## Redirigir con el estado del formulario
 
 ```python
 from orionis.http import response
 
 result = (
-    response
-    .redirect("/settings", status_code=303)
+    response.redirect("/settings", status_code=303)
     .withFlash("notice", "Preferences saved")
     .withInput({"theme": "dark"})
 )
 assert result.getStatusCode() == 303
+assert result.getHeader("location") == ["/settings"]
 ```
 
-La aplicación web aplica estos datos a la sesión. `withErrors()` admite errores normalizables. Sin middleware de sesión no existe el ciclo de persistencia flash. La redirección debe tener un destino confiable; `redirect` no sustituye una comprobación de origen de una URL proporcionada por el usuario.
+`withFlash()`, `withInput()` y `withErrors()` adjuntan valores para que el middleware de sesión web los guarde. `withInput()` filtra los datos anteriores antes de guardarlos como datos temporales y `withErrors()` acepta un mapa o una excepción que se pueda normalizar. La aplicación conserva estos datos tras la redirección si usa el middleware de sesión. Usa un destino confiable o valida las URL recibidas antes de pasarlas a `redirect()`. [Sesiones](../../../session/docs/es/README.md)
 
-## Encabezados y cookies
+## Definir cabeceras y cookies
 
-`setHeader()` reemplaza todos los valores de una cabecera; `addHeader()` añade otro. `withHeaders(mapping)` reemplaza los nombres proporcionados, conserva las demás cabeceras y devuelve la respuesta para encadenar. `getHeader()` devuelve una lista o `None`; las búsquedas ignoran mayúsculas. No añadas saltos de línea en nombres o valores. `withCookie()` permite encadenamiento; `setCookie()` devuelve `None`.
-
-Para fijar la fecha de vencimiento de una cookie, pasa un `datetime` como `expires` a `setCookie()` o `withCookie()`. Si no tiene zona, se interpreta en la zona de `config/app.py`. El encabezado `Expires` expresa ese instante en GMT.
-
-Las cabeceras salientes rechazan nombres que no sean tokens válidos y caracteres de control inseguros antes del envío, incluidas las mutaciones mediante listas devueltas y copias de plantillas. Se conservan las tabulaciones horizontales y los valores Latin-1.
-
-Los tipos de respuesta incorporados inicializan sus metadatos estándar directamente cuando es posible, sin compartir cabeceras mutables entre respuestas. Se conserva la precedencia de las cabeceras personalizadas, incluidas las sustituciones de metadatos de redirección y archivo. Las subclases siguen utilizando sus hooks de cabeceras durante la construcción; la serialización JSON y el consumo de streams no cambian.
+`setHeader()` reemplaza los valores de una cabecera, `addHeader()` agrega un valor y `withHeaders(mapping)` reemplaza las cabeceras indicadas sin alterar las demás. Los nombres se comparan sin distinguir mayúsculas. `getHeader()` devuelve una lista de valores o `None`. Cambia los valores mediante los métodos de cabecera. Los nombres inválidos y los caracteres de control inseguros se rechazan, incluso si se modifica una lista devuelta y luego el adaptador la envía. Las cabeceras explícitas pueden reemplazar metadatos predeterminados como la ubicación de una redirección o el tipo de contenido de un archivo.
 
 ```python
 from orionis.http import response
@@ -76,23 +68,24 @@ result = response.text("saved").withCookie(
     max_age=3600,
 )
 result.deleteCookie("obsolete", path="/")
-assert result.hasHeader("set-cookie")
+assert len(result.getHeader("set-cookie")) == 2
 ```
 
-Para borrar una cookie usa el mismo `path` y `domain` con los que se creó. `Secure`, `HttpOnly`, `SameSite` y `Partitioned` controlan atributos emitidos; la aceptación depende del navegador. Usa [sesiones](../../../session/docs/es/README.md) para datos sensibles de aplicación almacenados en el servidor.
+`withCookie()` devuelve la respuesta y `setCookie()` devuelve `None`. Un `datetime` sin zona horaria pasado como `expires` usa la zona horaria de la aplicación y la caducidad se serializa en GMT. Usa el mismo `path` y `domain` para eliminar una cookie. `secure`, `http_only`, `same_site` y `partitioned` controlan los atributos que se envían y el cliente aplica sus reglas de aceptación.
 
-## Archivos y reutilización segura
+## Servir archivos y reutilizar respuestas
 
-`response.file(path, media_type=..., filename=...)` verifica que exista un archivo regular y lo entrega con streaming. `download(path, filename=...)` añade disposición attachment. Resuelve la ruta desde un identificador autorizado, no desde un path arbitrario del cliente. Los adaptadores admiten un único intervalo de bytes por petición, no el manejo automático de peticiones condicionales. El archivo puede desaparecer entre construcción y lectura.
+`response.file(path, media_type=..., filename=...)` comprueba que la ruta apunta a un archivo regular y lo prepara para la entrega. `response.download(path, filename=...)` agrega la disposición de adjunto. Resuelve las rutas a partir de identificadores autorizados. El archivo puede desaparecer entre la construcción de la respuesta y la entrega. Ambos adaptadores devuelven 206 para un único rango de bytes válido. Un rango inválido, imposible de satisfacer o múltiple devuelve la respuesta completa, y los adaptadores no evalúan automáticamente las cabeceras de petición condicional.
 
-`ResponseTemplate` permite conservar cuerpos codificados y encabezados base y obtener respuestas independientes con `make()`. No reutilices una misma respuesta mutable entre solicitudes. El trabajo `background` se ejecuta después del envío y la limpieza; no es una cola durable ni garantiza ejecución tras una caída del proceso.
-
+`ResponseTemplate` almacena el contenido codificado y las cabeceras base y crea respuestas independientes con `make()`. Construye una respuesta nueva o usa una plantilla para cada petición. Las tareas `BackgroundTask` adjuntas se esperan después de entregar la respuesta al transporte y cerrar su flujo. Usa un sistema de trabajos persistente si el trabajo debe sobrevivir a un reinicio del proceso. [Tareas en segundo plano](../../../background/docs/es/README.md)
 
 ```python
 from orionis.http import ResponseTemplate
 
 template = ResponseTemplate(
-    "ready", headers={"X-Service": "catalog"}, media_type="text/plain"
+    "ready",
+    headers={"X-Service": "catalog"},
+    media_type="text/plain",
 )
 first = template.make()
 second = template.make()
@@ -101,4 +94,4 @@ assert not second.hasHeader("X-Request-ID")
 assert first.getBody() == second.getBody() == b"ready"
 ```
 
-Evidencia: [fábrica](../../factory.py), [respuestas](../../responses.py), [archivos y rangos](../../adapters/response/files.py). Pruebas: [respuestas](../../../../tests/http/test_response.py), [transporte](../../../../tests/http/adapters/test_response_transport.py), [reutilización](../../../../tests/http/test_response_performance.py). Sigue con [streaming](streaming-and-sse.md).
+Consulta la [referencia de la API HTTP](api-reference.md), [respuestas](../../responses.py), [fábrica](../../factory.py), [selección de rangos](../../adapters/response/ranges.py) y [streaming y SSE](streaming-and-sse.md). Las pruebas cubren [las respuestas](../../../../tests/http/test_response.py), [el transporte](../../../../tests/http/adapters/test_response_transport.py) y [la reutilización](../../../../tests/http/test_response_performance.py).

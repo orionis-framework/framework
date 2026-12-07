@@ -1,58 +1,36 @@
 # Typed configuration and runtime values
 
-## Configuration
+Foundation validates startup configuration, freezes the bootstrap snapshot, and exposes a mutable runtime copy through `Application.config()`. See the [API reference](api-reference.md) for signatures and the [application lifecycle](application-lifecycle.md) for when each stage runs.
 
-Foundation builds independent native defaults, merges explicit `withConfig...` data, then merges discovered frozen configuration dataclasses. Thus application `config/*.py` entities are the normal final source of section values. After validation, the bootstrap snapshot is deeply frozen.
+## Configure startup
 
-Core sections are:
+On a cold startup, Foundation gathers the effective fields before constructing the built-in configuration entities:
 
-| Section | Principal concern |
-|---|---|
-| `app`, `auth`, `session` | Identity, environment, encryption, guards, cookies, sessions. |
-| `http`, `mcp`, `realtime` | HTTP/security limits, protocol origins, realtime limits. |
-| `database`, `cache`, `queue`, `scheduler` | Persistence connections, stores, workers, scheduled-state stores. |
-| `filesystems`, `mail`, `logging`, `view` | External storage, delivery, channels, templates. |
-| `hashing`, `testing` | Password algorithms and test runner behavior. |
+1. Bootstrap setters such as `withConfigApp(...)` and `withConfigHttpClient(...)` record keyword fields for one section. A second call to the same setter replaces that section's pending fields.
+2. Foundation imports modules from the configured `config` directory. It instantiates locally declared frozen dataclasses without arguments and takes the section name from the file stem. Use one dataclass per section with a unique file stem, and keep discovery free of network calls. It uses `toDict()` when available and `dataclasses.asdict()` otherwise.
+3. The file-supplied fields override the programmatic fields at the top level of each section. When both sources define a nested setting, the later value replaces it. Each core entity then validates the effective fields and supplies omitted fields from its own defaults, including factories that read the environment. An application-defined section is retained without a built-in schema.
 
-Entities are frozen dataclasses and normalize nested dicts/enums into validated objects. Environment variables are read by their field default factories; see each subsystem module for the complete option set.
+For example, a stock `config/app.py` can supply `app.debug` from `APP_DEBUG`, overriding a pending `withConfigApp(debug=False)` value. Set options in the source that owns them. On warm startup, a valid [compiled snapshot](paths-and-caching.md) restores the effective configuration without rediscovering these modules.
 
-Argon2 configuration shares the driver's native limits: memory and time costs are at most `2**32 - 1`, parallelism is at most `2**24 - 1`, and memory must provide at least 8 KiB per lane. Validating these limits does not perform hashing or allocate the configured memory.
+Use the [core configuration registry](../../core_config.py) for the complete list of built-in sections and [configuration options](../../config/options.py) for the typed bootstrap keywords. A section can exist without a dedicated `withConfig...` setter.
 
-`withConfigPaths` accepts strings, path objects, or `None` for known directories. Invalid values raise `TypeError` without replacing the existing mapping. `None` still selects the default; unknown keys remain ignored.
+| Sections | Responsibility |
+| --- | --- |
+| `app`, `auth`, `session`, `hashing` | Identity, environment, keys, guards, sessions, and password hashing. |
+| `http`, `http_client`, `mcp`, `realtime` | Inbound HTTP policy, outbound clients, protocol settings, and realtime limits. |
+| `database`, `cache`, `queue`, `scheduler` | Persistence, cache stores, workers, and scheduled state. |
+| `filesystems`, `mail`, `logging`, `view`, `testing` | Storage, delivery, logs, templates, and test execution. |
 
-Application encryption defaults to `AES-256-GCM` and also accepts `AES-128-GCM`. Configuration rejects legacy CBC before generating or persisting a key. Previously stored CBC ciphertext is incompatible and is not decrypted; changing the cipher does not migrate existing data.
+## Read and change runtime settings
 
-## Examples
+- `app.config("section.field")` reads a dot-separated key. Missing keys and non-dictionary parents return `None`. Use the API after configuration has been committed by `create()` or a valid compiled restore.
+- `app.config()` and reads of nested containers expose the live runtime mapping. Direct changes are visible to subsequent reads. A keyed assignment such as `app.config("section.field", None)` stores the supplied value and returns it. Writing under a scalar replaces that parent with a dictionary.
+- `app.resetRuntimeConfig()` replaces the live mapping with a fresh copy of the bootstrap values and returns `True`. References to the previous mapping still point to the previous values.
+- Runtime changes are local to the process. Settings already captured by providers, connection managers, or other services can require a restart. `isProduction()` and `isDebug()` reflect creation-time values. The production flag tests whether `app.env` contains `prod`, and the debug flag requires `True`. Code that reads `app.debug` directly can observe a runtime edit.
 
-### Validate native application configuration
+## Add an application section
 
-```python
-from orionis.foundation.config.app import App, Cipher, Environments
-
-config = App(
-    name="Docs",
-    env=Environments.TESTING,
-    debug=False,
-    cipher=Cipher.AES_256_GCM,
-    key=b"k" * 32,
-)
-assert config.env == "testing"
-assert config.cipher == "AES-256-GCM"
-assert config.key == b"k" * 32
-print(config.name, config.env, config.cipher)
-```
-
-## Precedence and the scope of changes
-
-Sections are merged using `dict.update`: native defaults → `withConfig...` values → discovered dataclasses. This is not a universal recursive merge. When replacing a nested dictionary, supply its required options or use the corresponding native entity. Application dataclasses in `config/` are applied last and may override bootstrap values.
-
-`config(key, value)` accepts `None` explicitly because it distinguishes omitted arguments using a sentinel. Changes live in the current process and are not written to `.env`, dataclasses, or other workers. An existing manager may have captured its options: changing `config()` does not promise to reconfigure it. To change an encryption key, connection, or driver, configure startup and restart processes according to the service's operation.
-
-`isProduction()` and `isDebug()` are calculated at creation; do not use them to test whether a later `config()` update propagated. For example, `BaseExceptionHandler` reads `app.debug` in its error path, whereas other components may use snapshots.
-
-## Your own configuration
-
-A frozen dataclass declared in `config/payments.py` is discovered as the `payments` section. Keep this configuration free of network I/O: it is imported and constructed during startup. The section name comes from the module, not the class name. This is the complete file; after `create()`, read it with `app.config("payments.currency")`.
+Save this complete file as `config/payments.py` in the application's configuration directory. Every field needs a default so discovery can construct it without arguments.
 
 ```python
 from dataclasses import dataclass
@@ -64,8 +42,28 @@ class Payments:
     receipt_limit: int = 100
 ```
 
-## Evidence and next steps
+In a fresh Python process from that application's root, with the project and Orionis importable, create the application and inspect the section. Use a disposable application with its own test key when trying the example.
 
-[application.py](../../application.py) · [core_config.py](../../core_config.py) · [app.py](../../config/app/entities/app.py)
+```python
+from pathlib import Path
 
-[Return to the module index](README.md).
+from orionis import Application
+
+
+app = Application(base_path=Path.cwd()).create()
+assert app.config("payments.currency") == "USD"
+assert app.config("payments.receipt_limit", 25) == 25
+assert app.config("payments.receipt_limit") == 25
+assert app.config("payments.optional_note", None) is None
+assert app.resetRuntimeConfig()
+assert app.config("payments.receipt_limit") == 100
+```
+
+## Application environment, time, and credentials
+
+- `APP_ENV` normalizes to `development`, `testing`, or `production` through the native `App` entity. `APP_DEBUG` supplies a separate boolean, which defaults to `True`. See the stock [application configuration](../../../../config/app.py) and [App entity](../../config/app/entities/app.py).
+- `app.timezone` accepts a valid IANA zone and defaults to `UTC`. Foundation applies it to `DateTime` and the process before initial provider registration. At startup, `app.locale` configures the date locale, `LC_ALL`, and `LANG`. A keyed timezone update takes effect immediately and an invalid value raises `ValueError` before storing it. When a caller edits the live mapping directly, `DateTime` picks up the zone on its next access. Reset reapplies the bootstrap timezone.
+- The native application entity accepts `AES-256-GCM` by default and `AES-128-GCM` as an alternative. The normalized key is exactly 32 or 16 bytes respectively. A missing key generates and persists a new `APP_KEY`. CBC is rejected before key generation. Coordinate key or cipher changes with migration of existing ciphertext. See [encryption configuration](../../../encrypter/docs/en/README.md).
+- Argon2 configuration bounds memory and time costs at `2**32 - 1`, parallelism at `2**24 - 1`, and requires at least 8 KiB per lane. These checks validate inputs only. See [hashing](../../../hashing/docs/en/README.md).
+
+[Module index](README.md) · [Español](../es/configuration.md)

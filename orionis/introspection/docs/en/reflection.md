@@ -1,6 +1,18 @@
-# Inspecting classes, functions, and instances
+# Inspect classes, callables, and instances
 
-## Quick start
+Import `Reflection` from `orionis.introspection`. Its static methods select a reflector synchronously and work before the application boots. The same package exports the concrete reflector classes.
+
+| Entry point | Use it for |
+| --- | --- |
+| `Reflection.callable(fn)` | Python functions, lambdas, and bound methods. The code-bearing callable path also expects name and module metadata. |
+| `Reflection.concrete(cls)` | Supported concrete user-defined classes. Validation excludes built-in classes, abstract classes, recognized generic, protocol and typing constructs, and classes with `abc.ABC` as a direct base. |
+| `Reflection.abstract(cls)` | Classes for which `inspect.isabstract()` is true. |
+| `Reflection.instance(value)` | Existing instances whose class is outside the `builtins`, `abc`, and `__main__` modules. |
+| `Reflection.module(name)` | Importing and inspecting a named module. See [dependencies and discovery](dependencies-and-discovery.md). |
+
+Use the predicates to classify an object. `isAbstract()` follows `inspect.isabstract()`, while `isConcreteClass()` applies the concrete reflector's validation. `isInstance()` can return true for an instance defined in `__main__`, where `Reflection.instance()` raises `ValueError`. The class and callable reflectors raise `TypeError` for inputs outside their supported categories. See the [API reference](api-reference.md) for predicates and signatures.
+
+## Inspect a callable
 
 ```python
 from orionis.introspection import Reflection
@@ -12,35 +24,25 @@ def greet(name: str, punctuation: str = "!") -> str:
 
 
 reflected = Reflection.callable(greet)
+assert reflected.getCallable() is greet
 assert reflected.getName() == "greet"
-assert list(reflected.getSignature().parameters) == ["name", "punctuation"]
 assert reflected.getDocstring() == "Build a greeting."
-print(reflected.getModuleWithCallableName())
+assert list(reflected.getSignature().parameters) == ["name", "punctuation"]
+
+greet.__defaults__ = ("?",)
+reflected.clearCache()
+assert reflected.getSignature().parameters["punctuation"].default == "?"
 ```
 
-## Core concepts
+`getSignature()` returns Python's `inspect.Signature`. `getDependencies()` returns Orionis dependency metadata. Class reflectors offer `getMethodSignature()` for inspection, and `methodSignature()` and `constructorSignature()` for injection metadata. When a native deferred annotation cannot be resolved, inspection retains it as an `annotationlib.ForwardRef`. See [dependency signatures](dependencies-and-discovery.md).
 
-### Reflection kinds
+## Classify members
 
-`Reflection` is a static entry point. `callable()`, `abstract()`, `concrete()`, `instance()`, and `module()` validate the input and return a specialized wrapper. Predicate helpers mirror `inspect` for functions, methods, classes, modules, generators, coroutines, descriptors, frames, code, tracebacks, and awaitables, with additional Orionis checks for concrete classes, instances, generics, protocols, and typing constructs.
+Concrete and abstract reflectors build their lists from the class's own declarations. The instance reflector lists properties declared on the instance's class and also considers accessible inherited methods and callables stored directly on the instance. Its attribute lists use stored instance values, including populated inherited slots, and omit callable values.
 
-### Member classification
+Use `getPublic*()`, `getProtected*()` and `getPrivate*()` for visibility. Method selectors distinguish instance, class and static methods. `Async` selectors use `inspect.iscoroutinefunction()`. Use `Reflection.isAsyncGenFunction()` to identify an async generator function. Special methods such as `__init__` have their own `getDunderMethods()` list, also available as `getMagicMethods()`. The corresponding attribute selectors handle dunder data.
 
-Class and instance wrappers classify public, protected, private, dunder, and “magic” members. Methods are further separated into instance, class, and static methods and into synchronous and asynchronous variants. Python-mangled private names are recognized by the exact `_ClassName__` marker and exposed as their source-level `__name`, preserving both leading underscores. Class names containing only underscores do not enable mangling. Class scans classify declared members; they do not promise a complete inherited-member listing. Instance attributes include populated inherited slots and exclude callable members. Changing a class name or module refreshes its identity metadata after invalidation; the private-name prefix retains the original declaration name because Python does not remangle existing members.
-
-### Dependency signatures
-
-`ReflectDependencies` converts a constructor, method, or callable signature into a `Signature` containing `resolved`, `unresolved`, and declaration-ordered maps of immutable `Argument` values. Bound instance/class receivers are omitted according to descriptor binding, regardless of their name. Ordinary function and static-method parameters named `self` or `cls` remain explicit arguments. `*args` and `**kwargs` are omitted. A parameter with a default is resolved from the default's type; a non-builtin annotation is resolved for container lookup; an unannotated or builtin-only required parameter remains unresolved. `msgspec.Struct` subclasses are marked as schemas.
-
-### Caching
-
-Reflection wrappers cache scans, source, files, annotations, and signatures locally. Dependency analysis uses bounded module-level LRU caches of 1,024 entries. `ModuleInspector.loadClass()` uses Python's import cache and reads the current class attribute on each call, so replacement modules or classes are visible. Bound-method caching avoids retaining controller instances. `ReflectDependencies` inspects unhashable callable objects without the shared LRU cache.
-
-`clearCache()` clears the wrapper's local metadata and invalidates shared signature caches and invocation plans. Other existing wrappers retain their own local cached results until their own `clearCache()` is called.
-
-## Examples
-
-### Classify a concrete class
+Private members use their source name, such as `__task`. The reflector recognizes the exact mangling prefix, with leading underscores stripped from the class name. A class whose name contains only underscores uses the original private name. Renaming a class leaves existing mangled members under their original prefix.
 
 ```python
 from orionis.introspection import Reflection
@@ -55,29 +57,69 @@ class Worker:
     async def stop(self) -> None:
         return None
 
+    @staticmethod
+    def __format(value: int) -> str:
+        return str(value)
+
 
 reflected = Reflection.concrete(Worker)
-assert reflected.getClassName() == "Worker"
-assert "run" in reflected.getPublicSyncMethods()
-assert "stop" in reflected.getPublicAsyncMethods()
 assert reflected.getAttribute("category") == "demo"
-print(reflected.getMethodSignature("run"))
+assert reflected.getPublicSyncMethods() == ["run"]
+assert reflected.getPublicAsyncMethods() == ["stop"]
+assert reflected.getPrivateStaticMethods() == ["__format"]
+assert list(reflected.getMethodSignature("run").parameters) == ["self", "value"]
 ```
 
-### Reflect an importable module
+## Inspect an abstract class
+
+`Reflection.abstract()` can inspect the signature of an abstract member without constructing the class. `setAttribute()` and the removal methods mutate the abstract class and update Python's abstract-method state. If an external change alters which methods are abstract, update that state with `abc.update_abstractmethods()` and clear the reflector's cache.
 
 ```python
+from abc import ABC, abstractmethod
+
 from orionis.introspection import Reflection
 
-module = Reflection.module("orionis.introspection.reflection")
-assert module.hasClass("Reflection")
-assert module.getClass("Reflection") is Reflection
-assert module.getFile().endswith("reflection.py")
-print(sorted(module.getPublicClasses()))
+
+class Store(ABC):
+    @abstractmethod
+    def fetch(self, key: str) -> bytes:
+        """Read a value by key."""
+
+
+reflected = Reflection.abstract(Store)
+assert reflected.getClass() is Store
+assert reflected.hasMethod("fetch")
+assert reflected.getMethodSignature("fetch").return_annotation is bytes
 ```
 
-## Evidence and next steps
+## Inspect and modify an instance
 
-[reflection.py](../../reflection.py) · [reflection.py](../../concretes/reflection.py) · [reflection.py](../../instances/reflection.py) · [reflection.py](../../callables/reflection.py)
+Use an instance of a class defined in an imported module. Attribute and method setters act on the object. Assigning a callable through `setMethod()` stores it as an instance attribute, so Python leaves its arguments just as supplied. `removeMethod()` deletes an instance dictionary override when present. Otherwise, it attempts to delete the method on the instance's class, which can affect other instances. An inherited method can appear in the lists and still be unavailable for removal from the subclass.
 
-[Return to the module index](README.md).
+```python
+from types import SimpleNamespace
+
+from orionis.introspection import Reflection
+
+
+worker = SimpleNamespace(label="demo")
+reflected = Reflection.instance(worker)
+assert reflected.getPublicAttributes() == {"label": "demo"}
+assert reflected.setMethod("double", lambda value: value * 2)
+assert list(reflected.getMethodSignature("double").parameters) == ["value"]
+assert worker.double(3) == 6
+reflected.removeMethod("double")
+assert not reflected.hasMethod("double")
+```
+
+Use `getPropertySignature()` or `getPropertyDocstring()` to inspect a property getter. `getProperty()` can execute the getter. The instance reflector reads the property on the object, while the concrete reflector calls the getter with the class as receiver. Use the instance reflector to read a property backed by instance state.
+
+## Source and cache lifecycle
+
+Source and file lookup depend on the reflected object's Python metadata. Concrete and instance source lookups can return `None`. An unavailable file can raise `ValueError` for concrete and abstract classes or return `None` for instances. The abstract source lookup raises `ValueError` when the definition is unavailable. Callable source lookup translates `OSError` to `AttributeError`, and its file lookup can propagate `TypeError`.
+
+The reflector caches results locally. Wrapper mutations invalidate their affected results. Call `clearCache()` after an external change to attributes, defaults, signatures, or identity. For these four reflectors it also clears shared dependency signature caches and registered invocation plans. Clear each existing reflector whose local results need to be refreshed. Treat returned lists and dictionaries as metadata and coordinate any mutation of a shared object with its consumers.
+
+See the [callable](../../callables/reflection.py), [concrete](../../concretes/reflection.py), [abstract](../../abstract/reflection.py), and [instance](../../instances/reflection.py) implementations, plus the tests for [member classification](../../../../tests/introspection/test_member_regressions.py), [deferred annotations](../../../../tests/introspection/test_deferred_annotations.py), and [cache invalidation](../../../../tests/introspection/test_cache_invalidation.py).
+
+[Module index](README.md) · [Español](../es/reflection.md)

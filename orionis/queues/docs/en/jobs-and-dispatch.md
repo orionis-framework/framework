@@ -1,10 +1,13 @@
 # Write and dispatch jobs
 
+[Queues](README.md) · [API reference](api-reference.md) · [Español](../es/jobs-and-dispatch.md)
+
 ## Declare an importable class
 
 Workers discover jobs under `app_jobs`, normally `app/jobs`. Keep classes at module scope: the persisted identity is `module:qualname` and must remain available when another process consumes the message.
 
 ```python
+from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
 
 
@@ -18,15 +21,22 @@ class GenerateReport(BaseJob):
     def __init__(self, report_id: str) -> None:
         self.report_id = report_id
 
-    async def handle(self) -> None:
-        print(f"Generate report {self.report_id}")
+    async def handle(self, logger: ILogger) -> None:
+        logger.info(f"Report requested: {self.report_id}")
 
 
 job = GenerateReport("report-42")
 assert job.report_id == "report-42"
 ```
 
-This program only constructs a job. In a real application replace printing with a report service. `handle` may request services through typed parameters: the worker opens a scope, registers `JobContext`, and invokes the method through the container. Pass primitive identities to the constructor and resolve services/models during execution; do not serialize an HTTP client, connection, request, or live model.
+This example only constructs a job; the logger is resolved when it runs.
+`python reactor make:job reports/generate_report` generates a job under
+`app_jobs`. To change discovery, use `app.withConfigPaths(app_jobs=...)`
+before application creation, not a `queue.jobs` setting. Boot discovers
+concrete job classes defined in modules under that directory, not classes
+merely imported into them. Each execution opens a scope, binds `JobContext`
+and invokes `handle` through the container. Keep injectable annotations
+available at runtime. Store IDs instead of clients, requests or live models.
 
 ## Persistent state and security
 
@@ -34,7 +44,17 @@ The serializer collects public slots and non-`ClassVar` annotations across the h
 
 Postponed annotations, including `from __future__ import annotations`, are evaluated in the registered class's defining module. `ClassVar` declarations remain class policy rather than payload fields, and resolved persistent annotations retain strict type validation. This evaluates trusted application declarations, not type names supplied by a message.
 
-Payloads are limited to 1 MiB and state depth to 32. Store large documents separately and send a key. State uses MessagePack and preserves tuples through an extension; it neither loads pickle nor imports classes from an untrusted identity. Only registered classes can be decoded. The outer envelope uses JSON; version 1 carries identity, routing, and execution policy.
+MessagePack preserves tuples via an extension. Use built-in container types,
+not subclasses. The serializer limits the encoded state **and the encoded
+JSON envelope** to 1 MiB each; the envelope includes the encoded bytes and
+metadata, so a state that fits need not fit the outer limit. Keep nesting
+within 32 levels including the state mapping, and send keys for large data.
+SQL and Redis encode the outer envelope on push; their workers enforce the
+outer size limit on decode. A returned dispatch ID is not proof that this
+check has passed.
+On decode, field names must exactly match the registered class. Restoration
+sets the fields without running `__init__` or importing from the message.
+Do not depend on constructor side effects during execution.
 
 Verify a round trip without executing work:
 
@@ -53,7 +73,8 @@ The provider discovers classes during boot; the manager also registers the type 
 
 ## Dispatch and select a destination
 
-Inside a booted application with the job installed in its module:
+Inside a booted application with the job installed in its module and the
+`database` queue connection configured:
 
 ```python
 from orionis.support.facades import Queue
@@ -97,4 +118,11 @@ async def prove_dispatch() -> None:
 asyncio.run(prove_dispatch())
 ```
 
-`QueueConfigurationError` identifies invalid policy/routing; `QueuePayloadError` identifies unsupported state; `UnknownJobError` rejects unregistered identities; `QueueDispatchError` covers invalid pending operations and sync-driver restrictions. Catch errors around `await`: constructing a pending dispatch does not validate the entire payload yet.
+`dispatch()` rejects non-job instances immediately. The fluent setters
+validate name syntax and delay immediately; whether the connection exists,
+whether the payload can be encoded, and the effective policy are checked
+during submission. Handle errors around the entire expression. Cancelling
+a follower awaiting the same pending result does not cancel submission.
+Cancelling the initiating await leaves that pending object cancelled; awaiting
+it again does not resubmit. This does not undo a backend write already made.
+See the [exception reference](api-reference.md#errors).

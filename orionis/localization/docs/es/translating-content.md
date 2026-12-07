@@ -1,282 +1,96 @@
-# Publicar y traducir contenido por idioma
+# Traducir el contenido de la aplicación
 
-Organiza los recursos por idioma, decide un fallback y pasa el idioma explícitamente cuando depende de una solicitud. Las traducciones, el fallback y los plurales son operaciones síncronas con una caché por proceso.
+Usa `Lang` en una aplicación Orionis iniciada o inyecta `ITranslator` desde `orionis.localization.contracts` en un controlador o servicio. El proveedor de localización registra un traductor compartido y fija la fachada durante el arranque. La traducción, la comprobación de claves y la selección de plurales son síncronas. Para construir un traductor fuera del arranque, proporciona un cargador y un repositorio como en el ejemplo independiente.
 
-## Requisitos
+## Consultar mensajes
 
-- Python 3.14 o posterior.
-- Archivos JSON UTF-8 cuyo valor raíz sea un objeto.
-- Una ruta de idiomas válida para traducciones basadas en archivos.
-- Una aplicación Orionis iniciada al usar `orionis.support.facades.Lang`.
-
-Ejecuta los ejemplos de archivos desde una raíz de aplicación con los recursos incluidos en inglés y español. Cada bloque es independiente; solo el ejemplo de fachada requiere iniciar la aplicación.
-
-## Inicio rápido
-
-```python
-from pathlib import Path
-from orionis.localization import TranslationLoader, TranslationRepository, Translator
-
-loader = TranslationLoader(Path("resources/lang"))
-repository = TranslationRepository(loader)
-translator = Translator(
-    locale="en", fallback="en", loader=loader, repository=repository
-)
-assert translator.get("Welcome") == "Welcome"
-assert translator.get("Welcome", locale="es") == "Bienvenido"
-assert translator.availableLocales() == ("en", "es")
-print(translator.getLocale())
-```
-
-## Crear recursos que puedas mantener
-
-Crea `resources/lang/en/cart.json` y su equivalente `resources/lang/es/cart.json` con un objeto JSON en cada archivo. Una declaración como `{"items": "{0} Empty|{1} One item|[2,*] :count items"}` se consulta con la clave `cart.items`. Las carpetas de grupo no se recorren recursivamente: el loader busca archivos `*.json` directamente bajo el directorio del idioma.
-
-Para una clave literal de interfaz puedes usar `resources/lang/es.json`. Este archivo se carga después de los grupos y gana en una colisión; evita definir la misma clave en ambos lugares para que la procedencia resulte clara. Un idioma inexistente devuelve un mapa vacío y puede llegar al fallback. El descubrimiento informa qué recursos existen, no que cada traducción esté completa.
-
-El código del idioma distingue mayúsculas y separadores: `es-CO`, `es_CO` y `es` son nombres distintos. No existe fallback jerárquico automático `es-CO` → `es`: solo se prueba el fallback configurado. Valida el valor solicitado contra los idiomas admitidos por tu aplicación antes de usarlo, además de la validación sintáctica que ya proporciona el translator.
-
-### Idioma por solicitud y actualizaciones
-
-Usa `Lang.get("cart.items", locale=requested_locale)` o `Lang.choice("cart.items", quantity, locale=requested_locale)`. No cambies `setLocale()` para una solicitud concurrente: el provider entrega un singleton mutable. En una plantilla Jinja pasa igualmente `locale=` a `trans`, `__` o `choice`; estos helpers usan el mismo traductor.
-
-La caché no vigila cambios de archivos. Tras publicar recursos actualizados, reinicia cada worker o invalida los idiomas en cada proceso. `reload("es")` descarta el mapa; la lectura siguiente vuelve a cargarlo. No cambia la configuración, no actualiza otros procesos y no valida el JSON inmediatamente. Los métodos de traducción son síncronos: precalentar idiomas durante boot evita I/O de archivos en la primera solicitud.
-
-Los contratos `ITranslationLoader` y `ITranslationRepository` permiten fuentes distintas a archivos y políticas de caché propias. Inyéctalos al construir `Translator`; el manager estándar construye sus implementaciones concretas y no dispone de un registro de drivers. No hay reglas ICU/CLDR automáticas: escribe selectores explícitos cuando dos formas no basten.
-
-## Conceptos principales
-
-### Fuentes y claves
-
-`{locale}.json` sirve para claves de texto fuente literal. `{locale}/{group}.json` se aplana recursivamente bajo el nombre del grupo. Los archivos agrupados se cargan ordenados; luego el archivo raíz se combina al final y gana las colisiones. Las hojas no string se convierten con `str()`.
-
-### Resolución y fallback
-
-`get(key, locale=None, **replace)` consulta el locale explícito o activo y después el fallback configurado si es diferente. Si ninguno contiene la clave, un handler de claves ausentes puede devolver una línea; de lo contrario se devuelve la propia clave. `has(..., fallback=False)` limita la comprobación al locale solicitado.
-
-### Reemplazo
-
-Los placeholders usan `:name`. El traductor también reemplaza `:Name` por el valor capitalizado y `:NAME` por el valor en mayúsculas. Los nombres coincidentes más largos tienen prioridad para impedir que uno corto consuma un prefijo largo. Los valores insertados son texto literal y no se reinterpretan como placeholders.
-
-### Selección plural
-
-`choice(key, count, ...)` divide la línea por `|`. Admite selectores exactos como `{0}` o `{1}`, rangos inclusivos como `[2,10]` y `*` como extremo abierto. Sin selector explícito coincidente, un único segmento se usa siempre; con varios, count `1` elige el primero y los demás el segundo. `:count` se inyecta automáticamente.
-
-## Flujos de trabajo comunes
-
-### Traducir texto de aplicación
-
-Use `Lang.get("Welcome")` en código de aplicación iniciado. Prefiera claves dotted estables para validación y mensajes de dominio; las claves literales son prácticas para copy de UI ya existente. Pase reemplazos como argumentos keyword.
-
-### Elegir locale por solicitud
-
-Pase `locale=` a `get`, `has` o `choice`. Evite `setLocale()` por solicitud porque el provider comparte un traductor en todo el proceso y las solicitudes concurrentes observarían la mutación.
-
-### Actualizar traducciones durante desarrollo
-
-Llame `Lang.reload("es")` después de modificar un archivo, o `Lang.reload()` / `Lang.flush()` para descartar todos los locales. El siguiente lookup carga de nuevo. Cada worker de producción tiene caché independiente y debe invalidarse o reiniciarse.
-
-### Reportar claves ausentes
-
-Registre `missing(lambda key, locale: ...)` para telemetría o sustitución controlada. Mantenga el handler rápido y no recursivo. Devolver `None` conserva el comportamiento de devolver la clave.
-
-## Ejemplos
-
-### Aplicar fallback y reemplazos
-
-```python
-from orionis.localization import TranslationRepository, Translator
-
-
-class MemoryLoader:
-    data = {
-        "en": {"greeting": "Hello :name"},
-        "es": {},
-    }
-
-    def load(self, locale: str) -> dict[str, str]:
-        return dict(self.data.get(locale, {}))
-
-    def availableLocales(self) -> tuple[str, ...]:
-        return tuple(sorted(self.data))
-
-
-loader = MemoryLoader()
-repository = TranslationRepository(loader)
-translator = Translator(
-    locale="es", fallback="en", loader=loader, repository=repository
-)
-assert translator.get("greeting", name="Ada") == "Hello Ada"
-assert translator.has("greeting")
-assert not translator.has("greeting", fallback=False)
-print(translator.get("missing.key"))
-```
-
-
-### Seleccionar formas plurales
-
-```python
-from orionis.localization import TranslationRepository, Translator
-
-
-class MemoryLoader:
-    def load(self, locale: str) -> dict[str, str]:
-        return {"apples": "{0} No apples|{1} One apple|[2,*] :count apples"}
-
-    def availableLocales(self) -> tuple[str, ...]:
-        return ("en",)
-
-
-loader = MemoryLoader()
-translator = Translator(
-    locale="en",
-    fallback="en",
-    loader=loader,
-    repository=TranslationRepository(loader),
-)
-assert translator.choice("apples", 0) == "No apples"
-assert translator.choice("apples", 1) == "One apple"
-assert translator.choice("apples", 7) == "7 apples"
-print(translator.choice("apples", 2))
-```
-
-
-### Manejar claves ausentes
-
-```python
-from orionis.localization import TranslationRepository, Translator
-
-
-class EmptyLoader:
-    def load(self, locale: str) -> dict[str, str]:
-        return {}
-
-    def availableLocales(self) -> tuple[str, ...]:
-        return ()
-
-
-loader = EmptyLoader()
-translator = Translator(
-    locale="en",
-    fallback="en",
-    loader=loader,
-    repository=TranslationRepository(loader),
-)
-translator.missing(lambda key, locale: f"[{locale}] {key}")
-assert translator.get("unknown") == "[en] unknown"
-translator.missing(None)
-assert translator.get("unknown") == "unknown"
-print("missing handler removed")
-```
-
-
-### Inspeccionar e invalidar la caché
-
-```python
-from pathlib import Path
-from orionis.localization import TranslationLoader, TranslationRepository
-
-repository = TranslationRepository(TranslationLoader(Path("resources/lang")))
-assert repository.loadedLocales() == ()
-assert repository.get("en")["Welcome"] == "Welcome"
-assert repository.loadedLocales() == ("en",)
-assert repository.forget("en")
-assert repository.loadedLocales() == ()
-print("cache cleared")
-```
-
-
-### Usar la facade de aplicación
+Usa una clave estable como `cart.items` para mensajes agrupados o una clave literal como `Welcome` para texto de interfaz. El ejemplo siguiente usa los catálogos en inglés y español que incorpora Orionis.
 
 ```python
 from orionis.support.facades import Lang
 
-title = Lang.get("Welcome", locale="es")
-message = Lang.choice("One item|:count items", 3)
-available = Lang.availableLocales()
-assert title == "Bienvenido"
-assert message == "3 items"
-assert "es" in available
+assert Lang.get("Welcome", locale="es") == "Bienvenido"
+assert Lang.has("Welcome", locale="es", fallback=False)
 ```
 
-## Configuración
+`get(key, locale=None, **replace)` consulta primero el idioma solicitado o el idioma activo compartido. Después consulta el idioma de respaldo configurado si difiere del solicitado. El traductor usa el valor registrado aunque sea una cadena vacía. Si la clave falta en ambos catálogos, `get()` usa la cadena devuelta por el manejador opcional de claves ausentes o devuelve la clave original. En todos los casos la interpolación se aplica a la cadena resultante.
 
-Localización usa campos de `config/app.py`:
+Usa `has(key, locale=..., fallback=False)` para comprobar si la clave está en el catálogo del idioma solicitado. El valor predeterminado `fallback=True` también consulta el catálogo de respaldo. `has()` consulta los catálogos sin llamar al manejador de claves ausentes.
 
-| Ajuste | Entorno | Predeterminado | Significado |
-|---|---|---|---|
-| `app.locale` | `APP_LOCALE` | `en` | Locale activo compartido. |
-| `app.fallback_locale` | `APP_FALLBACK_LOCALE` | `en` | Locale secundario para claves ausentes. |
-| `app.language_path` | `APP_LANGUAGE_PATH` | `resources/lang/` | Ruta absoluta o relativa a la raíz. |
+Pasa `locale=` para elegir el idioma de cada solicitud. Reserva `setLocale()` y el registro del manejador para el ciclo de vida de la aplicación, porque modifican el traductor compartido. Consulta [Idiomas y fechas](locales-and-dates.md) para elegir el idioma y [Catálogos y caché](catalogs.md) para cargar recursos y publicar cambios.
 
-Los códigos deben contener grupos alfanuméricos separados solo por `-` o `_`, por ejemplo `en`, `es-CO` o `pt_BR`. Se conservan exactamente; normalizar mayúsculas y separadores corresponde a la aplicación.
+## Interpolar valores y registrar claves ausentes
 
-## Integración con Orionis
+Usa argumentos con nombre para completar los marcadores. El valor de `name` se convierte con `str()` y sustituye a `:name` tal como se recibió, a `:Name` con `str.capitalize()` y a `:NAME` con `str.upper()`. Los nombres coincidentes más largos tienen prioridad, los marcadores sin valor conservan su texto y el texto insertado se conserva literalmente.
 
-`LocalizationProvider` enlaza `ILocalizationManager` a `LocalizationManager` como singleton. Al iniciar, materializa el traductor, enlaza `ITranslator` y fija la facade `Lang`. Las plantillas reciben helpers/globales de localización y las respuestas predeterminadas usan traducciones para páginas visibles.
+Registra `missing(handler)` en un traductor para recibir la clave y el idioma solicitado después de consultar los catálogos. Devuelve una cadena para proporcionar un mensaje o `None` para conservar la clave. Retira el manejador con `missing(None)`. Procura que el manejador sea rápido y evita llamar a traducción recursivamente desde él.
 
-La construcción directa es útil para bibliotecas y pruebas. El código de aplicación debería inyectar `ITranslator` o usar `Lang`; ambos apuntan al mismo singleton configurado.
+```python
+from orionis.localization import TranslationRepository, Translator
+from orionis.localization.contracts import ITranslationLoader
 
-## Errores y casos límite
 
-- Códigos malformados o similares a rutas producen `InvalidLocaleException` antes de tocar el filesystem.
-- El loader aplica la misma validación de locale al llamarlo directamente. Resuelve la raíz configurada y rechaza archivos o directorios de traducciones cuyos enlaces simbólicos o junctions salgan de ella mediante `TranslationException`; el descubrimiento omite esas entradas externas y los nombres de locale inválidos. Los enlaces hacia recursos dentro de la raíz siguen admitidos.
-- UTF-8 inválido, JSON malformado o raíz no objeto produce `TranslationSyntaxException`.
-- Un archivo eliminado entre descubrimiento y lectura produce `TranslationFileNotFoundException`.
-- Directorios/locales ausentes no son errores: descubrimiento devuelve `()` y carga `{}`.
-- Las claves ausentes se devuelven a sí mismas salvo que un handler entregue un string.
-- El reemplazo es sustitución literal, no parsing MessageFormat; placeholders no usados permanecen.
-- Los rangos plurales son numéricos e inclusivos. Condiciones malformadas no coinciden; cantidades no numéricas pueden propagar `TypeError` de comparación.
-- Los archivos raíz prevalecen sobre claves agrupadas en colisión. Los grupos se combinan determinísticamente por nombre.
-- `reload()` invalida mapas; no lee ni valida proactivamente archivos cambiados.
+class MemoryLoader(ITranslationLoader):
+    messages = {
+        "en": {"greeting": "Hello :name_full (:NAME / :Name / :name)"},
+        "es": {"greeting.empty": ""},
+    }
 
-## Rendimiento y concurrencia
+    def load(self, locale: str) -> dict[str, str]:
+        return self.messages.get(locale, {}).copy()
 
-JSON se decodifica con `msgspec`; los diccionarios anidados se aplanan una vez al primer acceso al locale. Los lookups posteriores son O(1). Descubrimiento y carga son síncronos; precargue locales requeridos durante bootstrap si importa la latencia inicial.
+    def availableLocales(self) -> tuple[str, ...]:
+        return tuple(sorted(self.messages))
 
-El repositorio usa un lock reentrante para proteger la caché y la carga entre hilos. Cuando falta un locale, mantiene el lock durante la lectura de archivos, por lo que esas cargas se serializan. Los mapas devueltos son los propios objetos de caché; trátalos como de solo lectura, pues el repositorio no protege cambios del llamador después de entregarlos.
 
-El provider comparte un traductor mutable. El idioma activo y el handler de claves ausentes pertenecen a esa instancia compartida; usa `locale=` explícito para elegir el idioma de una solicitud. El repositorio sincroniza la invalidación de caché, pero esta afecta a todas las llamadas del proceso. Coordina los cambios de idioma activo, handler y recursos publicados con el ciclo de vida de la aplicación.
+loader = MemoryLoader()
+translator = Translator(
+    locale="es",
+    fallback="en",
+    loader=loader,
+    repository=TranslationRepository(loader),
+)
+assert translator.get("greeting", name="ada", name_full=":name") == "Hello :name (ADA / Ada / ada)"
+assert translator.has("greeting")
+assert not translator.has("greeting", fallback=False)
+assert translator.get("greeting.empty") == ""
 
-## API pública
+translator.missing(lambda key, locale: f"[{locale}] {key}")
+assert translator.get("missing.key", locale="es-CO") == "[es-CO] missing.key"
+assert not translator.has("missing.key", locale="es-CO")
+translator.missing(None)
+assert translator.get("missing.key", locale="es-CO") == "missing.key"
+```
 
-El paquete exporta `TranslationLoader`, `TranslationRepository`, `Translator`, `LocalizationManager`, `TranslationException`, `InvalidLocaleException`, `TranslationFileNotFoundException` y `TranslationSyntaxException`.
+## Seleccionar una forma plural
 
-### `TranslationLoader(path)`
+Usa `choice(key, count, locale=..., **replace)` con una cantidad entera. El traductor divide el mensaje con `|` y prueba las condiciones explícitas en el orden escrito. El prefijo `{0}` exige una coincidencia exacta, `[2,5]` incluye ambos extremos y `*` indica un extremo abierto. Coloca el comodín `{*}` después de los selectores específicos. Si ninguna condición coincide, el traductor quita los prefijos de los selectores y elige el primer segmento cuando el valor es `1` o solo hay un segmento. Para otras cantidades usa el segundo. Escribe selectores explícitos si un catálogo necesita más de dos formas por posición.
 
-`load(locale)` devuelve un `dict[str, str]` plano; un locale desconocido produce un diccionario vacío. `availableLocales()` devuelve una tupla ordenada tomada de archivos `.json` raíz y directorios con archivos de grupo. El loader no mantiene caché deliberadamente.
+El traductor recorta los espacios del segmento elegido y sustituye `:count` automáticamente. Los selectores comparan la cantidad original, así que valida los valores que no sean enteros antes de llamar a `choice()`. El ejemplo usa mensajes plurales literales. Usa el mismo formato en el valor de una clave de catálogo como `cart.items`.
 
-### `TranslationRepository(loader, *, max_locales=256, negative_ttl=30)`
+```python
+from orionis.support.facades import Lang
 
-`get(locale)` carga cuando falta una entrada y devuelve el mapa en caché. Conserva hasta `max_locales` mapas, incluidos los resultados vacíos; al alcanzar la capacidad expulsa el locale usado hace más tiempo. Los aciertos actualizan ese orden. Los mapas vacíos caducan tras `negative_ttl` segundos para detectar archivos nuevos sin reiniciar; los mapas con traducciones requieren invalidación explícita para reflejar cambios. Un TTL de cero evita conservar resultados vacíos entre lecturas.
+line = "{0} No items|{1} One item|[2,5] :count items|{*} Many items"
+assert Lang.choice(line, 0, locale="en") == "No items"
+assert Lang.choice(line, 4, locale="en") == "4 items"
+assert Lang.choice(line, 12, locale="en") == "Many items"
+assert Lang.choice("One item|:count items", 3, locale="en") == "3 items"
+```
 
-`has(locale)` consulta la caché sin cargar y retira una entrada vencida. `forget(locale)` y `flush()` invalidan una o todas las entradas. `loadedLocales()` retira entradas vencidas y devuelve los códigos ordenados del menos al más recientemente usado. Los límites se aplican de forma independiente en cada proceso.
+## Traducir en plantillas Jinja
 
-### `Translator`
+El proveedor de vistas registra `trans` y su alias `__` para `get()`, además de `choice` para plurales. Pasa a la plantilla un `request_locale` validado y úsalo explícitamente en los auxiliares. El ejemplo usa la traducción de `Welcome` incluida en el catálogo español y recibe `display_name` y `quantity` del contexto de renderizado.
 
-- `get`, `has` y `choice` realizan traducciones por llamada.
-- `setLocale` y `getLocale` controlan el locale activo compartido.
-- `availableLocales` delega descubrimiento al loader.
-- `reload(locale=None)`, `forget(locale)` y `flush()` invalidan entradas.
-- `missing(handler)` instala o retira un callback de claves ausentes en ese traductor.
+```jinja
+<form aria-label="{{ __('Welcome', locale=request_locale) }}">
+  <p>{{ trans("Hello :name", locale=request_locale, name=display_name) }}</p>
+  <p>{{ choice("One item|:count items", quantity, locale=request_locale) }}</p>
+</form>
+```
 
-### `LocalizationManager(app)`
+El traductor devuelve cadenas de texto. Jinja aplica el escape HTML al resultado completo cuando `view.autoescape` está habilitado, como ocurre por defecto. Mantén el escape activo para las traducciones que incorporan valores de usuarios. Los auxiliares como `locale()` devuelven el idioma activo del traductor. Consulta [Plantillas de vistas](../../../view/docs/es/README.md) e [Idiomas y fechas](locales-and-dates.md).
 
-`translator()` crea perezosamente un traductor con `app.locale`, `app.fallback_locale` y `app.language_path`. Un lock protege su construcción y publicación inicial para que las primeras llamadas concurrentes reciban la misma instancia. Las llamadas posteriores devuelven directamente la instancia conservada. Las rutas relativas se resuelven contra `app.basePath`.
+Consulta la [referencia de API](api-reference.md), el [traductor](../../translator.py) y los [auxiliares de plantillas](../../../view/globals/lang.py). Las pruebas cubren la [interpolación literal](../../../../tests/localization/test_translation_regressions.py), las [reglas de traducción](../../../../tests/localization/test_translator.py) y la [integración con la fachada y las plantillas](../../../../tests/localization/test_integration.py).
 
-## Referencia de implementación para extensiones
-
-| Ruta | Responsabilidad |
-|---|---|
-| `loader.py` | Descubrir, decodificar, combinar y aplanar recursos JSON. |
-| `repository.py` | Caché lazy en memoria por locale. |
-| `translator.py` | Lookup, fallback, interpolación, pluralización, locale y caché. |
-| `manager.py` | Construir y conservar un traductor desde configuración. |
-| `provider.py` | Registrar servicios y fijar `Lang`. |
-| `types.py` | Aliases de mapas, caché y handler de ausencias. |
-| `exceptions.py` | Jerarquía de errores de localización. |
-| `contracts/` | Interfaces de loader, repositorio, traductor y manager. |
-
----
-
-[Índice](README.md) · [view](../../../view/docs/es/README.md) · [foundation](../../../foundation/docs/es/README.md)
+[Índice del módulo](README.md) · [English](../en/translating-content.md)

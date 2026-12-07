@@ -1,48 +1,67 @@
-# Crear y arrancar una aplicación
+# Crear e iniciar una aplicación
 
-Orionis reúne un contenedor de servicios, configuración tipada y kernels HTTP y CLI sobre un runtime asíncrono. El punto de entrada es una instancia de `Application`: construirla no inicia un servidor. El ejemplo usa una raíz temporal para mostrar la configuración sin depender del esqueleto de una aplicación. La clave fija es exclusivamente de prueba; utiliza una clave aleatoria privada en una aplicación real.
+Usa `Application` para preparar la configuración, las rutas del sistema de archivos, los proveedores y los archivos de enrutamiento. El constructor establece el contenedor y la raíz del proyecto. `create()` carga la configuración de arranque y registra los servicios. Después, el servidor HTTP, el comando de consola o el worker sin servidor controla el inicio de su runtime.
 
-## Inicio rápido
+## Probar el arranque en aislamiento
+
+Ejecuta este ejemplo como programa independiente. Selecciona un archivo dotenv nuevo antes de cargar la configuración, usa una clave de cifrado efímera y restaura el entorno del proceso al terminar.
 
 ```python
-import base64
+import os
+from base64 import b64encode
 from pathlib import Path
+from secrets import token_bytes
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from orionis import Application
-from orionis.environment import Env
+from orionis.environment.core.dot_env import DotEnv
 
 
-class DocsApplication(Application):
-    pass
+key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
 
+with TemporaryDirectory() as directory, patch.dict(
+    os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+):
+    root = Path(directory)
+    DotEnv(str(root / ".env"))
 
-key = "base64:" + base64.b64encode(b"k" * 32).decode()
-Env.set("APP_KEY", key, only_os=True)
-try:
-    with TemporaryDirectory() as directory:
-        app = DocsApplication(Path(directory))
-        app.withConfigApp(
-            name="Docs",
-            env="testing",
-            debug=False,
-            key=key,
-            cipher="AES-256-GCM",
-        ).withConfigPaths(storage="var")
-        app.create()
-        assert app.isCreated and DocsApplication.current() is app
-        assert app.config("app.name") == "Docs"
-        assert app.path("storage") == (Path(directory) / "var").resolve()
-        app.config("app.name", "Runtime Docs")
-        assert app.config("app.name") == "Runtime Docs"
-        app.resetRuntimeConfig()
-        assert app.config("app.name") == "Docs"
-        print(app.config("app.name"), app.routeHealthCheck)
-finally:
-    Env.unset("APP_KEY", only_os=True)
+    app = Application(base_path=root)
+    app.withConfigApp(name="Docs", env="testing", debug=False, key=key)
+    app.withConfigPaths(storage="var")
+    app.withRouting(health="/ready")
+    app.create()
+
+    assert Application.current() is app
+    assert app.isCreated and app.isBooted
+    assert app.routeHealthCheck == "/ready"
+    assert app.path("storage") == (root / "var").resolve()
+    assert app.config("app.name") == "Docs"
+
+    app.config("app.name", "Runtime Docs")
+    assert app.config("app.name") == "Runtime Docs"
+    app.resetRuntimeConfig()
+    assert app.config("app.name") == "Docs"
 ```
 
-## Fuentes y siguientes pasos
+Las llamadas encadenadas de configuración preparan el arranque. `config(key, value)` cambia la configuración activa después de crear la aplicación. Al restablecerla se recuperan los valores de arranque. Las clases de configuración del proyecto pueden reemplazar los valores de `withConfig…`. Consulta la [configuración](configuration.md) y las [rutas y cachés](paths-and-caching.md).
 
-[application.py](../../application.py) · [pyproject.toml](../../../../pyproject.toml)
+## Usar el arranque del proyecto
 
-[Volver al índice del módulo](README.md).
+Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registros. Construye `Application(base_path=...)` con la raíz del proyecto, registra las rutas, el middleware, los proveedores y los callbacks necesarios, y exporta la instancia como `app`. Llama a `create()` durante el arranque. Este repositorio incluye una configuración en [bootstrap/app.py](../../../../bootstrap/app.py) y sus callbacks en [bootstrap/lifespan.py](../../../../bootstrap/lifespan.py).
+
+| Registro de arranque | Uso en el punto de entrada |
+| --- | --- |
+| `withRouting(web=…, api=…)` | Archivos de rutas para endpoints HTTP. |
+| `withRouting(websocket=…)` | Archivos de rutas WebSocket y Hub. |
+| `withRouting(console=…)` | Archivos de rutas de consola. |
+| `withRouting(ai=…)` | Declaraciones MCP que carga su proveedor de arranque inmediato. |
+| `withRouting(health=…)` | Ruta de comprobación de salud. El valor predeterminado es `/up`. |
+
+Cada argumento de archivos acepta una ruta, una lista de rutas o `None`. Escribe las rutas relativas desde la raíz de la aplicación. Los archivos con contenido deben importar desde `orionis.support.facades`. Los archivos deben existir para el arranque ordinario. Un nuevo registro de rutas reemplaza la configuración guardada de todos los contextos. Mantén la selección de archivos relacionados en una sola llamada. Consulta el [enrutamiento HTTP](../../../http/docs/es/routing.md), la [consola](../../../console/docs/es/README.md) y los [transportes MCP](../../../mcp/docs/es/transports-and-configuration.md).
+
+Usa `orionis test` desde la raíz de un proyecto instalado o `python -B reactor test` si el checkout incluye el ejecutor Reactor. Ambos recorren el ciclo de vida de consola de la aplicación. Para seleccionar las pruebas que quieres ejecutar, consulta la [guía de pruebas](../../../test/docs/es/writing-and-running-tests.md).
+
+Consulta la [instalación](installation.md) para preparar el entorno, el [ciclo de vida de la aplicación](application-lifecycle.md) para elegir el punto de entrada y el [despliegue](deployment-and-reference.md) para configurar el servidor.
+
+[Referencia de API](api-reference.md) · [Índice del módulo](README.md) · [English](../en/getting-started.md)

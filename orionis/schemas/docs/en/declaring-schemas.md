@@ -1,6 +1,9 @@
 # Declaring schemas and converting data
 
-The `Profile` example blocks run in order within the same module; the `Batch` and handler examples show separate cases. `Validator` aliases the validation utility, distinct from the declaration base.
+[Manual](README.md) · [Español](../es/declaring-schemas.md)
+
+Run the `Profile` examples in order in the same module. `Validator` aliases
+the validation utility, distinct from the declaration base.
 
 Validation snippets run inside an async function or an async-aware shell. The standalone runner example below shows how to enter async code from a synchronous application.
 
@@ -89,40 +92,10 @@ Metadata order does not change the phases: coercion precedes type/constraint che
 
 Coercion runs through `await Validator.validate(...)`, not direct construction or direct `msgspec.convert`. It also applies when that schema is validated as a response; leave output fields unmarked, or use a separate output schema, when outputs must remain strict.
 
-### Application rules
-
-Rules implement domain checks after conversion. They include strings, dates, numbers, cross-field comparisons, acceptance, passwords, files/images, network formats, URLs, JSON, UUID/ULID, MIME/size/dimensions, and database uniqueness. A plan walks nested schemas and containers and collects all failures instead of stopping at the first custom rule.
-
-### Always-asynchronous validation
-
-`await Validator.validate(payload, schema)` converts the payload and completes every applicable rule before returning. There is no synchronous validation entry point. Every executable rule implements `async def enforce`, and validation always awaits it. Short pure checks stay on the caller's thread; native I/O uses the caller's event loop. `Unique` preserves the active connection and transaction.
-
-### Documentation metadata
-
-`Title`, `Description`, `Examples`, and `ExtraJsonSchema` feed JSON Schema/OpenAPI generation. `Extra` carries application-owned metadata. `Message` overrides type-mismatch text; many constraints/rules accept their own `message=` override.
-
-## Common workflows
-
-### Validate an HTTP/controller payload
-
-Type-hint a container-invoked parameter with a concrete `Schema`. Orionis converts the appropriate request input and awaits validation before calling the handler. A failure becomes the framework's normal validation response.
-
-A `Schema` instance returned directly by a controller is validated before JSON
-output. Invalid output is a server failure (`500`). A return annotation alone
-does not validate a returned dictionary, and wrapping a schema in `JSONResponse`
-does not invoke this automatic instance validation.
-
-### Validate manually
-
-Always use `await Validator.validate`. At a synchronous application's outer boundary, run an async entry point with `asyncio.run(main())`; do not start another loop inside an active one. Do not use direct schema construction as a substitute for converting untrusted dictionaries.
-
-### Customize messages
-
-Attach `Message("...")` for wrong-type errors and `message=` on a constraint/rule for its own failure. Errors retain dotted/indexed paths for nested fields and collections.
-
-### Write a custom rule
-
-Subclass `Rule`, define stable `__code__`/`__message__`, and implement `async def enforce` for both pure checks and native asynchronous I/O. The inherited `validate` always awaits that method. Synchronous overrides are rejected at class declaration.
+Use [application rules](application-rules.md) for checks that inspect typed
+values or sibling fields. Use [metadata](constraints-and-reference.md) to
+document fields or customize messages. Neither makes direct construction a
+validating operation.
 
 ## Examples
 
@@ -157,31 +130,6 @@ else:
 ```
 
 
-### Define and run a custom rule
-
-```python
-from orionis.schemas import Schema
-from orionis.schemas.fields import Field
-from orionis.schemas.rule import Rule
-from orionis.schemas.validator import Schema as Validator
-
-
-class Even(Rule):
-    __code__ = "even"
-    __message__ = "Value must be even."
-
-    async def enforce(self, field: str, value: object, instance: object) -> bool:
-        return isinstance(value, int) and value % 2 == 0
-
-
-class Batch(Schema):
-    size: Field[int, Even()]
-
-
-assert (await Validator.validate({"size": 4}, Batch)).size == 4
-```
-
-
 ### Await validation in async code
 
 ```python
@@ -199,6 +147,10 @@ asyncio.run(example())
 
 
 ### Use schema parameters with container invocation
+
+In a registered HTTP controller, the container validates request data before
+invoking the method. The response below serializes the chosen fields explicitly;
+see [input versus response validation](validation-and-errors.md).
 
 ```python
 from orionis.http import JSONResponse, Response

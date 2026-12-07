@@ -1,15 +1,6 @@
 # Renderizar páginas y respuestas HTML
 
-View renderiza HTML en el servidor mediante Jinja2 async y lo entrega como una respuesta Orionis.
-
-## Requisitos
-
-- Python 3.14 o posterior.
-- Al menos un directorio de plantillas configurado; el predeterminado es `resources/views` relativo a la base de la aplicación.
-- Una aplicación Orionis inicializada para la fachada y los globals de plantilla respaldados por servicios.
-- Jinja2, MarkupSafe, Markdown y msgspec instalados mediante las dependencias del proyecto.
-
-
+[Índice de vistas](README.md) · [Referencia de API](api-reference.md) · [English](../en/rendering-templates.md)
 
 ## Inicio rápido
 
@@ -21,7 +12,9 @@ Crea `resources/views/users/profile.html`:
 <a href="{{ route('users.edit', id=user.id) }}">Edit</a>
 ```
 
-Devuélvela desde un controlador asíncrono:
+Devuélvela desde un controlador asíncrono en una aplicación iniciada. Esta
+plantilla espera un `user` con `name` e `id` y una ruta llamada `users.edit`
+con un parámetro de ruta `id`:
 
 ```python
 from orionis.support.facades import View
@@ -40,6 +33,14 @@ async def profile(user):
 La respuesta pendiente conserva un dict de contexto y colas mutables. Crea una por operación, pasa datos preparados y evita compartirla entre requests. Esperar dos veces el mismo pendiente renderiza dos veces y puede aplicar el flash de nuevo. No es una promesa memoizada. La llamada a `make()` tampoco valida que la plantilla exista.
 
 Los nombres de dot notation no contienen la extensión: `users.profile` busca `users/profile.html`. Para una extensión explícita usa `/`, por ejemplo `users/profile.j2`; `users.profile.html` se transforma como nombre de puntos, no como una ruta con extensión. Las rutas de `{% extends %}` y `{% include %}` pertenecen a Jinja y deben escribirse como rutas reales con extensión.
+
+Incluso `View.make("welcome.html")` se interpreta como nombre con puntos
+(`welcome/html.html`). Usa `"welcome"` para `welcome.html`. Una ruta con
+`/` conserva la extensión final o recibe `.html` si no tiene extensión.
+Para una página GET sin variables del controlador, registra
+`Route.view("/welcome", "welcome")` con `Route` de `orionis.support.facades`
+en tu archivo de rutas. `Route.view` registra una ruta; `response.view`
+prepara una respuesta.
 
 ### Configurar la respuesta HTTP
 
@@ -146,12 +147,14 @@ assert html == "Hello Ada!"
 ```python
 import asyncio
 
+from markupsafe import escape
+from orionis.view.contracts.engine import IViewEngine
 from orionis.view.factory import ViewFactory
 
 
-class Engine:
+class Engine(IViewEngine):
     async def render(self, template: str, context: dict) -> str:
-        return f"<h1>{context['title']}</h1>"
+        return f"<h1>{escape(context['title'])}</h1>"
 
 
 pending = ViewFactory(Engine()).make("pages.home", title="Welcome")
@@ -163,14 +166,8 @@ assert response.getHeader("X-Page") == ["home"]
 assert response.getHeader("X-Orionis-Render") == ["SSR"]
 ```
 
-### API de renderizado
-
-- `View.make(template, *, status_code=200, headers=None, background=None, context=None, **variables) -> PendingView`: API principal de fachada tras arrancar la aplicación.
-- `ViewFactory.make(...) -> PendingView`: equivalente inyectable con los mismos argumentos.
-- `PendingView.render() -> HTMLResponse`: renderizado asíncrono explícito; esperar el objeto pendiente es equivalente.
-- `PendingView.withStatusCode(status_code)`, `withHeaders(headers)` y `withBackground(background)`: ponen cambios de la respuesta HTTP en cola y devuelven la vista pendiente.
-- `PendingView.withFlash(key, value=None)`, `withInput(values)` y `withErrors(errors)`: ponen estado flash de sesión en cola.
-- `IViewFactory`, `IViewEngine` e `IViewEnvironment`: contratos para extensiones y otras implementaciones.
+Consulta la [referencia de API](api-reference.md) para los tres contratos
+y el orden en que se observan los errores de preparación, renderizado y HTTP.
 
 ---
 

@@ -1,28 +1,66 @@
 # Backends and production operation
 
-The query API is shared, but backend capabilities differ. Choose types and operations supported by the target and verify migrations against it. SQLite suits isolated examples; it does not demonstrate another server's locking, identity, or DDL behavior.
+Orionis compiles structured query plans through SQLAlchemy Core for the selected driver. A backend determines the available DDL, constraints, lock semantics, and identity behavior. Use [connections](connections.md) for installation and configuration and the [API reference](api-reference.md) for the compiler and connection signatures.
 
-## Server connections
+## Drivers and connection modes
 
-PostgreSQL applies `charset`, `search_path`, and `sslmode` to both async and sync paths. The async path uses `asyncpg`; the sync path, also used by the scheduler job store, uses `psycopg2`. Configuring persistent tasks should not lose the search path. MySQL exposes charset, collation, strict mode, and engine. Oracle accepts service, SID, DSN, or TNS; SQL Server needs a system ODBC driver in addition to its Python extra.
+| Driver key | Application connection | Synchronous engine |
+| --- | --- | --- |
+| `sqlite` | `aiosqlite`, included with Orionis | Python's `sqlite3` |
+| `mysql` | `aiomysql` for MySQL and MariaDB | `pymysql` |
+| `pgsql` | `asyncpg` | `psycopg2` |
+| `oracle` | `oracledb` Thin by default, or worker-backed Thick | `oracledb` |
+| `sqlserver` | `aioodbc` with a system ODBC driver | `pyodbc` with the same system driver |
+| `redshift` | Worker-backed `redshift-connector` with `sqlalchemy-redshift` | The same connector and dialect |
 
-TLS options matter. The SQL Server template includes `DB_TRUST_SERVER_CERTIFICATE=True`; adapt that to your certificate-validation policy before production. Keep credentials out of application manuals, logs, and repositories. Pool options depend on the dialect and effective configuration; do not assume undocumented `DB_POOL_*` environment variables exist.
+PostgreSQL uses the configured `charset`, `search_path`, and `sslmode` on both paths. The synchronous engine used by the [scheduler database job store](../../../console/docs/en/task-scheduling.md) also receives these options. MySQL installs configured charset, collation, and SQL mode on new sessions. The Oracle configuration accepts service name, SID, DSN, or TNS alias. Thick mode requires Oracle Client libraries and uses the same driver mode throughout the process.
 
-PostgreSQL, MySQL, Oracle, and Redshift sessions use the timezone configured in `config/app.py`. To use an IANA zone such as `America/Bogota` on MySQL, load the server’s timezone tables. The `UTC` setting works with the `+00:00` offset.
+SQL Server's template sets `DB_ENCRYPT=yes` and `DB_TRUST_SERVER_CERTIFICATE=True`. Configure certificate verification according to the deployment's trust policy. The Python extra and the system ODBC driver are separate dependencies. Use the documented settings for each driver when configuring pools or transport. [Stock database configuration](../../../../config/database.py)
 
-PostgreSQL `TIMESTAMP WITH TIME ZONE` and MySQL `TIMESTAMP` represent an instant. When you query one from an external SQL client, the displayed time depends on that client’s session timezone.
+## Preview SQL and choose compatible types
 
-On MySQL 8.0.19 and later, a typed `StrictTimestamp(timezone=True)` column preserves both occurrences of a repeated hour and their microseconds. For example, `2026-11-01T01:30:00-04:00` and `2026-11-01T01:30:00-05:00` can be read and filtered independently in `America/New_York`. On earlier MySQL versions and MariaDB, writes use local wall time and can lose that distinction. A handwritten SQL query selecting the `TIMESTAMP` returns local time without an offset through the driver. Use `UNIX_TIMESTAMP(column)` to retrieve the instant.
+`Connection.toSql(plan)` renders a SELECT with the configured dialect and prefix without opening a connection. Query builders also expose `toSql()`. Use the default `literal_binds=False` for diagnostics. `literal_binds=True` can expose bound values and fails for values whose types lack a literal renderer.
 
-On MySQL, the framework creates `Time`, `DateTime`, and `StrictTimestamp` columns as `TIME(6)`, `DATETIME(6)`, and `TIMESTAMP(6)` to retain microseconds.
+```python
+from orionis.database import Connection
+from orionis.orm.query.expressions import LockMode, SelectPlan, WhereClause
+from orionis.orm.schema.table import TableDefinition
 
-On Oracle, `StrictTimestamp(timezone=True)` uses `TIMESTAMP WITH TIME ZONE` and preserves the instant, microseconds, and the application’s numeric offset on that date. Typed reads return application time with the offset in effect on that date. Oracle `DateTime` columns use `DATE` with second precision and store application-local wall time.
 
-SQLite and SQL Server have no equivalent session timezone. Native SQL functions and server-side defaults follow the database’s rules. For example, SQLite’s `CURRENT_TIMESTAMP` produces UTC.
+connection = Connection("preview", {"driver": "sqlserver", "prefix": "app_"})
+plan = SelectPlan(
+    table=TableDefinition(name="jobs", schema="dbo"),
+    columns=("id",),
+    wheres=[WhereClause(column="status", value="pending")],
+    lock=LockMode.UPDATE,
+)
+
+sql = connection.toSql(plan)
+assert "dbo.app_jobs" in sql
+assert "WITH (UPDLOCK, ROWLOCK)" in sql
+assert "pending" not in sql
+```
+
+The snippet verifies the SQL Server rendering of an update-lock hint. Shared locks compile to `WITH (HOLDLOCK, ROWLOCK)`; update locks use `WITH (UPDLOCK, ROWLOCK)`. Test lock duration and contention on the target server inside a transaction. The [transactions guide](transactions.md) describes connection ownership.
+
+Typed SQL depends on the compiler's registered type mappings as well as dialect support. The blueprint factories `strictArray()`, `numericCommon()`, `matchType()`, and `schemaType()` can declare descriptors, but the compiler raises `QueryException` when asked to emit their SQL types. Use a migration with backend-specific SQL for DDL that needs an unsupported native type.
+
+Oracle emits `Identity()` for explicit `.autoIncrement()`. SQL Server's compiler preserves client-managed integer primary keys unless you request `.autoIncrement()`. SQLite uses `INTEGER` for a big-integer auto-incrementing primary key so the key can use rowid semantics. Choose and test the intended identity strategy before deploying migrations.
+
+## Session timezones and temporal storage
+
+On each checkout, PostgreSQL, MySQL, Oracle, and Redshift use the active application timezone from `config/app.py`. MySQL needs server timezone tables to use an IANA zone such as `America/Bogota`. For an application zone of `UTC`, Orionis uses the offset `+00:00`. SQLite and SQL Server follow their own native clock rules. SQLite's `CURRENT_TIMESTAMP` returns UTC.
+
+- **PostgreSQL.** `TIMESTAMP WITH TIME ZONE` represents an instant. An external client's display follows its session timezone.
+- **MySQL and MariaDB.** The compiler emits `TIME(6)`, `DATETIME(6)`, and `TIMESTAMP(6)` for `Time`, `DateTime`, and `StrictTimestamp`. From MySQL 8.0.19, typed `StrictTimestamp(timezone=True)` writes with offsets and reads or filters by epoch. It distinguishes both occurrences of a repeated hour, such as `2026-11-01T01:30:00-04:00` and `2026-11-01T01:30:00-05:00` in `America/New_York`. Earlier MySQL versions and MariaDB use a local-time write fallback that can lose the distinction. Raw `TIMESTAMP` reads through the MySQL driver return time in the SQL session without an offset. `UNIX_TIMESTAMP(column)` exposes the instant.
+- **Oracle.** `StrictTimestamp(timezone=True)` uses `TIMESTAMP WITH TIME ZONE` and stores the instant and numeric offset at microsecond precision. Typed reads express that instant in the application timezone. `DateTime` maps to Oracle `DATE` and stores application-local wall time at second precision.
+- **SQL Server.** `StrictTimestamp` maps to the native `TIMESTAMP`/rowversion type. For calendar date and time data, use `DateTime`.
+
+See the [ORM type and constraint catalog](../../../orm/docs/en/schema-and-type-reference.md) and [schema defaults](schema.md) for declaration details.
 
 ## Amazon Redshift
 
-Redshift uses the official `redshift-connector` with `sqlalchemy-redshift`, rather than treating the service as PostgreSQL through asyncpg. Basic configuration:
+The async connection interface reserves a worker for each checked-out Redshift Core connection. Queries, result buffering, and transaction control run on that worker. A cancelled caller waits for in-flight work before cleanup. The server may complete a statement before control returns.
 
 ```dotenv
 DB_CONNECTION=redshift
@@ -36,31 +74,29 @@ DB_REDSHIFT_SSLMODE=verify-full
 DB_REDSHIFT_TIMEOUT=30
 ```
 
-`verify-full` is the default; `verify-ca` is also supported. `DB_REDSHIFT_TIMEOUT=null` disables the socket timeout. IAM adds `DB_REDSHIFT_IAM`, `DB_REDSHIFT_REGION`, `DB_REDSHIFT_CLUSTER_IDENTIFIER`, `DB_REDSHIFT_DB_USER`, and optionally `DB_REDSHIFT_PROFILE`. Without an explicit profile, the connector uses its credential chain. Serverless adds `DB_REDSHIFT_IS_SERVERLESS`, `DB_REDSHIFT_SERVERLESS_WORK_GROUP`, and `DB_REDSHIFT_SERVERLESS_ACCT_ID`.
+TLS verification defaults to `verify-full` and also accepts `verify-ca`. `DB_REDSHIFT_TIMEOUT=null` disables the socket timeout. For IAM, configure `DB_REDSHIFT_IAM`, `DB_REDSHIFT_REGION`, `DB_REDSHIFT_CLUSTER_IDENTIFIER`, and `DB_REDSHIFT_DB_USER` as required for the deployment. An optional `DB_REDSHIFT_PROFILE` selects an AWS profile. Otherwise the connector uses its credential chain. For Redshift Serverless, use `DB_REDSHIFT_IS_SERVERLESS`, `DB_REDSHIFT_SERVERLESS_WORK_GROUP`, and `DB_REDSHIFT_SERVERLESS_ACCT_ID`.
 
-The connector is synchronous; Orionis runs connection, query, result, and transaction-control work on a worker reserved for each checked-out Core connection. Independent queries may use different workers; one transaction keeps its worker. Cancellation waits for in-flight operations before cleanup and does not guarantee aborting server work.
+| Capability | Application behavior |
+| --- | --- |
+| Transactions without savepoints | Use one transaction level. |
+| SELECT without row locks | `lockForUpdate()` and `sharedLock()` raise `QueryException` on compilation, including in nested or aggregate plans. |
+| DML without `RETURNING` | A server-generated identity omitted on insert is unavailable in `last_insert_id`. |
+| Native `IDENTITY(1,1)` | `.autoIncrement()` declares an identity. Supply a client-generated key when the caller needs it immediately. |
+| No traditional indexes | Omit index declarations. |
+| Informational primary, unique, and foreign keys | Design for enforcement elsewhere if the application requires uniqueness or referential rules. |
 
-| Redshift capability | Consequence |
-|---|---|
-| No savepoints | Do not nest transactions. |
-| No SELECT row locks | `lockForUpdate()` and `sharedLock()` raise `QueryException` at execution, including nested/aggregate plans. |
-| No DML `RETURNING` | Omitted server-generated identities are not returned in `last_insert_id`. |
-| `IDENTITY(1,1)` | `autoIncrement()` can create native identity, but a model needing its key immediately should use a client-generated key. |
-| No traditional indexes | Avoid index declarations. |
-| Informational PK/unique/FK | Do not rely on these declarations for exclusion or uniqueness. |
+`supportsUniqueConstraints()` returns `False` for Redshift. Database-backed cache, sessions, queues, authorization schema migrations, tracked seeders, and the scheduler database job store reject it because their storage relies on enforced keys or indexes.
 
-`supportsUniqueConstraints()` returns `False`. Database cache, database sessions, database queues, tracked seeders, and the scheduler database job store reject Redshift: they need enforced uniqueness and, for the scheduler, indexes. These restrictions do not prevent analytical queries or compatible models on Redshift.
+`db:show`, `db:table`, and `db:wipe` handle Redshift catalogs and qualified names. Size statistics use 1 MiB blocks reported by `SVV_TABLE_INFO`. Limited permissions and empty tables can leave sizes unknown. Constraint details describe catalog declarations.
 
-## Diagnostics, resources, and volume
+## Operate connections and validate deployments
 
-`db:show`, `db:table`, and `db:wipe` understand Redshift catalogs and qualified names. Size metrics use allocated 1 MB blocks; limited permissions or empty tables can leave sizes unknown. Displayed constraints are declarations, rather than enforcement guarantees.
+A standalone connection owns its lifecycle. Close it with `await connection.disconnect()`. Let the application close managed connections, and coordinate with other users before explicitly disconnecting a shared engine. [Connections](connections.md) describes manager cleanup. [Transactions](transactions.md) describes checkout ownership and cancellation.
 
-Engines initialize lazily and are reused. Close direct connections when finished; let application lifecycle close managed connections. Manager `disconnect(name=None)` closes all cached connections; a supplied name closes only that connection. Do not disconnect a shared service while other tasks use it.
+Read methods materialize complete results. For large reads, select the needed columns, filter, and paginate. Split large writes into batches sized for the deployment. Parameterized PostgreSQL batch inserts count rows returned by `RETURNING 1`, so the count can differ from the input size when a trigger suppresses a row. Raw SQL caches up to 256 parsed texts while binding each invocation's values separately.
 
-When closing all managed connections, the manager attempts every cached connection even if one fails. It preserves cancellation when present, otherwise the first close failure, and reports additional failures centrally. Concurrent closes of a blocking checkout or its worker share completion and wait for cancellation cleanup before returning.
+Differentiate driver initialization and query failures using the public exception classes. Record connection names, operation identifiers, elapsed time, and row counts without exposing credentials or values. Handle transactions requiring retries at the application boundary.
 
-Reads materialize full results. Filter, select columns, and paginate instead of designing a large exporter around assumed cursor streaming. Split large writes and remember each batch consumes memory. Distinguish configuration/driver errors from SQL failures; track latency, row counts, and business operations without exposing bound data. This layer does not guarantee automatic transaction retries.
+SQLite examples and dialect-compilation checks cover distinct behavior from integration tests on a server. Test DDL, locking, identities, constraints, and cancellation against the deployment's backend. The core's optional real-backend fixtures live under Git-ignored `tests/real_database` and use independent credentials and configuration.
 
-Independent operations use `engine.begin()` contexts and release their connection after each call; transactions retain their connection until nested levels finish. Parsed raw SQL uses an LRU cache of 256 texts without turning variable values into interpolated SQL. PostgreSQL batch inserts count rows returned by `RETURNING`, including differences when a trigger suppresses an input row.
-
-Campaigns using real credentials/servers belong under local Git-ignored `tests/real_database`, with configuration independent of `.env`. Their existence or historical references do not prove a current run. Changing `DB_CONNECTION` does not turn SQLite tests into coverage for every backend. Validate drivers, SQL, DDL, types, cancellation, and cleanup separately for each destination.
+[Module index](README.md) · [Español](../es/dialects-and-production.md)

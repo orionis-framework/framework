@@ -1,19 +1,21 @@
 # Routes, parameters and groups
 
-Declare routes at boot, usually in `routes/web.py` or `routes/api.py`. The `Route` facade requires a router registered in the application. Keep handlers and middleware classes in importable modules so cached routes can reconstruct them.
+Declare routes in the files registered by `Application.withRouting(web=..., api=..., websocket=...)`. Each argument accepts one path or a list of paths relative to the application root. The router provider binds the application router and pins the `Route` facade at boot. The route loader imports web files first, then API files, then the files configured for WebSockets. The selected file category establishes the middleware profile. A WebSocket file uses the web profile for its connection routes.
 
-## Building a small API
+## A small API
+
+Put this example in the configured API route file.
 
 ```python
-from orionis.http import Request, response
+from orionis.http import Response, response
 from orionis.support.facades import Route
 
 
-async def show_product(request: Request):
-    return response.json({"id": request.routeParam("product_id")})
+async def show_product(product_id: int) -> Response:
+    return response.json({"id": product_id})
 
 
-async def create_product():
+async def create_product() -> Response:
     return response.json({"created": True}, status_code=201)
 
 
@@ -26,41 +28,50 @@ Route.group(
 )
 ```
 
-The read URL is `/catalog/products/42`. A group takes already registered routes; it is neither a context manager nor a decorator. Include other `RouteGroup` objects to nest prefixes. `middleware`, `without_middleware` and `public` are group options; an explicit route-level `public` setting takes precedence over an inherited value. An empty group does not configure later declarations.
+A GET to `/catalog/products/42` returns `{"id":42}` with an integer ID. A POST to `/catalog/products` returns HTTP `201`. A group takes already registered `FluentRoute` objects and can contain other `RouteGroup` objects. The outer group prepends its prefix and middleware to all descendants. A group requires at least one member.
 
-## Converting parameters
+`middleware`, `without_middleware` and `public` are group options. An explicit route-level `.public()` or `.public(enabled=False)` has priority over inherited settings. For nested groups, the descendant group keeps its explicit public setting. At compilation, middleware is ordered application, outer group to inner group, then route. Exclusions apply to the whole stack, and repeated classes run once.
 
-| Syntax | Value and restriction |
+## Path parameters
+
+| Syntax | Value |
 |---|---|
-| `{name}` or `{name:str}` | Nonempty text without `/`. |
+| `{name}` or `{name:str}` | Nonempty text within one path segment. |
 | `{name:slug}` | Lowercase ASCII letters, digits and hyphens. |
-| `{name:int}` | Digits converted to `int`; negative signs do not match. |
-| `{name:uuid}` | Canonical UUID converted to `uuid.UUID`. |
+| `{name:int}` | An `int` from a sequence of digits. |
+| `{name:uuid}` | A `uuid.UUID` from a hyphenated UUID. |
 
-`request.routeParam("name")` returns one value and `routeParams()` returns the mapping. A value outside its pattern does not match; this is separate from body validation. The current registry has no `float`, `path` or optional parameter converters.
+Orionis passes converted path parameters to the action as keyword arguments. Accept each parameter by its declared name or capture them with `**kwargs`. In middleware or when working with `Request`, use `request.routeParam("name")` for one converted value and `request.routeParams()` for all of them. Route patterns and conversions determine whether the URL matches. Validate payloads separately with [requests and validation](requests-and-validation.md).
 
-## Actions, names and middleware
+## Registration helpers
 
-Available helpers are `get`, `post`, `put`, `patch`, `delete` and `query`. `query` declares the HTTP `QUERY` method; it does not append URL query parameters. `view(path, template)` creates a GET template route. `websocket` and `hub` register connections independently of HTTP routes.
+- `get`, `post`, `put`, `patch` and `delete` register HTTP actions. `query` registers the HTTP `QUERY` method for a body-bearing read. URL query parameters are read from `Request`.
+- `view(path, template)` registers a GET route that renders a template. `auth()` registers built-in web authentication routes and accepts optional login, registration and password recovery controllers. Call it once from a web route file.
+- `websocket` and `hub` register connection routes in a separate dispatch table. See [WebSockets and Hubs](websockets.md).
+- An action can be a function, an invokable class or `[Controller, "method"]`. A deferred controller action must be set with `.action(Controller, "method")` before compilation. The builder also exposes `.name(...)`, `.prefix(...)`, `.middleware(...)`, `.withOutMiddleware(...)` and `.public()`. A name is compiled route metadata.
 
-An action may be a function, an invokable class or `[Controller, "method"]`. Builders support `.name(...)`, `.prefix(...)`, `.middleware(...)`, `.withOutMiddleware(...)` and `.public()`. Preserve the internal capital in `withOutMiddleware`; the group option is `without_middleware`.
+Extend the API file above to require a token for another route.
 
 ```python
 from orionis.auth.middleware import AuthenticateTokenMiddleware
 
-Route.get("/private/product/{product_id:int}", show_product).middleware(
+Route.get("/private/products/{product_id:int}", show_product).middleware(
     AuthenticateTokenMiddleware
 )
 ```
 
-Route names support identification and URL generation by services that consume the router.
+## Dispatch, fallback and caching
 
-## Conflicts, fallback and caching
+The compiler rejects duplicate static routes for a method, conflicting names and dynamic patterns with the same structure for a method. Static paths use direct lookup. Dynamic patterns are ordered by specificity. The default GET registrations for `/favicon.ico`, `/robots.txt` and `/sitemap.xml` are replaceable at the same paths.
 
-Static routes use direct lookup; dynamic paths are compiled and ordered by specificity. Static conflicts, ambiguous dynamic structures, incompatible names and unfinished actions fail during registration or compilation. Only one fallback is allowed, using `Route.fallback(handler)`. A method mismatch is handled separately from a missing path.
+GET supplies HEAD automatically. Ordinary OPTIONS returns HTTP `200` and lists available methods in `Allow`, including HEAD for GET and OPTIONS for a recognized path. Introspection requires path converters to succeed. When QUERY is available, the response includes `Accept-Query: application/json, application/x-www-form-urlencoded`. For an unmatched path, `Allow` is empty or lists `GET, HEAD, OPTIONS` if a fallback exists. CORS preflight follows the separate policy described in [middleware and security](middleware-and-security.md).
 
-An `OPTIONS` response and the `Allow` header on a `405` response list methods whose complete parameter conversion succeeds. A regex match rejected by its converter, such as an oversized integer, is not an available route. GET also permits HEAD; OPTIONS is included for recognized paths.
+A method mismatch goes through HTTP `405` handling and the kernel attaches `Allow` to a resulting `405` response. Register one fallback for unmatched requests with `Route.fallback(handler)`. The handler must return `Response` and choose its status, such as `404`.
 
-The default GET favicon, robots and sitemap routes can be replaced by declaring the same path. Do not rely on overwriting ordinary routes. In compiled mode, keep classes and functions importable by name; lambdas and local classes are not a portable cache contract. The cache carries a version and rejects incompatible data.
+Compiled applications can restore routes directly from a versioned cache. Keep handlers and middleware importable by name from stable modules so their cached references can be resolved. On a cache miss or version mismatch, the loader imports the configured route files and compiles their declarations.
 
-Evidence: [router](../../routes/router.py), [builder](../../routes/fluent.py), [converters](../../routes/params_types.py), [compiler](../../routes/route_compiler.py), [cache](../../routes/route_cache.py). Tests: [nesting](../../../../tests/http/routes/test_nested_routing.py), [runtime](../../../../tests/http/routes/test_routing_runtime.py), [collisions](../../../../tests/http/routes/test_route_compiler.py). Continue with [input](requests-and-validation.md).
+## Related documentation and source
+
+See the [HTTP API reference](api-reference.md), [request lifecycle](request-lifecycle.md) and [authentication guide](../../../auth/docs/en/README.md).
+
+Implementation is in the [router provider](../../routes/provider.py), [route loader](../../routes/loader.py), [builder](../../routes/fluent.py), [compiler](../../routes/route_compiler.py), [resolver](../../routes/route_resolver.py) and [cache](../../routes/route_cache.py). Tests cover [nested routes](../../../../tests/http/routes/test_nested_routing.py), [route resolution](../../../../tests/http/routes/test_routing_runtime.py) and [compiler conflicts](../../../../tests/http/routes/test_route_compiler.py).

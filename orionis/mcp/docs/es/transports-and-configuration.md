@@ -1,6 +1,8 @@
-# Transportes HTTP, STDIO y configuración
+# HTTP, STDIO y configuración
 
-Registra una clase Server durante el boot con la facade `Mcp`. `web(path, server)` crea una ruta POST API nativa y devuelve su builder; admite paths fijos sin parámetros, query ni fragmento. `local(name, server)` registra un handle explícito con letras, dígitos, punto, guion o underscore. No permite iniciar módulos arbitrarios por nombre proporcionado por un cliente.
+## Registrar los endpoints antes del arranque
+
+Coloca las declaraciones en un archivo de rutas de IA como `routes/ai.py` y selecciónalo en el arranque con `app.withRouting(ai="routes/ai.py")`. El proveedor carga esos archivos al iniciar la aplicación. Este ejemplo registra una herramienta de saludo a través de una ruta API y un identificador local explícito.
 
 ```python
 from orionis.mcp import McpResponse, Server, Tool
@@ -13,12 +15,16 @@ class GreetInput(Schema):
 
 
 class GreetTool(Tool[GreetInput, str]):
+    name = "greet"
+    description = "Return a greeting."
+
     def handle(self, payload: GreetInput) -> McpResponse:
         return McpResponse.structured(f"Hello, {payload.name}!")
 
 
 class ApplicationServer(Server):
     name = "Application"
+    version = "1.0.0"
     tools = (GreetTool,)
 
 
@@ -26,63 +32,107 @@ Mcp.web("/mcp/application", ApplicationServer)
 Mcp.local("application", ApplicationServer)
 ```
 
-Este bloque necesita una aplicación inicializada. Añade middleware API de autenticación al builder web cuando todo el servidor deba estar protegido. La resolución de identidad no exige automáticamente credenciales; los hooks `authorize` siguen protegiendo operaciones.
+`Mcp.web(path, server)` devuelve el constructor de una ruta POST nativa. Usa una ruta fija y mantén también fijos sus prefijos. `Mcp.local(name, server)` registra un identificador para STDIO. El identificador comienza con una letra ASCII o un dígito, tiene hasta 128 caracteres y admite letras ASCII, dígitos, puntos, guiones y guiones bajos. Inicia un identificador registrado por proceso STDIO. Consulta [servidores y herramientas](servers-and-tools.md) y la [referencia de API](api-reference.md).
 
-## Contrato HTTP real
+## Enviar una petición HTTP
 
-El transporte exige POST, un único `Content-Type: application/json` y Accept que incluya explícitamente `application/json` y `text/event-stream` con calidad positiva. Una respuesta finita utiliza JSON; progreso/suscripción puede usar SSE. El protocolo de este checkout refleja metadata del envelope en cabeceras:
+Este checkout admite la revisión MCP `2026-07-28`. Usa el método sin estado `server/discover` para consultar los metadatos y las capacidades del servidor. Cada petición incluye su versión y las capacidades que declara el cliente.
 
-```http
-POST /mcp/application HTTP/1.1
-Content-Type: application/json
-Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2026-07-28
-MCP-Method: tools/call
-MCP-Name: greet
+| Entrada | Requisito |
+| --- | --- |
+| Método | `POST` para los mensajes MCP. |
+| `Content-Type` | Una única cabecera con el tipo de medio `application/json`. |
+| `Accept` | Incluye explícitamente `application/json` y `text/event-stream` con calidad positiva. |
+| `MCP-Protocol-Version` y `MCP-Method` | Coinciden con `params._meta["io.modelcontextprotocol/protocolVersion"]` y el `method` de JSON-RPC. |
+| `MCP-Name` | Coincide con `params.name` para `tools/call` o `prompts/get`, o con `params.uri` para `resources/read`. |
+| `MCP-Param-<name>` | Coincide con los argumentos presentes que tengan la anotación `x-mcp-header` en el esquema de entrada compilado. La anotación se aplica a propiedades primitivas alcanzables estáticamente. |
+
+Ejecuta esta comprobación con `await` en una prueba con la aplicación registrada y su ciclo de vida ASGI activo. El transporte ASGI de HTTPX llama a la aplicación dentro del mismo proceso y no abre un puerto. El argumento `json=` establece `Content-Type: application/json`.
+
+```python
+from httpx import ASGITransport, AsyncClient
+
+from orionis import Application
+
+
+async def check_http(app: Application) -> None:
+    version = "2026-07-28"
+    headers = {
+        "Accept": "application/json, text/event-stream",
+        "MCP-Protocol-Version": version,
+        "MCP-Method": "tools/call",
+        "MCP-Name": "greet",
+    }
+    body = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "greet",
+            "arguments": {"name": "Ada"},
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": version,
+                "io.modelcontextprotocol/clientCapabilities": {},
+            },
+        },
+    }
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://127.0.0.1",
+    ) as client:
+        response = await client.post("/mcp/application", headers=headers, json=body)
+    assert response.status_code == 200
+    assert response.json()["result"]["structuredContent"] == "Hello, Ada!"
 ```
 
-El cuerpo correspondiente reutiliza la herramienta del [primer capítulo](servers-and-tools.md):
+Las respuestas finitas usan JSON. Las llamadas con streaming y las suscripciones usan SSE. Las notificaciones HTTP sin identificador de petición reciben un `202` vacío tras validar HTTP y el sobre JSON-RPC. Las cabeceras reflejadas se exigen en peticiones con identificador. El tipo MIME del contenido de un recurso permanece dentro del resultado JSON-RPC. Consulta [respuestas y contenido](responses-and-content.md) y [streaming y suscripciones](advanced-workflows.md).
+
+## Proteger el endpoint HTTP
+
+Configura `mcp.allowed_origins` con los orígenes serializados de tus clientes de navegador de confianza. Si la petición incluye `Origin`, debe contener una única coincidencia exacta. Las entradas constan de esquema, host y puerto opcional. Usa `[]` para rechazar todas las peticiones que lleven la cabecera Origin. El control de origen admite las peticiones sin esa cabecera. Aplica por separado la lista de hosts permitidos, la política CORS y la autenticación HTTP de la aplicación. Añade middleware de autenticación API al constructor de rutas cuando el endpoint exija credenciales y aplica los hooks de autorización para restringir operaciones individuales.
+
+La política del endpoint MCP comprueba el origen antes del manejador HTTP y también se aplica al preflight. Convierte los errores HTTP ordinarios a JSON de protocolo y conserva cabeceras como `Allow` o `WWW-Authenticate` cuando corresponda. Con un origen permitido y una política CORS compatible, la capa HTTP puede responder al preflight. Consulta la [guía de seguridad HTTP](../../../http/docs/es/middleware-and-security.md) y la [guía de autenticación](../../../auth/docs/es/README.md) para configurar las políticas compartidas.
+
+## Usar STDIO
+
+Desde la raíz de la aplicación configurada, lista los identificadores disponibles o inicia el identificador explícito `application`. Los generadores son `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource` y `make:mcp-prompt`.
+
+```shell
+python -B reactor mcp:list
+python -B reactor mcp:start application
+```
+
+El cliente escribe un mensaje JSON-RPC UTF-8 por línea en stdin. Por ejemplo, envía esta petición de descubrimiento seguida de un salto de línea.
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"greet","arguments":{"name":"Ada"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 ```
 
-El protocolo exige coincidencia entre cabeceras y cuerpo para versión, método y nombre/URI de primitivas. Los parámetros anotados `x-mcp-header` requieren además cabeceras `MCP-Param-<name>` compatibles; solo se permiten propiedades primitivas alcanzables estáticamente. Datos binarios/MIME de un recurso no cambian el Content-Type JSON del envelope.
+Reserva stdout para los mensajes del protocolo y envía los diagnósticos a stderr. STDIO admite notificaciones de cancelación para peticiones activas y comparte el dispatcher con HTTP. La respuesta se escribe y se vacía como una línea completa, incluso cuando el flujo de salida solo admite escrituras parciales. El transporte informa de un fallo si la salida deja de aceptar bytes.
 
-Una cabecera Origin ausente está permitida. Si aparece debe coincidir exactamente con `allowed_origins`, lista de orígenes HTTP(S) validados. No hay wildcard ni excepción implícita de mismo origen. Bootstrap utiliza `CORS_ALLOW_ORIGINS`; CORS HTTP o WebSocket pueden tener reglas diferentes. Se rechaza origen, método o media type antes de leer un cuerpo grande.
+## Configurar los límites de trabajo
 
-`allowed_origins` utiliza una `list[str]` independiente por instancia. Si
-`CORS_ALLOW_ORIGINS` no está definida, el archivo editable
-[config/mcp.py](../../../../config/mcp.py) proporciona el origen del inspector MCP de
-Orionis. El núcleo `McpConfig` conserva `[]` como predeterminado, sin incorporar URLs
-de la aplicación. Define la variable de entorno o edita la lista del bootstrap para
-reemplazar ese valor; una lista vacía explícita rechaza cualquier Origin presente.
-Cada entrada contiene solo esquema, host y puerto opcional, sin ruta ni barra final.
+Pasa los ajustes con `app.withConfigMcp(...)` antes del arranque o edita la [configuración de la aplicación de ejemplo](../../../../config/mcp.py). El `McpConfig` del núcleo lee sus propios valores predeterminados. La aplicación de ejemplo usa las mismas variables de entorno y proporciona el origen de Orionis MCP Inspector si `CORS_ALLOW_ORIGINS` no está definido. La lista de orígenes se copia. El proveedor acepta un `McpConfig`, un mapa con la configuración o `None` para los valores predeterminados. Los demás tipos fallan en la validación aunque su valor sea falsy.
 
-## STDIO y consola
+| Campo | Variable de entorno | Valor predeterminado |
+| --- | --- | --- |
+| `max_request_size` | `MCP_MAX_REQUEST_SIZE` | `HTTP_MAX_BODY_SIZE` o 1 MiB |
+| `max_concurrent_requests` | `MCP_MAX_CONCURRENT_REQUESTS` | `HTTP_MAX_CONCURRENT_REQUESTS` o 32 |
+| `default_page_size` | `MCP_DEFAULT_PAGE_SIZE` | 50 |
+| `max_page_size` | `MCP_MAX_PAGE_SIZE` | 100 |
+| `max_response_size` | `MCP_MAX_RESPONSE_SIZE` | 4 MiB |
+| `max_metadata_size` | `MCP_MAX_METADATA_SIZE` | 64 KiB |
+| `subscription_buffer_size` | `MCP_SUBSCRIPTION_BUFFER_SIZE` | 64 |
+| `max_subscriptions` | `MCP_MAX_SUBSCRIPTIONS` | 1024 |
+| `max_resource_subscriptions` | `MCP_MAX_RESOURCE_SUBSCRIPTIONS` | 64 |
+| `subscription_keepalive` | `MCP_SUBSCRIPTION_KEEPALIVE` | 15 segundos |
+| `tool_search_max_results` | `MCP_TOOL_SEARCH_MAX_RESULTS` | 20 |
+| `tool_search_max_calls` | `MCP_TOOL_SEARCH_MAX_CALLS` | 5 |
+| `tool_search_max_output_bytes` | `MCP_TOOL_SEARCH_MAX_OUTPUT_BYTES` | 256 KiB |
+| `allowed_origins` | `CORS_ALLOW_ORIGINS` | `[]` en el núcleo. La aplicación de ejemplo usa el origen del Inspector. |
 
-Inicia un handle registrado con `python -B reactor mcp:start application`; `python -B reactor mcp:list` muestra servidores. Los generadores son `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource` y `make:mcp-prompt`. Los comandos se ejecutan en el contexto de la aplicación configurada.
+Los límites numéricos deben ser positivos, el intervalo de keepalive debe ser finito y el tamaño de página predeterminado debe caber en el máximo. El límite de concurrencia del endpoint HTTP incluye los flujos de respuesta activos hasta su cierre. La capa HTTP mantiene sus propios límites de peticiones y concurrencia. MCP responde con `413` cuando la petición excede el tamaño permitido y con `503` cuando se agota la capacidad. Los ciclos de cierre de HTTP y CLI ejecutan el hook de apagado registrado por el gestor.
 
-STDIO usa mensajes JSON por línea; stdout se reserva exclusivamente para frames y diagnósticos van a stderr. El transporte acota lectura y concurrencia, admite cancelación por notificación y usa el mismo dispatcher que HTTP. No imprimas logging convencional en stdout dentro de handlers.
+La implementación y las pruebas incluyen el [gestor](../../manager.py), el [transporte HTTP](../../transport/http.py), la [validación de cabeceras](../../transport/headers.py), el [transporte STDIO](../../transport/stdio.py), las [pruebas de política HTTP](../../../../tests/mcp/transport/test_kernel_policy.py) y las [pruebas de STDIO](../../../../tests/mcp/transport/test_stdio.py).
 
-La salida solo se confirma después de escribir y vaciar el frame completo, incluso si un stream sin buffer admite escrituras parciales. Si no acepta ningún byte, falla explícitamente; el transporte no descarta el resto ni reintenta indefinidamente una salida bloqueada.
-
-## Presupuestos
-
-El provider acepta un `McpConfig`, un mapping de configuración o `None` para usar valores predeterminados. Un valor falsy de otro tipo (`False`, `0`, `""` o `[]`) es inválido y falla antes de registrar servicios; no selecciona defaults silenciosamente.
-
-| Variable | Predeterminado |
-|---|---:|
-| `MCP_MAX_REQUEST_SIZE` | `HTTP_MAX_BODY_SIZE` o 1 MiB |
-| `MCP_MAX_CONCURRENT_REQUESTS` | `HTTP_MAX_CONCURRENT_REQUESTS` o 32 |
-| `MCP_DEFAULT_PAGE_SIZE`, `MCP_MAX_PAGE_SIZE` | 50, 100 |
-| `MCP_MAX_RESPONSE_SIZE`, `MCP_MAX_METADATA_SIZE` | 4 MiB, 64 KiB |
-| `MCP_SUBSCRIPTION_BUFFER_SIZE`, `MCP_MAX_SUBSCRIPTIONS` | 64, 1024 |
-| `MCP_MAX_RESOURCE_SUBSCRIPTIONS` | 64 |
-| `MCP_SUBSCRIPTION_KEEPALIVE` | 15 segundos |
-| `MCP_TOOL_SEARCH_MAX_RESULTS`, `MCP_TOOL_SEARCH_MAX_CALLS` | 20, 5 |
-| `MCP_TOOL_SEARCH_MAX_OUTPUT_BYTES` | 256 KiB |
-
-Todos los presupuestos numéricos son positivos y página default no puede superar máximo. La admisión del transporte incluye streams hasta cerrarlos. El manager ofrece `getWebServer`, `getLocalServer`, `servers`, `dispatchHttp`, `startLocal` y `shutdown`; normalmente la integración administra dispatch/cierre. Sobrecarga, request inválido y respuesta demasiado grande fallan de forma explícita, sin cola ilimitada.
-
-Evidencia: [manager](../../manager.py), [HTTP](../../transport/http.py), [cabeceras](../../transport/headers.py), [STDIO](../../transport/stdio.py), [config](../../../../config/mcp.py). Pruebas: [HTTP](../../../../tests/mcp/transport/test_http.py), [cabeceras](../../../../tests/mcp/transport/test_headers.py), [STDIO](../../../../tests/mcp/transport/test_stdio.py), [desconexión](../../../../tests/mcp/transport/test_disconnect.py).
+[Índice del módulo](README.md) · [English](../en/transports-and-configuration.md)

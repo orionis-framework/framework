@@ -1,0 +1,61 @@
+# Orionis View
+
+> Server-side Jinja2 rendering. Use the HTTP-facing factory for responses,
+> the async engine for HTML strings, and the environment to register shared
+> helpers. Neither `orionis.view` nor `orionis.view.contracts` is an import
+> barrel: use the public facade or the contracts' defining modules.
+
+## Minimal application pattern
+
+In the configured views directory, create `reports/summary.html`:
+
+```html
+<h1>{{ title }}</h1>
+```
+
+In a booted application:
+
+```python
+from orionis.support.facades import View
+
+
+async def summary(title: str):
+    return await View.make("reports.summary", title=title)
+```
+
+## Architecture and rules
+
+- `ViewServiceProvider` binds environment, engine and factory as singletons;
+  boot installs globals, filters, CSRF extension and pins the facade.
+  Import `IViewFactory`, `IViewEngine` or `IViewEnvironment` from
+  `orionis.view.contracts.factory`, `.engine` or `.environment` respectively.
+- `View.make` / `response.view` are synchronous: configure a `PendingView`
+  then await it for `HTMLResponse`. `await engine.render(name, context)`
+  returns `str`. Use `Route.view(path, view)` to register a controllerless GET
+  route; it does not render immediately. Do not invent a synchronous renderer.
+- Without `/`, dots become directory separators and `.html` is appended.
+  Use `users.profile` or `users/profile.html`; do not pass `users.profile.html`.
+  Jinja includes and layout names use real loader paths with extensions.
+- Use `context={...}` for reserved names; keyword variables override mapping
+  entries. Pending flash applies before rendering; response mutations replay
+  afterwards. Repeated awaits render again. Do not share pending objects,
+  store request data on singleton globals, or rely on rollback of flash.
+- Register filters/tests/globals/extensions at boot. Application autoescape
+  defaults on; the internal pages prefix always enables it. Use trusted
+  templates only. Markdown is not a sanitizer and the `json` filter may fall
+  back to ordinary text. The CSRF helper reads a session token, not issues one.
+- Configuration is `view.paths`, `cache_size`, `cache_path`, `auto_reload`,
+  `autoescape` in the view section. Template and bytecode caches are not
+  response caches. `await engine.warmup(*names)` prepares explicitly listed
+  templates, not a dependency graph. Nested Jinja loading can still block.
+- Distinguish missing top-level views, render-time errors, queue saturation
+  and invalid HTTP options. Use the documented exception types and causes;
+  do not rely on private caches, global-builder functions or worker internals.
+
+## Documentation map
+
+- [Rendering templates](en/rendering-templates.md): facade, factory, text-only rendering, forms and response chaining.
+- [Template language](en/template-language.md): layouts, helpers, escaping and missing request/session behavior.
+- [Configuration and extensions](en/configuration-and-extensions.md): settings, precedence, warmup and extension registration.
+- [API reference](en/api-reference.md): public signatures, lifecycle, return types and errors by stage.
+- [Manual en español](es/README.md): equivalent guides in Spanish.

@@ -1,0 +1,62 @@
+# orionis.environment
+
+> Orionis Framework module for typed process-environment reads and updates backed by one selected dotenv file. Available before application bootstrap. Requires Python 3.14 or later and uses python-dotenv, installed with Orionis.
+
+### Architecture
+
+- `Env` and `env()` use a shared `DotEnv` singleton. Its first successful initialization selects the backing file, usually `.env` in the current working directory. The file is created if missing and its parent exists.
+- `DotEnv` reads current values from `os.environ` and retains a separate file snapshot. It uses python-dotenv for file syntax and interpolation, then applies Orionis type conversion when values are read.
+- `EnvironmentCaster` parses and serializes explicit type prefixes. Foundation configuration reads environment values during bootstrap and validates them for application services.
+
+### Public entry points
+
+- Import `Env` and `env` from `orionis.environment`. Use `Env.get(key, default=None)` or `env(key, default=None)` for a typed lookup.
+- Use `Env.set(key, value, type_hint=None, *, only_os=False)` and `Env.unset(key, *, only_os=False)`. Use `Env.all()` for the cached file entries and `Env.reload()` to re-read the selected file.
+- Import `DotEnv` from `orionis.environment.core.dot_env` to select an explicit path on first use. Import `EnvironmentCaster` from `orionis.environment.dynamic.caster` and `EnvironmentValueType` from `orionis.environment.enums` for typed conversion.
+- Import `SecureKeyGenerator` from `orionis.environment.key.key_generator`. Its `generate()` method defaults to AES-256-GCM and returns a `base64:` key string without persisting it.
+
+### Operational rules for coding agents
+
+- Validate public lookup and mutation names against `[A-Z][A-Z0-9_]*`. The lookup default applies only to an absent key. Present blank and null values may resolve to `None`. Propagate or handle invalid typed values explicitly.
+- Stored type prefixes include `str:`, `int:`, `float:`, `bool:`, `list:`, `dict:`, `tuple:`, `set:`, `path:`, and `base64:`. Use `str:` in stored values to preserve text that looks like a literal or another prefix. Collection syntax uses Python literals.
+- File assignments override existing process entries on load and reload. Reload refreshes the file cache and leaves process values for keys removed from the file. `PYTHON_DOTENV_DISABLED` suppresses automatic process publication while the file still loads into the cache.
+- `get()` can see process-only mutations. `all()` reflects the file snapshot. `only_os=True` restricts the requested mutation after initialization. Run examples that choose or write a file in a fresh process with a disposable path.
+- File I/O is synchronous and operations are coordinated within one process. Coordinate external file edits separately. Treat updates to the process environment and reconfiguration of already-started services as separate operations.
+- Use the public interfaces and check the typed-conversion and persistence guides for boundary cases. Base64 encodes values. Keep secrets and full configuration snapshots out of logs.
+
+### Minimal example
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from orionis.environment import Env, env
+from orionis.environment.core.dot_env import DotEnv
+
+
+key = "ORIONIS_EXAMPLE_WORKERS"
+with TemporaryDirectory() as directory:
+    DotEnv(str(Path(directory) / "example.env"))
+
+    Env.set(key, 4, "int")
+    Env.set(key, 8, "int", only_os=True)
+    assert env(key) == 8
+    assert Env.all()[key] == 4
+
+    Env.unset(key)
+    assert env(key, 2) == 2
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Architecture, prerequisites, and entry points.
+- [Typed configuration](en/typed-configuration.md): Defaults, inference, escaping, and explicit types.
+- [Dotenv operations](en/operations-and-reference.md): File selection, loading precedence, mutation, and reload.
+- [API reference](en/api-reference.md): Imports, signatures, errors, and key generation.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Arquitectura, requisitos y puntos de entrada.
+- [Configuración tipada](es/typed-configuration.md): Valores predeterminados, inferencia y prefijos de tipo.
+- [Operaciones con dotenv](es/operations-and-reference.md): Selección de archivo, precedencia, cambios y recarga.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, errores y generación de claves.

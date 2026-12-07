@@ -1,11 +1,12 @@
-# Streaming y eventos del servidor
+# Streaming y eventos enviados por el servidor
 
-Un stream evita construir un cuerpo completo en memoria y permite entregar resultados a medida que se producen. Úsalo para exportaciones o progreso. No elimina el costo de producir datos, la capacidad de conexiones ni los límites del servicio remoto.
+Devuelve `response.stream()` para enviar un cuerpo por partes o `response.eventStream()` para publicar un flujo unidireccional de eventos enviados por el servidor (SSE). Ambos empiezan a consumir el origen cuando se envía la respuesta. Devuelve la respuesta desde un [handler de ruta](routing.md) para que el adaptador del servidor la entregue.
 
-## Entregar bytes progresivamente
+## Enviar bytes por partes
 
 ```python
 import asyncio
+
 from orionis.http import response
 
 
@@ -14,52 +15,65 @@ async def export_rows():
     yield b"1,Ada\n"
 
 
-async def example():
+async def example() -> None:
     result = response.stream(export_rows(), media_type="text/csv")
-    assert (
-        b"".join([chunk async for chunk in result.getStream()]) == b"id,name\n1,Ada\n"
+    assert b"".join([chunk async for chunk in result.getStream()]) == (
+        b"id,name\n1,Ada\n"
     )
 
 
 asyncio.run(example())
 ```
 
-`stream()` admite iterables síncronos y asíncronos de bytes. Un generador que produce `str` es inválido para esta API. Codifica cada fragmento con la codificación escogida. Un generador síncrono puede necesitar ejecución delegada durante el envío: mantén claro dónde ocurre el trabajo bloqueante.
+`stream()` acepta iterables de bytes síncronos y asíncronos. Codifica las cadenas antes de entregarlas. Usa un productor asíncrono para E/S asíncrona. Ambos adaptadores avanzan los iteradores síncronos en el bucle de eventos, de modo que una lectura bloqueante dentro de `next()` puede detener otras peticiones. Si partes de un origen bloqueante, espera cada lectura de forma asíncrona y acota cualquier cola entre el productor y el emisor.
 
-## Publicar progreso como SSE
+## Publicar eventos
 
 ```python
+import asyncio
+
 from orionis.http import ServerSentEvent, response
 
 
 async def progress_events():
-    for step in range(3):
-        yield ServerSentEvent(event="progress", id=str(step), data=str(step))
+    yield ServerSentEvent(comment="starting")
+    yield ServerSentEvent(event="progress", id="7", retry=1500, data="ready\nsaved")
 
 
-async def progress():
-    return response.eventStream(progress_events())
+async def example() -> None:
+    result = response.eventStream(progress_events())
+    stream = result.getStream()
+    try:
+        frames = [frame async for frame in stream]
+    finally:
+        await stream.aclose()
+
+    assert result.getHeader("content-type") == ["text/event-stream; charset=utf-8"]
+    assert frames == [
+        b": starting\n\n",
+        b"event: progress\nid: 7\nretry: 1500\ndata: ready\ndata: saved\n\n",
+    ]
 
 
-frame = ServerSentEvent(event="progress", id="7", retry=1500, data="ready").encode()
-assert b"event: progress\n" in frame
-assert frame.endswith(b"\n\n")
+asyncio.run(example())
 ```
 
-`eventStream()` acepta strings y `ServerSentEvent`. El tipo configura `text/event-stream` y encabezados para evitar buffering incompatible; no necesitas construir manualmente el framing. `data` multilineal produce una línea `data:` por línea. `event` e `id` rechazan saltos de línea; `retry` requiere entero no negativo. `comment` permite un comentario/keepalive.
+`eventStream()` acepta cadenas, que se convierten en tramas con solo datos, e instancias de `ServerSentEvent`. Sus cabeceras por defecto son `Content-Type: text/event-stream; charset=utf-8`, `Cache-Control: no-cache` y `X-Accel-Buffering: no`. Comprueba la entrega a través del proxy, que puede almacenar las tramas en un búfer por su cuenta.
 
-Un `id` identifica un evento; este módulo no guarda eventos ni reconstruye automáticamente el historial al reconectar. Si necesitas reanudación, conserva una secuencia en un servicio durable y valida el cursor recibido. No confundas `retry` con un reintento del productor en el servidor.
+Los argumentos por nombre `data`, `event`, `id` y `comment` aceptan cadenas. Los saltos de línea dividen `data` o `comment` en varias líneas. `event` e `id` rechazan los saltos de línea, e `id` también rechaza NUL. `retry` acepta un entero no negativo en milisegundos e indica al cliente cuándo reconectar. Para mantener una conexión inactiva, emite comentarios periódicos desde el productor. Si necesitas reanudar el flujo, guarda los eventos en tu aplicación y valida el `Last-Event-ID` recibido antes de reproducirlos.
 
-## Cancelación y cierre
+## Entrega, desconexión y cierre
 
-La lectura es perezosa y se ajusta al ritmo de envío. Usa `try/finally` en productores que abren cursores, archivos o suscripciones. Las pruebas de los adaptadores cubren desconexión, cancelación y cierre de iteradores. No absorbas `CancelledError` y dejes el productor ejecutándose. Si el recurso tiene `aclose()`, su limpieza debe completarse antes de liberar el scope.
+| Comportamiento | ASGI | Granian RSGI |
+| --- | --- | --- |
+| Control del ritmo | Espera cada mensaje del cuerpo mediante `send` antes de pedir el siguiente fragmento. | Espera `send_bytes()` antes de pedir el siguiente fragmento. |
+| Desconexión SSE | Vigila `http.disconnect` en `receive`. | Espera `HTTPProtocol.client_disconnect()`. |
+| HEAD | Envía las cabeceras y un cuerpo vacío y cierra el origen sin iterarlo. | Envía las cabeceras y un cuerpo vacío y cierra el origen sin iterarlo. |
 
-HEAD no consume el stream de respuesta, pero invoca su `aclose()` cuando existe. Si falla la admisión del emisor SSE o del monitor de desconexión, se cierran las coroutines no programadas y se cancela y espera cualquier emisor admitido antes de propagar el fallo.
+SSE tiene su propio observador de desconexiones. `HTTP_MONITOR_DISCONNECTS` controla la supervisión de peticiones HTTP ordinarias, incluido un flujo de bytes enviado como respuesta ordinaria. Una desconexión SSE cancela la tarea de envío y espera su finalización. Si falla la creación de tareas, el adaptador también cierra las corrutinas que quedaron sin programar y libera el emisor que pudo haber arrancado.
 
-Una fuente síncrona también transfiere el cierre de su iterador al wrapper de la respuesta. Su hook de cierre se ejecuta al agotarse, fallar el envío o procesar HEAD, incluso si el wrapper nunca empezó a iterarse.
+Usa `try/finally` dentro del productor para archivos, cursores o suscripciones abiertos durante la iteración. Si adquieres un recurso antes de iterar, proporciona al origen un método explícito `close()` o `aclose()` para que HEAD pueda liberarlo. Python no ejecuta el cuerpo de un generador que nunca empezó. Al encargarse de la entrega, el adaptador cierra el origen o el iterador activo antes de salir, incluso si falla el envío. Si consumes `getStream()` directamente y dejas de leer, llama al método de cierre disponible. Deja que `asyncio.CancelledError` se propague una vez terminada la limpieza.
 
-`HTTP_MONITOR_DISCONNECTS` controla monitoreo adicional para solicitudes HTTP ordinarias; SSE/WebSocket y políticas de endpoint pueden tener mecanismos propios. Verifica el adapter utilizado y la configuración de tu despliegue. Un proxy puede seguir agrupando salida aun cuando la aplicación entregue chunks; prueba el flujo completo.
+Un fallo del productor después de enviar las cabeceras termina el flujo en el transporte. Ante un problema recuperable, el productor puede emitir un registro de error válido para el protocolo del flujo.
 
-Los errores previos al envío pueden convertirse en una respuesta normal. Tras enviar encabezados, comunica un error mediante el protocolo del stream o termina la conexión; no prometas cambiar a un JSON 500. El trabajo de fondo no debe depender de mantener objetos del request después de su limpieza.
-
-Evidencia: [SSE](../../sse.py), [respuestas](../../responses.py), [streams](../../adapters/response/streams.py). Pruebas: [SSE](../../../../tests/http/test_sse.py), [ciclo SSE](../../../../tests/http/adapters/test_sse_lifecycle.py), [kernel SSE](../../../../tests/http/test_sse_kernel.py). Para bidireccionalidad consulta [WebSocket](websockets.md).
+Consulta la [referencia de la API HTTP](api-reference.md) y la [guía de WebSocket](websockets.md). La entrega se implementa en el [adaptador ASGI](../../adapters/response/asgi.py) y el [adaptador RSGI](../../adapters/response/rsgi.py) y se verifica con las [pruebas de ciclo de vida SSE](../../../../tests/http/adapters/test_sse_lifecycle.py).

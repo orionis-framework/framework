@@ -1,21 +1,17 @@
-# Introspection and metaprogramming
+# Introspection and discovery
 
-## Overview
+Use the introspection module to inspect Python code during framework startup or in tooling. Its reflection wrappers expose names, members, and signatures. The container uses dependency metadata for invocation, while application startup and console commands can use module discovery.
 
-This package wraps Python inspection in purpose-built APIs used throughout Orionis. It can classify a value, reflect a function, abstract or concrete class, instance, or importable module, split members by visibility and execution kind, discover Python modules, load classes, and translate callable parameters into dependency metadata.
-
-The public package exports `Reflection`, the specialized reflection classes, `ReflectDependencies`, and `ModuleInspector`. Results that are expensive to compute are memoized; wrappers expose `clearCache()` when the inspected object is changed deliberately.
+| Goal | Guide |
+| --- | --- |
+| Inspect a callable, abstract class, concrete class, or instance | [Reflection](reflection.md) |
+| Read dependency metadata, scan source imports, or load discovered classes | [Dependencies and discovery](dependencies-and-discovery.md) |
+| Look up an import, method signature, default, or return type | [API reference](api-reference.md) |
 
 ## Requirements
 
-- Python 3.14 or newer.
-- Importable modules and source files for operations that retrieve source or file paths.
-- Runtime annotations when dependency injection must resolve a concrete type.
-- `msgspec`, installed by Orionis, for recognizing schema dependencies.
+Orionis requires Python 3.14 or later. The package needs no application configuration or running container. Introspection calls are synchronous, including calls that describe async functions. Some operations depend on inspectable source, an importable module, or annotations available at runtime. Orionis recognizes `msgspec.Struct` subclasses when recording schema metadata.
 
-## Module learning path
+Read the [container manual](../../../container/docs/en/README.md) for invocation and service resolution, and the [console manual](../../../console/docs/en/README.md) for command discovery.
 
-- [Dependencies, discovery, and reference](dependencies-and-discovery.md)
-- [Inspecting classes, functions, and instances](reflection.md)
-
-Continue with: [container](../../../container/docs/en/README.md) · [console](../../../console/docs/en/README.md).
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

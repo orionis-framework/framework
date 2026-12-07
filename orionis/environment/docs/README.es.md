@@ -1,6 +1,8 @@
-# Entorno y configuración de proceso
+# Configuración del entorno
 
-Lee y escribe valores de entorno tipados, elige el archivo `.env` y coordina los valores del proceso con la configuración persistente.
+`orionis.environment` lee valores tipados del entorno del proceso y administra el archivo dotenv seleccionado. Usa `Env` para las operaciones de entorno y `env()` para consultar valores en la configuración de la aplicación.
 
 - [Manual en español](es/README.md)
 - [English manual](en/README.md)
+- [Índice bilingüe](README.md)
+- [Referencia para agentes de programación](llms.txt)

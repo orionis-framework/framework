@@ -1,8 +1,8 @@
 # Plan de implementación del cliente HTTP saliente de Orionis
 
-**Estado de la v1:** implementada sobre Orionis 1.9.0, rama `1.x`, con Python 3.14+. Este documento conserva el diseño y los criterios de aceptación acordados a partir del commit `931f5fe96`. Para configurar una integración y hacer la primera petición, consulta la [guía de uso](../http-client.md).
+Este documento conserva las decisiones y los criterios de aceptación de la primera entrega, implementada sobre Orionis 1.9.0 en la rama `1.x` con Python 3.14+, a partir del commit `931f5fe96`. Los requisitos numerados y las propuestas de ampliación corresponden a ese diseño histórico.
 
-La política de destinos evolucionó después de la v1 descrita aquí. El cliente actual admite orígenes HTTP y HTTPS, direcciones IP con puerto y prefijos de ruta en `base_url`. La autorización sigue vinculada al esquema, al host y al puerto.
+La política vigente admite orígenes HTTP y HTTPS, direcciones IP con puerto y prefijos de ruta en `base_url`. La autorización se aplica al esquema, al host y al puerto. Para configurar una integración o consultar las firmas y los límites vigentes, usa la [guía del cliente HTTP](../http-client.md) y la [referencia de la API HTTP](../api-reference.md).
 
 La primera entrega debe permitir que un controlador, un comando o un proceso sin servidor consulte una integración, obtenga una respuesta con tamaño acotado y libere sus recursos incluso si se cancela la operación. El punto de entrada será `Http`, con el mismo servicio disponible por inyección como `IHttpManager`. HTTPX se ocupará de las conexiones. Orionis será responsable de autorizar el destino, aislar credenciales, fijar los presupuestos y cerrar el pool en el loop que lo abrió.
 

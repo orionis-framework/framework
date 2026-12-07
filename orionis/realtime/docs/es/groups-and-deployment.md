@@ -1,23 +1,32 @@
 # Grupos, broadcasts y despliegue
 
+[Índice de realtime](README.md) · [English](../en/groups-and-deployment.md)
+
 Los grupos seleccionan conexiones de un Hub, por ejemplo participantes de una sala. No son roles de seguridad: comprueba que la identidad pueda acceder a la sala antes de incorporarla. Las membresías se eliminan al desconectar y no constituyen una suscripción durable.
 
 ```python
 from orionis.realtime import Hub, remote
+from orionis.realtime.errors import RPCError
 
 
 class RoomHub(Hub):
     @remote
     async def join(self, room: str) -> None:
         if self.context.user is None:
-            from orionis.realtime.errors import RPCError
-
             raise RPCError("unauthenticated", "Sign in first")
+        if room != "lobby":
+            raise RPCError("forbidden", "Only the shared lobby is available")
         await self.groups.join(room)
         await self.clients.group(room).send("joined", self.context.connection_id)
 ```
 
-El ejemplo comprueba identidad, pero una sala privada necesita además una autorización de dominio para ese nombre. No admitas un nombre controlado por el cliente como prueba de pertenencia. `groups.leave(name)` permite salir. Identificadores y grupos se validan para acotar tamaño y contenido.
+El ejemplo admite a usuarios autenticados en una única sala compartida.
+Para salas privadas, comprueba los permisos del usuario para esa sala
+**antes** de `join`. `await self.groups.leave(name)` retira la pertenencia.
+Unirse dos veces es idempotente; salir de un grupo al que no se pertenece
+no tiene efecto. Los nombres deben ser cadenas no vacías ni compuestas solo
+de espacios, de hasta 256 caracteres. No se recortan ni normalizan.
+El mismo nombre de grupo en dos clases de hub identifica dos grupos distintos.
 
 ## Seleccionar destinatarios
 
@@ -43,23 +52,32 @@ async def example():
 asyncio.run(example())
 ```
 
-`BroadcastResult.sent` cuenta entregas al transporte y `failed` destinatarios fallidos; no confirma ejecución de código cliente. El broadcast toma snapshot de IDs y vuelve a comprobar disponibilidad antes de escribir. Desconexiones durante el envío pueden figurar como fallos.
+`BroadcastResult.sent` cuenta escrituras de transporte exitosas, no
+ejecuciones en el cliente. `failed` cuenta destinatarios desaparecidos
+o cuya escritura falló. Una selección vacía devuelve `(sent=0, failed=0)`;
+un ID explícito no disponible cuenta como un fallo. Un error de
+serialización **lanza una excepción antes de entregar a nadie**, no se
+suma a `failed`.
 
 ## Presupuestos de ejecución
 
-| Variable | Predeterminado |
-|---|---:|
-| `REALTIME_MAX_MESSAGE_SIZE` | 1 MiB |
-| `REALTIME_MAX_CONCURRENT_INVOCATIONS` | 16 por conexión |
-| `REALTIME_MAX_PENDING_CLIENT_INVOCATIONS` | 32 por conexión |
-| `REALTIME_INVOCATION_TIMEOUT` | 30 segundos, scalar |
-| `REALTIME_CLIENT_RESULT_TIMEOUT` | 30 segundos |
-| `REALTIME_BROADCAST_CONCURRENCY` | 32 entregas concurrentes |
-| `REALTIME_MAX_GROUPS_PER_CONNECTION` | 64 |
+| Campo de `RealtimeConfig` | Variable de entorno | Valor predeterminado y alcance |
+| --- | --- | --- |
+| `max_message_size` | `REALTIME_MAX_MESSAGE_SIZE` | 1.048.576 bytes por trama entrante del hub; no limita el codificador de salida. |
+| `max_concurrent_invocations` | `REALTIME_MAX_CONCURRENT_INVOCATIONS` | 16 por conexión, incluidas las tareas que terminan de escribir su respuesta final. |
+| `max_pending_client_invocations` | `REALTIME_MAX_PENDING_CLIENT_INVOCATIONS` | 32 llamadas del servidor pendientes de respuesta por conexión. |
+| `invocation_timeout` | `REALTIME_INVOCATION_TIMEOUT` | 30 segundos para llamadas ordinarias; máximo timeout explícito que puede pedir el cliente. |
+| `client_result_timeout` | `REALTIME_CLIENT_RESULT_TIMEOUT` | 30 segundos por defecto para un `invoke` a un solo cliente. |
+| `broadcast_concurrency` | `REALTIME_BROADCAST_CONCURRENCY` | Hasta 32 entregas simultáneas **por broadcast**; no es un límite global del worker. |
+| `max_groups_per_connection` | `REALTIME_MAX_GROUPS_PER_CONNECTION` | 64 grupos distintos por conexión. |
 
 Los límites son enteros positivos y los timeouts finitos positivos. `config/realtime.py` construye `RealtimeConfig`; el provider lo registra como configuración inmutable. Combínalos con límites WebSocket HTTP de mensajes y conexiones. No asumas que elevar el límite Realtime eleva automáticamente el del transporte.
 
-Solo una configuración ausente (`None`) selecciona los defaults. Valores falsy inválidos como `False`, `0` o una lista vacía fallan explícitamente antes de registrar servicios.
+Una configuración ausente (`None`) o un diccionario vacío construye los
+valores predeterminados; un diccionario parcial sustituye los campos que
+proporciona. Valores de sección inválidos como `False`, `0` o `[]` fallan
+antes de registrar servicios. Importa `RealtimeConfig` desde
+`orionis.realtime.config` u `orionis.foundation.config.realtime`.
 
 ## Workers, orden y extensiones
 

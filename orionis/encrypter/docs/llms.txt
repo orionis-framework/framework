@@ -1,0 +1,65 @@
+# orionis.encrypter
+
+> Orionis Framework service for recoverable, non-empty UTF-8 text using authenticated AES-GCM. Use it for values the application needs to decrypt later. Requires Python 3.14 or later and uses the bundled cryptography and msgspec dependencies.
+
+### Architecture
+
+- Application configuration normalizes the key from `APP_KEY` and selects the algorithm from `APP_CIPHER`. The default is `AES-256-GCM`. Direct `Encrypter(app)` construction reads a normalized bytes key and a canonical cipher string.
+- `Encrypter` implements `IEncrypter`. The core provider registers a singleton and pins `Crypt` during async startup. After startup, facade encryption and decryption return strings synchronously.
+- Each encryption uses a fresh random 12-byte nonce. The Base64 token contains JSON with `iv`, `value`, `tag`, and `cipher`. The first three fields use Base64, and the tag is 16 bytes after decoding. The implementation authenticates before decoding the plaintext as UTF-8.
+
+### Public entry points
+
+- Import `Encrypter` from `orionis.encrypter` and `IEncrypter` from `orionis.encrypter.contracts`.
+- Use `encrypt(plaintext: str) -> str` and `decrypt(payload: str) -> str`. These operations are synchronous on a resolved service.
+- Import `Crypt` from `orionis.support.facades` and call `Crypt.encrypt(...)` or `Crypt.decrypt(...)` after provider startup. Await `Crypt.resolve()` or `app.make(IEncrypter)` to resolve the service explicitly.
+- Configure `AES-128-GCM` with a 16-byte key or `AES-256-GCM` with a 32-byte key. Foundation accepts supported key text or bytes, including a strict `base64:` representation for environment configuration.
+
+### Operational rules for coding agents
+
+- Use `Encrypter.SUPPORTED_CIPHERS` or the API reference to check the support boundary. CBC enum entries and size constants describe legacy data. The runtime accepts authenticated GCM envelopes.
+- Keep tokens opaque and store the complete result. Use a text column sized for JSON and Base64 overhead. Serialize structured data before encryption and validate it after decryption.
+- Keep the same secret and cipher for deployments that must read the same tokens. Changing `APP_KEY` or `APP_CIPHER` requires planned migration or application-managed versioning. `key:generate --force` generates a replacement key. Plan migration and restart consumers before depending on changed configuration.
+- Decryption distinguishes invalid input or structure (`TypeError` or `ValueError`) from processing and authentication failures (`RuntimeError("Decryption failed")`). Treat all of these as failed reads and keep token content and diagnostic causes out of public responses.
+- Apply authorization and any expiry, context binding, or replay control in the consuming application. The token format provides authenticated encryption with the configured secret and contains no key identifier or expiry metadata.
+- Prefer the public service or facade. Payload structures and the underlying AES-GCM object are implementation details.
+
+### Minimal example
+
+```python
+from secrets import token_bytes
+from typing import cast
+
+from orionis.encrypter import Encrypter
+from orionis.foundation.contracts.application import IApplication
+
+
+class TestApp:
+    def __init__(self) -> None:
+        self._settings = {
+            "app.cipher": "AES-256-GCM",
+            "app.key": token_bytes(32),
+        }
+
+    def config(self, name: str) -> str | bytes:
+        return self._settings[name]
+
+
+service = Encrypter(cast(IApplication, TestApp()))
+token = service.encrypt("private text")
+assert service.decrypt(token) == "private text"
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Components, prerequisites, and learning path.
+- [Encrypting values](en/encrypting-values.md): Synchronous operations, token format, and authenticated round trips.
+- [Configuration](en/configuration.md): Key normalization, application startup, and rotation.
+- [API reference](en/api-reference.md): Import paths, signatures, constants, and exceptions.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Componentes, requisitos y recorrido.
+- [Cifrar valores](es/encrypting-values.md): Operaciones síncronas, formato del token y autenticación.
+- [Configuración](es/configuration.md): Normalización de claves, arranque y rotación.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, constantes y excepciones.

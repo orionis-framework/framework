@@ -1,182 +1,205 @@
-# Configurar SMTP, file y transportes propios
+# Configurar SMTP, almacenamiento y transportes propios
 
-Mail separa la declaración del mensaje, la composición MIME y el transporte. Prepara remitente, contenido y política de entrega antes del primer envío.
+Un mailer selecciona un destino configurado y su driver. Orionis compone el mensaje MIME completo antes de llamar a la factoría del transporte elegido. Usa SMTP para obtener la aceptación del servidor y `file` para desarrollo local o archivo.
 
-## Seleccionar un mailer
+## Configurar y seleccionar un mailer
 
-Un nombre de mailer identifica una entrada de `mail.mailers`; `driver` identifica su implementación. `Mail.mailer("archive")` selecciona la entrada, no registra un transporte. Las entradas convencionales `smtp` y `file` pueden inferir su driver; cualquier otro nombre necesita `driver` explícito. El manager lee la selección durante cada envío y normaliza una copia de configuración para la factory.
+Usa `Mail.mailer("archive")` para seleccionar la entrada `archive` en `mail.mailers`. Un mailer llamado `smtp` o `file` puede inferir el driver correspondiente. Con otro nombre, indica `driver` explícitamente. El gestor lee la entrada seleccionada para cada envío. Una entrada ausente o un driver desconocido provocan `MailConfigurationException`.
 
-`config/mail.py` incluye entidades para SMTP y file. La entidad superior `Mail` también admite un mapping de mailers arbitrarios; `Mailers` es el conjunto convencional de campos. Para un transporte nuevo puedes declarar un mapping como el siguiente y registrar su factory antes de enviar. Este bloque solo valida configuración, no cambia la configuración activa de la aplicación:
+Define el mailer predeterminado, el remitente global opcional y los mailers con nombre en `config/mail.py` o en una llamada a `app.withConfigMail(...)` antes del arranque. Una llamada posterior sustituye los ajustes anteriores de correo para el arranque. La entidad `orionis.foundation.config.mail.Mail` admite la entidad convencional `Mailers` o un diccionario de entradas con nombre. La aplicación usa el remitente global cuando el mensaje carece de uno. Consulta el [arranque de la aplicación](../../../foundation/docs/es/README.md) y la [configuración de correo](../../../../config/mail.py).
 
-```python
-from orionis.foundation.config.mail import Mail
-
-config = Mail(
-    default="archive",
-    from_address={"address": "notifications@example.com", "name": "Reports"},
-    mailers={
-        "archive": {"driver": "custom_archive", "path": "storage/mail/archive"},
-        "file": {"driver": "file", "path": "storage/mail"},
-    },
-)
-assert config.default == "archive"
-```
-
-## Configuración
-
-`config/mail.py` define:
-
-| Ajuste | Entorno | Predeterminado |
-|---|---|---|
+| Ajuste | Entorno | Valor predeterminado |
+| --- | --- | --- |
 | Mailer predeterminado | `MAIL_MAILER` | `smtp` |
-| Remitente | `MAIL_FROM_ADDRESS` | vacío |
-| Nombre remitente | `MAIL_FROM_NAME` | `APP_NAME`, luego `Orionis` |
-| URL SMTP | `MAIL_URL` | vacío |
-| Endpoint | `MAIL_HOST`, `MAIL_PORT` | host vacío, 587 |
-| Seguridad | `MAIL_ENCRYPTION` | `TLS` |
-| Credenciales | `MAIL_USERNAME`, `MAIL_PASSWORD` | par vacío |
-| Timeout | `MAIL_TIMEOUT` | `None` |
-| Salida file | `MAIL_FILE_PATH` | `storage/mail` |
+| Dirección del remitente global | `MAIL_FROM_ADDRESS` | Vacía |
+| Nombre del remitente global | `MAIL_FROM_NAME` | `APP_NAME` u `Orionis` |
+| URL SMTP | `MAIL_URL` | Vacía |
+| Destino SMTP | `MAIL_HOST`, `MAIL_PORT` | Host vacío, puerto 587 |
+| Cifrado SMTP | `MAIL_ENCRYPTION` | `TLS` |
+| Credenciales SMTP | `MAIL_USERNAME`, `MAIL_PASSWORD` | Par vacío |
+| Tiempo de espera del socket SMTP | `MAIL_TIMEOUT` | `None` |
+| Ruta de salida de file | `MAIL_FILE_PATH` | `storage/mail` |
 
-Un URL `smtps://` fija SSL; un URL `smtp://` conserva encryption configurado. El URL sustituye host, puerto explícito y credenciales presentes como par. Mailers llamados `smtp` y `file` infieren driver; otros requieren `driver` explícito.
+## Validar los ajustes SMTP antes de conectar
 
+- `TLS` exige una actualización mediante STARTTLS. Si la actualización falla, se interrumpe la transacción. `SSL` negocia TLS antes del saludo SMTP. `none` o un valor de cifrado vacío habilitan texto claro. Orionis verifica el certificado y el nombre del host con el almacén de confianza del sistema y exige TLS 1.2 o posterior.
+- Una URL `smtps://` selecciona TLS implícito y el puerto 465, salvo que la URL indique otro. Una URL `smtp://` aplica su host y el puerto que especifique, y conserva el cifrado configurado. Si la URL incluye credenciales, sustituye ambos campos. Codifica los caracteres reservados de las credenciales y omite rutas, consultas y fragmentos.
+- Proporciona usuario y contraseña para autenticarte, o deja ambos vacíos. El host debe tener un valor y el puerto estar entre 1 y 65535. Los espacios y caracteres no imprimibles invalidan el host o la URL. Usa un entero positivo en segundos para limitar cada espera del socket. `None` deja esas esperas sin límite.
+- Una parte local internacionalizada exige que el servidor anuncie SMTPUTF8 y 8BITMIME. El compositor normaliza los dominios internacionales a IDNA, por lo que la normalización del dominio por sí sola no exige esas extensiones.
 
-
-## Operar SMTP
-
-`TLS` significa STARTTLS obligatorio; `SSL` utiliza TLS implícito; `none` o cadena vacía desactiva TLS. No hay fallback silencioso de STARTTLS a plaintext. La conexión TLS verifica hostname y certificado con contexto del sistema y mínimo TLS 1.2. El backend no expone opciones para saltarse esa verificación.
-
-Un `smtps://` URL fija SSL y puerto 465 salvo puerto explícito. Un URL `smtp://` sustituye host y puerto si lo incluye, pero conserva encryption y puerto configurados si no los sobrescribe: no fuerza plaintext. Credenciales presentes en el URL sustituyen username/password como par. Los caracteres reservados deben codificarse en el URL. Se rechazan path, query y fragment; el host debe ser válido y el puerto entero entre 1 y 65535. Los espacios y caracteres no imprimibles en hosts o URLs se rechazan antes de abrir un transporte, incluidos DEL, caracteres de formato invisibles y sustitutos Unicode aislados.
-
-Username y password deben estar ambos presentes o ambos vacíos. `timeout` acepta entero positivo o `None`; configura un tiempo acotado para operación real porque `None` deja la decisión de timeout al socket. Los buzones internacionales con local part Unicode requieren SMTPUTF8 y 8BITMIME; no basta un dominio que pueda normalizarse a IDNA. Los errores no publican credenciales; aun así evita registrar objetos de configuración o URLs completos.
-
-## Usar file para desarrollo o archivo
-
-El transporte escribe MIME a un temporal privado, hace flush/fsync y publica con hard link de nombre aleatorio sin reemplazar un archivo existente. Solo después devuelve `STORED` y `file_path`. El filesystem necesita hard links; un montaje sin soporte falla explícitamente. La ruta relativa se ancla al base path, la absoluta se conserva y una ruta anclada pero relativa de Windows se rechaza.
-
-Los `.eml` contienen cuerpo, adjuntos y direcciones visibles; protégelos como datos de aplicación. La publicación no envía correo ni programa un worker. Define rotación, retención y eliminación fuera del módulo: no hay limpieza automática de archivos de correo. La cancelación del consumidor no garantiza que se detenga la publicación ya iniciada en el executor.
-
-
-### Validar SMTP sin conectar
+`SmtpSettings.fromConfig()` resuelve y valida los ajustes efectivos sin abrir una conexión. Los motivos de rechazo ocultan las credenciales configuradas. Las excepciones de transacción resumen los fallos sin incluir la respuesta original del servidor. Excluye las URL SMTP y la configuración completa de los registros de aplicación.
 
 ```python
 from orionis.mail.entities.smtp_settings import SmtpSettings
 from orionis.mail.enums.encryption import MailEncryption
 
+
 settings = SmtpSettings.fromConfig(
     {
-        "url": "smtps://user:secret@mail.example.com",
-        "host": "ignored.example.com",
+        "url": "smtps://mailer.example.com",
+        "host": "unused.example.com",
         "port": 587,
         "encryption": "TLS",
-        "username": "",
-        "password": "",
         "timeout": 10,
     }
 )
-assert settings.host == "mail.example.com"
+assert settings.host == "mailer.example.com"
 assert settings.port == 465
 assert settings.encryption is MailEncryption.SSL
-assert "secret" not in repr(settings)
-print(settings.host)
 ```
 
-### Publicar un preparado con file
+## Interpretar la aceptación SMTP
+
+La API normal abre una conexión por mensaje y ejecuta la transacción bloqueante en el ejecutor predeterminado del bucle. Una transacción confirmada devuelve `ACCEPTED` si todos los destinatarios fueron aceptados o `PARTIAL` si algunos fueron rechazados. Consulta `accepted_recipients` y `rejected_recipients` antes de decidir si conviene reintentar para algún destinatario. El rechazo total y otros fallos de transacción provocan `MailTransportException`. La transacción puede fallar después de que el servidor acepte el mensaje, así que registra esa incertidumbre y evita reintentos a ciegas. Estas señales corresponden a la aceptación SMTP y no confirman la entrega al buzón. Consulta [resultados y fallos](sending-and-results.md) y las [pruebas de SMTP](../../../../tests/mail/transports/test_smtp.py).
+
+## Enviar un lote SMTP explícito
+
+Usa `SmtpTransport.sendMany(messages, *, mailer, driver)` con un iterable de objetos `PreparedMail` ya compuestos. Acepta hasta 100 mensajes, lanza `ValueError` para un lote mayor y devuelve una tupla vacía si el lote está vacío. La conexión atiende a todo el lote y se cierra al terminar. Si están configuradas, la negociación TLS y la autenticación se realizan una sola vez por sesión. Los resultados mantienen el orden de los mensajes. El proceso comparte cuatro trabajadores de lotes y 16 plazas de espera. Cuando se agota la capacidad, se lanza `WorkQueueFullError` de `orionis.support.concurrency` antes de abrir una conexión SMTP.
+
+Si falla una transacción, `MailBatchException.completed` conserva los resultados confirmados previos, incluidos posibles resultados parciales. `failed_index` es el índice desde cero del primer mensaje sin completar. Un fallo de conexión o negociación produce el índice 0. El transporte se detiene tras el fallo y no reintenta. Si se cancela un lote en curso, se espera a que termine el trabajador y libere la conexión. Un envío SMTP o file normal usa el ejecutor predeterminado y una operación nativa ya iniciada puede terminar tras la cancelación del consumidor. Consulta las [pruebas de lotes](../../../../tests/mail/transports/test_smtp_batch.py).
+
+Este ejemplo sustituye el cliente SMTP por uno de pruebas. Comprueba la aceptación total y parcial en una sola sesión, sin abrir un socket.
 
 ```python
 import asyncio
-from tempfile import TemporaryDirectory
-from pathlib import Path
+from unittest.mock import Mock, patch
+
+from orionis.mail import MailStatus
 from orionis.mail.entities.prepared import PreparedMail
-from orionis.mail.transports.file import FileTransport
+from orionis.mail.entities.smtp_settings import SmtpSettings
+from orionis.mail.transports import SmtpTransport
 
 
 async def main() -> None:
-    prepared = PreparedMail(
-        message_id="<example@example.com>",
-        sender="a@example.com",
-        recipients=("b@example.com",),
-        mime=b"Subject: Example\r\n\r\nHello\r\n",
-        smtp_utf8=False,
-    )
-    with TemporaryDirectory() as root:
-        result = await FileTransport(Path(root)).send(
-            prepared, mailer="file", driver="file"
+    settings = SmtpSettings.fromConfig({"host": "mailer.example.com", "timeout": 5})
+    transport = SmtpTransport(settings)
+    messages = [
+        PreparedMail(
+            message_id=f"<batch-{index}@example.com>",
+            sender="reports@example.com",
+            recipients=("ana@example.com", "lee@example.com"),
+            mime=f"Subject: Batch {index}\r\n\r\nHello\r\n".encode(),
+            smtp_utf8=False,
         )
-        assert result.file_path is not None
-        assert result.file_path.read_bytes() == prepared.mime
-        print(result.status)
+        for index in range(2)
+    ]
+
+    connection = Mock()
+    connection.connect.return_value = (220, b"ready")
+    connection.sendmail.side_effect = [
+        {},
+        {"lee@example.com": (550, b"mailbox unavailable")},
+    ]
+    with patch(
+        "orionis.mail.transports.smtp.smtplib.SMTP", return_value=connection
+    ) as smtp:
+        first, second = await transport.sendMany(
+            messages, mailer="notifications", driver="smtp"
+        )
+
+    assert first.status is MailStatus.ACCEPTED
+    assert second.status is MailStatus.PARTIAL
+    assert second.accepted_recipients == ("ana@example.com",)
+    assert second.rejected_recipients["lee@example.com"][0] == 550
+    smtp.assert_called_once()
+    assert connection.sendmail.call_count == 2
+    connection.close.assert_called_once()
 
 
 asyncio.run(main())
 ```
 
-## Implementar y registrar un transporte
+## Almacenar un mensaje completo como archivo EML
 
-Cumple `IMailTransport.send(prepared, *, mailer, driver) -> MailResult` como método async. Recibe `PreparedMail` con MIME completo, remitente y receptores separados: usa ese envelope de transporte para conservar Bcc y evita reanalizar los encabezados visibles para decidir a quién enviar. El pipeline valida composición antes de crear el transporte. Las anotaciones públicas de Mail se resuelven mediante `typing.get_type_hints` sin namespaces suministrados por el consumidor; `orionis.mail.types.Recipients` conserva el alias compartido de destinatarios.
+El transporte file escribe un archivo temporal en el directorio de destino, vacía su búfer y sincroniza el archivo, y publica un nombre `.eml` aleatorio mediante un enlace duro. El archivo final aparece completo y una colisión falla sin sustituir el archivo existente. La publicación requiere que el sistema de archivos admita enlaces duros. Un resultado satisfactorio es `STORED` con `file_path` y datos de aceptación SMTP vacíos. La operación almacena los bytes MIME y no programa ninguna entrega.
 
-La factory recibe `(app, normalized_config)` y puede ser sync o async. Debe devolver una instancia de `IMailTransport`; el manager no acepta simplemente un objeto con un método de nombre parecido. `extend(name, factory)` rechaza nombres vacíos, duplicados y los drivers integrados `smtp`/`file`. El registro es compartido; complétalo durante boot. El resultado debe describir una evidencia real y no declarar aceptación SMTP antes de confirmarla.
-
-La siguiente factory reutiliza el transporte file para un destino alternativo. El segundo bloque presupone que `archive_factory` está definido por el primero:
-
-
-### Implementar factory asíncrona
+La factoría integrada resuelve las rutas relativas desde el directorio base de la aplicación y usa las absolutas tal como se indican. En Windows rechaza las rutas relativas a una unidad o a su raíz. Elige el destino en la configuración de la aplicación, protege los cuerpos, las direcciones visibles y los adjuntos almacenados, y gestiona la retención de ese directorio. Consulta las [pruebas del transporte file](../../../../tests/mail/transports/test_file.py).
 
 ```python
+import asyncio
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from orionis.mail import MailStatus
+from orionis.mail.entities.prepared import PreparedMail
+from orionis.mail.transports import FileTransport
+
+
+async def main() -> None:
+    prepared = PreparedMail(
+        message_id="<example@example.com>",
+        sender="reports@example.com",
+        recipients=("ana@example.com",),
+        mime=b"Subject: Example\r\n\r\nHello\r\n",
+        smtp_utf8=False,
+    )
+    with TemporaryDirectory() as directory:
+        result = await FileTransport(Path(directory)).send(
+            prepared, mailer="file", driver="file"
+        )
+        assert result.status is MailStatus.STORED
+        assert result.file_path is not None
+        assert result.file_path.read_bytes() == prepared.mime
+        assert result.accepted_recipients == ()
+
+
+asyncio.run(main())
+```
+
+## Registrar un driver propio
+
+Implementa `IMailTransport.send(message, *, mailer, driver) -> MailResult` como método asíncrono. Para entregar el mensaje, usa el remitente y los destinatarios de `PreparedMail`. Los datos MIME omiten las cabeceras Bcc aunque el sobre de transporte incluya esos destinatarios. Informa de la aceptación cuando el transporte la confirme.
+
+Llama a `manager.extend(driver, factory)` durante el arranque, antes de los envíos concurrentes. La factoría puede ser síncrona o asíncrona. Recibe la aplicación y una copia de solo lectura de la configuración con el nombre del driver normalizado. Se ejecuta una vez por envío tras la preparación y debe devolver una instancia de `IMailTransport`. Para reutilizar un transporte sin estado, resuélvelo mediante el contenedor dentro de la factoría. Los nombres duplicados, las factorías inválidas y volver a registrar `smtp` o `file` provocan `MailConfigurationException`.
+
+El ejemplo reutiliza la factoría file integrada con un driver propio y pasa por el flujo normal del gestor. Usa un directorio temporal y el contenedor real de la aplicación.
+
+```python
+import asyncio
 from collections.abc import Mapping
 from pathlib import Path
+from secrets import token_bytes
+from tempfile import TemporaryDirectory
+
+from orionis import Application
 from orionis.foundation.contracts.application import IApplication
-from orionis.mail.contracts.transport import IMailTransport
-from orionis.mail.transports.file import FileTransport
+from orionis.mail import MailStatus
+from orionis.mail.contracts import IMailManager, IMailTransport
+from orionis.mail.transports import create_file_transport
 
 
 async def archive_factory(
-    app: IApplication,
-    config: Mapping[str, object],
+    app: IApplication, config: Mapping[str, object]
 ) -> IMailTransport:
-    path = Path(str(config.get("path", "storage/mail/archive")))
-    if not path.is_absolute():
-        path = app.basePath / path
-    return FileTransport(path)
+    return create_file_transport(app, config)
+
+
+async def main(root: Path) -> None:
+    app = Application(base_path=root)
+    app.withConfigApp(key=token_bytes(32))
+    app.withConfigMail(
+        default="archive",
+        from_address={"address": "reports@example.com", "name": "Reports"},
+        mailers={
+            "archive": {"driver": "custom_archive", "path": "storage/mail/archive"},
+        },
+    )
+    await app.boot()
+    try:
+        manager = await app.make(IMailManager)
+        manager.extend("custom_archive", archive_factory)
+
+        result = await manager.mailer("archive").to("ana@example.com").raw("Saved report")
+        assert result.driver == "custom_archive"
+        assert result.status is MailStatus.STORED
+        assert result.file_path is not None
+        assert result.file_path.parent == root / "storage" / "mail" / "archive"
+    finally:
+        await app.aclose()
+
+
+with TemporaryDirectory() as directory:
+    asyncio.run(main(Path(directory)))
 ```
 
-### Registrar el driver
-
-```python
-from orionis.mail.manager import MailManager
-
-
-def register_archive(manager: MailManager) -> None:
-    manager.extend("custom_archive", archive_factory)
-```
-
-## Errores y casos límite
-
-- Controles en headers, direcciones ambiguas, dominios inválidos, vistas vacías, conflictos de cuerpo, adjuntos inseguros y solape Bcc generan errores de composición.
-- Enviar sin remitente o destinatarios falla al componer. Asunto/cuerpo literal vacío sí es válido.
-- Fallos de adjunto son `MailAttachmentException`; archivos ausentes no se detectan al declarar.
-- Mailers/drivers desconocidos, extensiones duplicadas, SMTP mal configurado y factories inválidas generan `MailConfigurationException`.
-- Fallos SMTP se vuelven `MailTransportException` con diagnóstico acotado, una línea y credenciales redactadas.
-- STARTTLS obligatorio falla si no se anuncia. Local parts internacionales requieren SMTPUTF8.
-- File nunca sobrescribe y falla si no hay hard links atómicos.
-- Bcc está en el envelope de transporte, nunca en MIME.
-- Un resultado parcial exige política de retry/idempotencia; reenviar ciegamente puede duplicar aceptados.
-
-## Referencia de implementación para extensiones
-
-| Ruta | Responsabilidad |
-|---|---|
-| `entities/` | Direcciones, envelopes, contenido, adjuntos, opciones, MIME, settings y resultados. |
-| `mailable.py` | Abstracción declarativa reutilizable. |
-| `message.py` | Configurador local del callback. |
-| `pending.py` | Cadenas inmutables y terminales async. |
-| `composer.py` | Vistas, storage, MIME y separación Bcc. |
-| `manager.py` | Configuración, registro de drivers, remitente global y entrega. |
-| `transports/smtp.py` | Frontera SMTP bloqueante fuera del event loop. |
-| `transports/file.py` | Publicación atómica de `.eml` únicos. |
-| `contracts/` | Interfaces de manager y transporte. |
-| `provider.py`, `exceptions.py`, `enums/`, `types.py` | Wiring y tipos auxiliares. |
-
----
-
-[Índice](README.md) · [foundation](../../../foundation/docs/es/README.md) · [container](../../../container/docs/es/README.md) · [storage](../../../storage/docs/es/README.md)
+[Índice del módulo](README.md) · [Referencia de API](api-reference.md) · [Contrato de transporte](../../contracts/transport.py) · [Gestor](../../manager.py) · [English](../en/transports-and-extensions.md)

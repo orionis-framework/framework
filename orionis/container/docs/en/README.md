@@ -1,25 +1,26 @@
 # Service container
 
-## Overview
+The container associates a contract class or alias with an implementation. It uses runtime type annotations to resolve dependencies and can create a fresh service, reuse one per container, or reuse one within the active scope.
 
-The container maps contracts or aliases to implementations and creates object graphs from type annotations. It supports prebuilt instances, transient services, process-level singletons, and context-local scoped services. `build` constructs a class, `invoke` injects a function, and `call` injects a named instance method.
+## Where to start
 
-Application code usually interacts through `Application`, which extends the container, while framework authors define `ServiceProvider` classes and `Facade` entry points. Deferred providers postpone importing/registering services until a declared contract is requested. HTTP and console kernels create scopes so request/command-local dependencies cannot leak into one another.
+| Goal | Guide |
+| --- | --- |
+| Register a class or instance, resolve a service, or inject arguments into a callable | [Bindings and invocation](bindings-and-invocation.md) |
+| Register eager or deferred services with `Application` or expose a service through a facade | [Providers and facades](providers-and-facades.md) |
+| Isolate request or command state, understand child tasks, or manage scope-owned values | [Scopes and concurrency](scopes-and-concurrency.md) |
+| Look up an import, method signature, default, or exception | [API reference](api-reference.md) |
 
-## Requirements
+## Components
 
-- Python 3.14 or newer.
-- No optional dependency or external service.
-- Runtime type annotations on injectable constructor/function parameters.
-- An active `beginScope()` context before resolving a `scoped` binding.
-- Forward references must be import-resolvable in the callable's module context.
+- `Container` implements `IContainer`. Standalone examples use distinct subclasses because the constructor returns one container per concrete container class.
+- `ScopeManager` holds instances for an asynchronous context. The HTTP and console kernels open scopes at their respective entry points.
+- `Application` extends `Container` and owns the provider lifecycle. Facades resolve through the application or read from the active scope, depending on the facade class.
 
-## Module learning path
+Orionis requires Python 3.14 or later. Import dependency types at runtime when you want the container to inject them. Resolve scoped bindings inside `async with container.beginScope():`.
 
-- [Registering and invoking services](bindings-and-invocation.md)
-- [Service Providers, facades, and extension](providers-and-facades.md)
-- [Scopes, isolation, and concurrency](scopes-and-concurrency.md)
+The container itself has no environment settings. Configure provider discovery and startup in `Application`.
 
-Continue with: [foundation](../../../foundation/docs/en/README.md) · [schemas](../../../schemas/docs/en/README.md).
+For application startup and schema integration, see [foundation](../../../foundation/docs/en/README.md) and [schemas](../../../schemas/docs/en/README.md).
 
-Standalone examples use their own container subclasses. The provider example requires application registration and boot, as described alongside it.
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

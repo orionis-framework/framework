@@ -1,0 +1,78 @@
+# orionis.localization
+
+> Orionis Framework translation services for Python 3.14 or later. The module reads locale catalogs, looks up text with a configured fallback, selects plural forms, and interpolates literal placeholders. Lookups and file loading are synchronous.
+
+### Architecture
+
+- `TranslationLoader` discovers locale files and flattens JSON objects. The file-based layouts are `{locale}.json` and `{locale}/{group}.json`. Grouped maps are merged first. The root locale file wins collisions.
+- `TranslationRepository` lazily loads locale maps and retains them in a process-local LRU cache. The default limit is 256 maps. Empty maps expire after 30 seconds by default. Positive maps are refreshed after eviction or explicit invalidation.
+- `Translator` uses a loader and repository for lookup, fallback, missing-key callbacks, pluralization, and interpolation. `LocalizationManager` builds and retains the application translator. The provider binds it as `ITranslator` and pins `Lang` during application startup.
+
+### Public entry points
+
+- Import `Translator`, `TranslationLoader`, `TranslationRepository`, and `LocalizationManager` from `orionis.localization`. Import the corresponding contracts from `orionis.localization.contracts`. Direct construction of a translator works without application startup.
+- Import `Lang` from `orionis.support.facades` in a booted application. Use `Lang.get(key, locale=..., **replace)`, `Lang.has(key, locale=..., fallback=False)`, or `Lang.choice(key, count, locale=..., **replace)`. Await `Lang.resolve()` only when resolving the service instance. In Jinja use `trans()`, `__()`, or `choice()`.
+- Configure `app.locale`, `app.fallback_locale`, and `app.language_path` using the application config. Stock defaults are `en`, `en`, and `resources/lang/`. Relative paths are resolved from the application base path.
+
+### Operational rules for coding agents
+
+- Preserve each locale code's case and separators in the catalog and the request. Map request preferences to supported codes and pass the result explicitly as `locale=`. `setLocale()` affects all callers of the same translator. Application config and the `DateTime` locale have their own settings.
+- Lookup checks the exact requested or active locale, then the configured fallback, then the optional missing handler or the key itself. Catalog errors propagate to the caller. `has()` tests catalog membership without consulting the missing handler.
+- Use `:name` for literal substitutions. In plural translations, separate forms with `|` and use selectors such as `{0}`, `{1}`, or `[2,*]` to cover intended counts. The first matching explicit selector wins. Without a match, one form is reused or the first is chosen for count 1 and the second for other counts. `:count` is available in the selected form.
+- Treat repository maps as read-only. Discoverable languages describe files, so discovery cannot confirm completeness. `reload(locale)`, `forget(locale)`, and `flush()` invalidate local entries and leave reading to a subsequent lookup.
+- Handle date display separately with `DateTime` from `orionis.support.facades`. `DateTime.formatLocal()` uses the configured application timezone and date locale. For request-specific formatting, pass a date-format locale supported by Pendulum to the datetime's `format()` method.
+
+### Translate messages with a fallback
+
+```python
+from orionis.localization import TranslationRepository, Translator
+
+
+class MemoryLoader:
+    def load(self, locale: str) -> dict[str, str]:
+        if locale == "en":
+            return {
+                "greeting": "Hello :name",
+                "cart.items": "{0} Empty|{1} One item|[2,*] :count items",
+            }
+        return {}
+
+    def availableLocales(self) -> tuple[str, ...]:
+        return ("en",)
+
+
+loader = MemoryLoader()
+translator = Translator(
+    locale="es", fallback="en", loader=loader, repository=TranslationRepository(loader)
+)
+assert translator.get("greeting", name="Ada") == "Hello Ada"
+assert not translator.has("greeting", fallback=False)
+assert translator.choice("cart.items", 3) == "3 items"
+```
+
+### Format a date using an explicit zone and locale
+
+```python
+from orionis.support.facades import DateTime
+
+instant = DateTime.datetime(2026, 1, 2, 2, tz="UTC")
+local = instant.in_timezone("America/Bogota")
+assert local.format("YYYY-MM-DD HH:mm") == "2026-01-01 21:00"
+assert local.format("dddd", locale="es") == "jueves"
+```
+
+## English documentation
+
+- [Localization index](en/README.md): Overview, prerequisites, and navigation.
+- [Translating content](en/translating-content.md): Lookup, replacements, plural rules, and templates.
+- [Catalogs and cache](en/catalogs.md): JSON layouts, precedence, discovery, and cache invalidation.
+- [Locales and dates](en/locales-and-dates.md): App defaults, per-request locale, and date formatting.
+- [API reference](en/api-reference.md): Imports, signatures, defaults, and errors.
+
+## Documentación en español
+
+- [Índice de localización](es/README.md): Descripción, requisitos y navegación.
+- [Traducción de contenido](es/translating-content.md): Búsqueda, reemplazos, reglas de pluralización y plantillas.
+- [Catálogos y caché](es/catalogs.md): Estructura JSON, prioridad, descubrimiento e invalidación.
+- [Idiomas y fechas](es/locales-and-dates.md): Valores de configuración, idioma por petición y formato de fechas.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, valores por defecto y errores.

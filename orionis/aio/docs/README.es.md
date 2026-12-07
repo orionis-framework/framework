@@ -1,5 +1,6 @@
-# aio: Documentación oficial
+# Ejecución asíncrona en Orionis
 
-El manual se organiza ahora por capítulos bilingües. Continúa en [Documentación oficial](es/README.md).
+El [índice en español](es/README.md) reúne la guía de ejecución y la referencia
+de la clase pública `Loop` de `orionis.aio`.
 
-[English](en/README.md) · [Español](es/README.md)
+[Índice principal](README.md) · [English index](en/README.md) · [Índice para agentes (`llms.txt`)](llms.txt)

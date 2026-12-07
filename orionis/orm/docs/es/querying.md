@@ -1,35 +1,34 @@
 # Consultar, actualizar y paginar
 
+[Índice del ORM](README.md) | [Referencia de API](api-reference.md) | [English](../en/querying.md)
+
 ## Elegir modelos o tablas
 
-`Article.query()` y los accesos de clase como `Article.where(...)` crean builders nuevos y recuperan modelos. `DB.table("articles")` crea un builder que devuelve diccionarios. Ambos utilizan el mismo lenguaje de consultas, pero la tabla cruda no aplica scopes, eventos, ocultación ni eliminación lógica del modelo. Un gateway obtenido de un gestor de conexiones conserva ese gestor y la conexión seleccionada; el resolver global de otra aplicación no sustituye esa pertenencia.
+`Article.query()` y los accesos de clase como `Article.where(...)` crean builders nuevos y recuperan modelos. `DB.table("articles")` crea un builder que devuelve diccionarios. Comparten un lenguaje, pero las consultas de tabla cruda no aplican los casts, scopes, eventos, reglas de serialización ni eliminación lógica del modelo. Una consulta de tabla conserva el gestor de su gateway y la conexión seleccionada; instalar otro resolver global no cambia su destino. Consulta la [selección de conexión](api-reference.md#configuración-y-selección-de-conexión).
 
 `DB.table(nombre)` consulta los tipos temporales en el catálogo de la base de datos al ejecutar la consulta. Las escrituras, los filtros y las filas devueltas usan la zona de `config/app.py` para las fechas con hora. `DATE` y `TIME` conservan el día o la hora civil. También puedes pasar una `TableDefinition` con los tipos explícitos. En SQLite, las columnas de texto y sin tipo conservan su representación nativa en los resultados. El SQL directo sigue las reglas del motor.
 
-`toSql()` es síncrono y muestra la consulta lógica. Al ejecutarla, el builder consulta el catálogo para cada tabla por nombre en la conexión adquirida. Reutiliza esa información para las consultas siguientes en la misma transacción hasta que una operación pueda cambiar el catálogo o la ruta de búsqueda. El comodín usa las columnas visibles en el orden del motor. Una columna oculta que el motor permita nombrar se puede pedir de forma explícita. El SQL ejecutado puede incluir conversiones o más columnas que la vista previa.
+Al ejecutar la consulta, Database puede consultar el catálogo de cada tabla indicada por nombre en la conexión prestada. Reutiliza esos metadatos en esa conexión y los invalida cuando una operación puede cambiar el catálogo o la ruta de búsqueda. El comodín usa las columnas visibles en el orden del motor. Una columna omitida por `*` puede pedirse por nombre si el motor lo permite. El SQL ejecutado puede incluir conversiones o más columnas que la vista previa.
 
 Una columna binaria leída por nombre conserva su representación nativa. Usa un modelo o una `TableDefinition` explícita con `PickleType` para deserializar datos pickle de confianza.
 
-Las cláusulas son síncronas. Solo espera el terminal: `await query.get()`, no `await query.where(...)`. Este plan se puede inspeccionar sin conexión:
+Las cláusulas son síncronas. Espera el terminal con `await query.get()`, no
+`await query.where(...)`. Con `Article` del
+[ejemplo de modelos](models-and-attributes.md#definir-la-entidad), puedes
+inspeccionar el plan sin conexión:
 
 ```python
-from orionis.orm import Integer, Model, String
-
-
-class Article(Model):
-    id = Integer().primary().autoIncrement()
-    title = String(180)
-    status = String(30)
-    timestamps = False
-
-
 base = Article.where("status", "published")
 recent = base.clone().whereContains("title", "Orionis").orderBy("id", "desc").limit(10)
 assert recent.toPlan().limit_value == 10
 assert len(base.toPlan().wheres) == 1
 ```
 
-Los builders mutan su propio estado: usa `clone()` para ramificar consultas y no compartas uno entre tareas concurrentes.
+`toPlan()` devuelve el plan mutable construido hasta ese momento, no una
+copia independiente ni el SQL final. Usa los métodos fluidos para
+modificarlo. Clona antes de ramificar, no compartas un builder entre tareas
+concurrentes y crea uno nuevo si necesitas cambiar scopes o visibilidad
+de eliminados después de ejecutar.
 
 ## Componer filtros seguros
 
@@ -50,11 +49,15 @@ async def search_articles():
     )
 ```
 
-Ejecuta esta función en una aplicación inicializada con la tabla `articles`. También están disponibles `whereNull`, `whereNotNull`, `whereBetween`, `whereNotBetween`, `whereNotIn`, comparaciones con `whereColumn`, subconsultas `whereExists`/`whereNotExists` y filtros `whereLike`, `whereILike`, `whereStartsWith`, `whereEndsWith`, `whereRegexpMatch`. No todos los dialectos admiten las mismas expresiones de regex.
+Ejecuta esta función en una aplicación inicializada con la tabla `articles`. También están disponibles `whereNull(column)`, `whereNotNull(column)`, `whereBetween(column, bounds)`, `whereNotBetween(column, bounds)`, `whereNotIn(column, values)`, `whereColumn(first, operator, second)`, `whereExists(query)`/`whereNotExists(query)`, `whereLike`, `whereILike`, `whereStartsWith`, `whereEndsWith` y `whereRegexpMatch`. El callback que agrupa condiciones es síncrono y no se usa su retorno. El soporte de regex depende del dialecto.
 
 Las subconsultas de modelo utilizadas en `IN`, `EXISTS`, joins, proyecciones escalares o uniones aplican sus scopes globales y política de soft delete sobre un clon. Se conservan las opciones explícitas `withoutGlobalScopes` y `withTrashed`; la preparación no modifica el builder original.
 
-Los valores se enlazan como parámetros. `whereRaw`, `selectRaw` y `havingRaw` aceptan SQL confiable y bindings; no interpolan de forma segura texto arbitrario. Controla columnas, operadores y ordenación desde una lista permitida cuando provienen de una petición.
+Los valores se enlazan como parámetros. `whereRaw(sql, bindings=None)`,
+`selectRaw(sql, bindings=None, alias=None)` y `havingRaw(sql, bindings=None)`
+aceptan SQL confiable y un diccionario de parámetros; no interpolan de forma
+segura SQL arbitrario. Usa listas permitidas para columnas, operadores y
+ordenación provenientes de una petición.
 
 ## Inspeccionar SQL
 
@@ -74,7 +77,8 @@ La salida describe el SELECT del plan actual. No anticipa cambios de un terminal
 
 ## Proyectar, unir y agrupar
 
-Este fragmento de aplicación produce un informe con tablas crudas existentes:
+Este fragmento produce un informe a partir de `articles.author_id` y
+`authors.id`/`authors.name` en una aplicación inicializada:
 
 ```python
 from orionis.support.facades import DB
@@ -93,28 +97,100 @@ async def articles_by_author():
     )
 ```
 
-`leftJoin`, `rightJoin`, `fullJoin`, `crossJoin`, `joinSub` y sus variantes permiten otras formas; su compatibilidad depende del motor. Usa nombres calificados para evitar ambigüedad. `select`, `addSelect`, `selectSub`, `distinct`, `union` y `unionAll` completan las proyecciones. Para modelos que después se guardarán o cargarán relaciones, conserva PK y claves de relación en la selección.
+`leftJoin`, `rightJoin`, `fullJoin`, `crossJoin`, `joinSub` y sus variantes
+izquierda y derecha cubren otras formas según el motor. Un join puede
+recibir un callback `ON` síncrono con `on` y `orOn` en vez de una sola
+comparación. Usa nombres calificados para evitar ambigüedad. `select`,
+`addSelect`, `selectSub`, `distinct`, `union` y `unionAll` completan
+las proyecciones. Para modelos que después se guardarán o cargarán
+relaciones, conserva la clave primaria y las claves de relación.
 
 ## Resultados y paginación
 
 | Terminal async | Resultado |
 |---|---|
-| `get()` | `Collection` de modelos o diccionarios. |
-| `first()` / `find(key)` | Un resultado o `None`. |
-| `firstOrFail()` / `findOrFail(key)` | Modelo; error si no existe, solo en builder de modelos. |
-| `value(column)` / `pluck(column)` | Un valor o colección de valores. |
-| `count`, `exists`, `doesntExist` | Entero o booleano. |
-| `min`, `max`, `avg`, `sum` | Agregado; `sum` devuelve 0 sin resultados. |
-| `paginate(page=1, per_page=15)` | `Paginator` con items y metadatos. |
+| `get()` | `Collection` de los modelos o diccionarios seleccionados. |
+| `first()` | Primer modelo o diccionario de fila, o `None`. |
+| `find(key)` | Modelo por clave primaria o `None`; no está en los builders de tabla. |
+| `firstOrFail()` / `findOrFail(key)` | Modelo o `ModelNotFoundException`; solo en builders de modelo. |
+| `value(column)` / `pluck(column)` | Un valor o `None` / `Collection` de valores. |
+| `count(column="*")` / `exists()` / `doesntExist()` | `int` / `bool` / `bool`. |
+| `min(column)` / `max(column)` / `avg(column)` / `sum(column)` | Mínimo o máximo (o `None`), promedio `float` o `None`, suma o `0`. |
+| `paginate(page=1, per_page=15)` | `Paginator` con una `Collection` de elementos y metadatos de página. |
 
-`limit`, `offset`, `take`, `skip` y `forPage` componen límites sin ejecutar. Usa orden determinista, incluyendo una clave única, para páginas estables. `Paginator` expone `items`, `total`, `page`, `perPage`, `lastPage`, `hasNext`, `hasPrevious` y `toDict()`/`toJson()`. `exists()` conserva proyecciones explícitas, uniones, agrupación y `having`. `sum`, `min`, `max` y `avg` sobre una unión operan en sus filas proyectadas; incluye la columna objetivo en cada rama. Recuento y lectura son dos consultas: fuera de una transacción pueden observar cambios distintos y ejecutarse concurrentemente; dentro se ejecutan en secuencia. Página y tamaño deben ser enteros positivos.
+`limit`, `offset`, `take`, `skip` y `forPage(page, per_page=15)` componen
+límites sin ejecutar. Usa orden determinista con una clave única para
+páginas estables. Los agregados ignoran el orden y los límites de lectura.
+`exists()` ignora esos límites pero conserva proyecciones explícitas,
+uniones, agrupación y `having`. `sum`, `min`, `max` y `avg` sobre una unión
+operan en las filas proyectadas; incluye la columna objetivo en cada rama.
+
+`paginate` ajusta los límites del builder. Página y tamaño deben ser
+enteros positivos. El recuento y la lectura son dos consultas y pueden
+observar estados distintos. Los builders de tabla las ejecutan en
+secuencia. Los de modelo las ejecutan concurrentemente fuera de una
+transacción y en secuencia dentro de ella. `Paginator` ofrece las
+propiedades `items`, `total`, `page`, `perPage`, `lastPage`, `hasNext`,
+`hasPrevious` y los métodos `toDict()` y `toJson(**kwargs)`. Una búsqueda
+vacía conserva `lastPage == 1`; `len(paginator)` cuenta los elementos de
+la página, no el total.
+
+## Leer en lotes acotados
+
+Usa `async for batch in query.chunks(size=1000)` en un builder de modelo o
+tabla, no `await query.chunks(...)`. `chunks` aplica las políticas en un
+clon, respeta el límite y desplazamiento originales y entrega lotes
+`Collection` mediante el `get()` habitual. Los casts, eventos `retrieved`
+y carga anticipada de modelos se ejecutan en cada lote. Indica un orden
+determinista, preferiblemente con una clave única. Si falta el orden,
+lanza `InvalidQueryException`; un tamaño inválido lanza `ValueError`
+al comenzar la iteración.
+
+Cada lectura materializa el lote y libera los recursos de la consulta
+antes de entregarlo, salvo la conexión de una transacción exterior.
+Cierra el iterador si terminas antes de consumir todos los lotes:
+
+```python
+from contextlib import aclosing
+
+
+async def first_article_batch():
+    query = Article.query().orderBy("id")
+    async with aclosing(query.chunks(size=1000)) as batches:
+        return await anext(batches, None)
+```
+
+La lectura usa `LIMIT`/`OFFSET`, no un cursor del servidor. Las páginas
+profundas pueden ser más costosas, las escrituras simultáneas pueden
+desplazar filas sin una instantánea adecuada y conservar lotes y
+relaciones en memoria sigue teniendo un coste.
 
 ## Escrituras y locks
 
-`await DB.table("articles").insert({...})` devuelve `InsertResult`; admite también lista de filas. `update(values)` y `delete()` devuelven recuentos. **Sin filtro afectan a todas las filas**. No añadas `limit()` suponiendo que limita la escritura: los planes update/delete se construyen con las condiciones, no con la paginación de lectura.
+`await DB.table("articles").insert(values)` acepta un diccionario o una
+lista de diccionarios y devuelve `InsertResult` con `row_count` y
+`last_insert_id`. La clave está disponible para una sola fila si el driver
+la proporciona. `await query.update(values)` y `await query.delete()`
+devuelven recuentos. Sin predicado pueden afectar toda la tabla, según
+los filtros del modelo. `limit()` y `offset()` no acotan las escrituras.
 
-Las filas de una llamada a `insert()` pueden proporcionar columnas distintas. Cada campo omitido usa su valor por defecto y un `None` explícito enlaza `NULL` de SQL. El lote conserva el orden de entrada e informa del número de filas afectadas. En tablas transaccionales, un fallo revierte el lote. En Redshift el builder envía una sola sentencia con `DEFAULT` en las celdas omitidas.
+Las filas de `insert()` pueden proporcionar columnas distintas. Un campo
+omitido usa su valor predeterminado; pasar `None` no equivale a omitirlo
+(el tipo controla su representación nula). Los lotes con columnas
+distintas conservan el orden y se ejecutan de forma transaccional donde
+el motor lo admite. Redshift usa una sentencia con `DEFAULT` en las celdas
+omitidas. `insert([])` y `update({})` lanzan `InvalidQueryException`.
 
-Las escrituras masivas no hidratan cada modelo ni ejecutan su `fillable`, mutadores o eventos de instancia. Usa instancias cuando necesites esas reglas. El builder de modelos mantiene timestamps de actualización y políticas de soft delete; las tablas crudas no.
+Las escrituras en bloque no hidratan modelos ni aplican `fillable`,
+mutadores o eventos de instancia. Una actualización en bloque de modelos
+puede añadir la marca de actualización; las actualizaciones y eliminaciones
+aplican los filtros del modelo. El `insert()` del builder de modelos es
+una inserción de tabla con conversiones de almacenamiento, no la creación
+de una instancia: no aplica los filtros ni genera timestamps o UUID de la
+instancia.
 
-`lockForUpdate()` y `sharedLock()` se usan dentro de una [transacción](../../../database/docs/es/transactions.md), siempre según soporte del backend. Redshift los rechaza. Una consulta limitada materializa su resultado; no existe aquí una promesa de cursor streaming. Los fallos de composición producen `InvalidQueryException`; ejecución/compilación SQL produce errores de la capa de base de datos.
+Usa `lockForUpdate()` y `sharedLock()` para lecturas dentro de una
+[transacción](../../../database/docs/es/transactions.md), si el motor lo
+admite. Redshift los rechaza. Consulta la
+[referencia de errores](api-reference.md#errores-y-señales-de-fallo)
+para distinguir validación del builder y compilación o ejecución SQL.

@@ -1,20 +1,26 @@
 # Salud, errores y rutas predeterminadas
 
-El router registra favicon, `robots.txt`, `sitemap.xml` y la ruta de salud configurada por la aplicación. `DefaultResponses` renderiza páginas mediante `IViewEngine`, sirve un conjunto cerrado de recursos del paquete y ofrece respuestas JSON cuando corresponde. No es un servidor estático para cualquier archivo del proyecto.
+El enrutador registra manejadores GET para `/favicon.ico`, `/robots.txt`, `/sitemap.xml` y la ruta de salud de la aplicación. `DefaultResponses` renderiza las páginas mediante `IViewEngine` y sirve una lista cerrada de recursos incluidos para esas páginas.
 
-## Comprobar disponibilidad
+## Consultar el estado de la aplicación
 
-La ruta de salud devuelve 200 en estado normal y 503 durante mantenimiento. `Accept: application/json` solicita JSON con un mensaje de estado; la representación HTML muestra la página correspondiente. Es una señal del estado de la aplicación, no una comprobación automática de cada base de datos, cola o dependencia externa.
+La ruta de salud usa `/up` de forma predeterminada y se puede cambiar con `app.withRouting(health=...)`. La comprobación de mantenimiento permite que esta ruta continúe por el flujo HTTP. Devuelve 200 durante el funcionamiento normal y 503 durante el mantenimiento. `Accept: application/json` selecciona un objeto JSON con un campo `message` derivado del estado actual de mantenimiento. Para el resto de peticiones, el servicio renderiza HTML. Para incluir verificaciones de dependencias, proporciona un endpoint de aplicación que las compruebe. [Enrutamiento de la aplicación](../../../foundation/docs/es/README.md)
 
-Puedes reemplazar los GET de favicon, robots y sitemap declarando esos paths en rutas de aplicación. Los archivos públicos usan una selección de candidatos con fallback del paquete donde existe. Un sitemap ausente puede terminar en 404; no se genera un catálogo de URLs de negocio.
+El servicio conserva hasta dos cuerpos HTML de salud por instancia, uno por estado. Los cambios en el nombre, la configuración regional o la zona horaria de la aplicación invalidan ambos. El reloj del pie de página usa la zona horaria IANA de la aplicación. La respuesta y sus cabeceras son independientes en cada llamada.
 
-## Presentar errores desde un servicio
+## Servir los archivos públicos
+
+Las rutas incluidas buscan primero en el almacenamiento público de la aplicación. El favicon y robots tienen alternativas incluidas en el paquete. El manejador del sitemap sirve el archivo `sitemap.xml` proporcionado o devuelve un HTML 404 si falta. Declara un GET en una de estas tres rutas fijas en las rutas de tu aplicación para reemplazar el manejador incluido.
+
+El servicio conserva la ruta seleccionada y las cabeceras mientras ese archivo esté disponible. Las peticiones ven los cambios del archivo seleccionado y, si se elimina, el servicio vuelve a elegir entre los candidatos. Para elegir un archivo nuevo de mayor prioridad mientras el anterior siga disponible, reinicia la aplicación o elimina la entrada de caché correspondiente del servicio ya resuelto con `del responses["favicon"]`, `del responses["robots_txt"]` o `del responses["sitemap_xml"]`. La apertura aún puede fallar después de construir la respuesta.
+
+## Presentar un error público
 
 ```python
-from orionis.http.default.contracts.responses import IDefaultResponses
+from orionis.http.default.responses import DefaultResponses
 
 
-async def unavailable(pages: IDefaultResponses):
+async def unavailable(pages: DefaultResponses):
     return await pages.error(
         503,
         {"message": "Catalog temporarily unavailable"},
@@ -23,13 +29,13 @@ async def unavailable(pages: IDefaultResponses):
     )
 ```
 
-El contenedor debe resolver `IDefaultResponses` en una aplicación inicializada. `error` acepta estado entero/`HTTPStatus` entre 100 y 599 y contenido texto o diccionario. HTML escapa la descripción; JSON conserva los valores. Si no proporcionas política de caché propia, el servicio añade la política conservadora predeterminada.
+El contenedor puede construir la clase concreta `DefaultResponses` en una aplicación inicializada. Vincula `IDefaultResponses` de forma explícita si quieres que los manejadores dependan de ese contrato. `error()` acepta un estado entero entre 100 y 599 o el `HTTPStatus` del framework, además de contenido de texto o diccionario. JSON coloca el texto en `message` y conserva los valores del diccionario. HTML renderiza la descripción como texto escapado. Si proporcionas una política de caché, el servicio la respeta. En los demás casos emite `Cache-Control: no-cache, no-store, must-revalidate`.
 
-Las páginas de excepción contienen traceback y contexto y pueden incluir un enlace de asistencia que codifica parte del diagnóstico en una URL. Revisa qué información muestra tu manejador y configura debug para el entorno. El método `exception()` no constituye por sí solo una frontera de autorización para ver detalles.
+Las páginas de error y excepción se renderizan por petición. `exception()` sirve para diagnóstico y puede mostrar detalles del rastro de ejecución y un enlace de asistencia que contiene datos de diagnóstico. Restringe el acceso a estas páginas mediante la política de depuración y errores de la aplicación. [Manejo de fallos](../../../failure/docs/es/README.md)
 
-## Personalizar autenticación opcional
+## Habilitar las páginas de autenticación
 
-`Route.auth()` registra GET/POST de login, registro y recuperación; GET de verificación de email y POST de logout. Logout exige identidad de sesión. Las páginas para invitados usan `GuestMiddleware`; la verificación admite el enlace desde un navegador ya autenticado. El pipeline web proporciona sesión y CSRF.
+Llama al método una sola vez desde un archivo de rutas web.
 
 ```python
 from orionis.support.facades import Route
@@ -37,14 +43,12 @@ from orionis.support.facades import Route
 Route.auth()
 ```
 
-Solo declara una vez desde rutas web. Puedes pasar `login_controller`, `register_controller` y `forgot_password_controller` para reemplazar cada controlador. Conserva los métodos que espera [el registro real](../../routes/auth.py). Los controladores predeterminados de registro/perfil dependen del modelo `app.models.user.User`, vistas, hashing y correo de la aplicación; no son un flujo genérico para cualquier modelo. Comprueba esos contratos antes de activarlos. Consulta [recuperación de cuentas](../../../auth/docs/es/account-recovery.md).
+| Método y ruta | Middleware |
+|---|---|
+| GET y POST `/login`, `/sign-up`, `/forgot-password`, `/reset-password` | `GuestMiddleware` |
+| GET `/verify-email` | Flujo web, también para usuarios con sesión iniciada |
+| POST `/logout` | `AuthenticateSessionMiddleware` |
 
-El registro confirma mediante el contexto transaccional nativo antes de programar correo. Una cancelación, un fallo o un veto de persistencia no confirma cuentas parciales. Los errores ordinarios del backend llegan al reporter central y el formulario recibe un mensaje genérico; la verificación de correo no muestra éxito tras un veto de persistencia.
+El flujo web proporciona sesiones y manejo de CSRF. Pasa `login_controller`, `register_controller` o `forgot_password_controller` para reemplazar el controlador correspondiente. Implementa los métodos que aparecen en el registro de rutas. El controlador de registro incluido espera `app.models.user.User` y los flujos de cuenta incluidos usan las vistas de la aplicación y sus servicios configurados de autenticación, hashing y correo. Para las cuentas que requieren verificación, el registro programa el correo después de confirmar la transacción. Si la cancelación o el fallo de escritura ocurre dentro del bloque de la transacción, esta se revierte. El controlador envía los fallos ordinarios al gestor central y muestra un error genérico en el formulario. Durante la verificación, un veto a la persistencia produce un error antes de mostrar la página de éxito. Consulta el [registro de rutas](../../routes/auth.py), el [controlador de registro](../../default/controllers/register_controller.py) y la [recuperación de cuenta](../../../auth/docs/es/account-recovery.md).
 
-## Cachés y cambios de archivos
-
-El kernel conserva el mismo servicio `DefaultResponses`. Cada llamada devuelve una respuesta con estado mutable independiente. La ruta de salud guarda como máximo dos cuerpos HTML y los invalida cuando cambia el nombre, el idioma o la zona horaria de la aplicación. El reloj del pie de página muestra la hora en la zona IANA de la aplicación. Las páginas de error y excepción se renderizan por petición.
-
-Los recursos permitidos conservan paths, no contenido ni resultados `stat`. El archivo seleccionado sigue reflejando cambios de contenido; añadir un candidato de prioridad superior exige reiniciar o eliminar `responses["favicon"]`, `responses["robots_txt"]` o `responses["sitemap_xml"]`. Un archivo seleccionado desaparecido fuerza nueva selección. La apertura aún puede fallar después de construir la respuesta.
-
-Evidencia: [servicio](../../default/responses.py), [rutas auth](../../routes/auth.py), [controladores](../../default/controllers/login_controller.py). Pruebas: [cachés](../../../../tests/http/default/test_response_cache.py), [plantillas](../../../../tests/http/default/test_templates.py), [asistencia](../../../../tests/http/default/test_assistance.py), [rutas auth](../../../../tests/auth/test_auth_routes.py). La revisión histórica de rendimiento permanece en `default/docs/`; sus cifras no se presentan como benchmarks actuales.
+Consulta la [referencia de la API HTTP](api-reference.md) y el [servicio de respuestas predeterminadas](../../default/responses.py). Las pruebas cubren [las cachés](../../../../tests/http/default/test_response_cache.py), [las plantillas](../../../../tests/http/default/test_templates.py), el [enlace de asistencia](../../../../tests/http/default/test_assistance.py) y [las rutas de autenticación](../../../../tests/auth/test_auth_routes.py).

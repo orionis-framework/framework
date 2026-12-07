@@ -1,10 +1,42 @@
 # Instalación y primer proyecto
 
-Orionis requiere Python 3.14 o posterior. El framework es estable y apto para producción; la versión actual se declara en `pyproject.toml`. Usa los manuales junto con la misma revisión del framework: las APIs y dependencias descritas pertenecen a este árbol de código.
+Orionis requiere Python 3.14 o posterior. El instalador se distribuye como `orionis-installer`. El framework se distribuye como `orionis` y proporciona la CLI que se ejecuta dentro de una aplicación. Consulta las guías de la revisión del framework que usa tu proyecto. [Instalador en PyPI](https://pypi.org/project/orionis-installer/) · [Metadatos del framework](../../../../pyproject.toml)
 
-## Preparar el entorno
+## Crear una aplicación
 
-Para trabajar con el checkout actual desde Windows PowerShell:
+Instala uv y Git. Desde el directorio padre donde quieres crear un proyecto, usa el instalador para elegir una plantilla y los controladores de base de datos y almacenamiento. Elige un destino nuevo fuera de un espacio de trabajo de uv si necesitas un entorno independiente. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/) · [Descarga de Git](https://git-scm.com/downloads) · [Guía del instalador](https://github.com/orionis-framework/installer#readme)
+
+```shell
+uvx --python 3.14 --from orionis-installer orionis new example-app
+```
+
+El instalador prepara un entorno `.venv` y un `uv.lock` propios, configura `.env` y aprovisiona `APP_KEY`. También ofrece inicializar Git y ejecutar migraciones. La selección predeterminada es Blank con SQLite y almacenamiento local. Para crear el proyecto sin preguntas, usa `--no-interaction` y elige una plantilla con `--stack`. En ese modo, la inicialización de Git y las migraciones requieren sus propias opciones de activación. Consulta las opciones con `uvx --python 3.14 --from orionis-installer orionis new --help`. [Opciones del instalador](https://pypi.org/project/orionis-installer/#customize-the-installation)
+
+Desde la raíz del nuevo proyecto, comprueba el intérprete, revisa los comandos disponibles y ejecuta las pruebas de ejemplo.
+
+```shell
+cd example-app
+uv run --locked python --version
+uv run --locked orionis list
+uv run --locked orionis test
+```
+
+Elige el entorno de ejecución según el arranque generado. Usa `orionis serve` en un proyecto con rutas HTTP. Un proyecto de workers puede usar `orionis queue:work` o `orionis schedule:work` si esos servicios están configurados. Un proyecto con registros MCP puede consultar sus identificadores con `orionis mcp:list`. [Arranque del proyecto](getting-started.md) · [Despliegue y diagnóstico](deployment-and-reference.md)
+
+La CLI del framework carga `app` desde `bootstrap.app` a partir del directorio de trabajo. Ejecútala desde la raíz de la aplicación. Si el proyecto incluye `reactor`, `python -B reactor` es otra entrada al mismo ciclo de comandos. Instalar el framework en un entorno existente aporta el runtime. Usa una plantilla o proporciona tu propio arranque. [CLI del framework](../../../console/cli.py) · [Punto de entrada Reactor](../../../../reactor)
+
+## Trabajar con este checkout
+
+El checkout del framework incluye una aplicación de ejemplo y un archivo de bloqueo. Desde su raíz, prepara el entorno de desarrollo con las versiones bloqueadas mediante uv. [Bloqueo y sincronización con uv](https://docs.astral.sh/uv/concepts/projects/sync/)
+
+```shell
+uv sync --locked
+uv run --locked python -c "from orionis.metadata import VERSION; print(VERSION)"
+```
+
+Para una instalación editable con pip en un entorno virtual nuevo, usa los comandos de tu shell.
+
+**Windows PowerShell**
 
 ```powershell
 py -3.14 -m venv .venv
@@ -12,7 +44,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -c "from orionis.metadata import VERSION; print(VERSION)"
 ```
 
-En macOS o Linux:
+**Linux o macOS**
 
 ```bash
 python3.14 -m venv .venv
@@ -20,42 +52,27 @@ python3.14 -m venv .venv
 .venv/bin/python -c 'from orionis.metadata import VERSION; print(VERSION)'
 ```
 
-Ejecuta estos comandos en la raíz del checkout. La instalación editable sirve para desarrollar contra este código; no crea la estructura de una aplicación. Este repositorio ya incluye `app/`, `bootstrap/`, `config/`, `routes/`, `resources/`, `database/`, `storage/` y el script `reactor`. Un proyecto que solo instala la distribución necesita proporcionar su propio bootstrap y archivos de aplicación; el entry point de consola no genera ese esqueleto.
+Compara la versión del framework con el [manifiesto del proyecto](../../../../pyproject.toml).
 
-El repositorio también mantiene `uv.lock`; si ya trabajas con uv, `uv sync` prepara las dependencias declaradas. No mezcles intérpretes: comprueba `python --version` dentro del entorno que ejecutará el proyecto. El comando instalado `orionis` importa `bootstrap.app` desde el directorio de trabajo.
+## Instalar un controlador opcional
 
-## Dependencias según la tarea
+SQLite forma parte de la distribución base. Los extras de base de datos son `mysql`, `pgsql`, `oracle`, `sqlserver`, `redshift` y el agregado `database`. Los extras de almacenamiento en la nube son `s3`, `azure`, `gcs` y el agregado `storage`. El checkout del framework define `dev`, `docs` y `benchmark` como grupos de dependencias. Este ejemplo añade el extra de PostgreSQL en un proyecto que usa uv. [Dependencias de la distribución](../../../../pyproject.toml)
 
-SQLite, el motor de templates, hashing y los componentes principales están en las dependencias base. Los proveedores cloud y motores SQL adicionales se instalan mediante extras de la distribución. Por ejemplo, `python -m pip install -e ".[pgsql]"` instala el driver PostgreSQL de esta revisión. Los extras disponibles son `mysql`, `pgsql`, `oracle`, `sqlserver`, `redshift`, `database`, `s3`, `azure`, `gcs` y `storage`. Las agrupaciones `dev` y `docs` son grupos de desarrollo, no extras.
+```shell
+uv add 'orionis[pgsql]'
+```
 
-Consulta [Database](../../../database/docs/es/README.md) y [Storage](../../../storage/docs/es/README.md) para configurar el servicio además de instalar su driver. Una dependencia instalada no crea tablas, credenciales ni infraestructura.
+Configura el servicio correspondiente y aprovisiona sus recursos de base de datos o almacenamiento después de instalar sus dependencias de Python. [Configuración de bases de datos](../../../database/docs/es/README.md) · [Configuración de almacenamiento](../../../storage/docs/es/README.md)
 
-## Entorno local y clave de aplicación
+## Preparar la configuración local
 
-Prepara un `.env` local siguiendo `.env.example`, sin publicar credenciales. `Env` utiliza el `.env` del directorio de trabajo y sus valores prevalecen sobre variables homónimas del proceso. El arranque configura zona horaria y locale; el locale del sistema puede no estar instalado en todos los equipos.
-
-`APP_KEY` protege los datos cifrados. Si falta una clave al construir la configuración base, el framework puede generarla y persistirla. Configura una clave estable y privada antes del primer despliegue con varios workers. No copies las claves fijas utilizadas en ejemplos aislados de estos manuales. Cambiar una clave sin una estrategia de lectura de datos antiguos puede impedir descifrarlos.
-
-## Entender el primer arranque
-
-`bootstrap/app.py` crea `Application`, habilita opcionalmente la caché de arranque, registra routing, scheduler, exception handler, providers y middleware, y llama `create()`. Las rutas declaradas deben existir y usar los imports de facade admitidos; una ruta inexistente detiene el arranque. La configuración de la aplicación se descubre en dataclasses frozen de `config/`.
-
-El script `reactor` importa esa instancia y ejecuta `app.handleCommand(sys.argv)` mediante `Loop.run`. La aplicación HTTP exporta la misma instancia para ASGI o RSGI. Aprende la diferencia entre creación, providers preparados y kernel HTTP preparado en [el ciclo de vida](application-lifecycle.md).
-
-## Diagnosticar problemas de inicio
+Consulta el `.env.reference` del proyecto generado para conocer los ajustes opcionales. Algunas plantillas antiguas incluyen `.env.example` o `env.example` en su lugar. Las asignaciones cargadas de `.env` prevalecen sobre los valores del proceso que tengan la misma clave. Mantén privados el archivo y la clave generada. Conserva una clave estable para los workers que leen los mismos datos cifrados y coordina su reemplazo con los consumidores de datos existentes. [Referencia de entorno del checkout](../../../../.env.reference) · [Precedencia del entorno](../../../environment/docs/es/operations-and-reference.md) · [Configuración de la clave](../../../encrypter/docs/es/README.md)
 
 | Síntoma | Comprobación |
-|---|---|
-| `ModuleNotFoundError` de una dependencia | Confirma el intérprete y que instalaste el checkout o el extra apropiado en ese entorno. |
-| No se encuentra `bootstrap.app` | Ejecuta la consola desde la raíz de una aplicación que incluya ese módulo. |
-| Error de tipo o valor de configuración | Revisa dataclass, enum y valor tipado del entorno; no presupongas que todo valor es texto. |
-| Cambios de configuración que no aparecen | Revisa el orden de precedencia y la caché compilada antes de modificar servicios en ejecución. |
-| Error de ruta en `withRouting` | Confirma el archivo real, su import de facade y la raíz de `Application`. |
+| --- | --- |
+| Falla la importación de una dependencia | Confirma el intérprete activo y el paquete o extra instalado. |
+| Falla la importación de `bootstrap.app` | Ejecuta la CLI desde la raíz del proyecto y verifica que `bootstrap/app.py` exporte `app`. |
+| El arranque rechaza una declaración de ruta | Comprueba la ruta del archivo y la importación de la fachada de rutas. |
+| Los valores parecen desactualizados | Revisa la precedencia de dotenv, las sobreescrituras y el [estado compilado del arranque](paths-and-caching.md). |
 
-La instalación anterior describe comandos reproducibles; esta reconstrucción no reinstaló dependencias ni contactó servicios externos. Los ejemplos locales se comprueban con las dependencias ya presentes.
-
-
-
-Fuentes: [pyproject.toml](../../../../pyproject.toml) · [app.py](../../../../bootstrap/app.py) · [cli.py](../../../console/cli.py).
-
-[Índice del módulo](README.md).
+[Índice del módulo](README.md)

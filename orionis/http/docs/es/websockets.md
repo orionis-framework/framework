@@ -1,14 +1,16 @@
 # Conexiones WebSocket
 
-`WebSocket` proporciona la misma API sobre ASGI y RSGI. Registra un handler con `Route.websocket(path, action)`; la conexión tiene parámetros convertidos, encabezados y estado propios. Una ruta HTTP GET con el mismo path no sustituye una ruta WebSocket.
+Registra un endpoint WebSocket con `Route.websocket(path, action)`. Usa su propio protocolo y resolución de rutas, por lo que puede compartir la ruta con un endpoint HTTP GET. La acción recibe un `WebSocket` y puede usar los parámetros convertidos, las cabeceras y el estado de la conexión.
 
-## Generar un handler invocable
+## Registrar un handler
+
+Desde la raíz de la aplicación, genera un handler invocable.
 
 ```shell
 python -B reactor make:realtime-socket chat
 ```
 
-Crea `app/realtime/sockets/chat_socket.py` con la clase `ChatSocket`, un handler asíncrono que devuelve mensajes de texto y cierra la conexión al terminar. Regístralo explícitamente en tus rutas WebSocket:
+La estructura por defecto crea `app/realtime/sockets/chat_socket.py` con `ChatSocket`, que devuelve los mensajes de texto y cierra al terminar. El generador respeta `app_realtime_sockets`, admite subdirectorios y conserva los archivos existentes. Registra la clase en un módulo de rutas que cargue la aplicación.
 
 ```python
 from app.realtime.sockets.chat_socket import ChatSocket
@@ -17,9 +19,9 @@ from orionis.support.facades import Route
 Route.websocket("/ws/chat", ChatSocket)
 ```
 
-Admite nombres con subcarpetas, respeta `app_realtime_sockets` y no sobrescribe archivos existentes. Para RPC tipado genera un [hub](../../../realtime/docs/es/hubs-and-methods.md) en lugar de un socket de texto.
+Para RPC tipado y grupos, consulta los [hubs de Realtime](../../../realtime/docs/es/hubs-and-methods.md).
 
-## Un eco JSON
+## Recibir y enviar datos
 
 ```python
 from orionis.http import WebSocket, WebSocketDisconnected
@@ -37,24 +39,28 @@ async def echo(socket: WebSocket) -> None:
         await socket.close()
 ```
 
-En un archivo de rutas importa `Route` de `orionis.support.facades` y declara `Route.websocket("/ws/echo", echo)`. El handler necesita un servidor con soporte de upgrade; importarlo no abre conexiones. `receiveJson()` espera mensajes de texto JSON. Para datos binarios usa `receiveBytes()`/`sendBytes()`, para texto `receiveText()`/`sendText()`, o `receive()` para inspeccionar `WebSocketMessage` y su tipo.
+Para registrar esta función en un módulo de rutas, importa `Route` de `orionis.support.facades` y llama a `Route.websocket("/ws/echo", echo)`. Expón el ejemplo solo a conexiones autorizadas a usar el endpoint.
 
-## Estado y handshake
+Llama a `accept()` antes de intercambiar datos. `receiveJson()` decodifica un mensaje JSON de texto o binario y `sendJson()` envía una trama de texto. Usa `receiveText()`/`sendText()` o `receiveBytes()`/`sendBytes()` para tipos específicos. `receive()` devuelve un `WebSocketMessage`, que puede representar una desconexión. Los métodos de recepción tipados elevan `WebSocketDisconnected` y `async for message in socket` finaliza al detectar una desconexión. Mantén una sola operación de recepción a la vez. La API serializa los envíos.
 
-Antes de enviar/recibir datos llama `accept()`. Puedes seleccionar un subprotocolo y encabezados de handshake mediante sus argumentos keyword. Para rechazar antes de aceptar usa `await socket.reject(status_code=403)`. Después de aceptar se termina con `close(code=1000, reason="...")`, no con una respuesta HTTP.
+## Autorizar antes de aceptar
 
-`accepted`, `closed` y `connectionState` exponen el estado. `supportsCloseDetails` permite reconocer diferencias de transporte al informar razón/código. Las operaciones fuera de estado y mensajes de tipo inesperado producen errores; no ignores esos fallos y sigas escribiendo en un socket cerrado.
+El kernel admite la conexión en un scope propio, ejecuta los controles globales de WebSocket y el límite de frecuencia del handshake si está configurado, verifica el origen y luego resuelve la ruta y su `WebSocketMiddleware`. Implementa `handle(socket, call_next)` con una continuación sin argumentos. Para interrumpir el handshake, recházalo explícitamente con `await socket.reject(status_code=403)`. El middleware y las acciones convencionales devuelven `None`. Usa `socket.routeParams()`, `socket.headers` y `socket.state` para consultar o administrar la conexión.
 
-## Middleware y autenticación
+El control de origen acepta el mismo origen, los adicionales definidos en `CORS_ALLOW_ORIGINS` y las solicitudes sin cabecera `Origin`. Autentica y comprueba los permisos en un control o handler antes de `accept()`. Aplica autorización a las operaciones individuales que la requieran. [Middleware y seguridad](middleware-and-security.md).
 
-El middleware WebSocket deriva de `WebSocketMiddleware` y recibe la conexión y un continuation sin argumentos. No adjuntes middleware HTTP de respuesta a una ruta de socket. Valida acceso antes del `accept`; un origen permitido no demuestra identidad. El kernel configura contexto de conexión, y los hubs pueden usar esa identidad. El estado de una conexión larga no sustituye la validación de permiso por operación cuando la aplicación lo requiere.
+| Handshake y cierre | ASGI | Granian RSGI |
+| --- | --- | --- |
+| `accept()` | Puede seleccionar un subprotocolo ofrecido por el cliente. Las cabeceras personalizadas requieren ASGI HTTP 2.1 o posterior. | Acepta sin cabeceras ni selección de subprotocolo. |
+| `reject(status_code=...)` antes de aceptar | Envía el estado HTTP solicitado con la extensión `websocket.http.response`. En su ausencia aplica la denegación del servidor antes de aceptar, normalmente HTTP 403. | Pasa el estado HTTP a Granian. |
+| `close()` tras aceptar | Admite códigos de cierre. Para enviar un motivo requiere ASGI HTTP 2.3 o posterior. | Usa el cierre por defecto. Los códigos o motivos personalizados elevan `NotImplementedError`. |
 
-`socket.routeParams()` conserva convertidores de ruta; `socket.headers` y `.state` son accesos síncronos. No hay cuerpo HTTP de formulario que leer desde esta API. Para RPC tipado, grupos y resultados correlacionados continúa con [Realtime](../../../realtime/docs/es/README.md).
+Consulta `accepted`, `closed` o `connectionState` para conocer el estado local. `supportsCloseDetails` distingue la capacidad de cierre de los adaptadores. Usa `await socket.close()` con los argumentos por defecto para cerrar de forma portable una conexión aceptada.
 
-## Límites y desconexiones
+## Acotar la duración de la conexión
 
-`WEBSOCKET_MAX_CONNECTIONS` vale 128 por worker y `WEBSOCKET_MAX_MESSAGE_SIZE` 1 MiB en bootstrap. La política de orígenes se alimenta de `CORS_ALLOW_ORIGINS`; sin lista explícita la política de WebSocket usa comprobaciones de mismo origen. MCP tiene reglas distintas. El kernel rechaza capacidad excesiva y cancela conexiones en shutdown.
+`WEBSOCKET_MAX_CONNECTIONS` admite por defecto 128 conexiones simultáneas por kernel, normalmente uno por worker. `WEBSOCKET_MAX_MESSAGE_SIZE` admite por defecto 1 MiB por mensaje entrante. El kernel deniega handshakes cuando se alcanza la capacidad. Un mensaje que excede el tamaño cierra la conexión con el código `1009` si el transporte admite detalles de cierre.
 
-Gestiona `WebSocketDisconnected`, cancela trabajo creado por el handler y espera su cierre en `finally`. El transporte puede perder detalles de cierre según servidor; no bases la seguridad en el texto de razón del peer. Los límites de conexión se multiplican por workers y no constituyen control distribuido.
+El kernel cancela las tareas de conexiones activas durante el apagado. Administra las tareas hijas y los recursos de la conexión en la acción o el middleware. Cancela las tareas hijas y espera su finalización en `finally`. Deja que la cancelación se propague después de limpiar.
 
-Evidencia: [WebSocket](../../websocket.py), [middleware](../../websocket_middleware.py), [adaptadores](../../adapters/websocket/asgi.py). Pruebas: [API](../../../../tests/http/test_websocket.py), [transporte](../../../../tests/http/test_websocket_transport.py), [shutdown](../../../../tests/http/test_websocket_shutdown.py). Véase [seguridad](middleware-and-security.md).
+Consulta la [referencia de la API HTTP](api-reference.md), la [API de WebSocket](../../websocket.py), las [pruebas de transporte](../../../../tests/http/test_websocket_transport.py) y las [pruebas de apagado](../../../../tests/http/test_websocket_shutdown.py).

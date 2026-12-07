@@ -1,25 +1,26 @@
 # Contenedor de servicios
 
-## Descripción general
+El contenedor asocia una clase de contrato o un alias con una implementación. Usa anotaciones de tipo disponibles en tiempo de ejecución para resolver dependencias. Puede crear un servicio en cada resolución, reutilizarlo por contenedor o reutilizarlo dentro del ámbito (scope) activo.
 
-El contenedor asigna contratos o alias a implementaciones y crea grafos desde anotaciones de tipo. Admite instancias preparadas, servicios transient, singletons de proceso y servicios scoped locales al contexto. `build` construye una clase, `invoke` inyecta una función y `call` inyecta un método nombrado.
+## Por dónde empezar
 
-El código de aplicación suele interactuar mediante `Application`, que extiende el contenedor; autores del framework definen `ServiceProvider` y fachadas. Providers diferidos posponen imports/registro hasta solicitar un contrato. Kernels HTTP/console crean scopes para impedir fugas de dependencias locales.
+| Objetivo | Guía |
+| --- | --- |
+| Registrar una clase o instancia, resolver un servicio o inyectar argumentos en un callable | [Registro e invocación](bindings-and-invocation.md) |
+| Registrar servicios de carga inmediata o diferida con `Application` o exponerlos mediante una fachada | [Proveedores y fachadas](providers-and-facades.md) |
+| Aislar el estado de una petición o un comando, entender las tareas hijas o gestionar los valores de un ámbito | [Ámbitos y concurrencia](scopes-and-concurrency.md) |
+| Consultar una importación, firma, valor predeterminado o excepción | [Referencia de API](api-reference.md) |
 
-## Requisitos
+## Componentes
 
-- Python 3.14 o posterior.
-- Sin dependencia opcional ni servicio externo.
-- Anotaciones runtime en parámetros inyectables.
-- Un contexto `beginScope()` activo antes de resolver un binding `scoped`.
-- Referencias adelantadas resolubles en el módulo del callable.
+- `Container` implementa `IContainer`. Los ejemplos independientes usan subclases distintas porque el constructor devuelve un contenedor por clase concreta.
+- `ScopeManager` guarda instancias para un contexto asíncrono. Los kernels HTTP y de consola abren ámbitos en sus respectivos puntos de entrada.
+- `Application` extiende `Container` y controla el ciclo de vida de los proveedores. Las fachadas resuelven a través de la aplicación o leen del ámbito activo, según la clase de fachada.
 
-## Recorrido del módulo
+Orionis requiere Python 3.14 o posterior. Importa en tiempo de ejecución los tipos que el contenedor debe inyectar. Resuelve los registros de tipo `scoped` dentro de `async with container.beginScope():`.
 
-- [Registrar e invocar servicios](bindings-and-invocation.md)
-- [Service Providers, facades y extensión](providers-and-facades.md)
-- [Scopes, aislamiento y concurrencia](scopes-and-concurrency.md)
+El contenedor no tiene opciones de entorno propias. Configura el descubrimiento y el inicio de proveedores en `Application`.
 
-Continúa por: [foundation](../../../foundation/docs/es/README.md) · [schemas](../../../schemas/docs/es/README.md).
+Para el inicio de la aplicación y la integración con esquemas, consulta [foundation](../../../foundation/docs/es/README.md) y [schemas](../../../schemas/docs/es/README.md).
 
-Los ejemplos independientes usan sus propias subclases de contenedor. El ejemplo de provider requiere registro e inicio de la aplicación, como indica su explicación.
+[Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

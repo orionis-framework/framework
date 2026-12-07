@@ -1,19 +1,31 @@
 # Cookies, renovación y ciclo seguro
 
+[Índice de sesiones](README.md) · [English](../en/configuration-and-security.md)
+
 Configura sesiones en `config/session.py`. La configuración congelada valida nombre, política de cookie, driver e intervalos durante el arranque. Las opciones ambientales se leen al construir el bootstrap; cambiar el entorno de un worker ya iniciado no es un mecanismo de reconfiguración por petición.
 
-| Variable | Predeterminado | Efecto |
+| Campo / variable de entorno | Predeterminado | Efecto |
 |---|---|---|
-| `SESSION_DRIVER` | `memory` | Store de servidor. |
-| `SESSION_LIFETIME` | 120 minutos | Expiración del registro. |
-| `SESSION_EXPIRE_ON_CLOSE` | falso | Omite Max-Age de cookie; no elimina el plazo de servidor. |
-| `SESSION_RENEWAL_INTERVAL` | 0 segundos | Mínimo entre renovaciones de datos escalares sin cambios. |
-| `SESSION_TRACK_PREVIOUS_URL` | verdadero | Seguimiento de navegación elegible. |
-| `SESSION_COOKIE`, `SESSION_PATH`, `SESSION_DOMAIN` | `sessionid`, `/`, host actual | Identidad y alcance de cookie. |
-| `SESSION_SECURE`, `SESSION_HTTP_ONLY` | falso, verdadero | HTTPS y acceso a scripts. |
-| `SESSION_SAME_SITE`, `SESSION_PARTITIONED` | `lax`, falso | Política entre sitios y atributo Partitioned. |
+| `driver` / `SESSION_DRIVER` | `"memory"` | Selecciona `memory`, `file`, `cache` o `database`. |
+| `lifetime` / `SESSION_LIFETIME` | `120` minutos | Vida del registro desde que se guarda, no desde que se crea el ID. |
+| `expire_on_close` / `SESSION_EXPIRE_ON_CLOSE` | `False` | Si es verdadero, omite Max-Age; el plazo del servidor se mantiene. |
+| `renewal_interval` / `SESSION_RENEWAL_INTERVAL` | `0` segundos | Intervalo mínimo para sesiones sin cambios y con valores escalares. |
+| `track_previous_url` / `SESSION_TRACK_PREVIOUS_URL` | `True` | Registra la navegación web elegible. |
+| `cookie`, `path`, `domain` / `SESSION_COOKIE`, `SESSION_PATH`, `SESSION_DOMAIN` | `"sessionid"`, `"/"`, `None` | Nombre, ruta y dominio. `None` omite Domain y limita la cookie al host. |
+| `secure`, `http_only` / `SESSION_SECURE`, `SESSION_HTTP_ONLY` | `False`, `True` | Atributos Secure y HttpOnly de la cookie. |
+| `same_site`, `partitioned` / `SESSION_SAME_SITE`, `SESSION_PARTITIONED` | `"lax"`, `False` | `lax`, `strict` o `none`; permite emitir Partitioned. No separa usuarios en el servidor. |
+| `files` / `SESSION_FILES` | `"storage/framework/sessions"` | Directorio de archivos; las rutas relativas se resuelven desde la raíz de la aplicación. Indica un directorio para `file`. |
+| `connection`, `table` / `SESSION_DB_CONNECTION`, `SESSION_DB_TABLE` | `None`, `"sessions"` | Conexión SQL (predeterminada si se omite) y tabla. |
+| `cache` / `SESSION_CACHE_STORE` | `None` | Repositorio de caché por nombre o el predeterminado del gestor. |
 
-En producción HTTPS configura Secure. `SameSite=None` requiere Secure. El intervalo de renovación debe ser no negativo y menor que lifetime en segundos. Un intervalo positivo reduce escrituras/cookies en lecturas de datos escalares sin cambios; los datos mutables o dirty siguen guardándose. No constituye una garantía de actividad ni evita todas las escrituras.
+Usa Secure en producción HTTPS. La configuración rechaza `same_site="none"`
+sin `secure=True`. Para cookies particionadas o con prefijo, configura los
+atributos exigidos por el navegador: emitir el atributo no garantiza que
+se acepte. `path` comienza por `/`; un dominio explícito no puede estar en
+blanco ni contener puntos iniciales, finales o consecutivos. Los flags son
+booleanos. `lifetime` es un entero positivo y `renewal_interval` un entero
+entre cero y `lifetime * 60 - 1`. Las opciones inválidas producen `TypeError`
+o `ValueError` al configurar.
 
 ```python
 from orionis.foundation.config.session import Session as SessionConfig
@@ -28,6 +40,25 @@ config = SessionConfig(
 )
 assert config.renewal_interval == 300
 ```
+
+## Cuándo se renueva la sesión
+
+Con intervalo `0`, se guarda toda sesión iniciada y no invalidada, incluso
+una restaurada sin cambios. Con un intervalo positivo, el gestor puede
+omitir **tanto** la escritura **como** `Set-Cookie` si la sesión restaurada
+no ha cambiado y aún no toca renovar. El plazo se comprueba al guardar la
+respuesta, no al recibir la petición. Con una vida de 120 minutos y un
+intervalo de 300 segundos, una lectura escalar a los dos minutos no extiende
+el vencimiento original. Al guardar a los cinco minutos se renuevan juntos
+el registro y la cookie, salvo revocación.
+
+La optimización solo admite valores de primer nivel de tipo exacto `None`,
+`bool`, `bytes`, `float`, `int` o `str`. Cualquier otro tipo, incluso una
+tupla o colección anidada, requiere guardar por precaución: mutar un valor
+en sitio no tiene por qué activar `dirty`. Las sesiones nuevas, los cambios,
+el envejecimiento de flash y la rotación tampoco omiten la escritura. La
+invalidación tiene prioridad. Cerrar el navegador no elimina por sí solo el
+registro, aunque la cookie no tenga Max-Age.
 
 ## Rotar después de cambiar privilegios
 
@@ -50,7 +81,13 @@ assert session.invalidated
 
 Cookies ausentes, malformadas, expiradas o registros corruptos producen una sesión nueva y perezosa. No se pasa un ID inválido al backend. Un error de almacenamiento no se convierte silenciosamente en una cookie que promete persistencia inexistente; inspecciona `SessionStorageException` y el error del backend.
 
-`SessionManager.start(request)`, `save(response, session)` y `abort(session)` son operaciones asíncronas de infraestructura. El middleware debe ser su dueño para no guardar dos veces. `abort` elimina IDs invalidados o reemplazados cuando hay error/cancelación; no genera una nueva cookie. Las pruebas cubren también cambios concurrentes que revocan el registro mientras otra petición termina.
+`SessionManager.start(request)`, `save(response, session)` y `abort(session)`
+son operaciones asíncronas a cargo del middleware web. Una excepción del
+handler convertida en respuesta puede guardar flash o persistir una invalidación.
+Si el flujo sale tras el inicio con un error no controlado o cancelación, el
+middleware llama a `abort`: elimina el ID existente solo si hay invalidación
+o regeneración pendiente, sin emitir cookie ni guardar cambios normales.
+No es una reversión transaccional.
 
 No compartas objetos `Session` entre requests ni asumas que HttpOnly impide CSRF. Mantén [la protección CSRF](../../../http/docs/es/middleware-and-security.md), y usa [Auth](../../../auth/docs/es/README.md) para identidad. La sesión no incorpora por sí sola cifrado de cada payload de store.
 

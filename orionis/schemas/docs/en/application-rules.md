@@ -1,5 +1,7 @@
 # Application rules and validation with I/O
 
+[Manual](README.md) · [Español](../es/application-rules.md)
+
 Constraints describe structural bounds compiled at class declaration. A `Rule` checks an application condition after type conversion. Combine them using `Field[T, ...]`; `Field` aliases `typing.Annotated`, not a function accepting `default=`.
 
 The 49 bundled validations comprise 39 executable rules and 10 compiled structural constraints. All executable rules expose the same mandatory asynchronous `enforce` method; structural constraints remain declaration metadata, not a second execution API.
@@ -63,15 +65,36 @@ class Form(Schema):
 
 Both rules accept `message=`. Failures use the codes `empty` and `no_empty`. Missing fields still follow schema requiredness, and type conversion happens before the rules: allowing `None` requires a compatible declared type. The rules are also re-exported by `orionis.schemas.constraints`.
 
-## Combine registration and confirmation
+## Match the rule to the field type
 
-The complete example below validates registration with explicit acceptance and confirmation. Password policy applies to the original value, and comparison applies to its confirmation. This example neither persists passwords nor authenticates users.
+A rule is not a type declaration: for example, `Email` skips non-strings.
+Use `Field[str, Email()]` if the field must contain text. `Accepted` accepts
+`True`, integer `1`, and case-insensitive `"yes"`, `"on"`, `"1"` and `"true"`;
+the annotation still determines which values reach the rule. `DecimalPlaces(2)`
+requires exactly two decimal places. `DateFormat("YYYY-MM-DD")` uses the
+application clock's format tokens, not `strptime` directives. For `After`
+and `Before`, `None` means now; a string first checks for a non-`None`
+sibling attribute of that name, then is interpreted as a date or relative
+keyword (`now`, `today`, `tomorrow`, `yesterday`).
+
+`File()` requires the upload attributes `filename`, `size`, `read` and a
+positive integer size. `MimeTypes("image/*")` checks the **declared**
+`content_type` without sniffing bytes. `Image()` and `Dimensions()` inspect
+headers but request the contents via `read()` without a length: enforce
+upload size limits before validation. Upload measurements use 1,024 bytes
+per kilobyte. Rules do not take ownership of the file.
 
 ## Validation that queries other services
 
 `ActiveUrl` checks hostname DNS resolution, not whether an HTTP resource exists or is safe to download. `await Validator.validate(...)` uses loop-based resolution without blocking the caller's event loop. Apply a resource-access policy independent of format validation.
 
 `Unique` needs a ready Database service. Validation awaits its native I/O and preserves the active connection/transaction. Validation does not guarantee uniqueness against races; also define a database uniqueness constraint and handle persistence conflicts. Never derive `table`, `column`, `ignore_column`, or the connection directly from untrusted input.
+
+`None` skips the uniqueness query. Otherwise the rule tests the column
+for equality, optionally excludes the configured row (`ignore_column != ignore`)
+and reads at most one match. This is a raw table check, not an ORM model
+query with global scopes. SQL errors and cancellation propagate; they are
+not evidence of a duplicate value.
 
 ## Write a custom rule
 
@@ -86,12 +109,21 @@ class Even(Rule):
     __message__ = "Value must be even."
 
     async def enforce(self, field: str, value: object, instance: object) -> bool:
-        return isinstance(value, int) and value % 2 == 0
+        return type(value) is int and value % 2 == 0
 ```
 
-Combine `Even()` with `Field[int, Even()]`. Invalid options or incompatible constraints fail at schema declaration; fix the declaration instead of converting a programming error into a user failure.
+Combine `Even()` with `Field[int, Even()]`. `await rule.validate(field, value,
+instance)` returns `None` on success or a `ValidationFailure` on rejection.
+Return a boolean from `enforce`, not a replacement value. On the recovery
+path `instance` can be a namespace containing only available sibling values;
+use `getattr` when a sibling may be missing. Exceptions raised by your rule
+are not automatically converted to field failures.
 
-Run the validation snippet below inside an async function or an async-aware shell.
+## Combine registration and confirmation
+
+This example checks the original password, its confirmation and explicit
+acceptance. It does not persist or authenticate anything. Run the snippet
+inside an async function or an async-aware shell.
 
 ```python
 from orionis.schemas import Schema

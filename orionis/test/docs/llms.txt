@@ -1,0 +1,65 @@
+# Orionis Test
+
+> Application-aware `unittest` cases, configurable discovery, structured
+> outcomes and an in-process MCP client. The root `orionis.test` exports
+> `TestCase`, `McpTestClient` and `McpTestResponse`, not the engine or facade.
+
+## Write and run an application case
+
+```python
+from orionis.foundation.contracts.application import IApplication
+from orionis.test import TestCase
+
+
+class TestApplication(TestCase):
+    def testRoot(self, app: IApplication) -> None:
+        self.assertEqual(app.path("root"), app.basePath)
+```
+
+Save as `tests/test_application.py` and run
+`python -B reactor test --start-dir tests/test_application.py --no-panel`.
+Both sync and async selected methods run through the booted application's
+`Application.invoke`; keep injectable annotations importable at runtime.
+Do not add DI parameters to `setUp`, `tearDown` or their async/class variants.
+Do not call `asyncio.run()` inside an async test.
+
+## Engine and result boundaries
+
+- Reactor's `test` command resolves `ITestingEngine` from
+  `orionis.test.contracts.engine`. The deferred provider binds a singleton
+  and pins `Test` from `orionis.support.facades`. Fluent setters mutate
+  the engine synchronously; `setFailFast(fail_fast=True)` is keyword-only.
+  Use `TestingEngine(app)` from `orionis.test.core.engine` for independent settings.
+- `discover()` imports selected modules synchronously and returns a fresh
+  `unittest.TestSuite`. `await run()` rediscovers and moves the runner, not
+  discovery, to a worker thread. An explicit `.py` file bypasses the filename
+  glob but still uses the short method-name glob. Use a scoped start path
+  and shell globs, not dotted selectors or regular expressions.
+- Engine: `list[TestResult]`, possibly empty. Reactor: exit `1` for an empty
+  list, `FAILED` or `ERRORED`; `SKIPPED` is not a pass. Native
+  `TestRunner.run(suite)` is synchronous and returns a unittest result
+  processor, not the engine's list. Use `name`, not the process-local `id`,
+  to identify results across runs. Treat cached diagnostics as sensitive.
+- Set discovery, verbosity, fail-fast and optional JSON caching under
+  `testing`. Each application-aware case has an isolated loop; neither the
+  singleton services nor external stores are automatically isolated. Own
+  fixtures and cleanups. No database rollback, HTTP client, or per-method DI
+  scope should be inferred from `TestCase`.
+
+## MCP client
+
+Use `client = await self.mcp(ServerClass)` in a case. Pass `config` or `app=`
+explicitly when needed. `await client.tool(name, arguments)` and
+`await client.request(method, params)` collect finite exchanges. Call
+`response.assertOk()` before checking text: text presence is not a success
+check and neither assertion returns the response. For subscriptions consume
+`client.stream(...)` with `async for` or `anext`; close it with
+`contextlib.aclosing` on early exit. Requests use real dispatch and scoped DI,
+not sockets. They can still execute real application side effects.
+
+## Documentation map
+
+- [Writing and running tests](en/writing-and-running-tests.md): case lifecycle, dependency injection, discovery, CLI flags and environment defaults.
+- [MCP testing](en/mcp-testing.md): client signatures, metadata overrides, result assertions and scoped subscription example.
+- [Results and API reference](en/results-and-reference.md): engine contract, status mapping, report shape, runner and caching.
+- [Manual en español](es/README.md): the same guides in Spanish.

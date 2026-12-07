@@ -1,6 +1,8 @@
-# Phase 1 documentation audit
+# Historical documentation audit
 
-Reviewed on October 14, 2026 against Orionis `0.901.0` in the `framework/` Git root. This phase rebuilds manuals and proposes navigation; it does not publish the Astro portal. The following matrix comes from the final inventory, not planned page counts. Counts include each language README and this report.
+> This record describes the October 14, 2026 review of Orionis `0.901.0`. Its page counts, findings, test results, and navigation proposal describe that review. See the [current Foundation manual](README.md).
+
+Phase 1 rebuilt the manuals and proposed a navigation structure. The tables below preserve the inventory and verification results recorded at the time. Counts include each language README and this report.
 
 ## Coverage by module
 
@@ -112,7 +114,7 @@ The previously observed `AuthorizationSnapshot` reflection issue is no longer pr
 
 ## Navigation and Phase 2 readiness
 
-[documentation-menu.proposal.json](../../../../documentation-menu.proposal.json) is in the actual Git root. It contains 11 main sections, 115 conceptual pages with ES/EN sources, and two explicitly unpublished localized auxiliary-index files. The default locale is `en`; proposed public paths share the same suffix after `/en/` and `/es/`. Validation checks IDs, order, parentId, unique slugs, existing sources, parity, and complete coverage without orphaned publishable pages.
+The phase recorded the proposal as `documentation-menu.proposal.json` in the framework root. It described 11 main sections, 115 conceptual pages with ES/EN sources, and two localized auxiliary indexes outside publication. The default locale was `en`, and proposed public paths shared the same suffix after `/en/` and `/es/`. Validation covered IDs, order, parentId, unique slugs, existing sources, parity, and coverage.
 
 Manuals use portable Markdown and remain in their modules. Astro was not changed: no content was copied, nothing was installed, and no routes or i18n were activated. Phase 2 must transform relative cross-module links to public routes and resolve source/test links through repository URLs or a resource policy; the JSON is a proposal rather than active Astro configuration. Markdown does not require MDX or portal-specific components.
 

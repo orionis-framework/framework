@@ -1,0 +1,67 @@
+# orionis.hashing
+
+> Orionis Framework module for salted password hashing, verification, and rehash policy. It supports Argon2id for new hashes by default and bcrypt through a configured or explicit driver. Requires Python 3.14 or later and uses pwdlib with the Argon2 and bcrypt backends.
+
+### Architecture
+
+- `HashManager` implements `IHashManager` and reads the application's `hashing` configuration on construction. It caches drivers by name and delegates its shared operations to the configured default.
+- `Argon2Hasher` and `BcryptHasher` implement `IHasher`. Each lazily loads its backend. Hashing and verification are async through a dedicated bounded executor. Driver selection and inspection remain synchronous.
+- The core provider binds the manager as a singleton and pins the `Hash` facade during async application startup. A standalone program can instantiate a concrete driver.
+
+### Public entry points
+
+- Import `HashManager`, `Argon2Hasher`, or `BcryptHasher` from `orionis.hashing`. Import `IHasher` and `IHashManager` from `orionis.hashing.contracts`.
+- Import `Hash` from `orionis.support.facades`. Once providers are booted, await `Hash.make(value)` or `Hash.check(value, hashed)` and call `Hash.needsRehash(hashed)` synchronously. To resolve the service, await `Hash.resolve()` or `app.make(IHashManager)`.
+- Use `manager.driver("argon2")` or `manager.driver("bcrypt")` for explicit selection. `getAlgorithm()` reports `"argon2id"` or `"bcrypt"`. Use `getDefaultDriver()` for the configured driver name.
+- Choose costs before serving requests. Production configuration uses the `hashing` section and its environment defaults. Constructors and setters also validate cost parameters. `make(..., rounds=..., memory=..., threads=...)` supports per-call overrides according to the selected driver.
+
+### Operational rules for coding agents
+
+- Store complete encoded hashes and verify with `check()`. Fresh hashes use a salt. Keep candidate values and stored hashes out of logs.
+- Only upgrade after a successful check. Use `needsRehash()` to compare the stored hash against current policy, then call `make()` if a replacement is due. Persist the replacement through the application's own update mechanism.
+- For a mixed set of stored algorithms, select the verifying driver using trusted account data. Generate the replacement with the new policy after a match. The default manager delegates to one driver.
+- bcrypt accepts at most 72 UTF-8 bytes. Overlong input raises `ValueError` when hashing. Verification rejects an overlong candidate against a valid bcrypt record. Use the configured hashing policy and application validation for new credentials.
+- Verification uses costs encoded in the stored hash. Read hashes from trusted credential storage. Use `WorkQueueFullError` from `orionis.support.concurrency` to distinguish queue saturation from a verification result.
+- The default executor is shared by both drivers per process, with two workers and 14 pending slots. Running native work retains capacity until it completes, including during cancellation. When supplying a custom `BoundedExecutor`, keep its ownership explicit and close it with `await executor.aclose()`.
+- Prefer the public contracts and guides. Driver caches and backend construction are implementation details. Mutating a cached driver with a setter changes the policy shared by its callers.
+
+### Minimal rehash example
+
+These low costs keep the isolated example fast. Use application-configured costs in production.
+
+```python
+import asyncio
+
+from orionis.hashing import Argon2Hasher
+
+
+async def main() -> None:
+    candidate = "sample password"
+    previous = Argon2Hasher(memory=32, threads=1, time=1)
+    current = Argon2Hasher(memory=64, threads=1, time=2)
+    stored = await previous.make(candidate)
+
+    assert await current.check(candidate, stored)
+    assert current.needsRehash(stored)
+
+    replacement = await current.make(candidate)
+    assert await current.check(candidate, replacement)
+    assert not current.needsRehash(replacement)
+
+
+asyncio.run(main())
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Architecture, prerequisites, and entry points.
+- [Password storage](en/password-storage.md): Verification, same-driver upgrades, and algorithm migration.
+- [Configuration](en/configuration.md): Driver defaults, costs, boot, executor capacity, and cancellation.
+- [API reference](en/api-reference.md): Public imports, signatures, and exceptions.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Arquitectura, requisitos y puntos de entrada.
+- [Almacenamiento de contraseñas](es/password-storage.md): Verificación, actualización y migración entre algoritmos.
+- [Configuración](es/configuration.md): Valores predeterminados, costes, arranque, capacidad y cancelación.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas y excepciones.

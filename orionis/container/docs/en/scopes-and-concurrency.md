@@ -1,37 +1,16 @@
 # Scopes, isolation, and concurrency
 
-A `scoped` service belongs to a unit of work enclosed by `async with`. Use it for request or command state. A singleton retaining a reference to that state extends its lifetime beyond the scope and breaks isolation: inject request services into consumers that themselves live inside that scope.
+## Scope lifetime and isolation
 
-## Errors and edge cases
+Call `beginScope()` to create a fresh `ScopeManager` and enter it with `async with`. The block installs the manager as the current scope in a `ContextVar`. A nested scope has its own entries and restores the outer scope on exit. A manager can be entered only once. The container keeps each `scoped()` binding registered, and each scope creates and caches its own instance as needed.
 
-- Duplicate contract/alias registration raises `ValueError` unless `override=True`.
-- Incorrect contract/concrete or contract/instance relationships raise `TypeError`.
-- Scoped resolution without a scope, use of a closed scope, or repeated scope entry raises `RuntimeError`.
-- Circular constructor graphs raise `CircularDependencyException`; the resolution stack is task-local and distinguishes container instances. Building the same class in an independent container does not create a false cycle.
-- Missing annotations without defaults cannot be auto-resolved; explicit arguments can satisfy them.
-- A class may be auto-built without registration, but a missing string alias cannot.
-- A facade before application boot raises `RuntimeError`. A scoped facade outside its owning scope also raises `RuntimeError`.
-- Registration dictionaries are mutable setup state; do not change global bindings concurrently during normal request handling.
+An `asyncio` child task normally inherits the current context when it is created. The inherited context points to the same scope manager and shares its entries with the parent. Put an `asyncio.TaskGroup` inside the scope to finish dependent tasks before it closes. For parallel units of work that need separate state, open a fresh scope inside each task. A child that outlives the owner can still see the inherited manager through `getCurrentScope()`, with `isActive` set to `False`. Trying to resolve a `scoped()` binding from that closed scope raises `RuntimeError`.
 
-## Performance and concurrency
+`Container()` returns the same instance for each call to a given container class. A separate subclass has its own bindings, aliases, and singleton cache. All container classes read the same current scope for an execution context. Scope entries are keyed by contract, so two containers resolving the same contract in one active scope can see the same entry. Open separate scopes when different containers need independent scoped values for that contract.
 
-Container construction is singleton-per-subclass. Publication and initialization are protected by double-checked thread locks, so concurrent constructors cannot reset an initialized instance's bindings. Reflection/invocation plans are cached. Singleton, scoped, and deferred-provider first construction uses per-key `asyncio.Lock` instances so concurrent tasks on one loop share one result.
+## Resolve within a scope
 
-Creation locks are replaced when the same container is used from a different event loop; serialization is therefore per loop, not a cross-loop global guarantee. Registration itself is not locked. `ContextVar` scope and resolution stacks isolate asyncio task contexts, while child tasks inherit the active scope reference.
-
-Pinned facades remove repeated container resolution for singleton services. Scoped facades intentionally avoid that optimization to preserve lifetime isolation.
-
-Unpinned facade dispatchers use a shared LRU cache of at most 1024 class/attribute pairs. Repeated access preserves dispatcher identity while the pair remains cached; eviction releases the cached reference. Missing Python special methods raise `AttributeError` instead of creating a service dispatcher.
-
-`scope.get()` shares a stored coroutine as a task and caches its result. Completion does not overwrite a value replaced with `set()` or restore an entry removed by `clear()`; an already waiting caller still receives its original task's result. Completion after scope exit raises `RuntimeError`. Cancellation of a waiter propagates to the shared task.
-
-## Configuration
-
-The container consumes no application configuration or environment variables. Bindings are established by core/application providers and runtime registration. Provider lists and deferred-provider metadata belong to application bootstrap rather than a `container` config section.
-
-## Examples
-
-### Reuse a scoped service only inside one scope
+Register the binding during setup. In this example the parent and child share one service instance, and a nested scope and a later scope each create their own.
 
 ```python
 import asyncio
@@ -43,33 +22,55 @@ class RequestState:
     pass
 
 
-class ScopeContainer(Container):
+class ExampleContainer(Container):
     pass
 
 
 async def main() -> None:
-    container = ScopeContainer()
+    container = ExampleContainer()
     container.scoped(None, RequestState)
-    async with container.beginScope():
+
+    async with container.beginScope() as parent:
         first = await container.make(RequestState)
-        second = await container.make(RequestState)
-        print(first is second)  # True
+        async with asyncio.TaskGroup() as group:
+            child = group.create_task(container.make(RequestState))
+        assert child.result() is first
+
+        async with container.beginScope() as nested:
+            assert container.getCurrentScope() is nested
+            assert await container.make(RequestState) is not first
+
+        assert container.getCurrentScope() is parent
+        assert await container.make(RequestState) is first
+
+    assert container.getCurrentScope() is None
     async with container.beginScope():
-        third = await container.make(RequestState)
-        print(first is third)  # False
+        assert await container.make(RequestState) is not first
 
 
 asyncio.run(main())
 ```
 
-## Close resources and tasks
+Calling `instance()` in an active scope stores an existing object there. It may shadow a global binding or cached singleton for that contract until the block exits. Any alias must be registered globally. See [bindings and invocation](bindings-and-invocation.md).
 
-Leaving a scope clears its references and invalidates the context. It does not automatically call `close()` or `aclose()` on arbitrary services, or await arbitrary tasks you created. The resource owner must close it with its context manager or a `finally` block. If a child task needs a scoped service, await its completion inside the scope; do not leave it running after scope exit. There is also no dependency-capture mechanism preventing a singleton from retaining a scoped object: control that relationship in your service design.
+## Scope values and cleanup
 
-A native coroutine stored before it starts is owned by the scope until requested. Replacing that value, clearing the scope, or exiting closes such an unstarted coroutine. Assigning the same object again preserves it. This cleanup does not cancel borrowed tasks or close coroutines already running or suspended elsewhere.
+- Use `scope[key]` to read the stored value directly and `scope.set(key, value)` to store it. `await scope.get(key)` returns `None` for a missing key, schedules a stored coroutine as a shared task, and awaits a stored `asyncio.Task`. On success it caches the result while the task still occupies the original entry. `await scope.resolve(key)` raises `KeyError` when the result is `None`. The container reads scope entries directly during injection and `make()`. Use `scope.get()` or `scope.resolve()` when the entry itself needs to be awaited.
+- If a value is replaced or `clear()` removes it while `get()` is waiting, the waiter still receives the original result and the scope retains the intervening change. If that task completes successfully after scope exit, the waiter gets `RuntimeError`. Cancelling a waiter propagates a cancellation request to the shared task. A failed or cancelled task stays in its entry until it is replaced or cleared.
+- Replacing a value, calling `clear()`, or exiting closes any discarded, unstarted native coroutine. Assigning the same object preserves it. The caller remains responsible for borrowed tasks, running coroutines, and resource cleanup. Scope exit discards references and restores the previous context. Close services with their own context managers or a `finally` block. Resolve scoped dependencies inside the unit of work and keep them out of long-lived singleton state.
 
-## Evidence and next steps
+## Concurrency and failures
 
-[manager.py](../../context/manager.py) · [scope.py](../../context/scope.py) · [container.py](../../container.py)
+- Container allocation and base registry initialization use a thread lock with a second check inside the lock. Repeated construction preserves existing registrations. Set up global bindings before concurrent work because registration mutates unlocked dictionaries. Reflection and invocation plans are cached.
+- When resolution uses one event loop, the first construction of a singleton, a scoped instance, or a deferred provider is serialized for the relevant key. Scoped creation locks belong to the scope, and independent scopes can construct the same contract concurrently. Singleton and provider locks belong to the container and are replaced when resolution moves to another event loop. Keep active scopes within one event loop.
+- If the construction of a singleton or scoped instance fails or is cancelled, its creation lock is released and another call can retry. If a deferred provider has registered successfully and its boot fails or is cancelled, later resolution retries boot using the same registration. See [providers and facades](providers-and-facades.md).
+- Recursive constructor resolution of the same concrete class in one container raises `CircularDependencyException`. The resolution context tracks the container and the class so independent containers can build the same class. A child task created during resolution also inherits the current dependency chain. The cycle check runs before waiting for a creation lock re-entered through that chain.
+- Resolving a scoped binding without a scope, writing into a closed scope, and entering a scope manager a second time raise `RuntimeError`. See the [API reference](api-reference.md) for registration and resolution errors.
 
-[Return to the module index](README.md).
+## Framework integration
+
+The framework opens scopes around admitted HTTP requests, WebSocket connections handled by the HTTP kernel, CLI command execution, queue job attempts, per-method realtime invocations, and MCP stdio request dispatch. For an async entry point you call directly, use `async with app.beginScope()` when it needs scoped services.
+
+Source [HTTP kernel](../../../http/kernel.py), [console reactor](../../../console/core/reactor.py), [queue worker](../../../queues/worker.py), [realtime runtime](../../../realtime/runtime.py), [MCP stdio transport](../../../mcp/transport/stdio.py).
+
+[Module index](README.md) · [Container](../../container.py) · [ScopeManager](../../context/manager.py) · [ScopedContext](../../context/scope.py)

@@ -1,0 +1,73 @@
+# Queue API reference
+
+[Queues](README.md) · [Español](../es/api-reference.md)
+
+## Application entry points
+
+Import `BaseJob`, `JobContext`, `PendingDispatch` and `JobEnvelope` from
+`orionis.queues`. Import **`Queue` from `orionis.support.facades`**: the
+`Queue` in `orionis.foundation.config.queue` is a settings entity, not the
+dispatcher. See the [facade signatures](../../../support/facades/queue.pyi).
+
+| Call in a booted application | Return and behavior |
+| --- | --- |
+| `Queue.dispatch(job)` | Synchronous. Takes a `BaseJob` instance, returns `PendingDispatch`, no push yet. `.onConnection(name)`, `.onQueue(name)` and `.delay(seconds)` return that pending object. `await pending` returns the dispatched UUID string. |
+| `await Queue.resolve()` / `await Queue.boot()` | Resolve the `IQueueManager` singleton / discover and register application jobs (`None`). The provider normally handles boot. |
+| `await Queue.connection(name=None)` | Cached `IQueueDriver` for the named or default queue connection. Resolving a Redis driver is not a connectivity check. |
+| `await Queue.worker(connection=None, queues=None, concurrency=None)` | New `IWorker` for a durable connection. `None` selects the configured connection, its default channel and the worker's concurrency, respectively. Otherwise pass a nonempty tuple of channel names in priority order. |
+| `await worker.run(*, stop_when_empty=False, max_jobs=None)` | `int`: attempts processed, not successes. `max_jobs` is a positive integer or `None`. `worker.stop()` is synchronous; wait for `run()` to finish. |
+| `await Queue.failed()` | Lazy `IFailedJobRepository` backed by SQL on its own configured connection. |
+| `await Queue.retryFailed(failed_id)` | Push the stored envelope with its original job ID and routing, then forget that failure. Returns the dispatch ID. Missing record or expired deadline raises `QueueRetryError`. |
+| `await Queue.migrate()` / `await Queue.close()` | `None`. Prepare SQL tables / close queue-owned resources. Neither operation starts a worker. |
+
+Use the [job guide](jobs-and-dispatch.md) for field and handler declarations
+and [workers and failures](workers-and-failures.md) for context decisions.
+
+## Contracts and message types
+
+Import contracts from their defining modules, not the `contracts` package
+root. Application jobs normally need only `BaseJob` and injected services.
+Use these interfaces for container injection, adapters or test doubles:
+
+- [IQueueManager](../../contracts/manager.py): service behind the facade.
+- [IJobSerializer](../../contracts/serializer.py): sync `register(job_type)`,
+  `encode(job) -> (identity, bytes)`, `decode(identity, payload) -> BaseJob`,
+  `encodeEnvelope(envelope) -> bytes` and `decodeEnvelope(payload) -> JobEnvelope`.
+  The built-in `JobSerializer` is in `orionis.queues.serializer`.
+- [IQueueDriver](../../contracts/driver.py): async `push(envelope, delay=0) -> str`,
+  `reserve(queues, retry_after) -> ReservedJob | None`,
+  `release(reserved, delay=0) -> bool`, `delete(reserved) -> bool`,
+  `size(queue) -> int`, `clear(queue) -> int`, `close() -> None`.
+  `size` and `clear` include reserved and delayed jobs. A durable driver's
+  `False` on release/delete means it did not own a valid lease.
+- [IWorker](../../contracts/worker.py): in addition to `run` and `stop`,
+  `await execute(reserved, *, raise_errors=False)` processes one existing
+  reservation, returning `None`. Normal consumers use `run`.
+- [IFailedJobRepository](../../contracts/failed_repository.py): async
+  `record(reserved, connection, exception) -> FailedJob`, `all() -> tuple[FailedJob, ...]`
+  (ordered by failure time then ID), `find(id) -> FailedJob | None`,
+  `forget(id) -> bool`, `close() -> None`. Pass the failure ID positionally.
+
+| Record | Contents |
+| --- | --- |
+| [JobEnvelope](../../entities/envelope.py) | Immutable keyword-only `id`, `job` (`module:qualname`), `payload` (state bytes), `connection`, `queue`, `max_tries`, `timeout`, `backoff`, `retry_until=None`, `version=1`. Manager dispatch always supplies a positive timeout. |
+| [ReservedJob](../../entities/reserved_job.py) | `id`, `payload` (encoded **envelope**, not just state), `queue`, `attempts`, `token`, `reserved_until`. A new reservation changes the token and increments attempts. |
+| [FailedJob](../../entities/failed_job.py) | Failure `id`, original `job_id`, `connection`, `queue`, envelope `payload`, `attempts`, `exception_type`, `exception_message`, `traceback`, epoch `failed_at`. |
+
+The last two types are in `orionis.queues.entities.reserved_job` and
+`orionis.queues.entities.failed_job`; they are not top-level queue exports.
+
+## Errors
+
+Import runtime exceptions from `orionis.queues.exceptions`. `QueueError`
+extends `RuntimeError`; job, configuration-entity and database exceptions
+are not necessarily wrapped in it.
+
+| Type | When to expect it |
+| --- | --- |
+| `QueueConfigurationError` | Invalid runtime routing, handler declaration, timeout/lease combination or worker settings. Configuration entities can instead raise `TypeError` or `ValueError` during application setup. |
+| `QueuePayloadError` / `UnknownJobError` | Invalid stored data / identity absent from the trusted registry. The latter is a subclass of the former. |
+| `QueueDispatchError` | Mutation after submission started, nonzero delay on sync, or attempting to release a sync job. |
+| `QueueLeaseError` | A context operation is repeated or cannot complete against its original reservation. |
+| `QueueRetryError` | Retry eligibility failed (deadline, attempts, or missing failed record on replay). |
+| `QueueStorageError` | Unsupported storage capabilities, invalid Redis transitions or a SQL reservation attempted inside a transaction. SQL errors can also propagate from Database. |

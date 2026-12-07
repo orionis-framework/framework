@@ -1,12 +1,29 @@
 # Streaming content and saving uploads
 
-Understand memory use, closure, and publication before streaming large files.
+[Storage index](README.md) · [API reference](api-reference.md) · [Español](../es/streaming-and-uploads.md)
 
 ## Choose bytes, chunks, or handles
 
 `read()` materializes the complete object. For incremental consumption, use `async for chunk in file.readStream(chunk_size=65536)`. `writeStream()` consumes an async iterable of bytes and requests the next chunk after the corresponding work. Implementations have different memory costs: memory accumulates all chunks; cloud spools input to a temporary file before calling its SDK; local stages writes and publishes on completion.
 
-Cloud drivers use `SpooledTemporaryFile` for `open()`, so opening for reading may download the complete object before reads begin. `readStream()` is the incremental path. Azure delegates chunk sizing to its SDK and ignores `chunk_size`; do not assume identical bounds across providers.
+Cloud drivers use `SpooledTemporaryFile` for `open()`, so opening for reading
+can download the whole object before reads begin. Their streamed uploads
+also stage the entire input before the SDK upload. The 8 MiB spool threshold
+controls when storage spills to disk, not maximum file size.
+
+`readStream()` is the incremental path. Local, S3 and GCS read one requested
+chunk first, then batch native reads within 1 MiB (at least one requested
+chunk). Azure **validates** `chunk_size` but yields the SDK's own chunks:
+after the first it batches up to 16, stopping when their total reaches
+1 MiB. An SDK chunk can exceed that budget or be empty. There is no
+background producer reading ahead while the consumer is paused.
+
+For an open handle, `async for chunk in stream.chunks(65536, buffer_size=1048576)`
+reads from the current cursor. Do not mix it with `seek`, writes or other
+reads on that handle. Chunk and buffer sizes must be positive integers
+(not booleans); invalid sizes raise `ValueError` during iteration. SDK
+requests still need appropriate timeouts: cancellation waits for active
+native work rather than forcibly terminating it.
 
 `open()` is synchronous and returns a lazy handle with async operations. Supported modes are `rb`, `wb`, `ab`, `rb+`, `wb+`, and `ab+`; text modes are unsupported. Always use `async with` for closure. Memory/cloud writing modes publish on close: closing after an exception can also flush. A handle is not a transaction and provides no rollback. Local `open("wb")` opens the target directly; use `write()`/`writeStream()` when complete-content atomic publication is required.
 
@@ -63,6 +80,24 @@ async def example() -> None:
 
 asyncio.run(example())
 ```
+
+For a transfer between two disks, the caller owns the source iterator.
+`aclosing` releases it even when the destination stops consuming or raises:
+
+```python
+from contextlib import aclosing
+from orionis.storage.contracts import IDisk, IFile
+
+
+async def copy_report(source: IDisk, destination: IDisk) -> IFile:
+    report = source.file("reports/monthly.csv")
+    async with aclosing(report.readStream()) as chunks:
+        return await destination.file("archive/monthly.csv").writeStream(chunks)
+```
+
+This example uses the built-in drivers' async generators. The destination
+receives content only; metadata, visibility and the source file are not
+transferred or removed by a cross-disk transaction.
 
 If both the context body and persistence on close fail, the body error remains the propagated exception and cleanup failures are sent to the central failure runtime. A successful close does not roll back content after a body error.
 

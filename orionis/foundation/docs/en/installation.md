@@ -1,10 +1,42 @@
 # Installation and your first project
 
-Orionis requires Python 3.14 or newer. The framework is stable and production-ready; the current version is declared in `pyproject.toml`. Use these manuals with the same framework revision: the described APIs and dependencies belong to this source tree.
+Orionis requires Python 3.14 or later. The application installer is distributed as `orionis-installer`. The framework is distributed as `orionis` and provides the CLI used inside an application. Read the guides that match the framework revision running in your project. [Installer on PyPI](https://pypi.org/project/orionis-installer/) · [Framework package metadata](../../../../pyproject.toml)
 
-## Prepare the environment
+## Create an application
 
-For the current checkout in Windows PowerShell:
+Install uv and Git. From the parent directory where you want a new project, use the installer to choose a stack, database, and storage driver. Use a fresh destination outside an existing uv workspace when you need an independent project environment. [uv installation](https://docs.astral.sh/uv/getting-started/installation/) · [Git downloads](https://git-scm.com/downloads) · [Installer guide](https://github.com/orionis-framework/installer#readme)
+
+```shell
+uvx --python 3.14 --from orionis-installer orionis new example-app
+```
+
+The installer provisions a project-local `.venv` and `uv.lock`, configures `.env`, and provisions `APP_KEY`. It offers optional Git initialization and database migrations. The default selection is Blank with SQLite and local storage. For unattended generation, use `--no-interaction` and select a template with `--stack`. Git initialization and migrations require their own positive flags in that mode. Inspect the options with `uvx --python 3.14 --from orionis-installer orionis new --help`. [Installer options](https://pypi.org/project/orionis-installer/#customize-the-installation)
+
+From the new project's root, confirm the interpreter, inspect available commands, and run the example tests.
+
+```shell
+cd example-app
+uv run --locked python --version
+uv run --locked orionis list
+uv run --locked orionis test
+```
+
+Choose the runtime according to the generated bootstrap. Use `orionis serve` in a project with HTTP routes. Worker projects can use `orionis queue:work` or `orionis schedule:work` when their services are configured. Projects with MCP registrations can inspect their server handles with `orionis mcp:list`. [Project bootstrap](getting-started.md) · [Deployment and diagnostics](deployment-and-reference.md)
+
+The framework CLI loads `app` from `bootstrap.app` using the working directory. Run it from the application root. In a checkout that supplies `reactor`, `python -B reactor` is another entry point into the same command lifecycle. Installing the framework into an existing environment supplies the runtime. Use a skeleton or provide your own application bootstrap. [Framework CLI](../../../console/cli.py) · [Reactor entry point](../../../../reactor)
+
+## Work against this checkout
+
+The framework checkout includes a sample application and a lockfile. From its root, prepare the locked development environment with uv. [uv locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
+
+```shell
+uv sync --locked
+uv run --locked python -c "from orionis.metadata import VERSION; print(VERSION)"
+```
+
+For an editable pip install in a fresh virtual environment, use the commands for your shell.
+
+**Windows PowerShell**
 
 ```powershell
 py -3.14 -m venv .venv
@@ -12,7 +44,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -c "from orionis.metadata import VERSION; print(VERSION)"
 ```
 
-On macOS or Linux:
+**Linux or macOS**
 
 ```bash
 python3.14 -m venv .venv
@@ -20,42 +52,27 @@ python3.14 -m venv .venv
 .venv/bin/python -c 'from orionis.metadata import VERSION; print(VERSION)'
 ```
 
-Run these commands from the checkout root. Editable installation is for developing against this source; it does not generate an application layout. This repository already includes `app/`, `bootstrap/`, `config/`, `routes/`, `resources/`, `database/`, `storage/`, and the `reactor` script. A project installing only the distribution must supply its own bootstrap and application files; the console entry point does not generate that skeleton.
+Check the reported framework version against the [project manifest](../../../../pyproject.toml).
 
-The repository also maintains `uv.lock`; if you already use uv, `uv sync` prepares the declared dependencies. Keep the interpreter consistent: check `python --version` in the environment that will run the project. The installed `orionis` command imports `bootstrap.app` from the working directory.
+## Install an optional driver
 
-## Dependencies for each task
+SQLite support is in the base distribution. Database extras are `mysql`, `pgsql`, `oracle`, `sqlserver`, `redshift`, and the aggregate `database`. Cloud storage extras are `s3`, `azure`, `gcs`, and the aggregate `storage`. The framework checkout defines `dev`, `docs`, and `benchmark` as dependency groups. This example adds the PostgreSQL extra in a project that uses uv. [Distribution dependencies](../../../../pyproject.toml)
 
-SQLite, the template engine, hashing, and core components are base dependencies. Cloud providers and additional SQL engines use distribution extras. For example, `python -m pip install -e ".[pgsql]"` installs this revision's PostgreSQL driver. Available extras are `mysql`, `pgsql`, `oracle`, `sqlserver`, `redshift`, `database`, `s3`, `azure`, `gcs`, and `storage`. The `dev` and `docs` collections are development groups, not extras.
+```shell
+uv add 'orionis[pgsql]'
+```
 
-See [Database](../../../database/docs/en/README.md) and [Storage](../../../storage/docs/en/README.md) to configure services as well as installing drivers. Installing a dependency does not create tables, credentials, or infrastructure.
+Configure the matching service and provision its database or storage resources after installing its Python dependencies. [Database setup](../../../database/docs/en/README.md) · [Storage setup](../../../storage/docs/en/README.md)
 
-## Local environment and application key
+## Prepare local configuration
 
-Prepare a local `.env` following `.env.example`, keeping credentials private. `Env` uses the working-directory `.env`, whose values override matching process variables. Startup configures timezone and locale; the system locale may be unavailable on some machines.
-
-`APP_KEY` protects encrypted data. If a key is missing when core configuration is constructed, the framework can generate and persist it. Configure a stable private key before the first multi-worker deployment. Do not copy fixed keys from these manuals' isolated examples. Changing a key without a strategy for reading earlier data may prevent decryption.
-
-## Understand the first startup
-
-`bootstrap/app.py` constructs `Application`, optionally enables bootstrap caching, registers routing, scheduler, exception handler, providers, and middleware, and calls `create()`. Declared route files must exist and use supported facade imports; a missing route file stops startup. Application configuration is discovered from frozen dataclasses in `config/`.
-
-The `reactor` script imports this instance and uses `Loop.run` to execute `app.handleCommand(sys.argv)`. HTTP exposes the same instance through ASGI or RSGI. Learn the distinction between creation, provider readiness, and HTTP kernel readiness in [the application lifecycle](application-lifecycle.md).
-
-## Diagnose startup problems
+Consult the generated project's `.env.reference` for optional settings. Some older skeletons supply `.env.example` or `env.example` instead. File assignments loaded from `.env` override matching process values. Keep the file and generated key private. Use a stable key across workers that read the same encrypted data and coordinate its replacement with readers of existing ciphertext. [Checkout environment reference](../../../../.env.reference) · [Environment precedence](../../../environment/docs/en/operations-and-reference.md) · [Application key setup](../../../encrypter/docs/en/README.md)
 
 | Symptom | Check |
-|---|---|
-| A dependency raises `ModuleNotFoundError` | Confirm the interpreter and that the checkout or required extra was installed into that environment. |
-| `bootstrap.app` cannot be found | Run the console from an application root containing that module. |
-| Configuration type or value error | Check the dataclass, enum, and typed environment value; do not assume every value is text. |
-| Configuration changes are missing | Check precedence and compiled cache before changing live services. |
-| `withRouting` reports a route error | Check the actual file, its facade import, and the `Application` root. |
+| --- | --- |
+| Dependency import fails | Confirm the active interpreter and the installed package or extra. |
+| `bootstrap.app` cannot be imported | Run the CLI in the project root and verify `bootstrap/app.py` exports `app`. |
+| Bootstrap rejects a route declaration | Verify the file path and the routing facade import. |
+| Configured values look stale | Check dotenv precedence, configuration overrides, and [compiled bootstrap state](paths-and-caching.md). |
 
-These installation steps describe reproducible commands; this reconstruction did not reinstall dependencies or contact external services. Local examples are checked against dependencies already present.
-
-
-
-Sources: [pyproject.toml](../../../../pyproject.toml) · [app.py](../../../../bootstrap/app.py) · [cli.py](../../../console/cli.py).
-
-[Module index](README.md).
+[Module index](README.md)

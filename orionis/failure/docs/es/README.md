@@ -1,28 +1,24 @@
-# Gestión de excepciones
+# Gestión de fallos de aplicación
 
-## Descripción general
+Los límites de ejecución del framework observan fallos una vez activado el runtime. Usa `capture()` para la excepción original y `capture_result()` para un valor que el responsable de la ejecución clasifica como fallo. Los responsables de HTTP y CLI pueden pedir a `Catch` que presente una excepción en el ámbito activo.
 
-Los límites de ejecución del framework entregan las excepciones a un handler de aplicación después del inicio exitoso. `handleFailure(exception, context)` recibe la excepción original una vez por incidente y retorna un plan `FailureHandling` o `None`. `handleResult(value, context)` recibe resultados declarados fallidos sin fabricar excepciones; su implementación predeterminada retorna `None`.
+## Por dónde empezar
 
-`BaseExceptionHandler` prepara logging y presentación diferidos. El runtime completa el logging bajo sus protecciones de reporte; `Catch.exception()` solicita la presentación HTTP o CLI del mismo plan sin volver a llamar al handler. La política predeterminada conserva `Throwable`, el traceback nativo en el log, el mapeo de estados HTTP, respuestas 500 seguras en producción, detalle en debug y salida CLI.
+| Objetivo | Guía |
+| --- | --- |
+| Capturar un fallo, interpretar su recibo o programar su observación | [Gestionar excepciones](handling-exceptions.md) |
+| Registrar un manejador, conservar o personalizar los efectos predeterminados o migrar hooks antiguos | [Políticas de fallos](policies-and-reference.md) |
+| Consultar una importación, firma, valor predeterminado o entidad | [Referencia de API](api-reference.md) |
 
-Los fallos anteriores al inicio quedan fuera de esta cobertura. El código externo que consume errores necesita un propietario explícito que notifique al runtime. La recepción permanece disponible durante el cierre; cuando empiezan a cerrarse los recursos de reporte, `context.reporting_allowed` pasa a false y el plan base deja de programar llamadas al logger.
+## Componentes y requisitos
 
-## Requisitos
+- `FailureRuntime` coordina la entrega, la deduplicación por operación, las protecciones de reporte y las tareas supervisadas.
+- `IBaseExceptionHandler` define `handleFailure()` y `handleResult()`. `BaseExceptionHandler` aporta los efectos predeterminados para excepciones, incluido el registro y la presentación HTTP o CLI.
+- `FailureContext` contiene datos de diagnóstico inmutables. `FailureHandling` reúne los efectos diferidos de un incidente. `FailureReceipt` comunica su estado.
+- `CatchProvider` registra el singleton de `ICatch` y fija la fachada. `Catch.exception()` usa la entrada `kernel` del ámbito activo del contenedor. La captura requiere un runtime activo y funciona sin un ámbito de petición.
 
-- Python 3.14 o posterior y una aplicación Orionis iniciada.
-- Scope activo con `kernel` para `Catch.exception()`; `capture()` no requiere scope.
-- Request o adaptador de transporte para presentación HTTP.
-- Servicios de aplicación para logging, salida de consola y respuestas predeterminadas.
-- Handlers personalizados que implementen el contrato de dos hooks; los overrides deben retornar el plan heredado para conservar sus efectos.
+Orionis requiere Python 3.14 o posterior. El módulo usa los servicios HTTP, de consola, de registro y de contenedor de la aplicación. En código sin servidor, usa `await app.boot()` y `await app.aclose()` para delimitar el ciclo de ejecución.
 
-La eliminación de `report`, `handleHTTP` y `handleCLI` rompe compatibilidad. Los handlers personalizados deben migrar; no existe un despacho de compatibilidad que llame esos métodos.
+Consulta el [arranque de Foundation](../../../foundation/docs/es/README.md), el manual de [HTTP](../../../http/docs/es/README.md) y el de [registro](../../../logging/docs/es/README.md).
 
-## Recorrido del módulo
-
-- [Gestionar excepciones](handling-exceptions.md)
-- [Políticas de errores y referencia](policies-and-reference.md)
-- [Captura después del inicio](handling-exceptions.md#captura-despues-del-inicio)
-- [Migrar un handler personalizado](policies-and-reference.md#migrar-un-handler-personalizado)
-
-Continúa por: [http](../../../http/docs/es/README.md) · [logging](../../../logging/docs/es/README.md).
+[Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

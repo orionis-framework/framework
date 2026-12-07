@@ -1,21 +1,17 @@
-# Introspección y metaprogramación
+# Introspección y descubrimiento
 
-## Descripción general
+Usa el módulo para inspeccionar código Python durante el arranque del framework o desde herramientas independientes. Sus reflectores devuelven nombres, miembros y firmas. El contenedor utiliza los metadatos de dependencias para invocar código, y el arranque de la aplicación y la consola pueden usar el descubrimiento de módulos.
 
-Este paquete envuelve la inspección de Python en APIs especializadas que usa todo Orionis. Puede clasificar un valor, reflejar una función, clase abstracta o concreta, instancia o módulo importable, separar miembros por visibilidad y tipo de ejecución, descubrir módulos Python, cargar clases y convertir parámetros de callables en metadatos de dependencias.
-
-El paquete público exporta `Reflection`, las clases especializadas, `ReflectDependencies` y `ModuleInspector`. Los resultados costosos se memoizan; los wrappers exponen `clearCache()` cuando el objeto inspeccionado se modifica deliberadamente.
+| Objetivo | Guía |
+| --- | --- |
+| Inspeccionar un callable, una clase abstracta, una clase concreta o una instancia | [Reflexión](reflection.md) |
+| Leer metadatos de dependencias, analizar importaciones o cargar clases descubiertas | [Dependencias y descubrimiento](dependencies-and-discovery.md) |
+| Consultar una importación, firma, valor por defecto o tipo de retorno | [Referencia de API](api-reference.md) |
 
 ## Requisitos
 
-- Python 3.14 o posterior.
-- Módulos importables y archivos fuente para operaciones que recuperan código o rutas.
-- Anotaciones disponibles en runtime cuando la inyección debe resolver un tipo concreto.
-- `msgspec`, instalado por Orionis, para reconocer dependencias de schemas.
+Orionis requiere Python 3.14 o posterior. El paquete funciona sin configuración de aplicación y sin un contenedor en ejecución. Sus llamadas son síncronas, incluso cuando describen funciones asíncronas. Algunas operaciones requieren código fuente accesible, un módulo importable o anotaciones disponibles en tiempo de ejecución. Orionis reconoce las subclases de `msgspec.Struct` al registrar metadatos de esquemas.
 
-## Recorrido del módulo
+Consulta el [manual del contenedor](../../../container/docs/es/README.md) para invocar código y resolver servicios, y el [manual de consola](../../../console/docs/es/README.md) para descubrir comandos.
 
-- [Dependencias, descubrimiento y referencia](dependencies-and-discovery.md)
-- [Inspeccionar clases, funciones e instancias](reflection.md)
-
-Continúa por: [container](../../../container/docs/es/README.md) · [console](../../../console/docs/es/README.md).
+[Índice del módulo](../README.es.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

@@ -1,72 +1,51 @@
-# Deployment, diagnostics, and Application reference
+# Deployment and diagnostics
 
-## Public API
+Configure the application's bootstrap and its environment before launching a worker. The [application lifecycle](application-lifecycle.md) describes readiness and shutdown. The [API reference](api-reference.md) lists the methods and contracts.
 
-### `Application(base_path=Path.cwd())`
+## Resolve the server launch
 
-`orionis.Application` is a thread-safe singleton per concrete subclass. `Application.current()` returns an existing instance without creating it. Properties expose base/entry paths, start time, compiled-cache state, health route, creation/provider/HTTP readiness, debug/production flags, and maintenance state.
+The project's `orionis serve` command prepares a Granian development launch. Its default interface is RSGI. Choose `--interface asgi` for ASGI. Explicit `--host` and `--port` override application values where configured. When those values are absent, the fallback port is 8000 and the fallback host is `127.0.0.1` in development or `0.0.0.0` in production. The launcher uses the application's recorded import target and mounts the public disk when its directory exists. [Serve command](../../../console/commands/serve/serve.py) · [Launch options](../../../console/commands/serve/launch.py)
 
-### Bootstrap methods
+Use `--export` to print the resolved command without opening a socket. Development reload watches existing bootstrap invalidation paths or falls back to the application root. Production mode and `--no-reload` disable reload. [Console command reference](../../../console/docs/en/built-in-commands.md)
 
-- `compile(path=None, invalidation_paths=None)` enables cached bootstrap state.
-- `withRouting(api, web, console, health, ai, websocket=...)` registers validated route files.
-- `withProviders(*classes)` and `withMiddleware(*classes)` register extension classes.
-- `withExceptionHandler(cls)` and `withScheduler(cls)` replace defaults.
-- `withConfigApp/Auth/Cache/Http/Database/Filesystems/Logging/Mail/Mcp/Queue/Session/Testing(**values)` supplies section overrides.
-- `withConfigPaths(**paths)` resolves the full application directory map.
-- `on(lifespan, *callbacks, runtime=None)` registers global or runtime-specific hooks.
+```shell
+uv run --locked orionis serve --interface asgi --host 127.0.0.1 --port 8000 --no-reload --export
+uv run --locked orionis serve --interface rsgi --host 127.0.0.1 --port 8000 --no-reload --export
+```
 
-`with...` and `on(...)` return the application for chaining. Bootstrap configuration rejects mutation after creation; lifecycle callbacks remain registerable through `on(...)` because they are not cached. `compile(...)` returns `None` and must be a separate statement. On a valid compiled-cache hit, cached bootstrap metadata wins and bootstrap registration/configuration methods intentionally become no-ops.
+## Run the HTTP application under a supervisor
 
-### Runtime methods
+Set the environment and debug mode in the stock application configuration before starting workers. Configure allowed hosts and forwarded-header trust for the actual proxy topology. Keep `APP_KEY` consistent across workers that share encrypted data. [Stock app settings](../../../../config/app.py) · [Host and proxy settings](../../../http/docs/en/middleware-and-security.md) · [Application key setup](../../../encrypter/docs/en/README.md)
 
-`create()` is synchronous registration/configuration. `boot()` is async provider readiness for headless processes. `handleCommand(args=None)` executes the CLI kernel within CLI lifecycle hooks. `config()`, `path()`, and `routingPaths()` expose runtime configuration, immutable bootstrap paths, and thawed route lists.
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+```
 
-`getExceptionHandler()` and `getScheduler()` lazily build configured application classes after creation. Container methods inherited by `Application` provide binding, resolution, scopes, and invocation.
+With the stock bootstrap, Granian imports `bootstrap.app:app` from the application root. This example binds an ASGI listener to loopback for a local proxy or smoke test. Use `--interface rsgi` for Granian's RSGI adapter. If the application changed its import target or serves a public disk through Granian, use the values shown by `serve --export` in the supervisor configuration. [Granian CLI and deployment settings](https://github.com/emmett-framework/granian#readme) · [Stock bootstrap](../../../../bootstrap/app.py)
 
-### `Directory`
+```shell
+uv run --locked python -B -m granian --interface asgi --host 127.0.0.1 --port 8000 --no-reload bootstrap.app:app
+```
 
-`Directory(app)` snapshots `app.path()` once and exposes typed methods such as `root()`, `appModels()`, `databaseMigrations()`, `resourcesViews()`, and `storageLogs()`. Later path-map replacement does not change that snapshot.
+The HTTP server owns startup and shutdown. Give it time to stop accepting work and run shutdown hooks before replacing a worker. Bootstrap can reuse compiled configuration across starts. Update or invalidate stale snapshots when settings change and protect the cache as application configuration. [Application lifecycle](application-lifecycle.md) · [Paths and caching](paths-and-caching.md)
 
-## Errors and edge cases
+## Check health, maintenance, and background workloads
 
-- `config`, `path`, environment flags, handler, and scheduler access reject use before creation where applicable.
-- Bootstrap mutation after creation raises `RuntimeError`; invalid provider, middleware, handler, or scheduler classes raise `TypeError`.
-- Routing rejects missing files, invalid argument types, and files without an allowed facade import.
-- Invalid config entities fail creation with their original validation error, wrapped only where discovery requires it.
-- Application construction is singleton per subclass: later constructor arguments do not reinitialize an existing instance.
-- Runtime config is mutable and returned mappings are live; call `resetRuntimeConfig()` to restore the frozen baseline.
-- Unknown `path`/routing keys return `None`; `routeHealthCheck` defaults to `/up`.
-- A corrupt/unreadable maintenance marker deliberately reports maintenance mode.
+The built-in health path defaults to `/up` and can be set with `withRouting(health=...)`. The built-in response reports 200 outside maintenance and 503 in maintenance. Use a probe that matches the configured path and add a dedicated check if readiness depends on a downstream service. `orionis down` and `orionis up` change the framework maintenance marker. A corrupt or unreadable marker is treated as maintenance. [Default health response](../../../http/default/responses.py) · [Maintenance commands](../../../console/docs/en/built-in-commands.md)
 
-## Performance and concurrency
+Run long-lived queue and scheduler commands as separate supervised processes when the application uses them. `orionis queue:work` consumes jobs from the selected queue connection and `orionis schedule:work` runs scheduled tasks. Configure their stores before starting them. MCP servers over STDIO use `orionis mcp:start NAME`. Protocol messages go to stdout. [Queue workers](../../../queues/docs/en/workers-and-failures.md) · [Task scheduling](../../../console/docs/en/task-scheduling.md) · [MCP transports](../../../mcp/docs/en/transports-and-configuration.md)
 
-Compiled mode stores bootstrap state in `FileBasedCache` and invalidates it from monitored files/directories. Core providers and config entities use lazy imports. Dot-notation config keys use an LRU capped at 256, and frequently queried production/debug flags are precomputed at creation.
+## Diagnose runtime problems
 
-Provider boot, CLI kernel initialization, and HTTP kernel initialization each use async locks so concurrent callers share one successful startup. Maintenance refresh uses a thread lock. Request scopes and container resolution are context-local, but the application explicitly does not promise mutable-state safety across event loops or arbitrary threads.
+| Symptom | Check |
+| --- | --- |
+| Console cannot import the application | Start from the application root and verify its `bootstrap.app` module and `app` export. |
+| Server target or bind address differs from the deployment | Inspect `serve --export` and the supervisor's working directory, interface, and explicit flags. |
+| Providers are initialized but HTTP is unavailable | Inspect kernel startup separately from `app.areProvidersBooted`. `app.isHttpReady` requires both. |
+| A change to bootstrap config or routes is missing | Review the invalidation paths and [compiled cache state](paths-and-caching.md). |
+| HTTP returns a maintenance response | Check the application setting and shared maintenance marker. |
 
-Optional HTTP disconnect monitoring uses a bounded ASGI queue (eight queued messages plus one producer-held message) or an RSGI watcher and cancels request work on client disconnect. WebSockets bypass that body-monitoring path.
+Async locks coordinate concurrent provider boot and kernel initialization on the serving loop. Request scopes are context-local. Keep mutable application state on its owning runtime when using multiple threads or event loops. Optional HTTP disconnect monitoring uses a bounded ASGI queue of eight messages plus one producer-held message, or an RSGI watcher. It can cancel HTTP work on client disconnect. WebSocket dispatch bypasses that body monitor. [Application implementation](../../application.py) · [HTTP request lifecycle](../../../http/docs/en/request-lifecycle.md)
 
-## Compatibility
-
-Orionis foundation targets Python 3.14+ and implements ASGI HTTP/WebSocket/lifespan plus Granian RSGI integration and CLI Reactor dispatch. Path resolution uses `pathlib`; locale/timezone application remains platform-dependent and unsupported locales are ignored after config validation.
-
-## Module structure
-
-| Area | Responsibility |
-|---|---|
-| `application.py` | Bootstrap, protocols, kernels, providers, routing, config, paths, maintenance. |
-| `contracts/` | `IApplication` and `IDirectory` interfaces. |
-| `directory.py`, `core_paths.py` | Snapshot path access and default application tree. |
-| `config/` | Native frozen entities, enums, normalization, shared environment helpers. |
-| `core_config.py` | Lazy construction of independent core defaults. |
-| `core_providers.py`, `core_kernels.py` | Lazy provider classes and kernel metadata. |
-| `core_exception_handler.py`, `core_scheduler.py` | Default extension metadata. |
-| `enums/` | `Lifespan` and `Runtime`. |
-| `lifespan/` | Debug startup/shutdown panels and uptime summary. |
-
-## Evidence and next steps
-
-[application.py](../../application.py) · [application.py](../../contracts/application.py) · [core_providers.py](../../core_providers.py)
-
-[Return to the module index](README.md).
+[Module index](README.md)

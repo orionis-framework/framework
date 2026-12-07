@@ -1,0 +1,89 @@
+# orionis.foundation
+
+> Orionis Framework application bootstrap and runtime coordination. `Application` implements configuration, dependency injection, resolved paths, provider startup, and HTTP, console, and headless lifecycles. Requires Python 3.14 or later.
+
+### Architecture
+
+- `Application` extends `Container` and implements `IApplication`. Each concrete application class has one instance in the process. Use an explicit absolute project root. The constructor's default working directory was captured at module import.
+- Bootstrap combines built-in configuration, project files, and registered options. Runtime values can change through `config()`. Path lookup exposes a read-only map, and `Directory` copies it when constructed.
+- `create()` resolves bootstrap settings and registers eager services. It runs synchronous provider boot hooks and queues async eager hooks. `boot()` awaits those hooks and starts the headless lifecycle. The server or console owns the corresponding protocol lifecycle.
+- Optional `compile()` configures caching of bootstrap data, before creation. A valid restored snapshot supplies cached settings and registrations. Lifecycle callbacks are registered per process.
+
+### Public entry points
+
+- Import `Application` and `IApplication` from `orionis`. The concrete constructor is intended for bootstrap. The facade from `orionis.support.facades` uses awaitable dispatch unless pinned. Resolve it with `await ApplicationFacade.resolve()` for direct instance access.
+- Use `withRouting(..., websocket=...)`, `withProviders(...)`, `withMiddleware(...)`, `withExceptionHandler(...)`, `withScheduler(...)`, `withConfigPaths(...)`, and the typed `withConfig*()` methods before creation. Consult exact signatures in the reference.
+- Use `config()`, `config(key)`, and `config(key, value)` for the live mapping, lookup, or assignment. Use `resetRuntimeConfig()` to restore bootstrap values. Use `path(key)`, `routingPaths(key)`, or `Directory(app)` to resolve project locations.
+- Use `app.on(Lifespan.STARTUP, callback, runtime=Runtime.HTTP)` or the corresponding shutdown and CLI values. Import `Lifespan` and `Runtime` from `orionis.foundation.enums`.
+- Use `await app.boot()` and `await app.aclose()` for headless ownership. Use `await app.handleCommand(args)` for direct console dispatch and leave ASGI/RSGI dispatch to the server.
+
+### Operational rules for coding agents
+
+- Keep readiness stages distinct. `isCreated` and `isBooted` report creation. `areProvidersBooted` reports completion of eager startup. `isHttpReady` also requires publication of both HTTP handlers. A ready process can still need a separate server health check.
+- Invoke `compile()` as a standalone statement and review the default path and monitoring rules in the caching guide. A restored snapshot can bypass setters for cached settings. A live config edit does not rewrite the snapshot or automatically rebuild services that have already read their settings.
+- Let the lifecycle owner wait for asynchronous startup and release its resources. Headless startup leaves HTTP and CLI callbacks and kernel initialization to those runtimes. Close a headless ownership period in `finally`.
+- Use `config("app.timezone", zone)` for a live timezone change. Creation-time debug and production flags have separate accessors. Read `path()` for a shared read-only map and `routingPaths()` for a copy.
+- Keep application workers aligned with their own runtime and event loop. Prefer typed public settings, stable bootstrap paths, and container interfaces over private handlers and caches.
+- Treat compiled configuration and dotenv files as sensitive. Monitor the inputs used by your bootstrap and invalidate the artifact when needed.
+
+### Minimal headless example
+
+Run in a fresh Python process. The example uses a disposable project directory and an ephemeral key.
+
+```python
+import asyncio
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from orionis import Application
+from orionis.environment.core.dot_env import DotEnv
+from orionis.environment.key.key_generator import SecureKeyGenerator
+from orionis.foundation.directory import Directory
+
+
+async def main() -> None:
+    with TemporaryDirectory() as workspace:
+        root = Path(workspace)
+        with patch.dict(os.environ, {
+            "APP_KEY": SecureKeyGenerator.generate(),
+            "LOG_CHANNEL": "stack",
+            "LOG_PATH": str(root / "orionis.log"),
+        }):
+            DotEnv(str(root / ".env"))
+            app = Application(base_path=root)
+            app.withConfigApp(name="Foundation example")
+            try:
+                await app.boot()
+                assert app.isCreated and app.areProvidersBooted
+                assert app.config("app.name") == "Foundation example"
+                assert Directory(app).root() == root.resolve()
+            finally:
+                await app.aclose()
+
+
+asyncio.run(main())
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Main responsibilities and prerequisites.
+- [Installation](en/installation.md): Installing and scaffolding a consuming project.
+- [Getting started](en/getting-started.md): Building and starting an application.
+- [Application lifecycle](en/application-lifecycle.md): Readiness, callbacks, and resource ownership.
+- [Configuration](en/configuration.md): Typed configuration, precedence, and runtime writes.
+- [Paths and caching](en/paths-and-caching.md): Directory access, compiled state, and invalidation.
+- [Deployment](en/deployment-and-reference.md): HTTP and console entry points, worker behavior, and diagnostics.
+- [API reference](en/api-reference.md): Public imports, signatures, options, and properties.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Responsabilidades y requisitos.
+- [Instalación](es/installation.md): Instalación y creación de proyectos.
+- [Primeros pasos](es/getting-started.md): Construcción y arranque de una aplicación.
+- [Ciclo de vida](es/application-lifecycle.md): Estados de arranque, callbacks y propiedad de recursos.
+- [Configuración](es/configuration.md): Entidades tipadas, precedencia y cambios en ejecución.
+- [Rutas y caché](es/paths-and-caching.md): Directorios, compilación e invalidación.
+- [Despliegue](es/deployment-and-reference.md): Entradas HTTP y CLI, procesos y diagnóstico.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, opciones y propiedades.

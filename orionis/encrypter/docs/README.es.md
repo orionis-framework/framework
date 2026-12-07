@@ -1,5 +1,8 @@
-# encrypter: Documentación oficial
+# Cifrado de aplicaciones
 
-El manual se organiza ahora por capítulos bilingües. Continúa en [Documentación oficial](es/README.md).
+`orionis.encrypter` cifra texto UTF-8 recuperable con AES-GCM autenticado. Devuelve un token Base64 y verifica su etiqueta de autenticación antes de entregar el texto en claro.
 
-[English](en/README.md) · [Español](es/README.md)
+- [Manual en español](es/README.md)
+- [English manual](en/README.md)
+- [Índice bilingüe](README.md)
+- [Referencia para agentes de programación](llms.txt)

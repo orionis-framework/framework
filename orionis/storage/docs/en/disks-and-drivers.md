@@ -1,21 +1,34 @@
 # Configuring disks, publication, and drivers
 
-Storage lets you save content and work with files through the same async contract on local, ephemeral, and cloud disks.
+[Storage index](README.md) · [API reference](api-reference.md) · [Español](../es/disks-and-drivers.md)
 
 ## Configure disks and credentials
 
 The shipped configuration supports names `local`, `public`, `s3`, `azure`, and `gcs`. A disk name selects an entry; its `driver` attribute selects the implementation. `local` and `public` use the same local driver with different roots. You can also assign the `memory` driver to an existing entry for an isolated environment.
 
-`Filesystems` and `Disks` validate known fields: arbitrarily adding `private` or `archive` to a dict does not automatically create a disk. The manager can read attributes from an extended configuration object, but new names require compatible entities/configuration and validation. For a small integration, changing an existing entry's driver is simpler.
+`FILESYSTEM_DISK` selects the default (`local` unless overridden). Stock
+`Filesystems.default` accepts the five conventional disk names, not an
+arbitrary driver name. `Disks` converts mappings for its five declared
+entries into configuration entities. A raw extra dictionary named `archive`
+is not normalized into one of those entities: the manager reads `driver` as
+an attribute. To try a custom driver, use a conventional entry as below.
+Built-in driver identifiers are `local`, `memory`, `aws`/`s3`, `azure` and
+`gcs`/`google`. `public` is a disk name, not a driver identifier.
 
 | Provider | Orionis extra | Consumed settings / defaults |
 |---|---|---|
-| Local | none | `LOCAL_PATH=storage/app/private`; public uses `PUBLIC_PATH=storage/app/public`, `PUBLIC_URL=/static`. |
-| S3 | `s3` (`boto3>=1.43.99`) | `S3_KEY`, `S3_SECRET`, `S3_REGION=us-east-1`, `S3_BUCKET`, optional URL/endpoint, path style disabled. |
-| Azure Blob | `azure` (`azure-storage-blob>=12.30.2`) | Connection string or account/key; `AZURE_CONTAINER`; optional URL. |
-| GCS | `gcs` (`google-cloud-storage>=3.14.1`) | Project, bucket, optional key file or SDK default credentials. |
+| Local | none | `LOCAL_PATH=storage/app/private`; public uses `PUBLIC_PATH=storage/app/public`, `PUBLIC_URL=/static`. Relative roots are anchored to `app.basePath`. |
+| S3 | `s3` (`boto3`) | `S3_KEY`, `S3_SECRET`, `S3_BUCKET` default to empty; `S3_REGION=us-east-1`, `S3_URL=None`, `S3_ENDPOINT=None`, `S3_USE_PATH_STYLE_ENDPOINT=False`. |
+| Azure Blob | `azure` (`azure-storage-blob`) | `AZURE_CONNECTION_STRING` or `AZURE_ACCOUNT_NAME`/`AZURE_ACCOUNT_KEY`, plus `AZURE_CONTAINER` (empty by default); `AZURE_URL=None`. |
+| GCS | `gcs` (`google-cloud-storage`) | `GCS_PROJECT_ID` and `GCS_BUCKET` default to empty; `GCS_KEY_FILE=None` uses SDK default credentials; `GCS_URL=None`. |
 
-The aggregate `storage` extra installs all three SDKs. Driver construction is lazy and does not validate a network connection. Concurrent first accesses publish a single SDK client per driver; first I/O may raise `MissingStorageDependencyException` with installation guidance or an SDK exception. Credentials and permissions follow provider policies. `StorageManager` has no common failover or retry policy.
+The [package manifest](../../../../pyproject.toml) defines the supported SDK
+versions and the aggregate `storage` extra. Empty settings are placeholders.
+Constructing a cloud driver does not validate connectivity; SDK clients are
+initialized lazily under a lock. A missing optional SDK raises
+`MissingStorageDependencyException` when needed. Authentication, permissions
+and retries depend on the SDK/service. By contrast, first resolving a local
+disk constructs its driver and creates the root directory if needed.
 
 ### Visibility and publication
 
@@ -55,25 +68,15 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-## Configuration
-
-`config/filesystems.py` selects `FILESYSTEM_DISK` (default `local`) and defines conventional disks:
-
-- Local: `LOCAL_PATH` defaults to `storage/app/private`.
-- Public local: `PUBLIC_PATH` defaults to `storage/app/public`; `PUBLIC_URL` defaults to `/static`.
-- S3: `S3_KEY`, `S3_SECRET`, `S3_REGION` (`us-east-1`), `S3_BUCKET`, `S3_URL`, `S3_ENDPOINT`, `S3_USE_PATH_STYLE_ENDPOINT`.
-- Azure: `AZURE_CONNECTION_STRING` or account credentials (`AZURE_ACCOUNT_NAME`, `AZURE_ACCOUNT_KEY`), plus `AZURE_CONTAINER` and `AZURE_URL`.
-- GCS: `GCS_PROJECT_ID`, optional `GCS_KEY_FILE`, `GCS_BUCKET`, and `GCS_URL`.
-
-Relative local paths are anchored below the application base path. Empty cloud credentials are placeholders, not usable deployments; configuration entities validate shapes while provider SDKs validate credentials on use.
-
-
-
 ## Integration with Orionis
 
 When the deferrable `StorageProvider` boots, it binds `IStorageManager` as a singleton and pins the `Storage` facade. Application boot alone need not load a deferred provider; call `await Storage.pin()` before the first synchronous `Storage.disk()` access. The HTTP layer buffers/spools multipart files; `StorageManager.uploaded()` wraps them without coupling storage drivers to requests. Schema file/image rules understand the uploaded-file contract.
 
 Public local disks normally pair `PUBLIC_URL=/static` with the application's static-file routing. Storage configuration does not create a public route automatically in isolation; routing and deployment must expose the matching directory intentionally.
+
+The [stock configuration](../../../../config/filesystems.py) supplies those
+defaults; configure credentials outside source control. The mail composer
+also resolves attachments by logical disk and path through `IStorageManager`.
 
 
 
@@ -102,6 +105,10 @@ async def publish_manifest() -> str:
 - Copy/move targets are normalized; overwrite semantics follow the driver contract and backend behavior.
 - `mimeType()` is inference/provider metadata, not content validation. Hash/checksum support and ETag meaning vary by provider.
 - Cloud listing is subject to provider consistency, pagination, credentials, and network failures. S3 batch deletion checks per-object failures and raises the SDK's `ClientError`; some objects may already have been deleted.
+- Cloud moves to a different key copy first and delete the source second.
+  If deletion fails, both keys can remain. Azure may report `private` when
+  reading container access policy fails; do not use that metadata as proof
+  of an access-control decision.
 - Open streams must be closed; write streams may publish data during close/flush.
 
 

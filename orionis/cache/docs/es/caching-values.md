@@ -1,61 +1,156 @@
-# Guardar y regenerar datos
+# Guardar y regenerar valores
 
-Una caché guarda datos regenerables para evitar repetir consultas o cálculos. Diseña primero la clave, el tiempo de vida y la invalidación: ningún backend sustituye la fuente persistente de verdad.
+Usa la caché para datos regenerables. Conserva el registro autoritativo en
+almacenamiento persistente y define las claves, la vigencia y la invalidación
+según cuánto retraso admita el resultado almacenado.
 
-## Requisitos
+## Usar un repositorio directamente
 
-- Python 3.14 o posterior.
-- `aiocache[redis,memcached]>=0.12.3`, instalado por Orionis.
-- Servicios Redis o Memcached cuando se seleccionen esos stores.
-- Una conexión de base de datos Orionis configurada para el store database; bases distintas de SQLite pueden necesitar el extra correspondiente.
-- Un directorio escribible para el store file y para `FileBasedCache`.
-
-## Inicio rápido
-
-Este ejemplo independiente usa el backend de memoria mediante la API pública del repositorio:
+Este ejemplo autónomo usa el almacén de memoria integrado y Python 3.14 o
+posterior. Puedes ejecutarlo sin iniciar una aplicación Orionis ni contactar
+con un servicio. El ejemplo crea el backend y por eso se encarga de cerrarlo.
 
 ```python
 import asyncio
+from datetime import date
 
 from orionis.cache import CacheRepository
 from orionis.cache.stores.memory import build
 
 
 async def main() -> None:
-    cache = CacheRepository(build(), prefix="docs")
-    await cache.set("greeting", {"message": "hello"}, ttl=30)
-    print(await cache.get("greeting"))
+    backend = build()
+    cache = CacheRepository(backend, prefix="docs")
+    try:
+        assert await cache.setMany(
+            {"report": (date(2025, 4, 1), 4), "empty": None}, ttl=30
+        )
+        assert await cache.getMany(["report", "empty", "missing"]) == {
+            "report": ["2025-04-01", 4],
+            "empty": None,
+            "missing": None,
+        }
+        assert await cache.has("empty")
+        assert not await cache.has("missing")
+
+        assert await cache.add("ticket", "ready")
+        assert not await cache.add("ticket", "duplicate")
+        assert await cache.replace("ticket", "claimed", ttl=30)
+        assert await cache.pull("ticket") == "claimed"
+        assert not await cache.has("ticket")
+        assert await cache.increment("hits") == 1
+    finally:
+        await backend.close()
 
 
-asyncio.run(main())  # {'message': 'hello'}
+asyncio.run(main())
 ```
 
-La clave física es `docs:greeting`; quienes llaman siguen usando el nombre sin prefijo.
+El repositorio pasa la clave `docs:report` al backend. La aplicación usa
+`"report"`, también en el diccionario que devuelve `getMany()`.
 
-## Diseñar claves e invalidación
+## Seleccionar un almacén en la aplicación
 
-Incluye en la clave todos los valores que cambian el resultado: entidad, tenant, idioma y versión del formato cuando corresponda. `cache.prefix` separa nombres, pero no aplica autorización. Una clave predecible no convierte un dato privado en público; verifica el acceso antes de recuperar o devolver contenido.
+`CacheProvider` es diferido. Vincula `ICacheManager` a una instancia única de
+`CacheManager` y fija la fachada `Cache` cuando inicia el proveedor. Las
+operaciones asíncronas de la fachada, como `await Cache.get(key)`, pueden
+resolver el servicio bajo demanda. Antes de usar el método síncrono `store()`
+en la fachada, fíjala como en este ejemplo. También puedes usar
+`manager = await Cache.resolve()` y llamar a `manager.store("memory")`.
+Un controlador o servicio puede recibir `ICacheManager` del contenedor.
 
-`remember(key, ttl, resolver)` implementa cache-aside: si falta, calcula y guarda. El resolver recibe cero argumentos. Los resolvers síncronos se invocan directamente en el loop; si realizan I/O bloqueante, usa una función async que delegue ese trabajo a un executor. El método guarda también `None`, por lo que un resultado negativo se mantiene durante su TTL.
-
-Después de cambiar la fuente de datos, confirma la escritura persistente y elimina las claves afectadas con `delete()`, o utiliza un TTL que admita la antigüedad resultante. Orionis no deduce dependencias entre claves y modelos ni invalida automáticamente. Evita `clear()` para invalidar un solo usuario: vacía el backend completo incluso si el repositorio tiene prefijo.
-
-Si una lectura de caché falla, decide en la aplicación si debes regenerar desde la fuente o abortar. El repositorio propaga errores de red y serialización; no contiene un fallback automático a memory. Para información que no puede perderse, almacena primero en tu base de datos.
-
-### Operaciones con un significado preciso
-
-`add()` y `replace()` condicionan la escritura a ausencia o existencia. `pull()` realiza lectura y borrado separados; dos consumidores podrían recuperar el mismo valor. `getMany()` devuelve un dict con las claves solicitadas y valores `None` para ausencias. `setMany()` no implica una transacción común a todos los backends. Los contadores aceptan deltas enteros; el comportamiento de una clave ausente o de un valor no numérico depende del backend.
+```python
+from orionis.support.facades import Cache
 
 
-### Manager, repositorio y backend
+async def featured_products() -> list[str]:
+    await Cache.pin()
+    cache = Cache.store("memory")
 
-`CacheManager` resuelve configuración y posee instancias de repositorio. `CacheRepository` normaliza la API y añade prefijos. Un backend realiza las primitivas específicas del almacenamiento. Las llamadas directas al manager se delegan al repositorio predeterminado.
+    async def load() -> list[str]:
+        return ["desk", "lamp"]
 
-### Resolución cache-aside
+    return await cache.remember("catalog:featured:v1", 60, load)
+```
 
-`remember(key, ttl, resolver)` lee con un sentinel privado, por lo que un `None` almacenado cuenta como hit. En un miss invoca un resolver sync o async sin argumentos, guarda el resultado y lo devuelve. No agrupa misses concurrentes; usa `rememberOnce()` para compartir una resolución local en curso, o `lock()` con una segunda lectura antes de regenerar.
+Ejecuta `featured_products()` dentro de una aplicación iniciada. El productor
+devuelve datos de ejemplo. Puedes sustituirlo por una lectura asíncrona de
+la fuente que abastece el catálogo. El ejemplo usa un almacén por nombre
+para evitar servicios de red y escrituras en disco.
 
-### Almacenar un resultado de resolver, incluido `None`
+Las operaciones del gestor, como `get()` y `remember()`, usan el almacén
+predeterminado. `store()` elige ese mismo almacén y `store(name)` selecciona
+uno de los integrados por nombre. El gestor lee el almacén predeterminado y
+el prefijo al construirse. Crea un repositorio por almacén en el primer
+acceso. El framework usa `file` salvo que `CACHE_STORE` indique otro valor.
+El valor supletorio de `CACHE_PREFIX` es vacío en la configuración
+distribuida y `orionis` en la entidad base.
+[Almacenes y configuración](stores-and-locks.md)
+
+## Entender las lecturas, las escrituras y el vencimiento
+
+| Operación | Comportamiento |
+| --- | --- |
+| `get`, `has`, `getMany` | Una clave ausente y un `None` almacenado se leen como `None` mediante `get` o una lectura por lotes. `has` comprueba si hay una entrada vigente. Una comprobación y su lectura posterior pueden intercalarse con otro acceso. |
+| `set`, `setMany` | Sobrescriben valores. Una escritura por lotes pasa un TTL a la operación múltiple del backend. Las garantías de transacción dependen del almacén. |
+| `add`, `replace` | `add` crea una entrada solo si la clave está ausente y convierte un `ValueError` del backend en `False`. Los almacenes integrados usan ese error para indicar un conflicto. `replace` opera en el repositorio y solo actualiza una entrada vigente mediante una primitiva del backend o una comparación y escritura de aiocache. |
+| `increment`, `decrement` | Transmiten un delta entero y devuelven el valor resultante. El tratamiento de claves ausentes, valores no enteros y vencimientos depende del almacén. |
+| `pull`, `delete` | `pull` lee y después elimina. Dos consumidores concurrentes pueden leer el mismo valor. `delete` elimina una clave e indica si se borró. |
+
+Los argumentos TTL se expresan en segundos. Con la configuración
+predeterminada de los almacenes integrados, `None` solicita una entrada sin
+vencimiento. Usa un TTL positivo para limitar la vigencia y comprueba si el
+almacén acepta fracciones de segundo. La caducidad de una entrada es
+independiente del tiempo de espera y de la vigencia de un bloqueo.
+
+Incluye en la clave los datos que cambian el resultado, como el inquilino,
+la entidad, el idioma o la versión del formato. El prefijo establece una
+convención de nombres. Comprueba el acceso antes de servir datos
+protegidos. Tras confirmar la escritura en la fuente, elimina las claves
+afectadas o conserva un TTL que tolere la antigüedad resultante. El
+repositorio delega `clear()` al backend completo configurado y prescinde
+de su propio prefijo para esa operación. Usa `delete()` para invalidar una
+clave concreta.
+
+## Elegir un formato de serialización
+
+Los almacenes de valores integrados usan JSON con msgspec. Para memoria,
+Redis y Memcached se aplica `MsgspecSerializer`. Los almacenes de archivo
+y base de datos codifican los valores directamente con msgspec. Prefiere
+datos con estructura JSON. El primer ejemplo recupera una tupla como lista
+y una fecha como texto ISO. Codifica explícitamente los tipos de negocio
+cuando el llamador necesite una representación estable. El `Serializer`
+enriquecido de los artefactos derivados de fuentes usa otro formato.
+[Artefactos derivados de fuentes](source-artifacts.md)
+
+## Resolver valores cuando falta una entrada
+
+`remember(key, ttl, resolver)` aplica el patrón de carga bajo demanda.
+Consulta la caché, invoca un productor sin argumentos cuando falta la clave,
+espera el resultado si es awaitable e intenta almacenarlo antes de
+devolverlo. Los productores síncronos se ejecutan en el bucle del
+llamador. Si hacen trabajo bloqueante, usa un productor asíncrono que lo
+delegue a un ejecutor. `rememberForever()` aplica el mismo procedimiento
+con `ttl=None`.
+
+En este flujo, los almacenes integrados distinguen el `None` almacenado de
+una clave ausente. Si usas un backend propio, conserva esa distinción
+mediante el valor predeterminado de lectura o la representación
+serializada. Varias llamadas concurrentes a `remember()` pueden ejecutar
+el productor para la misma ausencia.
+
+### Compartir resoluciones simultáneas
+
+`rememberOnce(key, ttl, resolver, wait_timeout=10, lease=None)` coordina
+ausencias simultáneas en el mismo bucle, instancia de backend y clave
+completa con prefijo. Los solicitantes pueden compartir un resultado
+`None`. El registro débil solo conserva el resultado terminado mientras
+haya solicitantes concurrentes que lo retengan. Las lecturas siguientes
+usan la vigencia y la serialización normales del backend. Si el productor
+falla o se cancela, deja paso a otro solicitante que pueda reintentar.
+La recursión para la misma clave lanza `RuntimeError` mientras esté activa
+la resolución original. Un contexto hijo heredado puede volver a resolver
+cuando termina ese productor.
 
 ```python
 import asyncio
@@ -65,70 +160,51 @@ from orionis.cache.stores.memory import build
 
 
 async def main() -> None:
-    cache = CacheRepository(build())
+    backend = build()
+    cache = CacheRepository(backend)
     calls = 0
 
-    async def resolve() -> None:
+    async def find_banner() -> None:
         nonlocal calls
         calls += 1
+        await asyncio.sleep(0.01)  # Simulate an asynchronous lookup.
         return None
 
-    await cache.remember("nullable", 60, resolve)
-    await cache.remember("nullable", 60, resolve)
-    print(calls)  # 1
+    try:
+        results = await asyncio.gather(
+            cache.rememberOnce("banner:en:v1", 30, find_banner),
+            cache.rememberOnce("banner:en:v1", 30, find_banner),
+        )
+        assert results == [None, None]
+        assert calls == 1
+        assert await cache.has("banner:en:v1")
+    finally:
+        await backend.close()
 
 
 asyncio.run(main())
 ```
 
-Los stores JSON de Orionis distinguen un `None` almacenado de una clave ausente. Un backend propio que represente ambos como el mismo `None` sin codificar no puede ofrecer esa distinción atómica.
+`wait_timeout` y, si se proporciona, `lease` deben ser positivos y finitos.
+El tiempo de espera limita la entrada local y, con un lease de Redis, cada
+fase de entrada o limpieza. El productor y las operaciones habituales de
+E/S conservan sus propios plazos. Si se proporciona un lease, se adquiere
+la coordinación del backend y se vuelve a consultar la caché antes de
+ejecutar el productor. Si la duplicación tiene consecuencias, usa trabajo
+idempotente. Para solicitar exclusión explícita, adquiere `lock()` y vuelve
+a consultar el valor dentro del bloqueo.
+[Bloqueos y leases según el almacén](stores-and-locks.md)
 
-### Añadir condicionalmente y leer antes de borrar
+## Decidir cómo tratar los errores
 
-```python
-import asyncio
+El productor, la conexión, la serialización y las operaciones del backend
+pueden propagar errores. El repositorio carece de sustitución automática
+de almacén y de reintento del productor. El almacén de archivos reporta
+errores de lectura o de decodificación mediante el runtime de fallos activo
+y devuelve un resultado ausente. El almacén de base de datos reporta JSON
+dañado y devuelve `None` para la fila existente. En ese caso `has()` sigue
+detectando una fila vigente y `remember()` la considera presente hasta
+borrarla o hasta que caduque. Decide en la aplicación si consultar la fuente
+o propagar el error.
 
-from orionis.cache import CacheRepository
-from orionis.cache.stores.memory import build
-
-
-async def main() -> None:
-    cache = CacheRepository(build())
-    print(await cache.add("ticket", "A"))  # True
-    print(await cache.add("ticket", "B"))  # False
-    print(await cache.pull("ticket"))  # A
-    print(await cache.has("ticket"))  # False
-
-
-asyncio.run(main())
-```
-
-`add` conserva el valor original en conflicto; `pull` lo elimina después de leer.
-
-### `CacheRepository`
-
-```text
-CacheRepository(backend: Any, prefix: str = "")
-```
-
-| Método | Comportamiento |
-|---|---|
-| `get(key)` / `has(key)` | Lee un valor o comprueba una entrada viva. Un `get` ausente devuelve `None`. |
-| `set(key, value, ttl=None)` | Guarda o sobrescribe. TTL está en segundos. |
-| `replace(key, value, ttl=None)` | Reemplaza atómicamente solo una entrada viva existente. |
-| `delete(key)` / `clear()` | Elimina una entrada o vacía el backend seleccionado. |
-| `getMany(keys)` | Devuelve un mapping que conserva las claves pedidas sin prefijo. |
-| `setMany(values, ttl=None)` | Guarda un mapping con TTL compartido. |
-| `remember(key, ttl, resolver)` | Devuelve caché o calcula/guarda un resultado sync o async. |
-| `rememberOnce(key, ttl, resolver, *, wait_timeout=10, lease=None)` | Comparte una resolución concurrente para el mismo backend, prefijo, clave y loop. |
-| `rememberForever(key, resolver)` | `remember` sin expiración. |
-| `pull(key)` | Lee y después elimina; ausente devuelve `None`. |
-| `add(key, value, ttl=None)` | Guarda atómicamente solo si falta; conflictos devuelven `False`. |
-| `increment(key, amount=1)` / `decrement(...)` | Aplica deltas enteros y devuelve el nuevo valor. |
-| `lock(key, timeout=None)` | Devuelve un context manager async para la clave prefijada. |
-
-Pueden propagarse errores del backend o serialización. `replace` lanza `CacheStoreException` si un backend personalizado no tiene reemplazo atómico.
-
----
-
-[Índice](README.md) · [orm](../../../orm/docs/es/README.md) · [foundation](../../../foundation/docs/es/README.md)
+[Índice](README.md) · [Referencia de API](api-reference.md) · [ORM](../../../orm/docs/es/README.md) · [Ciclo de vida de la aplicación](../../../foundation/docs/es/README.md)

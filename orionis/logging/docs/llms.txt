@@ -1,0 +1,71 @@
+# orionis.logging
+
+> Orionis Framework application logging for Python 3.14 or later. The module writes UTF-8 files through standard Python loggers, supports calendar and size-based rotation, and offers optional bounded background delivery.
+
+### Architecture
+
+- `Logger` wraps the standard process-wide logger named `__orionis__`. The configured handler enforces the severity threshold. The application provider binds a singleton under `ILogger` and pins `Log` at bootstrap.
+- One built-in channel is active at a time. `stack` writes a single file. `hourly`, `daily`, `weekly`, and `monthly` select a file by the record's calendar suffix. `chunked` checks an encoded-byte limit and compresses rotated files.
+- Direct delivery writes on the producer's thread. With a positive `logging.queue_capacity`, a listener delivers pending records in the background. The capacity counts pending records per handler, excluding the record being delivered.
+
+### Public entry points
+
+- Import `Log` from `orionis.support.facades` after boot, or inject `ILogger` from `orionis.logging.contracts`. Use `await Log.resolve()` when you need the service instance. Import `Logger` from `orionis.logging` when you own construction and cleanup.
+- Call `Log.debug(message)`, `info(message)`, `warning(message)`, `error(message)`, or `critical(message)` synchronously with one string. Use `Log.getLogger()` for standard-library formatting arguments or `.exception(...)` inside an exception handler.
+- Set `logging.default`, `logging.channels`, and `logging.queue_capacity` together through `app.withConfigLogging(...)` at bootstrap. Each call replaces the previous logging overrides. Defaults include channel `stack` and queue capacity `0` for direct delivery.
+
+### Operational rules for coding agents
+
+- Use the provider singleton in applications. Cold channel inspection reads configuration without creating handlers. `switchChannel(name)` changes the shared handler, and `reloadConfiguration()` rebuilds from the current application configuration. Recheck the active channel when a switch fails.
+- Use a bounded queue to move file writes, rotation, and compression off the producing thread. Message formatting for interpolation still occurs before enqueue. A full queue raises `queue.Full`, including for critical records. Import `LoggingDeliveryError` from `orionis.logging.handlers.queued` for retained sink failures.
+- Stop producers before switching, reloading, or closing. Await `logger.aclose()` when you own a standalone logger in async code, or use `logger.close()` in synchronous code. For a headless app, pair `await app.boot()` with `await app.aclose()`. HTTP and CLI lifecycles drain the logger when the final owner shuts down. Pending records live in process memory.
+- Use `{suffix}` and `.log` in configured rotating paths. Calendar rotation is decided on emission using the record timestamp in the application timezone. Retention limits matching files by modification time. Use separate worker paths when rotation needs process isolation.
+
+### Record an event in a booted app
+
+```python
+from orionis.support.facades import Log
+
+Log.info("event=report_ready report_id=42")
+assert Log.getLogger().name == "__orionis__"
+```
+
+### Own startup and shutdown for queued delivery
+
+Pass a fresh application and a writable log path to this coroutine before boot.
+
+```python
+from pathlib import Path
+
+from orionis import Application
+from orionis.support.facades import Log
+
+
+async def record_report(app: Application, log_path: Path) -> None:
+    app.withConfigLogging(
+        default="stack",
+        channels={"stack": {"path": str(log_path), "level": "INFO"}},
+        queue_capacity=16,
+    )
+    await app.boot()
+    try:
+        Log.warning("event=report_delayed report_id=42")
+    finally:
+        await app.aclose()
+```
+
+## English documentation
+
+- [Logging index](en/README.md): Overview, prerequisites, and navigation.
+- [Recording events](en/writing-logs.md): Facade, dependency injection, and the standard logger.
+- [Channels and rotation](en/rotation-and-lifecycle.md): Configuration, file paths, rotation, and retention.
+- [Delivery and shutdown](en/delivery-and-shutdown.md): Direct and queued delivery, overload, failures, and cleanup.
+- [API reference](en/api-reference.md): Public imports, signatures, configuration, and extensions.
+
+## Documentación en español
+
+- [Índice de logging](es/README.md): Descripción, requisitos y navegación.
+- [Registro de eventos](es/writing-logs.md): Fachada, inyección de dependencias y logger estándar.
+- [Canales y rotación](es/rotation-and-lifecycle.md): Configuración, rutas, rotación y retención.
+- [Entrega y cierre](es/delivery-and-shutdown.md): Entrega directa y en cola, saturación, fallos y limpieza.
+- [Referencia de API](es/api-reference.md): Importaciones públicas, firmas, configuración y extensiones.

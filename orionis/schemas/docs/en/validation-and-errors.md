@@ -1,8 +1,18 @@
 # Validation, errors, and integration
 
+[Manual](README.md) · [Español](../es/validation-and-errors.md)
+
 ## Integration with Orionis
 
-The container detects `Schema` parameters, selects route input, and awaits `validate`. The HTTP kernel renders `ValidationException` as structured validation errors. Realtime compiles schema parameter plans for remote methods, and MCP awaits schema validation for tool inputs and structured output, including streamed results.
+For an injected schema parameter, the container awaits `request.data()` and
+validates that data against the declared class before calling the controller.
+For invalid input, [HTTP](../../../http/docs/en/requests-and-validation.md)
+returns structured `422` errors to JSON/AJAX clients; a browser form can receive
+a `302` redirect with flashed errors. [Realtime](../../../realtime/docs/en/hubs-and-methods.md)
+applies schema rules while binding remote arguments, and
+[MCP](../../../mcp/docs/en/servers-and-tools.md) uses validation for typed tool
+inputs and structured outputs, including streamed results. Those integrations
+own their transport responses; the validator itself never returns an HTTP response.
 
 An instance of `Schema` returned directly from an HTTP controller is validated
 before JSON output, including mutated and nested instances. Invalid output
@@ -29,7 +39,47 @@ summary uses the first failure and counts all remaining failures, including
 several on one field. `failure` is the first entity, `failures` is an immutable
 tuple, and `errors[field]` contains dictionaries with `rule` and `message`.
 
+The signature is `ValidationException(failures, message=None)`. With an
+empty sequence, `failure` is `None`, `failures` is `()`, `errors` is `{}`
+and the default summary is `"The given data was invalid."`. `error()` returns
+`{"message": ..., "errors": ...}`. Use the `rule` code, not a parsed summary
+or translated message, when branching in a client. A root type error can
+use `""` as its path; not every failure names a declared field.
+
+### Wire names versus Python attributes
+
+Validation uses the encoded names and shape of the target class (including
+`rename`, tags and `array_like=True`). Existing instances are expanded for
+revalidation **including default-valued fields**, even with `omit_defaults`.
+In contrast, `toDict()` uses Python field names. It is not necessarily a
+valid wire payload for the same schema:
+
+```python
+import asyncio
+from orionis.schemas import Schema
+from orionis.schemas.constraints import GreaterThan
+from orionis.schemas.fields import Field
+from orionis.schemas.validator import Schema as Validator
+
+
+class Stock(Schema, rename="camel"):
+    on_hand: Field[int, GreaterThan(0)]
+
+
+async def check_stock():
+    stock = await Validator.validate({"onHand": 3}, Stock)
+    assert stock.toDict() == {"on_hand": 3}
+    assert (await Validator.validate(stock, Stock)).on_hand == 3
+
+
+asyncio.run(check_stock())
+```
+
 ## Performance and concurrency
+
+Rule plans are shared per schema class in a process-local LRU of up to
+1,024 entries; evicted plans can be rebuilt. Compilation is serialized and
+recursive warming is guarded. Do not retain request data in a rule instance.
 
 Structural metadata and rule traversal plans are compiled at class creation and cached by schema type. Flat inputs without `Coerce()` use native conversion without a coercion traversal. Existing nested instances are prepared for revalidation. Marked fields are first normalized using a bounded, cached traversal plan; the prepared payload is then used for both validation and failure reporting. Detailed field-by-field error inspection is reserved for rejected input.
 
@@ -39,7 +89,9 @@ Schema instances and metadata plans are compact; validation itself retains no gl
 
 Schema classes are `msgspec.Struct` subclasses and can be encoded by supported `msgspec` codecs. Public declarations support Python 3.14 deferred annotations, string annotations, and explicit annotation mappings. Constraint semantics follow Orionis' compiler; application code should import Orionis metadata rather than constructing `msgspec.Meta` directly when it needs consistent messages and documentation.
 
-Validation now has only the asynchronous `validate` entry point. Migrate every caller to `await Validator.validate(...)`; synchronous calls and the former alternate entry point are no longer supported. Custom rules must implement `async def enforce`, and direct enforcement calls must also be awaited. Failure collection awaits rules on conversion-error paths.
+At a synchronous program's outer boundary use `asyncio.run(main())`; within
+a running loop, await validation directly. Cancelling an awaited database
+check propagates cancellation rather than producing a field error.
 
 ## Rules inside schema collections
 

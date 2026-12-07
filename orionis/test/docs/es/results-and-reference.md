@@ -1,5 +1,7 @@
 # Resultados, configuración y referencia
 
+[Manual](README.md) · [English](../en/results-and-reference.md)
+
 ## API pública
 
 Las importaciones estables desde la raíz son:
@@ -8,13 +10,62 @@ Las importaciones estables desde la raíz son:
 - `McpTestClient`: cliente de peticiones, streams y llamadas a herramientas MCP.
 - `McpTestResponse`: respuesta decodificada con `assertOk()` y `assertTextContains()`.
 
-Las integraciones del framework también exponen:
+Importa el contrato desde `orionis.test.contracts.engine` (`ITestingEngine`),
+la implementación desde `orionis.test.core.engine` (`TestingEngine`) o la
+fachada `Test` desde `orionis.support.facades`. El proveedor registra un
+singleton: `await Test.resolve()` devuelve el motor configurado de la
+aplicación. Su configuración es mutable. Construye `TestingEngine(app)`
+cuando necesites filtros independientes; no reconfigures el motor compartido
+mientras otro consumidor lo está usando.
 
-- `TestingEngine`: setters fluidos `setVerbosity`, `setFailFast`, `setStartDir`, `setFilePattern`, `setMethodPattern`, `withoutPanel`; además de `discover()` y `run()` asíncrono.
-- Fachada `Test`: proxy del contenedor que implementa el contrato del motor.
-- `TestResult`: entidad inmutable con `toDict()` heredado de `BaseEntity`.
-- `TestStatus`: enum de cadenas con los cuatro estados exportados.
-- `TestRunner` y `TestResultProcessor`: puntos de integración de menor nivel con `unittest`.
+| Operación del motor | Comportamiento |
+| --- | --- |
+| `setStartDir(start_dir)`, `setFilePattern(file_pattern)`, `setMethodPattern(method_pattern)` | Seleccionan ruta, patrón de nombre de archivo y patrón de nombre corto del método. |
+| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Configuran detalle por resultado, parada temprana y ocultación de paneles. Los seis setters son síncronos y devuelven el mismo motor, no una copia. |
+| `discover() -> unittest.TestSuite` | Importa módulos y devuelve una suite nueva sin ejecutar los casos. Una ruta inicial inexistente lanza `FileNotFoundError`; una ruta fuera de la aplicación o un archivo explícito no Python, `ValueError`. |
+| `await run() -> list[TestResult]` | Repite el descubrimiento, ejecuta en otro hilo y opcionalmente guarda el informe JSON. Devuelve `[]` si no hay casos; los errores del descubrimiento, runner o escritura pueden propagarse. |
+
+`TestCase.setMethodPattern(pattern)` cambia en el contexto actual qué
+métodos envuelve el caso; no configura el descubrimiento de archivos.
+Para seleccionar métodos en una ejecución usa el motor o la opción del CLI.
+
+### Tres resultados distintos
+
+- **Comando Reactor:** devuelve `1` si no hay resultados o alguno tiene
+  estado `FAILED`/`ERRORED`; devuelve `0` si hay resultados sin esos estados.
+  Una suite enteramente omitida puede devolver `0`: comprueba los recuentos
+  si CI exige ejecución efectiva.
+- **Motor:** devuelve registros estructurados, no un código de salida. Un
+  fallo registrado es un resultado, no una excepción lanzada por `engine.run()`.
+- **Runner nativo:** `TestRunner(verbosity=0, failfast=False, buffer=False,
+  warnings=None, with_panel=True, **kwargs).run(suite)` es síncrono. El
+  procesador predeterminado ofrece `wasSuccessful()`, `testsRun` y
+  `getTestResults()`. Este runner no arranca la aplicación. Importa
+  `TestResultProcessor` desde `orionis.test.executors.results`.
+
+### Campos del informe
+
+`TestResult` (`orionis.test.entities.result`) es una dataclass congelada
+que recibe sus argumentos por nombre. Requiere `id`, `name`, `status` y
+`execution_time` (segundos). El procesador usa la identidad del objeto Python
+para `id`; usa el `name` calificado para identificar un caso entre ejecuciones.
+`status` es un `TestStatus` de `orionis.test.enums.status`; `toDict()` exporta
+la cadena en mayúsculas. Los campos opcionales valen `None` por defecto al
+construir la entidad:
+
+| Campos | Contenido |
+| --- | --- |
+| `class_name`, `method`, `module`, `file_path`, `doc_string` | Metadatos de la prueba cuando están disponibles. |
+| `exception`, `error_message`, `traceback` | Nombre de la clase de excepción, mensaje y lista de cadenas del traceback. `unittest` conserva el motivo de una omisión normal, pero no se copia en `error_message`. |
+| `line_no`, `source_code` | Línea del archivo de la prueba y pares `(número_de_línea, texto)` cercanos cuando pueden recuperarse. El procesador entrega una lista vacía si no hay líneas. |
+
+Las subpruebas exitosas no producen registros separados. Las que fallan
+sí, por lo que el total exportado puede diferir de `testsRun`. Congelar
+el registro no vuelve inmutables sus listas internas. Con caché activa,
+cada informe es un **array** JSON UTF-8 en
+`app.path("storage_framework")/cache/testing/<segundos-epoch>-<uuid-hex>.json`.
+Es un registro de ejecución, no una caché para omitir pruebas; protege los
+informes que incluyan rutas, tracebacks o fragmentos de código.
 
 ## Errores y casos límite
 
@@ -72,6 +123,26 @@ suite = unittest.defaultTestLoader.loadTestsFromTestCase(PlainCase)
 result = TestRunner(verbosity=0, with_panel=False).run(suite)
 assert result.wasSuccessful()
 assert result.testsRun == 1
+record, = result.getTestResults()
+assert record.toDict()["status"] == "PASSED"
+```
+
+### Ejecutar un módulo seleccionado desde código
+
+Desde código de aplicación (no dentro de la propia suite seleccionada),
+pasa la aplicación iniciada que contiene la [prueba inicial](writing-and-running-tests.md):
+
+```python
+from orionis.test.core.engine import TestingEngine
+from orionis.test.enums.status import TestStatus
+
+
+async def check_arithmetic(app):
+    engine = TestingEngine(app).setStartDir("tests/test_arithmetic.py")
+    engine.setMethodPattern("testAdd*").setFailFast(fail_fast=True)
+    records = await engine.withoutPanel().setVerbosity(0).run()
+    assert len(records) == 1 and records[0].status == TestStatus.PASSED
+    return records[0].toDict()
 ```
 
 ### Validar la configuración de pruebas

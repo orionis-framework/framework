@@ -1,6 +1,6 @@
 # Building layouts and using helpers
 
-Combine Jinja syntax with Orionis services while keeping business logic outside presentation.
+[View index](README.md) · [Español](../es/template-language.md)
 
 ## Compose reusable layouts
 
@@ -60,6 +60,24 @@ The following names are registered during `ViewServiceProvider.boot()`. Helpers 
 `cache(key, default)` treats `None` as a miss. `errors` is a bag with methods, not a dict. `errors.any()` requires at least one nonempty message list; keys mapped to empty lists do not count. Outside session scope, each empty result is independent; with a session, `errors.all()` returns its existing error mapping. `old` returns an empty string for `None`. `auth()` does not cache identity and preserves request scope; check `auth().check()` before accessing user attributes. For concurrent locales, explicitly pass `locale=` because `locale()` reads shared global state.
 
 `today()` returns a `pendulum.DateTime` at midnight. `encrypt` and `decrypt` use the configured encrypter.
+
+### Rendering without a request
+
+Mail and CLI renders are not web requests. `config(key, default)` and
+`cache(key, default)` use the default for `None`, not for `False` or zero.
+When the relevant scoped service cannot be resolved, `flash(key, default)`
+returns the default, `old(key, default)` returns the default (or `""` for
+`None`), and `errors.get(field)` / `errors.first(field=None)` return `[]` /
+`""`. The error bag reads session messages; it is the **session**, not the
+template helper, that normalizes validation details.
+
+`csrf_token()` is different: it needs a resolvable `ISession`. It reads
+`http.csrf.session_key` (default `_csrf_token`), returning `""` if no token
+has been issued. Neither it nor `{% csrf %}` creates a token. The tag emits
+the hidden input named `_csrf`; enable the HTTP CSRF middleware for the form.
+For URLs, use a named route or an application-controlled path. `url()` can
+preserve an already absolute or scheme-relative URL; it is not a same-origin
+validator.
 
 ## Escaping and trusted content
 

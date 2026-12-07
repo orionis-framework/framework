@@ -1,110 +1,110 @@
-# Evolucionar y poblar la base de datos
+# Migraciones y seeders
 
-Las migraciones describen cambios ordenados de esquema. Los seeders insertan datos iniciales mediante clases independientes. Ambos se descubren en las rutas de aplicación `database_migrations` y `database_seeders`, normalmente `database/migrations` y `database/seeders`.
+Las migraciones aplican y revierten cambios de esquema. Los seeders insertan datos de la aplicación y registran qué archivos se han ejecutado. Consulta las importaciones y firmas de los servicios en la [referencia de API](api-reference.md).
 
-## Preparar tablas internas del framework
+## Generar archivos y conservar sus nombres
 
-Estos comandos crean las tablas faltantes a partir del código del framework, sin descubrir ni ejecutar archivos de `database/` y sin escribir un historial en `migrations`:
+Ejecuta los generadores desde la raíz de la aplicación.
 
-| Comando | Tablas configuradas | Conexión SQL |
-|---|---|---|
-| `auth:migrate` | `AUTH_TOKEN_TABLE`, `AUTH_PASSWORD_RESET_TABLE` y las cinco tablas de autorización. | Predeterminada de la aplicación. |
-| `cache:migrate` | `DB_CACHE_TABLE` y `DB_CACHE_LOCK_TABLE` | `DB_CACHE_CONNECTION`. |
-| `queue:migrate` | `QUEUE_TABLE` de cada cola SQL y `QUEUE_FAILED_TABLE` | `QUEUE_DB_CONNECTION` y `QUEUE_FAILED_DB_CONNECTION`; también respeta las conexiones de colas SQL adicionales. |
-| `schedule:migrate` | `DB_TASK_TABLE` | `DB_TASK_CONNECTION`. |
-| `session:migrate` | `SESSION_DB_TABLE` | `SESSION_DB_CONNECTION`. |
+```shell
+python -B reactor make:database-migration create_flags
+python -B reactor make:database-seeder default_flags
+```
 
-Ejecuta, por ejemplo, `python reactor auth:migrate` desde la aplicación inicializada. Los comandos usan los valores de configuración derivados de esas variables; no reciben `--database`. `QUEUE_DB_CONNECTION` es una conexión, no una tabla.
+De forma predeterminada escriben en `database/migrations` y `database/seeders`. Las rutas de aplicación correspondientes son `database_migrations` y `database_seeders`. Los generadores añaden al nombre un prefijo `m` o `s` y una marca de tiempo de la zona horaria de la aplicación. El generador de seeders también añade el sufijo `_seeder` al nombre de archivo. [Generadores de consola](../../../console/docs/es/built-in-commands.md)
 
-`auth:migrate` administra `permissions`, `roles`, `model_has_permissions`, `model_has_roles` y `role_has_permissions`, además de las tablas configuradas de tokens personales y recuperación de contraseñas. Los nombres configurados de credenciales deben ser distintos entre sí y de las tablas de autorización, sin distinguir mayúsculas. El comando no crea tablas de identidad ni inserta roles, permisos o cuentas de administrador. Las migraciones de usuarios/dominio, los valores de capacidades, sus asignaciones y las políticas siguen en la aplicación. En una base nueva ejecuta `python -B reactor migrate`, `python -B reactor auth:migrate` y luego `python -B reactor seed`.
+Cada servicio descubre recursivamente módulos de Python importables en su ruta configurada y ejecuta los pasos en orden lexicográfico por **nombre de archivo sin extensión**. Define una subclase local por archivo. El descubrimiento omite los inicializadores de paquetes y las clases importadas, admite alias de una misma clase y rechaza clases distintas que compartan nombre de archivo, incluso en subdirectorios diferentes. Un directorio ausente produce una lista vacía. Los errores de importación y de acceso al sistema de archivos se propagan. Ambos servicios mantienen en caché las clases descubiertas durante la vida de la instancia. Inicia un proceso nuevo para descubrir módulos recién añadidos.
 
-Se pueden ejecutar aunque el driver activo sea memoria, archivo o sync. Caché y scheduler requieren su configuración de almacenamiento `database`. Las tablas de autenticación, caché, colas y sesiones respetan el prefijo de su conexión; el scheduler utiliza el nombre y los índices del job store nativo de APScheduler, sin iniciar tareas.
-
-Repetir un comando conserva los registros. No ejecuta `DROP` ni `ALTER`: una tabla existente con otro esquema necesita una migración explícita. Un fallo devuelve código 1; la creación completa devuelve 0. Las restricciones del backend siguen aplicándose, incluida la necesidad de claves únicas efectivas.
-
-Al actualizar una aplicación existente, `auth:migrate` reutiliza sus tablas de autenticación y deja intacto el historial de migraciones. Conserva los archivos de migraciones antiguas de aplicación que ya se hayan ejecutado: eliminarlos puede impedir revertir sus lotes registrados. La preparación interna no reescribe identidades ni historiales desplegados.
+Los historiales se identifican solo por nombre de archivo sin extensión. Conserva nombres desplegados únicos y estables. Cambiar el nombre de la clase deja intacta la clave del historial. Renombrar el archivo de una migración aplicada puede impedir revertirla. Si renombras un seeder ya ejecutado, el nombre nuevo queda pendiente.
 
 ## Escribir una migración reversible
 
-Cada archivo debe contener su subclase local de `Migration`; usa prefijos secuenciales con ceros para conservar orden lexicográfico. Los generadores de [consola](../../../console/docs/es/built-in-commands.md) crean archivos siguiendo las convenciones de la aplicación.
+Sustituye el contenido de la migración generada por esta implementación. Para esquemas compartidos con modelos, importa una definición versionada para que los cambios futuros del modelo no alteren la reproducción de la migración. [Guía de esquemas de tabla](schema.md)
 
 ```python
 from orionis.database import Migration
-
 from orionis.support.facades import Schema
 
 
 class CreateFlags(Migration):
     async def up(self) -> None:
-        """Create the flags table and its unique name constraint."""
-
         async with Schema.create("flags") as table:
             table.id()
-
             table.string("name", 80)
-
             table.unique("name")
 
     async def down(self) -> None:
-        """Remove the flags table."""
-
         await Schema.drop("flags")
 ```
 
-El migrador fija una conexión contextual durante cada operación; `Schema` y `DB` la respetan si no se selecciona otra explícitamente. Cada migración y su registro se ejecutan dentro de una transacción propia. La tabla `migrations` guarda nombre, lote y fecha. La atomicidad efectiva del DDL depende del motor; un fallo no debe interpretarse como garantía universal de reversión del esquema.
+El contenedor de la aplicación construye cada clase y puede inyectar dependencias en su constructor. El migrador ejecuta `up()` o `down()` y el cambio correspondiente en el historial en una transacción por migración. Las operaciones de `Schema` y `DB` sin conexión explícita heredan la conexión elegida durante el paso, incluida la construcción. La selección explícita puede dirigir el trabajo a otra conexión. Mantén en la tarea propietaria las operaciones que deban compartir la transacción. Las tareas hijas pueden heredar la elección de conexión mientras el paso está activo. La conexión contextual caduca al terminar el paso. [Transacciones y tareas propietarias](transactions.md)
+
+La reversión del DDL depende del motor. Los pasos completados pueden seguir confirmados si falla uno posterior. Ejecuta las migraciones en serie por conexión. El migrador lee qué archivos están pendientes antes de ejecutarlos y no reclama individualmente cada migración de antemano.
 
 ## Aplicar, inspeccionar y revertir
 
-Ejecuta los comandos desde la raíz de la aplicación inicializada:
+Tras añadir la migración y el seeder de esta guía, ejecuta los siguientes comandos desde la raíz de la aplicación. Usan la conexión predeterminada. Para seleccionar una conexión por nombre, pasa `--database NOMBRE` o `-d NOMBRE`. Esta opción se aplica a los comandos de migración y a `seed` y `db:seed`.
 
 ```shell
-python reactor migrate:status
-python reactor migrate
-python reactor migrate:rollback --step 1
+python -B reactor migrate:status
+python -B reactor migrate --seed
 ```
 
-`--step` cuenta **lotes**, no archivos. Una invocación de `migrate` agrupa las migraciones pendientes en un nuevo lote; rollback revierte los últimos lotes y los archivos de cada lote en orden inverso.
+| Comando | Comportamiento |
+| --- | --- |
+| `migrate` | Ejecuta las migraciones pendientes en orden de nombre de archivo y agrupa esa ejecución en un lote. |
+| `migrate --seed` | Ejecuta los seeders pendientes en la misma conexión después de migrar correctamente, incluso si no había migraciones pendientes. De forma predeterminada se omite la carga de datos. |
+| `migrate:status` | Crea la tabla del historial si falta y muestra el estado de los archivos descubiertos. |
+| `migrate:rollback --step N` | Revierte los últimos N lotes mediante `down()`, empezando por la migración aplicada más recientemente. El valor predeterminado de `--step` o `-s` es un lote. |
+| `migrate:reset` | Revierte todas las migraciones aplicadas mediante `down()`. |
+| `migrate:refresh` | Revierte todas las migraciones aplicadas de forma predeterminada y vuelve a aplicar los archivos pendientes. Usa `--step N` o `-s N` para limitar la reversión a N lotes. |
+| `migrate:fresh` | Revierte las migraciones registradas mediante `down()`, elimina ambos historiales y reaplica los archivos como primer lote. Las tablas ajenas a ese flujo permanecen salvo que una migración las elimine. |
+| `seed`, `db:seed` | Ejecutan los seeders pendientes en la conexión seleccionada. |
 
-| Operación | Comportamiento |
-|---|---|
-| `migrate` | Aplica pendientes en orden de nombre. |
-| `migrate:status` | Muestra el estado de las migraciones descubiertas. |
-| `migrate:rollback --step N` | Revierte los últimos N lotes. |
-| `migrate:reset` | Revierte todas las aplicadas mediante `down`. |
-| `migrate:refresh` | Revierte y vuelve a aplicar; admite selección de lotes. |
-| `migrate:fresh` | Ejecuta reset mediante `down`, elimina los historiales y migra otra vez como primer lote. |
+`migrations` guarda el nombre de la migración sin extensión, el número de lote y la marca de tiempo en la conexión seleccionada. El método `status()` devuelve diccionarios con `migration`, `ran` y `batch` (`None` para pendientes). Enumera los archivos descubiertos, así que un archivo ausente puede seguir en el historial. Antes de ejecutar los métodos `down()`, el migrador comprueba que todos los archivos históricos seleccionados estén disponibles. Una migración ausente provoca `MigrationNotFoundException`.
 
-Los servicios equivalentes son `Migrator(app, manager).migrate(...)`, `.rollback(steps=1, ...)`, `.reset(...)`, `.refresh(steps=None, ...)`, `.fresh(...)` y `.status(...)`; todas son operaciones async. La selección `connection=` y `events=` se pasa por palabra clave donde corresponde. No ejecutes reset/fresh/refresh sobre datos que deban conservarse sin un plan de recuperación probado.
+Al revertir la última migración aplicada se elimina también `seeders` en esa conexión. Una reversión parcial conserva su historial de seeders. Si no hay entradas de migración, `reset` no tiene pasos para revertir. Usa `fresh` para eliminar ambos historiales incluso si no hay filas de migraciones. Después de reconstruir, ejecuta `seed` por separado para repoblar los datos. Revisa los efectos de `down()` y comprueba la recuperación antes de revertir una base cuyos datos deban conservarse.
 
-`fresh` no es una orden universal para borrar todas las tablas: revierte las migraciones registradas mediante sus propios `down`, elimina `migrations` y el historial `seeders`, y vuelve a aplicar. Tablas ajenas a ese flujo no se eliminan automáticamente. Una reversión que agota todas las migraciones aplicadas limpia también el historial de seeders; una reversión parcial lo conserva. Después de reconstruir por completo, `seed` puede volver a poblar los datos. El migrador no ejecuta seeders automáticamente.
+## Añadir datos iniciales con historial
 
-## Añadir datos iniciales registrados
+Sustituye el contenido del seeder generado por la siguiente implementación. Ejecútalo cuando exista la tabla.
 
 ```python
 from orionis.database import Seeder
-
 from orionis.support.facades import DB
 
 
-class DefaultFlags(Seeder):
+class DefaultFlagsSeeder(Seeder):
     async def run(self) -> None:
-        """Insert the initial enabled flag."""
-
         await DB.table("flags").insert({"name": "enabled"})
 ```
 
-`python reactor seed` y `python reactor db:seed` ejecutan los seeders pendientes. El contenedor construye cada clase, permitiendo dependencias en su constructor. `SeederRunner.seed(*, connection=None, events=None)` devuelve los nombres completados en esta invocación.
+`SeederRunner.seed()` devuelve los nombres sin extensión que completó esa llamada. Su tabla `seeders` registra el nombre, el número de lote y la marca de tiempo de finalización. El servicio reclama el nombre mediante una restricción única efectiva y confirma la reclamación junto con los cambios de la misma conexión, en una transacción por seeder. Si falla la reclamación, una lectura de recuperación comprueba si otra ejecución la confirmó. Si falla la lectura, se conservan el error de reclamación y su causa, y el fallo de lectura se comunica al sistema central. Corrige la causa de un paso fallido antes de reintentarlo. Los pasos confirmados anteriormente siguen registrados.
 
-El runner registra una identidad única por seeder en `seeders`, reclama su ejecución y confirma datos y registro en la misma transacción. Dos procesos concurrentes no deben ejecutar el mismo seeder registrado. La API actual no recibe un nombre de clase ni un parámetro `force`: no traslades esas opciones desde otros frameworks o documentación histórica. Para datos adicionales escribe un nuevo seeder; para regenerar datos de desarrollo estudia primero el efecto de reconstruir el esquema y su historial.
+El servicio requiere restricciones únicas efectivas y rechaza Redshift antes de acceder a la base. Para ampliar los datos iniciales, añade un archivo de seeder. `seed` y `db:seed` seleccionan todos los archivos pendientes y carecen de selector por clase u opción `--force`. Las llamadas a servicios externos o los envíos de correo quedan fuera de la reversión transaccional. Mantén estos efectos fuera de los pasos registrados o hazlos idempotentes. Las [factories del ORM](../../../orm/docs/es/factories-and-testing.md) generan modelos de prueba y carecen de historial de seeders o transacción de lote.
 
-La identidad registrada es el nombre de archivo sin extensión, no el nombre de clase. Los archivos se ordenan lexicográficamente y cada uno debe definir una subclase local inequívoca. Renombrar un archivo ya ejecutado puede convertirlo en un seeder aparentemente nuevo: conserva las identidades desplegadas.
+## Informar del progreso desde Python
 
-## Fallos y despliegue
+Usa `Migrator` y `SeederRunner` de `orionis.database` en una aplicación inicializada. Sus constructores reciben la aplicación y su gestor de conexiones. Espera sus métodos asíncronos y pasa el nombre como `connection=` para elegir una conexión. Para informar del progreso, pasa `events=` con `MigrationEvents` de `orionis.database.migrations.events` o `SeederEvents` de `orionis.database`. Al omitir `events` no se ejecutan callbacks de progreso.
 
-La conexión contextual deja de estar activa al terminar el ámbito de migración propietario, también en las copias heredadas por tareas hijas. La detección omite módulos inicializadores de paquetes y considera los alias de una misma clase como un único candidato. Los fallos de acceso al sistema de archivos se propagan; no se interpretan como una lista vacía. Si un callback de error falla al informar del fallo de una operación, se conserva el error original y el fallo del callback llega al sistema central de excepciones.
+Los callbacks son síncronos. `on_start(name)` recibe el nombre de archivo sin extensión. `on_success(name, elapsed)` y `on_error(name, elapsed)` también reciben los segundos transcurridos. El callback de éxito se ejecuta después de confirmar la transacción. Si un callback de error falla al informar de un fallo de ejecución, su excepción se comunica al sistema central y el fallo de ejecución se sigue propagando.
 
-La detección valida clases locales, duplicados y archivos; una migración registrada que falta puede producir `MigrationNotFoundException` al revertir. No renombres archivos ya aplicados. `MigrationEvents` y `SeederEvents` permiten informar inicio, éxito y fallo sin mezclar salida de consola con la lógica de datos.
+## Preparar tablas internas del framework
 
-Si falla la reclamación de un seeder y también falla la lectura de recuperación, se conserva el error de reclamación con su causa original. El fallo de la lectura se comunica al sistema central.
+Estos comandos crean las tablas que faltan a partir de definiciones del framework. Usan la configuración de almacenamiento sin descubrir archivos de la aplicación ni escribir el historial de migraciones.
 
-El registro transaccional no convierte un envío de correo o una llamada externa en reversible. Mantén esos efectos fuera de los seeders registrados o diséñalos idempotentes. Redshift rechaza `SeederRunner.seed()` antes del acceso porque no impone restricciones únicas. Las [factories](../../../orm/docs/es/factories-and-testing.md) generan modelos; no sustituyen el historial de seeders ni abren una transacción para un lote.
+| Comando | Tablas configuradas | Conexión SQL |
+| --- | --- | --- |
+| `auth:migrate` | `AUTH_TOKEN_TABLE`, `AUTH_PASSWORD_RESET_TABLE` y las cinco tablas de autorización. | Predeterminada de la aplicación. |
+| `cache:migrate` | `DB_CACHE_TABLE` y `DB_CACHE_LOCK_TABLE`. | `DB_CACHE_CONNECTION`. |
+| `queue:migrate` | `QUEUE_TABLE` de cada cola SQL y la tabla compartida `QUEUE_FAILED_TABLE`. | `QUEUE_DB_CONNECTION` y `QUEUE_FAILED_DB_CONNECTION`. Las colas SQL adicionales usan sus propias conexiones. |
+| `schedule:migrate` | `DB_TASK_TABLE`. | `DB_TASK_CONNECTION`. |
+| `session:migrate` | `SESSION_DB_TABLE`. | `SESSION_DB_CONNECTION`. |
+
+Estos comandos funcionan incluso con un driver de memoria, de archivos o síncrono activo. La caché y el planificador requieren su configuración del almacén `database`. Autenticación, caché, colas y sesiones respetan los prefijos de conexión. El planificador utiliza la tabla y los índices nativos del almacén de APScheduler sin iniciar tareas.
+
+Los comandos del framework carecen de opción `--database`. Se pueden volver a ejecutar y conservan los datos existentes. Crean las tablas que faltan y dejan los cambios de estructura de las tablas existentes para las migraciones de aplicación. Una operación correcta devuelve código de salida 0 y un error de conexión o de creación de esquema devuelve 1. Se aplican las restricciones del motor.
+
+`auth:migrate` crea `permissions`, `roles`, `model_has_permissions`, `model_has_roles` y `role_has_permissions`, además de las tablas configuradas de tokens y recuperación de contraseñas. Las tablas de credenciales deben tener nombres distintos entre sí y de los nombres de autorización, sin distinguir mayúsculas. Gestiona en la aplicación las tablas de identidad, roles, permisos, asignaciones, políticas y datos de administradores. En una base nueva cuyos seeders usan tablas de autenticación, ejecuta `python -B reactor migrate`, luego `python -B reactor auth:migrate` y después `python -B reactor seed`. Al actualizar una aplicación, conserva los archivos de las migraciones antiguas ya aplicadas para poder revertirlas.
+
+[Índice del módulo](README.md) · [English](../en/migrations-and-seeders.md)

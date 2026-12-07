@@ -1,5 +1,7 @@
 # Elegir y configurar un backend
 
+[Colas](README.md) · [Referencia de API](api-reference.md) · [English](../en/drivers-and-configuration.md)
+
 Configura `queue` en `config/queue.py`. `BootstrapQueue` reúne `default`, `connections`, `failed` y `worker`, utilizando entidades de `orionis.foundation.config.queue`. Una conexión de cola tiene un driver y uno o más canales lógicos; no equivale a un nombre de conexión SQL.
 
 ## Comparar drivers
@@ -26,13 +28,47 @@ El driver database crea su esquema perezosamente. La tabla `jobs` contiene `id`,
 | Fallos | `QUEUE_FAILED_DB_CONNECTION`, `QUEUE_FAILED_TABLE` | DB default, `failed_jobs` |
 | Worker | `QUEUE_WORKER_CONCURRENCY`, `QUEUE_WORKER_SLEEP`, `QUEUE_WORKER_TIMEOUT`, `QUEUE_WORKER_TRIES`, `QUEUE_WORKER_BACKOFF` | 1, 1 s, 60 s, 3, `(0.0,)` |
 
-Los tiempos están en segundos. `tries` incluye el primer intento. El timeout efectivo del job debe ser **estrictamente menor** que el `retry_after` de la conexión. Nombres de conexión/cola permiten 1–128 caracteres alfanuméricos, punto, guion y underscore, empezando por alfanumérico. Duraciones deben ser finitas y no negativas; timeout/retry_after deben ser positivos y concurrencia un entero positivo.
+Las duraciones son segundos finitos, no booleanos. `worker.sleep`,
+`worker.timeout` y `retry_after` deben ser positivos en la configuración.
+Backoff admite una lista o tupla no vacía de demoras no negativas; `tries`
+y concurrencia son enteros positivos. `tries` incluye el primer intento.
+El timeout predeterminado del worker y el efectivo del job deben ser
+**estrictamente menores** que la reserva correspondiente. Los nombres de
+colas y conexiones cumplen `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`. Las tablas
+SQL usan identificadores ASCII sin calificar, con letra o guion bajo inicial.
+
+Por ejemplo, antes de `app.create()` se puede seleccionar una tabla
+independiente en la conexión SQL predeterminada. Un nombre personalizado
+requiere un `driver` reconocido; `default` debe identificar una conexión
+configurada.
+
+```python
+def configure_reports(app):
+    app.withConfigQueue(
+        default="reports",
+        connections={"reports": {"driver": "database", "table": "report_jobs",
+                                 "queue": "high", "retry_after": 90.0}},
+        worker={"timeout": 30.0, "tries": 3, "backoff": (1.0, 5.0)},
+    )
+```
 
 Conexiones durables con nombre deben usar tablas o prefijos Redis distintos. La tabla de fallos no puede reutilizar la tabla jobs de la misma conexión SQL. La validación previene colisiones conocidas; no sustituye permisos, namespaces por entorno ni separación entre aplicaciones.
 
+Redis recibe `endpoint`, `port` (1–65535), `db` (no negativo), `password`
+y `prefix`, no una URL de conexión. El prefijo no debe contener llaves:
+el driver añade la etiqueta de cada cola para colocar juntas sus claves de
+mensajes listos, reservas, datos, intentos y tokens. Las transiciones atómicas
+usan `EVALSHA`; solo `NOSCRIPT` provoca un `EVAL` de recuperación en el mismo
+nodo. Esto recupera la caché de scripts, no errores arbitrarios de transporte
+ni datos perdidos. La persistencia y replicación del servidor dependen del despliegue.
+
 ## Fallos requieren SQL incluso con Redis
 
-El repositorio de fallos incluido es database. Se resuelve de manera perezosa cuando se necesita; utilizar Redis o sync no elimina ese requisito para fallos terminales. Prepara su conexión y permisos antes de producción. Redshift se rechaza como backend database y como repositorio de fallos porque no impone las claves únicas requeridas.
+El repositorio de fallos usa SQL incluso para jobs Redis y sync. Se resuelve
+cuando se necesita. Elige un motor que imponga claves únicas, no Redshift.
+El driver de colas database comprueba esta capacidad al construirse; la
+migración la comprueba para *cada* tabla. Resolver el repositorio de fallos
+por sí solo no demuestra compatibilidad.
 
 Si falla la creación concurrente del esquema o la inserción de un fallo, la recuperación comprueba si otra operación ya la completó. Si esa consulta también genera un error de base de datos, se conservan el error original de creación o inserción y su causa; el error de recuperación se observa mediante el runtime central de fallos. Una tabla no confirmada no se marca lista y un registro no confirmado no se informa como persistido.
 
@@ -63,9 +99,21 @@ assert failed.hasColumn("traceback")
 
 Una inserción en cola database utiliza la conexión SQL administrada y participa en la [transacción](../../../database/docs/es/transactions.md) propiedad de la tarea si usa esa misma conexión. Al revertir, el mensaje tampoco queda enviado. Otra conexión o Redis no forman parte de esa unidad SQL. No hay API general de dispatch `afterCommit` ni protocolo distribuido que coordine esos sistemas.
 
+Enviar y consumir no son equivalentes: **no** reserves ni ejecutes un worker
+database dentro de una transacción existente en su conexión de cola. La
+reserva lanza `QueueStorageError` para que se confirme antes de ejecutar el
+job. Prepara las tablas antes de usar la cola si no puedes garantizar DDL
+transaccional en el motor.
+
 El provider registra serializer y manager como singletons, descubre jobs y fija la facade `Queue`; durante shutdown cierra recursos propios. `await Queue.connection(name)` obtiene el driver cacheado; `await Queue.close()` cierra clientes de cola sin desconectar servicios database compartidos. Normalmente el ciclo de aplicación debe encargarse del cierre.
 
-El cierre espera inicializaciones admitidas, desacopla los recursos cacheados e intenta cerrarlos todos aunque alguno falle. Conserva el primer error y observa los secundarios centralmente; la cancelación del llamador espera la limpieza propia. Una inicialización no puede cerrar su propio manager. Detén trabajo nuevo antes del shutdown: resolver después de desacoplar una snapshot puede crear otro cliente y un uso posterior puede reabrir servicios.
+El cierre espera las inicializaciones admitidas, separa los recursos en caché
+e intenta cerrarlos todos. Entre errores de cierre tiene prioridad una
+cancelación; si no la hay, se propaga el primer error y se informan los
+secundarios centralmente. La cancelación del llamador espera la limpieza.
+Una inicialización no puede cerrar su propio gestor. Detén los workers y
+espera a que terminen primero: una resolución posterior puede crear otro
+driver. El cierre no impide permanentemente que se envíe trabajo nuevo.
 
 Las duraciones y los deadlines absolutos deben tener una representación de punto flotante finita. Los enteros demasiado grandes generan errores de configuración o payload de colas, no un desbordamiento numérico sin traducir; un deadline finito pasado sigue siendo una declaración válida que el worker rechazará como vencida.
 

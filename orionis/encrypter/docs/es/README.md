@@ -1,11 +1,23 @@
-# Cifrado de datos
+# Cifrado de aplicaciones
 
-El cifrado permite recuperar texto sensible usando una clave de aplicación estable. Elige el formato y planifica la custodia de esa clave antes de almacenar los primeros tokens.
+Usa `orionis.encrypter` cuando la aplicación deba recuperar un texto almacenado. Cada instancia de `Encrypter` usa una clave y un algoritmo configurados. Cada cifrado genera un nonce nuevo y guarda la etiqueta de autenticación en el token.
 
-## Recorrido
+## Por dónde empezar
 
-1. [Proteger y recuperar valores de aplicación](encrypting-values.md): requisitos, uso progresivo, configuración, integración, errores y referencia pública.
+| Objetivo | Guía |
+| --- | --- |
+| Proteger y recuperar un valor, almacenar tokens o gestionar errores de descifrado | [Cifrar valores](encrypting-values.md) |
+| Configurar `APP_KEY` y `APP_CIPHER`, iniciar el proveedor o rotar una clave | [Configuración](configuration.md) |
+| Consultar una importación, firma, constante o excepción | [Referencia de API](api-reference.md) |
 
-Los ejemplos aislados usan objetos de aplicación mínimos; las facades requieren una aplicación Orionis inicializada y sus providers. El código fuente y los contratos determinan las capacidades descritas.
+## Componentes y requisitos
 
-Relacionados: [foundation](../../../foundation/docs/es/README.md) · [hashing](../../../hashing/docs/es/README.md)
+- `Encrypter` implementa `IEncrypter` con los métodos síncronos `encrypt()` y `decrypt()`.
+- La configuración de la aplicación normaliza la clave a bytes. La construcción directa lee la clave normalizada y el nombre canónico del algoritmo.
+- `EncrypterProvider` registra un singleton y fija `Crypt` durante el arranque asíncrono para que los métodos de la fachada puedan llamarse de forma síncrona.
+
+Orionis requiere Python 3.14 o posterior e instala `cryptography` y `msgspec` como dependencias base. Consulta el [manifiesto de dependencias](../../../../pyproject.toml) para ver las versiones admitidas en este checkout.
+
+Consulta el [arranque de la aplicación](../../../foundation/docs/es/README.md) y el [hashing de contraseñas](../../../hashing/docs/es/README.md).
+
+[Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

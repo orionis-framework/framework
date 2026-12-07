@@ -1,6 +1,7 @@
-# auth: manuales oficiales
+# Autenticación y autorización en Orionis
 
-- [Manual en español](es/README.md)
-- [English manual](en/README.md)
+El [manual en español](es/README.md) reúne las guías de identidad, permisos,
+tokens y recuperación, además de la configuración y la referencia de API de
+`orionis.auth`.
 
-Los capítulos bilingües por tareas sustituyen el manual anterior de una sola página.
+[Índice principal](README.md) · [English index](en/README.md) · [Índice para agentes](llms.txt)

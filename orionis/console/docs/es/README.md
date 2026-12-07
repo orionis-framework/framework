@@ -1,12 +1,19 @@
-# Consola y programación de tareas
+# Documentación de `orionis.console`
 
-La consola ofrece comandos de aplicación, argumentos validados, salida de terminal y un scheduler basado en APScheduler 3. Los mismos comandos pueden ejecutarse desde el proceso CLI, mediante la facade `Reactor` o como tareas programadas.
+| Guía | Para qué sirve |
+| --- | --- |
+| [Comandos y argumentos](commands-and-arguments.md) | Descubrir o registrar handlers, definir argumentos tipados y elegir códigos de salida. |
+| [Salida y ejecución programática](output-and-programmatic-execution.md) | Usar los métodos de terminal o ejecutar un comando registrado en el proceso actual. |
+| [Programación de tareas](task-scheduling.md) | Elegir disparadores y almacenamiento, registrar listeners y operar el scheduler. |
+| [Comandos incluidos](built-in-commands.md) | Consultar generadores, operaciones de datos, comandos de mantenimiento y workers. |
+| [Referencia de API](api-reference.md) | Consultar puntos de entrada públicos, firmas, valores predeterminados y manejo de fallos. |
 
-1. [Crear comandos y argumentos](commands-and-arguments.md): descubrimiento, parsing, dependencias y códigos de salida.
-2. [Salida y ejecución programática](output-and-programmatic-execution.md): prompts, tablas, progreso y llamadas desde otros servicios.
-3. [Programar tareas](task-scheduling.md): triggers, zona horaria, stores, listeners y operación.
-4. [Comandos incluidos](built-in-commands.md): recorrido por generadores, datos, mantenimiento y workers.
+Usa Python 3.14 o posterior con las dependencias Rich 15 y APScheduler 3
+del proyecto. El lanzador instalado `orionis` importa `bootstrap.app` de
+la aplicación actual. El script `reactor` de la plantilla usa el mismo
+punto de entrada. Ejecuta los comandos desde la raíz de la aplicación.
 
-Ejecuta `python reactor list` desde la raíz de la aplicación para conocer su registro real. El ejecutable instalado `orionis` entra en `bootstrap.app` del directorio actual y admite los mismos argumentos; no necesita un archivo `reactor` propio. Ambos caminos requieren una aplicación válida. Python 3.14+, Rich 15 y APScheduler `>=3.11.3,<4.0` forman parte de las dependencias declaradas.
+Usa el scheduler para ejecutar comandos a horas específicas. Para jobs
+serializados con reservas y reintentos, consulta [Colas](../../../queues/docs/es/README.md).
 
-El scheduler ejecuta comandos, mientras [Queues](../../../queues/docs/es/README.md) procesa jobs serializados con reservas y reintentos. Son herramientas distintas que pueden colaborar.
+[Índice principal](../README.md) · [English](../en/README.md) · [Índice para agentes (`llms.txt`)](../llms.txt)

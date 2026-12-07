@@ -1,12 +1,19 @@
-# Console and task scheduling
+# `orionis.console` documentation
 
-The console provides application commands, validated arguments, terminal output, and an APScheduler 3 scheduler. The same commands can run through the CLI, the `Reactor` facade, or scheduled tasks.
+| Guide | Use it to |
+| --- | --- |
+| [Commands and arguments](commands-and-arguments.md) | Discover or register handlers, supply typed arguments, and choose exit codes. |
+| [Output and programmatic execution](output-and-programmatic-execution.md) | Use terminal helpers or dispatch a registered command in the current process. |
+| [Task scheduling](task-scheduling.md) | Choose triggers and a store, register listeners, and operate the scheduler. |
+| [Built-in commands](built-in-commands.md) | Find generators, data operations, maintenance commands, and workers. |
+| [API reference](api-reference.md) | Check public entry points, type signatures, defaults, and failure behavior. |
 
-1. [Create commands and arguments](commands-and-arguments.md): discovery, parsing, dependencies, and exit codes.
-2. [Output and programmatic execution](output-and-programmatic-execution.md): prompts, tables, progress, and calls from services.
-3. [Schedule tasks](task-scheduling.md): triggers, timezone, stores, listeners, and operation.
-4. [Built-in commands](built-in-commands.md): generators, data operations, maintenance, and workers.
+Use Python 3.14 or later with the project's Rich 15 and APScheduler 3
+dependencies. The installed `orionis` launcher imports the current
+application's `bootstrap.app`. The stock `reactor` script uses that same
+application entry point. Run commands from the application root.
 
-Run `python reactor list` from the application root to inspect its actual registry. The installed `orionis` executable imports `bootstrap.app` from the current directory and accepts the same arguments without requiring a local `reactor` file. Both entry points need a valid application. Python 3.14+, Rich 15, and APScheduler `>=3.11.3,<4.0` are declared dependencies.
+Use the scheduler to dispatch commands at specific times. For serialized
+jobs with reservations and retries, see [Queues](../../../queues/docs/en/README.md).
 
-The scheduler executes commands, while [Queues](../../../queues/docs/en/README.md) processes serialized jobs with reservations and retries. They serve different purposes and can work together.
+[Main index](../README.md) · [Español](../es/README.md) · [Agent index (`llms.txt`)](../llms.txt)

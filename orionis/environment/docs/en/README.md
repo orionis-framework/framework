@@ -1,23 +1,23 @@
-# Environment and process configuration
+# Environment configuration
 
-## Overview
+`Env` and `env()` let application configuration read typed values from the process environment. Use `Env.set()` and `Env.unset()` to update the current process and, by default, the selected dotenv file.
 
-The package-level API is `Env` plus the `env()` lookup helper. Both delegate to a process-wide `DotEnv` singleton. On first use, it resolves `.env` from the working directory, creates it if absent, loads it into `os.environ` with file values taking precedence, and caches the file entries for `all()`.
+## Where to start
 
-Values may use explicit prefixes such as `int:`, `bool:`, `list:`, `path:`, or `base64:`. Unprefixed values still recognize nulls, booleans, and safe Python literals. `EnvironmentCaster` owns the typed serialization/parsing rules.
+| Goal | Guide |
+| --- | --- |
+| Read defaults, use explicit type prefixes, or preserve text that looks like a literal | [Typed configuration](typed-configuration.md) |
+| Select a dotenv file, understand precedence, or apply external edits | [Dotenv operations](operations-and-reference.md) |
+| Check an import, signature, return value, or exception | [API reference](api-reference.md) |
 
-## Requirements
+## Components and prerequisites
 
-- Python 3.14 or newer.
-- `python-dotenv>=1.2.3,<2.0`, installed by Orionis.
-- Read access to the selected `.env` file for initial loading and `reload`; write access for file creation, persistent `set`, and persistent `unset`.
-- Public lookup and mutation keys matching `[A-Z][A-Z0-9_]*`.
+- `Env` and `env()` delegate to a shared `DotEnv` instance. Its first successful initialization chooses the backing file, normally `.env` in the current working directory.
+- `Env.get()` reads current process values. `Env.all()` parses the cached entries from the selected file.
+- `EnvironmentCaster` converts typed values. Foundation can use `SecureKeyGenerator` to provision application encryption keys.
 
-## Module learning path
+Orionis requires Python 3.14 or later and includes `python-dotenv`. The effective version bounds are in the [dependency manifest](../../../../pyproject.toml). These operations are synchronous and can run before application bootstrap. Run file examples in isolated processes with a disposable dotenv file.
 
-- [Persistence, reloads, and Env reference](operations-and-reference.md)
-- [Reading and writing environment configuration](typed-configuration.md)
+See [application configuration](../../../foundation/docs/en/README.md) and [encryption manual](../../../encrypter/docs/en/README.md).
 
-Continue with: [foundation](../../../foundation/docs/en/README.md) · [encrypter](../../../encrypter/docs/en/README.md).
-
-The examples run without application bootstrap or external services. Run them in a temporary working directory: even the first process-only operation initializes the singleton and loads its selected `.env`.
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

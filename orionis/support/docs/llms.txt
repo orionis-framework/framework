@@ -1,0 +1,58 @@
+# Orionis Support
+
+> Shared value types, dataclass serialization, process utilities, bounded
+> thread offloading and the facade namespace. Support is not itself a
+> service container, SQL query engine or input-validation layer.
+
+## Minimal patterns (no application boot)
+
+```python
+from orionis.support.types import Collection, MISSING, DotDict
+
+rows = Collection([{"name": "Ada", "active": True}, {"name": "Grace", "active": False}])
+assert rows.where("active", True).pluck("name").all() == ["Ada"]
+config = DotDict({"limit": None})
+assert config.get("limit", MISSING) is None
+assert config.get("page", MISSING) is MISSING
+```
+
+## Choose the boundary
+
+- Import `Collection`, `Stringable`, `DotDict`, `StdClass`, `MISSING` from
+  `orionis.support.types`, not `orionis.support`. Collections are in memory:
+  `map`/`filter` return new collections; `transform`/`push` mutate. `all()`
+  exposes the backing list/dict. `groupBy(...).all()` is a mapping, whereas
+  `serialize()` returns a list. Keyed uniqueness keeps the first representative.
+- `Stringable.toDate()` defaults to `%Y-%m-%d`; `toDate(None)` parses ISO
+  input. It is not `DateTime.fromFormat` (Pendulum tokens). HTML tag stripping
+  is not sanitization and generic digests are not password hashes.
+- `orionis.support.entities.BaseEntity`: dataclass mixin. Use
+  `@dataclass(init=False)` to inherit keyword construction with public extras;
+  extras need an instance dictionary. `toDict()` includes extras and recursively
+  serializes enums in lists, tuples and dictionary keys/values. `getFields()`
+  omits extras unless `include_dynamic=True`. The subclass owns validation.
+- `DotDict.copy()` is deep; `StdClass.toDict()` is shallow.
+  `orionis.support.structures.freezer.FreezeThaw` freezes dict/list/tuple
+  graphs, not arbitrary objects. A mapping proxy is not recursively inspected.
+- `orionis.support.facades` exposes service proxies, not service implementations.
+  `await SomeFacade.resolve()` resolves the target; a synchronous selector
+  generally needs a pinned facade or a resolved target. Check the owning
+  module and the matching stub before choosing `await`. `Session` requires
+  an active bound scope; `DateTime` is standalone with application-configured
+  timezone/locale. Do not retain scoped services globally.
+- Import `BoundedExecutor`, `threaded`, `WorkQueueFullError` and cancellation
+  helpers from `orionis.support.concurrency`. Await blocking sync callbacks
+  via `pool.run`; reject or retry overload deliberately. Running native work
+  is drained on cancellation. Close caller-owned pools with `await pool.aclose()`.
+- `PerformanceCounter` measures elapsed time; `Workers.calculate()` estimates
+  process capacity, not thread-pool admission. `Final` prevents inheritance,
+  not mutation. `Singleton` constructors are synchronous and per concrete class.
+  Use the public modules listed below, not private indexes or cache internals.
+
+## Documentation map
+
+- [Collections and strings](en/collections-and-strings.md): signatures, aliasing, grouping, serialization and parsing.
+- [Entities and structures](en/entities-and-structures.md): constructors, metadata, copying and graph preservation.
+- [Facades and runtime utilities](en/facades-and-runtime-utilities.md): complete facade catalog, import paths, clock, diagnostics, metaclasses and sizing.
+- [Concurrency and cancellation](en/concurrency.md): execution budgets, ownership, cancellation and shutdown.
+- [Manual en español](es/README.md): equivalent guides in Spanish.

@@ -1,8 +1,22 @@
-# Mail: compatibility examples
+# Mail in Orionis
 
-Official documentation starts at [the English index](en/README.md). This path retains the example catalog required by `tests/mail/test_docs.py` and existing links. Examples inspecting private attributes are isolated compatibility probes; use the public APIs taught in the official chapters. Facade examples still require application boot.
+`orionis.mail` builds a message from recipients, content, and attachments, composes it as MIME, and hands it to a configured transport. Send from a booted application with `Mail` or an injected `IMailManager`. Use the file mailer to inspect `.eml` output locally.
 
-## Quick start
+| Topic | English | Español |
+| --- | --- | --- |
+| Module overview | [English manual](en/README.md) | [Manual en español](es/README.md) |
+| Recipients, bodies, and attachments | [Composing mail](en/composing-mail.md) | [Composición](es/composing-mail.md) |
+| Send calls, results, and failures | [Sending and results](en/sending-and-results.md) | [Envíos y resultados](es/sending-and-results.md) |
+| SMTP, file, and custom drivers | [Transports and extensions](en/transports-and-extensions.md) | [Transportes y extensiones](es/transports-and-extensions.md) |
+| Public imports and signatures | [API reference](en/api-reference.md) | [Referencia de API](es/api-reference.md) |
+
+[llms.txt](llms.txt) provides the public APIs, delivery rules, and minimal examples for coding agents.
+
+## Compatibility examples
+
+These bilingual examples also serve as fixtures for the [documentation tests](../../../tests/mail/test_docs.py). Call the functions that use `Mail` from a booted application with a configured sender and `file` mailer. The driver registration example uses `archive_factory` from the preceding block.
+
+### Declare a sender and recipients
 
 ```python
 from orionis.mail import Address, Content, Envelope
@@ -19,11 +33,6 @@ assert envelope.recipients() == ("ana@example.com", "ops@example.com")
 assert content.text == "Welcome to Orionis."
 print(sender.asHeader())
 ```
-
-
-
-
-## Examples
 
 ### Declare a reusable mailable
 
@@ -52,26 +61,25 @@ assert mail.attachments() == ()
 print(mail.content().text)
 ```
 
-
 ### Configure one message
 
 ```python
 from orionis.mail import Attachment, Message
 
-message = (
-    Message()
-    .fromAddress("billing@example.com", "Billing")
-    .to("ana@example.com", "Ana")
-    .cc(["audit@example.com", "audit@example.com"])
-    .subject("Invoice 42")
-    .attach(Attachment.fromStorage("invoices/42.pdf"))
-)
-snapshot = message._snapshot()
-assert snapshot.envelope().recipients() == ("ana@example.com", "audit@example.com")
-assert snapshot.attachments[0].path == "invoices/42.pdf"
-print(snapshot.subject)
-```
 
+def configure_invoice(message: Message) -> Message:
+    return (
+        message.fromAddress("billing@example.com", "Billing")
+        .to("ana@example.com", "Ana")
+        .cc(["audit@example.com", "audit@example.com"])
+        .subject("Invoice 42")
+        .attach(Attachment.fromStorage("invoices/42.pdf"))
+    )
+
+
+message = Message()
+assert configure_invoice(message) is message
+```
 
 ### Declare a named storage attachment
 
@@ -90,27 +98,37 @@ assert attachment.name == "Annual Report.pdf"
 print(attachment.mime_type)
 ```
 
-
 ### Build independent fluent branches
 
 ```python
-from orionis.mail import PendingMail
+import asyncio
+
+from orionis.mail import MailResult, MailStatus, PendingMail
 
 
-async def deliver(*args, **kwargs):
-    raise AssertionError("declarations must not deliver")
+async def deliver(mailer, envelope, content, attachments):
+    recipients = envelope.recipients()
+    return MailResult(
+        message_id="<branch@example.com>",
+        mailer=mailer or "fixture",
+        driver="fixture",
+        status=MailStatus.ACCEPTED,
+        recipients=recipients,
+        accepted_recipients=recipients,
+    )
 
 
-base = PendingMail(deliver)
-first = base.to("first@example.com")
-second = base.to("second@example.com")
-assert first is not base and second is not base and first is not second
-assert base._options.to == ()
-assert first._options.to[0].address == "first@example.com"
-assert second._options.to[0].address == "second@example.com"
-print("branches are isolated")
+async def verify_branches() -> None:
+    base = PendingMail(deliver).to("default@example.com")
+    first = base.to("first@example.com")
+    second = base.to("second@example.com")
+    assert (await base.raw("Base")).recipients == ("default@example.com",)
+    assert (await first.raw("First")).recipients == ("default@example.com", "first@example.com")
+    assert (await second.raw("Second")).recipients == ("default@example.com", "second@example.com")
+
+
+asyncio.run(verify_branches())
 ```
-
 
 ### Publish a prepared message with the file transport
 
@@ -142,7 +160,6 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-
 ### Validate SMTP settings without connecting
 
 ```python
@@ -167,7 +184,6 @@ assert "secret" not in repr(settings)
 print(settings.host)
 ```
 
-
 ### Inspect a transport result
 
 ```python
@@ -188,11 +204,11 @@ assert result.file_path.name == "message.eml"
 print(result.mailer)
 ```
 
-
 ### Configure a direct send callback
 
 ```python
 from orionis.mail import Message
+from orionis.support.facades import Mail
 
 
 def configure_invoice(message: Message) -> None:
@@ -201,12 +217,9 @@ def configure_invoice(message: Message) -> None:
     message.subject("Your invoice")
 
 
-probe = Message()
-assert configure_invoice(probe) is None
-assert probe._snapshot().envelope().subject == "Your invoice"
-print(probe._snapshot().to[0].address)
+async def send_invoice():
+    return await Mail.mailer("file").raw("Invoice 42 is ready.", configure_invoice)
 ```
-
 
 ### Implement an asynchronous custom transport factory
 
@@ -228,23 +241,20 @@ async def archive_factory(
     return FileTransport(path)
 ```
 
-
 ### Register the custom driver
 
 ```python
-from orionis.mail.manager import MailManager
+from orionis.mail.contracts import IMailManager
 
 
-def register_archive(manager: MailManager) -> None:
+def register_archive(manager: IMailManager) -> None:
     manager.extend("custom_archive", archive_factory)
 ```
-
 
 ### Send through the application facade
 
 ```python
-import asyncio
-from orionis.mail import Message
+from orionis.mail import MailStatus, Message
 from orionis.support.facades import Mail
 
 
@@ -253,20 +263,28 @@ def configure(message: Message) -> None:
 
 
 async def send_status():
-    return await Mail.mailer("file").raw("All systems operational", configure)
-
-
-# asyncio.run(send_status())  # Run only after the Orionis application boots.
+    result = await Mail.mailer("file").raw("All systems operational", configure)
+    assert result.status is MailStatus.STORED
+    return result
 ```
-
 
 ### Send a mailable class through dependency injection
 
 ```python
+from orionis.mail import Content, Envelope, Mailable, MailStatus
 from orionis.support.facades import Mail
 
 
-async def send_welcome() -> None:
-    result = await Mail.to("ana@example.com").send(WelcomeMail("Ana"))
-    assert result.status in {"accepted", "partial", "stored"}
+class StatusMail(Mailable):
+    def envelope(self) -> Envelope:
+        return Envelope(subject="Status")
+
+    def content(self) -> Content:
+        return Content(text="The report is ready.")
+
+
+async def send_mailable():
+    result = await Mail.mailer("file").to("ana@example.com").send(StatusMail)
+    assert result.status is MailStatus.STORED
+    return result
 ```

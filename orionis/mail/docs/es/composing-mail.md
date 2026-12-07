@@ -1,55 +1,53 @@
-# Declarar contenido, destinatarios y adjuntos
+# Componer correo
 
-Mail separa la declaración del mensaje, la composición MIME y el transporte. Prepara remitente, contenido y política de entrega antes del primer envío.
+Declara los destinatarios y el contenido antes de enviar. Puedes construir `Envelope`, `Address`, `Content` y `Attachment` sin iniciar Orionis. Inicia una aplicación para usar la fachada `Mail` con el motor de vistas, los discos de almacenamiento y los mailers configurados.
 
-## Requisitos
+## Elegir el cuerpo del mensaje
 
-- Python 3.14 o posterior.
-- Una aplicación Orionis iniciada para facade `Mail`, inyección, vistas y discos configurados.
-- Servidor SMTP accesible, o filesystem local con hard links para file.
-- Remitente y destinatarios válidos; al menos un cuerpo y un destinatario por envío.
+| Entrada | Llamada |
+| --- | --- |
+| Texto plano literal | `await pending.raw(text, callback=None)` |
+| HTML literal | `await pending.html(html, callback=None)` |
+| Plantilla HTML con contexto | `await pending.send("emails.welcome", {"name": name})` |
+| Alternativas explícitas de texto y HTML | `await pending.send(Content(...))` |
+| Declaración reutilizable | `await pending.send(mailable)` |
 
+Cada `Content` exige al menos un cuerpo. Usa `view` o `html` para HTML, y `text_view` o `text` para texto plano. Los dos tipos de cuerpo pueden coexistir. Una cadena literal vacía cuenta como cuerpo. El identificador de una plantilla debe tener contenido. Con el motor de vistas estándar, `emails.welcome` se resuelve como `emails/welcome.html`. Usa una ruta explícita como `emails/welcome.txt` para una plantilla de texto plano. El motor usa el mismo diccionario `data` explícito para ambas vistas.
 
+Las claves del contexto deben ser cadenas. Orionis toma una copia de los contenedores, como diccionarios y listas, y rechaza los que tienen ciclos. Los valores como los objetos de aplicación conservan su identidad. Prefiere datos simples para las plantillas, sobre todo si reutilizas una declaración. El HTML literal se usa directamente. Para contenido dinámico usa el motor de vistas y su configuración de escape. [Renderizado de vistas](../../../view/docs/es/README.md)
 
-## Inicio rápido
+## Definir remitente y destinatarios
+
+`Address` recibe un buzón y, por separado, un nombre visible opcional. Orionis normaliza el dominio a ASCII en minúsculas mediante IDNA y conserva las mayúsculas y minúsculas de la parte local. Se rechazan los caracteres de control en encabezados. Un buzón con caracteres Unicode en la parte local necesita SMTPUTF8 para enviarse por SMTP. Los nombres visibles Unicode se codifican como encabezados normales. Consulta la [configuración de SMTP](transports-and-extensions.md).
+
+`Envelope` elimina duplicados dentro de cada lista de direcciones según el buzón normalizado. La lista de destinatarios de transporte elimina duplicados de la unión en orden To, Cc, Bcc. `reply_to` solo define el encabezado de respuesta. Se rechaza un buzón presente en To/Cc y también en Bcc. Bcc queda fuera de los encabezados MIME, pero sus destinatarios se conservan en el sobre de transporte y pueden aparecer en `MailResult`. Limita el acceso a los resultados que incluyan destinatarios ocultos.
 
 ```python
 from orionis.mail import Address, Content, Envelope
 
-sender = Address("notifications@example.com", "Example App")
+address = Address("Ana@EXAMPLE.COM", "Ana")
 envelope = Envelope(
-    subject="Welcome",
-    from_address=sender,
-    to=("ana@example.com", "ops@example.com"),
+    subject="Receipt 42",
+    from_address="billing@example.com",
+    to=(address, "Ana@example.com"),
+    cc="audit@example.com",
+    bcc="archive@example.com",
     reply_to="support@example.com",
 )
-content = Content(text="Welcome to Orionis.", html="<p>Welcome to Orionis.</p>")
-assert envelope.recipients() == ("ana@example.com", "ops@example.com")
-assert content.text == "Welcome to Orionis."
-print(sender.asHeader())
+assert envelope.to == (address,)
+assert envelope.recipients() == (
+    "Ana@example.com", "audit@example.com", "archive@example.com"
+)
+
+data = {"items": ["Tea"]}
+content = Content(view="emails.receipt", text="Receipt 42", data=data)
+data["items"].append("Coffee")
+assert content.data["items"] == ("Tea",)
 ```
 
+## Reutilizar declaraciones y crear envíos independientes
 
-
-
-## Elegir entre un mensaje reutilizable y un envío directo
-
-Un `Mailable` expresa una notificación de negocio reutilizable, como la confirmación de una factura. Implementa `envelope()` y `content()` como métodos síncronos; opcionalmente `attachments()` devuelve una secuencia de `Attachment`. Prepara los datos necesarios antes de construirlo: no hagas consultas ni envíos dentro de esos métodos. El manager los invoca al ejecutar el terminal async.
-
-Para una nota puntual usa `raw(text)` o `html(html)`; para una plantilla usa `send("emails.welcome", data, callback)`. `html()` interpreta contenido literal y no procesa sintaxis Jinja. Una plantilla HTML y una versión texto pueden coexistir mediante `Content(view=..., text=...)` o `Content(view=..., text_view=...)`; el mismo `data` alimenta ambas vistas. No combines `view` con `html` ni `text_view` con `text` en el mismo `Content`.
-
-`Content` requiere al menos un cuerpo; una cadena literal vacía es válida, un identificador de plantilla vacío no. El contexto debe ser un mapping de claves string. Se copian y congelan contenedores propios, pero objetos opacos mantienen su identidad: no dependas de que se congele el estado interno de un modelo. `Mailable` es una clase de aplicación y puede tener atributos mutables; la garantía es que el pipeline no cambia su declaración durante el envío.
-
-### Dirección, privacidad y precedencia
-
-Usa `Address("ana@example.com", "Ana")` para separar buzón y nombre visible. La validación normaliza el dominio IDNA y rechaza encabezados con caracteres de control. Un `Envelope` normaliza y deduplica destinatarios. `reply_to` solo define a quién responder: no añade un receptor de transporte. Un buzón presente en To/Cc no puede aparecer también en Bcc.
-
-Las opciones explícitas de la cadena reemplazan remitente y subject del mailable y añaden destinatarios y adjuntos. Si no hay remitente explícito, se utiliza `mail.from_address`; si tampoco está configurado, la composición falla. Ni validar un buzón ni obtener un resultado SMTP verifica que exista la cuenta.
-
-El compositor elimina Bcc de los encabezados MIME conservando sus receptores en el envelope de transporte. No expongas los destinatarios completos de un `MailResult` a usuarios que no deban verlos.
-
-
-### Declarar un mailable reutilizable
+Implementa `envelope()` y `content()` como métodos síncronos de un `Mailable`. Sobrescribe `attachments()` para devolver una secuencia de declaraciones cuando haga falta. Orionis llama a estos métodos al enviar, así que prepara los datos necesarios antes de construir el mailable. Pasa la instancia a `send()` o pasa la clase para que el contenedor la construya en ese envío. El mailable lleva su propio contenido y `send()` rechaza argumentos adicionales de datos o callback en ese caso.
 
 ```python
 from orionis.mail import Content, Envelope, Mailable
@@ -72,20 +70,19 @@ class WelcomeMail(Mailable):
 
 mail = WelcomeMail("Ana")
 assert mail.envelope().subject == "Welcome"
+assert mail.content().text == "Welcome, Ana."
 assert mail.attachments() == ()
-print(mail.content().text)
 ```
 
-## Adjuntar contenido de storage
+Los métodos fluidos devuelven ramas nuevas de `PendingMail`. Comparten el servicio configurado y cada una conserva sus propias opciones. El remitente y el asunto explícitos reemplazan los del mailable. Se agregan destinatarios, direcciones de respuesta y adjuntos. Si el sobre combinado carece de remitente, Orionis prueba `mail.from_address`. Para componer el mensaje se necesita un remitente y al menos un destinatario en To, Cc o Bcc.
 
-`Attachment.fromStorage(path, disk=None, name=None, mime_type=None)` solo declara la intención. El path es lógico y relativo al disco; los nombres de presentación son basenames sin separadores. El archivo se abre al enviar: puede faltar o cambiar entre declaración y lectura. Autoriza el acceso al documento antes de adjuntarlo y utiliza un disco configurado, como `local` para datos privados.
+El callback de un envío directo configura el `Message` mutable de esa operación. Parte de las opciones de la cadena y sus cambios escalares tienen prioridad en ese envío. La cadena original puede usarse después para otra rama. Consulta las [sobrecargas de envío y los callbacks](sending-and-results.md) y la [referencia de API](api-reference.md).
 
-El MIME explícito gana sobre el reportado por storage; si no hay ninguno se infiere por el nombre y finalmente se usa `application/octet-stream`. Esa inferencia no inspecciona contenido ni aplica antivirus. No se incluyen adjuntos de URL remota, inline/CID ni un API de adjuntos a partir de bytes en este módulo. Si necesitas ese flujo, guarda primero contenido validado en storage.
+## Adjuntar un archivo de almacenamiento
 
-Todos los adjuntos se leen completos y el MIME resultante se construye en memoria. Incluso con un driver de streams, el correo no tiene memoria constante: limita cantidad y tamaño total antes del envío. Para archivos muy grandes, envía un enlace autorizado o temporal según tu política.
+Usa `Attachment.fromStorage(path, *, disk=None, name=None, mime_type=None)` con una ruta lógica relativa al disco. `disk=None` elige el disco predeterminado. El nombre visible personalizado debe ser un nombre de archivo sin ruta. El archivo se abre durante la composición y puede cambiar o desaparecer después de declararlo. Autoriza el acceso al archivo antes de preparar el adjunto.
 
-
-### Declarar adjunto nombrado
+El tipo MIME se toma del valor explícito, de los metadatos del disco o del nombre visible, en ese orden. Para tipos desconocidos se usa `application/octet-stream`. Un valor explícito o devuelto por el disco debe ser un par `tipo/subtipo` sin parámetros. El tipo MIME describe la parte y no valida el contenido del archivo. Los adjuntos se leen por completo antes de serializar el mensaje en memoria. Limita la cantidad y el tamaño total de los adjuntos en la aplicación. Para documentos grandes, considera un enlace de descarga autorizado. [Discos de almacenamiento](../../../storage/docs/es/README.md)
 
 ```python
 from orionis.mail import Attachment
@@ -99,21 +96,73 @@ attachment = Attachment.fromStorage(
 assert attachment.path == "reports/annual.pdf"
 assert attachment.disk == "local"
 assert attachment.name == "Annual Report.pdf"
-print(attachment.mime_type)
+assert attachment.mime_type == "application/pdf"
 ```
 
-### Objetos de valor
+## Inspeccionar un mensaje compuesto con el driver file
 
-- `Address(address, name=None)` acepta un addr-spec y normaliza su dominio IDNA.
-- `Envelope(...)` valida headers, normaliza/deduplica destinatarios e impide que uno sea visible y Bcc.
-- `Content(...)` requiere un cuerpo e impide conflictos view/literal por alternativa.
-- `Attachment.fromStorage(...)` declara I/O diferido con rutas/metadatos seguros.
-- `MailResult` devuelve ID, mailer/driver, destinatarios, estado y ruta opcional.
+Esta vista previa inicia una aplicación temporal, escribe un adjunto local y abre el archivo MIME guardado. Comprueba las dos alternativas de cuerpo y la ausencia del encabezado Bcc. También envía un segundo mensaje desde la rama fluida original para verificar el aislamiento de destinatarios. Ejecútala en un proceso Python aparte sobre un sistema de archivos que admita enlaces duros.
 
-### `Mailable`
+```python
+import asyncio
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+from secrets import token_bytes
+from tempfile import TemporaryDirectory
 
-Implemente `envelope()` y `content()`; opcionalmente `attachments()`. Pase instancia a `Mail.send()` o la clase para construcción por contenedor en cada envío.
+from orionis import Application
+from orionis.mail import Attachment, Content, MailStatus
+from orionis.storage.contracts import IStorageManager
+from orionis.support.facades import Mail
 
----
 
-[Índice](README.md) · [view](../../../view/docs/es/README.md) · [storage](../../../storage/docs/es/README.md)
+async def preview(root: Path) -> None:
+    templates = root / "resources" / "views" / "emails"
+    templates.mkdir(parents=True)
+    (templates / "receipt.html").write_text("<p>Receipt {{ number }}</p>", encoding="utf-8")
+
+    app = Application(base_path=root)
+    app.withConfigApp(key=token_bytes(32))
+    app.withConfigMail(default="file", mailers={"file": {"path": "outbox"}})
+    app.withConfigFilesystems(
+        default="local", disks={"local": {"driver": "local", "path": "attachments"}}
+    )
+    await app.boot()
+    try:
+        storage = await app.make(IStorageManager)
+        await storage.disk("local").file("receipt.txt").write(b"Receipt 42\n")
+
+        base = Mail.fromAddress("billing@example.com")
+        receipt = (
+            base.to("ana@example.com")
+            .bcc("archive@example.com")
+            .subject("Receipt 42")
+            .attach(Attachment.fromStorage("receipt.txt", disk="local"))
+        )
+        result = await receipt.send(
+            Content(view="emails.receipt", text="Receipt 42", data={"number": 42})
+        )
+        assert result.status is MailStatus.STORED
+        assert result.file_path is not None
+        assert result.recipients == ("ana@example.com", "archive@example.com")
+
+        mime = BytesParser(policy=policy.default).parsebytes(result.file_path.read_bytes())
+        assert mime["Bcc"] is None
+        assert mime.get_body(("plain",)).get_content().strip() == "Receipt 42"
+        assert mime.get_body(("html",)).get_content().strip() == "<p>Receipt 42</p>"
+        assert next(mime.iter_attachments()).get_payload(decode=True) == b"Receipt 42\n"
+
+        check = await base.to("ops@example.com").subject("Status").raw("Ready")
+        assert check.recipients == ("ops@example.com",)
+    finally:
+        await app.aclose()
+
+
+with TemporaryDirectory() as directory:
+    asyncio.run(preview(Path(directory)))
+```
+
+El renderizado y la lectura de adjuntos terminan antes de que el transporte envíe o escriba el mensaje. Los fallos de vistas y MIME lanzan `MailCompositionException`. Los errores de adjuntos lanzan su subclase `MailAttachmentException`. Consulta [envío y resultados](sending-and-results.md) para los resultados de entrega y las [pruebas del compositor](../../../../tests/mail/test_composer.py) para MIME, almacenamiento y cancelación.
+
+[Índice del módulo](README.md) · [English](../en/composing-mail.md)

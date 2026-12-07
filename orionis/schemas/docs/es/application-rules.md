@@ -1,5 +1,7 @@
 # Reglas de aplicación y validación con I/O
 
+[Manual](README.md) · [English](../en/application-rules.md)
+
 Las constraints describen límites estructurales que se compilan al declarar la clase. Una `Rule` comprueba una condición de aplicación después de convertir los tipos. Combínalas con `Field[T, ...]`; `Field` es un alias de `typing.Annotated`, no una función que reciba `default=`.
 
 Las 49 validaciones incluidas se componen de 39 reglas ejecutables y 10 constraints estructurales compilados. Todas las reglas ejecutables exponen el mismo método `enforce` obligatoriamente asíncrono; los constraints estructurales siguen siendo metadata de declaración, no una segunda API de ejecución.
@@ -65,15 +67,37 @@ class Form(Schema):
 
 Ambas reglas aceptan `message=`. Sus errores usan los códigos `empty` y `no_empty`. Los campos ausentes conservan la obligatoriedad del schema y la conversión de tipos ocurre antes de las reglas: aceptar `None` exige un tipo declarado compatible. También se reexportan desde `orionis.schemas.constraints`.
 
-## Componer registro y confirmación
+## Elegir el tipo y la regla
 
-El ejemplo completo inferior valida un registro con aceptación explícita y confirmación. La política de contraseñas se aplica al valor original y la comparación al campo de confirmación. No se persisten las contraseñas ni se ejecuta autenticación en este ejemplo.
+Una regla no declara el tipo: por ejemplo, `Email` omite valores que no
+sean cadenas. Usa `Field[str, Email()]` si el campo debe ser texto.
+`Accepted` admite `True`, el entero `1` y los textos `"yes"`, `"on"`, `"1"`
+y `"true"` sin distinguir mayúsculas; la anotación determina cuáles llegan
+a la regla. `DecimalPlaces(2)` exige exactamente dos decimales.
+`DateFormat("YYYY-MM-DD")` usa los tokens del reloj de la aplicación, no
+directivas de `strptime`. Para `After` y `Before`, `None` indica el momento
+actual; una cadena busca primero un atributo hermano no nulo con ese
+nombre y después se interpreta como fecha o palabra relativa (`now`,
+`today`, `tomorrow`, `yesterday`).
+
+`File()` exige los atributos `filename`, `size`, `read` y un tamaño entero
+positivo. `MimeTypes("image/*")` compara el `content_type` **declarado**,
+sin identificar el formato por los bytes. `Image()` y `Dimensions()` revisan
+cabeceras, pero solicitan el contenido con `read()` sin longitud: limita el
+tamaño de la subida antes de validar. Las reglas de tamaño usan 1.024 bytes
+por kilobyte y no toman posesión del archivo.
 
 ## Validación que consulta otros servicios
 
 `ActiveUrl` comprueba resolución DNS del hostname, no que el recurso HTTP exista o sea seguro para descargar. `await Validator.validate(...)` usa resolución mediante el loop sin bloquearlo. Aplica una política de acceso a recursos independiente de la validación del formato.
 
 `Unique` necesita Database preparado. La validación espera su I/O nativo y conserva la conexión/transacción activa. La consulta de validación no garantiza unicidad frente a carreras; define también la restricción de unicidad en la base de datos y maneja el conflicto al persistir. Nunca derives `table`, `column`, `ignore_column` o la conexión directamente de entrada no confiable.
+
+`None` evita la consulta de unicidad. Para los demás valores, la regla
+busca igualdad en la columna, excluye opcionalmente la fila configurada
+(`ignore_column != ignore`) y lee a lo sumo una coincidencia. Consulta la
+tabla, no un modelo ORM con scopes globales. Los errores SQL y la cancelación
+se propagan; no demuestran que exista un duplicado.
 
 ## Escribir una regla propia
 
@@ -88,12 +112,21 @@ class Even(Rule):
     __message__ = "Value must be even."
 
     async def enforce(self, field: str, value: object, instance: object) -> bool:
-        return isinstance(value, int) and value % 2 == 0
+        return type(value) is int and value % 2 == 0
 ```
 
-Puedes combinar `Even()` con `Field[int, Even()]`. Las opciones inválidas o constraints incompatibles fallan al declarar el schema; corrige la declaración en lugar de convertir el error de programación en un fallo de usuario. Las reglas que leen contenido de uploads delegan la lectura síncrona a un hilo auxiliar para no bloquear el loop cuando el archivo reside en disco.
+Combina `Even()` con `Field[int, Even()]`. `await rule.validate(field, value,
+instance)` devuelve `None` si el valor supera la regla o un `ValidationFailure`
+si no. `enforce` debe devolver un booleano, no un valor de reemplazo. Al
+recuperar errores, `instance` puede ser un namespace con solo los campos
+hermanos disponibles; usa `getattr` si alguno puede faltar. Una excepción
+lanzada por tu regla no se convierte automáticamente en un fallo de campo.
 
-Ejecuta el siguiente fragmento de validación dentro de una función async o una consola que admite `await`.
+## Componer registro y confirmación
+
+Este ejemplo verifica la contraseña original, su confirmación y la aceptación
+explícita. No persiste datos ni autentica usuarios. Ejecútalo dentro de una
+función async o una consola que admite `await`.
 
 ```python
 from orionis.schemas import Schema

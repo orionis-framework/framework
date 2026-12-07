@@ -1,10 +1,15 @@
 # Eventos, scopes y soft deletes
 
+[Índice del ORM](README.md) | [Referencia de API](api-reference.md) | [English](../en/events-and-scopes.md)
+
 Estos mecanismos incorporan comportamiento al modelo sin repetir filtros y comprobaciones en cada consumidor. No sustituyen controles de autorización de la aplicación; las consultas de tabla cruda pueden saltarlos.
 
 ## Centralizar filtros con scopes
 
-Un scope local es un método estático o de clase llamado `scope<Name>`. Su nombre fluido elimina el prefijo y usa inicial minúscula. El scope modifica el builder de forma síncrona:
+Un scope local es un método estático o de clase llamado `scope<Name>`.
+Su nombre fluido elimina el prefijo y usa inicial minúscula. Recibe el
+builder y los argumentos del scope, modifica el builder de forma síncrona
+y no lo reemplaza por su retorno:
 
 ```python
 from orionis.orm import DateTime, Integer, Model, String
@@ -27,33 +32,87 @@ plan = Document.published().toPlan()
 assert len(plan.wheres) == 1
 ```
 
-En una aplicación, `await Document.published().get()` aplica el scope. `query.scope("published")` es una alternativa explícita; un nombre ausente produce `ScopeNotFoundException`. Los scopes globales se registran con `Document.addGlobalScope("policy", callback)` y se aplican antes de ejecutar. `withoutGlobalScope("policy")`, `withoutGlobalScopes(...)` y `removeGlobalScope("policy")` permiten omitirlos/eliminarlos según alcance. No cambies el registro global para resolver una sola petición concurrente: modifica únicamente su builder. Si un scope global lanza una excepción, se descartan sus cambios al plan de consulta y una ejecución posterior reintenta la preparación; no se revierten los efectos externos del callback.
+En una aplicación con `documents` migrada, usa
+`await Document.published().get()`. La alternativa explícita es
+`query.scope("published", *args, **kwargs)`, útil si el nombre coincide con
+un método del builder. Importa `ScopeNotFoundException` desde
+`orionis.orm.exceptions` para manejar nombres de scopes locales inexistentes.
+
+Registra scopes globales con `Document.addGlobalScope(name, callback)`.
+El callback síncrono recibe y restringe el builder al preparar el plan.
+Usa `withoutGlobalScope(name)` o `withoutGlobalScopes(*names)` antes del
+terminal; sin nombres omite todos los scopes registrados en ese momento
+para ese builder. `removeGlobalScope(name)` modifica el registro de clase,
+no solo una petición. Usa otro builder si necesitas cambiar la política
+después de que un terminal prepare el plan original. Si un scope lanza
+una excepción, se descartan sus cambios al plan y se puede reintentar la
+preparación. No se revierten los efectos externos del callback.
 
 ## Escuchar y vetar persistencia
 
-Los eventos son `retrieved`, `saving`, `creating`, `created`, `updating`, `updated`, `saved`, `deleting`, `deleted`, `restoring` y `restored`. Un listener recibe el modelo y puede ser síncrono o async.
+`registerEvent(event, listener)` registra un callable síncrono o async
+que recibe la instancia del modelo. El despacho espera los resultados
+awaitables.
+
+| Operación | Orden de eventos si tiene éxito |
+| --- | --- |
+| Lectura de modelos | `retrieved` después de hidratar y antes de cargar relaciones. |
+| Insertar con `save()` | `saving` → `creating` → `created` → `saved`. |
+| Guardar un modelo existente | `saving` → `updating` → `updated` → `saved`, aunque un guardado sin cambios no ejecute SQL. |
+| `delete()` o `forceDelete()` | `deleting` → `deleted`. |
+| `restore()` de instancia | `restoring` → `restored`. |
 
 ```python
 def require_title(document: Document) -> bool:
-    return bool(document.title.strip())
+    return bool(document.title and document.title.strip())
 
 
 Document.registerEvent("saving", require_title)
 ```
 
-Solo `saving`, `creating`, `updating`, `deleting` y `restoring` admiten veto devolviendo exactamente `False`. `save()`, `delete()` y `restore()` pueden por ello devolver `False` sin excepción SQL. No ignores ese resultado cuando la operación sea obligatoria. `Model.create()` devuelve una instancia aunque `save()` haya sido vetado; usa construcción y `save()` explícitos si necesitas detectar el veto.
+Solo `saving`, `creating`, `updating`, `deleting` y `restoring` admiten
+veto. Devolver exactamente `False` interrumpe ese evento y cancela la
+operación. Comprueba el booleano de las escrituras de instancia cuando
+importe confirmar la persistencia; `Model.create()` devuelve el modelo
+incluso después de un veto.
 
 Un observer es un objeto con métodos nombrados como eventos; se registra con `Document.observe(observer)`. Si pasas una clase, se instancia sin argumentos: construye el objeto antes si necesita dependencias. `flushEvents(event=None)` limpia listeners y resulta útil para aislamiento de pruebas. El registro es por clase y se hereda al crear subclases; no registres listeners repetidamente durante cada petición.
 
-Los eventos posteriores de éxito solo se ejecutan si la operación de instancia tiene éxito; una actualización, eliminación o restauración sin filas afectadas devuelve `False` sin esos eventos. Los atributos locales pueden reflejar todavía el cambio intentado, por lo que debes comprobar el resultado. Los eventos posteriores ocurren después de la sentencia, no después de la confirmación de una transacción exterior. Un listener `created` que envía correo puede ejecutarse antes de un rollback posterior. Diseña efectos externos con identidad y reintentos deliberados. Las escrituras masivas de builder no ejecutan cada ciclo de instancia.
+Si se intenta una escritura y no encuentra la fila, la operación de
+instancia devuelve `False` sin sus eventos posteriores. Los atributos
+locales pueden reflejar el cambio intentado. Las excepciones de los
+listeners se propagan. Los eventos posteriores se ejecutan al terminar
+bien la operación, no al confirmar una transacción exterior: `created`
+no demuestra que la fila se haya confirmado. Planifica los efectos
+externos teniendo en cuenta la reversión y los reintentos. Las
+escrituras en bloque no ejecutan eventos de instancia.
 
 ## Eliminación lógica
 
-Para activar soft deletes necesitas **tanto** `soft_deletes=True` como una columna de borrado declarada, normalmente `deleted_at`, anulable. La opción por sí sola no crea la columna. `DELETED_AT` cambia su nombre. Con definiciones compartidas, una columna no anulable se rechaza durante configuración.
+La eliminación lógica requiere **tanto** `soft_deletes=True` como una
+columna de borrado declarada, llamada `deleted_at` por defecto
+(`DELETED_AT` cambia el nombre). **Sin esa columna, `delete()` elimina
+físicamente aunque el flag esté activo.** Declárala anulable y migra la
+tabla en consecuencia. El ORM marca como anulables las definiciones en
+la clase; en una definición compartida, una columna de borrado no
+anulable provoca `OrmConfigurationException`.
 
-`await document.delete()` estampa la fecha en vez de eliminar. Las consultas de modelo excluyen filas eliminadas por defecto; `withTrashed()` las incluye y `onlyTrashed()` devuelve solo eliminadas. `await document.restore()` borra la fecha y dispara eventos; `await document.forceDelete()` elimina definitivamente. `document.trashed()` consulta el estado local.
+Con la política activa, `await document.delete()` marca la columna en
+vez de quitar la fila. Las lecturas excluyen esas filas por defecto.
+`withTrashed()` las incluye, `onlyTrashed()` selecciona solo esas filas
+y `withoutTrashed()` restablece el valor predeterminado al componer la
+consulta. `await document.restore()` borra la marca;
+`await document.forceDelete()` elimina definitivamente.
+`document.trashed()` consulta el estado local.
 
-Los terminales de builder `.restore()` y `.forceDelete()` devuelven recuentos y no ejecutan listeners por instancia. `DB.table("documents")` ve filas eliminadas salvo que añadas el filtro; define conscientemente esa política al escribir informes y administración.
+Los terminales de builder `restore()` y `forceDelete()` devuelven
+recuentos sin listeners por instancia. `restore()` actúa sobre filas
+eliminadas y devuelve `0` si el modelo no usa eliminación lógica.
+`forceDelete()` incluye tanto las filas eliminadas como las activas
+antes de aplicar filtros. No dependas de `onlyTrashed().forceDelete()`
+para acotar un builder nuevo: añade `whereNotNull("deleted_at")` y los
+filtros de identidad o negocio correspondientes. `DB.table("documents")`
+ve filas eliminadas salvo que añadas el filtro.
 
 ## Verificar reglas
 

@@ -1,5 +1,8 @@
-# hashing: Documentación oficial
+# Hashing de contraseñas
 
-El manual se organiza ahora por capítulos bilingües. Continúa en [Documentación oficial](es/README.md).
+`orionis.hashing` genera hashes con salt, verifica credenciales y comprueba si conviene regenerar un hash almacenado. El algoritmo predeterminado es Argon2id. bcrypt está disponible como opción de configuración o de selección explícita.
 
-[English](en/README.md) · [Español](es/README.md)
+- [Manual en español](es/README.md)
+- [English manual](en/README.md)
+- [Índice bilingüe](README.md)
+- [Referencia para agentes de programación](llms.txt)

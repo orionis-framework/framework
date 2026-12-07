@@ -1,5 +1,7 @@
 # Facades, fechas y utilidades del runtime
 
+[Manual](README.md) · [English](../en/facades-and-runtime-utilities.md)
+
 ## Conceptos principales
 
 ### Fachadas
@@ -8,17 +10,12 @@ Una fachada es un proxy a nivel de clase hacia un objeto resuelto por el contene
 
 La mayoría de fachadas operan en todo el proceso. `Session` está vinculada a un ámbito, por lo que su resolución sigue el ámbito activo de petición o ejecución. No conserves servicios de petición resueltos entre ámbitos.
 
-### Valores auxiliares
-
-`Collection` aporta transformaciones fluidas alrededor de una lista. La mayoría de consultas devuelve una colección nueva; métodos explícitamente mutables como `push`, `put`, `forget`, `merge` y `transform` actualizan el objeto actual. `DotDict` permite acceso recursivo por atributos, `StdClass` almacena atributos dinámicos validados, `Stringable` es una subclase inmutable de `str` con operaciones fluidas, y `MISSING` diferencia un valor omitido de `None`.
-
-### Entidades y estructuras
-
-`BaseEntity` está pensado para combinarse con `@dataclass`. Serializa dataclasses anidados y campos enum mediante `toDict()` y describe tipos, valores predeterminados y metadatos mediante `getFields()`. `FreezeThaw` convierte recursivamente diccionarios en proxies de mapeo de solo lectura y secuencias en tuplas, preservando referencias repetidas dentro del grafo recorrido.
-
-### Auxiliares transversales
-
-`Singleton` implementa una instancia por clase concreta con una ruta de inicialización protegida por bloqueo. `Final` impide crear subclases. `PerformanceCounter` mide intervalos síncronos o asíncronos. `Workers` elige una cantidad de procesos a partir de límites en caché de CPU lógica y memoria total. `Parser.exception()` crea una representación estructurada y cacheada de una excepción. `Inspire` devuelve una cita elegida criptográficamente.
+Para un servicio diferido usa `manager = await Storage.resolve()` antes de
+llamar selectores síncronos del gestor, o `await Storage.pin()` antes de
+invocarlos en la fachada. Importar la clase no resuelve el servicio ni lo
+inicializa. En cambio, `await Session.resolve()` requiere un ámbito activo
+con sesión vinculada y lanza `RuntimeError` si no existe. Consulta las
+[fachadas del contenedor](../../../container/docs/es/providers-and-facades.md).
 
 ## API pública
 
@@ -34,8 +31,10 @@ Importa las fachadas desde `orionis.support.facades`:
 | `Catch` | Servicio de reporte de excepciones. |
 | `Crypt` | Cifrado y descifrado. |
 | `DateTime` | Utilidades autónomas de fecha, zona horaria, duración e intervalo. |
+| `Debug` | Servicio de diagnóstico en consola/HTTP; consulta las [firmas de la fachada](../../facades/debug.pyi). |
 | `DB` | Constructor de consultas de base de datos. |
 | `Hash` | Hash de contraseñas y valores. |
+| `Http` | Cliente HTTP saliente, no la petición entrante. Consulta la [guía del cliente](../../../http/docs/es/http-client.md). |
 | `Lang` | Traducción. |
 | `Log` | Registro estructurado. |
 | `Mail` | Construcción y entrega de correo. |
@@ -53,20 +52,19 @@ Importa las fachadas desde `orionis.support.facades`:
 
 Salvo `DateTime`, estas clases obtienen su destino del contenedor. Consulta la documentación del módulo propietario para el contrato delegado completo.
 
-### Tipos y auxiliares
+### Utilidades autónomas: importaciones y retornos
 
-- `Collection(items=None)`: selección, mapeo, agrupación, agregación, paginación, serialización y protocolos de lista fluidos.
-- `DotDict(mapping)`: acceso por clave y atributo; `export()` restaura diccionarios recursivamente y `copy()` copia profundamente el contenido mutable.
-- `StdClass(**kwargs)`: atributos dinámicos que rechazan nombres reservados o dunder; admite `fromDict`, `toDict`, `update` y `remove`.
-- `Stringable(value)`: envoltorio inmutable y fluido de texto con utilidades de formato, coincidencia, reemplazo, codificación, hash, análisis, truncado y validación.
-- `MISSING`: centinela falso cuya representación es `<MISSING>`.
-- `BaseEntity`: `toDict()` y `getFields()` para entidades dataclass.
-- `FreezeThaw.freeze()` / `thaw()`: conversiones recursivas inmutables/mutables.
-- `PerformanceCounter`: `start`/`stop`, `astart`/`astop`, gestores de contexto y conversiones de duración.
-- `Workers.setRamPerWorker()` / `calculate()`: cálculo de capacidad de procesos.
-- `Parser.exception(error)`: produce un `ExceptionParser`; invoca `toDict()` para `error_type`, `error_message`, `error_code` y `stack_trace`.
-- `Inspire.random()`: devuelve un mapeo `{"quote": ..., "author": ...}`.
-- `Final` y `Singleton`: metaclases para clases finales y singleton.
+| Importar desde | API |
+| --- | --- |
+| `orionis.support.performance` | `PerformanceCounter()`. `start()`/`stop()` y `await astart()`/`await astop()` devuelven el contador. `elapsedTime()` y `getSeconds()` devuelven segundos como `float`; `getMicroseconds()`, `getMilliseconds()` y `getMinutes()` convierten unidades. `restart()`/`arestart()` inician otro intervalo. |
+| `orionis.support.system` | `Workers.calculate() -> int` devuelve al menos uno, limitado por las CPU disponibles para el proceso y la RAM total dividida por el presupuesto en bytes. `setRamPerWorker(ram_per_worker)` recibe GiB y devuelve `None`; no inicia procesos. |
+| `orionis.support.formatter.serializer` | `Parser.exception(exception)` devuelve un `ExceptionParser`. `toDict()` devuelve un diccionario en caché con `error_type`, `error_message`, `error_code` y `stack_trace` (primero el frame más reciente). Puede incluir rutas, código y texto de excepciones; no lo expongas como respuesta pública. |
+| `orionis.support.patterns.final` / `orionis.support.patterns.singleton` | Usa `Final` / `Singleton` como metaclases (`class Resource(metaclass=Singleton)`). `Final` impide heredar, **no** modificar la instancia. El singleton es por clase concreta y proceso, no por petición. |
+| `orionis.support.inspirational` | `Inspire(quotes=None).random()` selecciona un mapping `{"quote": ..., "author": ...}`; `printQuote(console)` lo escribe en la consola suministrada y devuelve `None`. |
+
+Para datos consulta [colecciones](collections-and-strings.md) y
+[entidades](entities-and-structures.md). Para delegar trabajo bloqueante
+usa [concurrencia acotada](concurrency.md), no `Workers.calculate()`.
 
 ## Ejemplos
 
@@ -88,7 +86,7 @@ assert counter.getMilliseconds() >= 0
 ```python
 from orionis.support.facades import DateTime
 
-instant = DateTime.parse("2026-10-06T12:30:00Z")
+instant = DateTime.parse("2026-10-06T12:30:00Z", tz="UTC")
 later = DateTime.addDays(instant, 2)
 
 assert instant.timezone_name == "UTC"
@@ -102,12 +100,17 @@ assert DateTime.diffInDays(instant, later) == 2
 from orionis.support.facades import Cache, Log, Storage
 
 
-# Run after the Orionis application has booted and bound these services.
 async def completed_import() -> None:
-    Log.info("Import completed")
-    await Cache.set("imports:last", "customers.csv", ttl=300)
-    await Storage.disk("local").put("imports/customers.txt", b"done")
+    storage = await Storage.resolve()
+    cache = await Cache.resolve()
+    logger = await Log.resolve()
+    await storage.disk("local").put("imports/customers.txt", b"done")
+    await cache.set("imports:last", "customers.csv", ttl=300)
+    logger.info("Import completed")
 ```
+
+Ejecuta este ejemplo en una aplicación iniciada con disco y caché **de
+pruebas** escribibles. Los tres efectos son independientes, no una transacción.
 
 ## Configuración
 
@@ -166,6 +169,7 @@ El módulo sigue el requisito del repositorio de Python 3.14+. Los nombres públ
 | `performance/` | `PerformanceCounter` síncrono/asíncrono. |
 | `structures/` | Conversiones recursivas `FreezeThaw`. |
 | `system/` | Cálculo de workers según CPU/RAM. |
+| `concurrency.py` | Pools de hilos acotados, delegación de callbacks y helpers de cancelación. |
 | `types/` | `Collection`, `DotDict`, `StdClass`, `Stringable` y `MISSING`. |
 
 ## Fuentes y siguientes pasos

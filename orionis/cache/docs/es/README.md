@@ -1,17 +1,17 @@
-# Caché
+# Documentación de `orionis.cache`
 
-Una caché guarda datos regenerables para evitar repetir consultas o cálculos. Diseña primero la clave, el tiempo de vida y la invalidación: ningún backend sustituye la fuente persistente de verdad.
+| Guía | Para qué sirve |
+| --- | --- |
+| [Caché de valores](caching-values.md) | Diseñar claves y reglas de invalidación, leer y escribir valores y compartir resoluciones de ausencias concurrentes. |
+| [Almacenes y bloqueos](stores-and-locks.md) | Elegir y configurar un almacén, preparar la base de datos y entender el alcance y vencimiento de los bloqueos. |
+| [Artefactos derivados de fuentes](source-artifacts.md) | Guardar o reconstruir un diccionario compilado local y aplicar la serialización enriquecida a datos de confianza. |
+| [Referencia de API](api-reference.md) | Consultar imports, firmas, valores predeterminados y errores de la fachada y el repositorio. |
 
-## Recorrido
+Usa Python 3.14 o posterior. Los ejemplos con un repositorio en memoria
+pueden ejecutarse sin inicializar la aplicación. La fachada requiere
+una aplicación Orionis inicializada. Consulta la guía de almacenes para
+los requisitos del sistema de archivos, la base de datos, Redis o Memcached.
 
-1. [Guardar y regenerar datos](caching-values.md): claves, TTL, cache-aside, lotes y contadores.
-2. [Stores y locks](stores-and-locks.md): configuración, alcance, consistencia y extensibilidad.
-3. [Artefactos derivados](source-artifacts.md): invalidación por fuentes y serialización local.
+[Índice principal](../README.md) · [English](../en/README.md) · [Índice para agentes (`llms.txt`)](../llms.txt)
 
-Relacionados: [orm](../../../orm/docs/es/README.md) · [foundation](../../../foundation/docs/es/README.md)
-
-## Ejecución acotada y rendimiento
-
-Usa `await Cache.rememberOnce(key, ttl, resolver, wait_timeout=10)` o su equivalente en el repositorio para coordinar fallos concurrentes del mismo backend, prefijo, clave y loop. Los solicitantes comparten el resultado, incluido `None`; el almacenamiento y los aciertos posteriores conservan la semántica de TTL/serialización del backend. Un productor fallido o cancelado libera la entrada para permitir reintentos. La resolución recursiva de la misma clave falla explícitamente mientras su propietario está activo. Una tarea hija que conserve el contexto heredado puede reintentar después de que termine ese propietario. El registro débil no retiene claves terminadas sin solicitantes activos. `remember` y `rememberForever` conservan su comportamiento.
-
-La opción `lease=segundos` añade el bloqueo del backend y vuelve a consultar el valor. Redis espera mediante adquisición atómica NX con TTL y libera únicamente el lease de su propietario. Es coordinación entre procesos según las garantías del backend, no ejecución exactamente una vez: los bloqueos de memoria/archivo son locales al proceso y el lease puede vencer durante el productor. Los efectos secundarios siguen necesitando idempotencia. `wait_timeout` limita cada fase de admisión local o Redis y la limpieza del lease Redis; no limita la ejecución del productor ni las lecturas/escrituras normales de caché. `multiGet`/`multiSet` de archivos usan una transición al worker por lote, conservan bloqueos, orden y TTL por clave y se detienen entre entradas al cancelar, después de terminar la operación actual.
+[Ciclo de vida de la aplicación](../../../foundation/docs/es/README.md) · [ORM](../../../orm/docs/es/README.md)

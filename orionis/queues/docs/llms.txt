@@ -1,0 +1,68 @@
+# Orionis Queues
+
+> `orionis.queues` submits explicit job data to sync, SQL or Redis drivers.
+> A connection selects storage; a queue is a named channel within it.
+
+## Generate a job and submit it
+
+Put a concrete `BaseJob` at module scope under the application's `app_jobs`
+path. Declare primitive state in slots or annotations and keep services out of
+the constructor. Inject services into `async def handle` using runtime-visible
+annotations. This job only logs its ID; dispatch requires a booted app.
+
+```python
+from orionis.logging.contracts.logger import ILogger
+from orionis.queues import BaseJob, JobContext
+from orionis.support.facades import Queue
+
+
+class LogAttempt(BaseJob):
+    async def handle(self, context: JobContext, logger: ILogger) -> None:
+        logger.info(f"Job {context.id}, attempt {context.attempts}")
+
+
+async def submit() -> str:
+    return await Queue.dispatch(LogAttempt())
+```
+
+`Queue.dispatch(job)` is synchronous and returns a one-shot `PendingDispatch`.
+Chain `.onConnection(name)`, `.onQueue(name)` and `.delay(seconds)` **before**
+awaiting. Await returns the job ID, not a handler result. No await means no
+push. The default `sync` runs during dispatch and cannot delay or release
+for retry. Use `database` or `redis` for deferred work.
+
+## Runtime and constraints
+
+- The provider registers serializer and manager singletons, discovers trusted
+  job classes, pins the facade and registers shutdown cleanup. Each consumer
+  process needs the same importable `module:qualname` and compatible fields.
+  `msgspec` encodes state as MessagePack and the envelope as JSON. Decoding
+  does not call `__init__`. Send IDs, not models, clients or credentials.
+- Configure `default`, `connections`, `failed`, `worker` under `queue`.
+  Import the dispatch facade from `orionis.support.facades`, **not** from
+  the settings module. The failed repository needs SQL even with Redis.
+  `await Queue.migrate()` creates missing SQL tables, not application migrations.
+- `worker = await Queue.worker("database", queues=("high", "default"))`;
+  `await worker.run(stop_when_empty=True)` returns an attempt count.
+  `worker.stop()` is synchronous. Empty means nothing ready, not no delayed work.
+- Each attempt gets its own DI scope and `JobContext`. Normal return
+  acknowledges. After `await context.release(...)`, `.delete()` or `.fail(exc)`
+  return from `handle`. Set `timeout < retry_after`; `tries` includes the first
+  reservation. No lease renewal, exactly-once effect or distributed commit.
+  Use idempotent handlers. A SQL dispatch can join a transaction in its owning
+  task on the same connection; reserving there is rejected.
+- `await Queue.failed()` gives the SQL repository. For `retryFailed(failed_id)`
+  use the failure event ID, not `job_id`. Replay preserves the job ID, starts
+  attempts over and only then forgets the event. Observe job and storage
+  errors separately. Stop workers before closing queue-owned resources.
+- Prefer the public facade and contracts below. Do not invent decorators,
+  status polling, batches, `afterCommit`, custom driver registration, or APIs
+  from other queue frameworks. Do not use private driver scripts or metadata.
+
+## Documentation map
+
+- [Jobs and dispatch](en/jobs-and-dispatch.md): field types, discovery, serialization, DI and pending cancellation.
+- [Drivers and configuration](en/drivers-and-configuration.md): environment keys, defaults, namespace isolation, transactions and cleanup.
+- [Workers and failures](en/workers-and-failures.md): lease ownership, retry eligibility, cooperative timeouts and Reactor commands.
+- [API reference](en/api-reference.md): public entry points, contract modules, message types, returns and exception hierarchy.
+- [Manual en español](es/README.md): equivalent guides in Spanish.

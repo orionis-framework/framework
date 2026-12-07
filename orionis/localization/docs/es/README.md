@@ -1,15 +1,18 @@
 # Localización
 
-Organiza los recursos por idioma, decide un fallback y pasa el idioma explícitamente cuando depende de una solicitud. Las traducciones, el fallback y los plurales son operaciones síncronas con una caché por proceso.
+Usa `orionis.localization` para traducir mensajes, elegir formas plurales y reemplazar marcadores de texto. El `ITranslator` configurado y la fachada `Lang` usan el mismo traductor de la aplicación. Cada consulta es síncrona, incluso cuando una ausencia en caché obliga a leer archivos.
 
-## Recorrido
+| Objetivo | Guía |
+| --- | --- |
+| Buscar mensajes, elegir plurales o traducir en una plantilla Jinja | [Traducción de contenido](translating-content.md) |
+| Publicar recursos JSON, descubrir idiomas o invalidar los catálogos en caché | [Catálogos y caché](catalogs.md) |
+| Elegir el idioma por petición o formatear fechas con la zona de la aplicación | [Idiomas y fechas](locales-and-dates.md) |
+| Consultar firmas, valores por defecto y errores | [Referencia de API](api-reference.md) |
 
-1. [Publicar y traducir contenido por idioma](translating-content.md): requisitos, uso progresivo, configuración, integración, errores y referencia pública.
+## Requisitos
 
-Los ejemplos de archivos usan `resources/lang/en.json` y `resources/lang/es.json` de la aplicación; los ejemplos en memoria funcionan de forma independiente. Las fachadas requieren una aplicación Orionis iniciada y sus providers.
+Orionis requiere Python 3.14 o posterior. `Lang`, los servicios de traducción inyectados y las funciones estándar de Jinja requieren una aplicación iniciada. Un `Translator` construido directamente puede funcionar con catálogos en archivos o en memoria. El cargador de archivos espera objetos JSON en UTF-8.
 
-Relacionados: [view](../../../view/docs/es/README.md) · [foundation](../../../foundation/docs/es/README.md)
+Consulta el [manual de Foundation](../../../foundation/docs/es/README.md) para configurar la aplicación y el [manual de View](../../../view/docs/es/README.md) para renderizar plantillas.
 
-## Límites de caché
-
-`TranslationRepository(loader, max_locales=256, negative_ttl=30)` limita tanto los mapas encontrados como los locales ausentes. El LRU expulsa el mapa usado hace más tiempo; los mapas vacíos se vuelven a cargar después de 30 segundos por defecto. Los aciertos actualizan la recencia. `forget`, `flush` y la recarga existente siguen invalidando explícitamente. Los mapas positivos no vigilan archivos; precarga los locales necesarios durante el arranque porque la carga sigue siendo síncrona.
+[Índice del módulo](../README.es.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

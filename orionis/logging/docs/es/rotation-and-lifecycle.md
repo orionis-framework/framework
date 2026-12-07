@@ -1,168 +1,156 @@
-# Configurar rotación y ciclo de vida
+# Configurar canales y rotación de archivos
 
-El canal determina cuánto crecen los archivos y cómo se retienen. La configuración debe concordar con el número de workers y la política de operación.
+Usa la configuración de logging de la aplicación para elegir un canal de archivo y definir su nivel, ruta y retención. Para cambios de canal, recargas y cierre en ejecución, consulta [entrega y cierre](delivery-and-shutdown.md).
 
-## Operar archivos rotados
+## Configurar un canal de archivos
 
-`stack` escribe en un solo archivo sin rotación; su nombre no significa una pila de canales. Los canales de tiempo rotan cuando llega un registro con un sufijo distinto: no existe un hilo que cree archivos en períodos sin tráfico. `daily.at` calcula la siguiente hora de rotación en el resolver, pero el handler decide por cambio de sufijo; no presupongas un scheduler que rote exactamente a la hora configurada.
+La [configuración de logging](../../../../config/logging.py) incluida con la aplicación construye entidades de canal inmutables a partir del entorno. Puedes personalizarla en `config/logging.py` o pasar juntos `default`, `channels` y `queue_capacity` a `app.withConfigLogging()` durante el arranque. Cada llamada reemplaza el conjunto anterior de ajustes de logging.
 
-El límite de tamaño se comprueba antes de escribir utilizando bytes ya registrados; una entrada puede llevar el archivo por encima del límite antes de la siguiente comprobación. La retención cuenta archivos que coinciden con el patrón, ordenados por mtime; no garantiza borrar datos exactamente al cumplir una edad. Incluye disco disponible y retención externa en tu operación.
-
-`switchChannel()` quita handlers antes de crear el reemplazo. Un `False` después de un error no implica que el canal anterior siga activo. Comprueba `getActiveChannel()` y registra el fallo por un canal operativo disponible. `reloadConfiguration()` lee otra vez `app.config("logging")`: no vuelve a cargar automáticamente `.env` ni archivos Python. Cambiar el archivo en disco no es por sí solo un cambio de configuración de una aplicación ya iniciada.
-
-La recarga desconecta todos los handlers anteriores e intenta cerrar cada uno. Si falla la limpieza, deja el logger sin handler activo y lanza `RuntimeError` con el primer fallo como causa; los fallos adicionales llegan al coordinador central de errores. Solo relee la configuración cuando la limpieza termina correctamente. Detén los productores concurrentes antes de recargar, cambiar de canal o cerrar: estas operaciones no garantizan la entrega de registros emitidos durante la transición.
-
-### Extender la salida
-
-`getLogger()` permite integrar handlers estándar. La siguiente recarga o cierre puede retirarlos: coordina su ownership. Para una política de rotación propia puedes construir `AdvancedRotatingFileHandler` con una implementación de `SuffixResolver` (`getSuffix`, `getNextRotationTime`); la factory integrada solo conoce los seis nombres documentados. No hay registro `extend()` de canales en `Logger`. Sustituye `ILogger` en tu provider si necesitas otra política global.
-
-Los locks son de hilo, no de proceso. Varios workers sobre el mismo patrón pueden rotar o borrar archivos mutuamente. Usa rutas separadas por worker o una infraestructura externa de agregación. Con `queue_capacity=0`, la emisión, compresión y limpieza son síncronas y pueden añadir latencia al loop. Una capacidad positiva las traslada al listener acotado; consulta las políticas de saturación y cierre en la introducción del módulo.
-
-
-### Rotación
-
-Los canales de tiempo usan un resolver y rotan cuando cambia su sufijo. Hourly usa `YYYY-MM-DD_HH`, daily `YYYY-MM-DD`, weekly año/semana ISO y monthly `YYYY-MM`. `chunked` rota al alcanzar `mb_size` en bytes codificados, genera sufijos timestamp/contador y comprime rotados con gzip.
-
-Cada registro y cada nuevo archivo de rotación por fecha usan el instante de creación del registro en la zona vigente de la aplicación, incluso cuando una cola lo entrega más tarde. Los canales abiertos también siguen los cambios de zona. Cuando se repite una hora, el segundo archivo horario añade el desplazamiento respecto de UTC (por ejemplo, `2026-11-01_01_-0500`). `getSuffix(dt)` convierte las entradas con zona a la zona del resolver e interpreta las entradas sin zona como hora local.
-
-`getNextRotationTime()` convierte las entradas con zona horaria a la zona del resolver e interpreta las entradas sin zona en esa misma zona. El siguiente límite semanal o mensual puede ocurrir más tarde el lunes o el primer día del mes actual; una entrada situada exactamente en el límite avanza al periodo siguiente. Estos cálculos no programan la rotación del handler.
-
-### Retención
-
-Los handlers rotativos examinan solo archivos que coinciden con su template, los ordenan por modificación y eliminan los que exceden el backup count. Cada archivo coincidente cuenta por separado, incluidos un archivo plano y su archivo gzip. Estas cantidades no garantizan una duración. La compresión reemplaza un archivo gzip solo cuando su temporal está completo; si falla, conserva el archivo original y cualquier gzip anterior.
-
-## Configuración
-
-`config/logging.py` construye entidades inmutables para cada canal:
-
-| Ajuste | Entorno | Predeterminado |
-|---|---|---|
+| Ajuste | Variable de entorno | Valor inicial y alcance |
+| --- | --- | --- |
 | Canal predeterminado | `LOG_CHANNEL` | `stack` |
-| Nivel del handler | `LOG_LEVEL` | `INFO` |
-| Ruta del canal elegido | `LOG_PATH` | Ruta del canal bajo `storage/logs/` |
-| Retención del canal de tiempo elegido | `LOG_RETENTION` | hourly 24, daily 7, weekly 4, monthly 4 |
-| Hora de rotación daily | `LOG_ROTATION_TIME` | `00:00:00` |
-| Tamaño chunk | `LOG_MB_SIZE` | 10 MiB |
-| Retención chunk | `LOG_FILES` | 5 archivos |
-| Capacidad de cola por handler | `LOG_QUEUE_CAPACITY` | 0 (síncrono) |
+| Niveles de los handlers | `LOG_LEVEL` | `INFO` para los seis canales |
+| Ruta de archivo | `LOG_PATH` | Depende del canal y queda bajo `storage/logs/` por defecto. Sobrescribe solo el canal seleccionado. |
+| Retención de canales temporales | `LOG_RETENTION` | Sobrescribe solo el canal temporal seleccionado. Los valores iniciales aparecen abajo. |
+| Límite del resolver diario | `LOG_ROTATION_TIME` | `00:00:00` |
+| Tamaño del fragmento | `LOG_MB_SIZE` | 10 MiB |
+| Archivos de respaldo por tamaño | `LOG_FILES` | 5 archivos |
+| Capacidad de cola por handler | `LOG_QUEUE_CAPACITY` | 0, con escritura síncrona |
 
-`LOG_PATH` y `LOG_RETENTION` sobrescriben solo el canal de `LOG_CHANNEL`; edita `config/logging.py` o usa claves dedicadas para overrides independientes. Las rutas relativas parten de la raíz de la aplicación; las absolutas se usan tal como se proporcionan. Los templates rotativos deberían contener `{suffix}` para separar periodos.
+| Canal | Nombre de archivo inicial | Sufijo o condición de rotación | Campo de retención |
+| --- | --- | --- | --- |
+| `stack` | `stack.log` | Un archivo sin rotación | — |
+| `hourly` | `hourly_{suffix}.log` | `YYYY-MM-DD_HH` | `retention_hours=24` (1–168) |
+| `daily` | `daily_{suffix}.log` | `YYYY-MM-DD` | `retention_days=7` (1–90) |
+| `weekly` | `weekly_{suffix}.log` | `YYYY-weekWW` con el año ISO de la semana | `retention_weeks=4` (1–12) |
+| `monthly` | `monthly_{suffix}.log` | `YYYY-MM` | `retention_months=4` (1–12) |
+| `chunked` | `chunked_{suffix}.log` | Límite de tamaño. El sufijo combina una fecha y hora local `YYYYMMDD_HHMMSS` y un contador. | `files=5` (al menos 1) |
 
+Las rutas relativas se resuelven desde la raíz de la aplicación. El handler usa las rutas absolutas tal como se configuran. Las rutas validadas terminan en `.log`, y todos los canales con rotación requieren `{suffix}`. Coloca el marcador en el nombre de archivo para conservar los periodos dentro de un directorio. `mb_size` admite enteros de 1 a 1000 y usa unidades de (1024²) bytes. El nivel admite un miembro de `Level`, un nombre estándar como `WARNING` o su valor numérico. Una configuración inválida puede producir `TypeError` o `ValueError` durante la validación. Consulta [las entidades de configuración](../../../foundation/config/logging/__init__.py) y [sus pruebas](../../../../tests/foundation/config/test_logging.py).
 
-
-### Cambiar de canal en runtime
-
-```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from orionis.logging import Logger
-
-
-class App:
-    def __init__(self, root: str) -> None:
-        self.root = root
-
-    def config(self, name: str) -> dict:
-        return {
-            "default": "stack",
-            "channels": {
-                "stack": {"path": "stack.log", "level": "INFO"},
-                "chunked": {
-                    "path": "chunk_{suffix}.log",
-                    "level": "INFO",
-                    "mb_size": 1,
-                    "files": 2,
-                },
-            },
-        }
-
-    def path(self, name: str) -> str:
-        return self.root
-
-
-with TemporaryDirectory() as root:
-    logger = Logger(App(root))
-    assert logger.switchChannel("chunked")
-    logger.warning("written to chunked channel")
-    assert logger.getActiveChannel() == "chunked"
-    logger.close()
-    assert any(Path(root).glob("chunk_*.log"))
-    print("channel switched")
-```
-
-### Resolver sufijos de tiempo deterministas
+Este ejemplo construye una configuración tipada. Puedes usar sus campos en la configuración de arranque.
 
 ```python
-from datetime import datetime, time
-from orionis.support.facades.datetime import DateTime
-from orionis.logging.handlers.daily_suffix_resolver import DailySuffixResolver
-from orionis.logging.handlers.monthly_suffix_resolver import MonthlySuffixResolver
-from orionis.logging.handlers.weekly_suffix_resolver import WeeklySuffixResolver
+from orionis.foundation.config.logging import Daily, Logging
 
-moment = datetime(2026, 10, 6, 15, 30, tzinfo=DateTime.getZoneInfo())
-assert DailySuffixResolver(time(2, 0)).getSuffix(moment) == "2026-10-06"
-assert WeeklySuffixResolver().getSuffix(moment) == "2026-week41"
-assert MonthlySuffixResolver().getSuffix(moment) == "2026-10"
-print(DailySuffixResolver(time(2, 0)).getNextRotationTime(moment))
+
+policy = Logging(
+    default="daily",
+    channels={
+        "daily": Daily(
+            path="storage/logs/audit_{suffix}.log",
+            level="WARNING",
+            retention_days=14,
+        ),
+    },
+)
+
+settings = policy.toDict()
+assert settings["default"] == "daily"
+assert settings["channels"]["daily"]["level"] == 30
+assert settings["channels"]["daily"]["retention_days"] == 14
 ```
 
-### Crear un handler diferido
+## Periodos y registros tardíos
+
+El formateador y los handlers de tipo temporal usan el instante de creación del registro en la zona horaria vigente de la aplicación, incluso si la cola lo entrega más tarde. Un cambio posterior en la configuración de zona se aplica a los handlers incluidos. Para crear un archivo nuevo hace falta un registro con un sufijo distinto al del archivo activo. Los periodos sin actividad quedan sin archivo. Si una hora local se repite, la segunda ocurrencia incluye el desplazamiento UTC, por ejemplo `2024-11-03_01_-0500`.
+
+Puedes asignar a `tz` de un resolver incluido una instancia de `datetime.tzinfo` y restablecerla a `None` para seguir la zona de la aplicación. El resolver convierte los instantes con zona a esa zona horaria e interpreta los valores sin zona como hora local. `getNextRotationTime()` calcula un límite futuro. Con una hora personalizada puede devolver una hora posterior del mismo día, lunes o primer día del mes. `daily.at` y `LOG_ROTATION_TIME` configuran ese cálculo. La escritura del canal diario cambia con el sufijo de fecha, aunque la hora configurada sea posterior a medianoche.
+
+Un registro tardío puede reabrir el archivo de un periodo anterior. Este ejemplo usa instantes fijos para verificar que las dos ocurrencias de la 01:00 quedan separadas y que el registro tardío llega al primer archivo.
 
 ```python
 import logging
+from datetime import UTC, datetime
+from pathlib import Path
 from tempfile import TemporaryDirectory
-from orionis.logging.handlers.rotating_handler_factory import RotatingHandlerFactory
+from zoneinfo import ZoneInfo
 
-with TemporaryDirectory() as root:
-    handler = RotatingHandlerFactory.createHandler(
-        "stack",
-        {"path": "logs/example.log", "level": logging.WARNING},
-        root,
+from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.hourly_suffix_resolver import HourlySuffixResolver
+
+
+resolver = HourlySuffixResolver()
+resolver.tz = ZoneInfo("America/New_York")
+
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    handler = AdvancedRotatingFileHandler(
+        "hour_{suffix}.log", resolver, app_root=str(root)
     )
-    assert handler is not None
-    assert handler.level == logging.WARNING
-    assert handler.stream is None
-    handler.close()
-    print(type(handler).__name__)
+    try:
+        entries = (
+            (5, 30, "first occurrence"),
+            (6, 30, "second occurrence"),
+            (5, 45, "late record"),
+        )
+        for hour, minute, message in entries:
+            record = logging.makeLogRecord({"msg": message})
+            record.created = datetime(2024, 11, 3, hour, minute, tzinfo=UTC).timestamp()
+            handler.handle(record)
+    finally:
+        handler.close()
+
+    assert (root / "hour_2024-11-03_01.log").read_text(encoding="utf-8") == (
+        "first occurrence\nlate record\n"
+    )
+    assert (root / "hour_2024-11-03_01_-0500.log").read_text(encoding="utf-8") == (
+        "second occurrence\n"
+    )
 ```
 
-## Errores y casos límite
+## Rotación por tamaño y retención
 
-- Fallos de inicialización y recarga se envuelven en `RuntimeError`.
-- Un default ausente crea `storage/logs/default.log`; un canal presente pero no soportado puede dejar el logger sin handlers.
-- `switchChannel()` devuelve `False` para canales ausentes, no soportados o fallidos y suprime errores comunes.
-- Niveles string se normalizan con nombres estándar; desconocidos se vuelven `INFO`.
-- Errores I/O de rotación/compresión/retención se manejan defensivamente; logging estándar puede reportar errores de handler.
-- Retención `0` elimina rotados coincidentes. Templates sin `{suffix}` impiden archivos separados.
-- `close()` intenta cerrar todos los handlers y es idempotente. Observa y suprime errores comunes de limpieza `OSError`, `RuntimeError` y `ValueError`, pero propaga los fallos retenidos de entrega en cola o inesperados después de limpiar. Usar el wrapper después lo reconstruye.
-- Procesos múltiples escriben independientemente y no coordinan locks de rotación.
+El canal `chunked` comprueba cuántos bytes lleva escritos antes de añadir el siguiente registro. Una línea puede hacer que el archivo activo supere el límite. El siguiente registro abre un fragmento nuevo. Los fragmentos anteriores se comprimen con gzip. El archivo activo permanece sin comprimir hasta otra rotación. El ejemplo usa un límite de cinco bytes en la API del handler para probar la rotación con mensajes cortos.
 
+```python
+import gzip
+import logging
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-
-## Rendimiento y concurrencia
-
-El hot path usa filtrado estándar y un handler. Inicialización, recarga, cambio, emisión y sufijos chunk usan locks. Los handlers cachean aproximadamente 50 rutas durante cinco minutos y rastrean bytes escritos sin `stat` por registro.
-
-Los locks son de thread, no de proceso. Evite workers apuntando al mismo archivo rotativo sin coordinación externa. Las escrituras son síncronas con la configuración predeterminada; `queue_capacity` positivo activa colas acotadas con errores de saturación explícitos y drenaje al apagar la aplicación.
+from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.chunked_suffix_resolver import ChunkedSuffixResolver
 
 
+resolver = ChunkedSuffixResolver()
+resolver.tz = UTC
+created = datetime(2025, 4, 9, 14, 30, tzinfo=UTC).timestamp()
 
-### Internos de rotación
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    handler = AdvancedRotatingFileHandler(
+        "chunk_{suffix}.log",
+        resolver,
+        max_bytes=5,
+        compress_rotated=True,
+        app_root=str(root),
+    )
+    initial = root / "chunk_20250409_143000_0001.log"
+    try:
+        for message in ("abc", "é", "next"):
+            record = logging.makeLogRecord({"msg": message, "created": created})
+            handler.handle(record)
+            if message == "é":
+                assert initial.stat().st_size == 7
+                assert list(root.glob("*.gz")) == []
+    finally:
+        handler.close()
 
-`RotatingHandlerFactory.createHandler(channel_name, channel_config, app_root)` devuelve `FileHandler`, `AdvancedRotatingFileHandler` o `None` para canal no soportado. Cada `SuffixResolver` ofrece `getSuffix(dt=None)` y `getNextRotationTime(current_time)`.
+    with gzip.open(root / "chunk_20250409_143000_0001.log.gz", "rt", encoding="utf-8") as file:
+        assert file.read() == "abc\né\n"
+    assert (root / "chunk_20250409_143000_0002.log").read_text(encoding="utf-8") == "next\n"
+```
 
-## Referencia de implementación para extensiones
+Al rotar, el handler busca en el directorio del archivo saliente los nombres que coinciden con su plantilla. Conserva los más recientes según la fecha de modificación, hasta el límite de respaldos, antes de abrir el siguiente archivo. El nuevo archivo activo puede añadir una entrada después de la limpieza. Un archivo plano y su archivo gzip cuentan por separado. Campos como `retention_days` limitan el número de archivos conservados al rotar. La hora exacta de eliminación depende de cuándo se ejecute esa limpieza. Un handler construido directamente puede usar `backup_count=0` para eliminar archivos coincidentes al limpiar. La configuración estándar requiere un límite positivo.
 
-| Ruta | Responsabilidad |
-|---|---|
-| `logger.py` | Construcción lazy, niveles, cambio/recarga de canal y limpieza. |
-| `provider.py` | Singleton del contenedor y fijación de `Log`. |
-| `contracts/logger.py` | Contrato `ILogger`. |
-| `contracts/suffix_resolver.py` | Contrato de sufijo/tiempo de rotación. |
-| `handlers/rotating_handler_factory.py` | Despacho de canal a handler. |
-| `handlers/advanced_rotating_file_handler.py` | Escritura segura, rotación, compresión y retención. |
-| `handlers/*_suffix_resolver.py` | Políticas hourly, daily, weekly, monthly y chunked. |
+La compresión publica el archivo completo antes de eliminar el archivo plano. Si falla antes de publicarlo, el archivo comprimido anterior y el archivo plano quedan disponibles. Si un handler temporal tiene la compresión activada, puede restaurar un periodo archivado al llegar un registro tardío. Los errores de compresión y limpieza llegan al sistema de gestión de fallos. Consulta [las pruebas de rotación](../../../../tests/logging/test_rotation_regressions.py) y [las pruebas de handlers](../../../../tests/logging/test_handler_regressions.py).
 
----
+## Añadir un handler personalizado
 
-[Índice](README.md) · [foundation](../../../foundation/docs/es/README.md)
+`RotatingHandlerFactory.createHandler()` construye handlers para los seis canales de esta guía y devuelve `None` para los nombres incompatibles. Su handler `stack` abre el archivo con el primer registro. Cuando `stack` es el canal predeterminado, `Logger` abre el archivo durante la inicialización diferida. Para personalizar la rotación, construye un `AdvancedRotatingFileHandler` y proporciona un `SuffixResolver` con `getSuffix()` y `getNextRotationTime()`. Coordina la propiedad de cualquier handler añadido a través de `getLogger()` porque un cambio de canal, una recarga o el cierre pueden retirarlo. Consulta [la referencia de API](api-reference.md) y [la guía para registrar eventos](writing-logs.md).
+
+Cada proceso tiene sus propios bloqueos. Asigna rutas de rotación separadas a los workers o usa agregación externa para evitar que varios workers roten y eliminen los mismos archivos. Un valor positivo de `queue_capacity` traslada la escritura y la rotación a un hilo consumidor. Consulta [entrega y cierre](delivery-and-shutdown.md) para los límites de la cola y cómo se vacía.
+
+[Índice del módulo](README.md) · [English](../en/rotation-and-lifecycle.md)

@@ -1,11 +1,12 @@
 # Streaming and server-sent events
 
-Streaming avoids assembling an entire body in memory and delivers results as they become available. Use it for exports or progress. It does not remove data-production costs, connection capacity requirements or upstream limits.
+Return `response.stream()` to send a body incrementally, or `response.eventStream()` to publish a one-way feed using server-sent events (SSE). Both start consuming their source when the response is sent. Return the response from a [route handler](routing.md) to let the server adapter drive it.
 
-## Delivering bytes progressively
+## Deliver bytes progressively
 
 ```python
 import asyncio
+
 from orionis.http import response
 
 
@@ -14,52 +15,65 @@ async def export_rows():
     yield b"1,Ada\n"
 
 
-async def example():
+async def example() -> None:
     result = response.stream(export_rows(), media_type="text/csv")
-    assert (
-        b"".join([chunk async for chunk in result.getStream()]) == b"id,name\n1,Ada\n"
+    assert b"".join([chunk async for chunk in result.getStream()]) == (
+        b"id,name\n1,Ada\n"
     )
 
 
 asyncio.run(example())
 ```
 
-`stream()` accepts synchronous and asynchronous byte iterables. A generator yielding `str` is invalid for this API. Encode chunks using your selected encoding. Synchronous generators may need delegated execution during delivery: keep the location of blocking work explicit.
+`stream()` accepts synchronous or asynchronous byte iterables. Encode strings before yielding them. Use an asynchronous producer for asynchronous I/O. Both adapters pull synchronous iterators on the event loop, so a blocking read inside `next()` can stall other requests. When bridging a blocking source, await each read and bound any queue between the producer and sender.
 
-## Publishing progress with SSE
+## Publish events
 
 ```python
+import asyncio
+
 from orionis.http import ServerSentEvent, response
 
 
 async def progress_events():
-    for step in range(3):
-        yield ServerSentEvent(event="progress", id=str(step), data=str(step))
+    yield ServerSentEvent(comment="starting")
+    yield ServerSentEvent(event="progress", id="7", retry=1500, data="ready\nsaved")
 
 
-async def progress():
-    return response.eventStream(progress_events())
+async def example() -> None:
+    result = response.eventStream(progress_events())
+    stream = result.getStream()
+    try:
+        frames = [frame async for frame in stream]
+    finally:
+        await stream.aclose()
+
+    assert result.getHeader("content-type") == ["text/event-stream; charset=utf-8"]
+    assert frames == [
+        b": starting\n\n",
+        b"event: progress\nid: 7\nretry: 1500\ndata: ready\ndata: saved\n\n",
+    ]
 
 
-frame = ServerSentEvent(event="progress", id="7", retry=1500, data="ready").encode()
-assert b"event: progress\n" in frame
-assert frame.endswith(b"\n\n")
+asyncio.run(example())
 ```
 
-`eventStream()` accepts strings and `ServerSentEvent` values. It configures `text/event-stream` and headers to discourage incompatible buffering; manual framing is unnecessary. Multiline `data` produces one `data:` line per line. `event` and `id` reject newlines; `retry` requires a nonnegative integer. `comment` supports comments and keepalives.
+`eventStream()` accepts strings, which become data-only frames, and `ServerSentEvent` values. Its default headers are `Content-Type: text/event-stream; charset=utf-8`, `Cache-Control: no-cache` and `X-Accel-Buffering: no`. Check actual delivery through your proxy, which can buffer frames independently of the framework.
 
-An `id` identifies an event; this module neither stores events nor automatically reconstructs history on reconnect. For resumption, maintain a sequence in a durable service and validate incoming cursors. `retry` does not retry the producer on the server.
+The keyword fields `data`, `event`, `id` and `comment` accept strings. Line breaks split `data` or `comment` across multiple lines. `event` and `id` reject line breaks, and `id` also rejects NUL. `retry` accepts a nonnegative integer in milliseconds and tells the client when to reconnect. To keep an idle connection active, emit an occasional comment from your producer. To support resumption, store events in your application and check the incoming `Last-Event-ID` before replaying them.
 
-## Cancellation and closing
+## Delivery, disconnects and ownership
 
-Consumption is lazy and follows delivery pace. Use `try/finally` in producers that open cursors, files or subscriptions. Adapter tests cover disconnects, cancellation and iterator closure. Do not suppress `CancelledError` while leaving a producer running. Cleanup through `aclose()`, when provided, must finish before releasing the scope.
+| Behavior | ASGI | Granian RSGI |
+| --- | --- | --- |
+| Backpressure | Awaits each body message via `send` before pulling the next chunk. | Awaits `send_bytes()` before pulling the next chunk. |
+| SSE disconnects | Watches for `http.disconnect` on `receive`. | Awaits `HTTPProtocol.client_disconnect()`. |
+| HEAD | Sends headers and an empty body and closes the source without iterating it. | Sends headers and an empty body and closes the source without iterating it. |
 
-HEAD does not advance a response stream, but still invokes its available `aclose()`. If admission of an SSE sender or disconnect watcher fails, unscheduled coroutines are closed and any admitted sender is cancelled and joined before the failure propagates.
+SSE has its own disconnect watcher. `HTTP_MONITOR_DISCONNECTS` controls request monitoring for ordinary HTTP, including a byte stream served as an ordinary response. For SSE, a disconnect cancels and joins the sender. If task admission itself fails, the adapter also closes the unscheduled coroutines and cleans up any admitted sender.
 
-A synchronous source transfers its iterator cleanup to the response wrapper as well. Its close hook runs on exhaustion, failed delivery or HEAD, including when the wrapper has never been iterated.
+Use `try/finally` inside producers for files, cursors or subscriptions acquired during iteration. If acquiring a resource before iteration, give the source an explicit `close()` or `aclose()` hook so a HEAD request can release it. Python skips the body of a generator that has never started. When the adapter owns delivery, it closes the source or active iterator before returning, including on send failure. A consumer that stops reading `getStream()` directly should call the available close hook. Let `asyncio.CancelledError` propagate after cleanup.
 
-`HTTP_MONITOR_DISCONNECTS` controls additional monitoring for ordinary HTTP requests; SSE/WebSocket and endpoint policies may use their own mechanisms. Verify your adapter and deployment settings. A proxy can still buffer output even when the application yields chunks; test the entire path.
+A producer error after response headers have been sent ends the stream at the transport level. For recoverable conditions, have the producer emit a valid error record within the stream protocol.
 
-Failures before delivery can become an ordinary response. After headers are sent, signal errors through the stream's protocol or end the connection; do not promise to switch to a JSON 500. Background work must not depend on retaining request objects after cleanup.
-
-Evidence: [SSE](../../sse.py), [responses](../../responses.py), [streams](../../adapters/response/streams.py). Tests: [SSE](../../../../tests/http/test_sse.py), [SSE lifecycle](../../../../tests/http/adapters/test_sse_lifecycle.py), [SSE kernel](../../../../tests/http/test_sse_kernel.py). For bidirectional traffic, see [WebSocket](websockets.md).
+See the [HTTP API reference](api-reference.md) and [WebSocket guide](websockets.md). Implementation and coverage are in the [ASGI adapter](../../adapters/response/asgi.py), [RSGI adapter](../../adapters/response/rsgi.py) and [SSE lifecycle tests](../../../../tests/http/adapters/test_sse_lifecycle.py).

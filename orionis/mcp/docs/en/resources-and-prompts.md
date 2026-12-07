@@ -1,67 +1,125 @@
-# Resources, URI templates and prompts
+# Resources, URI templates, and prompts
 
-Resources publish URI-addressed content; prompts produce conversation messages. Neither implicitly grants filesystem access nor executes a language model. Handlers use application services for data and retain the same access checks as tools.
+Use `Resource` to publish content at an application URI. Use `Prompt` to build reusable messages with user or assistant roles. Register those classes on `Server.resources` and `Server.prompts`.
 
-## Publishing a parameterized resource
+## Read a parameterized resource
+
+Declare one absolute `uri` or one `uri_template`. Exact URI registrations take precedence over templates. The handler can receive a decoded template variable through a parameter with the same name and a type annotation. An injected `McpRequest` also exposes `uri` and `uri_variables`.
 
 ```python
-from orionis.mcp import McpResponse, Resource, Server
-from orionis.mcp.server.compiler import compile_server
+import asyncio
+import json
+
+from orionis.container.container import Container
+from orionis.mcp import McpRequest, McpResponse, Resource, Server
+from orionis.test import McpTestClient
 
 
-class UserResource(Resource):
-    uri_template = "demo://users/{user_id}"
+class CatalogItemResource(Resource):
+    uri_template = "catalog://items/{item_id}"
     mime_type = "application/json"
 
-    def handle(self, user_id: str) -> McpResponse:
-        return McpResponse.structured({"id": user_id})
+    def handle(self, item_id: str, request: McpRequest) -> McpResponse:
+        assert request.uri is not None
+        assert request.uri_variables["item_id"] == item_id
+        return McpResponse.resource(request.uri, {"id": item_id}, self.mime_type)
 
 
 class DirectoryServer(Server):
     name = "Directory"
-    resources = (UserResource,)
+    resources = (CatalogItemResource,)
 
 
-assert len(compile_server(DirectoryServer).templates) == 1
+async def example() -> None:
+    client = McpTestClient(Container(), DirectoryServer)
+    listing = await client.request("resources/templates/list")
+    listing.assertOk()
+    template = listing.message["result"]["resourceTemplates"][0]
+    assert template["uriTemplate"] == "catalog://items/{item_id}"
+
+    uri = "catalog://items/caf%C3%A9"
+    response = await client.request("resources/read", {"uri": uri})
+    response.assertOk()
+    item = response.message["result"]["contents"][0]
+    assert item["uri"] == uri
+    assert json.loads(item["text"]) == {"id": "café"}
+
+
+asyncio.run(example())
 ```
 
-Declare exactly one absolute `uri` or `uri_template`. Handlers can receive decoded variables by name or an injected `McpRequest` with `uri`, `uri_variables` and parameters. Authorize the identity against the requested record; knowing an identifier does not grant read access.
+Orionis expands URI templates with `uritemplate`. It can invert simple variable expressions such as `{item_id}` automatically. For an expression that needs an explicit inverse, implement a synchronous static or class method `match(uri)` that returns a mapping of variables or `None`. Orionis verifies each candidate by expanding the template again. Prefix modifiers require scalar values.
 
-Templates follow RFC 6570 level four through `uritemplate`. Simple forms support automatic inversion; complex forms require a synchronous static/class `match(uri)` method returning variables or `None`. Matching checks that re-expansion produces the original URI. Do not accept partial matches. Prefixes on lists/mappings are rejected; integration preserves boolean formatting, mapping order and UTF-8 escaping.
+Publish catalog metadata with `name`, `title`, `description`, `mime_type`, `icons`, `meta`, `size`, `cache`, and `annotations` as needed. The handler decides how to resolve the URI into content. For protected records, check the caller's access to the decoded resource before returning data.
 
-`name`, `title`, `description`, `icons`, `meta`, `cache`, `size` and `annotations` describe the catalog. A URI is not a disk-read command; implement safe access in the handler and avoid exposing sensitive internal paths.
+## Get a prompt and offer completions
 
-## Building a reusable prompt
+Declare each named string argument with `PromptArgument`. `required=True` requires the key to be present. Unknown arguments and non-string values are rejected. A prompt handler can return one or more `McpResponse` values with `asUser()` or `asAssistant()`. The client decides how to use the returned messages.
 
 ```python
-from orionis.mcp import Completion, McpResponse, Prompt, PromptArgument, Server
-from orionis.mcp.server.compiler import compile_server
+import asyncio
+
+from orionis.container.container import Container
+from orionis.mcp import Completion, McpConfig, McpResponse, Prompt, PromptArgument, Server
+from orionis.test import McpTestClient
 
 
 class ExplainPrompt(Prompt):
     arguments = (PromptArgument(name="topic", required=True),)
 
     def handle(self, topic: str) -> McpResponse:
-        return McpResponse.text(f"Explain {topic}").asUser()
+        return McpResponse.text(f"Explain {topic}.").asUser()
 
     def complete(self) -> Completion:
-        return Completion(values=("sessions", "routing"))
+        return Completion(values=("routes", "resources"))
+
+
+class SummaryPrompt(Prompt):
+    def handle(self) -> McpResponse:
+        return McpResponse.text("Summarize the example.").asAssistant()
 
 
 class GuideServer(Server):
     name = "Guide"
-    prompts = (ExplainPrompt,)
+    prompts = (ExplainPrompt, SummaryPrompt)
 
 
-assert "explain" in compile_server(GuideServer).prompts
+async def example() -> None:
+    client = McpTestClient(Container(), GuideServer, McpConfig(default_page_size=1))
+    first = await client.request("prompts/list")
+    first.assertOk()
+    page = first.message["result"]
+    assert page["prompts"][0]["name"] == "explain"
+    next_page = await client.request("prompts/list", {"cursor": page["nextCursor"]})
+    next_page.assertOk()
+    assert next_page.message["result"]["prompts"][0]["name"] == "summary"
+
+    prompt = await client.request(
+        "prompts/get", {"name": "explain", "arguments": {"topic": "routes"}}
+    )
+    prompt.assertOk()
+    assert prompt.message["result"]["messages"][0]["role"] == "user"
+
+    result = await client.request(
+        "completion/complete",
+        {
+            "ref": {"type": "ref/prompt", "name": "explain"},
+            "argument": {"name": "topic", "value": "r"},
+        },
+    )
+    result.assertOk()
+    assert result.message["result"]["completion"]["values"] == ["routes", "resources"]
+
+
+asyncio.run(example())
 ```
 
-Prompt arguments are strings; do not declare complex JSON as if this were Tool input. `required=True` requires presence. Return multiple `McpResponse` values with `asUser()` or `asAssistant()` to construct messages. Templates containing external content are not inherently trusted instructions; consuming applications must retain provenance.
+Define `complete()` on a prompt or resource template to supply suggestions. It can return `Completion`, a list of strings, or a tuple of strings with up to 100 values. Reference a prompt by name or a resource by its template URI. The dispatcher validates the argument names and applies the primitive's access hooks before invoking `complete()`. Inject `McpRequest` to read the requested argument, prefix, and optional context in `request.params`.
 
-`complete()` supplies prompt or resource-template suggestions. It may return `Completion` or a string list/tuple, capped at 100 values. Inject context when needing `request.params`; access checks run first. Unknown arguments/references fail as invalid parameters.
+## Follow paginated listings
 
-## Paginated catalogs
+Use `tools/list`, `resources/list`, `resources/templates/list`, or `prompts/list`. The configured `default_page_size` bounds each page. Continue with the returned `nextCursor` until it is absent. Each cursor belongs to its listing method. Catalog visibility and authorization are evaluated again for each page and read, so changing the caller or the underlying policy can change what is visible.
 
-The dispatcher lists resources, templates and prompts with opaque cursors and bounded pages. A cursor belongs to its method; do not construct one or reuse it for another catalog. Visibility/authorization is evaluated per request and pages may change with identity or data. Clients should follow `nextCursor` until exhausted without assuming later access to everything previously listed.
+[API reference](api-reference.md) · [Tool declarations](servers-and-tools.md) · [Responses and content](responses-and-content.md) · [Index](README.md) · [Español](../es/resources-and-prompts.md)
 
-Evidence: [primitives](../../server/primitives.py), [URI matcher](../../server/templates.py), [dispatcher](../../dispatcher.py), [metadata](../../protocol/metadata.py). Tests: [templates](../../../../tests/mcp/server/test_templates.py), [dispatcher](../../../../tests/mcp/test_dispatcher.py), [edge cases](../../../../tests/mcp/test_dispatcher_edges.py). Continue with [serialization](responses-and-content.md).
+[Server declarations](../../server/primitives.py) · [URI matcher](../../server/templates.py) · [Dispatcher](../../dispatcher.py) · [Template tests](../../../../tests/mcp/server/test_templates.py) · [Dispatcher tests](../../../../tests/mcp/test_dispatcher.py)

@@ -1,58 +1,36 @@
 # Configuración tipada y valores en ejecución
 
-## Configuración
+Foundation valida la configuración inicial, congela la instantánea de arranque y expone una copia mutable mediante `Application.config()`. Consulta las firmas en la [referencia de API](api-reference.md) y el orden de las etapas en el [ciclo de vida de la aplicación](application-lifecycle.md).
 
-Foundation construye defaults nativos independientes, mezcla datos `withConfig...` y luego dataclasses congeladas descubiertas. Así, entidades `config/*.py` son la fuente final normal. Tras validar, el snapshot se congela profundamente.
+## Configurar el arranque
 
-Secciones core:
+En un arranque en frío, Foundation reúne los campos efectivos antes de construir las entidades de configuración integradas:
 
-| Sección | Responsabilidad principal |
-|---|---|
-| `app`, `auth`, `session` | Identidad, entorno, cifrado, guards, cookies y sesiones. |
-| `http`, `mcp`, `realtime` | HTTP/seguridad, orígenes y límites realtime. |
-| `database`, `cache`, `queue`, `scheduler` | Conexiones, stores, workers y estado programado. |
-| `filesystems`, `mail`, `logging`, `view` | Storage, entrega, canales y templates. |
-| `hashing`, `testing` | Passwords y test runner. |
+1. Métodos de arranque como `withConfigApp(...)` y `withConfigHttpClient(...)` registran campos nombrados para una sección. Una segunda llamada al mismo método reemplaza los campos pendientes de esa sección.
+2. Foundation importa módulos desde el directorio `config` configurado. Instancia sin argumentos las dataclasses congeladas declaradas en cada módulo y usa el nombre del archivo sin extensión como nombre de sección. Usa una dataclass por sección en un archivo con nombre único y evita llamadas de red durante el descubrimiento. Usa `toDict()` si está disponible y `dataclasses.asdict()` en los demás casos.
+3. Los campos del archivo prevalecen sobre los programáticos en el primer nivel de cada sección. Si ambas fuentes definen una opción anidada, el valor posterior sustituye al anterior. Cada entidad integrada valida después los campos efectivos y completa los omitidos con sus valores predeterminados, incluidos los que proceden del entorno. Una sección propia de la aplicación se conserva sin un esquema integrado.
 
-Las entidades son dataclasses congeladas que normalizan dicts/enums anidados. Variables de entorno se leen en default factories; consulta cada subsistema para todas las opciones.
+Por ejemplo, el `config/app.py` de referencia puede tomar `app.debug` de `APP_DEBUG` y reemplazar un `withConfigApp(debug=False)` pendiente. Ajusta cada opción en la fuente que la controla. En un arranque en caliente, una [instantánea compilada](paths-and-caching.md) válida restaura la configuración efectiva sin volver a descubrir esos módulos.
 
-La configuración Argon2 comparte los límites nativos del driver: memoria y coste temporal no superan `2**32 - 1`, el paralelismo no supera `2**24 - 1` y debe haber al menos 8 KiB por lane. Validar estos límites no ejecuta hashing ni reserva la memoria configurada.
+Consulta el [registro de configuración integrada](../../core_config.py) para ver todas las secciones y las [opciones de configuración](../../config/options.py) para conocer los argumentos tipados de arranque. Una sección puede existir sin un método `withConfig...` dedicado.
 
-`withConfigPaths` admite texto, objetos path o `None` para los directorios conocidos. Un valor inválido lanza `TypeError` sin reemplazar el mapa existente. `None` conserva el valor predeterminado; las claves desconocidas siguen ignorándose.
+| Secciones | Responsabilidad |
+| --- | --- |
+| `app`, `auth`, `session`, `hashing` | Identidad, entorno, claves, mecanismos de autenticación, sesiones y hash de contraseñas. |
+| `http`, `http_client`, `mcp`, `realtime` | Política HTTP de entrada, clientes salientes, opciones de protocolo y límites de tiempo real. |
+| `database`, `cache`, `queue`, `scheduler` | Persistencia, almacenes de caché, workers y estado programado. |
+| `filesystems`, `mail`, `logging`, `view`, `testing` | Almacenamiento, entrega, registros, plantillas y ejecución de pruebas. |
 
-El cifrado de aplicación usa `AES-256-GCM` por defecto y también acepta `AES-128-GCM`. La configuración rechaza CBC heredado antes de generar o guardar una clave. Los datos cifrados previamente con CBC son incompatibles y no se descifran; cambiar el algoritmo no migra los datos existentes.
+## Leer y modificar valores en ejecución
 
-## Ejemplos
+- `app.config("section.field")` lee una clave separada por puntos. Devuelve `None` si falta la clave o si un elemento intermedio no es un diccionario. Usa la API tras confirmar la configuración con `create()` o restaurar una instantánea compilada válida.
+- `app.config()` y las lecturas de contenedores anidados exponen la configuración activa. Los cambios directos son visibles en lecturas posteriores. Una asignación por clave como `app.config("section.field", None)` guarda el valor suministrado y lo devuelve. Escribir bajo un valor escalar reemplaza ese valor intermedio por un diccionario.
+- `app.resetRuntimeConfig()` reemplaza el mapa activo por una copia nueva de los valores de arranque y devuelve `True`. Las referencias al mapa anterior siguen apuntando a los valores anteriores.
+- Los cambios en ejecución son locales al proceso. Los valores ya leídos por providers, gestores de conexiones u otros servicios pueden requerir un reinicio. `isProduction()` e `isDebug()` reflejan los valores presentes durante `create()`. El indicador de producción comprueba si `app.env` contiene `prod` y el de depuración exige `True`. El código que consulta `app.debug` directamente puede observar un cambio en ejecución.
 
-### Validar configuración nativa
+## Añadir una sección de aplicación
 
-```python
-from orionis.foundation.config.app import App, Cipher, Environments
-
-config = App(
-    name="Docs",
-    env=Environments.TESTING,
-    debug=False,
-    cipher=Cipher.AES_256_GCM,
-    key=b"k" * 32,
-)
-assert config.env == "testing"
-assert config.cipher == "AES-256-GCM"
-assert config.key == b"k" * 32
-print(config.name, config.env, config.cipher)
-```
-
-## Precedencia y alcance de los cambios
-
-La combinación se realiza por sección con `dict.update`: defaults nativos → valores de `withConfig...` → dataclasses descubiertas. No es una combinación recursiva universal. Al reemplazar un diccionario anidado, proporciona sus opciones necesarias o usa la entidad nativa correspondiente. Para secciones de aplicación, las dataclasses de `config/` se aplican al final y pueden reemplazar un valor pasado en bootstrap.
-
-`config(key, value)` admite `None` como valor explícito porque distingue un argumento omitido mediante un sentinel. Los cambios viven en el proceso actual y no se escriben en `.env`, dataclasses ni otros workers. Un manager ya creado puede haber capturado sus opciones: cambiar `config()` no promete reconfigurarlo. Para cambiar una clave criptográfica, conexión o driver, configura el arranque y reinicia los procesos según la operación del servicio.
-
-Los indicadores `isProduction()` e `isDebug()` se calculan al crear la aplicación; no los uses para comprobar si un cambio posterior de `config()` se propagó. `BaseExceptionHandler`, por ejemplo, consulta `app.debug` en su ruta de error, mientras otros componentes pueden tener snapshots.
-
-## Configuración propia
-
-Una dataclass frozen declarada en `config/payments.py` se descubre como sección `payments`. Mantén esta configuración libre de I/O de red: se importa y construye durante el arranque. El nombre de sección procede del módulo, no del nombre de clase. Este es el contenido completo del archivo; léelo después de `create()` mediante `app.config("payments.currency")`.
+Guarda este archivo completo como `config/payments.py` en el directorio de configuración de la aplicación. Todos los campos necesitan valores predeterminados para que el descubrimiento pueda instanciar la clase sin argumentos.
 
 ```python
 from dataclasses import dataclass
@@ -64,8 +42,28 @@ class Payments:
     receipt_limit: int = 100
 ```
 
-## Fuentes y siguientes pasos
+En un proceso Python nuevo, desde la raíz de esa aplicación y con el proyecto y Orionis disponibles para importar, crea la aplicación y consulta la sección. Para probar el ejemplo, usa una aplicación desechable con su propia clave de prueba.
 
-[application.py](../../application.py) · [core_config.py](../../core_config.py) · [app.py](../../config/app/entities/app.py)
+```python
+from pathlib import Path
 
-[Volver al índice del módulo](README.md).
+from orionis import Application
+
+
+app = Application(base_path=Path.cwd()).create()
+assert app.config("payments.currency") == "USD"
+assert app.config("payments.receipt_limit", 25) == 25
+assert app.config("payments.receipt_limit") == 25
+assert app.config("payments.optional_note", None) is None
+assert app.resetRuntimeConfig()
+assert app.config("payments.receipt_limit") == 100
+```
+
+## Entorno de aplicación, tiempo y credenciales
+
+- La entidad nativa `App` normaliza `APP_ENV` a `development`, `testing` o `production`. `APP_DEBUG` proporciona un indicador booleano independiente, con valor predeterminado `True`. Consulta la [configuración de aplicación](../../../../config/app.py) y la [entidad App](../../config/app/entities/app.py).
+- `app.timezone` admite una zona IANA válida y vale `UTC` por defecto. Foundation la aplica a `DateTime` y al proceso antes de registrar los primeros providers. En el arranque, `app.locale` configura la localización de fechas, `LC_ALL` y `LANG`. Un cambio de zona por clave surte efecto de inmediato y un valor inválido lanza `ValueError` antes de guardarse. Si se cambia el mapa activo directamente, `DateTime` toma la zona en su siguiente acceso. El restablecimiento reaplica la zona de arranque.
+- La entidad de aplicación admite `AES-256-GCM` por defecto y `AES-128-GCM` como alternativa. La clave normalizada mide exactamente 32 o 16 bytes, respectivamente. Si falta la clave, se genera y persiste un nuevo `APP_KEY`. CBC se rechaza antes de generar la clave. Coordina los cambios de clave o algoritmo con la migración de los datos cifrados. Consulta la [configuración de cifrado](../../../encrypter/docs/es/README.md).
+- La configuración de Argon2 limita la memoria y el coste temporal a `2**32 - 1`, el paralelismo a `2**24 - 1` y exige al menos 8 KiB por carril. Estas comprobaciones validan los valores de entrada. Consulta [hashing](../../../hashing/docs/es/README.md).
+
+[Índice del módulo](README.md) · [English](../en/configuration.md)

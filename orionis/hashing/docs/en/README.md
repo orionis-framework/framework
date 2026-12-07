@@ -1,17 +1,23 @@
-# Passwords
+# Password hashing
 
-A password workflow consists of validation, hashing, storing the result, and verification on the next login. Cost policy and algorithm migration belong to the same workflow.
+Store the encoded value returned by `make()` and verify credentials with `check()`. After a successful check, use `needsRehash()` to decide whether to generate a replacement and persist it through the application.
 
-## Learning path
+## Where to start
 
-1. [Storing, verifying, and upgrading passwords](password-storage.md): prerequisites, progressive usage, configuration, integration, failures, and public reference.
+| Goal | Guide |
+| --- | --- |
+| Hash and verify a password, upgrade costs, or handle records from different algorithms | [Password storage](password-storage.md) |
+| Set driver defaults, understand worker capacity, or supply a dedicated executor | [Configuration](configuration.md) |
+| Check an import, method signature, return value, or exception | [API reference](api-reference.md) |
 
-Isolated examples use minimal application objects; facades require an initialized Orionis application and its providers. Source and contracts determine the documented capabilities.
+## Components and prerequisites
 
-Related: [auth](../../../auth/docs/en/README.md) · [encrypter](../../../encrypter/docs/en/README.md)
+- `HashManager` implements `IHashManager` and delegates to the configured driver. The core provider binds a singleton and pins the `Hash` facade during asynchronous startup.
+- `Argon2Hasher` and `BcryptHasher` implement `IHasher`. `make()` and `check()` are async. Driver selection and `needsRehash()` are synchronous on the resolved service.
+- The default executor bounds hashing and verification across both drivers in one process. The selected hash parameters still determine the work each request requires.
 
-## Bounded execution and performance
+Orionis requires Python 3.14 or later and declares `pwdlib[argon2,bcrypt]` as a base dependency. See the [dependency manifest](../../../../pyproject.toml). Use the concrete drivers for isolated work or resolve the facade after application startup.
 
-Argon2 and bcrypt now share a dedicated bounded executor: two active calls and 14 queued calls per process, separate from the loop's default executor. Cryptographic parameters are unchanged. `WorkQueueFullError` reports overload explicitly; apply the application's admission/response policy rather than lowering the hashing cost. Running native work retains capacity through cancellation until it completes.
+Related manuals [authentication](../../../auth/docs/en/README.md) · [encryption](../../../encrypter/docs/en/README.md).
 
-For a different host budget, inject `executor=BoundedExecutor(max_workers, max_pending=...)` into either hasher; sharing that instance preserves a combined budget. The caller owns and closes a custom pool. Budget Argon2 memory and native lanes per active operation, and account for multiple server processes.
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

@@ -1,6 +1,10 @@
 # Writing and running tests
 
+[Manual](README.md) · [Español](../es/writing-and-running-tests.md)
+
 ## Quick start
+
+Save this class in `tests/test_arithmetic.py` in the application being tested:
 
 ```python
 from orionis.test import TestCase
@@ -14,9 +18,8 @@ class TestArithmetic(TestCase):
 Run the suite from the project root:
 
 ```powershell
-python reactor test
-python reactor test --start-dir tests/unit --no-panel --verbosity 1
-python reactor test --start-dir tests/test_example.py --no-panel --verbosity 1
+python -B reactor test --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
+python -B reactor test --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
 ```
 
 ## Core concepts
@@ -35,19 +38,18 @@ The method glob applies to short method names, including custom prefixes such as
 
 `reactor test` returns 1 and prints an explicit diagnostic when discovery or filters produce no results. Empty execution is not a successful validation. Nonempty results still distinguish passed, failed, errored and skipped tests; skips are not counted as passes.
 
-### Structured results
-
-`TestResultProcessor` converts successes, failures, errors, skips, expected failures, unexpected successes, and subtest outcomes into `TestResult` entities. A result records status, timing, location, documentation, exception details, traceback, and nearby source code. Optional JSON caching serializes these entities under `storage/framework/cache/testing`.
-
-### Protocol-level MCP tests
-
-`McpTestClient` compiles a server once, sends encoded JSON-RPC messages through `McpDispatcher`, and creates a fresh container scope for each request or stream. `McpTestResponse` exposes the decoded final message plus collected notifications and concise assertions for success and returned text.
+Discovery imports modules on the calling thread, before suite execution
+moves to a worker. It is not a dry run: module-level code and import errors
+are observable. Point discovery at a known public test directory; the core
+CI script's private-directory exclusion is not a general engine filter.
 
 ## Common workflows
 
 ### Test resolved dependencies
 
-Annotate the test method like any application-invoked callable. Orionis resolves the parameter when the runner invokes the case:
+Annotate the test method like any application-invoked callable. The import
+must be available at runtime. For this example configure an isolated test
+cache (such as memory); it writes and deletes a unique key:
 
 ```python
 from uuid import uuid4
@@ -65,47 +67,11 @@ class TestHealth(TestCase):
             await cache.delete(key)
 ```
 
-### Assert an MCP response
-
-```python
-from orionis.test import McpTestResponse
-
-response = McpTestResponse(
-    {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "result": {
-            "content": [{"type": "text", "text": "Hello, Ada"}],
-            "isError": False,
-        },
-    }
-)
-response.assertOk()
-response.assertTextContains("Ada")
-assert response.notifications == ()
-```
-
-### Inspect a structured result
-
-```python
-from orionis.test.entities.result import TestResult
-from orionis.test.enums.status import TestStatus
-
-result = TestResult(
-    id="case-1",
-    name="tests.unit.TestUsers.testCreate",
-    status=TestStatus.PASSED,
-    execution_time=0.012,
-)
-
-payload = result.toDict()
-assert payload["status"] == "PASSED"
-assert payload["execution_time"] == 0.012
-```
-
 ## Configuration
 
-The `testing` configuration entity reads these environment variables:
+The [stock configuration](../../../../config/testing.py) and the typed
+`Testing` entity use these defaults. String paths/patterns must be nonblank,
+flags boolean, and verbosity an allowed integer or `VerbosityMode`.
 
 | Environment variable | Default | Meaning |
 | --- | --- | --- |
@@ -118,11 +84,19 @@ The `testing` configuration entity reads these environment variables:
 
 CLI arguments override the corresponding configured values. `--no-panel` suppresses the Rich start and summary panels independently of per-test verbosity.
 
+Use `--start-dir` (`-s`), `--file-pattern`, `--method-pattern`, `--verbosity`
+(`-v`) and `--fail-fast` (`-f`, pass `1` or `0`). `--fail-fast=0` can override
+a configured `True`. Caching is configured by `testing.cache_results`, not
+a `--cache` flag. For quiet runner output use **both** `--verbosity 0` and
+`--no-panel`; neither option suppresses output from the code under test.
+
 ## Integration with Orionis
 
 `TestingProvider` binds `ITestingEngine` as a singleton and pins the `Test` facade at boot. The `reactor test` command resolves that engine, applies command-line overrides, runs it, and derives the process status from the returned structured results.
 
-`TestCase.mcp()` reuses the already booted application by default. Pass `app=` only when a test deliberately owns another compatible container. This prevents an MCP test client from silently creating a parallel application with different bindings.
+For automated checks, distinguish Reactor's exit status from the
+[engine's result list](results-and-reference.md). For protocol assertions
+or subscription cleanup, see [testing MCP](mcp-testing.md).
 
 ## Isolate test state
 

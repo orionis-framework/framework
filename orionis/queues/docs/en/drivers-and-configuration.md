@@ -1,5 +1,7 @@
 # Choose and configure a backend
 
+[Queues](README.md) · [API reference](api-reference.md) · [Español](../es/drivers-and-configuration.md)
+
 Configure `queue` in `config/queue.py`. `BootstrapQueue` combines `default`, `connections`, `failed`, and `worker`, using entities from `orionis.foundation.config.queue`. A queue connection has a driver and logical channels; it is distinct from a SQL connection name.
 
 ## Compare drivers
@@ -26,13 +28,46 @@ The database driver creates its schema lazily. The `jobs` table contains `id`, `
 | Failures | `QUEUE_FAILED_DB_CONNECTION`, `QUEUE_FAILED_TABLE` | default DB, `failed_jobs` |
 | Worker | `QUEUE_WORKER_CONCURRENCY`, `QUEUE_WORKER_SLEEP`, `QUEUE_WORKER_TIMEOUT`, `QUEUE_WORKER_TRIES`, `QUEUE_WORKER_BACKOFF` | 1, 1 s, 60 s, 3, `(0.0,)` |
 
-Durations are seconds. `tries` includes the first attempt. Effective job timeout must be **strictly below** the connection's `retry_after`. Connection/queue names accept 1–128 alphanumeric characters, dots, hyphens, and underscores, starting alphanumerically. Durations must be finite and nonnegative; timeout/retry_after must be positive and concurrency a positive integer.
+Durations are finite seconds, not booleans. Configured `worker.sleep`,
+`worker.timeout` and `retry_after` must be positive. Backoff is a nonempty
+list or tuple of nonnegative delays; `tries` and concurrency are positive
+integers. `tries` includes the first attempt. Both the worker default and
+the job's effective timeout must be **strictly below** the applicable lease.
+Queue and connection names match `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`.
+SQL table names are unqualified ASCII identifiers starting with a letter
+or underscore.
+
+For example, before `app.create()`, select an independent SQL jobs table
+on the application's default SQL connection. A custom connection name
+needs a recognized `driver`; `default` must name a configured connection.
+
+```python
+def configure_reports(app):
+    app.withConfigQueue(
+        default="reports",
+        connections={"reports": {"driver": "database", "table": "report_jobs",
+                                 "queue": "high", "retry_after": 90.0}},
+        worker={"timeout": 30.0, "tries": 3, "backoff": (1.0, 5.0)},
+    )
+```
 
 Named durable connections must use distinct tables or Redis prefixes. Failed storage must not reuse the jobs table on the same SQL connection. Validation prevents known collisions; it does not replace permissions, environment namespaces, or application separation.
 
+Redis takes `endpoint`, `port` (1–65535), `db` (nonnegative), `password`
+and `prefix`, not a connection URL. Do not put braces in the prefix:
+the driver adds its own queue hash tag to colocate ready, reserved, payload,
+attempt and token keys. Atomic transitions use `EVALSHA`; only `NOSCRIPT`
+triggers one `EVAL` fallback on that node. This handles script-cache loss,
+not arbitrary transport errors or Redis data loss. Server persistence
+and replication remain deployment choices.
+
 ## Failures need SQL even with Redis
 
-The built-in failed-job repository uses the database. It initializes lazily when required; choosing Redis or sync does not remove this requirement for terminal failures. Prepare its connection and permissions before production. Redshift is rejected for database queues and failed-job storage because it does not enforce required unique keys.
+The built-in failed-job repository uses SQL even for Redis and sync jobs.
+It is resolved lazily. Use a database that enforces unique keys, not Redshift.
+The database queue driver checks this capability when constructed; migration
+checks it for *every* target table. Merely resolving the failed-job repository
+is not a compatibility check.
 
 If concurrent schema creation or failed-job insertion fails, recovery checks whether another operation already completed it. If that lookup also raises a database query error, the original creation or insertion error and its cause are preserved; the recovery error is observed through the central failure runtime. An unconfirmed table is not marked ready, and an unconfirmed record is not reported as persisted.
 
@@ -63,9 +98,19 @@ assert failed.hasColumn("traceback")
 
 Database dispatch uses the managed SQL connection and participates in a task-owned [transaction](../../../database/docs/en/transactions.md) on that same connection. Rollback removes the pending message too. Another connection or Redis is outside that SQL unit. There is no general dispatch `afterCommit` API or distributed protocol coordinating these systems.
 
+Submission and consumption differ: do **not** reserve or run a database
+worker inside an existing transaction on its queue connection. Reservation
+raises `QueueStorageError` there so a lease is committed before the handler
+runs. Pre-create tables rather than relying on transactional DDL portability.
+
 The provider registers serializer and manager singletons, discovers jobs, pins `Queue`, and closes owned resources during shutdown. `await Queue.connection(name)` returns a cached driver; `await Queue.close()` closes queue clients without disconnecting shared database services. Application lifecycle should normally own cleanup.
 
-Closing waits for admitted initialization, detaches the cached resources, and attempts every close even if one fails. It preserves the first error and observes secondary errors centrally; caller cancellation waits for owned cleanup. Initialization cannot close its own manager. Stop new work before shutdown: resolution after a snapshot has been detached may create a fresh client, and a later use may reopen services.
+Closing waits for admitted initialization, detaches cached resources and tries
+every close. A cancellation takes precedence among cleanup errors; otherwise
+the first error is raised and secondary errors are reported centrally.
+Caller cancellation waits for owned cleanup. Initialization cannot close
+its own manager. Stop and drain workers first: a later resolution may
+create a fresh driver. Closing is not a permanent ban on new work.
 
 Durations and absolute retry deadlines must have a finite floating-point representation. Oversized integers fail with queue-specific configuration or payload errors rather than an unhandled numeric overflow; finite past deadlines remain valid declarations for the worker to reject as expired.
 

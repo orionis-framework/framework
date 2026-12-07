@@ -1,6 +1,6 @@
 # ruff: noqa: PT009, PT027, S603
 # Use native unittest assertions and run the active interpreter without a shell.
-"""Verify the shared agent guides and their read-only module entry point."""
+"""Verify the bundled guides and manuals and their read-only entry point."""
 
 import re
 import subprocess
@@ -19,6 +19,7 @@ from markdown import markdown
 from orionis.guidelines import __main__ as reader
 
 _ROOT = Path(__file__).resolve().parents[2]
+_SOURCE_PACKAGE = _ROOT / "orionis"
 _PACKAGE = "orionis.guidelines"
 _INDEX = "INDEX.md"
 _MANIFEST_PROBE = """
@@ -53,10 +54,25 @@ sys.addaudithook(guard)
 try:
     run_module("orionis.guidelines", run_name="__main__", alter_sys=True)
 finally:
-    for name in ("orionis.console", "orionis.foundation", "orionis.database", "dotenv"):
+    for name in (
+        "orionis.console", "orionis.foundation", "orionis.database", "orionis.http",
+        "dotenv",
+    ):
         if name in sys.modules:
             raise AssertionError(f"Unexpected reader import: {name}")
 """
+
+
+def component_documents() -> set[str]:
+    """Collect the checkout's distributable docs paths relative to the package."""
+    return {
+        resource.relative_to(_SOURCE_PACKAGE).as_posix()
+        for docs in _SOURCE_PACKAGE.glob("*/docs")
+        if docs.is_dir()
+        for resource in docs.rglob("*")
+        if resource.is_file()
+        and (resource.suffix == ".md" or resource.name == "llms.txt")
+    }
 
 
 def read_guide(*arguments: str) -> subprocess.CompletedProcess[bytes]:
@@ -92,38 +108,55 @@ class TestAgentGuidelines(unittest.TestCase):
             for resource in files(_PACKAGE).iterdir()
             if resource.is_file() and resource.name.endswith(".md")
         }
+        component_links = {f"../{document}" for document in component_documents()}
+        component_indexes = {
+            f"../{resource.relative_to(_SOURCE_PACKAGE).as_posix()}"
+            for resource in _SOURCE_PACKAGE.glob("*/docs/llms.txt")
+        }
+        self.assertTrue(component_indexes)
         self.assertLessEqual({_INDEX, "APPLICATION.md", "CORE.md"}, guides.keys())
         for name, content in guides.items():
             with self.subTest(guide=name):
                 self.assertTrue(content.strip(), name)
                 rendered = markdown(content, extensions=["fenced_code", "tables"])
                 targets = {
-                    url
+                    target.path
                     for url in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', rendered)
-                    if not urlsplit(url).scheme and not urlsplit(url).netloc
+                    if (target := urlsplit(url)).path
+                    and not target.scheme and not target.netloc
                 }
-                self.assertLessEqual(targets, guides.keys())
+                self.assertLessEqual(targets, guides.keys() | component_links)
                 if name == _INDEX:
-                    self.assertEqual(targets - {_INDEX}, guides.keys() - {_INDEX})
+                    self.assertLessEqual(
+                        (guides.keys() - {_INDEX}) | component_indexes,
+                        targets,
+                    )
                 for reference in re.findall(
                     r"<code>((?:orionis|tests|\.github)/[\w./-]+\.\w+)</code>",
                     rendered,
                 ):
                     self.assertTrue((_ROOT / reference).is_file(), reference)
 
-    def testSetuptoolsManifestSelectsEveryGuide(self) -> None:
+    def testSetuptoolsManifestSelectsBundledDocumentation(self) -> None:
         """Evaluate the checkout's actual manifest on an isolated resource tree."""
         package = Path("orionis", "guidelines")
         expected = {
             (package / guide.name).as_posix()
             for guide in (_ROOT / package).glob("*.md")
         }
+        expected.update(f"orionis/{document}" for document in component_documents())
         self.assertIn("orionis/guidelines/INDEX.md", expected)
+        excluded = {
+            "orionis/http/docs/local.env",
+            "orionis/http/default/docs/en/README.md",
+            "tests/docs/llms.txt",
+        }
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / package).mkdir(parents=True)
-            for relative in expected:
-                (root / relative).touch()
+            for relative in expected | excluded:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
             result = subprocess.run(
                 [
                     sys.executable,
@@ -165,15 +198,50 @@ class TestAgentGuidelines(unittest.TestCase):
                 self.assertTrue(separator)
                 self.assertEqual(content, resource.read_text(encoding="utf-8"))
 
+    def testReaderOpensComponentDocsWithoutImportingTheComponent(self) -> None:
+        """Read a summary and its nested Spanish documentation as raw resources."""
+        for name in (
+            "http/docs/llms.txt",
+            "http/docs/es/outbound-client/README.md",
+        ):
+            with self.subTest(document=name):
+                result = read_guide(name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                resource = files("orionis").joinpath(*name.split("/"))
+                self.assertEqual(
+                    result.stdout.decode("utf-8"),
+                    f"Orionis {version('orionis')} | {resource}\n\n"
+                    f"{resource.read_text(encoding='utf-8')}",
+                )
+
     def testReaderRejectsMissingAndNonGuidePaths(self) -> None:
         """Refuse missing guides, parent traversal and the reader's own source."""
-        for name in ("MISSING.md", "../INDEX.md", "__main__.py"):
+        for name in (
+            "MISSING.md",
+            "../INDEX.md",
+            "__main__.py",
+            "http/docs/../__init__.py",
+            "http/docs/../../guidelines/INDEX.md",
+            "http/default/docs/en/README.md",
+            r"http/docs/es\README.md",
+        ):
             with self.subTest(guide=name):
                 result = read_guide(name)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, b"")
                 self.assertTrue(result.stderr.strip())
                 self.assertNotIn(b"Traceback", result.stderr)
+
+    def testReaderReportsMissingComponentDocWithRelease(self) -> None:
+        """Distinguish missing packaged docs from invalid resource paths."""
+        name = "http/docs/MISSING.md"
+        result = read_guide(name)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(
+            f"Orionis {version('orionis')} has no document {name!r}".encode(),
+            result.stderr,
+        )
 
     def testReaderExplainsResourceDecodingFailures(self) -> None:
         """Exercise an unreadable UTF-8 guide without modifying package files."""

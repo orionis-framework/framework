@@ -1,70 +1,82 @@
-# Persistence, reloads, and Env reference
+# Dotenv persistence and reloads
 
-## Public API
+The environment service reads and writes one UTF-8 dotenv file. Use `Env.get()` or `env()` for a process value, and `Env.all()` for a snapshot of the backing file. See the [API reference](api-reference.md) for signatures and return values.
 
-### `Env.get(key, default=None)` and `env(key, default=None)`
+## Select the backing file
 
-Validate the uppercase key and return its parsed process value, or the exact default when absent. `env()` is a thin one-call delegate to `Env.get`.
+The first successful construction of `DotEnv` fixes the resolved path for the process. The default is `.env` in the working directory at that time. An explicit `DotEnv(path)` expands `~`, resolves the path, and creates an empty file when it is missing. Its parent directory must exist. Later calls reuse the singleton and its original path. Choose an explicit path before calling the facade or starting application configuration. Run tests that need separate dotenv files in separate processes.
 
-### `Env.set(key, value, type_hint=None, *, only_os=False)`
+Any first facade call can initialize the service, including `Env.get()` and writes with `only_os=True`. The flag limits the requested write or removal to the process after initialization. [DotEnv implementation](../../core/dot_env.py)
 
-Serializes the value, optionally with an explicit typed prefix. By default it updates `.env`, the file cache, and `os.environ`; `only_os=True` updates only the current process. Success returns `True`. Without a hint, supported values include `None`, strings, scalars, and literal containers; other objects are converted with `str`. An explicit hint requires a value accepted by the type validator.
+## Load values and resolve references
 
-### `Env.unset(key, *, only_os=False)`
+Initialization and `Env.reload()` parse the file once with `python-dotenv`. For interpolation such as `${NAME}`, earlier file entries take precedence over pre-existing process variables. A reference to a later assignment can therefore resolve from the process value that existed before the file was published. The same resolved data populates the file snapshot and the process. File assignments overwrite process entries with the same name. A bare key without `=` appears as `None` in the snapshot and leaves any process entry untouched.
 
-Removes the entry from file/cache and process, or from the process only. Missing valid keys are treated as successfully absent and return `True`; `python-dotenv` may emit an informational message for a missing file entry.
+Set `PYTHON_DOTENV_DISABLED` in the process to `1`, `true`, `t`, `yes`, or `y`, ignoring case, to skip process publication. Initialization and reload still read and parse the file for `all()`. Explicit `set()` and `unset()` still work. Set the switch before loading the file that you want to inspect without publishing.
 
-### `Env.all()` and `Env.reload()`
+`Env.all()` returns a fresh mapping and parses its cached values each time, including nested mutable values. A direct edit to the file becomes visible there after reload. `Env.get()` reads the current `os.environ` and parses that value. To see how defaults and explicit type prefixes are handled, read [typed configuration](typed-configuration.md). [Persistence tests](../../../../tests/environment/test_persistence_regressions.py)
 
-`all()` returns a new dictionary containing parsed file-backed cache values. `reload()` reads and interpolates the file once, validates values for process publication, and uses that snapshot to update the process and rebuild its cache. A reload failure is wrapped by `DotEnv` as `RuntimeError` and propagates, including invalid UTF-8. The facade returns `False` only for `OSError` or `ValueError` escaping initialization or the delegated call.
+## Persist changes or update the running process
 
-### Advanced components
+| Operation | File and snapshot | Process |
+| --- | --- | --- |
+| `Env.set(key, value)` | Writes the serialized value and updates its snapshot entry. | Publishes that same serialized value. |
+| `Env.unset(key)` | Removes the entry and drops it from the snapshot. | Removes the matching process variable. |
+| `set()` or `unset()` with `only_os=True` | Leaves both unchanged after initialization. | Sets or removes the process variable. |
+| `Env.reload()` | Reads the selected file again and replaces the snapshot. | Publishes resolved assignments unless loading is disabled. Retains process keys that have been removed from the file. |
 
-`EnvironmentCaster`, `EnvironmentValueType`, `DotEnv`, and `SecureKeyGenerator` live in their respective subpackages. They are useful for framework integration and tests, but only `Env` and `env` are exported by `orionis.environment`.
+Use `Env.unset()` to remove a key in both places. A missing key is treated as successfully absent, although `python-dotenv` may warn about the missing entry. Removing an assignment in an external editor and reloading only removes it from the snapshot. Pass `only_os=True` to remove the remaining process entry. For a value containing a dotenv reference, `set()` publishes the serialized text immediately and reload evaluates the reference from the file.
 
-## Integration with Orionis
+Framework configuration dataclasses read `Env` during bootstrap. Reloading this module updates the process and file snapshot. Existing application configuration and services continue to use the settings they already loaded. When deploying updated settings, restart the affected processes and apply the project's bootstrap cache invalidation rules. The checkout bootstrap tracks `.env` alongside its configuration sources. Store credentials in a deployment secret store and restrict access to files that contain them. [Bootstrap caching](../../../foundation/docs/en/paths-and-caching.md) · [encryption manual](../../../encrypter/docs/en/README.md)
 
-Framework configuration dataclasses call `Env.get` in their default factories, so environment parsing happens before providers consume normalized config. Application key validation also uses `SecureKeyGenerator` and persists a generated `APP_KEY` through `Env.set` when absent.
+## Verify behavior in a disposable process
 
-Console, HTTP, database, cache, queue, session, mail, logging, view, MCP, and testing configuration all depend on this module. It has no service provider because its singleton facade is usable during early bootstrap.
+Run this example in a fresh Python process. It chooses a temporary file before the first facade call, uses sample values, and restores the original process environment when finished.
 
-## Errors and edge cases
+```python
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-- Public lookup and mutation keys must start with an uppercase letter and contain only uppercase letters, digits, and underscores; invalid keys raise `TypeError` or `ValueError`. File loading retains dotenv's naming rules.
-- Unknown explicit type hints passed to `Env.set` raise `RuntimeError`; incompatible values raise `TypeError` or `ValueError`.
-- Empty unprefixed stored strings parse as `None`; explicit `str:` and `base64:` produce an empty string. Empty numeric payloads are invalid.
-- Typed booleans reject unknown spellings. Invalid numeric, Boolean, container, and Base64 payloads produce conversion errors that omit the supplied value from their messages and normal formatted tracebacks.
-- `base64:` uses strict validation; malformed payloads fail instead of returning undecoded text.
-- Serialized null bytes are rejected before `set` changes the file, cache, or process. File loading validates process entries before publishing them; a failed validation preserves the previous cache and process values.
-- On Windows, `KEY=VALUE` must fit within 32,767 UTF-16 code units, including `=`. This platform limit is checked before persistent writes or publication of a reloaded snapshot; it is not imposed on other platforms.
-- `only_os=True` does not update the file cache, so `get()` can see the value while `all()` does not.
-- Values returned by `all()` are newly collected, but nested mutable values are newly parsed rather than shared cache objects.
-- The module stores secrets as plain `.env` text; Base64 is encoding, not encryption.
+from orionis.environment import Env, env
+from orionis.environment.core.dot_env import DotEnv
 
-## Performance and concurrency
 
-`DotEnv` coordinates its process, file, and cache operations with one class-level `threading.Lock`. File access is synchronous, so async callers should avoid frequent persistent writes on an event-loop hot path. This lock protects callers using the same service in one process; it does not coordinate external file writers or make arbitrary direct `os.environ` changes transactional.
+with TemporaryDirectory() as directory, patch.dict(
+    os.environ,
+    {"ORIONIS_DOC_MODE": "process", "PYTHON_DOTENV_DISABLED": "0"},
+):
+    path = Path(directory) / ".env"
+    path.write_text(
+        "ORIONIS_DOC_MODE=file\n"
+        "ORIONIS_DOC_LABEL=${ORIONIS_DOC_MODE}\n",
+        encoding="utf-8",
+    )
+    DotEnv(str(path))
+    assert env("ORIONIS_DOC_MODE") == "file"
+    assert Env.all()["ORIONIS_DOC_LABEL"] == "file"
 
-File entries are cached for `all()`, typed primitive parsing has a fast path, key validation uses an LRU of 512 names, and type-hint normalization uses an LRU of 64 entries. `get()` still reads `os.environ` so process-only updates remain visible immediately.
+    assert Env.set("ORIONIS_DOC_WORKERS", 4, "int")
+    assert Env.set("ORIONIS_DOC_WORKERS", 8, "int", only_os=True)
+    assert Env.get("ORIONIS_DOC_WORKERS") == 8
+    assert Env.all()["ORIONIS_DOC_WORKERS"] == 4
 
-## Compatibility
+    path.write_text("ORIONIS_DOC_WORKERS=int:4\n", encoding="utf-8")
+    assert Env.reload()
+    assert Env.get("ORIONIS_DOC_WORKERS") == 4
+    assert Env.get("ORIONIS_DOC_MODE") == "file"
+    assert "ORIONIS_DOC_MODE" not in Env.all()
 
-Orionis declares Python 3.14+ and `python-dotenv` 1.2.3+. Persisted path strings use POSIX separators across platforms; collection syntax is Python-literal based rather than JSON.
+    assert Env.unset("ORIONIS_DOC_WORKERS")
+    assert Env.get("ORIONIS_DOC_WORKERS") is None
+```
 
-## Module structure
+## Failure handling and concurrency
 
-| Path | Responsibility |
-|---|---|
-| `facade.py`, `functions.py` | Public `Env` class methods and `env()` helper. |
-| `core/dot_env.py` | File lifecycle, process synchronization, cache, parsing, and locking. |
-| `dynamic/caster.py` | Typed serialization and deserialization. |
-| `enums/value_type.py` | Supported `EnvironmentValueType` values. |
-| `validators/` | Variable-name and type-hint validation with bounded caches. |
-| `key/key_generator.py` | Random Laravel-compatible AES application keys. |
-| `contracts/` | Abstract environment and caster interfaces. |
+- Public lookup and mutation keys follow `[A-Z][A-Z0-9_]*`. File loading accepts dotenv names and checks that process keys are nonempty and contain neither `=` nor NUL before publication.
+- `set()` rejects serialized NUL characters before mutation. On Windows, it also checks that `KEY=VALUE` fits within 32,767 UTF-16 code units, including the equals sign. Loading with process publication enabled validates every assignment before updating the process.
+- `Env.reload()` refreshes the existing singleton. An unreadable or invalid UTF-8 file, or a value that cannot be published, raises `RuntimeError` from the reload operation and leaves the preceding snapshot in place. An `OSError` or `ValueError` escaping initialization or the delegated call makes the facade return `False`. Type conversion errors for stored values can surface later in `get()` or `all()`.
+- A class-level lock serializes service access within one process. Persistent updates use `python-dotenv` to rewrite the file through a same-directory temporary file and replace the destination. Coordinate other processes or external editors separately. File access is synchronous, so keep persistent writes out of frequent event-loop operations.
 
-## Evidence and next steps
-
-[dot_env.py](../../core/dot_env.py) · [key_name.py](../../validators/key_name.py) · [key_generator.py](../../key/key_generator.py)
-
-[Return to the module index](README.md).
+[Module index](README.md) · [Español](../es/operations-and-reference.md)

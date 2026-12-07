@@ -1,23 +1,23 @@
-# Entorno y configuración de proceso
+# Configuración del entorno
 
-## Descripción general
+`Env` y `env()` permiten leer valores tipados del entorno del proceso desde la configuración de una aplicación. Usa `Env.set()` y `Env.unset()` para actualizar el proceso actual y, por defecto, el archivo dotenv seleccionado.
 
-La API del paquete es `Env` junto al helper `env()`. Ambos delegan a un singleton de proceso `DotEnv`. En el primer uso resuelve `.env` desde el directorio actual, lo crea si falta, lo carga en `os.environ` dando precedencia al archivo y conserva sus entradas para `all()`.
+## Por dónde empezar
 
-Los valores pueden usar prefijos explícitos como `int:`, `bool:`, `list:`, `path:` o `base64:`. Los no prefijados aún reconocen nulos, booleanos y literales Python seguros. `EnvironmentCaster` implementa serialización y parsing tipado.
+| Objetivo | Guía |
+| --- | --- |
+| Leer valores predeterminados, usar prefijos de tipo o conservar texto que parece un literal | [Configuración tipada](typed-configuration.md) |
+| Elegir un archivo dotenv, entender la precedencia o aplicar ediciones externas | [Operaciones con dotenv](operations-and-reference.md) |
+| Consultar una importación, firma, valor de retorno o excepción | [Referencia de API](api-reference.md) |
 
-## Requisitos
+## Componentes y requisitos
 
-- Python 3.14 o posterior.
-- `python-dotenv>=1.2.3,<2.0`, instalado por Orionis.
-- Acceso de lectura al `.env` elegido para la carga inicial y `reload`; acceso de escritura para crear el archivo y ejecutar `set` o `unset` persistentes.
-- Claves de consulta y modificación públicas que coincidan con `[A-Z][A-Z0-9_]*`.
+- `Env` y `env()` delegan en una instancia compartida de `DotEnv`. Su primera inicialización correcta fija el archivo, normalmente `.env` en el directorio de trabajo.
+- `Env.get()` lee los valores actuales del proceso. `Env.all()` interpreta las entradas en caché del archivo seleccionado.
+- `EnvironmentCaster` convierte valores tipados. Foundation puede usar `SecureKeyGenerator` para aprovisionar claves de cifrado de la aplicación.
 
-## Recorrido del módulo
+Orionis requiere Python 3.14 o posterior e incluye `python-dotenv`. Consulta el [manifiesto de dependencias](../../../../pyproject.toml) para ver las versiones admitidas. Estas operaciones son síncronas y pueden ejecutarse antes del arranque de la aplicación. Ejecuta los ejemplos de archivo en procesos aislados con un dotenv desechable.
 
-- [Persistencia, recarga y referencia de Env](operations-and-reference.md)
-- [Leer y escribir configuración de entorno](typed-configuration.md)
+Consulta la [configuración de la aplicación](../../../foundation/docs/es/README.md) y la [manual de cifrado](../../../encrypter/docs/es/README.md).
 
-Continúa por: [foundation](../../../foundation/docs/es/README.md) · [encrypter](../../../encrypter/docs/es/README.md).
-
-Los ejemplos funcionan sin iniciar la aplicación ni usar servicios externos. Ejecútalos desde un directorio temporal: incluso la primera operación limitada al proceso inicializa el singleton y carga el `.env` elegido.
+[Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

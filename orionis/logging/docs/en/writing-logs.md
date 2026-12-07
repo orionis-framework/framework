@@ -1,121 +1,100 @@
-# Recording application events
+# Write application logs
 
-The logger records application events in UTF-8 files with one active channel and severity filtering.
+Use `Log` from `orionis.support.facades` in a booted Orionis application, or inject `ILogger` from `orionis.logging.contracts` into a controller, command, or service. The provider registers the shared `Logger` and pins the facade to that instance. Orionis requires Python 3.14 or later and a writable path for the configured file channel.
 
-## Requirements
+## Record an event
 
-- Python 3.14 or newer.
-- A writable application log directory for configured file channels.
-- A valid `logging` configuration mapping, normally built by `config/logging.py`.
-- A booted Orionis application when using `orionis.support.facades.Log`.
+`info()`, `warning()`, `error()`, `debug()`, and `critical()` synchronously accept one string. In application code the following function can receive its logger from the container.
 
-## Quick start
+```python
+from orionis.logging.contracts import ILogger
+from orionis.support.facades import Log
+
+
+def record_invoice(invoice_id: int, logger: ILogger) -> None:
+    logger.info(f"event=invoice_sent invoice_id={invoice_id}")
+
+
+Log.info("event=worker_ready")
+```
+
+Use a stable event name and include the relevant operation or entity identifier. Exclude credentials and other sensitive values before constructing the message. Normalize line breaks in untrusted values to keep one event readable as one log record. Choose the configured threshold according to the channel's intended use. See [channel configuration](rotation-and-lifecycle.md).
+
+## Use standard-library logging
+
+`getLogger()` returns the initialized Python logger for standard features such as parameterized messages, `extra`, and exception tracebacks. Attach a traceback only when its scope and contents are appropriate for that log.
+
+```python
+from orionis.support.facades import Log
+
+native = Log.getLogger()
+native.warning("event=retry_pending attempt=%d", 2, extra={"job_id": 17})
+
+try:
+    int("invalid")
+except ValueError:
+    native.exception("event=quantity_parse_failed")
+```
+
+The record can carry `job_id` in `extra`. Orionis's built-in file format emits the timestamp, level, and message, so an arbitrary extra field is visible only if a formatter includes it. Use the message for identifiers that need to appear in the standard file format. Timestamps use the application timezone.
+
+Orionis uses the process-wide Python logger name `__orionis__`. Its logger level is `DEBUG` and its active handler applies the channel's severity threshold. Propagation to the root logger is disabled. Initializing another Orionis wrapper can replace handlers on the same standard logger. Keep one framework-managed service in a running application, and use standalone instances in isolated scripts or tests.
+
+## Inspect channels before the first write
+
+`getAvailableChannels()` lists names from the retained configuration without creating a handler. `getActiveChannel()` returns `None` before initialization and `getActiveChannels()` returns an empty list. The first severity call or `getLogger()` initializes the configured default channel. Even a severity call whose record falls below the threshold can initialize the handler.
+
+The following standalone example uses a minimal application double and owns its logger and files.
 
 ```python
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
 from orionis.logging import Logger
 
 
-class App:
-    def __init__(self, root: str) -> None:
+class FixtureApp:
+    def __init__(self, root: Path) -> None:
         self.root = root
 
     def config(self, name: str) -> dict:
         assert name == "logging"
         return {
             "default": "stack",
-            "channels": {"stack": {"path": "app.log", "level": "INFO"}},
+            "channels": {"stack": {"path": "events.log", "level": "INFO"}},
         }
 
     def path(self, name: str) -> str:
         assert name == "root"
-        return self.root
+        return str(self.root)
 
 
-with TemporaryDirectory() as root:
-    logger = Logger(App(root))
-    logger.info("Orionis is ready")
-    logger.close()
-    assert "Orionis is ready" in (Path(root) / "app.log").read_text(encoding="utf-8")
-    print(Logger.name)
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    logger = Logger(FixtureApp(root))
+    try:
+        assert logger.getAvailableChannels() == ["stack"]
+        assert logger.getActiveChannels() == []
+        assert logger.getActiveChannel() is None
+        assert not (root / "events.log").exists()
+        assert not logger.switchChannel("unknown")
+        assert logger.getActiveChannel() is None
+
+        logger.debug("event=diagnostic")
+        logger.info("event=service_ready")
+        assert logger.getActiveChannel() == "stack"
+    finally:
+        logger.close()
+
+    lines = (root / "events.log").read_text(encoding="utf-8")
+    assert "event=service_ready" in lines
+    assert "event=diagnostic" not in lines
 ```
 
-## Add logging to a service
+## Choose a channel for the running service
 
-Use `from orionis.support.facades import Log` after application initialization, or inject `ILogger` from `orionis.logging.contracts.logger`. Its synchronous methods accept a single `str` message: `info`, `warning`, `error`, `debug`, and `critical`. Do not add `await` or pass interpolation arguments as with the standard logger.
+Set the startup default in the `logging` configuration, normally through `config/logging.py` or its `LOG_CHANNEL` environment setting. `switchChannel(channel_name)` changes the active handler for the whole service. An unknown name returns `False` without initializing the service. Check the result of a switch because handler setup or teardown can also fail. A successful switch lasts until the next switch, reinitialization, or configuration reload. Choose the default in configuration when the choice needs to survive those boundaries.
 
-Include an operation identifier and a stable event, for example `Log.info("invoice=42 event=sent")`. Retain complete errors only where needed and remove secrets before constructing messages. Automatic redaction, request context, and a JSON formatter are not supplied. User-controlled newlines can make records ambiguous; normalize untrusted data before interpolation.
+Both HTTP handlers and console commands can inject the same service for application events. Reactor uses it to record command outcomes, and the failure handler uses it to report framework errors. The HTTP kernel has its own request printer for debug-mode output. Use the framework lifecycle to release the application-owned logger, and close a directly constructed logger when its owner finishes. See [delivery and shutdown](delivery-and-shutdown.md), the [API reference](api-reference.md), and [failure handling](../../../failure/docs/en/README.md).
 
-For exception tracebacks, obtain the standard logger with `getLogger()` and use its normal APIs, such as `.exception(...)` inside an `except` block. This uses the same file and shared handlers. The Orionis logger disables propagation: root logger handlers do not automatically receive these records.
-
-Every wrapper uses the global name `__orionis__`. Initializing two isolated wrappers in one process can replace each other's handlers; applications should use the provider singleton. Examples with application doubles are isolated scenarios, not a recommendation to create one logger per request.
-
-
-### Logger and channel
-
-`Logger` wraps the standard logger named `__orionis__`, disables propagation, and sets the logger itself to `DEBUG`; the active handler enforces the configured threshold. A channel describes one handler and path policy. Only one channel is active at a time, even though several may be configured.
-
-### Lazy initialization
-
-Constructing `Logger` performs no filesystem work. The first message or `getLogger()` initializes under a lock with double checking. Formatter instances are shared by format/date-format key. `close()` removes and closes every owned handler and resets the wrapper so later use can initialize again.
-
-### Inspect configured channels without opening files
-
-```python
-from orionis.logging import Logger
-
-
-class App:
-    def config(self, name: str) -> dict:
-        return {
-            "default": "stack",
-            "channels": {
-                "stack": {"path": "storage/logs/stack.log", "level": "INFO"},
-                "daily": {
-                    "path": "storage/logs/daily_{suffix}.log",
-                    "level": "WARNING",
-                },
-            },
-        }
-
-
-logger = Logger(App())
-assert logger.getAvailableChannels() == ["stack", "daily"]
-assert logger.getActiveChannel() is None
-logger.close()
-print("configuration inspected")
-```
-
-### Use the application facade
-
-```python
-from orionis.support.facades import Log
-
-Log.info("Request completed")
-Log.warning("Retry budget is low")
-Log.error("Job failed")
-```
-
-## Integration with Orionis
-
-`LoggerProvider` binds `ILogger` to `Logger` as a singleton with alias `x-orionis-ILogger`, then pins `Log` during boot. Failure handling injects `ILogger`; background tasks use the facade to report success/failure. Other framework code can depend on the contract without knowing rotation details.
-
-The standard logger name is shared process-wide. Initializing another Orionis `Logger` closes and replaces handlers on that same logger, so application code should use the provider singleton.
-
-
-
-### `Logger(app)`
-
-- `info(message)`, `error(message)`, `warning(message)`, `debug(message)`, and `critical(message)` forward strings to the standard logger.
-- `getLogger()` returns the configured `logging.Logger` for advanced standard-library features.
-- `switchChannel(name)` replaces the handler and returns whether it succeeded.
-- `reloadConfiguration()` closes handlers, rereads `app.config("logging")`, rebuilds, and records a success message.
-- `close()` releases file handles and permits later lazy reconstruction.
-- `await aclose()` runs cleanup outside the event loop, including draining queued records.
-- `getActiveChannels()` / `getActiveChannel()` report handler-cache state.
-- `getAvailableChannels()` reports names in configuration without initializing I/O.
-
----
-
-[Index](README.md) · [foundation](../../../foundation/docs/en/README.md) · [failure](../../../failure/docs/en/README.md)
+[Logger implementation](../../logger.py) · [Provider](../../provider.py) · [Logger tests](../../../../tests/logging/test_logger.py) · [Module index](README.md) · [Español](../es/writing-logs.md)

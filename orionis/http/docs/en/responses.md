@@ -1,8 +1,8 @@
 # Responses, cookies and downloads
 
-Import `response` from `orionis.http`. It is a shared factory that constructs an independent response on each call. Return responses from controllers; adapters handle headers and ASGI/RSGI delivery.
+Import `response` from `orionis.http`. The shared factory creates a separate response on each call. Return it from a controller and let the ASGI or RSGI adapter handle delivery.
 
-## Choosing a representation
+## Choosing a response
 
 ```python
 import json
@@ -15,11 +15,11 @@ assert json.loads(result.getBody()) == {"id": 7, "status": "created"}
 assert result.getHeader("x-request-id") == ["docs-example"]
 ```
 
-`html()` and `text()` accept text or bytes. `json()` serializes application values and offers options including `indent`, `ensure_ascii` and `default`. `make()` constructs a generic response; set an explicit media type when needed. `noContent()` defaults to 204. HTML responses do not sanitize untrusted HTML: escape external data through the template engine.
+Use `html()` or `text()` for text or bytes. Escape untrusted data before inserting it into raw HTML, or pass it as a template variable with escaping enabled. `json()` serializes values and supports options such as `indent`, `ensure_ascii`, `separators` and `default`. `make()` creates a generic response with an optional media type. `noContent()` defaults to 204.
 
-For a template, use `return await response.view("catalog/index", products=products)` inside your handler; `products` must come from your service. `view()` returns a `PendingView`, so it is not interchangeable with a constructed `Response` until rendering is awaited. See [views](../../../view/docs/en/README.md).
+## Rendering templates
 
-`response.view()` and `View.make()` also accept keyword-only HTTP options: `status_code=200`, `headers=None`, and `background=None`. The background value must be a `BackgroundTask`; it runs after delivery, not during rendering. For example, with an existing `errors/401.html` template:
+`response.view()` returns an awaitable `PendingView`. Await it to get the rendered `HTMLResponse`. The factory and `View.make()` accept `status_code`, `headers` and `background` as keyword-only HTTP options. With an existing `errors/401.html` template, a handler can set the status and a cache policy as follows. [Views](../../../view/docs/en/README.md)
 
 ```python
 from orionis.http import response
@@ -34,9 +34,7 @@ async def unauthorized(ip: str):
     )
 ```
 
-The fluent equivalent is `await response.view("errors.401", ip=ip).withStatusCode(401).withHeaders({"Cache-Control": "no-store"})`. Use `.withBackground(task)` to attach a task, or `.withBackground(None)` to clear it. Options apply first; chained mutations apply afterward in order, with validation when the pending view is awaited. These same methods work on constructed responses and return `self`, validating immediately.
-
-HTTP options are not template variables. To pass a variable named `status_code`, `headers`, `background`, or `context`, use `context={...}`. Additional keyword template variables override that mapping's entries. Custom headers retain the default `X-Orionis-Render: SSR` unless they explicitly replace it, ignoring case.
+`withStatusCode()`, `withHeaders()` and `withBackground()` queue changes that apply in call order after the initial options, with validation when awaited. These methods validate immediately on a constructed response. `withBackground(None)` clears the attached task. Use `context={...}` to pass a template variable named `status_code`, `headers`, `background` or `context`. Other keyword variables override matching keys in that mapping. The rendered response includes `X-Orionis-Render: SSR` unless caller headers override it, regardless of letter case.
 
 ## Redirecting with form state
 
@@ -44,25 +42,19 @@ HTTP options are not template variables. To pass a variable named `status_code`,
 from orionis.http import response
 
 result = (
-    response
-    .redirect("/settings", status_code=303)
+    response.redirect("/settings", status_code=303)
     .withFlash("notice", "Preferences saved")
     .withInput({"theme": "dark"})
 )
 assert result.getStatusCode() == 303
+assert result.getHeader("location") == ["/settings"]
 ```
 
-The web application applies this data to its session. `withErrors()` accepts normalizable errors. Without session middleware there is no persistent flash lifecycle. Redirect destinations must be trusted; `redirect` does not replace origin checks for user-supplied URLs.
+`withFlash()`, `withInput()` and `withErrors()` attach values for the web session middleware to persist. `withInput()` filters old input before flashing, and `withErrors()` accepts a mapping or a normalizable exception. Flash survives the redirect when the application uses the session middleware. Use a trusted destination or validate user-supplied URLs before passing them to `redirect()`. [Sessions](../../../session/docs/en/README.md)
 
-## Headers and cookies
+## Setting headers and cookies
 
-`setHeader()` replaces a header's values; `addHeader()` appends one. `withHeaders(mapping)` replaces the supplied names while preserving unrelated headers and returns the response for chaining. `getHeader()` returns a list or `None`; lookups ignore case. Do not insert newlines in names or values. `withCookie()` supports chaining; `setCookie()` returns `None`.
-
-Pass a `datetime` as `expires` to `setCookie()` or `withCookie()` to set a cookie deadline. An offset-less `datetime` uses the timezone from `config/app.py`. The `Expires` header represents that instant in GMT.
-
-Outgoing headers reject invalid field-name tokens and unsafe control characters before transport emission, including mutations through returned header lists and template copies. Horizontal tabs and Latin-1 field values remain accepted.
-
-Built-in response types initialize standard metadata directly where possible, without sharing mutable headers between responses. Custom headers keep their existing precedence, including redirect and file metadata overrides. Subclasses still use their header hooks during construction; JSON serialization and stream consumption remain unchanged.
+`setHeader()` replaces the values for a name, `addHeader()` appends a value and `withHeaders(mapping)` replaces multiple names without changing unrelated headers. Header matching is case-insensitive. `getHeader()` returns a list of values or `None`. Change values through the header methods. Invalid names and unsafe control characters are rejected, including when a returned list is modified and later emitted by the adapter. Explicit headers can override built-in metadata such as a redirect location or file content type.
 
 ```python
 from orionis.http import response
@@ -76,23 +68,24 @@ result = response.text("saved").withCookie(
     max_age=3600,
 )
 result.deleteCookie("obsolete", path="/")
-assert result.hasHeader("set-cookie")
+assert len(result.getHeader("set-cookie")) == 2
 ```
 
-Delete a cookie using the same `path` and `domain` used to create it. `Secure`, `HttpOnly`, `SameSite` and `Partitioned` control emitted attributes; browser acceptance is client-dependent. Use [sessions](../../../session/docs/en/README.md) for sensitive application state stored on the server.
+`withCookie()` returns the response and `setCookie()` returns `None`. A timezone-naive `datetime` passed as `expires` uses the application timezone, and the expiry is serialized in GMT. Use the same `path` and `domain` to delete a cookie. `secure`, `http_only`, `same_site` and `partitioned` control emitted attributes, and the client applies its acceptance rules.
 
-## Files and safe reuse
+## Serving files and reusing responses
 
-`response.file(path, media_type=..., filename=...)` verifies an existing regular file and delivers it as a stream. `download(path, filename=...)` adds attachment disposition. Resolve paths from authorized identifiers rather than arbitrary client paths. Adapters support one byte interval per request, not automatic conditional-request handling. A file can disappear between construction and reading.
+`response.file(path, media_type=..., filename=...)` checks for a regular file and prepares it for delivery. `response.download(path, filename=...)` adds attachment disposition. Resolve paths from authorized identifiers. The file may disappear between response construction and delivery. Both adapters return 206 for a valid single byte range. An invalid, unsatisfiable or multiple range falls back to the full response, and the adapters do not evaluate conditional request headers automatically.
 
-`ResponseTemplate` retains encoded content and base headers and creates independent responses with `make()`. Do not reuse one mutable response across requests. `background` work runs after delivery and cleanup; it is not a durable queue and does not guarantee execution after process failure.
-
+`ResponseTemplate` stores encoded content and base headers and creates independent responses with `make()`. Construct a fresh response or use a template for each request. Attached `BackgroundTask` work is awaited after successful response dispatch and stream cleanup. Use a durable job system for work that must survive a process restart. [Background tasks](../../../background/docs/en/README.md)
 
 ```python
 from orionis.http import ResponseTemplate
 
 template = ResponseTemplate(
-    "ready", headers={"X-Service": "catalog"}, media_type="text/plain"
+    "ready",
+    headers={"X-Service": "catalog"},
+    media_type="text/plain",
 )
 first = template.make()
 second = template.make()
@@ -101,4 +94,4 @@ assert not second.hasHeader("X-Request-ID")
 assert first.getBody() == second.getBody() == b"ready"
 ```
 
-Evidence: [factory](../../factory.py), [responses](../../responses.py), [files and ranges](../../adapters/response/files.py). Tests: [responses](../../../../tests/http/test_response.py), [transport](../../../../tests/http/adapters/test_response_transport.py), [reuse](../../../../tests/http/test_response_performance.py). Continue with [streaming](streaming-and-sse.md).
+See the [HTTP API reference](api-reference.md), [responses](../../responses.py), [factory](../../factory.py), [range selection](../../adapters/response/ranges.py) and [streaming and SSE](streaming-and-sse.md). Tests cover [responses](../../../../tests/http/test_response.py), [transport](../../../../tests/http/adapters/test_response_transport.py) and [reuse](../../../../tests/http/test_response_performance.py).

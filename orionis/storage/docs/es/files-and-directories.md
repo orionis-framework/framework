@@ -1,15 +1,6 @@
 # Guardar archivos y recorrer directorios
 
-Storage permite guardar contenido y trabajar con archivos mediante el mismo contrato async en discos locales, efímeros o cloud.
-
-## Requisitos
-
-- Python 3.14 o posterior.
-- Aplicación iniciada y configuración `filesystems` para la fachada.
-- Directorio escribible para local.
-- SDK/credenciales opcionales para S3 (`boto3`), Azure (`azure-storage-blob`) o GCS (`google-cloud-storage`).
-
-
+[Índice de Storage](README.md) · [Referencia de API](api-reference.md) · [English](../en/files-and-directories.md)
 
 ## Inicio rápido
 
@@ -34,7 +25,12 @@ asyncio.run(example())
 
 ## Guardar un resultado de negocio
 
-Después de generar un reporte, decide un disco y una ruta lógica estable. En una aplicación iniciada llama primero `await Storage.pin()` y luego usa `await Storage.disk("local").put("reports/42.txt", content)`. `disk()` es síncrono; `put()` es async y devuelve un `File`. Conserva ese objeto o su `path()` para futuras operaciones. La ruta no contiene el directorio físico ni credenciales del proveedor.
+Después de generar un informe, elige un disco y una ruta lógica estable.
+En una aplicación iniciada, fija la [fachada Storage](disks-and-drivers.md)
+antes de usar sus selectores síncronos o inyecta `IStorageManager`.
+`await disk.put("reports/42.txt", content)` devuelve un `IFile`. Para
+volver a abrir el mismo archivo, conserva **el nombre del disco y la ruta
+lógica**, no una ruta propia de la máquina ni una URL temporal.
 
 `disk.file(path)` y `disk.directory(path)` solo crean referencias; no verifican existencia. `await file.exists()` sirve para presentación, pero una comprobación seguida de lectura puede tener carreras: captura `StorageFileNotFoundException` en la lectura que importa. No se incluye una transacción que englobe base de datos y almacenamiento. Si publicas una fila y un archivo, diseña limpieza/compensación cuando una operación falle.
 
@@ -58,10 +54,6 @@ Después de generar un reporte, decide un disco y una ruta lógica estable. En u
 `FileInfo` incluye `path`, `size`, `lastModified`, `visibility`, `mimeType`, `createdAt`, `etag`, `checksum` y `url`. Los campos opcionales pueden ser `None`; el ETag cloud no garantiza ser un MD5 del contenido completo. Consultar `info()` puede requerir leer contenido para calcular checksums: si solo necesitas tamaño, pide ese dato.
 
 
-### Discos, archivos y directorios
-
-Un disco es un límite de driver nombrado. `file`/`directory` normalizan de inmediato sin I/O. Las conveniencias delegan a objetos de dominio para mantener comportamiento consistente.
-
 ### Rutas relativas seguras
 
 Las rutas usan `/`, ignoran vacío/`.` y resuelven `..` internos; rechazan escape de raíz, null, dos puntos y target file vacío. Local resuelve las rutas dentro de su raíz durante la operación nativa y rechaza escapes por enlaces simbólicos o junctions de Windows. Los listados recursivos no entran en junctions. Los archivos del usuario terminados en `.tmp` siguen visibles; solo se ocultan los nombres reservados `.<16 dígitos hexadecimales>.tmp` del staging interno.
@@ -75,11 +67,15 @@ Para una aplicación ubicada en `/var/www/orionis` con el disco `local` configur
 ```python
 from orionis.support.facades import Storage
 
-file = Storage.disk("local").file("logs/app.log")
-file.path()  # logs/app.log
-file.absolutePath()  # /var/www/orionis/storage/logs/app.log
-file.relativePath()  # storage/logs/app.log
+
+async def log_paths():
+    await Storage.pin()
+    file = Storage.disk("local").file("logs/app.log")
+    return file.path(), file.absolutePath(), file.relativePath()
 ```
+
+Con esa configuración los tres resultados en Linux son `logs/app.log`,
+`/var/www/orionis/storage/logs/app.log` y `storage/logs/app.log`.
 
 `absolutePath()` usa los separadores nativos en Windows; `relativePath()` usa `/`. Ambos conservan la protección del driver local contra escapes de la raíz del disco. Un disco configurado fuera del proyecto puede producir segmentos `..` iniciales en `relativePath()`; una ruta en otra unidad de Windows lanza `StoragePathException` porque no existe una ruta relativa entre ambas unidades.
 

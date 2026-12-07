@@ -1,28 +1,15 @@
 # Schemas and validation
 
-## Overview
+[Module overview](../README.md) · [Español](../es/README.md) · [Agent index](../llms.txt)
 
-An Orionis `Schema` is a `msgspec.Struct` processed by `SchemaMeta`. Fields use ordinary Python annotations; `Annotated`—aliased as `Field`—attaches constraints, rules, documentation, and custom messages. The metaclass compiles structural constraints and prebuilds rule plans when the class is created, keeping successful validation paths small.
+1. [Declare a schema](declaring-schemas.md): field aliases, omission vs. null, structural checks and opt-in coercion.
+2. [Look up constraints and metadata](constraints-and-reference.md): public entry points, signatures, error codes and implementation map.
+3. [Apply rules](application-rules.md): the 39 bundled rules, custom predicates, file ownership, DNS and SQL checks.
+4. [Validate and handle errors](validation-and-errors.md): nested failures, response validation and an executable order example.
 
-The package separates declaration from validation. Direct construction trusts already typed Python values under `msgspec` constructor semantics. `await orionis.schemas.validator.Schema.validate(payload, schema)` converts untrusted payloads and raises an Orionis `ValidationException` containing field-indexed failures. Validation has one entry point and is always asynchronous, including schemas without custom rules.
+Python 3.14+ and `msgspec` are required. Pure validation needs no application
+bootstrap or separate schema configuration. Choose I/O rules deliberately:
+`Unique` needs a configured SQL connection, `ActiveUrl` resolves a host, and
+upload rules may read the caller's file. The examples identify those boundaries.
 
-## Requirements
-
-- Python 3.14 or newer; schema compilation relies on deferred annotation evaluation.
-- Explicit imports from `fields`, `constraints`, `metadata`, `rules`, `validator`, and `exceptions` for advanced features; the package root deliberately exports only `Schema`.
-- A booted database connection for `Unique`, and network/file context for rules that perform those checks.
-
-## Module learning path
-
-- [Constraints, metadata, and reference](constraints-and-reference.md)
-- [Declaring schemas and converting data](declaring-schemas.md)
-- [Application rules and validation with I/O](application-rules.md)
-- [Validation, errors, and integration](validation-and-errors.md)
-
-Continue with: [http](../../../http/docs/en/README.md) · [database](../../../database/docs/en/README.md) · [mcp](../../../mcp/docs/en/README.md).
-
-Examples that require bootstrap, a request, or external services state that context.
-
-## Bounded execution and performance
-
-Rule plans use a process-local LRU capped at 1,024 schema types. Evicted types can be collected; their plans are rebuilt on subsequent use. Recursive child-plan warming is guarded and concurrent compilation is serialized. This changes retention, not validation rules, errors or serialization.
+Related modules: [HTTP](../../../http/docs/en/README.md) · [Database](../../../database/docs/en/README.md) · [Realtime](../../../realtime/docs/en/README.md) · [MCP](../../../mcp/docs/en/README.md).

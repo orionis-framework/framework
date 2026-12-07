@@ -1,0 +1,77 @@
+# orionis.database
+
+> Orionis Framework's SQL execution and schema lifecycle module. It manages named connections, ORM plan compilation, transactions, schema definitions, migrations, and seeders. Requires Python 3.14 or later. SQLite is included in the base installation.
+
+### Architecture
+
+- `ConnectionManager` translates the application's `database` configuration into cached connections indexed by name. `Connection` opens its engine lazily and owns query execution, catalog reflection, and task-local transaction state.
+- `SQLCompiler` translates ORM plans and table definitions into SQLAlchemy Core statements. The configured dialect determines SQL generation and access to backend features. The public connection API stays async when a supported driver needs threaded execution.
+- The application binds `IConnectionManager` and exposes the ORM gateway through `DB`. Its transient schema service builds tables from `Blueprint`, a versioned `TableDefinition`, or a concrete model's current metadata. `Migrator` and `SeederRunner` discover files and maintain histories on the chosen connection.
+
+### Public entry points
+
+- Import `Connection`, `ConnectionManager`, `Transaction`, `SQLCompiler`, `Migration`, `Migrator`, `Seeder`, `SeederRunner`, and database exceptions from `orionis.database`. Import connection contracts from `orionis.database.contracts`, `InsertResult` from `orionis.database.entities`, and `Blueprint` from `orionis.database.schema`.
+- Import `DB` and `Schema` from `orionis.support.facades` in a booted application. `DB.connection(name)` selects an ORM gateway synchronously after boot. `DB.table(name)` builds a row query. Await SQL execution. Use `async with Schema.create(name) as table:` or `schema = await Schema.connection(name)` to select a schema connection explicitly.
+- On a direct `Connection`, use `await select(query, bindings=None)` for rows, `await execute(sql, bindings=None)` for the driver row count, or `await statement(sql, bindings=None)` for a success flag. `insert()`, `update()`, `delete()`, and `scalar()` take ORM plans. Own `await disconnect()` in standalone programs.
+- Use `async with connection.transaction():` or `async with DB.transaction(name):`. For manual control, direct connections start with `await begin()` and the facade starts with `await DB.beginTransaction(name)`.
+- Implement async `Migration.up()` and `down()` or `Seeder.run()`. Apply them with `await migrator.migrate(connection=...)` or `await runner.seed(connection=...)`. Import `MigrationEvents` from `orionis.database.migrations.events` or the `SeederEvents` alias from `orionis.database`.
+
+### Operational rules for coding agents
+
+- Use named SQL parameters such as `:name` with bindings for data values, and fixed or allowlisted identifiers. Raw SQL uses the exact identifiers provided. Render `toSql(..., literal_binds=True)` only for controlled diagnostics.
+- Use the typed settings for the chosen driver and review the connection guide before changing environment options. Driver fields build the SQLAlchemy URL. A configured `DB_URL` alone does not select the database. Optional extras are `mysql`, `pgsql`, `oracle`, `sqlserver`, and `redshift`.
+- Keep transaction work on the same connection and owning task. Nested scopes use savepoints where supported. Redshift rejects nested transactions and its declared key constraints cannot support tracked seeding. Cancellation after commit has been requested can leave committed data.
+- Choose an explicit connection when the operation must bypass the contextual migration or seeder connection. Keep deployed migration and seeder file stems stable. Keep each migration reversible for the target backend and serialize deploy-time migration runs per connection.
+- Prefer a stable, versioned `TableDefinition` in historical migrations. Verify types and DDL behavior for the target dialect. An existing table can satisfy conditional creation without confirming that its schema matches.
+- Prefer public connection, schema, and ORM interfaces. Consult the API reference before generating code that depends on driver-specific result values, schema modifiers, or migration options.
+
+### Minimal SQLite example
+
+```python
+import asyncio
+
+from orionis.database import Connection
+
+
+async def main() -> None:
+    database = Connection("example", {"driver": "sqlite", "database": ":memory:"})
+    try:
+        await database.statement(
+            "CREATE TABLE messages (id INTEGER PRIMARY KEY, body TEXT NOT NULL)"
+        )
+        async with database.transaction():
+            await database.execute(
+                "INSERT INTO messages (body) VALUES (:body)",
+                {"body": "Hello, Orionis"},
+            )
+        rows = await database.select(
+            "SELECT body FROM messages WHERE id = :id",
+            {"id": 1},
+        )
+        assert rows == [{"body": "Hello, Orionis"}]
+    finally:
+        await database.disconnect()
+
+
+asyncio.run(main())
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Architecture, prerequisites, and recommended entry points.
+- [Connections](en/connections.md): Driver configuration, named connections, bindings, and results.
+- [Transactions](en/transactions.md): Task ownership, savepoints, cleanup, and cancellation.
+- [Schemas](en/schema.md): Blueprints, constraints, and stable table definitions.
+- [Migrations and seeders](en/migrations-and-seeders.md): CLI options, discovery, histories, and reversal.
+- [Dialects and production](en/dialects-and-production.md): Backend differences, Redshift, and diagnostics.
+- [API reference](en/api-reference.md): Imports, signatures, defaults, and exceptions.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Arquitectura, requisitos y puntos de entrada.
+- [Conexiones](es/connections.md): Configuración por driver, conexiones con nombre, parámetros y resultados.
+- [Transacciones](es/transactions.md): Tarea propietaria, savepoints, limpieza y cancelación.
+- [Esquemas](es/schema.md): Blueprints, restricciones y definiciones estables de tablas.
+- [Migraciones y seeders](es/migrations-and-seeders.md): Opciones de consola, descubrimiento, historial y reversión.
+- [Dialectos y producción](es/dialects-and-production.md): Diferencias entre motores, Redshift y diagnóstico.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, valores predeterminados y excepciones.

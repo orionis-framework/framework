@@ -1,72 +1,51 @@
-# Despliegue, diagnóstico y referencia de Application
+# Despliegue y diagnóstico
 
-## API pública
+Configura el arranque y el entorno de la aplicación antes de iniciar un worker. El [ciclo de vida](application-lifecycle.md) explica la preparación y el cierre. La [referencia de API](api-reference.md) reúne los métodos y contratos.
 
-### `Application(base_path=Path.cwd())`
+## Resolver el inicio del servidor
 
-`orionis.Application` es singleton thread-safe por subclase concreta. `Application.current()` devuelve instancia existente sin crear. Propiedades exponen rutas, inicio, caché compilada, health, readiness, debug/producción y mantenimiento.
+El comando `orionis serve` prepara un inicio de Granian para desarrollo. Su interfaz predeterminada es RSGI. Usa `--interface asgi` para ASGI. Las opciones explícitas `--host` y `--port` prevalecen sobre los ajustes de aplicación cuando existen. Si faltan esos valores, el puerto es 8000 y el host es `127.0.0.1` en desarrollo o `0.0.0.0` en producción. El comando usa el punto de importación registrado por la aplicación y monta el disco público si su directorio existe. [Comando serve](../../../console/commands/serve/serve.py) · [Opciones de inicio](../../../console/commands/serve/launch.py)
 
-### Métodos de bootstrap
+Usa `--export` para imprimir el comando resuelto sin abrir un socket. La recarga de desarrollo observa las rutas de invalidación del arranque existentes o la raíz de aplicación si faltan. El modo producción y `--no-reload` desactivan la recarga automática. [Referencia de comandos](../../../console/docs/es/built-in-commands.md)
 
-- `compile(path=None, invalidation_paths=None)` activa caché de bootstrap.
-- `withRouting(api, web, console, health, ai, websocket=...)` registra archivos validados.
-- `withProviders(*classes)` y `withMiddleware(*classes)` registran extensiones.
-- `withExceptionHandler(cls)` y `withScheduler(cls)` reemplazan defaults.
-- `withConfigApp/Auth/Cache/Http/Database/Filesystems/Logging/Mail/Mcp/Queue/Session/Testing(**values)` aporta overrides.
-- `withConfigPaths(**paths)` resuelve el mapa completo.
-- `on(lifespan, *callbacks, runtime=None)` registra hooks globales o específicos.
+```shell
+uv run --locked orionis serve --interface asgi --host 127.0.0.1 --port 8000 --no-reload --export
+uv run --locked orionis serve --interface rsgi --host 127.0.0.1 --port 8000 --no-reload --export
+```
 
-`with...` y `on(...)` retornan la aplicación para encadenar. La configuración bootstrap rechaza cambios tras creación; `on(...)` sigue admitiendo callbacks de ciclo de vida porque no se cachean. `compile(...)` devuelve `None` y requiere una instrucción independiente. En hit válido de caché compilada, la metadata cacheada prevalece y registros/configuraciones bootstrap se vuelven no-op intencionalmente.
+## Ejecutar la aplicación HTTP bajo un supervisor
 
-### Métodos runtime
+Configura el entorno y el modo de depuración antes de arrancar los workers. Ajusta los hosts permitidos y la confianza en cabeceras reenviadas según los proxies reales. Mantén el mismo `APP_KEY` entre los workers que comparten datos cifrados. [Configuración de app](../../../../config/app.py) · [Ajustes de hosts y proxies](../../../http/docs/es/middleware-and-security.md) · [Configuración de la clave](../../../encrypter/docs/es/README.md)
 
-`create()` registra/configura síncronamente. `boot()` prepara providers async para procesos headless. `handleCommand(args=None)` ejecuta kernel CLI dentro de hooks. `config()`, `path()` y `routingPaths()` exponen config runtime, rutas bootstrap inmutables y listas descongeladas.
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+```
 
-`getExceptionHandler()` y `getScheduler()` construyen perezosamente clases configuradas tras creación. Métodos heredados del contenedor aportan binding, resolución, scopes e invocación.
+Con el arranque del checkout, Granian importa `bootstrap.app:app` desde la raíz del proyecto. Este ejemplo usa ASGI y escucha en loopback para un proxy local o una prueba básica. Usa `--interface rsgi` para el adaptador RSGI de Granian. Si la aplicación cambió el punto de importación o sirve el disco público mediante Granian, usa los valores que muestra `serve --export` en el supervisor. [CLI y opciones de despliegue de Granian](https://github.com/emmett-framework/granian#readme) · [Arranque del checkout](../../../../bootstrap/app.py)
 
-### `Directory`
+```shell
+uv run --locked python -B -m granian --interface asgi --host 127.0.0.1 --port 8000 --no-reload bootstrap.app:app
+```
 
-`Directory(app)` toma una instantánea de `app.path()` y ofrece métodos como `root()`, `appModels()`, `databaseMigrations()`, `resourcesViews()` y `storageLogs()`. Reemplazar luego el mapa no cambia el snapshot.
+El servidor HTTP controla el arranque y el cierre. Dale tiempo para dejar de aceptar trabajo y ejecutar los hooks de cierre antes de sustituir un worker. El arranque puede reutilizar la configuración compilada. Actualiza o invalida instantáneas desactualizadas cuando cambie la configuración y protege la caché como parte de la configuración de aplicación. [Ciclo de vida](application-lifecycle.md) · [Rutas y caché](paths-and-caching.md)
 
-## Errores y casos límite
+## Comprobar salud, mantenimiento y trabajo en segundo plano
 
-- `config`, `path`, flags, handler y scheduler rechazan uso previo a creación donde corresponde.
-- Mutar bootstrap tras creación lanza `RuntimeError`; clases provider/middleware/handler/scheduler inválidas lanzan `TypeError`.
-- Routing rechaza archivos faltantes, tipos inválidos y archivos sin import de fachada permitido.
-- Entidades inválidas detienen creación con su error original, envuelto solo cuando discovery lo requiere.
-- La aplicación es singleton por subclase: argumentos posteriores no reinicializan una instancia existente.
-- Config runtime es mutable y mappings retornados están vivos; `resetRuntimeConfig()` restaura baseline.
-- Claves de path/routing desconocidas retornan `None`; health predeterminado es `/up`.
-- Marcador de mantenimiento corrupto/ilegible activa mantenimiento deliberadamente.
+La ruta integrada de salud es `/up` por defecto y se puede cambiar con `withRouting(health=...)`. Su respuesta es 200 fuera de mantenimiento y 503 en mantenimiento. Usa una sonda que corresponda a la ruta configurada y añade una comprobación específica si la disponibilidad depende de un servicio externo. `orionis down` y `orionis up` cambian el marcador de mantenimiento. Un marcador corrupto o ilegible se interpreta como mantenimiento. [Respuesta de salud](../../../http/default/responses.py) · [Comandos de mantenimiento](../../../console/docs/es/built-in-commands.md)
 
-## Rendimiento y concurrencia
+Ejecuta los comandos persistentes de colas y del planificador como procesos supervisados separados cuando la aplicación los use. `orionis queue:work` consume trabajos desde la conexión de cola seleccionada y `orionis schedule:work` ejecuta las tareas programadas. Configura sus almacenes antes de iniciarlos. Los servidores MCP sobre STDIO usan `orionis mcp:start NAME`. Los mensajes de protocolo se envían a stdout. [Workers de cola](../../../queues/docs/es/workers-and-failures.md) · [Tareas programadas](../../../console/docs/es/task-scheduling.md) · [Transportes MCP](../../../mcp/docs/es/transports-and-configuration.md)
 
-Modo compilado guarda bootstrap en `FileBasedCache` e invalida por archivos/directorios. Providers y entidades core usan imports lazy. Claves dot notation usan LRU de 256; flags producción/debug se precalculan.
+## Diagnosticar problemas de ejecución
 
-Boot de providers e inicialización de kernels CLI/HTTP usan locks async para compartir un startup. Mantenimiento usa lock de hilo. Scopes/resolución son context-local, pero no hay garantía sobre estado mutable entre loops o hilos arbitrarios.
+| Síntoma | Comprobación |
+| --- | --- |
+| La consola no puede importar la aplicación | Ejecuta el comando desde la raíz y verifica el módulo `bootstrap.app` y su exportación `app`. |
+| El punto de importación o la dirección no coinciden con el despliegue | Revisa `serve --export` y el directorio de trabajo, la interfaz y las opciones del supervisor. |
+| Los proveedores están preparados y HTTP aún no está disponible | Revisa el arranque del kernel por separado de `app.areProvidersBooted`. `app.isHttpReady` requiere ambas fases. |
+| Falta un cambio de configuración o de rutas | Revisa las rutas de invalidación y el [estado de la caché compilada](paths-and-caching.md). |
+| HTTP devuelve una respuesta de mantenimiento | Comprueba la configuración de aplicación y el marcador compartido de mantenimiento. |
 
-Monitoreo opcional de desconexión HTTP usa cola ASGI limitada —ocho mensajes y uno retenido por productor— o watcher RSGI, cancelando trabajo al desconectar. WebSockets omiten ese monitoreo de body.
+Los bloqueos asíncronos coordinan la preparación simultánea de proveedores y kernels dentro del bucle de servicio. Los ámbitos de petición son locales al contexto. Mantén el estado mutable en su entorno de ejecución propietario cuando uses varios hilos o bucles. El monitoreo opcional de desconexión HTTP usa una cola ASGI limitada a ocho mensajes y uno retenido por el productor, o un monitor RSGI. Puede cancelar trabajo HTTP cuando se desconecta el cliente. El despacho WebSocket omite ese monitor del cuerpo. [Implementación de Application](../../application.py) · [Ciclo de la petición HTTP](../../../http/docs/es/request-lifecycle.md)
 
-## Compatibilidad
-
-Foundation apunta a Python 3.14+ e implementa ASGI HTTP/WebSocket/lifespan, Granian RSGI y Reactor CLI.
-
-## Estructura del módulo
-
-| Área | Responsabilidad |
-|---|---|
-| `application.py` | Bootstrap, protocolos, kernels, providers, routing, config, rutas, mantenimiento. |
-| `contracts/` | Interfaces `IApplication` e `IDirectory`. |
-| `directory.py`, `core_paths.py` | Snapshot de rutas y árbol predeterminado. |
-| `config/` | Entidades congeladas, enums, normalización y helpers de entorno. |
-| `core_config.py` | Defaults core independientes construidos perezosamente. |
-| `core_providers.py`, `core_kernels.py` | Clases provider lazy y metadata de kernels. |
-| `core_exception_handler.py`, `core_scheduler.py` | Metadata de extensiones predeterminadas. |
-| `enums/` | `Lifespan` y `Runtime`. |
-| `lifespan/` | Paneles debug y resumen de uptime. |
-
-## Fuentes y siguientes pasos
-
-[application.py](../../application.py) · [application.py](../../contracts/application.py) · [core_providers.py](../../core_providers.py)
-
-[Volver al índice del módulo](README.md).
+[Índice del módulo](README.md)

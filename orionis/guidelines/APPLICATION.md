@@ -1,5 +1,26 @@
 # Working on an Orionis application
 
+## Establish context before editing
+
+1. Read the project's instructions, dependency manifest and lockfile, then
+   confirm the selected interpreter and Orionis release. Use the reader in
+   [the index](INDEX.md) to open the relevant `llms.txt` and the task-specific
+   topic or API reference. Use the examples and public imports from that same
+   release. Use this application's bootstrap and tests to verify that the
+   relevant features are enabled.
+2. Trace the feature from its registered entry point through the affected
+   configuration, services and tests. Check whether it runs in an HTTP request,
+   a command, a scheduler, a worker or another runtime. Read only the component
+   guides on that path. For injected request bodies, see
+   [Requests and validation](../http/docs/en/requests-and-validation.md) and
+   [Validation and errors](../schemas/docs/en/validation-and-errors.md).
+   For transactional model writes, see [Querying](../orm/docs/en/querying.md)
+   and [Transactions](../database/docs/en/transactions.md).
+3. Check the documented signature, whether to await it, its return and error
+   behavior, and the scope or configuration it requires. Use the project's
+   established public imports and patterns where they agree with the selected
+   release. State any unresolved mismatch rather than inventing an API.
+
 ## Bootstrap and configuration
 
 Read the application's `bootstrap/app.py` to find its registered route files,
@@ -7,6 +28,10 @@ providers, middleware and scheduler. Extend the registrations used by that
 application. For example, a worker skeleton registers console routes, while a
 web application may register both API and browser routes. Use `app.path(...)`
 when a component needs an application directory that bootstrap can override.
+Use checked-in config and fixtures to understand the application's defaults.
+Verify driver, route and provider availability in the project. See
+[Application lifecycle](../foundation/docs/en/application-lifecycle.md) and
+[Configuration](../foundation/docs/en/configuration.md).
 
 Use the application's typed configuration for service options. The stock
 `config/app.py` resolves the IANA timezone into `app.timezone`. In booted
@@ -33,8 +58,8 @@ Use a service provider's synchronous `register()` to declare bindings and its
 asynchronous `boot()` for initialization after registration. Choose the lifetime
 for the data the service owns. Resolve request-scoped services in the active
 scope and keep them out of process-wide singletons. See
-`orionis/container/docs/en/providers-and-facades.md` and
-`orionis/container/docs/en/scopes-and-concurrency.md` in the core checkout.
+[Providers and facades](../container/docs/en/providers-and-facades.md) and
+[Scopes and concurrency](../container/docs/en/scopes-and-concurrency.md).
 
 ## Persistence and queued work
 
@@ -42,25 +67,27 @@ scope and keep them out of process-wide singletons. See
   a mapped `User` model, `await User.query().where("active", True).get()`
   returns model instances. The equivalent `DB.table(...)` query returns rows.
   Use builder parameters for input values. Run operations that share a
-  transaction in its owning task and on its connection. See
-  `orionis/orm/docs/en/querying.md` and `orionis/database/docs/en/transactions.md`.
+  transaction in its owning task and on its connection.
 - Use the installed `make:database-migration` and `make:database-seeder`
   commands for new files. They generate sortable timestamps. Keep an applied
   filename stable because discovery and history use the file's name. Confirm
   backend support for DDL, rollback and seeder tracking before running data
-  changes. See `orionis/database/docs/en/migrations-and-seeders.md`.
+  changes. See [Migrations and seeders](../database/docs/en/migrations-and-seeders.md).
 - For a queued job, store serializable arguments such as a record ID on the
   `BaseJob` and accept services as parameters of `async def handle(...)`.
   Await `Queue.dispatch(job)` to submit it. The configured driver determines
-  whether it runs inline or in a worker. See `orionis/console/templates/job.stub`
-  and `orionis/queues/docs/en/jobs-and-dispatch.md`.
+  whether it runs inline or in a worker. Use a persistent queue connection
+  for work that must survive a process restart. See
+  [Jobs and dispatch](../queues/docs/en/jobs-and-dispatch.md) and the core
+  generator stub `orionis/console/templates/job.stub`.
 
 ## Verify in the consuming project
 
-Run the application's chosen checks in its own environment. For projects using
-the Orionis test runner, `orionis test` runs the configured discovery plan from
-the application root. Inspect the test configuration and fixtures before
-running cases that access services. The Orionis `TestCase` supports sync and
-async tests and injection into test methods. An isolated test loop can still
-share application services and database state. Use fixtures whose data and
-cleanup the test owns. See `orionis/test/docs/en/writing-and-running-tests.md`.
+Run the affected checks in the project's own environment. Run application-aware
+`orionis.test.TestCase` cases through `orionis test` or the project's `reactor
+test` entry point so the runner starts the application. Inspect the test
+configuration and fixtures before running cases that access services. An
+isolated test loop can still share application services and database state.
+Use fixtures whose data and cleanup the test owns.
+See [Writing and running tests](../test/docs/en/writing-and-running-tests.md).
+Report the checks you ran and any integrations or behavior left unverified.

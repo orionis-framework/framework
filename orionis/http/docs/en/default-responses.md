@@ -1,20 +1,26 @@
 # Health, errors and default routes
 
-The router registers favicon, `robots.txt`, `sitemap.xml` and the application's configured health path. `DefaultResponses` renders pages through `IViewEngine`, serves a closed set of packaged assets and provides JSON where appropriate. It is not a static server for arbitrary project files.
+The router registers GET handlers for `/favicon.ico`, `/robots.txt`, `/sitemap.xml` and the application's health path. `DefaultResponses` renders pages through `IViewEngine` and serves an allowlist of packaged page assets.
 
-## Checking availability
+## Checking application state
 
-Health returns 200 normally and 503 during maintenance. `Accept: application/json` requests JSON with a state message; HTML shows the corresponding page. This reports application state rather than automatically checking every database, queue or external dependency.
+The health path defaults to `/up` and can be changed with `app.withRouting(health=...)`. The maintenance check lets this route continue through the HTTP pipeline. It returns 200 during normal operation and 503 during maintenance. `Accept: application/json` selects a JSON object with a `message` field, obtained from the current maintenance state. Otherwise the service renders HTML. To include dependency checks, supply an application endpoint that checks those dependencies. [Application routing](../../../foundation/docs/en/README.md)
 
-Override the GET favicon, robots and sitemap routes by declaring their paths in application routes. Public files use candidate selection with packaged fallbacks where available. A missing sitemap can return 404; business URL catalogs are not generated automatically.
+The service caches up to two rendered health bodies per instance, one per state. Changes to the application name, locale or timezone invalidate both. The footer clock uses the application's IANA timezone. The response instance and headers are independent on each call.
 
-## Presenting an error from a service
+## Serving the public files
+
+The built-in routes first look in the application's public storage. Favicon and robots have packaged fallbacks. The sitemap handler serves the supplied `sitemap.xml` or returns an HTML 404 if it is absent. Declare a GET at one of these three fixed paths in your application routes to replace its built-in handler.
+
+The service retains the selected path and headers while that file remains available. Requests see changes to the selected file, and removal triggers candidate selection again. To select a newly added higher-priority file while the previous file still exists, restart the application or remove the matching cache entry from the resolved service with `del responses["favicon"]`, `del responses["robots_txt"]` or `del responses["sitemap_xml"]`. The open can still fail after the response is built.
+
+## Presenting a public error
 
 ```python
-from orionis.http.default.contracts.responses import IDefaultResponses
+from orionis.http.default.responses import DefaultResponses
 
 
-async def unavailable(pages: IDefaultResponses):
+async def unavailable(pages: DefaultResponses):
     return await pages.error(
         503,
         {"message": "Catalog temporarily unavailable"},
@@ -23,13 +29,13 @@ async def unavailable(pages: IDefaultResponses):
     )
 ```
 
-The container must resolve `IDefaultResponses` in a booted application. `error` accepts an integer/`HTTPStatus` between 100 and 599 and text or dictionary content. HTML escapes descriptions; JSON preserves values. Unless you provide your own cache policy, the service adds its conservative default.
+The container can build the concrete `DefaultResponses` in a booted application. Bind `IDefaultResponses` explicitly if you want handlers to depend on that contract. `error()` accepts an integer status from 100 to 599 or the framework's `HTTPStatus`, and text or dictionary content. JSON wraps text in `message` and preserves dictionary values. HTML renders the description as escaped text. A supplied cache policy takes precedence, otherwise the service emits `Cache-Control: no-cache, no-store, must-revalidate`.
 
-Exception pages contain traceback/context and may include an assistance link encoding diagnostic information in a URL. Review what your handler exposes and configure debug for the environment. The `exception()` method does not itself authorize access to diagnostic details.
+Error and exception pages are rendered per request. `exception()` is intended for diagnostics and can display traceback details and an assistance link containing diagnostic data. Restrict access to these pages through the application's debug and error policy. [Failure handling](../../../failure/docs/en/README.md)
 
-## Enabling optional authentication pages
+## Enabling authentication pages
 
-`Route.auth()` registers login, registration and recovery GET/POST routes, email verification GET and logout POST. Logout requires session identity. Guest pages use `GuestMiddleware`; verification allows links opened in an already authenticated browser. The web pipeline provides sessions and CSRF.
+Call the route helper once from a web route file.
 
 ```python
 from orionis.support.facades import Route
@@ -37,14 +43,12 @@ from orionis.support.facades import Route
 Route.auth()
 ```
 
-Declare it once in web routes. Supply `login_controller`, `register_controller` or `forgot_password_controller` to replace individual controllers. Preserve methods expected by [the actual registration](../../routes/auth.py). Default registration/profile controllers depend on `app.models.user.User`, application views, hashing and mail; they are not a generic flow for every identity model. Check those contracts before enabling them. Read [account recovery](../../../auth/docs/en/account-recovery.md).
+| Method and path | Middleware |
+|---|---|
+| GET and POST `/login`, `/sign-up`, `/forgot-password`, `/reset-password` | `GuestMiddleware` |
+| GET `/verify-email` | Web pipeline, including for signed-in users |
+| POST `/logout` | `AuthenticateSessionMiddleware` |
 
-Registration commits through the native transaction context before scheduling email. Cancellation and failed or vetoed persistence do not leave partial accounts committed. Ordinary backend failures reach the central reporter while the form receives a generic message; email verification never reports success after a persistence veto.
+The web pipeline provides sessions and CSRF handling. Supply `login_controller`, `register_controller` or `forgot_password_controller` to override the corresponding controller. Implement the methods shown in the route registration. The stock registration controller expects `app.models.user.User` and the default account flows use the application's views and configured auth, hashing and mail services. Registration schedules verification mail after its transaction commits for accounts that require verification. Cancellation or a write failure inside the transaction body rolls it back. The controller reports ordinary failures centrally and shows a generic form error. During verification, a persistence veto raises an error before the success page. Read the [route registration](../../routes/auth.py), [registration controller](../../default/controllers/register_controller.py) and [account recovery](../../../auth/docs/en/account-recovery.md).
 
-## Caches and file changes
-
-The kernel retains the same `DefaultResponses` service. Each call creates a response with independent mutable state. Health retains at most two HTML bodies and invalidates them when the application name, locale or timezone changes. The footer clock displays the time in the application's IANA timezone. Error and exception pages render per request.
-
-Allowlisted assets retain paths rather than content or `stat` results. A selected file reflects content changes; adding a higher-priority candidate requires restarting or deleting `responses["favicon"]`, `responses["robots_txt"]` or `responses["sitemap_xml"]`. Missing selected files trigger reselection. Opening can still fail after response construction.
-
-Evidence: [service](../../default/responses.py), [auth routes](../../routes/auth.py), [controllers](../../default/controllers/login_controller.py). Tests: [caches](../../../../tests/http/default/test_response_cache.py), [templates](../../../../tests/http/default/test_templates.py), [assistance](../../../../tests/http/default/test_assistance.py), [auth routes](../../../../tests/auth/test_auth_routes.py). The historical performance review remains under `default/docs/`; its numbers are not current benchmarks.
+See the [HTTP API reference](api-reference.md) and [default response service](../../default/responses.py). Tests cover [caches](../../../../tests/http/default/test_response_cache.py), [templates](../../../../tests/http/default/test_templates.py), the [assistance link](../../../../tests/http/default/test_assistance.py) and [auth routes](../../../../tests/auth/test_auth_routes.py).

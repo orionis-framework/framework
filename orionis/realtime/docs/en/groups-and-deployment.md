@@ -1,23 +1,31 @@
 # Groups, broadcasts and deployment
 
+[Realtime index](README.md) · [Español](../es/groups-and-deployment.md)
+
 Groups select connections belonging to a Hub, such as room participants. They are not security roles: authorize access before joining. Membership disappears on disconnect and is not a durable subscription.
 
 ```python
 from orionis.realtime import Hub, remote
+from orionis.realtime.errors import RPCError
 
 
 class RoomHub(Hub):
     @remote
     async def join(self, room: str) -> None:
         if self.context.user is None:
-            from orionis.realtime.errors import RPCError
-
             raise RPCError("unauthenticated", "Sign in first")
+        if room != "lobby":
+            raise RPCError("forbidden", "Only the shared lobby is available")
         await self.groups.join(room)
         await self.clients.group(room).send("joined", self.context.connection_id)
 ```
 
-This example checks identity, but private rooms also need domain authorization for the requested name. A client-controlled name is not proof of membership. `groups.leave(name)` leaves a group. Identifiers/groups are validated for bounded size and content.
+This example allows authenticated users into one shared lobby. For private
+rooms, authorize the requested room against the user's rights **before**
+`join`. `await self.groups.leave(name)` removes membership. Joining twice
+is idempotent; leaving a missing membership does nothing. Group names must
+be nonblank strings of at most 256 characters. Validation does not trim or
+normalize the name. The same group name on two hub classes denotes two groups.
 
 ## Selecting recipients
 
@@ -43,23 +51,30 @@ async def example():
 asyncio.run(example())
 ```
 
-`BroadcastResult.sent` counts transport delivery and `failed` counts failed recipients; it does not acknowledge client code execution. Broadcasts snapshot IDs and recheck availability before writing. Concurrent disconnects may appear as failures.
+`BroadcastResult.sent` counts successful transport writes, not execution
+by the client. `failed` counts recipients that disappeared or whose write
+failed. An empty selection returns `(sent=0, failed=0)`; addressing an
+explicit unavailable ID counts as one failure. Serialization failure
+**raises before any delivery**, rather than incrementing `failed`.
 
 ## Execution budgets
 
-| Variable | Default |
-|---|---:|
-| `REALTIME_MAX_MESSAGE_SIZE` | 1 MiB |
-| `REALTIME_MAX_CONCURRENT_INVOCATIONS` | 16 per connection |
-| `REALTIME_MAX_PENDING_CLIENT_INVOCATIONS` | 32 per connection |
-| `REALTIME_INVOCATION_TIMEOUT` | 30 seconds, scalar |
-| `REALTIME_CLIENT_RESULT_TIMEOUT` | 30 seconds |
-| `REALTIME_BROADCAST_CONCURRENCY` | 32 concurrent deliveries |
-| `REALTIME_MAX_GROUPS_PER_CONNECTION` | 64 |
+| `RealtimeConfig` field | Environment variable | Default and scope |
+| --- | --- | --- |
+| `max_message_size` | `REALTIME_MAX_MESSAGE_SIZE` | 1,048,576 bytes per incoming hub frame; not an outbound encoder limit. |
+| `max_concurrent_invocations` | `REALTIME_MAX_CONCURRENT_INVOCATIONS` | 16 per connection, including tasks finishing their terminal write. |
+| `max_pending_client_invocations` | `REALTIME_MAX_PENDING_CLIENT_INVOCATIONS` | 32 server calls awaiting client results per connection. |
+| `invocation_timeout` | `REALTIME_INVOCATION_TIMEOUT` | 30 seconds for ordinary calls; maximum explicit client-requested timeout. |
+| `client_result_timeout` | `REALTIME_CLIENT_RESULT_TIMEOUT` | 30 seconds by default for a single-client `invoke`. |
+| `broadcast_concurrency` | `REALTIME_BROADCAST_CONCURRENCY` | Up to 32 simultaneous deliveries **per broadcast**, not a worker-wide ceiling. |
+| `max_groups_per_connection` | `REALTIME_MAX_GROUPS_PER_CONNECTION` | 64 distinct groups per connection. |
 
 Budgets are positive integers and timeouts are finite positive values. `config/realtime.py` constructs `RealtimeConfig`; the provider registers immutable configuration. Combine them with HTTP WebSocket message/connection limits. Raising a Realtime limit does not automatically raise the transport limit.
 
-Only an absent configuration (`None`) selects defaults. Invalid falsy values such as `False`, `0` or an empty list fail explicitly before services are registered.
+An absent configuration (`None`) or an empty mapping constructs the defaults;
+a partial mapping overrides supplied fields. Invalid section values such as
+`False`, `0` or `[]` fail before services are registered. Import
+`RealtimeConfig` from `orionis.realtime.config` or `orionis.foundation.config.realtime`.
 
 ## Workers, ordering and extension
 

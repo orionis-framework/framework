@@ -1,31 +1,71 @@
-# Contenido, serialización y metadata
+# Resultados, contenido y metadatos de MCP
 
-`McpResponse` es un valor inmutable independiente del transporte. Sus builders crean texto, imágenes, audio, recursos embebidos, enlaces, datos estructurados, errores de herramienta o actualizaciones de progreso. Los métodos `withMeta`, `withContentMeta`, `withAnnotations`, `asUser` y `asAssistant` devuelven copias, no modifican una respuesta compartida.
+Usa [`McpResponse`](api-reference.md) para construir contenido de una herramienta, un recurso o un prompt. Los constructores son independientes del transporte. `withMeta()`, `withContentMeta()`, `withAnnotations()`, `asUser()` y `asAssistant()` devuelven una nueva respuesta. Trata los valores internos como datos de solo lectura al compartir o reutilizar una respuesta.
 
-## Devolver datos estructurados
+## Devuelve resultados tipados de herramientas
+
+Usa `McpResponse.structured(value)` cuando el cliente deba recibir un valor JSON como `structuredContent`. El constructor también genera un bloque de texto JSON. Una herramienta puede devolver varios bloques de contenido con un máximo de un valor estructurado. Si la herramienta declara un tipo de salida, el dispatcher valida y normaliza la salida estructurada exitosa antes de codificar el resultado.
+
+Esta prueba usa el dispatcher en memoria. El esquema de salida permite de forma explícita la conversión del recuento. El texto JSON generado refleja la conversión y conserva sus anotaciones y metadatos. El texto escrito por la aplicación se mantiene intacto.
 
 ```python
-from orionis.mcp import ContentAnnotations, McpResponse
+import asyncio
 
-result = (
-    McpResponse.structured({"status": "ok", "count": 2})
-    .withMeta({"example.org/trace": "docs"})
-    .withContentMeta({"example.org/source": "catalog"})
-    .withAnnotations(ContentAnnotations(audience=("assistant",), priority=0.8))
-)
-assert result.structured_content == {"status": "ok", "count": 2}
-assert result.content[0].meta["example.org/source"] == "catalog"
+import msgspec
+
+from orionis.container.container import Container
+from orionis.mcp import ContentAnnotations, McpResponse, Server, Tool
+from orionis.schemas import Schema
+from orionis.schemas.fields import Field
+from orionis.schemas.metadata import Coerce
+from orionis.test import McpTestClient
+
+
+class CountOutput(Schema):
+    count: Field[int, Coerce()]
+
+
+class CountTool(Tool[object, CountOutput]):
+    name = "count"
+
+    def handle(self) -> tuple[McpResponse, McpResponse]:
+        return (
+            McpResponse.text("Inventory count"),
+            McpResponse.structured({"count": "7"})
+            .withMeta({"example.org/source": "inventory"})
+            .withContentMeta({"example.org/unit": "items"})
+            .withAnnotations(ContentAnnotations(audience=("assistant",), priority=0.8)),
+        )
+
+
+class CountServer(Server):
+    name = "Inventory"
+    version = "1.0.0"
+    tools = (CountTool,)
+
+
+async def main():
+    result = await McpTestClient(Container(), CountServer).tool("count")
+    result.assertOk()
+    wire = result.message["result"]
+    assert wire["structuredContent"] == {"count": 7}
+    assert wire["content"][0]["text"] == "Inventory count"
+    assert msgspec.json.decode(wire["content"][1]["text"]) == {"count": 7}
+    assert wire["content"][1]["_meta"]["example.org/unit"] == "items"
+
+
+asyncio.run(main())
 ```
 
-`structured(value)` mantiene `structuredContent` JSON y contenido textual correspondiente. Normaliza `Schema`, `msgspec.Struct`, dataclasses, enums, fechas, UUID y Decimal mediante msgspec respetando aliases, tags y defaults omitidos. No muta el valor original. Valores no finitos, claves JSON no string, objetos no soportados y buffers binarios anidados no son JSON válido; usa representación binaria explícita para esos datos.
+Los constructores JSON normalizan esquemas de Orionis, valores `msgspec.Struct`, dataclasses, enumeraciones, fechas, UUID y decimales mediante msgspec. Usa cadenas como claves de objetos y números finitos. Los datos binarios anidados requieren una representación explícita. Si construyes un `CallToolResult` de bajo nivel, un resultado exitoso sigue sujeto a la validación del tipo de salida declarado y los bloques de texto quedan a cargo de la aplicación.
 
-Cuando una herramienta declara un tipo de salida, el dispatcher publica el valor validado y normalizado. Los marcadores explícitos `Coerce` pueden cambiar el valor transmitido, por ejemplo de `"7"` a `7`. El texto JSON generado por `structured()` se actualiza para coincidir, conservando anotaciones y metadata. El texto escrito por la aplicación, incluido el contenido de un `CallToolResult` directo, no se reescribe. Las respuestas sin tipo de salida declarado y las respuestas de error de herramienta conservan su contenido.
-
-## Recursos JSON o MessagePack
+## Codifica recursos embebidos
 
 ```python
 import base64
+
 import msgspec
+
 from orionis.mcp import McpResponse
 
 value = {"ready": True, "count": 2}
@@ -37,22 +77,30 @@ assert (
 )
 ```
 
-JSON y subtipos `+json` se entregan como texto UTF-8. MessagePack (`application/msgpack`, `application/x-msgpack`, `application/vnd.msgpack` y subtipos `+msgpack`) se entrega en blob Base64. El MIME describe contenido: los envelopes HTTP/STDIO continúan siendo JSON-RPC JSON. Para otros MIME proporciona texto o bytes ya codificados; el builder rechaza datos estructurados arbitrarios.
+| MIME declarado | Representación embebida |
+| --- | --- |
+| `application/json` o un subtipo `application/*+json` | Texto JSON. Una cadena suministrada se conserva como texto. |
+| `application/msgpack`, `application/x-msgpack`, `application/vnd.msgpack` o un subtipo `application/*+msgpack` | Bloque Base64 con MessagePack. Una cadena suministrada se codifica como un valor de cadena en MessagePack. |
+| Otros tipos MIME | Suministra el contenido codificado como texto o búfer binario. |
+| Omitido | Los datos estructurados usan JSON. El texto y los búferes binarios conservan su representación. |
 
-Sin MIME, datos estructurados usan JSON. Texto JSON previamente codificado y buffers binarios apropiados se conservan sin doble codificación; un string con MIME MessagePack es dato a codificar como MessagePack. La selección ignora mayúsculas/parámetros sin alterar el MIME declarado.
+La selección por MIME ignora mayúsculas, minúsculas y parámetros, y conserva la declaración explícita. Un búfer binario se codifica en Base64 como blob, sin serialización adicional a JSON o MessagePack. El MIME del recurso describe el contenido embebido. Ambos transportes usan JSON-RPC sobre JSON para envolver el mensaje.
 
-Al leer un `Resource`, su `mime_type` se aplica a resultados `structured()` y `text()`. Un recurso MessagePack convierte el valor original en binario, no en bytes de un string JSON serializado. Los recursos explícitamente embebidos conservan contenido y MIME propios.
+Cuando un `Resource` devuelve `text()` o `structured()`, `resources/read` aplica el `mime_type` declarado. Para MessagePack, codifica el valor estructurado original cuando está disponible. Un resultado construido con `resource()` conserva su URI, MIME y contenido. La lectura de recursos acepta texto y bloques de recursos embebidos. Consulta la [guía de recursos](resources-and-prompts.md) para declarar sus manejadores.
 
-## Imágenes, enlaces y fallos
+## Selecciona bloques de contenido y errores
 
-`image(bytes, mime_type)` y `audio(bytes, mime_type)` representan binarios. `resourceLink(uri, name, title=..., description=..., mime_type=...)` publica referencia sin leer automáticamente su destino. `error(message)` señala fallo esperado de herramienta; no devuelvas secretos. Errores JSON-RPC, parámetros inválidos y acceso denegado pertenecen al dispatcher y sus excepciones.
+Usa `text()` para texto plano e `image()` o `audio()` para bytes con un MIME explícito. Los constructores binarios codifican los bytes en Base64. `resourceLink()` publica una URI y un nombre que el cliente puede seguir. Usa `resource()` para incluir los datos en el resultado. En un prompt, `asUser()` y `asAssistant()` seleccionan el rol de sus bloques.
 
-## Hints y metadata segura
+Usa `error(message)` para un fallo de negocio esperado en una herramienta. La respuesta JSON-RPC incluye un resultado de herramienta con `isError` en true. Los parámetros inválidos, el acceso denegado y otros fallos de protocolo pasan por la ruta de errores del dispatcher. Mantén los detalles internos fuera del texto visible para el usuario.
 
-`CacheHint(ttl_ms=..., scope="private"|"public")` informa caché del cliente y no almacena resultados en servidor. TTL debe ser entero no negativo. La política pública debe ser coherente con identidad/visibilidad; el dispatcher conserva límites de privacidad. `Icon` acepta HTTPS o data URI y el servidor no descarga el icono. `ContentAnnotations.priority` se limita a 0–1.
+## Establece metadatos y sugerencias de caché
 
-La metadata se valida y queda acotada por `MCP_MAX_METADATA_SIZE`. No puedes sobrescribir claves reservadas del protocolo mediante metadata de aplicación o schema hooks. Usa claves propias con namespace y evita incluir contexto sensible por comodidad de diagnóstico.
+- `withMeta()` añade `_meta` al resultado. `withContentMeta()` añade metadatos a cada bloque. Si combinas respuestas, usa valores coherentes para las claves de metadatos de resultado que se repitan.
+- Usa metadatos de aplicación con espacio de nombres, como `example.org/source`. Los metadatos deben ser JSON finito y tener claves válidas. El dispatcher gestiona los metadatos reservados del protocolo. `MCP_MAX_METADATA_SIZE` limita los metadatos de petición y resultado. El límite de respuesta final también cuenta el contenido codificado.
+- `ContentAnnotations` permite indicar audiencia, prioridad entre 0 y 1 inclusive y fecha de última modificación. `Icon` acepta una URI HTTPS o de datos, que Orionis deja a cargo del cliente.
+- `CacheHint(ttl_ms=..., scope="private")` describe la caché del cliente. El TTL es un entero no negativo en milisegundos. Usa `public` solo para contenido que se pueda compartir entre identidades. Para lecturas con datos o estado de continuación, el dispatcher aplica TTL cero y ámbito privado.
 
-Las declaraciones estáticas y los resultados directos del protocolo también deben contener metadata JSON finita. NaN e infinito se rechazan en vez de codificarse silenciosamente como `null`. Los límites de salida cuentan los datos del protocolo, no la referencia privada del builder al texto generado.
+Fuentes y pruebas [Constructores](../../responses.py) · [Normalización](../../normalization.py) · [Metadatos del protocolo](../../protocol/metavalidation.py) · [Pruebas de respuestas](../../../../tests/mcp/test_responses.py) · [Pruebas de límites](../../../../tests/mcp/test_audit_edges.py).
 
-Evidencia: [builders](../../responses.py), [normalización](../../normalization.py), [metadata](../../protocol/metadata.py), [validación](../../protocol/validation.py). Pruebas: [respuestas](../../../../tests/mcp/test_responses.py), [codecs](../../../../tests/mcp/protocol/test_codecs.py), [auditoría de límites](../../../../tests/mcp/test_audit_edges.py). Consulta [transportes](transports-and-configuration.md).
+[Índice del módulo](README.md) · [English](../en/responses-and-content.md)

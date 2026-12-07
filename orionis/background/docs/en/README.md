@@ -1,11 +1,15 @@
-# Tasks after the response
+# `orionis.background` documentation
 
-A background task belongs to the serving process and runs after response delivery. Use it for short side effects whose loss is acceptable; the queues module covers work requiring persistence and retries.
+- [Execution guide](response-tasks.md) shows how to attach a callback, order
+  several callbacks, run them manually, and reason about response timing,
+  cancellation and failures.
+- [API reference](api-reference.md) lists the class signatures, public imports,
+  extension contract and response integration points.
 
-## Learning path
+Use Python 3.14 or later. Construct and attach tasks without booting an
+application. Run callbacks inside an asynchronous context with the Orionis
+logger configured through application startup.
 
-1. [Running actions after responding](response-tasks.md): prerequisites, progressive usage, configuration, integration, failures, and public reference.
+[Main index](../README.md) · [Español](../es/README.md) · [Agent index (`llms.txt`)](../llms.txt)
 
-The response construction examples defer execution. To run their background tasks, use a booted Orionis application with the providers required by the logger facade.
-
-Related: [http](../../../http/docs/en/README.md) · [queues](../../../queues/docs/en/README.md) · [logging](../../../logging/docs/en/README.md)
+[HTTP](../../../http/docs/en/README.md) · [Queues](../../../queues/docs/en/README.md) · [Logging](../../../logging/docs/en/README.md)

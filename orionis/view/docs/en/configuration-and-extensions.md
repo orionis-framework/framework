@@ -1,6 +1,6 @@
 # Configuring, extending, and diagnosing views
 
-View renders server-side HTML with async Jinja2 and returns an Orionis response.
+[View index](README.md) · [Español](../es/configuration-and-extensions.md)
 
 ## Configure loading and caching
 
@@ -34,24 +34,28 @@ For an alternative engine, implement async `IViewEngine.render(template, context
 
 ## Configuration
 
-| Environment variable | Default | Meaning |
+| Field / environment variable | Default | Meaning |
 | --- | --- | --- |
-| `VIEW_PATHS` | `["resources/views"]` | Ordered template search directories. |
-| `VIEW_CACHE_SIZE` | `400` | Compiled-template memory cache; `0` disables, `-1` is unlimited. |
-| `VIEW_CACHE_PATH` | `storage/framework/views` | Disk bytecode-cache directory; use `None` in configuration to disable. |
-| `APP_DEBUG` | `True` | Supplies `auto_reload`; normally disable in production. |
-| `VIEW_AUTOESCAPE` | `True` | Automatic HTML escaping for application templates. |
+| `paths` / `VIEW_PATHS` | `["resources/views"]` | Ordered template search directories. |
+| `cache_size` / `VIEW_CACHE_SIZE` | `400` | Compiled-template memory cache; `0` disables, `-1` is unlimited. |
+| `cache_path` / `VIEW_CACHE_PATH` | `storage/framework/views` | Disk bytecode-cache directory; `None` disables it. A configured directory is created when the environment is constructed. |
+| `auto_reload` / `APP_DEBUG` | `True` | Check loaded template freshness. |
+| `autoescape` / `VIEW_AUTOESCAPE` | `True` | Escape application templates. Names under `__orionis__/default/` always enable autoescaping. |
 
-Paths and the cache directory may be absolute; relative values resolve against the application base path. `paths` must be a non-empty list or tuple of strings, and `cache_size` must be at least `-1`.
+The [stock configuration](../../../../config/view.py) reads environment values
+when the config is constructed. `paths` requires a nonempty list or tuple of
+nonblank strings; `cache_path` must be `None` or nonblank text. `cache_size`
+is an integer ≥ -1 (not a boolean); both switches require booleans. Invalid
+settings raise `TypeError` or `ValueError`, before template rendering.
 
 
 
 ### Validate configuration
 
 ```python
-from orionis.foundation.config.view import View
+from orionis.foundation.config.view import View as ViewConfig
 
-config = View(
+config = ViewConfig(
     paths=["resources/views", "packages/admin/views"],
     cache_size=400,
     cache_path="storage/framework/views",
@@ -63,31 +67,20 @@ assert config.paths[0] == "resources/views"
 assert config.autoescape is True
 ```
 
-### Environment customization
-
-- `ViewEnvironment.addGlobal(name, value)` registers a template-global value or callable.
-- `addFilter(name, callback)` registers a `value | filter` operation.
-- `addTest(name, callback)` registers a `value is test` predicate.
-- `addExtension(extension)` registers a Jinja2 extension and wraps failures in `ViewException`.
-- `getJinjaEnvironment()` returns the shared environment; external code should treat it as read-only.
-
-## Errors and edge cases
-
-- Missing templates preserve `ViewTemplateNotFoundException`; an existing `ViewRenderException` passes through unchanged. Other unexpected pending-render failures are wrapped in `ViewRenderException` with the original cause.
-- Jinja template errors during loading, compilation, or rendering are wrapped once in `ViewRenderException`, preserving the native cause.
-- A full template-worker queue raises `WorkQueueFullError`; callers can apply their overload policy.
-- Unknown chained attributes on `PendingView` raise `AttributeError`; only callable `HTMLResponse` attributes may be queued.
-- Flash operations silently do nothing when no session service is available.
-- `errors.first()` returns the first available message and the error bag normalizes scalar messages to lists.
-- The JSON filter returns `str(value)` when msgspec cannot encode a value.
-- The Markdown filter emits HTML; autoescaping rules still determine whether that string is treated as markup when inserted into a template.
-- The `{% csrf %}` extension raises `ViewRenderException` if `csrf_field` is not registered.
-- An unknown named route or a missing path parameter raises `ViewRouteException`.
-- Jinja's default `Undefined` is permissive; a missing variable usually renders empty rather than raising.
-
-
-
 ## Performance and concurrency
+
+Cold top-level loads, compilation and reload checks use a dedicated pool
+(two workers and up to 64 additional pending jobs). With auto-reload off,
+a hot template can be taken directly from Jinja's in-memory cache. Rendering
+and async globals remain on the caller's loop. Nested Jinja `include`,
+`extends` and imports can still perform synchronous loader I/O there.
+
+`await engine.warmup("reports.index", "layouts/base", "partials/navigation")`
+loads the listed names sequentially without evaluating globals. List known
+dependencies yourself: warmup does not recursively render the graph or
+guarantee residency after eviction. In `Jinja2Engine`, warmup calls the
+loader directly and can propagate native Jinja exceptions, unlike `render`.
+Both can raise `WorkQueueFullError` on pool saturation.
 
 The environment, engine, and factory are singletons. Jinja keeps up to `cache_size` compiled templates in memory and optionally persists bytecode to disk. Cache filenames combine a readable flattened template name with an eight-character SHA-1 digest to distinguish names that flatten to the same stem. Windows-reserved characters and device names are sanitized so each generated name remains inside the configured directory. The truncated digest does not guarantee collision freedom.
 

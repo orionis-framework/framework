@@ -1,10 +1,13 @@
 # Escribir y enviar jobs
 
+[Colas](README.md) · [Referencia de API](api-reference.md) · [English](../en/jobs-and-dispatch.md)
+
 ## Declarar una clase importable
 
 Los workers descubren jobs en la ruta `app_jobs`, normalmente `app/jobs`. Mantén la clase a nivel de módulo: la identidad persistida es `module:qualname`, que debe seguir disponible cuando otro proceso consuma el mensaje.
 
 ```python
+from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
 
 
@@ -18,15 +21,22 @@ class GenerateReport(BaseJob):
     def __init__(self, report_id: str) -> None:
         self.report_id = report_id
 
-    async def handle(self) -> None:
-        print(f"Generate report {self.report_id}")
+    async def handle(self, logger: ILogger) -> None:
+        logger.info(f"Report requested: {self.report_id}")
 
 
 job = GenerateReport("report-42")
 assert job.report_id == "report-42"
 ```
 
-Este programa solo construye un job. En una aplicación real reemplaza la salida por el servicio de generación. `handle` puede solicitar servicios mediante parámetros tipados: el worker abre un scope, registra `JobContext` e invoca el método mediante el contenedor. Pasa identidades primitivas en el constructor y resuelve servicios/modelos al ejecutar; no serialices un cliente HTTP, conexión, request ni modelo activo.
+El ejemplo solo construye un job; el logger se resuelve al ejecutarlo.
+`python reactor make:job reports/generate_report` genera un job en `app_jobs`.
+Para cambiar la ruta usa `app.withConfigPaths(app_jobs=...)` antes de crear
+la aplicación, no una opción `queue.jobs`. Durante el arranque se descubren
+clases concretas definidas en módulos de ese directorio, no las que solo se
+importan allí. Cada ejecución abre un ámbito, registra `JobContext` e invoca
+`handle` mediante el contenedor. Mantén disponibles en runtime las anotaciones
+inyectables. Guarda IDs, no clientes, peticiones ni modelos activos.
 
 ## Estado persistido y seguridad
 
@@ -34,7 +44,18 @@ El serializer recoge slots públicos y anotaciones que no sean `ClassVar` a lo l
 
 Las anotaciones pospuestas, incluido `from __future__ import annotations`, se evalúan en el módulo que define la clase registrada. Las declaraciones `ClassVar` siguen siendo política de clase y no campos del payload; las anotaciones persistentes resueltas conservan la validación estricta de tipos. Se evalúan declaraciones confiables de la aplicación, no nombres de tipos suministrados por un mensaje.
 
-La carga tiene límite de 1 MiB y profundidad de estado de 32. Guarda documentos grandes en almacenamiento y envía una clave. El estado utiliza MessagePack y preserva tuplas mediante una extensión; no carga pickle ni importa clases a partir de una identidad no confiable. Solo decodifica clases registradas. El envelope exterior se codifica como JSON, tiene versión 1 y contiene identidad, routing y política de ejecución.
+MessagePack conserva tuplas mediante una extensión. Usa los contenedores
+integrados, no sus subclases. El serializador limita a 1 MiB tanto el estado
+codificado **como el mensaje JSON exterior**. Este incluye los bytes
+codificados y los metadatos: que el estado quepa no garantiza que quepa el
+mensaje. No excedas 32 niveles contando el diccionario de estado; para datos
+grandes, envía una clave. SQL y Redis codifican el mensaje exterior al enviarlo;
+sus workers comprueban su tamaño al decodificarlo. Recibir un ID de envío no
+demuestra que se haya superado esa comprobación.
+Al decodificar, los campos deben coincidir exactamente
+con la clase registrada. Se restauran sin ejecutar `__init__` ni importar
+clases indicadas por el mensaje. No dependas de efectos del constructor al
+ejecutar el job.
 
 Puedes verificar el round trip sin ejecutar trabajo:
 
@@ -53,7 +74,8 @@ El provider descubre clases durante boot; el manager también registra el tipo a
 
 ## Enviar y seleccionar destino
 
-En una aplicación inicializada con el job instalado en su módulo:
+En una aplicación inicializada con el job instalado en su módulo y la conexión
+de colas `database` configurada:
 
 ```python
 from orionis.support.facades import Queue
@@ -97,4 +119,11 @@ async def prove_dispatch() -> None:
 asyncio.run(prove_dispatch())
 ```
 
-`QueueConfigurationError` identifica política/routing inválidos; `QueuePayloadError`, estado no serializable; `UnknownJobError`, identidad no registrada; `QueueDispatchError`, cambios inválidos del envío o limitaciones del driver sync. Captura el error alrededor del `await`: construir el pending no valida todavía todo el payload.
+`dispatch()` rechaza inmediatamente lo que no sea una instancia de job. Los
+métodos fluidos validan al llamarlos la sintaxis de los nombres y la demora.
+La existencia de la conexión, la codificación del estado y la política efectiva
+se comprueban al enviar. Maneja errores alrededor de la expresión completa.
+Cancelar a otro consumidor que espera el mismo resultado no cancela el envío.
+Cancelar al que inició la operación deja el pending cancelado; esperarlo de
+nuevo no reenvía ni deshace una escritura ya realizada. Consulta la
+[referencia de excepciones](api-reference.md#errores).

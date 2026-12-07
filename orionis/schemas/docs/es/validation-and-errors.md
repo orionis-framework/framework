@@ -1,8 +1,19 @@
 # Validación, errores e integración
 
+[Manual](README.md) · [English](../en/validation-and-errors.md)
+
 ## Integración con Orionis
 
-El contenedor detecta parámetros `Schema`, selecciona entrada y espera `validate`. El kernel HTTP renderiza `ValidationException`. Realtime compila schemas para remotos y MCP espera la validación de entradas y salidas estructuradas, incluidos los resultados en streaming.
+Para inyectar un parámetro de esquema, el contenedor espera `request.data()`
+y valida esos datos contra la clase antes de llamar al controlador. Ante
+entrada inválida, [HTTP](../../../http/docs/es/requests-and-validation.md)
+responde `422` con errores estructurados a clientes JSON/AJAX; un formulario
+de navegador puede recibir una redirección `302` con errores en sesión.
+[Realtime](../../../realtime/docs/es/hubs-and-methods.md) aplica reglas al
+vincular argumentos remotos y [MCP](../../../mcp/docs/es/servers-and-tools.md)
+valida entradas tipadas y salidas estructuradas, incluidos resultados en
+streaming. Cada integración controla la respuesta de transporte; el validador
+no devuelve respuestas HTTP.
 
 En HTTP, una instancia `Schema` devuelta directamente por el controlador se valida antes de crear la respuesta JSON. Esto comprueba también instancias construidas o modificadas en Python y sus schemas anidados. Una salida inválida produce estado `500`; no es un error `422` del cliente. La anotación de retorno por sí sola no convierte un diccionario en un schema. Las respuestas que no son instancias `Schema` no ejecutan este proceso; envolver previamente un schema en `JSONResponse` tampoco activa esta validación automática.
 
@@ -25,7 +36,47 @@ Conserva un resumen explícito, incluso si es un string vacío. Sin ese resumen,
 usa el primer fallo y cuenta todos los restantes, aunque varios pertenezcan al
 mismo campo. `failure` es la primera entidad y `failures` es una tupla inmutable.
 
+La firma es `ValidationException(failures, message=None)`. Con una secuencia
+vacía, `failure` vale `None`, `failures` es `()`, `errors` es `{}` y el resumen
+predeterminado es `"The given data was invalid."`. `error()` devuelve
+`{"message": ..., "errors": ...}`. Para tomar decisiones en un cliente, usa
+el código `rule`, no el texto del resumen ni su traducción. Un error de tipo
+en la raíz puede tener la ruta `""`: no todo fallo identifica un campo.
+
+### Nombres de entrada frente a atributos de Python
+
+La validación usa los nombres y la representación codificados de la clase
+(incluidos `rename`, tags y `array_like=True`). Al revalidar una instancia
+se expanden **también los campos con valores predeterminados**, incluso con
+`omit_defaults`. En cambio, `toDict()` usa los nombres Python; su salida no
+es necesariamente una entrada válida para el mismo esquema:
+
+```python
+import asyncio
+from orionis.schemas import Schema
+from orionis.schemas.constraints import GreaterThan
+from orionis.schemas.fields import Field
+from orionis.schemas.validator import Schema as Validator
+
+
+class Stock(Schema, rename="camel"):
+    on_hand: Field[int, GreaterThan(0)]
+
+
+async def check_stock():
+    stock = await Validator.validate({"onHand": 3}, Stock)
+    assert stock.toDict() == {"on_hand": 3}
+    assert (await Validator.validate(stock, Stock)).on_hand == 3
+
+
+asyncio.run(check_stock())
+```
+
 ## Rendimiento y concurrencia
+
+Los planes de reglas se comparten por clase en un LRU local al proceso
+de hasta 1.024 entradas. Los planes expulsados pueden reconstruirse; la
+compilación se serializa y la preparación recursiva está protegida.
 
 Metadata estructural y planes se compilan al crear la clase y cachean por tipo. Las entradas planas sin `Coerce()` usan conversión nativa sin recorrer un plan de coerción. Las instancias anidadas existentes se preparan para volver a validarlas. Los campos marcados se normalizan primero con un plan de recorrido cacheado y acotado; el payload preparado se usa tanto para validar como para recopilar fallos. La inspección detallada de errores se reserva para entradas rechazadas.
 
@@ -35,7 +86,10 @@ Los planes se comparten por clase; no guarde datos de una solicitud en las insta
 
 Los schemas son `msgspec.Struct` y pueden codificarse con codecs compatibles. Las declaraciones admiten anotaciones diferidas de Python 3.14, anotaciones de texto y mapas explícitos de anotaciones. Use metadata Orionis en vez de construir `msgspec.Meta` para conservar mensajes/documentación consistentes.
 
-La validación ahora solo ofrece la entrada asíncrona `validate`. Migre cada llamada a `await Validator.validate(...)`; ya no se admiten llamadas síncronas ni el método alternativo anterior. Las reglas personalizadas deben implementar `async def enforce`, y las llamadas directas a ese método también se deben esperar. La recolección de fallos espera las reglas tras errores de conversión.
+En el límite exterior de un programa síncrono usa `asyncio.run(main())`;
+dentro de un loop activo espera directamente la validación. Cancelar una
+consulta de validación a la base de datos propaga la cancelación en lugar
+de producir un error de campo.
 
 ## Reglas dentro de colecciones de schemas
 

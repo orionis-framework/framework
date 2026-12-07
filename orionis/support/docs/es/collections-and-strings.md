@@ -1,5 +1,7 @@
 # Transformar colecciones y cadenas
 
+[Manual](README.md) · [English](../en/collections-and-strings.md)
+
 ## Inicio rápido
 
 ```python
@@ -20,13 +22,51 @@ En este programa, el pipeline produce etiquetas para los productos disponibles. 
 
 `Stringable` es un `str` inmutable: cada transformación produce otro valor. `slug` crea un texto apto para identificadores pero no comprueba su unicidad en la base de datos. `toHtmlString()` aplica `html.escape` y devuelve un `Stringable` ordinario. Un motor de plantillas con autoescape puede escapar de nuevo sus entidades; tenlo en cuenta al elegir dónde escapar el texto. El hashing genérico de texto (`md5`, `sha1`, `sha256`) no sustituye los algoritmos de contraseña del módulo Hashing.
 
-`pull()` y `shift()` devuelven `None` sobre una colección vacía. `random()` devuelve un elemento, mientras que `random(count)` modifica y devuelve la colección actual; el valor cero la vacía. `mapInto(Target, **kwargs)` pasa esos argumentos por nombre junto con cada elemento. Las operaciones que aceptan `ICollection` también aceptan otras implementaciones de ese contrato. Los resultados agrupados exponen un diccionario mediante `all()`, incluido `{}` cuando no hay grupos. Los agregados por clave omiten claves ausentes y admiten una clave de cadena vacía.
+`pull(key)` elimina y devuelve el elemento del índice o clave indicado, o
+`None` si no existe. `shift()` no recibe una clave. Sobre una colección de
+lista no vacía, `random()` devuelve un elemento y `random(count)` muestrea
+sin reemplazo, modifica la colección y la devuelve. Cero la vacía; en una
+colección ya vacía ambas llamadas devuelven `None`. `mapInto(Target, **kwargs)`
+pasa argumentos por nombre junto con cada elemento. Las operaciones que
+aceptan `ICollection` también admiten otras implementaciones del contrato.
+Los agregados por clave omiten claves ausentes y admiten una clave vacía.
 
-El texto de reemplazo de `replace()` es literal incluso en búsquedas que ignoran mayúsculas. `replaceArray()` consume en orden las coincidencias del texto original, sin volver a buscar en los valores insertados. `replaceMatches()` conserva la API de expresiones regulares. `stripTags(allowed_tags)` conserva las etiquetas permitidas con sus atributos, elimina las demás etiquetas y conserva su texto; una lista no vacía también decodifica entidades HTML. Esta operación no sanitiza HTML. `encrypt()` y `decrypt()` delegan en el servicio Crypt configurado y devuelven cadenas ordinarias. `toDate()` admite entrada ISO sin formato explícito y conserva el desplazamiento horario de la entrada salvo que se indique una zona de destino.
+El texto de reemplazo de `replace()` es literal incluso en búsquedas que ignoran mayúsculas. `replaceArray()` consume en orden las coincidencias del texto original, sin volver a buscar en los valores insertados. `replaceMatches()` conserva la API de expresiones regulares. `stripTags(allowed_tags)` conserva las etiquetas permitidas con sus atributos, elimina las demás etiquetas y conserva su texto; una lista no vacía también decodifica entidades HTML. Esta operación no sanitiza HTML. `encrypt()` y `decrypt()` delegan en el servicio Crypt configurado y devuelven cadenas ordinarias.
+
+`toDate(format_str="%Y-%m-%d")` devuelve un `datetime` de la biblioteca
+estándar. Omitir el argumento usa `strptime` con ese formato de solo fecha;
+**pasa `None` explícitamente** para analizar una marca temporal ISO. Se
+conserva el desplazamiento explícito; sin él se usa la zona de la aplicación.
+`Stringable.toDate` no tiene parámetro `tz`. Un texto inválido lanza `ValueError`.
 
 `Stringable.split()` y `split(None, limit)` usan la separación nativa por espacios, incluida la entrada vacía y los espacios consecutivos. Un patrón textual mantiene la separación regex; un entero positivo conserva los fragmentos de longitud fija. El modo de fragmentos conserva todos los elementos independientemente de `limit`. Los tamaños inválidos y límites no enteros lanzan errores explícitos en vez de descartar la entrada silenciosamente.
 
 ## Paginación y serialización
+
+`Collection(items=None)` conserva la lista o diccionario suministrado.
+`all()` devuelve ese mismo objeto, no una copia. `groupBy(key).all()` devuelve
+un diccionario de claves a listas (`{}` si no hay grupos). Iterar la colección
+agrupada recorre sus claves, así que `serialize()` no exporta ese diccionario.
+Sobre una lista usa `serialize()` o `to_dict()` de cada elemento si existe;
+si no, devuelve el elemento sin transformar. `toJson(**kwargs)` codifica la
+lista mediante `json.dumps`; un objeto arbitrario requiere un codificador compatible.
+
+`unique(key=None)` tiene dos comportamientos de orden en listas. Sin clave,
+con elementos hashables, no dependas del orden. Con un campo o selector
+conserva el primer representante de cada valor. Las estructuras integradas
+no hashables pueden indexarse en entradas grandes; los casos pequeños
+(hasta 128) y valores no admitidos o cíclicos recurren a comparaciones
+por igualdad. Prefiere una clave de negocio hashable a presuponer una
+complejidad común a todos los tipos.
+
+```python
+from orionis.support.types import Collection, Stringable
+
+rows = Collection([{"id": 2, "tag": "a"}, {"id": 1, "tag": "b"}, {"id": 2, "tag": "c"}])
+assert rows.unique("id").pluck("tag").all() == ["a", "b"]
+assert len(rows.groupBy("id").all()[2]) == 2
+assert Stringable("2026-01-15T08:30:00+02:00").toDate(None).utcoffset().total_seconds() == 7200
+```
 
 `forPage(page, number)` selecciona una ventana de una colección ya cargada y no conoce el total persistido en una base de datos. `chunk(size)` agrupa elementos en memoria. `chunk` requiere un tamaño positivo y `forPage` un `number` positivo; las páginas inferiores a 1 se normalizan a 1. Usa `serialize()` para estructuras serializables y `toJson(**kwargs)` para JSON; el resultado de `all()` puede exponer la estructura actual. Evita compartir y mutar la misma instancia entre tareas.
 

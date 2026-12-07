@@ -1,0 +1,63 @@
+# orionis.auth
+
+> Orionis Framework's authentication and authorization module for browser sessions, personal access tokens, permissions, roles, resource policies and account recovery. Use Python 3.14 or newer and the application-facing `Auth` facade or injected contracts.
+
+### Entry points and architecture
+
+- `from orionis.support.facades import Auth` uses the manager pinned by the eager `AuthProvider` during application startup. For dependency injection, use `IAuthManager` and `IAuthenticationContext` from `orionis.auth.contracts`.
+- `orionis.auth` exports `Authenticatable`, `Authorizable`, `MustVerifyEmail`, `Policy`, `AuthenticationContext`, `AuthorizationSnapshot`, token entities and auth exceptions. Route middleware is imported from `orionis.auth.middleware`.
+- The native identity provider resolves the configured ORM model and verifies password hashes. The default HTTP kernel resolves the session guard on web routes and the token guard on API routes. Identity resolution permits guests. Attach the corresponding authentication middleware when the route requires identity.
+- The live authentication context belongs to a request scope. Read it at the point of use with `Auth.context()`, `Auth.user()`, `Auth.identifier()`, `Auth.check()` or `Auth.guest()`. Those calls are synchronous. Await `Auth.authorization()` for the lazily loaded snapshot, and await permission and policy decisions. Reacquire context after a login, logout or revocation.
+
+### Rules for generating application code
+
+- Await `Auth.attempt(credentials, remember=False)`, `Auth.login(identity)` and `Auth.logout()` inside an active HTTP request. They use the session guard. Browser login needs sessions and CSRF protection. Use the configured username key and the literal `password` key for submitted credentials. Reserve `login(identity)` for an independently verified and eligible identity.
+- Authentication establishes identity. Use `await Auth.authorize(permission)` or `await Auth.authorizeResource(ability, resource)` to enforce access. Missing identity and denied access are separate exceptions. Register policy classes at boot. `await Auth.hasRole(role)` reports membership. `RequireRoleMiddleware` also rejects credentials with an abilities set, so use permission or policy gates when a route accepts restricted tokens.
+- Await `Auth.createToken(name)` to receive a `NewAccessToken`. The optional keyword arguments are `tokenable`, `abilities` and `expires_at`. Call it only in an authorized issuance flow. A token-authenticated request cannot issue another token. Return `plain_text` only in the issuance response and keep it out of logs. Use `await Auth.revokeCurrentToken()` for the current bearer credential. `abilities=None` preserves the owner's privileges, while an empty abilities collection permits no permissions or policy abilities.
+- Prepare the SQL schema before using repositories. `auth:migrate` creates framework auth tables on the default SQL connection. Apply application migrations and seed assignments separately. Check the named model, actual connections, typed auth settings, session settings and marker requirements in the configuration and recovery guides. Treat cookie queuing and context-binding helpers as framework internals.
+
+### Minimal examples
+
+Check how a token's abilities intersect with identity permissions, without booting an application:
+
+```python
+from orionis.auth import AuthorizationSnapshot
+
+snapshot = AuthorizationSnapshot(
+    permissions={"posts.read", "posts.publish"},
+    roles={"editor"},
+    abilities={"posts.read"},
+)
+assert snapshot.can("posts.read")
+assert not snapshot.can("posts.publish")
+```
+
+Use the facade inside a session-enabled web handler with validated inputs and the stock username setting:
+
+```python
+from orionis.support.facades import Auth
+
+
+async def sign_in(email: str, password: str) -> bool:
+    return await Auth.attempt({"email": email, "password": password})
+```
+
+## Documentation
+
+- [Module index](README.md): Architecture and bilingual navigation.
+- [Configuration and storage](en/configuration.md): Bootstrap, defaults, environment variables and SQL setup.
+- [Identity and sessions](en/identity-and-session.md): Model requirements, guards, login and request ownership.
+- [Authorization](en/authorization.md): Assignments, route enforcement, snapshots and resource policies.
+- [Personal access tokens](en/personal-access-tokens.md): Issuance, abilities, expiry, revocation and storage behavior.
+- [Account recovery](en/account-recovery.md): Remember-me, password reset, verification and built-in web routes.
+- [API reference](en/api-reference.md): Facade signatures, public imports, contracts and exceptions.
+
+## Español
+
+- [Índice en español](es/README.md): Recorrido por el manual del módulo.
+- [Configuración y almacenamiento](es/configuration.md): Ajustes, valores predeterminados y tablas SQL.
+- [Identidad y sesiones](es/identity-and-session.md): Modelo, guards y ciclo de vida de la petición.
+- [Autorización](es/authorization.md): Asignaciones, permisos y políticas de recursos.
+- [Tokens personales](es/personal-access-tokens.md): Emisión, alcance, expiración y revocación.
+- [Recuperación de cuentas](es/account-recovery.md): Sesiones persistentes, recuperación y verificación.
+- [Referencia de API](es/api-reference.md): Firmas, imports públicos y excepciones.

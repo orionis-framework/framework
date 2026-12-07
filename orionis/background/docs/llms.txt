@@ -1,0 +1,60 @@
+# orionis.background
+
+> Deferred callbacks for Orionis Framework on Python 3.14 or later. Wrap one callable with `BackgroundTask` or group ordered callbacks with `BackgroundTasks`. Attach a task to an HTTP response or await it explicitly in the current process.
+
+### Public entry points
+
+- Import `BackgroundTask` and `BackgroundTasks` from `orionis.background`. `BackgroundTask(func, *args, **kwargs)` stores the callable and its arguments. Use `await task()` or `await task.run()` to execute it. The result is `None`.
+- `BackgroundTasks(tasks=None)` copies an optional sequence. `addTask(func, *args, **kwargs)` wraps and appends a callable. Each run awaits the current `tasks` in order and stops at the first error or cancellation. The collection retains its contents after execution.
+- Attach a single task or collection with `Response(..., background=task)` or `response.withBackground(task)`. Pass `None` to clear the slot. The adapters call `await response.runBackground()` after the transport's send step succeeds. Let the adapter own that call in HTTP handlers.
+- Import `IBackgroundTask` from `orionis.background.contracts.task` for the `async run()` contract. For custom response tasks, subclass `BackgroundTask` and override `async __call__()`, which is the method invoked by responses and collections.
+
+### Runtime and agent rules
+
+- ASGI runs the hook after final framing and successful stream cleanup. RSGI can hand a buffered body or file to the native protocol before calling the hook. Treat this timing as adapter progress. Event-stream disconnects and delivery failures can skip the hook.
+- Async functions, async callable instances and their partials run on the current loop. Other callables run in its default executor with copied `contextvars` bindings. A synchronous callable's awaitable result is awaited on that loop. Complete collections before sharing them with the response.
+- Cancellation during an executor wait drains submitted work before propagating, including work still queued. Cleanup releases abandoned awaitables when possible. Use the running loop's resources from the correct thread and pass stable data to callbacks.
+- Use a booted Orionis application with the normal `Log` facade for manual execution. Ordinary callback exceptions are reported and re-raised. A logging failure can propagate after successful work, and the adapter continues to hold request capacity while awaiting the hook.
+- Use the queues subsystem with a persistent backend for durable or retryable work. This module uses the application's logging and the active loop's executor without its own configuration section.
+
+### Minimal examples
+
+Attach a callback to a JSON response without executing it in the handler:
+
+```python
+from orionis.background import BackgroundTask
+from orionis.http import JSONResponse
+
+recorded: list[int] = []
+task = BackgroundTask(recorded.append, 42)
+response = JSONResponse({"accepted": True}, status_code=202, background=task)
+assert response.background is task
+assert recorded == []
+```
+
+Run an ordered collection in an asynchronous context with logging configured:
+
+```python
+from orionis.background import BackgroundTasks
+
+
+async def check_order() -> None:
+    events: list[str] = []
+    tasks = BackgroundTasks()
+    tasks.addTask(events.append, "first")
+    tasks.addTask(events.append, "second")
+    await tasks.run()
+    assert events == ["first", "second"]
+```
+
+## Documentation
+
+- [Module index](README.md): Scope, architecture summary and bilingual navigation.
+- [Execution guide](en/response-tasks.md): HTTP attachment, ordering, transport timing, cancellation and examples.
+- [API reference](en/api-reference.md): Signatures, defaults, return values and extension points.
+
+## Español
+
+- [Índice en español](es/README.md): Entradas a la guía y la referencia.
+- [Guía de ejecución](es/response-tasks.md): Integración HTTP, orden, ciclo de vida y fallos.
+- [Referencia de API](es/api-reference.md): Imports, firmas, valores predeterminados y contrato de extensión.

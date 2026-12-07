@@ -1,0 +1,81 @@
+# orionis.failure
+
+> Orionis Framework runtime for observing application exceptions and declared failed results. It delivers the original failure to application policy, coordinates deferred effects, and leaves responses, retries, and recovery with the execution owner. Requires Python 3.14 or later.
+
+### Architecture
+
+- The application activates a shared `FailureRuntime` after successful startup of an execution owner. HTTP and CLI have framework-managed boundaries. Headless code uses `await app.boot()` and `await app.aclose()`.
+- `IBaseExceptionHandler` defines `handleFailure(exception, context)` and `handleResult(value, context)`. They return `FailureHandling` or `None`. `BaseExceptionHandler` supplies default exception logging and presentation.
+- `FailureContext` holds immutable diagnostic fields. `FailureHandling` carries incident-local async effects. The runtime completes logging and the protocol owner requests presentation. `FailureReceipt` records outcomes without retaining the original exception.
+
+### Public entry points
+
+- Import `capture`, `capture_result`, `capture_nowait`, and `operation` from `orionis.failure.runtime`. Use a synchronous `with operation(app, flow=..., operation=..., isolated=True):` at a boundary that owns capture and propagation.
+- Import `Catch` from `orionis.support.facades` or inject `ICatch` from `orionis.failure.contracts`. Await `catch.capture(error, context=...)` for observation. Await `catch.exception(error, request)` to request presentation within a scope containing `kernel`.
+- Import `BaseExceptionHandler` from `orionis.failure.base` and incident entities from `orionis.failure.entities`. Register a module-level handler with `app.withExceptionHandler(HandlerClass)` before creation.
+
+### Operational rules for coding agents
+
+- Report the original exception instance. Operations provide context and deduplication. The caller catches and reports explicitly. Use `capture_result()` for a failed outcome that arrived as a value. Its default is `expected=True`, and every call can deliver a separate observation.
+- Capture requires an active runtime. Top-level cancellation and process-control exceptions are excluded from ordinary reporting. Exception groups stay intact. Keep propagation and recovery in the owning HTTP, CLI, queue, or headless boundary.
+- Await `capture()` when you need its receipt. `capture_nowait()` can return an asyncio future on the serving loop, a thread-safe future across threads, or `None`. Framework task supervision applies to `Loop.createTask()` under observation. Give external tasks an explicit owner.
+- Treat `delivered`, `reported`, `duplicate`, and `degraded` independently. A duplicate receipt can describe delivery still in progress. A late task may still reach the active runtime but cannot use a closed operation's ledger.
+- Return the inherited plan from an override to keep its effects. Keep callback state local to the incident. `expected=True` suppresses ordinary exception logging in the base policy while leaving presentation available. The runtime gates logging when `reporting_allowed=False`.
+- Keep sensitive values out of metadata, exception messages intended for display, and report outputs. Metadata filtering redacts specific key fragments. Production HTTP defaults sanitize unknown errors and emergency stderr diagnostics omit exception messages.
+- Use the two current hooks for custom policies. Legacy direct methods `report()`, `handleHTTP()`, and `handleCLI()` emit deprecation warnings.
+
+### Minimal in-memory example
+
+This test fixture provides the application's hook invocation method and starts a local runtime without bootstrapping services.
+
+```python
+import asyncio
+
+from orionis.failure.runtime import FailureRuntime, capture, operation
+
+
+class Handler:
+    async def handleFailure(self, exception, context):
+        assert isinstance(exception, ValueError)
+        assert context.flow == "worker"
+        return None
+
+
+class AppStub:
+    async def call(self, handler, method, **arguments):
+        return await getattr(handler, method)(**arguments)
+
+
+async def main() -> None:
+    runtime = FailureRuntime(AppStub(), Handler())
+    owner = object()
+    await runtime.start(owner)
+    try:
+        with operation(runtime=runtime, flow="worker", isolated=True):
+            error = ValueError("invalid sample")
+            first = await capture(error)
+            again = await capture(error)
+            assert first is not None and first.delivered and not first.reported
+            assert again is not None and again.duplicate
+            assert again.event_id == first.event_id
+    finally:
+        runtime.deactivate(owner)
+        await runtime.shutdown()
+
+
+asyncio.run(main())
+```
+
+## English documentation
+
+- [Module overview](en/README.md): Architecture, prerequisites, and entry points.
+- [Handling exceptions](en/handling-exceptions.md): Capture, results, scheduling, and application boundaries.
+- [Error policies](en/policies-and-reference.md): Default effects, custom handlers, and legacy migration.
+- [API reference](en/api-reference.md): Imports, signatures, defaults, receipts, and metadata.
+
+## Documentación en español
+
+- [Índice del módulo](es/README.md): Arquitectura, requisitos y puntos de entrada.
+- [Gestionar excepciones](es/handling-exceptions.md): Captura, resultados, programación y límites de ejecución.
+- [Políticas de fallos](es/policies-and-reference.md): Efectos predeterminados, manejadores y migración de métodos antiguos.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas, valores predeterminados, recibos y metadatos.

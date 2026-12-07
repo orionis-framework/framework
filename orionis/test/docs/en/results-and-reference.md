@@ -1,5 +1,7 @@
 # Results, configuration, and reference
 
+[Manual](README.md) · [Español](../es/results-and-reference.md)
+
 ## Public API
 
 The stable root imports are:
@@ -8,13 +10,60 @@ The stable root imports are:
 - `McpTestClient`: request, stream, and tool-call client for an MCP server.
 - `McpTestResponse`: decoded response with `assertOk()` and `assertTextContains()`.
 
-Framework integrations also expose:
+Import the engine contract from `orionis.test.contracts.engine`
+(`ITestingEngine`), its implementation from `orionis.test.core.engine`
+(`TestingEngine`), or `Test` from `orionis.support.facades`. The provider
+registers a singleton: `await Test.resolve()` returns that application's
+configured engine. Its settings are mutable. Construct `TestingEngine(app)`
+when a caller needs independent filters; do not reconfigure a shared engine
+while another caller is using it.
 
-- `TestingEngine`: fluent setters `setVerbosity`, `setFailFast`, `setStartDir`, `setFilePattern`, `setMethodPattern`, `withoutPanel`; plus `discover()` and async `run()`.
-- `Test` facade: container proxy implementing the testing-engine contract.
-- `TestResult`: immutable result entity with `toDict()` from `BaseEntity`.
-- `TestStatus`: string enum for the four exported statuses.
-- `TestRunner` and `TestResultProcessor`: lower-level `unittest` integration points.
+| Engine operation | Behavior |
+| --- | --- |
+| `setStartDir(start_dir)`, `setFilePattern(file_pattern)`, `setMethodPattern(method_pattern)` | Set discovery path, filename glob and short method-name glob. |
+| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Set per-result detail, early stop and panel suppression. All six setters are synchronous and return the same engine, not a copy. |
+| `discover() -> unittest.TestSuite` | Import matching modules and return a fresh suite without executing the cases. A nonexistent start path raises `FileNotFoundError`; a path outside the application or explicit non-Python file raises `ValueError`. |
+| `await run() -> list[TestResult]` | Rediscover, execute in a worker thread and optionally write the JSON report. Returns `[]` for empty discovery; discovery, runner and cache I/O errors can propagate. |
+
+`TestCase.setMethodPattern(pattern)` sets the wrapping matcher in the current
+context; it does not configure engine file discovery. Prefer the engine
+setter or CLI option to select methods for a run.
+
+### Three different results
+
+- **Reactor command:** exit `1` for no results or any `FAILED`/`ERRORED`
+  outcome, `0` for nonempty results with neither. An all-skipped run can
+  exit `0`; check counts when CI requires execution.
+- **Engine:** returns structured records, not an exit code. A recorded test
+  failure is a result, not an exception thrown by `engine.run()`.
+- **Native runner:** `TestRunner(verbosity=0, failfast=False, buffer=False,
+  warnings=None, with_panel=True, **kwargs).run(suite)` is synchronous.
+  Its default result processor supports `wasSuccessful()`, `testsRun` and
+  `getTestResults()`. This runner does not bootstrap the application.
+  Import `TestResultProcessor` from `orionis.test.executors.results`.
+
+### Report fields
+
+`TestResult` (`orionis.test.entities.result`) is a frozen, keyword-only
+dataclass with four required fields: `id`, `name`, `status`, `execution_time`
+(seconds). The processor uses Python object identity for `id`; use the
+qualified `name` to identify a case across runs. `status` is a `TestStatus`
+from `orionis.test.enums.status`; `toDict()` exports its uppercase string.
+The optional fields default to `None` when constructing the entity:
+
+| Fields | Contents |
+| --- | --- |
+| `class_name`, `method`, `module`, `file_path`, `doc_string` | Test metadata where available. |
+| `exception`, `error_message`, `traceback` | Exception class name, message and list of formatted traceback strings. A normal skip reason is kept by `unittest`, not copied into `error_message`. |
+| `line_no`, `source_code` | Matching test-file line and nearby `(line_number, text)` pairs when recoverable. The processor supplies an empty list when there are no source lines. |
+
+Passing subtests do not produce separate records. An unsuccessful subtest
+does, so exported totals can differ from `testsRun`. A frozen result does
+not make nested diagnostic lists immutable. With caching enabled, each
+report is a UTF-8 JSON **array** at
+`app.path("storage_framework")/cache/testing/<epoch-seconds>-<uuid-hex>.json`.
+It is a record of the run, not a cache for skipping tests; protect reports
+that include local paths, tracebacks or source excerpts.
 
 ## Errors and edge cases
 
@@ -72,6 +121,26 @@ suite = unittest.defaultTestLoader.loadTestsFromTestCase(PlainCase)
 result = TestRunner(verbosity=0, with_panel=False).run(suite)
 assert result.wasSuccessful()
 assert result.testsRun == 1
+record, = result.getTestResults()
+assert record.toDict()["status"] == "PASSED"
+```
+
+### Run a selected module programmatically
+
+From application code (not a test in the suite being selected), pass the
+booted app containing the [quick-start test](writing-and-running-tests.md):
+
+```python
+from orionis.test.core.engine import TestingEngine
+from orionis.test.enums.status import TestStatus
+
+
+async def check_arithmetic(app):
+    engine = TestingEngine(app).setStartDir("tests/test_arithmetic.py")
+    engine.setMethodPattern("testAdd*").setFailFast(fail_fast=True)
+    records = await engine.withoutPanel().setVerbosity(0).run()
+    assert len(records) == 1 and records[0].status == TestStatus.PASSED
+    return records[0].toDict()
 ```
 
 ### Validate testing configuration

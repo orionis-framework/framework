@@ -1,8 +1,8 @@
 # Registrar e invocar servicios
 
-## Inicio rápido
+## Resolver un grafo de servicios
 
-Registra un contrato y deja que las anotaciones construyan el grafo:
+Usa `make` para resolver un contrato registrado o un alias. Si recibe una clase sin registrar, intenta construirla cuando ningún [proveedor diferido](providers-and-facades.md) la registra. Usa `build` cuando necesites una instancia nueva de la clase que pasas. Las dependencias de esa clase se resuelven con los registros activos.
 
 ```python
 import asyncio
@@ -27,54 +27,42 @@ class WelcomeService:
         self.greeter = greeter
 
 
-class DocsContainer(Container):
+class GreetingContainer(Container):
     pass
 
 
 async def main() -> None:
-    container = DocsContainer()
-    container.singleton(Greeter, EnglishGreeter)
-    service = await container.build(WelcomeService)
+    container = GreetingContainer()
+    container.singleton(Greeter, EnglishGreeter, alias="greeter")
+
+    service = await container.make(WelcomeService)
+    assert service.greeter is await container.make("greeter")
+    assert service is not await container.build(WelcomeService)
     print(service.greeter.greet("Orionis"))  # Hello, Orionis!
 
 
 asyncio.run(main())
 ```
 
-`WelcomeService` se autoconstruye y su dependencia `Greeter` resuelve el singleton.
+`build(EnglishGreeter)` crea un `EnglishGreeter` nuevo aunque `make(Greeter)` haya guardado otro en caché. `build(Greeter)` requiere que `Greeter` sea instanciable y falla en este caso porque el contrato es abstracto. `build` puede activar un proveedor diferido o esperar a que termine antes de construir la clase solicitada.
 
-## Conceptos principales
+## Elegir el ciclo de vida y registrar un servicio
 
-### Contrato, concreto, alias y binding
+| Registro | De dónde sale el objeto |
+| --- | --- |
+| `transient` | Crea un objeto nuevo en cada resolución. |
+| `singleton` | Construye el objeto en la primera resolución y lo reutiliza en ese contenedor. |
+| `scoped` | Construye el objeto en la primera resolución dentro del ámbito activo y lo reutiliza hasta que el ámbito termina. Requiere un ámbito activo. |
+| `instance` | Devuelve el objeto aportado. Lo guarda en el ámbito activo si existe o en la caché de singletons cuando se registra fuera de un ámbito. |
 
-Un binding relaciona contrato con clase compatible y `Lifetime`. El contrato usa la clase concreta si `abstract=None`. Un alias no vacío resuelve el mismo contrato. Duplicados se rechazan salvo `override=True`.
+`transient`, `singleton` y `scoped` crean registros globales incluso cuando se llaman dentro de un ámbito. Con `abstract=None`, la clase concreta actúa como contrato. Si indicas un contrato, el registro comprueba `issubclass(concrete, abstract)`. `instance` recibe un objeto inicializado, infiere `type(instance)` cuando `abstract=None` y comprueba `isinstance(instance, abstract)` cuando indicas el contrato. Los registros correctos devuelven `True`. Consulta la [referencia de la API](api-reference.md) para las firmas y la [guía de ámbitos](scopes-and-concurrency.md) para el ciclo de vida de los ámbitos y la concurrencia.
 
-### Lifetimes
+### Alias, reemplazos e instancias existentes
 
-- `TRANSIENT`: construye en cada resolución.
-- `SINGLETON`: construye una vez por contenedor y reutiliza globalmente.
-- `SCOPED`: construye una vez en el scope activo y descarta al cerrar.
-- `instance`: publica objeto preparado globalmente o en el scope activo.
-
-Una instancia explícita en el scope activo tiene prioridad sobre un singleton global del mismo contrato, incluso al resolver mediante su alias global o al inyectar parámetros. Al salir del scope vuelve a usarse el registro global. Las instancias scoped de tipos primitivos también pueden suministrar parámetros anotados sin un binding global equivalente.
-
-### Resolución e invocación automática
-
-El contenedor almacena planes de reflexión, combina valores aportados con dependencias/defaults, construye parámetros recursivamente y espera funciones declaradas con `async def`. Un callable síncrono devuelve su resultado sin modificarlo, incluido un awaitable; espera ese resultado explícitamente cuando corresponda. Esquemas Orionis y requests HTTP reciben tratamiento especializado.
-
-Los argumentos explícitos tienen prioridad sobre la inyección. Los parámetros exclusivamente posicionales conservan las reglas de Python: una palabra clave con el mismo nombre entra en `**kwargs` si existe o se rechaza; no reemplaza el parámetro posicional.
-
-### Propagación de scopes
-
-`ScopeManager` se coloca en un `ContextVar`. Tareas hijas heredan referencia, pero al salir se marca cerrado y limpia instancias, impidiendo resolver servicios obsoletos.
-
-### Fachadas
-
-Una `Facade` asigna accesos a un accessor del contenedor. Providers pueden fijar un singleton. `ScopedFacade` no usa caché global: lee el servicio del scope activo.
-
-## Ejemplos
-
-### Comparar transient y singleton
+- Los alias son cadenas opcionales. El registro elimina los espacios en blanco de los extremos y rechaza un alias vacío. Las búsquedas usan el alias tal como quedó registrado. Solo los registros globales admiten alias, incluido `instance` cuando se llama fuera de un ámbito.
+- Los contratos o alias globales duplicados y las entradas duplicadas en el ámbito activo provocan `ValueError` salvo con `override=True`. Una instancia puede tomar prioridad sobre el registro global en el ámbito activo sin `override=True` si allí todavía no hay una entrada para ese contrato. La instancia local se usa al resolver por contrato, por cualquier alias global del contrato o por inyección. Al salir del ámbito vuelve a aplicarse la resolución global.
+- Volver a registrar una clase borra el singleton de ese contrato de la caché. Los alias existentes siguen resolviendo ese contrato aunque el registro nuevo omita `alias`. Reutilizar un alias con `override=True` puede redirigirlo a otro contrato. Un objeto ya guardado en el ámbito activo sigue disponible allí hasta que se reemplace o termine el ámbito.
+- `bound` consulta los registros vigentes y las entradas del ámbito activo. Puede devolver `True` para un registro `scoped` fuera de un ámbito y `False` para una clase sin registrar o para el contrato de un proveedor diferido pendiente de registrar.
 
 ```python
 import asyncio
@@ -82,7 +70,7 @@ import asyncio
 from orionis.container.container import Container
 
 
-class Service:
+class ReportStore:
     pass
 
 
@@ -92,26 +80,52 @@ class LifetimeContainer(Container):
 
 async def main() -> None:
     container = LifetimeContainer()
-    container.transient(None, Service)
-    first = await container.make(Service)
-    second = await container.make(Service)
-    print(first is second)  # False
+    container.transient(None, ReportStore, alias=" report-store ")
+    assert await container.make("report-store") is not await container.make(ReportStore)
 
-    container.singleton(None, Service, override=True)
-    first = await container.make(Service)
-    second = await container.make(Service)
-    print(first is second)  # True
+    container.singleton(None, ReportStore, override=True)
+    shared = await container.make(ReportStore)
+    assert await container.make("report-store") is shared
+
+    async with container.beginScope():
+        local = ReportStore()
+        container.instance(ReportStore, local)
+        assert await container.make("report-store") is local
+
+    assert await container.make("report-store") is shared
 
 
 asyncio.run(main())
 ```
 
-### Inyectar parámetro de función
+`make` reenvía los argumentos del llamador cuando construye un objeto. Si reutiliza una instancia de la caché o una instancia aportada, devuelve ese mismo objeto. Pasa un argumento explícito al consumidor o usa `build` cuando necesites un objeto nuevo con otros argumentos de constructor.
+
+## Invocar una función o un método con inyección
+
+`invoke` recibe una función, lambda o método de Python. `call` busca por nombre un atributo invocable en un objeto existente y aplica la misma resolución de dependencias. Ambos esperan las funciones que Python reconoce como corutinas. Una función síncrona devuelve su resultado tal cual. Si ese resultado es un objeto que admite `await`, espéralo por separado. La introspección rechaza las funciones integradas, los objetos `functools.partial` y las instancias invocables habituales. Pasa una función de Python que los envuelva o un método enlazado para usar la inyección.
+
+Después de resolver las dependencias, el contenedor instancia las clases mediante la construcción normal de Python. Para inicialización asíncrona, espera un método de inicialización o una fábrica explícita y registra con `instance` el objeto ya preparado. En una aplicación, [`boot` de un proveedor](providers-and-facades.md) puede coordinar la inicialización asíncrona después del registro.
+
+### Cómo se resuelven los parámetros omitidos
+
+1. Los valores posicionales y por palabra clave tienen prioridad, incluido `None` cuando se pasa explícitamente. El contenedor resuelve solo los parámetros omitidos. Reenvía los valores restantes a `*args` y `**kwargs` si la función los acepta. Si una palabra clave coincide con un parámetro exclusivamente posicional, `**kwargs` puede capturarla. En otro caso, Python la rechaza.
+2. La introspección usa como clave la clase de la anotación disponible en tiempo de ejecución para un parámetro obligatorio. Si hay un valor predeterminado, la clave es el tipo de ese valor. Una instancia registrada bajo ese tipo puede tener prioridad sobre el valor declarado. En `service: Service | None = None`, el valor predeterminado da `NoneType` como clave.
+3. Un parámetro omitido, sin valor predeterminado y con una anotación directa de una subclase de `msgspec.Struct`, incluidos los esquemas de Orionis, se valida a partir del cuerpo que devuelve `Request.data()`. El kernel de HTTP guarda el `Request` actual en su ámbito para que el contenedor pueda resolverlo. Pasar el esquema explícitamente evita que en este paso se resuelva la solicitud y se valide el valor. Consulta la [guía de validación de esquemas](../../../schemas/docs/es/README.md) y el [ciclo de vida de la solicitud HTTP](../../../http/docs/es/request-lifecycle.md).
+4. Para el resto de los parámetros omitidos, el contenedor usa un registro local o global cuando existe. Esto incluye instancias de tipos integrados como `int`. Si no hay un registro aplicable, usa el valor predeterminado o intenta construir la clase concreta anotada. Pasa explícitamente los valores obligatorios de tipos integrados o sin anotación, o declara un valor predeterminado cuando corresponda.
+
+Un parámetro omitido puede activar un proveedor diferido cuyo servicio declarado coincide con el tipo usado como clave. Pasar el parámetro explícitamente evita resolverlo a través del proveedor.
+
+Mantén disponibles en tiempo de ejecución los nombres de las dependencias, incluso si usas referencias adelantadas o `from __future__ import annotations`. Una referencia sin resolver provoca `TypeError` si el contenedor necesita ese argumento. Una cadena con un alias sirve como clave de `make`. En una anotación, una cadena es una referencia adelantada de Python. Para la inyección automática, anota el parámetro directamente con una clase. Los metadatos de una unión, un tipo genérico o `Annotated` carecen de un mecanismo para elegir una implementación o un alias. Para un alias concreto, resuélvelo con `await container.make(alias)` y pasa el objeto explícitamente.
+
+### Inspeccionar e invocar una función
+
+Usa `ReflectDependencies(fn).callableSignature()` para inspeccionar los metadatos de dependencias. `ReflectionCallable(fn).getSignature()` devuelve el `inspect.Signature` de Python. El contenedor guarda los planes de introspección en caché y en cada invocación resuelve las dependencias con los registros y el ámbito vigentes. Consulta la [referencia de introspección](../../../introspection/docs/es/dependencies-and-discovery.md).
 
 ```python
 import asyncio
 
 from orionis.container.container import Container
+from orionis.introspection.dependencies.reflection import ReflectDependencies
 
 
 class Formatter:
@@ -119,24 +133,44 @@ class Formatter:
         return f"value={value}"
 
 
-def render(value: int, formatter: Formatter) -> str:
+def render(value: int, *, formatter: Formatter) -> str:
     return formatter.format(value)
 
 
-class InvokeContainer(Container):
+class ReportController:
+    async def show(self, formatter: Formatter, value: int = 7) -> str:
+        return formatter.format(value)
+
+
+class InvocationContainer(Container):
     pass
 
 
 async def main() -> None:
-    container = InvokeContainer()
+    container = InvocationContainer()
     container.singleton(None, Formatter)
-    print(await container.invoke(render, 7))  # value=7
+    signature = ReflectDependencies(render).callableSignature()
+    assert signature.ordered["formatter"].is_keyword_only
+
+    assert await container.invoke(render, 5) == "value=5"
+    assert await container.call(ReportController(), "show") == "value=7"
+    assert await container.call(ReportController(), "show", value=9) == "value=9"
 
 
 asyncio.run(main())
 ```
 
-### Rechazar dependencia circular
+## Diagnosticar errores
+
+| Excepción | Causa habitual |
+| --- | --- |
+| `ValueError` | Registro duplicado sin `override=True`, alias vacío, alias en `instance` dentro de un ámbito o alias desconocido tras consultar los proveedores diferidos. |
+| `TypeError` | Tipos de registro incompatibles, destino no apto para construcción o invocación, o parámetro obligatorio que el contenedor no puede resolver. |
+| `RuntimeError` | Resolución de un registro `scoped` sin un ámbito activo. |
+| `AttributeError` | `call` no encuentra el método indicado. Un atributo no invocable provoca `TypeError`. |
+| `CircularDependencyException` | Al resolver los parámetros de un constructor, se vuelve a una clase que el mismo contenedor ya está construyendo en esa cadena de resolución. |
+
+Las excepciones de la función invocada, el proveedor diferido, el análisis de la solicitud o el validador del esquema pueden propagarse al llamador.
 
 ```python
 import asyncio
@@ -164,13 +198,13 @@ async def main() -> None:
         await CycleContainer().build(First)
     except CircularDependencyException:
         print("cycle detected")
+    else:
+        raise AssertionError("Expected a circular dependency error")
 
 
 asyncio.run(main())
 ```
 
-## Fuentes y siguientes pasos
-
-[container.py](../../container.py) · [binding.py](../../entities/binding.py) · [invocation.py](../../entities/invocation.py)
+Referencias · [contenedor](../../container.py) · [metadatos de registro](../../entities/binding.py) · [planes de invocación](../../entities/invocation.py) · [pruebas de resolución](../../../../tests/container/test_resolution_regressions.py) · [pruebas de argumentos explícitos](../../../../tests/container/test_explicit_injection.py).
 
 [Volver al índice del módulo](README.md).

@@ -1,0 +1,69 @@
+# Orionis Realtime
+
+> Typed RPC, server events, streams and client results over an Orionis
+> WebSocket route. The built-in manager keeps live connections and group
+> memberships in one worker. This is Orionis protocol v1, not SignalR.
+
+## Public pattern
+
+Declare a class in an importable application module:
+
+```python
+from orionis.realtime import Hub, remote
+
+
+class EchoHub(Hub):
+    @remote
+    async def echo(self, message: str) -> str:
+        return message
+```
+
+In the configured WebSocket route file, import that class and call
+`Route.hub("/echo", EchoHub)` with `Route` from `orionis.support.facades`.
+Codec is fixed per route: `"json"` (default, text) or `"msgpack"` (binary).
+After the server's `ready`, the client can send:
+
+```json
+{"type":"invoke","id":"c1","target":"echo","args":["hello"]}
+```
+
+Expect `{"type":"completion","id":"c1","result":"hello"}`. Use the call
+ID for correlation, not `ready.connection_id`.
+
+## Contracts and boundaries
+
+- The router accepts a `Hub` subclass. The HTTP kernel preloads method plans;
+  the provider binds `IConnectionManager` as a singleton and pins `Realtime`.
+  Do not instantiate the runtime or use its private state to register a route.
+- Only decorated instance methods are remote. Use `@remote(name="alias")`
+  for a wire name. Annotate client data and injectable services distinctly;
+  services resolve from the container, not client `args` or `kwargs`.
+  `HubContext`, `HubClients` and `HubGroups` are available on the hub.
+- Registration precedes `onConnect`, acceptance and readiness; join groups
+  during setup but do not assume the caller is already targetable. Every
+  invocation gets a fresh hub and DI scope. Authenticate at the handshake
+  and authorize operations/group membership; a group name is not a permission.
+- Await `.send(...)` for an event (`BroadcastResult.sent`/`.failed` count
+  transport writes, not client execution). Await `.invoke(...)` only on
+  `.caller` or `.client(id)` for a single peer result. From external services
+  select `Realtime.hub(EchoHub)`; it has no `.caller` or `.others` context.
+- Return an async iterable for a stream. Use `try/finally` for owned
+  resources. Declared streams have no default lifetime timeout; explicit
+  client timeouts cannot exceed `invocation_timeout`. Contexts end after
+  work is joined; do not retain scoped services in detached tasks.
+- Distinguish invalid wire messages (connection close) from invalid method
+  arguments or capacity (`completion` error). Raise an explicit `RPCError`
+  from `orionis.realtime.errors` for an application code; its message is not
+  forwarded. A failed transport write can end the connection.
+- Use the `realtime` configuration section for RPC budgets and HTTP
+  WebSocket configuration for transport limits. No built-in cross-worker
+  backplane, offline queue, acknowledgement of client effects, or replay.
+  Do not assume compatibility with APIs from other hub libraries.
+
+## Documentation map
+
+- [Hubs and methods](en/hubs-and-methods.md): routing, naming, injection, validation and lifecycle hooks.
+- [Wire protocol](en/protocol-and-streaming.md): directional envelopes, correlation, cancellation, terminals and close behavior.
+- [Groups and deployment](en/groups-and-deployment.md): recipient selection, configuration defaults, backpressure and worker boundaries.
+- [API reference](en/api-reference.md): exported symbols, manager and codec signatures, errors and return types.
+- [Índice en español](es/README.md): equivalent guides in Spanish.

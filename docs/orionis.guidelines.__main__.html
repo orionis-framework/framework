@@ -174,8 +174,21 @@
         
          
 
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_DOC_PATH" class="internal-link" title="orionis.guidelines.__main__._DOC_PATH">_DOC<wbr></wbr>_PATH</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -239,8 +252,21 @@
         
          
 
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_DOC_PATH" class="internal-link" title="orionis.guidelines.__main__._DOC_PATH">_DOC<wbr></wbr>_PATH</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -328,7 +354,7 @@
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Read a bundled agent guide with the selected project interpreter.</p></div>
+          <div><p>Read bundled Orionis guides and component docs with the project interpreter.</p></div>
         </div>
 
         <div id="split-tables">
@@ -339,7 +365,12 @@
     
     <td>Function</td>
     <td><code><a href="#main" class="internal-link" title="orionis.guidelines.__main__.main">main</a></code></td>
-    <td>Write the installed release, resource origin and requested Markdown to stdout.</td>
+    <td>Write the installed release, resource origin and requested document to stdout.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_DOC_PATH" class="internal-link" title="orionis.guidelines.__main__._DOC_PATH">_DOC<wbr></wbr>_PATH</a></code></td>
+    <td>Match package-relative Markdown and <tt class="rst-docutils rst-literal">llms.txt</tt> paths under <tt class="rst-docutils rst-literal">MODULE/docs/</tt>.</td>
   </tr>
 </table>
           
@@ -361,7 +392,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">main</span><span class="function-signature">():</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/__main__.py#L9">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/__main__.py#L17">
       
       (source)
     </a>
@@ -373,7 +404,36 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Write the installed release, resource origin and requested Markdown to stdout.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Write the guide to the caller's output stream in UTF-8.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#SystemExit" class="intersphinx-link">SystemExit</a></code></td><td>If the interpreter lacks distribution metadata or the guide cannot be read.</td></tr></table></div>
+    <div><p>Write the installed release, resource origin and requested document to stdout.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Write the document to the caller's output stream in UTF-8.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#SystemExit" class="intersphinx-link">SystemExit</a></code></td><td>If the interpreter lacks metadata or the document cannot be read.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.guidelines.__main__._DOC_PATH">
+    
+  </a>
+  <a name="_DOC_PATH">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_DOC_PATH</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/guidelines/__main__.py#L9">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_DOC_PATH" title="orionis.guidelines.__main__._DOC_PATH">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Match package-relative Markdown and <tt class="rst-docutils rst-literal">llms.txt</tt> paths under <tt class="rst-docutils rst-literal">MODULE/docs/</tt>.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/library/re.html#re.compile" class="intersphinx-link">re.compile</a>(r<span class="rst-variable-quote">'</span><span class="rst-re-group">[</span>a<span class="rst-re-op">-</span>z_<span class="rst-re-group">]</span><span class="rst-re-group">[</span>a<span class="rst-re-op">-</span>z0<span class="rst-re-op">-</span>9_<span class="rst-re-group">]</span><span class="rst-re-op">*</span>/docs/<span class="rst-re-group">(?:</span><span class="rst-re-group">[</span>\w-<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group">(?:</span>\.<span class="rst-re-group">[</span>\w-<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group">)</span><span class="rst-re-op">*</span>/<span class="rst-re-group">)</span><span class="rst-re-op">*</span><span class="rst-re-group">(?:</span><span class="rst-re-group">[</span>\w-<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group">(?:</span>\.<span class="rst-re-group">[</span>\w-<span class="rst-re-group">]</span><span class="rst-re-op">+</span><span class="rst-re-group"></span><span class="rst-variable-linewrap">↵</span>
+<span class="rst-re-group">)</span><span class="rst-re-op">*</span>\.md<span class="rst-re-op">|</span>llms\.txt<span class="rst-re-group">)</span><span class="rst-variable-quote">'</span>,
+           <a href="https://docs.python.org/3/library/re.html#re.ASCII" class="intersphinx-link">re.ASCII</a>)</code></pre></td></tr></table>
   </div>
 </div>
         </div>
@@ -386,7 +446,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-04 17:43:06.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-07 16:17:03.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

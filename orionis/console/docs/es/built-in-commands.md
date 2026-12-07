@@ -1,92 +1,211 @@
 # Comandos incluidos
 
-El registro incluido se define en `orionis/console/core/commands.py`; la aplicación puede añadir comandos propios. Consulta `python reactor list` y la ayuda de cada firma antes de operaciones con efectos persistentes. Esta guía organiza el catálogo por tarea, no reemplaza los argumentos específicos de cada ayuda.
-
-## Crear componentes
-
-Los generadores `make:console-command`, `make:model`, `make:factory`, `make:job`, `make:mail`, generadores HTTP, providers, facades, servicios, contratos, tests y MCP utilizan stubs y rutas de aplicación. La firma de cada generador se puede consultar en `list`; no deduzcas opciones de comandos con nombres similares de otro framework.
-
-```shell
-python reactor make:job SendWelcomeEmail --help
-python reactor make:factory ProductFactory --help
-```
-
-Generar un modelo no migra su tabla; generar un job no inicia workers. Revisa los imports, dependencias y configuración del componente generado antes de usarlo.
-
-Los errores de generación, incluidos nombres inválidos, firmas duplicadas y archivos de destino existentes, muestran un diagnóstico y devuelven exit code 1. Un mensaje de error no debe interpretarse como generación exitosa.
-
-Los nombres generados de clases y módulos deben ser identificadores Python válidos, no palabras reservadas. La validación considera el nombre final con prefijo/sufijo y rechaza componentes inválidos antes de crear sus carpetas o archivos.
-
-### Sockets y hubs de realtime
+Desde la raíz de la aplicación, ejecuta `python -B reactor` para usar el
+lanzador del proyecto, o usa el punto de entrada instalado `orionis` con
+el mismo comando y argumentos. `list` muestra los comandos disponibles en
+la aplicación cargada, incluidos los propios. Añade `--help` a una firma
+para consultar sus argumentos. El catálogo incluido se define en el
+[registro del núcleo](../../core/commands.py). Para los códigos de salida
+y los requisitos de arranque, consulta la
+[ejecución programática](output-and-programmatic-execution.md).
 
 ```shell
-python -B reactor make:realtime-socket chat
-python -B reactor make:realtime-hub chat
+python -B reactor list
+python -B reactor make:console-command --help
+python -B reactor serve --help
 ```
 
-El primer comando crea `ChatSocket` en `app/realtime/sockets/chat_socket.py`; el segundo crea `ChatHub` en `app/realtime/hubs/chat_hub.py`. El socket es invocable, acepta la conexión, devuelve los mensajes de texto y gestiona desconexiones. El hub hereda de `Hub` e incluye un método `echo(message: str) -> str` expuesto con `@remote`.
+## Generar componentes de aplicación
 
-Los generadores respetan las rutas configuradas `app_realtime_sockets` y `app_realtime_hubs`, crean subcarpetas, añaden el sufijo una sola vez y no sobrescriben archivos existentes. Por ejemplo, `make:realtime-hub rooms/chat_hub.py` crea `rooms/chat_hub.py` dentro de la ruta de hubs.
+Todos los generadores de la tabla reciben un nombre. Los destinos siguen las
+rutas efectivas de la aplicación. La tabla indica las opciones adicionales
+cuando existen.
 
-La generación no modifica rutas ni inicia conexiones. Registra las clases con `Route.websocket("/ws/chat", ChatSocket)` o `Route.hub("/realtime/chat", ChatHub)` en tus rutas WebSocket. Consulta [WebSocket](../../../http/docs/es/websockets.md) y [hubs](../../../realtime/docs/es/hubs-and-methods.md) para la integración y autorización.
-
-## Restaurar configuración
-
-`bootstrap:config [file]` restaura configuración faltante desde la rama `master` del skeleton oficial.
+| Comando | Componente y opciones adicionales |
+| --- | --- |
+| `make:console-command` | Comando de consola. Requiere `--signature` / `-s` y acepta `--description` / `-d`. |
+| `make:console-listener` | Listener de tareas programadas. |
+| `make:contract`, `make:service` | Contrato o servicio de aplicación. |
+| `make:provider` | Proveedor de servicios. `--deferred` genera un proveedor diferible. |
+| `make:facade` | Fachada e interfaz. Requiere `--accessor` / `-a` y acepta `--contract` para indicar la clase de servicio calificada que se usa al generar los métodos. |
+| `make:model`, `make:factory` | Modelo ORM o factoría de modelos. Una factoría acepta `--model` / `-m` para elegir un modelo dentro de la ruta de modelos de la aplicación. |
+| `make:database-migration`, `make:database-seeder`, `make:database-schema` | Migración con marca de tiempo, seeder con marca de tiempo o esquema de tabla reutilizable. |
+| `make:http-controller` | Controlador de recursos por defecto. `--invoke` genera una acción invocable y `--api` selecciona anotaciones de respuesta JSON. |
+| `make:http-middleware`, `make:http-schema`, `make:http-schema-rule` | Middleware HTTP, esquema de validación o regla de validación. |
+| `make:job`, `make:mail` | Job asíncrono de cola o notificación por correo. |
+| `make:realtime-socket`, `make:realtime-hub` | Handler WebSocket invocable o hub Realtime. |
+| `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource`, `make:mcp-prompt` | Declaraciones MCP. |
+| `make:test` | Caso de prueba de la aplicación. |
 
 ```shell
-orionis bootstrap:config
-orionis bootstrap:config http_client
+python -B reactor make:job SendWelcomeEmail --help
+python -B reactor make:factory ProductFactory --help
 ```
 
-Omite `file` para restaurar todos los archivos faltantes, o pasa el nombre de una configuración sin `.py` para restaurar solo ese archivo. Los nombres disponibles se consultan en el árbol remoto de `master`; un nombre desconocido produce un error con esas opciones. Los archivos existentes se conservan sin sobrescribirlos.
+Los generadores validan los identificadores Python, incluidos los nombres
+finales de clases y módulos después de añadir prefijos o sufijos. Crean los
+directorios de destino que faltan y conservan los archivos existentes. Los
+nombres inválidos, las firmas de consola duplicadas y los destinos existentes
+producen un diagnóstico y el código de salida `1`. El código generado sirve
+como punto de partida. Aplicar migraciones, registrar rutas e iniciar workers
+son acciones separadas.
+[Implementación de plantillas](../../templates/stub.py) · [Definir comandos](commands-and-arguments.md)
 
-Los comandos de bootstrap de rutas rechazan cambios si un helper local posterior puede reemplazar las rutas de la aplicación seleccionada, también mediante alias asignados. Registra el nuevo contexto explícitamente en ese helper, en lugar de insertar una declaración que el helper sobrescribiría.
+Por ejemplo, `make:realtime-socket chat` genera `ChatSocket` en
+`app/realtime/sockets/chat_socket.py` y `make:realtime-hub chat` genera
+`ChatHub` en `app/realtime/hubs/chat_hub.py` con las rutas predeterminadas.
+El stub del socket acepta la conexión, devuelve los mensajes de texto y
+gestiona desconexiones. El hub extiende `Hub` y expone
+`echo(message: str) -> str` mediante `@remote`. Los generadores usan
+`app_realtime_sockets` y `app_realtime_hubs`, admiten nombres anidados como
+`rooms/chat_hub.py` y añaden el sufijo una sola vez. Registra las clases en
+el archivo de rutas WebSocket, por ejemplo con
+`Route.websocket("/ws/chat", ChatSocket)` o `Route.hub("/realtime/chat", ChatHub)`.
+[Rutas WebSocket](../../../http/docs/es/websockets.md) · [Hubs y métodos](../../../realtime/docs/es/hubs-and-methods.md)
 
-## Evolucionar datos
+## Añadir recursos de arranque
 
-`migrate`, `migrate:status`, `migrate:rollback`, `migrate:reset`, `migrate:refresh`, `migrate:fresh`, `seed` y `db:seed` se explican en [migraciones y seeders](../../../database/docs/es/migrations-and-seeders.md). Comparten `--database`/`-d` para seleccionar conexión. Rollback `--step` cuenta lotes. `db:show` muestra información de la base; `db:table` inspecciona tablas; `db:wipe` elimina datos estructurales según su flujo y exige cuidado operativo.
+| Comando | Efecto |
+| --- | --- |
+| `bootstrap:api`, `bootstrap:web`, `bootstrap:websocket` | Crean o reutilizan los archivos de rutas y las rutas de componentes del contexto HTTP o WebSocket y registran las rutas en el bootstrap. |
+| `bootstrap:console` | Añade las rutas de consola y las rutas de componentes para comandos y listeners de aplicación. |
+| `bootstrap:ai` | Añade las rutas de IA y las rutas de componentes MCP. |
+| `bootstrap:lifespan` | Crea o reutiliza el módulo de callbacks de ciclo de vida y lo registra en la aplicación. |
+| `bootstrap:config [file]` | Restaura configuración faltante. Pasa un módulo como `http_client` sin `.py` u omítelo para restaurar todos los archivos faltantes. |
+
+Los comandos de rutas concilian las rutas existentes con el código de
+bootstrap. Rechazan modificaciones ambiguas, incluso cuando un helper
+posterior o un alias puede reemplazar el enrutamiento de la misma
+aplicación. En ese caso, registra el contexto en el punto donde la aplicación
+configura sus rutas. Los archivos que ya existen conservan su contenido.
+[Arranque y ciclo de vida](../../../foundation/docs/es/application-lifecycle.md)
+
+`bootstrap:config` necesita acceso a la rama `master` del skeleton oficial.
+Valida el árbol y comprueba el tamaño y el hash de blob de Git antes de crear
+los archivos oficiales. Los módulos de configuración de la versión instalada
+completan el árbol oficial cuando faltan allí. Las instalaciones desde código
+fuente usan las plantillas correspondientes del checkout del framework.
+Un nombre desconocido muestra las opciones disponibles.
+[Código de recuperación](../../commands/bootstrap/_config.py)
 
 ```shell
-python reactor migrate:status --database sqlite
-python reactor db:show --help
-python reactor db:table --help
+python -B reactor bootstrap:config --help
 ```
 
-No programes `migrate:fresh`, `db:wipe` ni `queue:clear` como mantenimiento rutinario de producción. Borran datos o trabajo pendiente; no equivalen a limpieza de registros completados.
+## Consultar y modificar los datos de aplicación
 
-`auth:migrate`, `cache:migrate`, `queue:migrate`, `schedule:migrate` y `session:migrate` preparan las [tablas internas del framework](../../../database/docs/es/migrations-and-seeders.md#preparar-tablas-internas-del-framework). Usan las definiciones del servicio y su configuración de tabla/conexión, no las migraciones del directorio `database/`. Crean tablas faltantes sin borrar registros ni iniciar workers o tareas.
+Los comandos de esta tabla aceptan `--database` / `-d` para elegir una
+conexión configurada. Al omitirlo usan la conexión predeterminada.
+
+| Comando | Efecto y opciones adicionales |
+| --- | --- |
+| `migrate`, `migrate:status` | Aplican migraciones pendientes o consultan su estado. `migrate --seed` también ejecuta seeders en la conexión elegida. |
+| `migrate:rollback`, `migrate:reset` | Revierten lotes o todas las migraciones aplicadas. `--step` / `-s` de rollback cuenta lotes y el valor predeterminado es uno. |
+| `migrate:refresh`, `migrate:fresh` | Revierten y reaplican las migraciones. Refresh admite `--step` / `-s` para limitar la reversión inicial. Fresh reconstruye el historial de migraciones y elimina el de seeders. |
+| `seed`, `db:seed` | Ejecutan los seeders pendientes. |
+| `db:show`, `db:table` | Inspeccionan la base de datos o una tabla. Show acepta `--counts` para contar filas y `--views` para incluir vistas. Table requiere el nombre de tabla como argumento posicional. |
+| `db:wipe` | Elimina objetos del esquema de usuario en la conexión seleccionada. Requiere confirmación en terminal o `--force` para continuar sin preguntar. |
+
+Rollback, reset, refresh, fresh y wipe pueden eliminar datos. Selecciona la
+conexión y revisa los métodos de reversión de las migraciones antes de
+ejecutarlos. Contar filas en tablas grandes puede hacer costoso
+`db:show --counts`.
+[Migraciones y seeders](../../../database/docs/es/migrations-and-seeders.md)
+
+```shell
+python -B reactor migrate:status --help
+python -B reactor db:show --help
+python -B reactor db:table --help
+```
+
+### Preparar el almacenamiento del framework
+
+| Comando | Almacenamiento creado |
+| --- | --- |
+| `auth:migrate` | Tablas de autorización, tokens de acceso y restablecimiento de contraseñas en la conexión SQL predeterminada. Requiere restricciones únicas efectivas. |
+| `cache:migrate` | Tablas de entradas y bloqueos del almacén de caché en base de datos configurado, incluso si el almacén predeterminado es otro. |
+| `queue:migrate` | Tablas de todas las conexiones SQL de colas configuradas y el repositorio de jobs fallidos. |
+| `schedule:migrate` | Tabla de tareas del almacén del scheduler en base de datos configurado. |
+| `session:migrate` | Tabla de sesiones configurada en la conexión de sesiones. |
+
+Estos comandos crean las tablas que faltan y conservan las filas existentes.
+Sus definiciones y conexiones pertenecen a cada servicio. Se ejecutan sin
+iniciar workers ni usar las migraciones de aplicación en `database/`.
+[Comandos de almacenamiento del framework](../../../database/docs/es/migrations-and-seeders.md#preparar-tablas-internas-del-framework)
 
 ## Servir, inspeccionar y probar
 
-Ejecuta `python reactor serve` para iniciar Granian con recarga automática en
-desarrollo. Si la compilación de bootstrap está activa, el supervisor vigila
-los archivos y directorios configurados para invalidar la caché. En los demás
-casos vigila la raíz de la aplicación. Las rutas del proyecto, del disco público
-y de los archivos vigilados admiten espacios. Usa `--no-reload` para mantener
-el worker durante la depuración o `--export` para imprimir el comando que puedes
-copiar en PowerShell en Windows o en un shell POSIX en Linux.
+| Comando | Comportamiento |
+| --- | --- |
+| `serve` | Inicia Granian para desarrollo. Opciones `--interface` / `-i` (`asgi` o `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` y `--export`. |
+| `route:list` | Muestra las rutas HTTP y WebSocket registradas con sus nombres, acciones y middleware. Devuelve `1` cuando no encuentra rutas. |
+| `test` | Ejecuta el motor de pruebas de Orionis. Selecciona pruebas con `--start-dir` / `-s`, `--file-pattern` y `--method-pattern`. Controla la salida con `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` o `--no-panel`. Usa `--fail-fast` / `-f` con `1` para detenerse al fallar o `0` para continuar. |
 
-`serve` inicia el servidor de desarrollo según los argumentos disponibles; revisa [HTTP](../../../http/docs/es/README.md) para el ciclo web. `route:list` inspecciona rutas registradas. `test` ejecuta el sistema de pruebas de Orionis; su modo y selección pertenecen a [Testing](../../../test/docs/es/README.md). Las tareas de desarrollo y workers son procesos de larga duración: necesitan supervisión si se usan en un entorno operativo.
+`serve` usa el host y el puerto de la configuración de aplicación salvo
+que se indiquen explícitamente. La interfaz predeterminada es RSGI y
+`--log` activa el registro de Granian con nivel info. La recarga de
+desarrollo vigila las rutas de invalidación de bootstrap que
+existen cuando están disponibles y usa la raíz de la aplicación en los
+demás casos. El lanzador pasa por separado las rutas de proyecto, vigilancia
+y disco público para admitir espacios. El modo de producción y
+`--no-reload` desactivan la recarga. En Windows, `--no-reload` permite servir
+dentro del proceso con un depurador conectado. `--export` imprime el comando
+resuelto para PowerShell en Windows o un shell POSIX en los demás sistemas,
+sin iniciar el servidor. [Ciclo de vida HTTP](../../../http/docs/es/README.md)
 
-El comando de pruebas devuelve 1 si ninguna prueba coincide, con un diagnóstico sobre descubrimiento y filtros. No debe presentarse como validación si no produjo resultados.
+`test` devuelve `1` cuando el descubrimiento selecciona cero pruebas o algún
+resultado falla o produce un error. Revisa la salida para confirmar la
+selección efectiva. [Cómo escribir y ejecutar pruebas](../../../test/docs/es/writing-and-running-tests.md)
 
-`schedule:list` y `schedule:work` pertenecen al [scheduler](task-scheduling.md). `queue:migrate` prepara todas las tablas SQL de colas configuradas y el almacenamiento de fallos sin borrar datos. `queue:work`, `queue:failed`, `queue:retry`, `queue:forget` y `queue:clear` operan [colas](../../../queues/docs/es/workers-and-failures.md). Los comandos MCP se documentan en [MCP](../../../mcp/docs/es/README.md).
+## Operar tareas programadas, colas y MCP
 
-## Optimizar y mantener
+| Comando | Comportamiento |
+| --- | --- |
+| `schedule:list`, `schedule:work` | Listan los jobs programados o ejecutan el scheduler de la aplicación. |
+| `queue:work [connection]` | Inicia un worker de cola. Incluye `--queue`, `--concurrency`, `--max-jobs` y `--stop-when-empty`. |
+| `queue:failed`, `queue:retry id`, `queue:forget id` | Listan fallos, reenvían un job por su conexión original o eliminan su registro de fallo. |
+| `queue:clear [connection]` | Elimina jobs pendientes de una cola lógica. `--queue` vale `default` por defecto. |
+| `mcp:list`, `mcp:start name` | Listan los servidores declarados o inician por STDIO el servidor local registrado con el nombre indicado. |
 
-El catálogo también incluye optimización y su limpieza, estado de entorno/aplicación, generación de clave, mantenimiento y limpieza de caché, logs, vistas y artefactos de pruebas. Consulta sus firmas/ayuda reales. Generar una nueva clave en una aplicación con datos cifrados tiene efectos sobre esos datos: coordina ese cambio con [cifrado](../../../encrypter/docs/es/README.md). Limpiar caches de compilación invalida metadatos y puede cambiar el tiempo del siguiente arranque.
+Ejecuta `schedule:work` y `queue:work` con la supervisión apropiada para
+procesos de larga duración. `queue:clear` descarta trabajo pendiente.
+MCP STDIO reserva stdout para mensajes del protocolo. Un nombre local
+desconocido se reporta en stderr con el código `1`.
+[Programación](task-scheduling.md) · [Workers y fallos de cola](../../../queues/docs/es/workers-and-failures.md) · [Transportes MCP](../../../mcp/docs/es/transports-and-configuration.md)
 
-## Instalar extras desde el catálogo
+## Inspeccionar y mantener la aplicación
 
-La firma pública es `packages`, aunque la clase de implementación se llame `InstallCommand`:
+| Comando | Comportamiento |
+| --- | --- |
+| `about`, `env` | Muestran los metadatos del framework o el entorno actual de la aplicación. |
+| `optimize` | Valida los archivos Python compilándolos en memoria. Reporta fuentes inválidas y devuelve `1` ante errores de recorrido o validación. |
+| `optimize:clear` | Elimina bytecode de la aplicación, artefactos de compilación de nivel superior y las cachés compiladas de configuración, comandos y rutas. Con la compilación activa, la aplicación reconstruye los metadatos compilados al cargarse. |
+| `down`, `up` | Escriben el estado de mantenimiento en el almacenamiento del framework. Los workers HTTP observan el estado con sus consultas habituales. |
+| `key:generate` | Genera la clave de cifrado de la aplicación. `--force` reemplaza la existente. Coordina el reemplazo con quienes leen datos previamente cifrados. |
+| `clear:cache` | Vacía el almacén de caché configurado. `--store` selecciona un almacén incluido. El vaciado abarca el almacén. |
+| `clear:views`, `clear:logs`, `clear:testing` | Eliminan las plantillas compiladas, los logs del framework o los resultados de pruebas en caché, respectivamente. |
+
+[Compilación y rutas de caché](../../../foundation/docs/es/paths-and-caching.md) · [Cifrado](../../../encrypter/docs/es/README.md) · [Almacenes y bloqueos](../../../cache/docs/es/stores-and-locks.md)
+
+## Consultar o instalar paquetes opcionales
+
+`packages` lee un catálogo de extras y grupos de dependencias. `--list`
+muestra el catálogo sin instalar. Para instalar de forma explícita, pasa
+opciones como `s3`, `redshift` o `group:dev`. La instalación requiere `uv`
+en `PATH` y apunta al intérprete de Python que ejecuta Orionis.
+`--yes` / `-y` confirma la instalación, incluso en sesiones sin terminal
+interactiva.
 
 ```shell
-orionis packages --list
-orionis packages s3 redshift --yes
-orionis packages group:dev --yes
+python -B reactor packages --list
 ```
 
-`--list` solo muestra el catálogo; los otros ejemplos instalan paquetes con `uv` para el intérprete que ejecuta Orionis. `--yes` suprime confirmación interactiva. No ejecutarlos equivale a revisar el catálogo, no a instalar dependencias automáticamente durante lectura de este manual.
+El catálogo toma el `orionis/pyproject.toml` empaquetado, el manifiesto
+raíz del checkout del framework o, como último recurso, el manifiesto
+de la aplicación. Las descripciones proceden de `[tool.orionis.packages]`
+con claves como `extra:s3` y `group:dev`. Los requisitos conservan sus
+marcadores de entorno y se deduplican. La instalación conserva el
+manifiesto y el lockfile de la aplicación.
+[Código del comando de paquetes](../../commands/support/install.py)
 
-El comando usa primero el manifiesto empaquetado `orionis/pyproject.toml`, después el manifiesto raíz del framework en instalaciones source/editable y, como fallback, el manifiesto raíz de la aplicación. Los textos de propósito provienen de `[tool.orionis.packages]`, con claves `extra:s3` o `group:dev`. Respeta extras, marcadores, grupos y deduplicación; no reescribe el manifiesto ni lockfile de la aplicación. Si falta un catálogo esperado, verifica qué manifiesto está disponible y el entorno Python activo.
+[Índice](README.md) · [Referencia de API](api-reference.md)

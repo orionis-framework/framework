@@ -1,125 +1,169 @@
-# Conectar código síncrono y asíncrono
+# Ejecutar código síncrono y asíncrono
 
-`Loop` proporciona gestión de event loops, programación de tareas y despacho de callables. Se importa directamente: no requiere una aplicación Orionis, un provider, un archivo de configuración ni un servicio externo.
+`orionis.aio` integra los bucles de eventos de `asyncio` con puntos de entrada
+síncronos, ejecutores y tareas de Orionis. Los ejemplos requieren Python 3.14 o
+posterior y una instalación de Orionis. Puedes usar `Loop` sin inicializar una
+aplicación ni registrar un proveedor.
 
-## Requisitos
+## Arquitectura
 
-- Python 3.14 o posterior, según declara el proyecto.
-- Una instalación normal de Orionis; no existe un extra separado de `aio`.
-- Fuera de Windows, Orionis utiliza `uvloop` cuando puede importarse. En Windows selecciona `asyncio.ProactorEventLoop` cuando está disponible. En los demás casos utiliza la factoría estándar de asyncio.
+| Componente | Responsabilidad |
+| --- | --- |
+| [Paquete `orionis.aio`](../../__init__.py) | Resuelve y almacena la exportación diferida de `Loop`. Importar el paquete por sí solo deja sin inicializar el bucle y el ejecutor. |
+| [Clase `Loop`](../../loop.py) | Selecciona la factoría, consulta el registro por hilo de `asyncio` y coordina el despacho de invocables y la creación de tareas. Sus operaciones se llaman sobre la clase. |
+| `asyncio` | Aporta el bucle, el ejecutor predeterminado y `asyncio.Runner`, que cierra los bucles que administra `Loop`. |
+| [Runtime de fallos](../../../failure/docs/es/README.md) | Supervisa `createTask` y recibe fallos tardíos de `execute` cuando está activo en el contexto de la operación. |
 
-## Elegir la operación adecuada
+## Elegir cómo ejecutar el trabajo
 
-| Situación | Operación | Comportamiento |
-|---|---|---|
-| Script o CLI sin loop activo | `Loop.run(main())` | Posee un loop y devuelve el resultado de la corrutina. |
-| Dentro de una función async | `await main()` | Utiliza el loop y los recursos actuales. |
-| Callable sync o async | `await Loop.execute(callback, ...)` | Ejecuta lo síncrono en un worker y espera los resultados asíncronos. |
-| Trabajo concurrente en el loop actual | `task = Loop.createTask(work())` | Programa inmediatamente; espera `task` para obtener el resultado. |
-| API síncrona sin loop activo | `Loop.runSync(work())` | Aplica la misma propiedad y validación que `run`. |
-| Bloque síncrono que requiere un loop gestionado | `with Loop.eventLoopContext() as loop:` | Toma prestado un loop existente o posee uno nuevo. |
+| Situación | Operación |
+| --- | --- |
+| Punto de entrada de un script o CLI desde un hilo sin bucle activo | `Loop.run(main())` |
+| Adaptador síncrono para una corrutina desde un hilo sin bucle activo | `Loop.runSync(work())` |
+| Corrutina conocida en código que ya es asíncrono | `await work()` |
+| Invocable que puede ser síncrono o asíncrono | `await Loop.execute(callback, ...)` |
+| Trabajo concurrente en el bucle activo | `task = Loop.createTask(work())`, seguido de `await task` para recoger el resultado |
+| Bloque que necesita acceder a un bucle con gestión de propiedad | `with Loop.eventLoopContext() as loop:` |
 
-`run` y `runSync` rechazan llamadas desde un hilo que ya ejecuta un event loop. No trasladan esa corrutina a un worker privado. Una corrutina rechazada sigue perteneciendo al llamador: debe esperarla o cerrarla.
+### Iniciar un script e invocar una función
 
-## Iniciar un script y desplazar trabajo bloqueante
+`run` crea y registra un bucle propio. En él, `execute` deriva el trabajo
+síncrono al ejecutor predeterminado del bucle, con una copia del contexto
+`contextvars` de la tarea que lo invoca. Las reasignaciones hechas con
+`ContextVar.set()` en el hilo del ejecutor quedan en esa copia. Los argumentos
+posicionales y por nombre se reenvían al invocable.
 
 ```python
+from collections.abc import Coroutine
+from time import sleep
+from typing import Any
+
 from orionis.aio import Loop
 
 
-def blocking_label(value: int) -> str:
+def blocking_label(*, value: int) -> str:
+    sleep(0.01)
     return f"job-{value}"
 
 
-async def main() -> str:
-    label = await Loop.execute(blocking_label, 7)
+async def format_label(label: str) -> str:
     return label.upper()
 
 
-print(Loop.run(main()))  # JOB-7
-```
-
-`run` crea y registra un loop propio antes de iniciar la corrutina. Al salir, `asyncio.Runner` cancela y drena tareas pendientes, finaliza generadores asíncronos, cierra el ejecutor predeterminado y cierra ese loop. Restaura un loop previamente registrado que siga abierto; no vuelve a registrar uno que se haya cerrado. Los errores de la corrutina y `KeyboardInterrupt` se propagan al llamador.
-
-`execute` acepta un callable, no un objeto corrutina ya creado. Espera las funciones corrutina en el loop del llamador. Los demás callables se ejecutan en el ejecutor predeterminado de ese loop con una copia del contexto `contextvars` del llamador. Los cambios realizados a variables de contexto dentro del worker no alteran el contexto del llamador. Si un callable síncrono devuelve un awaitable, incluida una corrutina basada en generador, el resultado se espera en el loop del llamador. Los generadores ordinarios se devuelven como valores sin esperarlos.
-
-Los argumentos con nombre se transmiten sin cambios:
-
-```python
-from orionis.aio import Loop
-
-
-def sync_join(*, left: str, right: str) -> str:
-    return f"{left}:{right}"
-
-
-async def async_join(*, left: str, right: str) -> str:
-    return f"{left}/{right}"
+def defer_formatting(label: str) -> Coroutine[Any, Any, str]:
+    return format_label(label)
 
 
 async def main() -> tuple[str, str]:
-    first = await Loop.execute(sync_join, left="a", right="b")
-    second = await Loop.execute(async_join, left="a", right="b")
-    return first, second
+    label = await Loop.execute(blocking_label, value=7)
+    direct = await Loop.execute(format_label, label)
+    deferred = await Loop.execute(defer_formatting, label)
+    return direct, deferred
 
 
-print(Loop.run(main()))  # ('a:b', 'a/b')
+print(Loop.run(main()))  # ('JOB-7', 'JOB-7')
 ```
 
-Cancelar la tarea que espera no puede detener por la fuerza un callable síncrono que ya se ejecuta en un worker. En particular, la cancelación no demuestra que un envío SMTP o una operación de archivos no se hayan completado. Los resultados awaitable deben pertenecer al loop del llamador; no devuelvas futures pendientes ligados a otro loop.
+La detección usa `inspect.iscoroutinefunction(func)`. Cuando devuelve
+`True`, `execute` llama a la función en el bucle actual y espera una vez la
+corrutina de la llamada. Si la propia función asíncrona devuelve otro
+awaitable como valor, le corresponde al llamador esperarlo.
 
-El trabajo en cola comprueba la cancelación antes de invocar su callable. Cuando termina un callable ya iniciado, un resultado corrutina abandonado se cierra y se solicita la cancelación de un future abandonado en su loop propietario cuando ese loop permanece abierto. También se observa la excepción de un future que falla antes de poder cancelarlo. Una excepción tardía del worker o de la limpieza se captura en el runtime de fallos de Orionis activo, o llega al manejador de excepciones del loop cuando no hay un runtime activo.
+Los demás invocables comienzan en el ejecutor, incluidas las instancias con
+`async __call__` que la inspección no clasifique como funciones corrutina. Si
+la llamada devuelve un awaitable, se espera una vez en el bucle del llamador.
+Esto incluye las corrutinas basadas en generadores. Los generadores ordinarios se
+devuelven como valores. Si el invocable devuelve un `Future` pendiente, usa uno
+asociado al bucle del llamador. Los argumentos y los recursos usados por la parte
+síncrona deben poder utilizarse desde un hilo del ejecutor.
 
-## Programar y observar una tarea
+### Programar y observar tareas
 
-`createTask` es síncrono. Conserva la tarea devuelta y espérala para recibir su resultado o excepción:
+`createTask` es una llamada síncrona que programa la corrutina en el bucle
+activo y devuelve una tarea. La tarea hereda el contexto de su creación.
+Conserva la referencia y usa `await` para obtener su resultado o excepción.
 
 ```python
+from contextvars import ContextVar
+
 from orionis.aio import Loop
 
 
-async def fetch_total() -> int:
-    return 42
+request_id = ContextVar("request_id", default="missing")
 
 
-async def main() -> tuple[str, int]:
-    task = Loop.createTask(fetch_total(), name="fetch-total")
-    return task.get_name(), await task
+async def read_request() -> str:
+    return request_id.get()
 
 
-print(Loop.run(main()))  # ('fetch-total', 42)
+async def main() -> tuple[str, str]:
+    token = request_id.set("req-42")
+    try:
+        task = Loop.createTask(read_request(), name="read-request")
+        request_id.set("next-request")
+        return task.get_name(), await task
+    finally:
+        request_id.reset(token)
+
+
+print(Loop.run(main()))  # ('read-request', 'req-42')
 ```
 
-La tarea captura el contexto presente al crearla y queda programada sin un `await` adicional sobre la factoría. Cuando hay un runtime de fallos de Orionis activo, la programación delega en su supervisión de tareas. En los demás casos delega en `asyncio.create_task`. Crear una tarea no proporciona persistencia ni reintentos.
+En una operación con runtime de fallos activo, la tarea queda bajo su supervisión
+y puede cancelarse al finalizar el runtime. En otras operaciones, `createTask`
+delega en `asyncio.create_task`. Las tareas locales de Orionis y los callbacks
+posteriores a una respuesta se describen en
+[`background`](../../../background/docs/es/README.md). Para persistencia y
+reintentos, consulta [`queues`](../../../queues/docs/es/README.md).
 
-## Poseer o tomar prestado un loop
+### Gestionar un bucle propio o prestado
 
-El registro de asyncio para el hilo llamador es la fuente de verdad. `getEventLoop()` devuelve primero un loop activo, después uno registrado y abierto, o crea y registra uno nuevo. Cuando crea el loop, el llamador es su propietario y debe cerrarlo.
+El registro de `asyncio` pertenece al hilo llamador. `getEventLoop()` busca
+primero el bucle activo, después el registrado que siga abierto y, si no
+encuentra ninguno, crea y registra uno. El llamador se hace cargo de la
+limpieza y del cierre si esta llamada creó el bucle.
 
-`eventLoopContext()` tiene dos ciclos de vida distintos:
-
-- Si existe un loop registrado abierto o activo, lo toma prestado. No cancela sus tareas ni lo cierra, incluso si el bloque lanza una excepción.
-- Si no existe un loop registrado abierto, crea uno y utiliza la limpieza de Runner al salir. Los contextos anidados toman prestado el loop externo y dejan su limpieza al propietario.
-
-Para obtener limpieza automática, entra directamente al contexto antes de adquirir un loop:
+`eventLoopContext()` toma prestado el bucle activo o el registrado y abierto.
+Las tareas y el cierre siguen a cargo del propietario, incluso si el bloque
+falla. Si el contexto crea el bucle, se convierte en su propietario. Un
+contexto anidado toma prestado el que registró el contexto externo.
 
 ```python
+from asyncio import AbstractEventLoop
+
 from orionis.aio import Loop
 
 
-async def calculate() -> int:
+async def calculate(expected_loop: AbstractEventLoop) -> int:
+    assert Loop.isLoopRunning()
+    assert Loop.getEventLoop() is expected_loop
     return 42
 
 
-with Loop.eventLoopContext() as loop:
-    result = loop.run_until_complete(calculate())
+with Loop.eventLoopContext() as outer:
+    assert not Loop.isLoopRunning()
+    with Loop.eventLoopContext() as inner:
+        assert inner is outer
+        result = inner.run_until_complete(calculate(inner))
+    assert not outer.is_closed()
 
-print(result, loop.is_closed())  # 42 True
+print(result, outer.is_closed())  # 42 True
 ```
 
-Este ejemplo corresponde a un hilo síncrono sin loop registrado. Si llamas primero a `getEventLoop()`, un contexto posterior toma prestado ese loop y no adquiere su propiedad. No cierres manualmente un loop gestionado ni lo dejes ejecutándose cuando salga su contexto: ambas situaciones provocan `RuntimeError` en lugar de omitir silenciosamente la limpieza.
+Entra directamente en `eventLoopContext()` si quieres que la creación y el
+cierre queden gestionados por el contexto. Si `getEventLoop()` ya registró un
+bucle, un contexto posterior lo toma prestado. Usa `run_until_complete()`
+desde código síncrono con un bucle inactivo. En código asíncrono usa `await`.
 
-## Adaptar una corrutina a una API síncrona
+Al salir, un contexto propietario usa el mismo mecanismo de limpieza de
+`asyncio.Runner` que `run` y `runSync`. Cancela las tareas pendientes y espera
+su finalización, finaliza los generadores asíncronos, apaga el ejecutor
+predeterminado y cierra el bucle. Se restaura el registro previo si su bucle aún
+está abierto. En otro caso, se limpia el registro. Conserva abierto e inactivo
+el bucle administrado al terminar el bloque para que pueda completarse la
+limpieza.
+
+### Adaptar una corrutina a una API síncrona
 
 ```python
 from orionis.aio import Loop
@@ -129,38 +173,68 @@ async def lookup(code: str) -> str:
     return code.upper()
 
 
-print(Loop.runSync(lookup("orionis")))  # ORIONIS
+def lookup_sync(code: str) -> str:
+    return Loop.runSync(lookup(code))
+
+
+print(lookup_sync("orionis"))  # ORIONIS
 ```
 
-`runSync` es un punto de entrada síncrono directo en el hilo llamador. Dentro de código async, utiliza `await lookup(...)`. No mantiene un ejecutor compartido y los llamadores síncronos independientes no pasan por un único worker. Los recursos ligados a otro event loop no se pueden trasladar simplemente usando este puente.
+`runSync` delega en `run` en el hilo llamador. Cada llamada independiente
+administra su propio bucle, sin pasar por un ejecutor compartido. Un recurso
+ligado a otro bucle conserva su afinidad. Dentro de un bucle activo, usa
+`await lookup(...)`. Si ya creaste una corrutina y `run` o `runSync` la
+rechaza porque hay un bucle activo, sigue siendo tu responsabilidad esperarla
+o cerrarla.
 
-## Configuración e integración
+## Cancelación y errores
 
-La selección de factoría se conserva a nivel de clase; la detección de uvloop utiliza un lock. El paquete no consume claves de configuración ni variables de entorno de Orionis, ni ofrece un reemplazo público de la factoría. El registro de loops sigue perteneciendo a cada hilo mediante asyncio; Orionis no mantiene una segunda caché de loops por hilo.
+- Si se cancela `execute` mientras espera al ejecutor, propaga
+  `asyncio.CancelledError`. El envoltorio comprueba una señal al comenzar en el
+  ejecutor y omite la llamada si para entonces se procesó la cancelación. Tras
+  superar esa comprobación, el invocable puede seguir ejecutándose y completar
+  sus efectos secundarios, como el envío SMTP o una escritura de archivo.
+- Si la función ya iniciada entrega un resultado abandonado, se cierran las
+  corrutinas nativas o basadas en generadores. Se aplica el mismo cierre a
+  otros awaitables que expongan un método `close()` síncrono. Para un
+  `Future` o una tarea se solicita la cancelación en su propio bucle si sigue
+  abierto y se observa su excepción si ya había fallado.
+- Los fallos tardíos del ejecutor o de la limpieza se entregan al runtime de
+  fallos activo en el contexto de la operación o, en su ausencia, al manejador
+  de excepciones del bucle llamador. Esto ocurre después de que el llamador deja
+  de esperar el resultado. Si la cancelación llega tras comenzar a esperar el
+  awaitable devuelto, se aplican las reglas de cancelación de ese awaitable.
+- La concurrencia en el bucle es cooperativa. Los invocables asíncronos deben
+  ceder el control para permitir que avancen otras tareas. La capacidad del
+  trabajo en hilos depende del ejecutor predeterminado del bucle.
 
-Entre sus consumidores directos están el punto de entrada `reactor` y la CLI (`run`), la composición y los transportes de correo (`execute`), y la supervisión del runtime de fallos (`createTask`). Importar `orionis.aio` no crea por sí solo un loop, ejecutor ni aplicación.
+## Selección del bucle y configuración
 
-## API y errores
+La selección se aplica al crear un bucle. Los bucles prestados conservan su
+implementación y su ejecutor.
 
-| Firma | Valor devuelto y restricciones |
-|---|---|
-| `Loop.getEventLoop() -> asyncio.AbstractEventLoop` | Devuelve un loop abierto; el llamador posee únicamente un loop creado por esta llamada. |
-| `Loop.run(coro: Coroutine[Any, Any, T]) -> T` | Acepta un objeto corrutina nativo; rechaza un loop activo en este hilo. |
-| `await Loop.execute(func, /, *args, **kwargs) -> Any` | Acepta un callable y conserva sus resultados y excepciones durante el despacho. |
-| `Loop.eventLoopContext()` | Entrega un loop prestado o propio con el ciclo de vida descrito arriba. |
-| `Loop.isLoopRunning() -> bool` | Indica si este hilo está ejecutando un loop; un registro inactivo no basta. |
-| `Loop.createTask(coro, *, name=None) -> asyncio.Task[T]` | Requiere un loop activo y devuelve inmediatamente la tarea programada. |
-| `Loop.runSync(coro: Coroutine[Any, Any, T]) -> T` | Delega en `run` sin un ejecutor privado. |
+| Plataforma | Factoría al crear un bucle |
+| --- | --- |
+| Fuera de Windows | `uvloop.new_event_loop()` si `uvloop` se importa. Ante `ImportError`, usa `asyncio.new_event_loop()`. |
+| Windows | `asyncio.ProactorEventLoop()` cuando está disponible. Si el atributo falta, usa `asyncio.new_event_loop()`. |
 
-`run` y `runSync` lanzan `TypeError("A coroutine object is required")` para funciones corrutina, valores simples y awaitables generales que no sean objetos corrutina nativos. Lanzan `RuntimeError` si se llaman desde un loop activo. `execute` lanza `TypeError("The provided object is not callable")` antes de despachar un objeto no invocable. Las excepciones del código ejecutado se propagan; ningún error se convierte en un retorno exitoso.
+La distribución instala `aio` con Orionis y declara `uvloop` como dependencia
+fuera de Windows. [Metadatos del paquete](../../../../pyproject.toml)
 
-La capacidad y el cierre de los workers pertenecen al ejecutor predeterminado del loop. Conservar la factoría evita repetir la detección, pero no establece una garantía de latencia ni rendimiento. Las tareas cooperativas deben ceder el control para que avance otro trabajo en el mismo loop.
+`Loop` conserva la factoría seleccionada a nivel de clase y protege la detección
+de `uvloop` con un bloqueo. Los bucles se registran en `asyncio` por hilo. La
+API de `Loop` carece de parámetros para configurar la factoría o los hilos del
+ejecutor y no lee claves de configuración ni variables de entorno de Orionis.
 
-## Referencia de implementación
+## Uso dentro de Orionis
 
-| Ruta | Responsabilidad |
-|---|---|
-| `__init__.py` | Expone `Loop` mediante las exportaciones diferidas del paquete. |
-| `loop.py` | Selecciona factorías, gestiona propiedad, despacha callables y programa tareas. |
+- Las interfaces de consola usan `run` como punto de entrada.
+  [`reactor`](../../../../reactor) y [CLI de Orionis](../../../console/cli.py)
+- El subsistema de correo usa `execute` para resolver invocables y ejecutar
+  trabajo bloqueante. [Compositor](../../../mail/composer.py),
+  [SMTP](../../../mail/transports/smtp.py) y
+  [transporte de archivo](../../../mail/transports/file.py)
+- La supervisión de tareas y el informe de errores se describen en la
+  [guía del runtime de fallos](../../../failure/docs/es/README.md).
 
-[Índice](README.md) · [background](../../../background/docs/es/README.md) · [foundation](../../../foundation/docs/es/README.md)
+[Índice en español](README.md) · [Referencia de la API](api-reference.md)

@@ -1,13 +1,26 @@
 # Database
 
-Orionis separates query construction from execution. The `database` module manages named SQL connections, compiles [ORM](../../../orm/docs/en/README.md) plans, executes parameterized SQL, and controls transactions, schemas, migrations, and seeders. Models are optional when querying a table.
+Orionis separates query construction from execution. Builders and models in the ORM describe the query. The database module selects a connection, compiles the plan for its SQL dialect, and executes it. Use `DB.table(...)` when you need rows without an ORM model or `Connection` when you need direct parameterized SQL.
 
-Start with SQLite, included in the base installation. Database I/O is asynchronous; declaring columns, selecting a connection, and composing a query are synchronous operations. Python 3.14 or later is required.
+## Where to start
 
-1. [Configure connections and execute SQL](connections.md): driver installation, connection selection, bindings, and results.
-2. [Transactions and concurrency](transactions.md): atomicity, savepoints, task ownership, and cancellation.
-3. [Create schemas](schema.md): blueprints, constraints, and versioned definitions.
-4. [Evolve and populate the database](migrations-and-seeders.md): migrations, batches, reversal, and tracked seeder execution.
-5. [Backends and production operation](dialects-and-production.md): dialect differences, Redshift, security, and troubleshooting.
+| Goal | Guide |
+| --- | --- |
+| Configure a driver, choose a named connection, or execute SQL | [Connections](connections.md) |
+| Group operations, use savepoints, or handle cancellation | [Transactions](transactions.md) |
+| Create tables, constraints, and reusable definitions | [Schemas](schema.md) |
+| Apply or reverse versioned changes and track initial data | [Migrations and seeders](migrations-and-seeders.md) |
+| Choose backend-specific types and verify production behavior | [Dialects and production](dialects-and-production.md) |
+| Look up an import, signature, default, or exception | [API reference](api-reference.md) |
 
-A booted application receives services through providers and can use the `DB` and `Schema` facades. Examples constructing `Connection` directly are standalone programs and close the resources they own. Facade fragments require [Foundation](../../../foundation/docs/en/README.md) bootstrap.
+## Components and prerequisites
+
+- `ConnectionManager` selects named connections from application configuration. Each `Connection` creates its engine on first use and keeps transaction state for its owning task.
+- `SQLCompiler` maps ORM plans and table definitions to SQLAlchemy Core statements. The selected dialect determines the resulting SQL and supported operations.
+- `Schema` turns blueprint declarations into table definitions. `Migrator` and `SeederRunner` discover application files and track changes on the selected connection.
+
+Orionis requires Python 3.14 or later. SQLite works with the base installation. Other backends need the corresponding extra and may also need client libraries. Constructing queries and choosing a connection are synchronous operations. Await database I/O. Use the facades after application startup, or own and disconnect an explicit `Connection` in a standalone program.
+
+See [ORM queries](../../../orm/docs/en/querying.md) and [application startup](../../../foundation/docs/en/README.md).
+
+[Module index](../README.md) · [Español](../es/README.md) · [llms.txt](../llms.txt)

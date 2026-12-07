@@ -1,6 +1,9 @@
 # Declarar schemas y convertir datos
 
-Los bloques del ejemplo `Profile` se ejecutan en orden dentro del mismo módulo; los ejemplos de `Batch` y el handler muestran casos separados. `Validator` es el alias de la utilidad de validación, distinto de la clase base de declaración.
+[Manual](README.md) · [English](../en/declaring-schemas.md)
+
+Ejecuta los ejemplos de `Profile` en orden dentro del mismo módulo. `Validator`
+es el alias de la utilidad de validación, distinta de la clase base de declaración.
 
 Los fragmentos de validación se ejecutan dentro de una función async o una consola que admite `await`. El ejemplo con un runner independiente muestra cómo entrar en código async desde una aplicación síncrona.
 
@@ -208,37 +211,10 @@ El orden de la metadata no cambia las fases: primero coerción, después tipos y
 
 La coerción se ejecuta mediante `await Validator.validate(...)`, no por construcción directa ni por `msgspec.convert` directo. También se aplica al validar ese schema como respuesta; deje los campos de salida sin marcar o use un schema de salida separado si necesita salidas estrictas.
 
-### Reglas de aplicación
-
-Las reglas hacen checks de dominio tras convertir: strings, fechas, números, campos cruzados, aceptación, passwords, archivos/imágenes, red, URL, JSON, UUID/ULID, MIME/tamaño/dimensiones y unicidad database. Un plan recorre schemas/contenedores y acumula fallos.
-
-### Validación siempre asíncrona
-
-`await Validator.validate(payload, schema)` convierte y completa todas las reglas aplicables antes de devolver la instancia. No existe una entrada de validación síncrona. Cada regla ejecutable implementa `async def enforce` y la validación siempre espera ese método. Los checks puros breves permanecen en el hilo del llamador; el I/O nativo usa su event loop. `Unique` conserva la conexión y transacción activas.
-
-### Metadata documental
-
-`Title`, `Description`, `Examples` y `ExtraJsonSchema` alimentan JSON Schema/OpenAPI. `Extra` transporta metadata propia. `Message` cambia error de tipo; muchos constraints/reglas aceptan `message=`.
-
-## Flujos de trabajo comunes
-
-### Validar payload HTTP/controlador
-
-Anote un parámetro invocado por contenedor con un `Schema`. Orionis convierte la entrada apropiada y espera validación antes del handler. Un fallo se vuelve respuesta normal de validación.
-
-Si el controlador devuelve directamente una instancia `Schema`, Orionis valida su contenido antes de responder JSON. La construcción directa y las mutaciones no ejecutan validación por sí mismas; una salida inválida se trata como fallo de servidor (`500`). Devolver un diccionario con una anotación `-> Profile` no activa esta comprobación.
-
-### Validar manualmente
-
-Use siempre `await Validator.validate`. En el límite externo de una aplicación síncrona, ejecute una entrada async mediante `asyncio.run(main())`; no inicie otro loop dentro de uno activo. No use construcción directa para diccionarios no confiables.
-
-### Personalizar mensajes
-
-Adjunte `Message("...")` para tipo erróneo y `message=` en el constraint/regla correspondiente. Los errores conservan rutas para campos/contenedores anidados.
-
-### Escribir regla personalizada
-
-Subclasifique `Rule`, defina `__code__`/`__message__` e implemente `async def enforce` tanto para checks puros como para I/O asíncrono nativo. El método heredado `validate` siempre espera esa evaluación. Los overrides síncronos se rechazan al declarar la clase.
+Usa [reglas de aplicación](application-rules.md) para comprobar valores
+tipados o campos hermanos. Usa [metadatos](constraints-and-reference.md)
+para documentar campos o personalizar mensajes. Ninguna de estas declaraciones
+convierte el constructor en un validador.
 
 ## Ejemplos
 
@@ -274,31 +250,6 @@ else:
 ```
 
 
-### Definir y ejecutar regla personalizada
-
-```python
-from orionis.schemas import Schema
-from orionis.schemas.fields import Field
-from orionis.schemas.rule import Rule
-from orionis.schemas.validator import Schema as Validator
-
-
-class Even(Rule):
-    __code__ = "even"
-    __message__ = "Value must be even."
-
-    async def enforce(self, field: str, value: object, instance: object) -> bool:
-        return isinstance(value, int) and value % 2 == 0
-
-
-class Batch(Schema):
-    size: Field[int, Even()]
-
-
-assert (await Validator.validate({"size": 4}, Batch)).size == 4
-```
-
-
 ### Esperar validación async
 
 ```python
@@ -316,6 +267,10 @@ asyncio.run(example())
 
 
 ### Usar parámetros schema con invocación del contenedor
+
+En un controlador HTTP registrado, el contenedor valida los datos de la
+petición antes de llamar al método. La respuesta siguiente serializa sus
+campos explícitamente; consulta [entrada frente a salida](validation-and-errors.md).
 
 ```python
 from orionis.http import JSONResponse, Response

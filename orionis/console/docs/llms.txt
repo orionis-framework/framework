@@ -1,0 +1,65 @@
+# orionis.console
+
+> Orionis Framework's command line, programmatic command dispatch, terminal output, and APScheduler 3 task scheduling. Use Python 3.14 or later and the current application's command registry and bootstrap.
+
+### Public entry points
+
+- Run `orionis <signature> [arguments]` from the application root. The installed launcher imports `bootstrap.app`. A checkout with a local launcher can use `python -B reactor <signature> [arguments]`. Use `list` and `<signature> --help` for the registered commands and options.
+- Import `Argument`, `Console`, `Dumper`, and `ProgressBar` from `orionis.console`. Import `BaseCommand`, `BaseScheduler`, and `BaseTaskListener` from `orionis.console.base`. `ISchedule` is in `orionis.console.contracts`.
+- Class-based commands declare a `signature` and a `handle()` method. For fluent registration, import `Reactor` from `orionis.support.facades` and call `Reactor.command(signature, [Handler, "method"])` during console route loading. Use an importable class. Add description, arguments and timestamp options before command metadata is loaded.
+- Await `Reactor.call(signature, args=None)` inside an initialized application for in-process dispatch. `args` contains just the argument tokens. `await app.handleCommand(args)` adds CLI startup and shutdown. Await `Reactor.hasCommand(signature)` and `Reactor.info()` for registry queries.
+
+### Runtime rules for agents
+
+- Use `Argument` definitions with `type_`, `choices`, `nargs`, and optional `dest` as needed. `BaseCommand` handlers read parsed values with `getArgument()` or `getArguments()`. Fluent handlers that use a separate class can receive parsed arguments by name and dependencies through the container.
+- Treat an integer command result as an exit status. A successful non-integer becomes `0`. An ordinary handled exception generally becomes `1`. Argparse help and invalid arguments can raise `SystemExit`; handle it explicitly if code must continue. Avoid prompts and process-exit helpers in commands intended for unattended dispatch.
+- Register commands and console routes before discovery or use of compiled metadata. Inspect the application bootstrap for `withRouting(console=...)` and `withScheduler(...)`. `optimize` checks source syntax. `optimize:clear` clears compiled metadata, which normal bootstrap can rebuild.
+- Configure schedules in `BaseScheduler.tasks(schedule)`. Build with `schedule.command(signature, args=None, purpose=None)`, configure modifiers and listeners, then select a terminal trigger such as `dailyAt(2, 30)`. Trigger methods return `bool`. The pending definition is keyed by command signature.
+- Use `schedule:list` to inspect configured tasks, `schedule:work` to run the scheduler, and `schedule:migrate` to prepare the configured SQL store. APScheduler records a returned nonzero exit code as a returned value. A listener that needs to detect a business failure should check the returned status. Read the scheduling guide before selecting a timezone, persistent store or shutdown policy.
+
+### Minimal examples
+
+Parse a typed option with the public argument definition:
+
+```python
+from argparse import ArgumentParser
+
+from orionis.console import Argument
+
+parser = ArgumentParser()
+Argument(name_or_flags="--count", type_=int, default=1).addToParser(parser)
+assert parser.parse_args(["--count", "3"]).count == 3
+```
+
+Define a command in a module the application discovers:
+
+```python
+from orionis.console.base import BaseCommand
+
+
+class CheckCommand(BaseCommand):
+    signature = "app:check"
+    description = "Run the application check."
+
+    async def handle(self) -> int:
+        self.writeLine("Ready")
+        return 0
+```
+
+## Documentation
+
+- [Module index](README.md): Console architecture and bilingual navigation.
+- [Commands and arguments](en/commands-and-arguments.md): Class discovery, fluent definitions and parsing.
+- [Output and programmatic execution](en/output-and-programmatic-execution.md): Console output, interaction and Reactor dispatch.
+- [Task scheduling](en/task-scheduling.md): Triggers, events, persistence, configuration and lifecycle.
+- [Built-in commands](en/built-in-commands.md): Command catalog and operational effects.
+- [API reference](en/api-reference.md): Public imports, signatures, defaults and failure behavior.
+
+## Español
+
+- [Índice en español](es/README.md): Entradas al manual bilingüe.
+- [Comandos y argumentos](es/commands-and-arguments.md): Descubrimiento, registro y validación de argumentos.
+- [Salida y ejecución programática](es/output-and-programmatic-execution.md): Terminal y llamadas a Reactor.
+- [Programación de tareas](es/task-scheduling.md): Disparadores, eventos, almacenamiento y ciclo de vida.
+- [Comandos incluidos](es/built-in-commands.md): Catálogo y efectos operativos.
+- [Referencia de API](es/api-reference.md): Imports, firmas, valores predeterminados y errores.

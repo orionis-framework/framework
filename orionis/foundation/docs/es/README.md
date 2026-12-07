@@ -1,31 +1,27 @@
 # Fundamentos de Orionis
 
-## Descripción general
+Importa `Application` desde `orionis`. La aplicación es un contenedor con opciones de arranque, configuración mutable en ejecución, rutas con nombre y puntos de entrada por protocolo. La mayoría de los proyectos la configuran en `bootstrap/app.py` y dejan el arranque al servidor HTTP o al comando de consola.
 
-`Application` extiende el `Container` de inyección y es el objeto exportado desde `orionis`. Coordina bootstrap, sirve como entrada ASGI/RSGI, despacha CLI, guarda configuración y rutas, carga providers y posee el ciclo de vida.
+## Por dónde empezar
 
-Foundation también define entidades congeladas para cada subsistema, metadata core inmutable, el servicio de rutas `Directory`, enums y presentación de startup/shutdown. Las aplicaciones lo configuran en `bootstrap/app.py`, llaman `create()` y dejan que servidor HTTP o Reactor dirijan el runtime.
+| Objetivo | Guía |
+| --- | --- |
+| Instalar la distribución o elegir una plantilla | [Instalación](installation.md) |
+| Preparar el arranque y ejecutar una aplicación sin servidor | [Primeros pasos](getting-started.md) |
+| Consultar el estado de arranque, registrar callbacks o cerrar recursos | [Ciclo de vida](application-lifecycle.md) |
+| Combinar fuentes de configuración o cambiar ajustes en ejecución | [Configuración](configuration.md) |
+| Resolver directorios, compilar el arranque o invalidar una instantánea | [Rutas y caché](paths-and-caching.md) |
+| Ejecutar los puntos de entrada HTTP o de consola y diagnosticar el arranque | [Despliegue](deployment-and-reference.md) |
+| Consultar una firma, una propiedad o un contrato | [Referencia de API](api-reference.md) |
 
-## Requisitos
+## Componentes y requisitos
 
-- Python 3.14 o posterior; la construcción rechaza intérpretes anteriores.
-- Raíz de aplicación como `str` o `pathlib.Path`.
-- Módulos de configuración dataclass congelados válidos bajo `config`.
-- Archivos de rutas existentes y con la fachada requerida al registrarlos.
-- Un event loop por worker; el estado mutable no está diseñado para compartirse entre loops o hilos.
+- `Application` implementa `IApplication` y extiende el contenedor de inyección. `create()` carga la configuración y registra los servicios de carga inmediata. `boot()` también completa su arranque asíncrono y adquiere la responsabilidad por el runtime sin servidor.
+- El registro de configuración elige una entidad tipada para cada sección nativa y separa los cambios en ejecución de la instantánea de arranque.
+- `Directory` proporciona una interfaz tipada para consultar las rutas resueltas. La compilación opcional persiste metadatos de arranque y permite reutilizarlos mientras las fuentes supervisadas sigan siendo válidas.
 
-## Recorrido del módulo
+Orionis requiere Python 3.14 o posterior. Pasa la raíz del proyecto de forma explícita si el código puede ejecutarse desde otro directorio. Usa un punto de entrada HTTP compatible para iniciar el kernel HTTP y llama a `aclose()` para cerrar el ciclo adquirido con `boot()` sin servidor.
 
-- [Ciclo de vida y recursos de aplicación](application-lifecycle.md)
-- [Configuración tipada y valores en ejecución](configuration.md)
-- [Despliegue, diagnóstico y referencia de Application](deployment-and-reference.md)
-- [Crear y arrancar una aplicación](getting-started.md)
-- [Directorios y caché de arranque](paths-and-caching.md)
+Manuales relacionados [entorno](../../../environment/docs/es/README.md) · [contenedor](../../../container/docs/es/README.md) · [HTTP](../../../http/docs/es/README.md) · [consola](../../../console/docs/es/README.md).
 
-Continúa por: [environment](../../../environment/docs/es/README.md) · [container](../../../container/docs/es/README.md) · [http](../../../http/docs/es/README.md) · [console](../../../console/docs/es/README.md).
-
-Los ejemplos que requieren bootstrap, una solicitud o servicios externos indican su contexto. Los resultados de comprobación de esta reconstrucción se distinguen de las notas históricas; no se presupone que se haya ejecutado una integración de producción.
-
-- [Instalación y primer proyecto](installation.md)
-
-- [Auditoría y cobertura de la documentación](documentation-audit.md)
+[Auditoría documental histórica](documentation-audit.md) · [Portada en español](../README.es.md) · [Índice bilingüe](../README.md) · [English](../en/README.md) · [llms.txt](../llms.txt)

@@ -1,0 +1,83 @@
+# orionis.http
+
+> HTTP server and client primitives for Orionis Framework. The server handles HTTP requests, streaming, server-sent events, and WebSockets over ASGI and RSGI. The outbound client uses the application's `http_client` configuration. Orionis requires Python 3.14 or later.
+
+### Architecture
+
+- The HTTP kernel applies server policy, admits requests, opens a container scope, resolves the route, builds the application-facing `Request`, and dispatches through middleware to the handler. WebSocket upgrades have their own admission and dispatch path.
+- `Route` and `Http` are application facades from `orionis.support.facades`. Use a booted application for facade and container integration. Standalone responses and SSE events can be constructed directly.
+- Configure the server under `http` and the outbound client under `http_client`. HTTP and WebSocket route middleware have separate handler signatures. A route made public still goes through applicable global policies and its explicitly assigned middleware.
+
+### Public entry points
+
+- Register HTTP routes with `Route.get()`, `Route.post()`, and the other HTTP verb methods. Use `Route.websocket()` for WebSocket handlers and `Route.group()` for grouped settings. Import `Request` from `orionis.http` and use it as an annotated HTTP handler argument. Accept named path parameters as keyword arguments in the action.
+- Read JSON with `await request.json()`, multipart with `await request.form()`, and URL-encoded fields with `await request.formUrlEncoded()`. The kernel reads `await request.data()` for an injected schema. Use `FormData.getAll()` when repeated multipart fields matter. Persist uploaded files before returning if later jobs need their contents.
+- Build replies with the exported `response` factory or response classes such as `JSONResponse`, `FileResponse`, `StreamingResponse`, and `EventStreamResponse`. Return the response from the handler. Use `ServerSentEvent` for structured SSE frames and `WebSocket` for upgrades and messages.
+- Use `Http.client(name)` for a configured outbound profile, or resolve `IHttpManager` from `orionis.http.client`. Fluent client builders return a new builder. Await the final verb call. Outbound requests obey the effective target policy. Use `Http.fake()` for context-local fixtures in an initialized application.
+
+### Operational rules for coding agents
+
+- `Request.stream()` yields incoming chunks or replays a fully buffered body. Size limits govern both total input and materialized bodies. The transport and kernel own request cleanup.
+- Use `try`/`finally` in streaming generators that own resources. Keep streaming bodies and response attachments alive until the transport finishes. ASGI and RSGI capabilities can differ for WebSocket handshake headers and close details.
+- Preserve the distinction between a CORS preflight and an ordinary `OPTIONS` request. When documenting middleware order or default routes, use the lifecycle and default-response guides.
+- Use the public imports in the API reference. Keep transport adapters and the connection pool behind the application's lifecycle. Await `app.aclose()` on the same event loop after standalone app work. Consult the outbound client guide for policy errors, response limits, and fake semantics.
+
+### Minimal response and event example
+
+```python
+import json
+
+from orionis.http import ServerSentEvent, response
+
+reply = response.json({"status": "ok"}, status_code=200)
+assert reply.getStatusCode() == 200
+assert json.loads(reply.getBody()) == {"status": "ok"}
+
+event = ServerSentEvent(event="progress", data="done")
+assert event.encode() == b"event: progress\ndata: done\n\n"
+```
+
+### Minimal outbound client example
+
+In a booted application that allows `https://crm.example.com` in `http_client.allowed_origins`, await `read_status()` to exercise the configured client with an in-memory response.
+
+```python
+from orionis.support.facades import Http
+
+
+async def read_status() -> object:
+    url = "https://crm.example.com/status"
+    async with Http.fake({("GET", url): Http.response({"ready": True})}):
+        reply = await Http.get(url)
+        return reply.throw().json("ready")
+```
+
+## English documentation
+
+- [HTTP index](en/README.md): Navigation and prerequisites.
+- [API reference](en/api-reference.md): Imports, selected signatures, return types, and builder behavior.
+- [Request lifecycle](en/request-lifecycle.md): Admission, request scope, routing, and dispatch.
+- [Routing](en/routing.md): Route registration, matching, groups, and parameter rules.
+- [Requests and validation](en/requests-and-validation.md): Request metadata, body decoders, and schemas.
+- [Forms and uploads](en/forms-and-uploads.md): Repeated fields, temporary uploads, limits, and cleanup.
+- [Responses](en/responses.md): Response variants, cookies, files, and composition.
+- [Streaming and SSE](en/streaming-and-sse.md): Byte streams, event serialization, and cleanup.
+- [WebSockets](en/websockets.md): Upgrade, message handling, policies, and adapter capabilities.
+- [Middleware and security](en/middleware-and-security.md): Pipeline order, host and origin checks, and limits.
+- [Default responses](en/default-responses.md): Health, fallback routes, and HTTP errors.
+- [Outbound HTTP client](en/http-client.md): Configuration, request and response APIs, and fixtures.
+
+## Documentación en español
+
+- [Índice HTTP](es/README.md): Navegación y requisitos.
+- [Referencia de API](es/api-reference.md): Importaciones, firmas seleccionadas, retornos y objetos fluidos.
+- [Ciclo de petición](es/request-lifecycle.md): Admisión, ámbito, enrutamiento y ejecución.
+- [Enrutamiento](es/routing.md): Registro, coincidencias, grupos y reglas de parámetros.
+- [Peticiones y validación](es/requests-and-validation.md): Metadatos, lectura del cuerpo y esquemas.
+- [Formularios y archivos](es/forms-and-uploads.md): Campos repetidos, archivos temporales, límites y limpieza.
+- [Respuestas](es/responses.md): Tipos de respuesta, cookies, archivos y composición.
+- [Streaming y SSE](es/streaming-and-sse.md): Flujos de bytes, serialización de eventos y limpieza.
+- [WebSocket](es/websockets.md): Upgrade, mensajes, políticas y capacidades del adaptador.
+- [Middleware y seguridad](es/middleware-and-security.md): Orden, hosts, orígenes y límites.
+- [Respuestas predeterminadas](es/default-responses.md): Salud, rutas de respaldo y errores HTTP.
+- [Cliente HTTP saliente](es/http-client.md): Configuración, API y sustituciones para pruebas.

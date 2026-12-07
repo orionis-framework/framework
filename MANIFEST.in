@@ -4,6 +4,7 @@ include orionis/py.typed
 
 recursive-include orionis *.py *.pyi *.html *.stub
 include orionis/guidelines/*.md
+recursive-include orionis/*/docs *.md llms.txt
 recursive-include orionis/http/default/assets *.css *.js *.ttf *.woff *.woff2 *.ico *.png *.txt *.md
 
 exclude app/*

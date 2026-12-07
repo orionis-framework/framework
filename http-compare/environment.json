@@ -1,11 +1,11 @@
 {
-  "recorded_at": "2026-12-04T22:52:14.260556+00:00",
-  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "recorded_at": "2026-12-07T01:04:14.801097+00:00",
+  "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
   "architecture": "x86_64",
-  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
   "logical_cpus": 4,
   "physical_cpus": 2,
-  "memory_bytes": 16759283712,
+  "memory_bytes": 16464277504,
   "python": "3.14.8",
   "python_executable": "/home/runner/work/framework/framework/.venv/bin/python3",
   "versions": {
@@ -87,6 +87,6 @@
     "uvloop==0.23.0",
     "watchfiles==1.3.0"
   ],
-  "run_url": "https://github.com/orionis-framework/framework/actions/runs/47441897839",
-  "oha_executable": "/tmp/http-compare-oha-i39ym58d/oha-linux-amd64"
+  "run_url": "https://github.com/orionis-framework/framework/actions/runs/47726497142",
+  "oha_executable": "/tmp/http-compare-oha-aoj_u0sx/oha-linux-amd64"
 }

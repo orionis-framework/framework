@@ -69,6 +69,13 @@ characters. IDs may be integers, strings or `uuid.UUID` values whose text is
 non-empty and at most 255 characters. Invalid names and owner keys raise
 `AuthException` during grant operations. Boolean IDs are invalid.
 
+New rows in `permissions` and `roles` receive matching `created_at` and
+`updated_at` values from the application's `DateTime` clock, using
+`app.timezone`. This also applies to names created implicitly by
+`grantToRole`, `assignRole` and `givePermissionTo`. Reusing a role or permission
+does not change its timestamps or backfill existing `NULL` values. The three
+association tables do not define timestamp columns.
+
 Unique keys make repeated creation and attachment converge on the same row.
 Each attempted insert has its own transaction or savepoint. When a failed
 write can be confirmed as a duplicate, the operation succeeds. If the

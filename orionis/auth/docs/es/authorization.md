@@ -74,6 +74,13 @@ tenga entre 1 y 255 caracteres. Los nombres o las claves inválidas provocan
 `AuthException` al intentar conceder permisos o roles. Los booleanos son
 identificadores inválidos.
 
+Las filas nuevas de `permissions` y `roles` reciben el mismo valor en
+`created_at` y `updated_at` desde el reloj `DateTime` de la aplicación, usando
+`app.timezone`. Esto también se aplica a los nombres creados implícitamente por
+`grantToRole`, `assignRole` y `givePermissionTo`. Reutilizar un rol o permiso
+no cambia sus fechas ni completa los valores `NULL` existentes. Las tres
+tablas de asociación no definen columnas de marcas de tiempo.
+
 Las claves únicas permiten que los intentos repetidos de creación y
 asignación converjan en la misma fila. Cada intento de inserción usa su propia
 transacción o punto de guardado. Si una escritura falla y se confirma un

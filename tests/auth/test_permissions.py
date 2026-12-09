@@ -7,6 +7,7 @@
 import asyncio
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 from orionis.auth.authorization.registrar import PermissionRegistrar
 from orionis.auth.authorization.repository import DatabasePermissionRepository
@@ -22,7 +23,8 @@ from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
 from orionis.orm.schema.constraints import UniqueConstraint
 from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import BigInteger, String
+from orionis.orm.schema.types import BigInteger, DateTime, String
+from orionis.support.facades import DateTime as Clock
 from orionis.test import TestCase
 from tests.auth import test_manager as auth_fixtures
 
@@ -176,6 +178,8 @@ def named_table(name: str) -> TableDefinition:
     columns = {
         "id": BigInteger().primary().autoIncrement(),
         "name": String(255),
+        "created_at": DateTime().nullable(),
+        "updated_at": DateTime().nullable(),
     }
     for column_name, column in columns.items():
         column.name = column_name
@@ -483,7 +487,7 @@ class TestPermissionRegistrar(_AuthorizationCase):
         None
             No return value.
         """
-        self.connection._compiler = SQLCompiler()
+        self.connection._compiler = SQLCompiler(driver="sqlite")
         identity = _Identity(1)
         await self.registrar.assignRole(identity, "editor")
         await self.registrar.grantToRole("editor", "posts.update")
@@ -684,6 +688,85 @@ class TestAuthMigrations(TestCase):
         self.repository = DatabasePermissionRepository(self.db)
         self.tokens = AccessTokenRepository(self.app, self.db)
         self.command = AuthMigrateCommand()
+
+    async def testNamedRowsReceiveApplicationTimestampsOnce(self) -> None:
+        """Persist matching local timestamps without changing existing rows.
+
+        Returns
+        -------
+        None
+            Verify direct creation with migrated and cold schema metadata.
+        """
+        self.assertEqual(await self.command.handle(self.app, self.manager), 0)
+        moment = Clock.parse(
+            "2026-01-15T09:30:12.123456", tz="America/Bogota",
+        )
+        with (
+            patch.object(Clock, "getTimezone", return_value="America/Bogota"),
+            patch.object(Clock, "now", return_value=moment) as now,
+        ):
+            for cold_cache in (False, True):
+                if cold_cache:
+                    self.connection._compiler = SQLCompiler(driver="sqlite")
+                for table, create in (
+                    ("permissions", self.registrar.createPermission),
+                    ("roles", self.registrar.createRole),
+                ):
+                    with self.subTest(table=table, cold_cache=cold_cache):
+                        name = f"clock-{cold_cache}"
+                        now.return_value = moment
+                        identifier = await create(name)
+                        row, = await self.db.table(table).where("id", identifier).get()
+                        self.assertEqual(row["created_at"], moment)
+                        self.assertEqual(row["updated_at"], moment)
+                        self.assertEqual(
+                            row["created_at"].isoformat(), moment.isoformat(),
+                        )
+
+                        now.return_value = moment.add(days=1)
+                        self.assertEqual(await create(name), identifier)
+                        self.assertEqual(
+                            await self.db.table(table).where("id", identifier).first(),
+                            row,
+                        )
+
+    async def testGrantsTimestampMissingNamesWithoutTouchingExistingRows(self) -> None:
+        """Timestamp implicit creation while keeping repeated grants idempotent.
+
+        Returns
+        -------
+        None
+            Verify role grants, memberships and direct permission assignments.
+        """
+        self.assertEqual(await self.command.handle(self.app, self.manager), 0)
+        moment = Clock.now()
+        identity = _Identity(1)
+        with patch.object(Clock, "now", return_value=moment) as now:
+            await self.registrar.grantToRole("admin", "full_access")
+            await self.registrar.assignRole(identity, "editor")
+            await self.registrar.givePermissionTo(identity, "posts.read")
+
+            original = {}
+            for table in ("permissions", "roles"):
+                rows = list(await self.db.table(table).orderBy("id").get())
+                self.assertEqual(len(rows), 2)
+                for row in rows:
+                    self.assertEqual(row["created_at"], moment)
+                    self.assertEqual(row["updated_at"], moment)
+                original[table] = rows
+
+            now.return_value = moment.add(days=1)
+            await self.registrar.grantToRole("admin", "full_access")
+            await self.registrar.assignRole(identity, "editor")
+            await self.registrar.givePermissionTo(identity, "posts.read")
+            for table, rows in original.items():
+                self.assertEqual(
+                    list(await self.db.table(table).orderBy("id").get()), rows,
+                )
+            for table in (
+                "role_has_permissions", "model_has_roles", "model_has_permissions",
+            ):
+                self.assertEqual(await self.db.table(table).count(), 1)
 
     async def testCoreMigrationsSupportUuidOwnersAndPreserveGrants(self) -> None:
         """Prepare authorization independently of application migrations.

@@ -9,6 +9,7 @@ from orionis.auth.exceptions import AuthException
 from orionis.database.exceptions import QueryException
 from orionis.orm.contracts.query_builder import IQueryBuilder
 from orionis.auth.contracts.authorizable import IAuthorizable
+from orionis.support.facades import DateTime
 
 # Tables shipped by the framework migrations.
 _PERMISSIONS_TABLE: str = "permissions"
@@ -33,6 +34,9 @@ class PermissionRegistrar:
     Database unique constraints decide concurrent insertions. Duplicate
     recovery uses a transaction or savepoint and verifies that the desired
     row exists before treating the operation as idempotent.
+
+    New roles and permissions receive matching ``created_at`` and ``updated_at``
+    values from the application clock. Existing rows remain unchanged.
 
     Concurrency
     -----------
@@ -375,7 +379,14 @@ class PermissionRegistrar:
 
         try:
             async with self.__db.transaction():
-                result = await self.__db.table(table).insert({"name": name})
+                now = DateTime.now()
+                result = await self.__db.table(table).insert(
+                    {
+                        "name": name,
+                        "created_at": now,
+                        "updated_at": now,
+                    },
+                )
 
         except QueryException as error:
             # Another caller inserted the very same row first.

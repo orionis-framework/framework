@@ -42,7 +42,7 @@ from orionis.database.connection_manager import ConnectionManager
 from orionis.hashing.hash_manager import HashManager
 from orionis.http.default.controllers.login_controller import LoginController
 from orionis.http.request import Request
-from orionis.orm import BigInteger, Boolean, Model, String, Uuid
+from orionis.orm import BigInteger, Boolean, DateTime, Model, String, Uuid
 from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
 from orionis.orm.schema.constraints import UniqueConstraint
@@ -313,6 +313,8 @@ class _ManagerCase(TestCase):
                     {
                         "id": BigInteger().primary().autoIncrement(),
                         "name": String(255),
+                        "created_at": DateTime().nullable(),
+                        "updated_at": DateTime().nullable(),
                     },
                     primary_key="id",
                     unique_constraints=(UniqueConstraint(columns=("name",)),),

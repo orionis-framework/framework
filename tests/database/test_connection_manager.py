@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.connection_manager``."""
+
 from __future__ import annotations
 from orionis.database.connection_manager import ConnectionManager
 from orionis.database.contracts.connection import IConnection
@@ -8,7 +10,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     def __init__(self, config: dict) -> None:
         """Initialize the test double.
@@ -16,7 +18,6 @@ class _StubApp:
         Parameters
         ----------
         config : dict
-            Value supplied for ``config``.
 
         Returns
         -------
@@ -31,12 +32,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         if key != "database":
             raise KeyError(key)
@@ -49,7 +48,6 @@ def _make_manager() -> ConnectionManager:
     Returns
     -------
     ConnectionManager
-        Value produced by the helper.
     """
     return ConnectionManager(
         _StubApp(
@@ -73,6 +71,8 @@ def _make_manager() -> ConnectionManager:
 
 
 class TestConnectionManager(TestCase):
+    """Test ``ConnectionManager``."""
+
     def setUp(self) -> None:
         """Create a fresh manager before each test.
 

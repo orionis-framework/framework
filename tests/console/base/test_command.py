@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.command``."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 from orionis.console.base.command import BaseCommand
@@ -34,7 +36,7 @@ class ConcreteTestCommand(BaseCommand):
 
 
 class TestBaseCommand(TestCase):
-    """Test suite for the BaseCommand implementation."""
+    """Exercise test suite for the BaseCommand implementation."""
 
     def setUp(self) -> None:
         """

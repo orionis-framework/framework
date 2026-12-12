@@ -263,8 +263,7 @@ class TestOutboundWire(TestCase):
     async def _serve(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
     ) -> None:
-        """
-        Serve a small set of deterministic framing scenarios on one connection.
+        """Serve a small set of deterministic framing scenarios on one connection.
 
         Parameters
         ----------
@@ -272,6 +271,10 @@ class TestOutboundWire(TestCase):
             Stream used to read the test request.
         writer : asyncio.StreamWriter
             Stream used to send the test response.
+
+        Returns
+        -------
+        None
         """
         stream = len(self.connections) + 1
         done = self.connections[stream] = asyncio.Event()
@@ -429,8 +432,7 @@ class TestOutboundWire(TestCase):
         self.assertTrue((await read_response(self.transport, self.request)).ok())
 
     async def testCancellationAtEofWaitsForActualStreamRelease(self) -> None:
-        """
-        A response marked closed still has to finish releasing the wire stream.
+        """Release the wire stream even when the response is marked closed.
 
         Returns
         -------
@@ -480,8 +482,7 @@ class TestOutboundWire(TestCase):
         self.assertEqual(stream.closes, 1)
 
     async def testDefaultTrustRejectsThePrivateAuthority(self) -> None:
-        """
-        The production factory rejects an untrusted certificate and sanitizes it.
+        """Reject an untrusted certificate and sanitize the reported failure.
 
         Returns
         -------
@@ -521,7 +522,12 @@ class TestOutboundWire(TestCase):
         self.assertEqual(body, b'{"active":true}')
 
     async def testNamedHttpClientSendsTheServicePathToTheWire(self) -> None:
-        """Send a named client's request to a plain HTTP listener on its actual port."""
+        """Send a named client's request to a plain HTTP listener on its actual port.
+
+        Returns
+        -------
+        None
+        """
         async with await asyncio.start_server(self._serve, "127.0.0.1", 0) as server:
             port = server.sockets[0].getsockname()[1]
             service = f"http://127.0.0.1:{port}/swm-api-net2"

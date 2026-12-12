@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.dialect``."""
+
 from __future__ import annotations
 from contextlib import closing
 from importlib import import_module
@@ -207,7 +209,12 @@ class TestDialect(TestCase):
         self.assertEqual(url.query.get("service_name"), "ORCL")
 
     def testOracleThickUsesSyncDialectAndKeepsTheServiceAddress(self) -> None:
-        """Select the blocking dialect and preserve named-service and DSN routing."""
+        """Select the blocking dialect and preserve named-service and DSN routing.
+
+        Returns
+        -------
+        None
+        """
         config = {"driver": "oracle", "host": "localhost", "service_name": "ORCL"}
         self.assertFalse(uses_threaded_engine(config))
         thick = {**config, "thick_mode": True}
@@ -271,7 +278,12 @@ class TestDialect(TestCase):
         replacement.cursor.return_value.execute.assert_called_once_with(query)
 
     def testOracleReusesAnInitializedThickClient(self) -> None:
-        """Share an Oracle Client previously initialized by the host application."""
+        """Share an Oracle Client previously initialized by the host application.
+
+        Returns
+        -------
+        None
+        """
         driver = Mock()
         driver.is_thin_mode.side_effect = [True, False]
         with patch("orionis.database.dialect.import_module", return_value=driver):
@@ -281,7 +293,12 @@ class TestDialect(TestCase):
         driver.enable_thin_mode.assert_not_called()
 
     def testOracleModeErrorsKeepTheCodeAndHideDriverDetails(self) -> None:
-        """Report missing libraries and process-mode conflicts without raw details."""
+        """Report missing libraries and process-mode conflicts without raw details.
+
+        Returns
+        -------
+        None
+        """
         for thick, code, exception in (
             (True, "DPI-1047", MissingDatabaseDependencyException),
             (True, "DPY-2019", DatabaseException),
@@ -432,7 +449,12 @@ class TestDialect(TestCase):
         )
 
     def testPooledSessionFollowsApplicationTimezone(self) -> None:
-        """Set the application zone on checkout and refresh it after a config change."""
+        """Set the application zone on checkout and refresh it after a config change.
+
+        Returns
+        -------
+        None
+        """
         for driver, statement in (
             ("mysql", "SET SESSION time_zone='America/New_York'"),
             ("postgresql", "SET TIME ZONE 'America/New_York'"),

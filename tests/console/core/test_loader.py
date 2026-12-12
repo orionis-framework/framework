@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.core.loader``."""
+
 from __future__ import annotations
 import inspect
 import json
@@ -18,8 +20,7 @@ from orionis.support.types.sentinel import MISSING
 
 
 class MockCommand(BaseCommand):
-    """
-    Mock command class for testing.
+    """Provide a mock command class for testing.
 
     This class serves as a test fixture for command-related tests,
     implementing the BaseCommand interface with predefined attributes
@@ -60,6 +61,8 @@ class MockCommand(BaseCommand):
 
 
 class TestLoader(TestCase):
+    """Test ``Loader``."""
+
     class NestedArgumentType:
         """Represent a nested callable argument type."""
 
@@ -87,19 +90,17 @@ class TestLoader(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         # FileBasedCache creates this directory on disk, so it must point at a
         # writable temporary location instead of the filesystem root.
-        compiled_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(compiled_dir.cleanup)
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
         self.mock_app = Mock()
         self.mock_app.compiled = False
-        self.mock_app.basePath = Path("/mock/path")
-        self.mock_app.path.return_value = Path("/mock/path/console")
-        self.mock_app.routingPaths.return_value = [Path("/mock/path/routes.py")]
-        self.mock_app.compiledPath = Path(compiled_dir.name) / "compiled"
+        self.mock_app.basePath = root
+        self.mock_app.path.return_value = root / "console"
+        self.mock_app.routingPaths.return_value = []
+        self.mock_app.compiledPath = root / "compiled"
         self.mock_app.compiledInvalidationPathsDirs = []
         self.mock_app.compiledInvalidationPathsFiles = []
 
@@ -301,6 +302,7 @@ class TestLoader(TestCase):
             Assertions verify the behavior described above.
         """
         loader = Loader(self.mock_app)
+        self.assertIsNotNone(await loader.get("list"))
         result = await loader.get("nonexistent:command")
         self.assertIsNone(result)
 
@@ -447,6 +449,8 @@ class TestLoader(TestCase):
         loader = Loader(self.mock_app)
 
         class NoSignatureCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             description = "Test command"
             timestamps = False
 
@@ -456,7 +460,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -479,6 +482,8 @@ class TestLoader(TestCase):
         loader = Loader(self.mock_app)
 
         class InvalidSignatureCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature = 123  # Invalid type
             description = "Test command"
             timestamps = False
@@ -489,7 +494,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -513,6 +517,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class EmptySignatureCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = ""
             description: str = "Test command"
             timestamps: bool = False
@@ -523,7 +529,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -549,6 +554,8 @@ class TestLoader(TestCase):
 
         class InvalidPatternCommand(BaseCommand):
             # Starts with number - invalid pattern
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "123invalid"
             description: str = "Test command"
             timestamps: bool = False
@@ -559,7 +566,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -584,6 +590,8 @@ class TestLoader(TestCase):
         loader = Loader(self.mock_app)
 
         class InvalidSuffixCommand(BaseCommand):
+            """Derive ``InvalidSuffixCommand`` from ``BaseCommand``."""
+
             signature = "test:valid!"
 
         with self.assertRaises(ValueError):
@@ -603,6 +611,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class NoDescriptionCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:nodesc"
             timestamps: bool = False
 
@@ -612,7 +622,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -636,6 +645,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class InvalidDescriptionCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:command"
             description: int = 123  # Invalid type
             timestamps: bool = False
@@ -646,7 +657,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -671,6 +681,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class EmptyDescriptionCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:command"
             description: str = ""
             timestamps: bool = False
@@ -681,7 +693,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -706,6 +717,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class NoTimestampsCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:notimestamps"
             description: str = "Test command"
 
@@ -715,7 +728,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -738,6 +750,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class InvalidTimestampsCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:command"
             description: str = "Test command"
             timestamps: str = "not_boolean"  # Invalid type
@@ -748,7 +762,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -773,6 +786,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class NoArgumentsCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:noargs"
             description: str = "Test command"
             timestamps: bool = False
@@ -783,7 +798,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -815,6 +829,8 @@ class TestLoader(TestCase):
         )
 
         class ValidArgumentsCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:args"
             description: str = "Test command"
             timestamps: bool = False
@@ -826,7 +842,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -1030,6 +1045,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class InvalidArgumentsCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:command"
             description: str = "Test command"
             timestamps: bool = False
@@ -1041,7 +1058,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 
@@ -1066,6 +1082,8 @@ class TestLoader(TestCase):
         loader: Loader = Loader(self.mock_app)
 
         class InvalidArgumentTypeCommand(BaseCommand):
+            """Implement ``BaseCommand`` with ``handle``."""
+
             signature: str = "test:command"
             description: str = "Test command"
             timestamps: bool = False
@@ -1078,7 +1096,6 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "handled"
 

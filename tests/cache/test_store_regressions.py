@@ -27,7 +27,12 @@ class TestStoreRegressions(TestCase):
     """Exercise real cache stores with temporary files and isolated SQLite."""
 
     def testStoreAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve public storage constructors and properties without local hints."""
+        """Resolve public storage constructors and properties without local hints.
+
+        Returns
+        -------
+        None
+        """
         for function in (
             FileCacheBackend.__init__,
             FileCacheBackend.lockNamespace.fget,
@@ -38,7 +43,12 @@ class TestStoreRegressions(TestCase):
                 self.assertIn("return", get_type_hints(function))
 
     async def testRejectedFileAddLeavesTheKeyAvailable(self) -> None:
-        """Keep serialization and write failures from publishing partial entries."""
+        """Keep serialization and write failures from publishing partial entries.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             backend = FileCacheBackend(Path(directory))
             with self.assertRaises(TypeError):
@@ -73,7 +83,16 @@ class TestStoreRegressions(TestCase):
             with original_open(path, mode) as stream:
 
                 def write(data: bytes) -> int:
-                    """Write a partial payload before reporting the fixture error."""
+                    """Write a partial payload before reporting the fixture error.
+
+                    Parameters
+                    ----------
+                    data : bytes
+
+                    Raises
+                    ------
+                    BaseException
+                    """
                     stream.write(data[:1])
                     raise error
 
@@ -95,7 +114,12 @@ class TestStoreRegressions(TestCase):
             self.assertEqual(await backend.get("value"), "valid")
 
     async def testFileExpirationSurvivesAMonotonicClockReset(self) -> None:
-        """Expire persistent entries by wall time after a simulated system restart."""
+        """Expire persistent entries by wall time after a simulated system restart.
+
+        Returns
+        -------
+        None
+        """
         clock = SimpleNamespace(wall=1_000_000.0, monotonic=100_000.0)
         module_clock = SimpleNamespace(
             time=lambda: clock.wall,
@@ -115,7 +139,12 @@ class TestStoreRegressions(TestCase):
             self.assertEqual(await reopened.get("permanent"), "kept")
 
     async def testMalformedFileMetadataBehavesAsACacheMiss(self) -> None:
-        """Reject invalid stored envelopes without losing explicit null values."""
+        """Reject invalid stored envelopes without losing explicit null values.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             backend = FileCacheBackend(Path(directory))
             await backend.set("value", "initial")
@@ -141,7 +170,12 @@ class TestStoreRegressions(TestCase):
             self.assertTrue(await backend.exists("value"))
 
     async def testMemoryClearCancelsObsoleteExpirationCallbacks(self) -> None:
-        """Retire old TTL callbacks before a cleared key can be reused."""
+        """Retire old TTL callbacks before a cleared key can be reused.
+
+        Returns
+        -------
+        None
+        """
         backend = build_memory()
         await backend.set("value", "old", ttl=60)
         timer = backend._handlers[backend.build_key("value")]
@@ -156,7 +190,12 @@ class TestStoreRegressions(TestCase):
             await backend.close()
 
     async def testCancelledFileOperationsWaitForTheirWorkers(self) -> None:
-        """Finish each active file operation before returning cancellation."""
+        """Finish each active file operation before returning cancellation.
+
+        Returns
+        -------
+        None
+        """
         cases = (
             ("get", "__readSync", ("value",)),
             ("set", "__writeSync", ("value", 2)),
@@ -185,7 +224,27 @@ class TestStoreRegressions(TestCase):
                     _original: Callable[..., object] = original,
                     **kwargs: object,
                 ) -> object:
-                    """Run the real operation after the test releases its worker."""
+                    """Run the real operation after the test releases its worker.
+
+                    Parameters
+                    ----------
+                    *args : object
+                        Additional positional arguments accepted by the fixture.
+                    _started : asyncio.Event
+                        Unused started required by the caller.
+                    _released : Event
+                        Unused released required by the caller.
+                    _finished : Event
+                        Unused finished required by the caller.
+                    _original : Callable[..., object]
+                        Unused original required by the caller.
+                    **kwargs : object
+                        Additional keyword arguments accepted by the fixture.
+
+                    Returns
+                    -------
+                    object
+                    """
                     loop.call_soon_threadsafe(_started.set)
                     try:
                         if not _released.wait(5):
@@ -211,7 +270,12 @@ class TestStoreRegressions(TestCase):
                     self.assertTrue(pending.cancelled())
 
     async def testExpiredDatabaseReadPreservesConcurrentRenewal(self) -> None:
-        """Delete an expired row only while the stored entry remains expired."""
+        """Delete an expired row only while the stored entry remains expired.
+
+        Returns
+        -------
+        None
+        """
         connection = Connection(
             "sqlite",
             {"driver": "sqlite", "database": ":memory:", "prefix": ""},
@@ -222,7 +286,19 @@ class TestStoreRegressions(TestCase):
         original = Connection.select
 
         async def paused(*args: object, **kwargs: object) -> object:
-            """Pause after materializing the first real SQLite read."""
+            """Pause after materializing the first real SQLite read.
+
+            Parameters
+            ----------
+            *args : object
+                Additional positional arguments accepted by the fixture.
+            **kwargs : object
+                Additional keyword arguments accepted by the fixture.
+
+            Returns
+            -------
+            object
+            """
             rows = await original(*args, **kwargs)
             if not selected.is_set():
                 selected.set()
@@ -245,7 +321,12 @@ class TestStoreRegressions(TestCase):
             await connection.disconnect()
 
     async def testDatabaseInsertFailuresAreNotReportedAsSuccess(self) -> None:
-        """Propagate real insert failures when no conflicting row exists."""
+        """Propagate real insert failures when no conflicting row exists.
+
+        Returns
+        -------
+        None
+        """
         connection = Connection(
             "sqlite",
             {"driver": "sqlite", "database": ":memory:", "prefix": ""},

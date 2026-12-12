@@ -25,7 +25,7 @@ _CIPHERS: tuple[str, ...] = (
 
 
 class _StubApp:
-    """Application double exposing only the two configuration keys read."""
+    """Provide an application double exposing only the two configuration keys read."""
 
     __slots__ = ("_cipher", "_key")
 
@@ -35,9 +35,7 @@ class _StubApp:
         Parameters
         ----------
         key : bytes
-            Value supplied for ``key``.
         cipher : str
-            Value supplied for ``cipher``.
 
         Returns
         -------

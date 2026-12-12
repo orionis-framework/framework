@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.manager``."""
+
 import asyncio
 import sys
 from importlib import import_module
@@ -73,6 +75,10 @@ class FastFailureDriver(MemoryDriver):
             Real test DI container.
         failed : FailedRepository
             Failure event repository.
+
+        Returns
+        -------
+        None
         """
         super().__init__(serializer)
         self._worker = Worker(app, self, serializer, WorkerOptions("database"), failed)
@@ -389,10 +395,9 @@ class TestQueueManager(TestCase):
             driver : MemoryDriver
                 Driver whose close boundary is controlled.
 
-            Returns
-            -------
-            None
-                No return value.
+            Raises
+            ------
+            BaseException
             """
             closed.append(driver)
             raise primary if driver is first else secondary

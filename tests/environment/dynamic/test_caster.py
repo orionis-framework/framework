@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.environment.dynamic.caster``."""
+
 import base64
 from pathlib import Path
 from orionis.environment.dynamic.caster import EnvironmentCaster
@@ -23,23 +25,18 @@ _LONE_SURROGATE: str = "\ud800"
 
 
 class _ExtendedCaster(EnvironmentCaster):
-    """Caster advertising a type hint that has no dispatch branch."""
+    """Provide a caster advertising a type hint that has no dispatch branch."""
 
     OPTIONS = frozenset({*EnvironmentCaster.OPTIONS, "unknown"})
 
 
 class _UncoercibleValue:
-    """Value that cannot be coerced to a boolean."""
+    """Provide a value that cannot be coerced to a boolean."""
 
     __slots__ = ()
 
     def __bool__(self) -> bool:
         """Refuse the truthiness protocol.
-
-        Returns
-        -------
-        bool
-            Value produced by the helper.
 
         Raises
         ------
@@ -55,13 +52,12 @@ class _UncoercibleValue:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "<uncoercible>"
 
 
 class _UnprintableOnceValue:
-    """Value whose first string conversion fails and then recovers."""
+    """Provide a value whose first string conversion fails and then recovers."""
 
     __slots__ = ("conversions",)
 
@@ -81,7 +77,6 @@ class _UnprintableOnceValue:
         Returns
         -------
         str
-            Value produced by the helper.
 
         Raises
         ------
@@ -126,6 +121,8 @@ def build_caster(type_hint: str, value: object) -> EnvironmentCaster:
 
 
 class TestEnvironmentCasterSupportedTypes(TestCase):
+    """Test environment caster supported types."""
+
     def testExposesEveryEnumeratedTypeAsAnOption(self) -> None:
         """Expose every enumerated value type as a supported option.
 
@@ -172,6 +169,8 @@ class TestEnvironmentCasterSupportedTypes(TestCase):
 
 
 class TestEnvironmentCasterParseTyped(TestCase):
+    """Test environment caster parse typed."""
+
     def testParsesIntegersWithoutBuildingACaster(self) -> None:
         """Parse an integer through the allocation-free fast path.
 
@@ -293,6 +292,8 @@ class TestEnvironmentCasterParseTyped(TestCase):
 
 
 class TestEnvironmentCasterConstruction(TestCase):
+    """Test environment caster construction."""
+
     def testDetectsAKnownTypeHint(self) -> None:
         """Detect a known type hint written before the first colon.
 
@@ -391,6 +392,8 @@ class TestEnvironmentCasterConstruction(TestCase):
 
 
 class TestEnvironmentCasterGet(TestCase):
+    """Test environment caster get."""
+
     def testParsesEveryPrimitiveType(self) -> None:
         """Parse every primitive type declared by a hint.
 
@@ -671,6 +674,8 @@ class TestEnvironmentCasterGet(TestCase):
 
 
 class TestEnvironmentCasterTo(TestCase):
+    """Test environment caster to."""
+
     def testSerialisesEveryPrimitiveType(self) -> None:
         """Serialise every primitive type with its hint prefix.
 
@@ -1046,6 +1051,8 @@ class TestEnvironmentCasterTo(TestCase):
 
 
 class TestEnvironmentCasterRoundTrip(TestCase):
+    """Test environment caster round trip."""
+
     def testRestoresEveryValueThroughAFullRoundTrip(self) -> None:
         """Restore every supported value through a write and read cycle.
 

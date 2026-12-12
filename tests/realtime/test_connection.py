@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.realtime.connection``."""
+
 import asyncio
 import gc
 import weakref
@@ -232,6 +234,11 @@ class TestRealtimeConnection(TestCase):
             ----------
             coroutine : CoroutineType
                 Unscheduled transport coroutine.
+
+            Returns
+            -------
+            NoReturn
+
 
             Raises
             ------

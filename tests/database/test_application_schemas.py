@@ -1,16 +1,16 @@
 # ruff: noqa: PT009, PT027, S105, S608
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use synthetic token data and fixed fixture table names, never credentials or user SQL.
+"""Verify identity schemas, model attributes and reversible migrations."""
+
 from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 from importlib import import_module
 from unittest.mock import Mock, patch
-from app.models.user import User
-from database.migrations.m0000000005_create_users_table import CreateUsersTable
-from database.schemas.users_v1 import USERS_V1
 from orionis.auth.authorization.schema import build_authorization_tables
 from orionis.auth.passwords.schema import build_password_reset_table
+from orionis.database import Migration
 from orionis.database.connection import Connection
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.exceptions import QueryException
@@ -22,6 +22,7 @@ from orionis.orm.schema.types import String
 from orionis.support.facades import DateTime
 from orionis.support.facades.schema import Schema as SchemaFacade
 from orionis.test import TestCase
+from tests.fixtures.user import USERS_V1, User
 
 _TABLE_COLUMNS = {
     "users": (
@@ -48,6 +49,30 @@ _TABLE_COLUMNS = {
         "created_at",
     ),
 }
+
+
+class CreateUsersTable(Migration):
+    """Apply the historical user schema without reading the active model definition."""
+
+    async def up(self) -> None:
+        """Create the version-one user table on the migration connection.
+
+        Returns
+        -------
+        None
+            Apply the table definition through the schema facade.
+        """
+        await SchemaFacade.createFromDefinition(USERS_V1)
+
+    async def down(self) -> None:
+        """Remove the table created by this migration.
+
+        Returns
+        -------
+        None
+            Drop the historical table by its declared name.
+        """
+        await SchemaFacade.drop(USERS_V1.name)
 
 
 class TestApplicationSchemas(TestCase):
@@ -112,7 +137,6 @@ class TestApplicationSchemas(TestCase):
         Returns
         -------
         set[str]
-            Value produced by the helper.
         """
         rows = await self.connection.select(
             "SELECT name FROM sqlite_master "

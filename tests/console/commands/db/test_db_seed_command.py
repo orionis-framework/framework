@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``DbSeedCommand``."""
+
 import argparse
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.db.seed import DbSeedCommand

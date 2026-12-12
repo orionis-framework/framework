@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise future constructor annotations."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from orionis.container.container import Container
@@ -11,15 +13,15 @@ from orionis.test import TestCase
 if TYPE_CHECKING:
 
     class UnknownDependency:
-        """Type deliberately unavailable when constructor hints resolve."""
+        """Provide a type deliberately unavailable when constructor hints resolve."""
 
 
 class _Dependency:
-    """Instance registered for constructor injection."""
+    """Provide an instance registered for constructor injection."""
 
 
 class _OtherDependency:
-    """Second instance registered for constructor injection."""
+    """Provide a second instance registered for constructor injection."""
 
 
 class _NeedsDependency:
@@ -57,6 +59,10 @@ class _NeedsTwoDependencies:
             First injected service.
         second : _OtherDependency
             Second injected service.
+
+        Returns
+        -------
+        None
         """
         self.first = first
         self.second = second
@@ -78,6 +84,10 @@ class _NeedsKnownAndUnknown:
             Known service.
         second : UnknownDependency
             Intentionally undefined type.
+
+        Returns
+        -------
+        None
         """
         self.first = first
         self.second = second
@@ -125,7 +135,12 @@ class TestFutureConstructorAnnotations(TestCase):
     """Resolve deferred constructor types without changing fallback behavior."""
 
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
@@ -224,6 +239,10 @@ class TestFutureConstructorAnnotations(TestCase):
                     Module-level dependency.
                 self_ref : LocalSelf
                     Class-local dependency.
+
+                Returns
+                -------
+                None
                 """
                 self.known = known
                 self.self_ref = self_ref

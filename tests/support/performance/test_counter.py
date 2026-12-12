@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.performance.counter``."""
+
 import time
 from functools import partial
 from itertools import count
@@ -13,13 +15,19 @@ class _CounterTestCase(TestCase):
     """Measure counter behavior with a deterministic clock, independent of load."""
 
     def setUp(self) -> None:
-        """Advance the counter's clock by exactly one quarter second per read."""
+        """Advance the counter's clock by exactly one quarter second per read.
+
+        Returns
+        -------
+        None
+        """
         clock = SimpleNamespace(perf_counter=partial(next, count(0.0, 0.25)))
         self.enterContext(patch("orionis.support.performance.counter.time", clock))
 
 
 class TestPerformanceCounterSync(_CounterTestCase):
     # ------------------------------------------------ start / stop
+    """Test performance counter sync."""
 
     def testStartReturnsSelf(self) -> None:
         """Return self from start for method chaining.
@@ -99,7 +107,12 @@ class TestPerformanceCounterSync(_CounterTestCase):
             PerformanceCounter().stop()
 
     def testElapsedTimeIsFloat(self) -> None:
-        """Keep a native-clock integration check without timing thresholds."""
+        """Keep a native-clock integration check without timing thresholds.
+
+        Returns
+        -------
+        None
+        """
         with patch("orionis.support.performance.counter.time", time):
             counter = PerformanceCounter().start().stop()
         self.assertIsInstance(counter.elapsedTime(), float)
@@ -380,7 +393,12 @@ class TestPerformanceCounterSync(_CounterTestCase):
         self.assertIsInstance(counter.elapsedTime(), float)
 
     def testContextManagerWithExceptionStillStops(self) -> None:
-        """Stop the timer and propagate the context body's original exception."""
+        """Stop the timer and propagate the context body's original exception.
+
+        Returns
+        -------
+        None
+        """
         counter = PerformanceCounter()
         original = ValueError("counter body")
         with self.assertRaises(ValueError) as caught, counter:
@@ -390,7 +408,7 @@ class TestPerformanceCounterSync(_CounterTestCase):
 
 
 class TestPerformanceCounterAsync(_CounterTestCase):
-    """Unit tests for PerformanceCounter asynchronous interface."""
+    """Test PerformanceCounter asynchronous interface."""
 
     # ------------------------------------------------ astart / astop
 
@@ -677,7 +695,12 @@ class TestPerformanceCounterAsync(_CounterTestCase):
         self.assertIsInstance(counter.elapsedTime(), float)
 
     async def testAsyncContextManagerWithExceptionStillStops(self) -> None:
-        """Stop the timer and propagate the context body's original exception."""
+        """Stop the timer and propagate the context body's original exception.
+
+        Returns
+        -------
+        None
+        """
         counter = PerformanceCounter()
         original = ValueError("counter body")
         with self.assertRaises(ValueError) as caught:

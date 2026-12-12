@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.failure.entities.throwable``."""
+
 from __future__ import annotations
 
 import dataclasses
@@ -11,6 +13,8 @@ from orionis.test import TestCase
 
 
 class TestThrowableCreation(TestCase):
+    """Test throwable creation."""
+
     def testCreatesWithAllFields(self) -> None:
         """Create a Throwable with all fields explicitly supplied.
 
@@ -140,6 +144,8 @@ class TestThrowableCreation(TestCase):
 
 
 class TestThrowableImmutability(TestCase):
+    """Test throwable immutability."""
+
     def testIsFrozen(self) -> None:
         """Raise FrozenInstanceError when mutating a Throwable field.
 
@@ -225,6 +231,8 @@ class TestThrowableImmutability(TestCase):
 
 
 class TestThrowableRepr(TestCase):
+    """Test throwable repr."""
+
     def testReprContainsClassName(self) -> None:
         """Include the class name in the Throwable repr string.
 

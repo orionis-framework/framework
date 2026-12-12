@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep a quoted unresolved type name to exercise conservative metadata.
 
+"""Exercise dependency resolution across Python signatures."""
+
 from orionis.introspection.dependencies.entities.signature import (
     Signature,
 )
@@ -16,7 +18,7 @@ from orionis.test import TestCase
 
 
 class _NoArgs:
-    """Class with a no-argument constructor (only self)."""
+    """Declare a constructor without explicit arguments."""
 
     def __init__(self) -> None:
         """Initialize the test helper.
@@ -29,7 +31,7 @@ class _NoArgs:
 
 
 class _AllResolved:
-    """Class whose constructor uses only type-annotated, non-builtin params."""
+    """Declare typed constructor dependencies."""
 
     def __init__(self, dep: _AllResolved) -> None:
         """Initialize the test helper.
@@ -48,7 +50,7 @@ class _AllResolved:
 
 
 class _WithDefault:
-    """Class whose constructor has a parameter with a default value."""
+    """Declare a constructor dependency with a default."""
 
     def __init__(self, value: int = 10) -> None:
         """Initialize the test helper.
@@ -67,7 +69,7 @@ class _WithDefault:
 
 
 class _WithBuiltin:
-    """Class whose constructor has a bare builtin-typed parameter."""
+    """Annotate a constructor parameter with a built-in type."""
 
     def __init__(self, name: str) -> None:
         """Initialize the test helper.
@@ -86,7 +88,7 @@ class _WithBuiltin:
 
 
 class _Unannotated:
-    """Class whose constructor has a completely unannotated parameter."""
+    """Declare a constructor parameter without an annotation."""
 
     def __init__(self, x) -> None:
         """Initialize the test helper.
@@ -105,7 +107,7 @@ class _Unannotated:
 
 
 class _Mixed:
-    """Class with a mix of annotated and default-valued constructor params."""
+    """Combine annotated parameters and defaults in one constructor."""
 
     def __init__(
         self,
@@ -153,7 +155,7 @@ class _Mixed:
 
 
 class _KeywordOnly:
-    """Class whose constructor has keyword-only parameters."""
+    """Declare keyword-only constructor parameters."""
 
     def __init__(self, *, label: str, count: int = 0) -> None:
         """Initialize the test helper.
@@ -175,7 +177,7 @@ class _KeywordOnly:
 
 
 class _ForwardRef:
-    """Class whose constructor annotates a parameter with a string literal."""
+    """Refer to a constructor dependency by its string annotation."""
 
     def __init__(
         self,
@@ -238,6 +240,8 @@ async def _async_function(x: int) -> int:
 
 
 class TestReflectDependenciesInit(TestCase):
+    """Verify construction of a dependency reflector."""
+
     def testInitWithNoneTarget(self) -> None:
         """
         Assert that ReflectDependencies accepts None as a valid target.
@@ -293,6 +297,8 @@ class TestReflectDependenciesInit(TestCase):
 
 
 class TestConstructorSignatureNoArgs(TestCase):
+    """Verify the empty dependency set of a no-argument constructor."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _NoArgs.
@@ -353,6 +359,8 @@ class TestConstructorSignatureNoArgs(TestCase):
 
 
 class TestConstructorSignatureWithDefault(TestCase):
+    """Verify handling of constructor parameter defaults."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _WithDefault.
@@ -426,6 +434,8 @@ class TestConstructorSignatureWithDefault(TestCase):
 
 
 class TestConstructorSignatureWithBuiltin(TestCase):
+    """Verify handling of built-in constructor parameter types."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _WithBuiltin.
@@ -487,6 +497,8 @@ class TestConstructorSignatureWithBuiltin(TestCase):
 
 
 class TestConstructorSignatureUnannotated(TestCase):
+    """Verify handling of unannotated constructor parameters."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _Unannotated.
@@ -536,6 +548,8 @@ class TestConstructorSignatureUnannotated(TestCase):
 
 
 class TestConstructorSignatureMixed(TestCase):
+    """Verify signatures with both explicit and default dependencies."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _Mixed.
@@ -602,6 +616,8 @@ class TestConstructorSignatureMixed(TestCase):
 
 
 class TestMethodSignature(TestCase):
+    """Verify dependency extraction from method signatures."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _Mixed.
@@ -691,6 +707,8 @@ class TestMethodSignature(TestCase):
 
 
 class TestCallableSignaturePlainFunction(TestCase):
+    """Verify dependency extraction from ordinary functions."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _plain_function.
@@ -763,6 +781,8 @@ class TestCallableSignaturePlainFunction(TestCase):
 
 
 class TestCallableSignatureAsyncFunction(TestCase):
+    """Verify dependency extraction from asynchronous functions."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _async_function.
@@ -799,6 +819,8 @@ class TestCallableSignatureAsyncFunction(TestCase):
 
 
 class TestCallableSignatureNonCallable(TestCase):
+    """Verify rejection of noncallable signature targets."""
+
     def testNonCallableRaisesTypeError(self) -> None:
         """
         Assert that calling callableSignature on a non-callable raises TypeError.
@@ -838,6 +860,8 @@ class TestCallableSignatureNonCallable(TestCase):
 
 
 class TestForwardReferencedAnnotations(TestCase):
+    """Verify resolution of forward-referenced annotations."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectDependencies over the forward-reference fixture.
@@ -883,6 +907,8 @@ class TestForwardReferencedAnnotations(TestCase):
 
 
 class TestKeywordOnlyParameters(TestCase):
+    """Verify preservation of keyword-only parameters."""
+
     def setUp(self) -> None:
         """
         Prepare a ReflectDependencies instance wrapping _KeywordOnly.

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise queue configuration."""
+
 from dataclasses import FrozenInstanceError, asdict, fields, is_dataclass
 import msgspec
 

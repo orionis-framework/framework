@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.environment.facade``."""
+
 import os
 import tempfile
 from pathlib import Path
@@ -21,7 +23,7 @@ _UNAVAILABLE: str = "environment file is unavailable"
 
 
 class _UnavailableDotEnv:
-    """Reader double whose construction always fails."""
+    """Provide a reader double whose construction always fails."""
 
     __slots__ = ()
 
@@ -29,11 +31,6 @@ class _UnavailableDotEnv:
 
     def __init__(self) -> None:
         """Raise the configured environment error during construction.
-
-        Returns
-        -------
-        None
-            No return value.
 
         Raises
         ------
@@ -44,7 +41,7 @@ class _UnavailableDotEnv:
 
 
 class _OsErrorDotEnv(_UnavailableDotEnv):
-    """Reader double failing with a filesystem error."""
+    """Provide a reader double failing with a filesystem error."""
 
     __slots__ = ()
 
@@ -52,7 +49,7 @@ class _OsErrorDotEnv(_UnavailableDotEnv):
 
 
 class _ValueErrorDotEnv(_UnavailableDotEnv):
-    """Reader double failing with a decoding error."""
+    """Provide a reader double failing with a decoding error."""
 
     __slots__ = ()
 
@@ -60,7 +57,7 @@ class _ValueErrorDotEnv(_UnavailableDotEnv):
 
 
 class _RuntimeErrorDotEnv(_UnavailableDotEnv):
-    """Reader double failing with an error the facade must not swallow."""
+    """Provide a reader double failing with an error the facade must not swallow."""
 
     __slots__ = ()
 
@@ -73,6 +70,8 @@ class _RuntimeErrorDotEnv(_UnavailableDotEnv):
 
 
 class _EnvTestCase(TestCase):
+    """Implement ``TestCase`` with ``setUp``."""
+
     def setUp(self) -> None:
         """Isolate the file, singleton, and process variables for this test.
 
@@ -102,6 +101,8 @@ class _EnvTestCase(TestCase):
 
 
 class TestEnvGet(_EnvTestCase):
+    """Test environment get."""
+
     def testReturnsTheStoredValue(self) -> None:
         """Return the value stored for an existing variable.
 
@@ -177,6 +178,8 @@ class TestEnvGet(_EnvTestCase):
 
 
 class TestEnvSet(_EnvTestCase):
+    """Test environment set."""
+
     def testReportsASuccessfulAssignment(self) -> None:
         """Report success after storing a variable.
 
@@ -261,6 +264,8 @@ class TestEnvSet(_EnvTestCase):
 
 
 class TestEnvUnset(_EnvTestCase):
+    """Test environment unset."""
+
     def testReportsASuccessfulRemoval(self) -> None:
         """Report success after removing a variable.
 
@@ -329,6 +334,8 @@ class TestEnvUnset(_EnvTestCase):
 
 
 class TestEnvAll(_EnvTestCase):
+    """Test environment all."""
+
     def testReturnsAnEmptyMappingForAnEmptyFile(self) -> None:
         """Return an empty mapping when the file holds no variables.
 
@@ -366,6 +373,8 @@ class TestEnvAll(_EnvTestCase):
 
 
 class TestEnvReload(_EnvTestCase):
+    """Test environment reload."""
+
     def testPropagatesDecodingFailureFromTheRealFile(self) -> None:
         """Preserve the real reload failure when the selected file is not UTF-8.
 
@@ -429,6 +438,8 @@ class TestEnvReload(_EnvTestCase):
 
 
 class _EnvReloadFailureTestCase(TestCase):
+    """Implement ``TestCase`` with ``setUp``."""
+
     dot_env_double: ClassVar[type] = _OsErrorDotEnv
 
     def setUp(self) -> None:
@@ -447,6 +458,8 @@ class _EnvReloadFailureTestCase(TestCase):
 
 
 class TestEnvReloadFilesystemFailure(_EnvReloadFailureTestCase):
+    """Test environment reload filesystem failure."""
+
     dot_env_double: ClassVar[type] = _OsErrorDotEnv
 
     def testReportsFailureInsteadOfRaising(self) -> None:
@@ -464,6 +477,8 @@ class TestEnvReloadFilesystemFailure(_EnvReloadFailureTestCase):
 
 
 class TestEnvReloadDecodingFailure(_EnvReloadFailureTestCase):
+    """Test environment reload decoding failure."""
+
     dot_env_double: ClassVar[type] = _ValueErrorDotEnv
 
     def testReportsFailureInsteadOfRaising(self) -> None:
@@ -481,6 +496,8 @@ class TestEnvReloadDecodingFailure(_EnvReloadFailureTestCase):
 
 
 class TestEnvReloadUnexpectedFailure(_EnvReloadFailureTestCase):
+    """Test environment reload unexpected failure."""
+
     dot_env_double: ClassVar[type] = _RuntimeErrorDotEnv
 
     def testPropagatesUnexpectedFailures(self) -> None:
@@ -504,6 +521,8 @@ class TestEnvReloadUnexpectedFailure(_EnvReloadFailureTestCase):
 
 
 class TestEnvLayout(TestCase):
+    """Test environment layout."""
+
     def testDeclaresEmptySlots(self) -> None:
         """Declare empty slots for a facade that holds no state.
 

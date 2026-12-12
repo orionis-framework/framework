@@ -35,12 +35,27 @@ _DRIVERS = (S3StorageDriver, AzureStorageDriver, GoogleStorageDriver)
 
 
 async def _payload() -> AsyncIterator[bytes]:
-    """Yield a fixed upload without accessing any external source."""
+    """Yield a fixed upload without accessing any external source.
+
+    Yields
+    ------
+    bytes
+    """
     yield b"payload"
 
 
 def _upload_driver(kind: type, upload: Callable[..., None]) -> object:
-    """Attach a controlled transport using each driver's actual upload contract."""
+    """Attach a controlled transport using each driver's actual upload contract.
+
+    Parameters
+    ----------
+    kind : type
+    upload : Callable[..., None]
+
+    Returns
+    -------
+    object
+    """
     driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
     if kind is S3StorageDriver:
         driver._client = SimpleNamespace(upload_fileobj=upload)
@@ -57,27 +72,80 @@ class _ClientError(Exception):
     """Retain the error response passed through the S3 exception protocol."""
 
     def __init__(self, response: dict, operation: str) -> None:
-        """Store the same response and operation supplied to an SDK error."""
+        """Store the same response and operation supplied to an SDK error.
+
+        Parameters
+        ----------
+        response : dict
+        operation : str
+
+        Returns
+        -------
+        None
+        """
         self.response = response
         super().__init__(operation)
 
 
 def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
-    """Provide the SDK object protocol over a controlled byte mapping."""
+    """Provide the SDK object protocol over a controlled byte mapping.
+
+    Parameters
+    ----------
+    kind : type
+    objects : dict[str, bytes]
+
+    Returns
+    -------
+    object
+    """
     driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
 
     def contents(key: str) -> bytes:
-        """Return an existing object or the transport's missing-object error."""
+        """Return an existing object or the transport's missing-object error.
+
+        Parameters
+        ----------
+        key : str
+            Key used to identify the requested entry.
+
+        Returns
+        -------
+        bytes
+        """
         if key not in objects:
             raise _ClientError({"Error": {"Code": "NoSuchKey"}}, "fixture")
         return objects[key]
 
     def upload(name: str, data: object, **_kwargs: object) -> None:
-        """Store the bytes consumed by the real driver's upload call."""
+        """Store the bytes consumed by the real driver's upload call.
+
+        Parameters
+        ----------
+        name : str
+            Name used to identify the requested resource.
+        data : object
+        **_kwargs : object
+            Unused keyword arguments.
+
+        Returns
+        -------
+        None
+        """
         objects[name] = data if isinstance(data, bytes) else data.read()
 
     def blob(key: str) -> object:
-        """Expose the blob operations used by Azure and GCS streams."""
+        """Expose the blob operations used by Azure and GCS streams.
+
+        Parameters
+        ----------
+        key : str
+            Key used to identify the requested entry.
+
+        Returns
+        -------
+        object
+        """
         return SimpleNamespace(
             name=key,
             exists=lambda: key in objects,
@@ -128,7 +196,12 @@ class TestRemoteRegressions(TestCase):
     """Exercise transport contracts without authenticating to remote services."""
 
     async def testRemoteModificationTimesPreserveTheProviderInstant(self) -> None:
-        """Present cloud modification times in the configured timezone."""
+        """Present cloud modification times in the configured timezone.
+
+        Returns
+        -------
+        None
+        """
         stamp = datetime.fromisoformat("2026-11-24T04:15:00+02:00")
         cases = (
             (S3StorageDriver, "_S3StorageDriver__headSync", {"LastModified": stamp}),
@@ -148,7 +221,12 @@ class TestRemoteRegressions(TestCase):
                     self.assertEqual(modified.isoformat(), "2026-11-23T21:15:00-05:00")
 
     def testRemoteAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve every public driver method and shared helper annotation."""
+        """Resolve every public driver method and shared helper annotation.
+
+        Returns
+        -------
+        None
+        """
         targets = [
             function
             for driver in _DRIVERS
@@ -166,7 +244,12 @@ class TestRemoteRegressions(TestCase):
                 self.assertIn("return", get_type_hints(function))
 
     async def testCancelledUploadsKeepTheirBuffersUntilWorkersFinish(self) -> None:
-        """Drain each blocked upload before closing its owned spool."""
+        """Drain each blocked upload before closing its owned spool.
+
+        Returns
+        -------
+        None
+        """
         loop = asyncio.get_running_loop()
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -185,7 +268,29 @@ class TestRemoteRegressions(TestCase):
                     _observed: list = observed,
                     **kwargs: object,
                 ) -> None:
-                    """Hold the real spool until the test releases this transfer."""
+                    """Hold the real spool until the test releases this transfer.
+
+                    Parameters
+                    ----------
+                    *args : object
+                        Additional positional arguments accepted by the fixture.
+                    _started : asyncio.Event
+                        Unused started required by the caller.
+                    _release : Event
+                        Unused release required by the caller.
+                    _finished : Event
+                        Unused finished required by the caller.
+                    _buffers : list
+                        Unused buffers required by the caller.
+                    _observed : list
+                        Unused observed required by the caller.
+                    **kwargs : object
+                        Additional keyword arguments accepted by the fixture.
+
+                    Returns
+                    -------
+                    None
+                    """
                     buffer = kwargs.get("data") if "data" in kwargs else args[0]
                     _buffers.append(buffer)
                     loop.call_soon_threadsafe(_started.set)
@@ -214,7 +319,12 @@ class TestRemoteRegressions(TestCase):
                 self.assertTrue(pending.cancelled())
 
     async def testFailedStreamOpenClosesItsAllocatedSpool(self) -> None:
-        """Release an allocated spool when SDK bootstrap or download fails."""
+        """Release an allocated spool when SDK bootstrap or download fails.
+
+        Returns
+        -------
+        None
+        """
         original = tempfile.SpooledTemporaryFile
         for kind, helper in (
             (S3StorageDriver, "_S3StorageDriver__client"),
@@ -229,7 +339,21 @@ class TestRemoteRegressions(TestCase):
                     _buffers: list = buffers,
                     **kwargs: object,
                 ) -> BinaryIO:
-                    """Track the actual spooled file allocated by the opener."""
+                    """Track the actual spooled file allocated by the opener.
+
+                    Parameters
+                    ----------
+                    *args : object
+                        Additional positional arguments accepted by the fixture.
+                    _buffers : list
+                        Unused buffers required by the caller.
+                    **kwargs : object
+                        Additional keyword arguments accepted by the fixture.
+
+                    Returns
+                    -------
+                    BinaryIO
+                    """
                     buffer = original(*args, **kwargs)
                     _buffers.append(buffer)
                     return buffer
@@ -252,7 +376,12 @@ class TestRemoteRegressions(TestCase):
                         buffer.close()
 
     async def testS3PartialDeleteFailureDoesNotReportSuccess(self) -> None:
-        """Raise the SDK error contract when a batch reports failed objects."""
+        """Raise the SDK error contract when a batch reports failed objects.
+
+        Returns
+        -------
+        None
+        """
         response = {
             "Deleted": [{"Key": "directory/good"}],
             "Errors": [
@@ -274,7 +403,12 @@ class TestRemoteRegressions(TestCase):
         self.assertEqual(caught.exception.response["Errors"], response["Errors"])
 
     async def testRemoteHashesRejectVariableLengthAlgorithms(self) -> None:
-        """Reject XOF algorithms while retaining fixed-length streamed hashes."""
+        """Reject XOF algorithms while retaining fixed-length streamed hashes.
+
+        Returns
+        -------
+        None
+        """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
                 driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
@@ -304,12 +438,22 @@ class TestRemoteRegressions(TestCase):
                 )
 
     async def testS3RejectsVisibilityBeforeSdkOrStreamConsumption(self) -> None:
-        """Validate visibility before bootstrapping a client or consuming a source."""
+        """Validate visibility before bootstrapping a client or consuming a source.
+
+        Returns
+        -------
+        None
+        """
         driver = S3StorageDriver(SimpleNamespace(bucket="fixture"))
         consumed = []
 
         async def payload() -> AsyncIterator[bytes]:
-            """Record whether validation consumed the upload producer."""
+            """Record whether validation consumed the upload producer.
+
+            Yields
+            ------
+            bytes
+            """
             consumed.append(True)
             yield b"payload"
 
@@ -330,7 +474,12 @@ class TestRemoteRegressions(TestCase):
         self.assertEqual(consumed, [])
 
     async def testAzureRejectsInvalidChunkSizesBeforeSdk(self) -> None:
-        """Validate advisory chunk sizes before creating a remote downloader."""
+        """Validate advisory chunk sizes before creating a remote downloader.
+
+        Returns
+        -------
+        None
+        """
         driver = AzureStorageDriver(SimpleNamespace(container="fixture"))
         for size in (0, -1, True, 1.5):
             with (
@@ -346,7 +495,12 @@ class TestRemoteRegressions(TestCase):
                     await anext(chunks)
 
     async def testConcurrentBootstrapPublishesOneClient(self) -> None:
-        """Build one SDK client when two worker operations start concurrently."""
+        """Build one SDK client when two worker operations start concurrently.
+
+        Returns
+        -------
+        None
+        """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
                 rendezvous = Barrier(2)
@@ -369,7 +523,25 @@ class TestRemoteRegressions(TestCase):
                     _client: object = client,
                     **kwargs: object,
                 ) -> object:
-                    """Allow overlapping factories to rendezvous before returning."""
+                    """Allow overlapping factories to rendezvous before returning.
+
+                    Parameters
+                    ----------
+                    *args : object
+                        Additional positional arguments accepted by the fixture.
+                    _rendezvous : Barrier
+                        Unused rendezvous required by the caller.
+                    _calls : list
+                        Unused calls required by the caller.
+                    _client : object
+                        Unused client required by the caller.
+                    **kwargs : object
+                        Additional keyword arguments accepted by the fixture.
+
+                    Returns
+                    -------
+                    object
+                    """
                     del args, kwargs
                     _calls.append(True)
                     with suppress(BrokenBarrierError):
@@ -397,7 +569,21 @@ class TestRemoteRegressions(TestCase):
                     *_args: str,
                     _dependencies: dict = dependencies,
                 ) -> object:
-                    """Return the controlled SDK protocol requested by the driver."""
+                    """Return the controlled SDK protocol requested by the driver.
+
+                    Parameters
+                    ----------
+                    name : str
+                        Name used to identify the requested resource.
+                    *_args : str
+                        Unused positional arguments.
+                    _dependencies : dict
+                        Unused dependencies required by the caller.
+
+                    Returns
+                    -------
+                    object
+                    """
                     return _dependencies[name]
 
                 driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
@@ -411,7 +597,12 @@ class TestRemoteRegressions(TestCase):
                 self.assertEqual(len(calls), 1)
 
     async def testRemoteStreamsEnforceReadWriteAndAppendModes(self) -> None:
-        """Keep binary permissions and append positioning consistent across drivers."""
+        """Keep binary permissions and append positioning consistent across drivers.
+
+        Returns
+        -------
+        None
+        """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
                 objects = {"object": b"initial"}
@@ -434,7 +625,12 @@ class TestRemoteRegressions(TestCase):
                         self.fail("An existing object is required.")
 
     async def testRemoteMoveToTheSamePathPreservesTheObject(self) -> None:
-        """Keep existing content when source and destination identify one object."""
+        """Keep existing content when source and destination identify one object.
+
+        Returns
+        -------
+        None
+        """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
                 objects = {"object": b"initial"}
@@ -445,7 +641,12 @@ class TestRemoteRegressions(TestCase):
                     await driver.move("absent", "absent")
 
     def testBufferCapabilitiesCannotBypassBinaryModes(self) -> None:
-        """Enforce permissions through inherited buffered I/O entry points."""
+        """Enforce permissions through inherited buffered I/O entry points.
+
+        Returns
+        -------
+        None
+        """
         raw = BytesIO(b"first\nsecond\n")
         with functions._ModeBuffer(raw, "rb") as reader:
             self.assertTrue(reader.readable())
@@ -486,7 +687,12 @@ class TestRemoteRegressions(TestCase):
             self.assertEqual(appender.read(), b"initial12")
 
     async def testSuccessfulUploadDoesNotInheritAnUnrelatedException(self) -> None:
-        """Propagate buffer close failures when only the caller handled an error."""
+        """Propagate buffer close failures when only the caller handled an error.
+
+        Returns
+        -------
+        None
+        """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
                 buffer = BytesIO()
@@ -499,7 +705,21 @@ class TestRemoteRegressions(TestCase):
                     _uploads: list = uploads,
                     **kwargs: object,
                 ) -> None:
-                    """Consume the successful upload through the driver's protocol."""
+                    """Consume the successful upload through the driver's protocol.
+
+                    Parameters
+                    ----------
+                    *args : object
+                        Additional positional arguments accepted by the fixture.
+                    _uploads : list
+                        Unused uploads required by the caller.
+                    **kwargs : object
+                        Additional keyword arguments accepted by the fixture.
+
+                    Returns
+                    -------
+                    None
+                    """
                     handle = kwargs["data"] if "data" in kwargs else args[0]
                     _uploads.append(handle.read())
 

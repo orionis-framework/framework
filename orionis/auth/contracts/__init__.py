@@ -1,4 +1,4 @@
-"""Resolve authentication contracts without creating entity import cycles."""
+"""Resolve authentication contracts lazily for providers and guards."""
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export
@@ -16,6 +16,7 @@ if _TYPE_CHECKING:
     from orionis.auth.contracts.session_guard import ISessionGuard
     from orionis.auth.contracts.snapshot import IAuthorizationSnapshot
     from orionis.auth.contracts.token_repository import IAccessTokenRepository
+    from orionis.auth.contracts.jwt_tokens import IJwtTokenService
 
 __all__ = [
     "IAccessTokenRepository",
@@ -27,10 +28,12 @@ __all__ = [
     "IAuthorizer",
     "IGuard",
     "IIdentityProvider",
+    "IJwtTokenService",
     "IPermissionRepository",
     "IPolicy",
     "ISessionGuard",
 ]
+"""List the public authentication contracts."""
 
 _EXPORTS = {
     "IAccessTokenRepository": (
@@ -54,6 +57,7 @@ _EXPORTS = {
         "orionis.auth.contracts.identity_provider",
         "IIdentityProvider",
     ),
+    "IJwtTokenService": ("orionis.auth.contracts.jwt_tokens", "IJwtTokenService"),
     "IPermissionRepository": (
         "orionis.auth.contracts.permission_repository",
         "IPermissionRepository",
@@ -61,7 +65,7 @@ _EXPORTS = {
     "IPolicy": ("orionis.auth.contracts.policy", "IPolicy"),
     "ISessionGuard": ("orionis.auth.contracts.session_guard", "ISessionGuard"),
 }
-"""Public contract names mapped to their defining modules and attributes."""
+"""Map public contract names to their defining modules and attributes."""
 
 
 def __getattr__(name: str) -> object:

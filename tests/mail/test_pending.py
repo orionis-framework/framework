@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.mail.pending``."""
+
 import asyncio
 from inspect import CORO_CLOSED, getcoroutinestate
 from typing import TYPE_CHECKING
@@ -25,17 +27,15 @@ class WelcomeMail(Mailable):
     __slots__ = ("name",)
 
     def __init__(self, name: str) -> None:
-        """Initialize the test helper.
+        """Initialize ``name``.
 
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.name = name
 
@@ -45,7 +45,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
-            Value produced by the helper.
         """
         return Envelope(
             subject="Welcome",
@@ -59,7 +58,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
-            Value produced by the helper.
         """
         return Content(
             view="emails.welcome",
@@ -73,7 +71,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         list[Attachment]
-            Value produced by the helper.
         """
         return [Attachment.fromStorage("documents/guide.pdf")]
 
@@ -89,7 +86,6 @@ class PlainMail(Mailable):
         Returns
         -------
         Envelope
-            Value produced by the helper.
         """
         return Envelope(from_address="a@example.com", to="b@example.com")
 
@@ -99,7 +95,6 @@ class PlainMail(Mailable):
         Returns
         -------
         Content
-            Value produced by the helper.
         """
         return Content(text="plain")
 
@@ -110,12 +105,11 @@ class InvalidMail(PlainMail):
     __slots__ = ("content_value", "envelope_value", "failure", "items")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``envelope_value`` and ``content_value``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.envelope_value: object = super().envelope()
         self.content_value: object = super().content()
@@ -128,7 +122,6 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Envelope
-            Value produced by the helper.
 
         Raises
         ------
@@ -145,7 +138,6 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Content
-            Value produced by the helper.
         """
         return self.content_value
 
@@ -155,7 +147,6 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Sequence[Attachment]
-            Value produced by the helper.
         """
         return self.items
 
@@ -166,12 +157,11 @@ class Callback:
     __slots__ = ("calls", "failure", "received", "result")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``calls`` and ``received``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.calls = 0
         self.received: list[Message] = []
@@ -184,12 +174,10 @@ class Callback:
         Parameters
         ----------
         message : Message
-            Value supplied for ``message``.
 
         Returns
         -------
         object
-            Value produced by the helper.
 
         Raises
         ------
@@ -209,25 +197,24 @@ class Callback:
         Parameters
         ----------
         message : Message
-            Value supplied for ``message``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         await asyncio.sleep(0)
         return self(message)
 
 
 class TestPendingMail(TestCase):
+    """Test ``PendingMail``."""
+
     def setUp(self) -> None:
         """Create an isolated recorder and an empty pending chain.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.delivery = RecordingDelivery()
         self.base = PendingMail(self.delivery).mailer("archive")
@@ -429,12 +416,10 @@ class TestPendingMail(TestCase):
             Parameters
             ----------
             message : Message
-                Value supplied for ``message``.
 
             Returns
             -------
             Message
-                Value produced by the helper.
             """
             return (
                 message.fromAddress("callback@example.com")
@@ -577,7 +562,6 @@ class TestPendingMail(TestCase):
             Returns
             -------
             Envelope
-                Value produced by the helper.
             """
             return Envelope()
 
@@ -625,12 +609,6 @@ class TestPendingMail(TestCase):
             Parameters
             ----------
             _message : Message
-                Value supplied for ``_message``.
-
-            Returns
-            -------
-            None
-                Completes the operation described above.
 
             Raises
             ------

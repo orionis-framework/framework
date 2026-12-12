@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.factories.sequence``."""
+
 import asyncio
 import tests.orm.factories.test_factory as factory_fixtures
 from orionis.orm.factories import Sequence

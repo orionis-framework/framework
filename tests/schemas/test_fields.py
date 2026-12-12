@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema annotations resolve these imports at runtime.
 
+"""Exercise ``orionis.schemas.fields``."""
+
 import typing
 import msgspec
 from orionis.schemas import fields
@@ -15,12 +17,16 @@ _Role = fields.Choice["admin", "user"]
 
 
 class _AliasedSchema(Schema):
+    """Declare ``name``, ``role`` and ``nickname`` as schema fields."""
+
     name: fields.Field[str, MinLength(2)]
     role: _Role
     nickname: fields.Nullable[str] = None
 
 
 class TestFieldAliases(TestCase):
+    """Test field aliases."""
+
     def testFieldIsAnnotated(self) -> None:
         """Alias ``Field`` to the annotated type constructor.
 
@@ -107,6 +113,8 @@ class TestFieldAliases(TestCase):
 
 
 class TestFieldAliasesInSchemas(TestCase):
+    """Test field aliases in schemas."""
+
     def testAliasedAnnotationsBuildAUsableSchema(self) -> None:
         """Declare a schema entirely through the field aliases.
 

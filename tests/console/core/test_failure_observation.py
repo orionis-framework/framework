@@ -17,7 +17,12 @@ class _Command:
     result = 0
 
     async def handle(self) -> int:
-        """Verify handle."""
+        """Verify handle.
+
+        Returns
+        -------
+        int
+        """
         if self.error is not None:
             raise self.error
         return self.result
@@ -27,7 +32,12 @@ class TestConsoleFailureObservation(TestCase):
     """Use actual container invocation, Catch and the configured handler."""
 
     async def asyncSetUp(self) -> None:
-        """Prepare an isolated runtime and collaborators."""
+        """Prepare an isolated runtime and collaborators.
+
+        Returns
+        -------
+        None
+        """
         self.app, self.runtime, self.handler = activate_runtime()
         self.app.getExceptionHandler = AsyncMock(return_value=self.handler)
         loader = MagicMock()
@@ -54,7 +64,12 @@ class TestConsoleFailureObservation(TestCase):
         )
 
     async def testExceptionArgsAndIdentityRemainUnmodified(self) -> None:
-        """Verify exception args and identity remain unmodified."""
+        """Verify exception args and identity remain unmodified.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("original", 42)
         with patch.object(_Command, "error", error):
             result = await self.reactor.call("test:failure")
@@ -65,7 +80,12 @@ class TestConsoleFailureObservation(TestCase):
         self.logger.error.assert_not_called()
 
     async def testNonzeroResultReachesResultHookWithoutSyntheticException(self) -> None:
-        """Verify nonzero result reaches result hook without synthetic exception."""
+        """Verify nonzero result reaches result hook without synthetic exception.
+
+        Returns
+        -------
+        None
+        """
         with patch.object(_Command, "result", 7):
             result = await self.reactor.call("test:failure")
         self.assertEqual(result, 7)
@@ -73,7 +93,12 @@ class TestConsoleFailureObservation(TestCase):
         self.assertEqual([value for value, _ in self.handler.results], [7])
 
     async def testReporterFailureDoesNotChangeCommandFailureExitCode(self) -> None:
-        """Verify reporter failure does not change command failure exit code."""
+        """Verify reporter failure does not change command failure exit code.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("command")
         with (
             patch.object(_Command, "error", error),
@@ -86,7 +111,12 @@ class TestConsoleFailureObservation(TestCase):
         self.assertEqual(self.handler.rendered, [error])
 
     async def testSuccessDoesNotInvokeFailureOrResultHooks(self) -> None:
-        """Verify success does not invoke failure or result hooks."""
+        """Verify success does not invoke failure or result hooks.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(await self.reactor.call("test:failure"), 0)
         self.assertEqual(self.handler.failures, [])
         self.assertEqual(self.handler.results, [])

@@ -1,13 +1,15 @@
 # ruff: noqa: PLC0415, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise ``orionis.http.routes.params_types``."""
+
 import uuid
 from orionis.http.routes.params_types import PARAM_TYPES
 from orionis.test import TestCase
 
 
 class TestParamTypes(TestCase):
-    """Unit tests for the PARAM_TYPES route parameter type registry."""
+    """Test the PARAM_TYPES route parameter type registry."""
 
     def testRegistryContainsExpectedKeys(self) -> None:
         """Verify that PARAM_TYPES contains all four expected type keys.

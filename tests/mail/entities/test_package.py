@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.mail.entities``."""
+
 from types import ModuleType
 from orionis.mail import entities as entities_package
 from orionis.mail.entities.address import Address
@@ -14,6 +16,8 @@ from orionis.test import TestCase
 
 
 class TestMailEntitiesPackage(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testDeclaresEveryEntityAsAPublicExport(self) -> None:
         """Expose the eight mail entities from the package root.
 

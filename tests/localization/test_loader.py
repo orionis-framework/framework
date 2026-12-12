@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.loader``."""
+
 import tempfile
 from pathlib import Path
 from orionis.localization.contracts.loader import ITranslationLoader

@@ -2,15 +2,17 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
 
+"""Exercise lazy imports."""
+
 from __future__ import annotations
 import importlib
 import json
 import subprocess
 import sys
-from pathlib import Path
+from tempfile import TemporaryDirectory
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 
-_ROOT = Path(__file__).resolve().parents[2]
 _PACKAGES = (
     "orionis",
     "orionis.aio",
@@ -109,15 +111,17 @@ def run_import_probe(source: str) -> dict[str, object]:
         If standard output is not valid JSON.
     """
     try:
-        completed = subprocess.run(
-            [sys.executable, "-B", "-c", source],
-            cwd=_ROOT,
-            capture_output=True,
-            check=True,
-            text=True,
-            encoding="utf-8",
-            timeout=60,
-        )
+        with TemporaryDirectory() as directory:
+            completed = subprocess.run(
+                [sys.executable, "-B", "-c", source],
+                cwd=directory,
+                env=checkout_environment(),
+                capture_output=True,
+                check=True,
+                text=True,
+                encoding="utf-8",
+                timeout=60,
+            )
     except subprocess.CalledProcessError as error:
         error.add_note(f"Import probe stderr:\n{error.stderr}")
         raise

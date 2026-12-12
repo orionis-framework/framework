@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise quoted header parameters."""
+
 from contextlib import closing
 from orionis.http.payload.parsers import parse_content_type
 from orionis.http.payload.part import MultipartPart

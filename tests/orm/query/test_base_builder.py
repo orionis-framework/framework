@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.orm.query.base_builder``."""
+
 from __future__ import annotations
 from orionis.database.compiler import SQLCompiler
 from orionis.database.connection_manager import ConnectionManager
@@ -336,7 +338,7 @@ class TestBuilderPlans(TestCase):
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     __slots__ = ()
 
@@ -351,7 +353,6 @@ class _StubApp:
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -429,7 +430,7 @@ def _posts_table() -> TableDefinition:
 
 
 class _QueryLanguageTestCase(TestCase):
-    """Shared fixture creating the users/posts schema on sqlite."""
+    """Provide a shared fixture creating the users/posts schema on sqlite."""
 
     async def asyncSetUp(self) -> None:
         """Wire an isolated in-memory manager and create both tables.
@@ -509,7 +510,7 @@ class _QueryLanguageTestCase(TestCase):
 
 
 class _User(Model):
-    """Model mapped onto the shared ``users`` fixture table."""
+    """Provide a model mapped onto the shared ``users`` fixture table."""
 
     table = "users"
     timestamps = False
@@ -657,7 +658,7 @@ class TestNestedConditions(_QueryLanguageTestCase):
 
 
 class TestConditionSurface(_QueryLanguageTestCase):
-    """Conditions beyond plain comparisons."""
+    """Exercise conditions beyond plain comparisons."""
 
     async def testWhereColumnComparesTwoColumns(self) -> None:
         """Compare two columns of the same row.
@@ -738,7 +739,7 @@ class TestConditionSurface(_QueryLanguageTestCase):
 
 
 class TestSubqueries(_QueryLanguageTestCase):
-    """Subquery support across projections, conditions, and joins."""
+    """Exercise subqueries in projections, conditions, and joins."""
 
     async def testWhereInAcceptsASubquery(self) -> None:
         """Filter rows against the result of another query.
@@ -913,7 +914,7 @@ class TestSubqueries(_QueryLanguageTestCase):
 
 
 class TestJoins(_QueryLanguageTestCase):
-    """Every join flavour exposed by the shared engine."""
+    """Exercise every join flavour exposed by the shared engine."""
 
     async def seedJoinable(self) -> None:
         """Insert users and posts linked by ``user_id``.
@@ -1045,7 +1046,7 @@ class TestJoins(_QueryLanguageTestCase):
 
 
 class TestCompoundsAndLocks(_QueryLanguageTestCase):
-    """Unions, locking, and builder reuse."""
+    """Test unions, locking, and builder reuse."""
 
     async def testUnionAllAppendsBothResultSets(self) -> None:
         """Append the rows of another query keeping duplicates.

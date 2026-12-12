@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise nested routing."""
+
 from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
@@ -28,7 +30,6 @@ def route_handler() -> Response:
     Returns
     -------
     Response
-        Value produced by the helper.
     """
     return Response(content="routed")
 
@@ -42,7 +43,6 @@ class UserController:
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         return route_handler()
 
@@ -52,7 +52,6 @@ class UserController:
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         return route_handler()
 
@@ -74,14 +73,11 @@ class OneMiddleware(BaseMiddleware):
         Parameters
         ----------
         request : Request
-            Value supplied for ``request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         trace = getattr(request.state, "routingTrace", None)
         if trace is None:
@@ -123,7 +119,6 @@ def make_router() -> Router:
     Returns
     -------
     Router
-        Value produced by the helper.
     """
     return Router(SimpleNamespace(routeHealthCheck="/up"))
 
@@ -134,14 +129,11 @@ def compile_router(router: Router, middleware: list | None = None) -> dict:
     Parameters
     ----------
     router : Router
-        Value supplied for ``router``.
     middleware : list | None
-        Value supplied for ``middleware``.
 
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     exported = router.export()
     compiled, _ = RouteCompiler().compile(
@@ -385,7 +377,7 @@ class TestNestedRouting(TestCase):
         self.assertEqual(route.compiled_middlewares, (FourMiddleware, OneMiddleware))
 
     def testGroupExcludesRouteMiddleware(self) -> None:
-        """Parent exclusions also remove middleware attached directly to leaves.
+        """Exclude middleware attached to a leaf when its parent excludes it.
 
         Returns
         -------

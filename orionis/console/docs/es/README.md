@@ -9,9 +9,9 @@
 | [Referencia de API](api-reference.md) | Consultar puntos de entrada públicos, firmas, valores predeterminados y manejo de fallos. |
 
 Usa Python 3.14 o posterior con las dependencias Rich 15 y APScheduler 3
-del proyecto. El lanzador instalado `orionis` importa `bootstrap.app` de
-la aplicación actual. El script `reactor` de la plantilla usa el mismo
-punto de entrada. Ejecuta los comandos desde la raíz de la aplicación.
+del proyecto. Ejecuta `uv run orionis list` desde la raíz de la aplicación
+para cargar `bootstrap.app` y consultar sus comandos. Las aplicaciones
+anteriores que conserven el archivo `reactor` pueden seguir usándolo.
 
 Usa el scheduler para ejecutar comandos a horas específicas. Para jobs
 serializados con reservas y reintentos, consulta [Colas](../../../queues/docs/es/README.md).

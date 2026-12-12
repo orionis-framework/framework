@@ -18,7 +18,12 @@ class TestIBaseExceptionHandlerContract(TestCase):
     """Verify migration does not require legacy logging or transport hooks."""
 
     def testTwoObservationHooksDefineTheContract(self) -> None:
-        """Require exactly two hooks and accept the real concrete implementation."""
+        """Require exactly two hooks and accept the real concrete implementation.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(
             IBaseExceptionHandler.__abstractmethods__,
             {"handleFailure", "handleResult"},
@@ -32,9 +37,15 @@ class TestIBaseExceptionHandlerContract(TestCase):
         """Verify incomplete handler cannot be instantiated.
 
         Both exceptions and explicit failed results require a policy hook.
+
+        Returns
+        -------
+        None
         """
 
         class Handler(IBaseExceptionHandler):
+            """Handle failures and results through the exception-handler contract."""
+
             async def handleFailure(
                 self,
                 _exception: BaseException,
@@ -48,6 +59,10 @@ class TestIBaseExceptionHandlerContract(TestCase):
                     Original exception supplied to the callback.
                 _context : FailureContext
                     Immutable failure metadata supplied by the runtime.
+
+                Returns
+                -------
+                FailureHandling | None
                 """
                 return None
 
@@ -55,7 +70,12 @@ class TestIBaseExceptionHandlerContract(TestCase):
             Handler()
 
     def testLegacyHooksRemainConcreteCompatibilityMethods(self) -> None:
-        """Retain legacy calls without requiring them from new implementations."""
+        """Retain legacy calls without requiring them from new implementations.
+
+        Returns
+        -------
+        None
+        """
         for name in ("report", "handleHTTP", "handleCLI"):
             with self.subTest(method=name):
                 self.assertFalse(hasattr(IBaseExceptionHandler, name))
@@ -64,7 +84,12 @@ class TestIBaseExceptionHandlerContract(TestCase):
                 )
 
     def testRuntimeAnnotationsPreserveImplementationParameters(self) -> None:
-        """Resolve runtime type hints and retain public call parameters."""
+        """Resolve runtime type hints and retain public call parameters.
+
+        Returns
+        -------
+        None
+        """
         for name in ("handleFailure", "handleResult"):
             with self.subTest(method=name):
                 contract = inspect.signature(

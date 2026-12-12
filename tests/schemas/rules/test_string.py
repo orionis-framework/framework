@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise string."""
+
 import socket
 from unittest.mock import patch
 from orionis.schemas.rules.accepted import Accepted
@@ -31,6 +33,8 @@ _ULID = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
 
 
 class TestAccepted(TestCase):
+    """Test ``Accepted``."""
+
     async def testAcceptsTruthyStrings(self) -> None:
         """Return True for every textual representation of an acceptance.
 
@@ -92,6 +96,8 @@ class TestAccepted(TestCase):
 
 
 class TestActiveUrl(TestCase):
+    """Test ``ActiveUrl``."""
+
     async def testResolvableHostnamePasses(self) -> None:
         """Return True when the hostname resolves through the system resolver.
 
@@ -164,6 +170,8 @@ class TestActiveUrl(TestCase):
 
 
 class TestAlpha(TestCase):
+    """Test ``Alpha``."""
+
     async def testUnicodeLettersPass(self) -> None:
         """Return True for Unicode letters and combining marks.
 
@@ -222,6 +230,8 @@ class TestAlpha(TestCase):
 
 
 class TestAscii(TestCase):
+    """Test ``Ascii``."""
+
     async def testSevenBitContentPasses(self) -> None:
         """Return True for content limited to the 7-bit ASCII range.
 
@@ -262,6 +272,8 @@ class TestAscii(TestCase):
 
 
 class TestEndsWith(TestCase):
+    """Test ``EndsWith``."""
+
     async def testMatchingSuffixPasses(self) -> None:
         """Return True when the value ends with one of the suffixes.
 
@@ -328,6 +340,8 @@ class TestEndsWith(TestCase):
 
 
 class TestDoesntEndWith(TestCase):
+    """Test ``DoesntEndWith``."""
+
     async def testForbiddenSuffixFails(self) -> None:
         """Return False when the value ends with a forbidden suffix.
 
@@ -381,6 +395,8 @@ class TestDoesntEndWith(TestCase):
 
 
 class TestStartsWith(TestCase):
+    """Test ``StartsWith``."""
+
     async def testMatchingPrefixPasses(self) -> None:
         """Return True when the value starts with one of the prefixes.
 
@@ -434,6 +450,8 @@ class TestStartsWith(TestCase):
 
 
 class TestDoesntStartWith(TestCase):
+    """Test ``DoesntStartWith``."""
+
     async def testForbiddenPrefixFails(self) -> None:
         """Return False when the value starts with a forbidden prefix.
 
@@ -487,6 +505,8 @@ class TestDoesntStartWith(TestCase):
 
 
 class TestIpAddress(TestCase):
+    """Test ``IpAddress``."""
+
     async def testDefaultsToVersionFour(self) -> None:
         """Return True only for IPv4 literals under the default configuration.
 
@@ -570,6 +590,8 @@ class TestIpAddress(TestCase):
 
 
 class TestJson(TestCase):
+    """Test ``Json``."""
+
     async def testValidDocumentsPass(self) -> None:
         """Return True for objects, arrays and scalars encoded as JSON.
 
@@ -612,6 +634,8 @@ class TestJson(TestCase):
 
 
 class TestLowercase(TestCase):
+    """Test ``Lowercase``."""
+
     async def testLowercaseContentPasses(self) -> None:
         """Return True when the value carries no uppercase character.
 
@@ -653,6 +677,8 @@ class TestLowercase(TestCase):
 
 
 class TestUppercase(TestCase):
+    """Test ``Uppercase``."""
+
     async def testUppercaseContentPasses(self) -> None:
         """Return True when the value carries no lowercase character.
 
@@ -693,6 +719,8 @@ class TestUppercase(TestCase):
 
 
 class TestMacAddress(TestCase):
+    """Test ``MacAddress``."""
+
     async def testEveryNotationPasses(self) -> None:
         """Return True for the colon, hyphen and dotted notations.
 
@@ -735,6 +763,8 @@ class TestMacAddress(TestCase):
 
 
 class TestUuid(TestCase):
+    """Test ``Uuid``."""
+
     async def testAnyVersionPassesByDefault(self) -> None:
         """Return True for every canonical identifier when no version is set.
 
@@ -816,6 +846,8 @@ class TestUuid(TestCase):
 
 
 class TestUlid(TestCase):
+    """Test ``Ulid``."""
+
     async def testCanonicalIdentifierPasses(self) -> None:
         """Return True for a canonical identifier in either casing.
 

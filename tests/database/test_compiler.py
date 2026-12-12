@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.compiler``."""
+
 from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from unittest.mock import patch
@@ -65,7 +67,6 @@ def _make_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -103,12 +104,10 @@ class TestSQLCompiler(TestCase):
         Parameters
         ----------
         statement : object
-            Value supplied for ``statement``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return str(statement.compile()).lower()
 
@@ -603,7 +602,12 @@ class TestSQLCompiler(TestCase):
         self.assertIn("where", sql)
 
     def testTemporalDefaultsBatchesAndPredicatesUseApplicationTime(self) -> None:
-        """Apply one local clock policy to typed SQL and physical SQLite defaults."""
+        """Apply one local clock policy to typed SQL and physical SQLite defaults.
+
+        Returns
+        -------
+        None
+        """
         engine = create_engine("sqlite://")
         self.addCleanup(engine.dispose)
         instant = datetime.fromisoformat("2026-11-24T02:30:00+00:00")
@@ -652,7 +656,12 @@ class TestSQLCompiler(TestCase):
             )
 
     def testSqlServerRowversionAndMysqlTimeKeepTheirNativeMeaning(self) -> None:
-        """Retain binary SQL Server rowversions and MySQL driver time conversion."""
+        """Retain binary SQL Server rowversions and MySQL driver time conversion.
+
+        Returns
+        -------
+        None
+        """
         sqlserver = sqlalchemy_registry.load("mssql")()
         timestamp = self._compiler._sqlType(StrictTimestamp()).dialect_impl(sqlserver)
         rowversion = bytes.fromhex("0000000000000001")
@@ -833,7 +842,12 @@ class TestSQLCompiler(TestCase):
         self.assertIn("opened TIME(6)", str(ddl))
 
     def testMysqlZonedTimestampsDistinguishRepeatedLocalTimes(self) -> None:
-        """Keep local offsets on writes and compare known instants by epoch."""
+        """Keep local offsets on writes and compare known instants by epoch.
+
+        Returns
+        -------
+        None
+        """
         compiler = SQLCompiler(driver="mysql")
         mysql = sqlalchemy_registry.load("mysql")()
         mysql.server_version_info = (8, 0, 30)
@@ -870,10 +884,13 @@ class TestSQLCompiler(TestCase):
             self.assertEqual(bind(value), "2024-11-03 01:30:00.123456")
 
     def testOracleZonedTimestampReadsInTheApplicationTimezone(self) -> None:
-        """
-        Preserve offset instants, application-local input and SQL NULL.
+        """Preserve offset instants, application-local input and SQL NULL.
 
         Check both SQLAlchemy processors without requiring an Oracle connection.
+
+        Returns
+        -------
+        None
         """
         dialect = sqlalchemy_registry.load("oracle")()
         timestamp = self._compiler._sqlType(StrictTimestamp(timezone=True))
@@ -901,10 +918,13 @@ class TestSQLCompiler(TestCase):
         self.assertIsNone(read(None))
 
     def testOracleZonedTimestampCompilesWritesFiltersAndProjections(self) -> None:
-        """
-        Compile UTC conversion for timestamps in writes, filters and projections.
+        """Compile UTC conversion for timestamps in writes, filters and projections.
 
         Check expanded IN literals and extraction around nested unions.
+
+        Returns
+        -------
+        None
         """
         dialect = sqlalchemy_registry.load("oracle")()
         table = TableDefinition(
@@ -934,7 +954,12 @@ class TestSQLCompiler(TestCase):
         self.assertIn("union all", sql)
 
     def testOracleTimestampRangeBindsBothFoldInstants(self) -> None:
-        """Compare both bounds as absolute instants across a repeated local hour."""
+        """Compare both bounds as absolute instants across a repeated local hour.
+
+        Returns
+        -------
+        None
+        """
         dialect = sqlalchemy_registry.load("oracle.oracledb")()
         table = TableDefinition(
             name="moments", columns={"seen": StrictTimestamp(timezone=True)},
@@ -955,10 +980,13 @@ class TestSQLCompiler(TestCase):
                 self.assertIn("2024-11-03 06:30:00.123456", sql)
 
     def testOracleZonedTimestampPreservesTemporalColumnTypes(self) -> None:
-        """
-        Keep Oracle DATE, plain TIMESTAMP and other dialects' DDL compatible.
+        """Keep Oracle DATE, plain TIMESTAMP and other dialects' DDL compatible.
 
         Check the physical storage types emitted for the same column definitions.
+
+        Returns
+        -------
+        None
         """
         columns = {
             "seen": StrictTimestamp(timezone=True),
@@ -1358,7 +1386,6 @@ def _make_posts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -1391,12 +1418,10 @@ class TestSQLCompilerJoins(TestCase):
         Parameters
         ----------
         statement : object
-            Value supplied for ``statement``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return str(statement.compile()).lower()
 

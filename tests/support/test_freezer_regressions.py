@@ -12,7 +12,12 @@ class TestFreezerRegressions(TestCase):
     """Preserve graph identity without publishing mutable intermediate values."""
 
     def testSharedValuesAreFrozenIndependentlyOfTraversalOrder(self) -> None:
-        """Resolve shared descendants before every parent references them."""
+        """Resolve shared descendants before every parent references them.
+
+        Returns
+        -------
+        None
+        """
         for shared in ([1], {"value": 1}):
             for reverse in (False, True):
                 with self.subTest(kind=type(shared).__name__, reverse=reverse):
@@ -32,7 +37,12 @@ class TestFreezerRegressions(TestCase):
                     self.assertIsNot(thawed["direct"], shared)
 
     def testMappingCyclesRemainImmutableAndPreserveIdentity(self) -> None:
-        """Mapping proxies can safely close a cycle through nested sequences."""
+        """Traverse a reference cycle through mapping proxies and sequences.
+
+        Returns
+        -------
+        None
+        """
         direct = {}
         direct["self"] = direct
         sequence = []
@@ -49,7 +59,12 @@ class TestFreezerRegressions(TestCase):
                     reference["injected"] = True
 
     def testSequenceOnlyCyclesCannotExposeMutableIntermediateValues(self) -> None:
-        """Reject a cycle that ordinary immutable tuples cannot represent."""
+        """Reject a cycle that ordinary immutable tuples cannot represent.
+
+        Returns
+        -------
+        None
+        """
         original = []
         original.append(original)
         with self.assertRaisesRegex(ValueError, "cycl"):

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise RSGI client."""
+
 from orionis.http.adapters.request.rsgi import RSGITransportAdapter
 from orionis.http.layer.shared.proxies import ProxiesMiddleware
 from orionis.test import TestCase
@@ -32,6 +34,8 @@ def _make_scope(
 
 
 class TestRsgiClient(TestCase):
+    """Test RSGI client."""
+
     def testClientNormalizesIpv6AndPreservesCacheAndOverrides(self) -> None:
         """Normalize socket hosts while retaining port and cached overrides.
 

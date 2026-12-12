@@ -59,11 +59,17 @@ Una solicitud previa CORS permitida es una petición OPTIONS con `Origin` y `Acc
 
 ## Sesión y CSRF
 
-El contexto web restaura la sesión, aplica CSRF y resuelve la identidad de sesión en ese orden. El contexto API resuelve la identidad por token. Exige middleware de autenticación explícitamente en las rutas protegidas. Consulta la [guía de autenticación](../../../auth/docs/es/README.md) para el middleware de sesión y token.
+El contexto web restaura la sesión, aplica CSRF y resuelve la identidad de sesión en ese orden. Exige middleware de autenticación en las rutas protegidas. Consulta la [guía de autenticación](../../../auth/docs/es/README.md) para el middleware de sesión.
 
 `CSRF_ENABLED` está activo por defecto. GET, HEAD, OPTIONS y TRACE se consideran seguros para esta comprobación. Los demás métodos buscan el token de sesión primero en `X-CSRF-Token` o `X-XSRF-Token`, y luego en `_csrf` o `csrf_token` para formularios URL-encoded y multipart. Los clientes JSON usan un encabezado. Usa `request.csrfToken()` o `request.csrf_token` al renderizar un formulario. El manejador de fallos de fábrica traduce un token ausente o inválido a HTTP `419`. `CSRF_TOKEN_LENGTH` define la cantidad de bytes aleatorios antes de codificarlos en un formato seguro para URL y vale 32 de fábrica. `CSRF_SESSION_KEY` controla dónde se guarda el token en la sesión. Mantén activas las capas de sesión y CSRF en los endpoints que acepten credenciales de sesión del navegador.
 
 `CSRF_XSRF_COOKIE` está desactivado por defecto. Al habilitarlo, la cookie predeterminada es `XSRF-TOKEN`, legible desde JavaScript para que pueda enviar `X-XSRF-Token`. La cookie usa `Secure` con HTTPS o cuando se activa `CSRF_COOKIE_SECURE`. Usa `CSRF_COOKIE_NAME`, `CSRF_COOKIE_PATH`, `CSRF_COOKIE_DOMAIN` y `CSRF_COOKIE_SAME_SITE` para personalizar esta cookie. La sesión web tiene su propia cookie.
+
+## Autenticación de API
+
+Las rutas HTTP de API no públicas usan tokens personales de forma predeterminada (`auth.api_guard="token"`). Tras habilitar JWT, puedes seleccionar `.authGuard("jwt")` en una ruta de API o configurar `auth.api_guard="jwt"` y conservar rutas PAT con `.authGuard("token")`. El guard elegido resuelve la identidad antes de ejecutar el middleware de ruta. Para proteger una ruta JWT, añade `AuthenticateJwtMiddleware` y los controles de permisos o políticas correspondientes. El arranque rechaza el middleware que exige JWT en rutas públicas o web y las combinaciones de guards incompatibles en rutas JWT. La autenticación ocurre al entrar la petición al kernel. Las aplicaciones que sirven streams de larga duración deben definir cuándo revalidar la identidad o cerrar la conexión. Consulta la [guía JWT](../../../auth/docs/es/jwt.md).
+
+En una ruta pública, el primer middleware de autenticación genérico usa `auth.default` si todavía no se ha resuelto ningún guard. El arranque examina el middleware de aplicación y de ruta en orden de ejecución y rechaza la selección implícita de JWT en ese caso. Si la cadena ya resolvió un PAT de forma explícita, el middleware genérico reutiliza ese guard.
 
 ## Límite de peticiones
 

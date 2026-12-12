@@ -8,6 +8,12 @@ from functools import partial
 from io import StringIO
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
+from orionis.auth.exceptions import (
+    JwtAuthenticationException,
+    JwtRefreshException,
+    JwtRequestException,
+    JwtStorageException,
+)
 from orionis.container.container import Container
 from orionis.failure.entities.handling import FailureHandling
 from orionis.failure.runtime import FailureRuntime, operation
@@ -35,14 +41,39 @@ class _Handler:
     """Observe the original errors and the unmodified contextual hook contract."""
 
     def __init__(self) -> None:
+        """Initialize the failure, report and result collections.
+
+        Returns
+        -------
+        None
+        """
         self.events = []
         self.reports = []
         self.results = []
 
     async def handleFailure(self, exception, context) -> FailureHandling:
+        """Record the failure and select its logging callback.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception delivered by the failure runtime.
+        context : FailureContext
+            Context passed to the failure hook.
+
+        Returns
+        -------
+        FailureHandling
+        """
         self.events.append((exception, context))
 
         async def log() -> None:
+            """Record the exception selected for logging.
+
+            Returns
+            -------
+            None
+            """
             self.reports.append(exception)
 
         return FailureHandling(
@@ -50,42 +81,92 @@ class _Handler:
         )
 
     async def handleResult(self, value, context) -> None:
+        """Record the result with its handling context.
+
+        Parameters
+        ----------
+        value : object
+            Value supplied to the handler.
+        context : FailureContext
+            Context passed to the failure hook.
+
+        Returns
+        -------
+        None
+        """
         self.results.append((value, context))
 
 
 class _BrokenTool(Tool):
+    """Raise an internal error from a tool handler."""
+
     name = "broken"
 
     async def handle(self):
+        """Raise a tool execution error.
+
+        Raises
+        ------
+        ValueError
+            When the tool executes.
+        """
         message = "private-tool-detail"
         raise ValueError(message)
 
 
 class _DeclaredFailure(Tool):
+    """Return a tool result with its error flag set."""
+
     name = "declared"
 
     async def handle(self):
+        """Return a tool result with a declared error.
+
+        Returns
+        -------
+        CallToolResult
+        """
         return CallToolResult(content=(), isError=True)
 
 
 class _GroupedFailure(Tool):
+    """Raise an exception group containing a cancellation."""
+
     name = "grouped"
 
     async def handle(self):
+        """Raise the grouped execution and cancellation errors.
+
+        Raises
+        ------
+        BaseExceptionGroup
+            When the handler groups failure and cancellation.
+        """
         message = "mixed-control-flow"
         raise BaseExceptionGroup(message, [ValueError(), asyncio.CancelledError()])
 
 
 class _BrokenResource(Resource):
+    """Raise an I/O error while reading a resource."""
+
     name = "broken-resource"
     uri = "memory://broken"
 
     async def handle(self):
+        """Raise a resource read error.
+
+        Raises
+        ------
+        OSError
+            When the resource is read.
+        """
         message = "private-resource-detail"
         raise OSError(message)
 
 
 class _Server(Server):
+    """Register failing handlers for central failure delivery."""
+
     name = "Failure delivery"
     tools = (_BrokenTool, _DeclaredFailure, _GroupedFailure)
     resources = (_BrokenResource,)
@@ -95,10 +176,35 @@ class _NoDispatchStdio(McpStdioTransport):
     """Reach the real EOF drain with deterministic failing child cleanup."""
 
     async def _readLoop(self, reader, writer) -> None:
+        """Start two failing cleanup tasks before reporting end of input.
+
+        Parameters
+        ----------
+        reader : object
+            Input stream supplied by the transport.
+        writer : object
+            Output stream supplied by the transport.
+
+        Returns
+        -------
+        None
+        """
         del reader, writer
         ready = asyncio.Queue()
 
         async def child(label):
+            """Wait for cancellation and raise the labeled cleanup error.
+
+            Parameters
+            ----------
+            label : str
+                Identifier for the cleanup failure.
+
+            Raises
+            ------
+            RuntimeError
+                When the task is cancelled.
+            """
             ready.put_nowait(label)
             try:
                 await asyncio.Event().wait()
@@ -117,7 +223,12 @@ class TestMcpFailureReporting(TestCase):
     """Keep public protocol results stable while delivering every failure."""
 
     async def asyncSetUp(self) -> None:
-        """Activate a runtime with real container dispatch and a recording handler."""
+        """Activate a runtime with real container dispatch and a recording handler.
+
+        Returns
+        -------
+        None
+        """
         self.app = _FailureContainer()
         self.handler = _Handler()
         self.runtime = FailureRuntime(self.app, self.handler)
@@ -127,27 +238,62 @@ class TestMcpFailureReporting(TestCase):
         self.client = McpTestClient(self.app, _Server)
 
     async def asyncTearDown(self) -> None:
-        """Drain owned reporting and remove the isolated container instance."""
+        """Drain owned reporting and remove the isolated container instance.
+
+        Returns
+        -------
+        None
+        """
         await self.runtime.drain()
         self.runtime.deactivate(self.owner)
         Container._instances.pop(_FailureContainer, None)
 
     async def testEmbeddedContainerPreventsRecursiveLogging(self) -> None:
-        """Use the runtime guard when a standalone embedder logs another error."""
+        """Use the runtime guard when a standalone embedder logs another error.
+
+        Returns
+        -------
+        None
+        """
         primary = ValueError("private primary")
         secondary = OSError("private secondary")
         events = []
         logs = []
 
         async def log() -> None:
+            """Report a second error while logging the primary failure.
+
+            Returns
+            -------
+            None
+            """
             logs.append(primary)
             await report(secondary, embedder)
 
         async def handle_failure(exception, context) -> FailureHandling:
+            """Record the failure and attach the reentrant logging callback.
+
+            Parameters
+            ----------
+            exception : BaseException
+                Exception delivered by the failure runtime.
+            context : FailureContext
+                Context passed to the failure hook.
+
+            Returns
+            -------
+            FailureHandling
+            """
             events.append((exception, context))
             return FailureHandling(logging=log)
 
         async def get_handler():
+            """Return the embedded application's failure hook.
+
+            Returns
+            -------
+            SimpleNamespace
+            """
             return SimpleNamespace(handleFailure=handle_failure)
 
         embedder = SimpleNamespace(
@@ -165,7 +311,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertIn("OSError", diagnostic.getvalue())
 
     async def testToolFailureReachesHandlerWithoutLeakingIntoProtocol(self) -> None:
-        """Observe the tool's original exception and preserve sanitized results."""
+        """Observe the tool's original exception and preserve sanitized results.
+
+        Returns
+        -------
+        None
+        """
         response = await self.client.tool("broken")
         self.assertTrue(response.message["result"]["isError"])
         self.assertNotIn("private-tool-detail", str(response.message))
@@ -176,7 +327,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual((context.flow, context.operation), ("mcp", "tools/call"))
 
     async def testTranslatedResourceFailureReportsOriginalOnce(self) -> None:
-        """Deduplicate a resource error across its protocol translation."""
+        """Deduplicate a resource error across its protocol translation.
+
+        Returns
+        -------
+        None
+        """
         response = await self.client.request(
             "resources/read",
             {"uri": "memory://broken"},
@@ -186,7 +342,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertIs(type(self.handler.events[0][0]), OSError)
 
     async def testDeclaredToolFailureIsAResultWithoutFakeException(self) -> None:
-        """Deliver explicit isError results through the result hook only."""
+        """Deliver explicit isError results through the result hook only.
+
+        Returns
+        -------
+        None
+        """
         response = await self.client.tool("declared")
         self.assertTrue(response.message["result"]["isError"])
         self.assertEqual(self.handler.events, [])
@@ -194,7 +355,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual(self.handler.results[0][0], "tool_error")
 
     async def testExpectedProtocolFailureIsObservedWithoutErrorLog(self) -> None:
-        """Classify client mistakes without logging a server error."""
+        """Classify client mistakes without logging a server error.
+
+        Returns
+        -------
+        None
+        """
         response = await self.client.request("tools/call", {"name": "absent"})
         self.assertIn("error", response.message)
         self.assertEqual(len(self.handler.events), 1)
@@ -202,7 +368,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual(self.handler.reports, [])
 
     async def testHttpTransportConsumesFailureOnlyAfterReportingOriginal(self) -> None:
-        """Observe a transport failure before returning a sanitized response."""
+        """Observe a transport failure before returning a sanitized response.
+
+        Returns
+        -------
+        None
+        """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
         transport._active = 0
@@ -215,7 +386,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertNotIn("AttributeError", response.getBody().decode())
 
     async def testResponseCleanupPreservesCancellationAndOrdinaryPrimary(self) -> None:
-        """Never replace cleanup cancellation with a response construction error."""
+        """Never replace cleanup cancellation with a response construction error.
+
+        Returns
+        -------
+        None
+        """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
         cases = (
@@ -316,7 +492,12 @@ class TestMcpFailureReporting(TestCase):
                     self.assertEqual(self.handler.events[0][1].phase, "stream")
 
     async def testCancelledResponseReportingReleasesAdmission(self) -> None:
-        """Release the stream slot when cancellation interrupts the app handler."""
+        """Release the stream slot when cancellation interrupts the app handler.
+
+        Returns
+        -------
+        None
+        """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
         transport._active = 1
@@ -325,6 +506,21 @@ class TestMcpFailureReporting(TestCase):
         entered = asyncio.Event()
 
         async def stalled(_handler, exception, context):
+            """Pause failure handling until the caller cancels it.
+
+            Parameters
+            ----------
+            _handler : _Handler
+                Handler bound by the patch.
+            exception : BaseException
+                Exception delivered by the failure runtime.
+            context : FailureContext
+                Context passed to the failure hook.
+
+            Returns
+            -------
+            None
+            """
             del exception, context
             entered.set()
             await asyncio.Event().wait()
@@ -345,7 +541,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual(transport._active, 0)
 
     async def testStdioEofObservesBothCleanupFailuresWithoutOutput(self) -> None:
-        """Inspect every drained task when input ends with active requests."""
+        """Inspect every drained task when input ends with active requests.
+
+        Returns
+        -------
+        None
+        """
         transport = _NoDispatchStdio(
             self.app,
             self.client.dispatcher.server,
@@ -362,7 +563,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertFalse(transport._running)
 
     async def testStreamPreservesPrimaryAndObservesCleanup(self) -> None:
-        """Keep the producer exception when finalizing the source also fails."""
+        """Keep the producer exception when finalizing the source also fails.
+
+        Returns
+        -------
+        None
+        """
         for chaining in ("explicit", "implicit", "suppressed"):
             with self.subTest(chaining=chaining):
                 self.handler.events.clear()
@@ -381,13 +587,45 @@ class TestMcpFailureReporting(TestCase):
                 secondary = OSError("cleanup")
 
                 class Source:
+                    """Fail during both iteration and cleanup."""
+
                     def __aiter__(self) -> Source:
+                        """Return the failing asynchronous source.
+
+                        Returns
+                        -------
+                        Source
+                        """
                         return self
 
                     async def __anext__(self, error=primary) -> object:
+                        """Raise the original producer error.
+
+                        Parameters
+                        ----------
+                        error : BaseException
+                            Error captured by the source.
+
+                        Raises
+                        ------
+                        BaseException
+                            When iteration reaches the producer failure.
+                        """
                         raise error
 
                     async def aclose(self, error=secondary):
+                        """Raise the secondary cleanup error.
+
+                        Parameters
+                        ----------
+                        error : BaseException
+                            Error captured by the source.
+
+                        Raises
+                        ------
+                        BaseException
+                            When the source closes.
+                        """
                         raise error
 
                 with (
@@ -414,7 +652,12 @@ class TestMcpFailureReporting(TestCase):
                 )
 
     async def testInactiveRuntimeDoesNotReportNewFailures(self) -> None:
-        """Exclude the interval before successful startup and after shutdown."""
+        """Exclude the interval before successful startup and after shutdown.
+
+        Returns
+        -------
+        None
+        """
         self.runtime.deactivate(self.owner)
         response = await self.client.tool("broken")
         self.assertTrue(response.message["result"]["isError"])
@@ -422,7 +665,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual(self.handler.reports, [])
 
     async def testCancelledWriterStillReportsItsLateIoFailure(self) -> None:
-        """Observe an OS write error after its original waiter was cancelled."""
+        """Observe an OS write error after its original waiter was cancelled.
+
+        Returns
+        -------
+        None
+        """
         error = BrokenPipeError("late-write")
         future = asyncio.get_running_loop().create_future()
         future.cancel()
@@ -433,7 +681,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual([event[0] for event in self.handler.events], [error])
 
     async def testMixedExceptionGroupKeepsIdentityAndPropagates(self) -> None:
-        """Observe a mixed group without sanitizing away cancellation members."""
+        """Observe a mixed group without sanitizing away cancellation members.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(BaseExceptionGroup) as caught:
             await self.client.tool("grouped")
         self.assertEqual(
@@ -443,7 +696,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertIsInstance(caught.exception.exceptions[1], asyncio.CancelledError)
 
     async def testStdioFramingReportsBeforeReturningOriginalWireError(self) -> None:
-        """Observe malformed input while preserving the JSON-RPC parse response."""
+        """Observe malformed input while preserving the JSON-RPC parse response.
+
+        Returns
+        -------
+        None
+        """
         reader, writer = _Reader(), _Writer()
         transport = McpStdioTransport(
             self.app,
@@ -465,7 +723,12 @@ class TestMcpFailureReporting(TestCase):
             await task
 
     async def testMalformedCancellationRemainsSilentAndObserved(self) -> None:
-        """Keep cancellation notifications response-free even when malformed."""
+        """Keep cancellation notifications response-free even when malformed.
+
+        Returns
+        -------
+        None
+        """
         reader, writer = _Reader(), _Writer()
         transport = McpStdioTransport(
             self.app,
@@ -484,19 +747,78 @@ class TestMcpFailureReporting(TestCase):
         self.assertTrue(self.handler.events[0][1].expected)
 
     async def testHttpPolicyReportsRejectedHtmlAsResult(self) -> None:
-        """Observe an invalid protocol response without manufacturing an error."""
+        """Observe an invalid protocol response without manufacturing an error.
+
+        Returns
+        -------
+        None
+        """
         policy = McpHttpPolicy(self.app, McpConfig())
         response = await policy.response(HTMLResponse("Unexpected browser body"))
         self.assertEqual(response.getStatusCode(), 403)
         self.assertEqual(self.handler.events, [])
         self.assertEqual(self.handler.results[0][0], "response_rejected")
 
+    async def testJwtErrorsKeepStatusChallengesAndReporting(self) -> None:
+        """Report storage outages and preserve the challenge of each bearer error.
+
+        Returns
+        -------
+        None
+            Check HTTP headers, response status and error reporting for MCP.
+        """
+        policy = McpHttpPolicy(self.app, McpConfig())
+        for error, status, challenge, expected in (
+            (
+                JwtAuthenticationException("invalid"),
+                401, 'Bearer error="invalid_token"', True,
+            ),
+            (
+                JwtRequestException("ambiguous"),
+                400, 'Bearer error="invalid_request"', True,
+            ),
+            (JwtRefreshException("expired"), 400, None, True),
+            (JwtStorageException("unavailable"), 503, None, False),
+        ):
+            with self.subTest(status=status):
+                response = await policy.exception(error, None)
+                self.assertEqual(response.getStatusCode(), status)
+                self.assertEqual(
+                    response.getHeader("Cache-Control"), ["no-store, private"],
+                )
+                self.assertEqual(
+                    response.getHeader("WWW-Authenticate"),
+                    [challenge] if challenge else None,
+                )
+                self.assertEqual(policy.isExpectedFailure(error), expected)
+                self.assertEqual(self.handler.events[-1][1].expected, expected)
+        self.assertIn(error, self.handler.reports)
+
     async def testClosingReaderObservesAnUnreadThreadFailure(self) -> None:
-        """Retain a daemon error even if shutdown wins before the next read."""
+        """Retain a daemon error even if shutdown wins before the next read.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("unread-stdin")
 
         class BrokenInput:
+            """Raise a read error from the standard input worker."""
+
             def readline(self, limit):
+                """Raise the pending input error on the reader thread.
+
+                Parameters
+                ----------
+                limit : int
+                    Requested maximum line length.
+
+                Raises
+                ------
+                ValueError
+                    When the worker requests another line.
+                """
                 del limit
                 raise error
 
@@ -511,7 +833,12 @@ class TestMcpFailureReporting(TestCase):
         self.assertEqual([event[0] for event in self.handler.events], [error])
 
     async def testInternalProtocolFailureRemainsAnUnexpectedError(self) -> None:
-        """Keep server response failures distinct from expected client mistakes."""
+        """Keep server response failures distinct from expected client mistakes.
+
+        Returns
+        -------
+        None
+        """
         client = McpTestClient(self.app, _Server, McpConfig(max_response_size=1))
         response = await client.request("tools/list")
         self.assertEqual(response.message["error"]["code"], -32603)

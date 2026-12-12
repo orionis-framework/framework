@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.cache.serializer``."""
+
 from __future__ import annotations
 import datetime as dt
 import decimal
@@ -14,6 +16,8 @@ from orionis.test import TestCase
 
 
 class _Color(enum.Enum):
+    """Derive ``_Color`` from ``enum.Enum``."""
+
     RED = 1
     GREEN = 2
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.commands.bootstrap.config``."""
+
 from __future__ import annotations
 import hashlib
 import json

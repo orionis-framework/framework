@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.query.join_clause``."""
+
 from orionis.orm.query.expressions import JoinCondition
 from orionis.orm.query.join_clause import JoinClause
 from orionis.test import TestCase

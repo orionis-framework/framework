@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema annotations resolve metadata imports at runtime.
+"""Exercise nested annotations."""
+
 from typing import Any, ClassVar
 from orionis.schemas.compiler import MetadataConflictError
 from orionis.schemas.constraints import (
@@ -26,30 +28,44 @@ _PositiveEven = Field[
 
 
 class _ListValues(Schema):
+    """Declare ``values`` as a schema field."""
+
     values: list[_PositiveEven]
 
 
 class _MappingValues(Schema):
+    """Declare ``values`` as a schema field."""
+
     values: dict[str, _PositiveEven]
 
 
 class _TupleValues(Schema):
+    """Declare ``values`` as a schema field."""
+
     values: tuple[str, _PositiveEven]
 
 
 class _NullableValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: Nullable[_PositiveEven]
 
 
 class _UnionValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: _PositiveEven | None
 
 
 class _WrappedUnionValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: Field[Nullable[_PositiveEven], Message("Integer or None required.")]
 
 
 class _BranchValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: (
         Field[int, GreaterThanOrEqual(4), MultipleOf(2)]
         | Field[str, MinLength(4), Pattern("^[A-Z]+$")]
@@ -57,15 +73,21 @@ class _BranchValue(Schema):
 
 
 class _DistinctMessages(Schema):
+    """Declare ``first`` and ``second`` as schema fields."""
+
     first: list[Field[int, GreaterThanOrEqual(1, message="First positive.")]]
     second: list[Field[int, GreaterThanOrEqual(1, message="Second positive.")]]
 
 
 class _TypedValues(Schema):
+    """Declare ``values`` as a schema field."""
+
     values: list[Field[int, Message("Integer required.")]]
 
 
 class _UnhashableRule(Rule):
+    """Implement ``Rule`` with ``enforce``."""
+
     __code__ = "custom"
     __message__ = "Custom rule failed."
     __hash__: ClassVar[Any] = None
@@ -108,6 +130,8 @@ class _UnhashableRule(Rule):
 
 
 class _UnhashableMetadata(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: Field[int, GreaterThanOrEqual(1), _UnhashableRule()]
 
 
@@ -266,6 +290,8 @@ class TestNestedAnnotations(TestCase):
         with self.assertRaises(MetadataConflictError):
 
             class Invalid(Schema):
+                """Declare ``values`` as a schema field."""
+
                 values: list[Field[str, MinLength(4), MaxLength(1)]]
 
     def testInnerRulesFailWithActionableConfigurationError(self) -> None:
@@ -280,9 +306,13 @@ class TestNestedAnnotations(TestCase):
         with self.assertRaisesRegex(TypeError, "Use a child Schema"):
 
             class InvalidItems(Schema):
+                """Declare ``values`` as a schema field."""
+
                 values: list[Field[int, _UnhashableRule()]]
 
         with self.assertRaisesRegex(TypeError, "outer Field"):
 
             class InvalidBranch(Schema):
+                """Declare ``value`` as a schema field."""
+
                 value: Field[int, _UnhashableRule()] | None

@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.test.executors.runner``."""
+
 import io
 from rich.console import Console
 from orionis.test import TestCase
@@ -64,7 +66,7 @@ def _bind_console(runner: TestRunner, width: int = 120) -> io.StringIO:
 
 
 class _StubSuite:
-    """Suite double feeding predefined outcomes into a result object."""
+    """Provide a suite double feeding predefined outcomes into a result object."""
 
     __slots__ = ("case", "statuses")
 
@@ -75,6 +77,10 @@ class _StubSuite:
         ----------
         statuses : tuple[TestStatus, ...], optional
             Outcomes emitted when the suite is called.
+
+        Returns
+        -------
+        None
         """
         self.case = _make_case()
         self.statuses = statuses
@@ -130,13 +136,12 @@ class _StubSuite:
 
 
 class _ExplodingSuite:
-    """Suite double raising while it is executed by the runner."""
+    """Provide a suite double raising while it is executed by the runner."""
 
     __slots__ = ()
 
     def __call__(self, _result: TestResultProcessor) -> None:
-        """
-        Raise unconditionally to exercise the cleanup path.
+        """Raise unconditionally to exercise the cleanup path.
 
         Parameters
         ----------
@@ -152,7 +157,7 @@ class _ExplodingSuite:
 
 
 class _RunnerTestCase(TestCase):
-    """Base scenario running suite doubles through the runner."""
+    """Provide a base scenario running suite doubles through the runner."""
 
     def _run(self, runner: TestRunner, suite: object) -> TestResultProcessor:
         """
@@ -174,29 +179,40 @@ class _RunnerTestCase(TestCase):
 
 
 class TestTestRunnerDefinition(_RunnerTestCase):
+    """Test test runner definition."""
+
     def testDerivesFromTextTestRunner(self) -> None:
-        """
-        Derive from the textual runner of the standard library.
+        """Derive from the textual runner of the standard library.
 
         Validates that the standard execution protocol is preserved.
+
+        Returns
+        -------
+        None
         """
         ancestors = [base.__name__ for base in TestRunner.__mro__]
         self.assertIn("TextTestRunner", ancestors)
 
     def testUsesTheProcessorAsResultClass(self) -> None:
-        """
-        Collect results through the Orionis result processor.
+        """Collect results through the Orionis result processor.
 
         Validates that live reporting is enabled for every run.
+
+        Returns
+        -------
+        None
         """
         self.assertIs(TestRunner.resultclass, TestResultProcessor)
 
     def testDefaultConfigurationIsSilent(self) -> None:
-        """
-        Default to silent output without early exit.
+        """Default to silent output without early exit.
 
         Validates that detail printing is delegated to the result
         processor instead of the runner.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner()
         self.assertEqual(runner.verbosity, 0)
@@ -204,19 +220,25 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         self.assertFalse(runner.buffer)
 
     def testStartPanelIsEnabledByDefault(self) -> None:
-        """
-        Enable the start panel unless it is explicitly disabled.
+        """Enable the start panel unless it is explicitly disabled.
 
         Validates the default presentation behaviour of the runner.
+
+        Returns
+        -------
+        None
         """
         self.assertIs(TestRunner()._TestRunner__with_panel, True)
 
     def testExplicitConfigurationIsStored(self) -> None:
-        """
-        Store every option supplied at construction time.
+        """Store every option supplied at construction time.
 
         Validates that the engine can fully configure the underlying
         runner.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(
             verbosity=2,
@@ -233,11 +255,16 @@ class TestTestRunnerDefinition(_RunnerTestCase):
 
 
 class TestTestRunnerExecution(_RunnerTestCase):
+    """Test test runner execution."""
+
     def testRunReturnsTheResultProcessor(self) -> None:
-        """
-        Return the processor holding every recorded outcome.
+        """Return the processor holding every recorded outcome.
 
         Validates the contract consumed by the testing engine.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(with_panel=False)
         result = self._run(runner, _StubSuite((TestStatus.PASSED,)))
@@ -245,11 +272,14 @@ class TestTestRunnerExecution(_RunnerTestCase):
         self.assertEqual(len(result.getTestResults()), 1)
 
     def testRunHandsItsVerbosityToTheResultProcessor(self) -> None:
-        """
-        Publish the runner verbosity on the processor it builds.
+        """Publish the runner verbosity on the processor it builds.
 
         Validates that the reporting detail is scoped to a single run
         instead of being shared by every processor of the process.
+
+        Returns
+        -------
+        None
         """
         quiet = TestRunner(with_panel=False)
         verbose = TestRunner(verbosity=2, with_panel=False)
@@ -263,11 +293,14 @@ class TestTestRunnerExecution(_RunnerTestCase):
         )
 
     def testRunPropagatesRunnerConfigurationToTheResult(self) -> None:
-        """
-        Publish the runner configuration on the result object.
+        """Publish the runner configuration on the result object.
 
         Validates that fail fast and output buffering reach the
         collector.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(failfast=True, buffer=True, with_panel=False)
         result = self._run(runner, _StubSuite())
@@ -275,21 +308,27 @@ class TestTestRunnerExecution(_RunnerTestCase):
         self.assertTrue(result.buffer)
 
     def testRunAcceptsAWarningFilter(self) -> None:
-        """
-        Execute the suite under the configured warning filter.
+        """Execute the suite under the configured warning filter.
 
         Validates that the optional warning policy does not disturb the
         execution flow.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(warnings="ignore", with_panel=False)
         result = self._run(runner, _StubSuite((TestStatus.PASSED,)))
         self.assertEqual(len(result.getTestResults()), 1)
 
     def testRunWithoutPanelsRendersNothing(self) -> None:
-        """
-        Render no decorative output when panels are disabled.
+        """Render no decorative output when panels are disabled.
 
         Validates that embedded runs keep the console untouched.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(with_panel=False)
         buffer = _bind_console(runner)
@@ -297,11 +336,14 @@ class TestTestRunnerExecution(_RunnerTestCase):
         self.assertEqual(buffer.getvalue(), "")
 
     def testRunPropagatesSuiteFailures(self) -> None:
-        """
-        Propagate an exception raised while the suite executes.
+        """Propagate an exception raised while the suite executes.
 
         Validates that infrastructure errors are never swallowed by the
         runner.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner(with_panel=False)
         with self.assertRaises(RuntimeError):
@@ -309,11 +351,16 @@ class TestTestRunnerExecution(_RunnerTestCase):
 
 
 class TestTestRunnerPanels(_RunnerTestCase):
+    """Test test runner panels."""
+
     def testStartPanelDescribesTheSession(self) -> None:
-        """
-        Render the session banner before the suite executes.
+        """Render the session banner before the suite executes.
 
         Validates that the start panel reports the running process.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner()
         buffer = _bind_console(runner)
@@ -323,11 +370,14 @@ class TestTestRunnerPanels(_RunnerTestCase):
         self.assertIn("PID:", output)
 
     def testSummaryPanelCountsEveryStatus(self) -> None:
-        """
-        Summarise the outcome of the whole suite once it finishes.
+        """Summarise the outcome of the whole suite once it finishes.
 
         Validates that each status is counted separately in the final
         table.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner()
         buffer = _bind_console(runner)
@@ -349,11 +399,14 @@ class TestTestRunnerPanels(_RunnerTestCase):
         self.assertIn("Total execution time", output)
 
     def testSummaryPanelHandlesAnEmptySuite(self) -> None:
-        """
-        Summarise a run that executed no test at all.
+        """Summarise a run that executed no test at all.
 
         Validates that the final table degrades gracefully instead of
         raising.
+
+        Returns
+        -------
+        None
         """
         runner = TestRunner()
         buffer = _bind_console(runner)

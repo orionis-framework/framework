@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise my SQL binary parameters."""
+
 from types import SimpleNamespace
 from orionis.database.dialect import (
     _MySQLParameterEscaper,
@@ -9,6 +11,8 @@ from orionis.test import TestCase
 
 
 class _Driver:
+    """Provide ``escape`` on the ``_Driver`` fixture."""
+
     def escape(self, value: object) -> str:
         """Simulate the driver's removed binary converter.
 
@@ -34,6 +38,8 @@ class _Driver:
 
 
 class TestMySQLBinaryParameters(TestCase):
+    """Test my SQL binary parameters."""
+
     def testEveryBinaryByteUsesAnExactHexLiteral(self) -> None:
         """Preserve every byte in an exact binary hex literal.
 

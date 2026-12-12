@@ -45,8 +45,8 @@ Run these commands from the application root. The installed `orionis`
 entry point accepts the same subcommands.
 
 ```shell
-python -B reactor schedule:list
-python -B reactor schedule:work
+orionis schedule:list
+orionis schedule:work
 ```
 
 - `schedule:list` invokes `tasks()` and validates the declarations against the
@@ -149,7 +149,7 @@ run while a different store is selected. Exit code `0` indicates success,
 while configuration or database errors reported by the command return `1`.
 
 ```shell
-python -B reactor schedule:migrate
+orionis schedule:migrate
 ```
 
 With `replace_existing=True`, startup rebuilds declared signatures using

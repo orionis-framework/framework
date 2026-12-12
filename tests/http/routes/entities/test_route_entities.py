@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Verify how compiled and resolved routes retain their dispatch metadata."""
+
 from types import MappingProxyType
 from orionis.http.routes.entities.compiled_route import CompiledRoute
 from orionis.http.routes.entities.resolved_route import ResolvedRoute
@@ -19,18 +21,13 @@ def _make_compiled_route(
     Parameters
     ----------
     path : str
-        Value supplied for ``path``.
     method : str
-        Value supplied for ``method``.
     kind : str
-        Value supplied for ``kind``.
     name : str | None
-        Value supplied for ``name``.
 
     Returns
     -------
     CompiledRoute
-        Value produced by the helper.
     """
     return CompiledRoute(
         path=path,
@@ -46,7 +43,23 @@ def _make_compiled_route(
 
 
 class TestCompiledRoute(TestCase):
-    """Unit tests for the CompiledRoute frozen dataclass."""
+    """Check positional construction and metadata of compiled routes."""
+
+    def testLegacyPositionalConstructorRetainsConverters(self) -> None:
+        """Keep positional route metadata compatible when a bearer guard is omitted.
+
+        Returns
+        -------
+        None
+            Check legacy converters and the default value of the new guard field.
+        """
+        converters = {"user": int}
+        route = CompiledRoute(
+            "/users/{user:int}", "GET", RouteType.FUNCTION, {}, None, None,
+            2, 10, "api", False, converters,  # noqa: FBT003 - Legacy positional API.
+        )
+        self.assertIs(route.converters, converters)
+        self.assertIsNone(route.auth_guard)
 
     def testDefaultFieldValues(self) -> None:
         """Verify that optional fields default to their documented values.
@@ -143,7 +156,7 @@ class TestCompiledRoute(TestCase):
 
 
 class TestResolvedRoute(TestCase):
-    """Unit tests for the ResolvedRoute frozen dataclass."""
+    """Test the ResolvedRoute frozen dataclass."""
 
     def testKindDelegatesToCompiledRoute(self) -> None:
         """Verify that the kind property delegates to the underlying route.

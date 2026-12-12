@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.handlers.chunked_suffix_resolver``."""
+
 from datetime import UTC, datetime, timedelta
 from threading import Lock, Thread
 from orionis.logging.handlers.chunked_suffix_resolver import ChunkedSuffixResolver
@@ -17,10 +19,13 @@ class TestChunkedSuffixResolverSuffix(TestCase):
     """
 
     def testSuffixUsesTheTimestampAndCounterPattern(self) -> None:
-        """
-        Verify the initial chunk suffix for a fixed UTC timestamp.
+        """Verify the initial chunk suffix for a fixed UTC timestamp.
 
         Check that it includes the date, time, and counter value one.
+
+        Returns
+        -------
+        None
         """
         moment = datetime(2025, 4, 9, 14, 30, 5, tzinfo=UTC)
         resolver = ChunkedSuffixResolver()
@@ -47,10 +52,13 @@ class TestChunkedSuffixResolverSuffix(TestCase):
         )
 
     def testSuffixCounterGrowsOnEveryCall(self) -> None:
-        """
-        Verify that successive chunks receive increasing counters.
+        """Verify that successive chunks receive increasing counters.
 
         Hold the timestamp fixed to exercise several rotations within one second.
+
+        Returns
+        -------
+        None
         """
         resolver = ChunkedSuffixResolver()
         resolver.tz = UTC
@@ -103,6 +111,8 @@ class TestChunkedSuffixResolverSuffix(TestCase):
 
 
 class TestChunkedSuffixResolverRotation(TestCase):
+    """Test chunked suffix resolver rotation."""
+
     def testNextRotationIsOneHourAhead(self) -> None:
         """Schedule the next rotation one hour after the supplied moment.
 

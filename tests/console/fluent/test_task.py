@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.fluent.task``."""
+
 from copy import copy
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, patch
@@ -21,22 +23,18 @@ def _make_task(signature="test:sig", args=None, purpose=None):
     Parameters
     ----------
     signature : object
-        Value supplied for ``signature``.
     args : object
-        Value supplied for ``args``.
     purpose : object
-        Value supplied for ``purpose``.
 
     Returns
     -------
     object
-        Value produced by the helper.
     """
     return Task(signature=signature, args=args, purpose=purpose)
 
 
 class _ConcreteListener(BaseTaskListener):
-    """Minimal concrete listener for testing registerListener."""
+    """Provide a minimal concrete listener for testing registerListener."""
 
 
 class TestTask(TestCase):
@@ -47,10 +45,13 @@ class TestTask(TestCase):
     """
 
     def testExplicitLocalTimesHandleGapsAndFolds(self) -> None:
-        """
-        Verify how explicit task times handle clock transitions.
+        """Verify how explicit task times handle clock transitions.
 
         A spring gap raises ValueError. An autumn overlap selects its first instant.
+
+        Returns
+        -------
+        None
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -71,10 +72,13 @@ class TestTask(TestCase):
         )
 
     def testCalendarRunsOncePerExistingLocalTime(self) -> None:
-        """
-        Verify that a calendar trigger fires once for each valid local match.
+        """Verify that a calendar trigger fires once for each valid local match.
 
         Check the spring gap and a scheduler restart during the second autumn hour.
+
+        Returns
+        -------
+        None
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -98,10 +102,13 @@ class TestTask(TestCase):
         self.assertEqual(autumn.get_next_fire_time(None, restarting), expected)
 
     def testElapsedDaysAcrossDaylightSavingRemain24Hours(self) -> None:
-        """
-        Check the elapsed duration of a daily interval across a clock change.
+        """Check the elapsed duration of a daily interval across a clock change.
 
         The local firing hour advances while consecutive instants stay one day apart.
+
+        Returns
+        -------
+        None
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -117,10 +124,13 @@ class TestTask(TestCase):
         )
 
     def testCalendarEndIncludesTheLastRealMatchFollowingAGap(self) -> None:
-        """
-        Verify that a calendar end date includes a match just after a gap.
+        """Verify that a calendar end date includes a match just after a gap.
 
         The trigger expires after it reaches that matching instant.
+
+        Returns
+        -------
+        None
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -1098,18 +1108,18 @@ class TestTask(TestCase):
         """
 
         class _CountingListener(BaseTaskListener):
+            """Accept task-added and task-executed events."""
+
             def onTaskAdded(self, event):
                 """Accept the task-added event in the test listener.
 
                 Parameters
                 ----------
                 event : object
-                    Value supplied for ``event``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         task = _make_task()
@@ -1133,18 +1143,18 @@ class TestTask(TestCase):
         """
 
         class _FullListener(BaseTaskListener):
+            """Accept task-added and task-executed events."""
+
             def onTaskAdded(self, event):
                 """Accept the task-added event in the test listener.
 
                 Parameters
                 ----------
                 event : object
-                    Value supplied for ``event``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             def onTaskExecuted(self, event):
@@ -1153,12 +1163,10 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
-                    Value supplied for ``event``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             def onTaskError(self, event):
@@ -1167,12 +1175,10 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
-                    Value supplied for ``event``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         task = _make_task()
@@ -1197,18 +1203,18 @@ class TestTask(TestCase):
         """
 
         class _FakeListener:
+            """Provide ``onTaskAdded`` on the ``_FakeListener`` fixture."""
+
             def onTaskAdded(self, event):
                 """Accept the task-added event in the test listener.
 
                 Parameters
                 ----------
                 event : object
-                    Value supplied for ``event``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         task = _make_task()

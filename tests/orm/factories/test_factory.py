@@ -1,6 +1,8 @@
 # ruff: noqa: ARG002, PT009, PT027, S603, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Preserve model event hook signatures and run only controlled interpreter probes.
+"""Verify model factory states, attribute generation and persistence."""
+
 import asyncio
 import json
 import subprocess
@@ -13,8 +15,6 @@ from typing import Any, ClassVar, Self
 from unittest.mock import patch
 from faker import Faker
 from faker.exceptions import UniquenessException
-from app.models.user import User
-from database.factories.user_factory import UserFactory as ApplicationUserFactory
 from orionis.container.container import Container
 from orionis.database.connection_manager import ConnectionManager
 from orionis.database.exceptions import QueryException
@@ -39,6 +39,8 @@ from orionis.orm.factories.exceptions import (
 from orionis.orm.resolver import ConnectionResolver
 from orionis.support.types.collection import Collection
 from orionis.test import TestCase
+from tests.fixtures.user import User
+from tests.orm.factories.user_factory import UserFactory as ApplicationUserFactory
 
 
 class FactoryUser(Model):
@@ -460,7 +462,7 @@ def _run_locale_probe(mode: str) -> dict[str, object]:
 import json
 import sys
 from pathlib import Path
-from database.factories.user_factory import UserFactory
+from tests.orm.factories.user_factory import UserFactory
 from orionis.foundation.application import Application
 
 app = None
@@ -492,8 +494,8 @@ print(json.dumps({
 class TestFactoryGeneration(TestCase):
     """Test public generation without requiring database resolution."""
 
-    def testApplicationFactoryMakesTheRealSkeletonUser(self) -> None:
-        """Generate active and named inactive users with the shipped factory.
+    def testApplicationFactoryMakesSchemaBackedUsers(self) -> None:
+        """Generate active and named inactive users with an application-defined factory.
 
         Returns
         -------
@@ -971,7 +973,7 @@ class TestFactoryLocale(TestCase):
         self.assertEqual(self.app.config("app.locale"), "es_CO")
 
     def testUnsupportedExplicitLocalePreservesSeedWithEnglishFallback(self) -> None:
-        """Fallback without using the app locale or changing seeded streams.
+        """Fall back without using the app locale or changing seeded streams.
 
         Returns
         -------
@@ -1196,7 +1198,7 @@ class TestFactoryPersistence(TestCase):
     async def testApplicationFactoryPersistsUserWithAnExplicitPasswordHash(
         self,
     ) -> None:
-        """Use the shipped User schema and Orionis hasher without bypasses.
+        """Persist a schema-backed user with an explicit Orionis password hash.
 
         Returns
         -------

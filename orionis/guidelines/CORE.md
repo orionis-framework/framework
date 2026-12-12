@@ -36,6 +36,9 @@ Use camelCase for methods and snake_case for standalone functions, including
 async definitions. Keep Python protocol names and required external hooks.
 `tests/test_naming_conventions.py` checks both source and type stubs. Use
 NumPy-style docstrings and the repository's Ruff configuration in `ruff.toml`.
+Document test modules, classes, methods and helpers with a concise imperative
+summary. Describe parameters, returns, yielded values and raised exceptions
+where applicable. Omit the Examples section in tests.
 
 Read the tests in the component you are editing. Some enforce additional
 rules. For example, ORM modules are paired with mirror test files in
@@ -52,10 +55,20 @@ conventions live in `tests/http/test_conventions.py`.
 ## Checks from the checkout root
 
 1. Use the locked core development environment. Run the relevant module first.
-   For example, `uv run python -B reactor test --start-dir=tests/orm` selects
-   ORM tests.
-2. Match the public CI checks with `uv run ruff check ./orionis/ --statistics`
-   and `uv run python -B .github/scripts/run_tests.py --continue-on-error --windows-temp`.
+   For example, `uv run orionis tests --start-dir=tests/orm` selects ORM
+   tests. Run `uv run orionis tests` for the entire public suite. Both start
+   a temporary application. To redirect a UTF-8 report on Windows with a
+   selected interpreter, use `python -X utf8 -B -m orionis.console.cli tests`.
+   Keep fixtures with their tests and place writable files in a test-owned
+   temporary directory. The root `app/`, `bootstrap/`, `database/`,
+   `resources/`, `routes/` and `storage/` directories belong to the local
+   application and are ignored by Git. The public suite must pass with all six
+   absent.
+2. Install the public CI dependencies with `uv sync --locked --extra jwt` to
+   run the JWT integration tests. Run `uv run --no-sync ruff check ./orionis/ --statistics`
+   for the framework and `uv run --no-sync ruff check tests --select D --ignore-noqa --statistics`
+   for the public test docstrings. Run the suites with
+   `uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp`.
    The workflow runs on Linux and Windows. Its discovery intentionally prunes
    `tests/real_database/`, which is private, local and excluded from Git.
    Report actual platform and suite results. Real-backend coverage requires an
@@ -70,9 +83,30 @@ conventions live in `tests/http/test_conventions.py`.
    a disposable environment and use the reader from outside the checkout to
    open the index, a component summary and a localized topic. Check the
    printed version and confirm that the origin belongs to the wheel installed
-   in that environment. For changes to the published API reference,
-   `.github/workflows/pages.yml` validates it with
-   `python -m resources.docs.pydoctor.validate --published docs`.
+   in that environment.
+
+### Build and validate the API reference
+
+Run these commands from the checkout root. The builder uses the Pydoctor
+extension and templates under `tools/pydoctor/`, reads the project version
+and selects a Git revision for source links. It validates a temporary build
+before replacing `docs/` and preserves the existing `docs/CNAME`.
+
+```shell
+uv sync --locked --group docs
+uv run --no-sync python -m tools.pydoctor.build
+uv run --no-sync python -m tools.pydoctor.validate --published docs
+```
+
+The default public URL is `https://api.orionis-framework.com/`. Pass
+`--site-url` to the builder to use another HTTPS origin or subdirectory in
+`robots.txt` and `sitemap.xml`. Set `SOURCE_DATE_EPOCH` to a Unix timestamp
+to repeat the build date. Pydoctor uses the external Python intersphinx
+inventory configured in `pyproject.toml`. The validator checks pages, links, anchors,
+documentation fields and required publication artifacts. Maintainers with
+the local `orionis.sh` wrapper can run its `--docs` option to invoke the same
+builder. The GitHub Pages workflow validates the checked-in site before
+deploying it from the `1.x` branch. See `.github/workflows/pages.yml`.
 
 When a public API, command or convention changes, update the affected
 component's English and Spanish topics and any affected instructions in its

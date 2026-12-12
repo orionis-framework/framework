@@ -2,8 +2,9 @@
 
 Personal access tokens authenticate API clients through `Authorization: Bearer <token>`.
 They are opaque credentials backed by SQL records, with optional expiration and
-revocation. Treat the returned token as a whole string. The public API provides
+revocation. Treat the returned token as a whole string. The PAT API provides
 no JWT claims, refresh exchange, or client-side token parsing contract.
+Use the separate [JWT service](jwt.md) for signed access and rotating refresh.
 
 ## Issue a credential
 

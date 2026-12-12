@@ -1,5 +1,7 @@
 # ruff: noqa: ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify validation and defaults for MCP configuration."""
+
 import math
 from dataclasses import FrozenInstanceError, fields
 from unittest.mock import Mock
@@ -14,7 +16,7 @@ class TestMcpConfig(TestCase):
     """Verify finite budgets and an explicit browser-origin trust boundary."""
 
     def testProviderRejectsFalsyInvalidConfigurationBeforeRegistration(self) -> None:
-        """Only absent configuration or a valid mapping may select defaults.
+        """Verify that only absent configuration or a valid mapping may select defaults.
 
         Returns
         -------

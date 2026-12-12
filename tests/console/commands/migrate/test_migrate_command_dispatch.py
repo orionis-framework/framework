@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise migration command dispatch."""
+
 import io
 from contextlib import redirect_stdout
 from orionis.console.commands.migrate.fresh import MigrateFreshCommand

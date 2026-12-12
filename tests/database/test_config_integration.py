@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise configuration contract."""
+
 from __future__ import annotations
 from unittest.mock import patch
 from config.database import BootstrapDatabase
@@ -29,7 +31,6 @@ def template_config() -> dict:
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     with patch("config.database.Env") as environment:
         environment.get.side_effect = lambda _key, default=None: default
@@ -37,7 +38,7 @@ def template_config() -> dict:
 
 
 class _EntityStubApp:
-    """Application stub returning the Database entity (not a dict)."""
+    """Provide an application stub returning the Database entity (not a dict)."""
 
     def config(self, key: str) -> Database:
         """Return the requested database configuration.
@@ -45,12 +46,10 @@ class _EntityStubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         Database
-            Value produced by the helper.
         """
         if key != "database":
             raise KeyError(key)
@@ -58,6 +57,8 @@ class _EntityStubApp:
 
 
 class TestConfigurationContract(TestCase):
+    """Test configuration contract."""
+
     def testEveryDefaultConnectionSpeaksWithTheDialect(self) -> None:
         """Run every default connection entity through the dialect layer.
 

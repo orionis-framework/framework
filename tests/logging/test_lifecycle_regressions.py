@@ -23,6 +23,10 @@ class _LoggingApp:
         ----------
         root : str
             Directory containing every log file created by the test.
+
+        Returns
+        -------
+        None
         """
         self.root = root
         self.settings = {
@@ -71,13 +75,22 @@ class _CloseProbe(logging.Handler):
         ----------
         failure : Exception | None
             Original exception to raise once after closing the handler.
+
+        Returns
+        -------
+        None
         """
         super().__init__()
         self.failure = failure
         self.calls = 0
 
     def close(self) -> None:
-        """Close the handler and preserve the injected failure identity."""
+        """Close the handler and preserve the injected failure identity.
+
+        Returns
+        -------
+        None
+        """
         self.calls += 1
         failure, self.failure = self.failure, None
         super().close()
@@ -89,7 +102,12 @@ class TestLoggingLifecycleRegressions(TestCase):
     """Coordinate shutdown at the boundary between initialization and use."""
 
     def testPublicCallsRetainTheLoggerAcrossConcurrentClose(self) -> None:
-        """Keep a valid logger reference when another thread closes the service."""
+        """Keep a valid logger reference when another thread closes the service.
+
+        Returns
+        -------
+        None
+        """
         for method in (
             "info",
             "error",
@@ -110,7 +128,12 @@ class TestLoggingLifecycleRegressions(TestCase):
                 self.assertTrue((Path(directory) / "app.log").is_file())
 
     def testConfigurationClosesEveryHandlerBeforeReportingFailure(self) -> None:
-        """Drain all handlers and retain the first cleanup error as the cause."""
+        """Drain all handlers and retain the first cleanup error as the cause.
+
+        Returns
+        -------
+        None
+        """
         for operation in ("initialize", "reload"):
             with self.subTest(operation=operation), TemporaryDirectory() as directory:
                 native = logging.Logger("__orionis__")
@@ -156,7 +179,12 @@ class TestLoggingLifecycleRegressions(TestCase):
                         logger.close()
 
     def testAbortedConfigurationClosesTheUnpublishedSink(self) -> None:
-        """Close newly created file streams when queue configuration fails."""
+        """Close newly created file streams when queue configuration fails.
+
+        Returns
+        -------
+        None
+        """
         for operation in ("initialize", "switch"):
             with self.subTest(operation=operation), TemporaryDirectory() as directory:
                 native = logging.Logger("__orionis__")
@@ -190,7 +218,12 @@ class TestLoggingLifecycleRegressions(TestCase):
                         logger.close()
 
     def testInitialStackHonorsAnAbsoluteConfiguredPath(self) -> None:
-        """Resolve the initial stack path like the channel factory does."""
+        """Resolve the initial stack path like the channel factory does.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             target = root / "outside.log"
@@ -206,7 +239,12 @@ class TestLoggingLifecycleRegressions(TestCase):
             self.assertIn("absolute path record", target.read_text(encoding="utf-8"))
 
     def testUnknownLevelNamesDoNotResolveOtherLoggingAttributes(self) -> None:
-        """Apply INFO when a name exists on logging but is not a severity."""
+        """Apply INFO when a name exists on logging but is not a severity.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             app = _LoggingApp(directory)
             app.settings["channels"]["stack"]["level"] = "BASIC_FORMAT"
@@ -234,6 +272,10 @@ class TestLoggingLifecycleRegressions(TestCase):
             Public logger operation executed by the worker.
         native : logging.Logger
             Real standard logger isolated from the application runner.
+
+        Returns
+        -------
+        None
         """
         logger = Logger(_LoggingApp(directory))
         ready, release = Event(), Event()

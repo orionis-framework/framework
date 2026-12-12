@@ -1,5 +1,7 @@
 # ruff: noqa: ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise context."""
+
 import asyncio
 from typing import TYPE_CHECKING, cast
 from orionis.auth.context.context import GUEST_CONTEXT, AuthenticationContext
@@ -19,7 +21,7 @@ if TYPE_CHECKING:
 
 
 class _ScopelessTestCase(TestCase):
-    """Base case running without the ambient scope of the test runner.
+    """Provide a base case running without the ambient scope of the test runner.
 
     The reactor resolves its own services inside a container scope, and
     that scope object is shared by every test context. Detaching from it
@@ -39,7 +41,7 @@ class _ScopelessTestCase(TestCase):
 
 
 class _Identity:
-    """Identity double exposing only what the context needs."""
+    """Provide an identity double exposing only what the context needs."""
 
     __slots__ = ("identifier",)
 
@@ -49,7 +51,6 @@ class _Identity:
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
 
         Returns
         -------
@@ -64,7 +65,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "identifier"
 
@@ -74,7 +74,6 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
@@ -84,13 +83,12 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return ""
 
 
 class _CountingRepository:
-    """Permission repository double counting how often it is queried."""
+    """Provide a permission repository double counting how often it is queried."""
 
     __slots__ = ("calls", "entered", "gate", "permissions", "roles")
 
@@ -106,9 +104,7 @@ class _CountingRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
-            Value supplied for ``permissions``.
         roles : tuple[str, ...]
-            Value supplied for ``roles``.
         gate : asyncio.Event | None
             Event that releases a pending lookup, or no suspension when absent.
 
@@ -132,12 +128,10 @@ class _CountingRepository:
         Parameters
         ----------
         authorizable : object
-            Value supplied for ``authorizable``.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
-            Value produced by the helper.
         """
         self.calls += 1
         self.entered.set()
@@ -560,9 +554,7 @@ class TestAuthenticationContextBinding(_ScopelessTestCase):
             Parameters
             ----------
             name : str
-                Value supplied for ``name``.
             identifier : int
-                Value supplied for ``identifier``.
 
             Returns
             -------
@@ -634,7 +626,6 @@ class TestAuthenticationContextBinding(_ScopelessTestCase):
             Parameters
             ----------
             identifier : int
-                Value supplied for ``identifier``.
 
             Returns
             -------

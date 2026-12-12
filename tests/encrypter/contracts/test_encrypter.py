@@ -13,7 +13,7 @@ _ABSTRACT_METHODS: frozenset[str] = frozenset({"decrypt", "encrypt"})
 
 
 class _ConcreteEncrypter(IEncrypter):
-    """Minimal implementation used to exercise the contract structurally."""
+    """Provide a minimal implementation used to exercise the contract structurally."""
 
     __slots__ = ()
 

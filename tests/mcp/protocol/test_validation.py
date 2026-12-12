@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify MCP request and response schema validation."""
+
 import msgspec
 
 from orionis.mcp.context import McpRequest
@@ -70,7 +72,6 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for capabilities in (
             {"elicitation": {"form": True}},
@@ -104,7 +105,6 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         metadata = {
             "traceparent": "00-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01",
@@ -128,7 +128,6 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for meta in (
             {"traceparent": "00-" + "0" * 32 + "-" + "1" * 16 + "-01"},
@@ -142,7 +141,7 @@ class TestMetadata(TestCase):
 
 
 class TestOutputValidation(TestCase):
-    """A typed Struct constructor must not bypass protocol validation."""
+    """Verify protocol validation of typed output structures."""
 
     def testResultMetadataRejectsNonfiniteValuesInsteadOfEncodingNull(self) -> None:
         """Apply finite JSON checks to direct result metadata before serialization.
@@ -172,7 +171,6 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         content = (
             TextContent(text="ok"),
@@ -209,7 +207,6 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         invalid = (
             TextContent(text=42),
@@ -232,7 +229,6 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         cases = (
             (CallToolResult(content=(), resultType="unknown"), "tools/call"),
@@ -320,7 +316,6 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         result = self.result(
             "elicitation/create",
@@ -342,12 +337,11 @@ class TestMultiRoundTrip(TestCase):
             validate_input_required(InputRequiredResult(), self.request())
 
     def testFormSchemasRejectNestingAndInvalidEnumerations(self):
-        """Only the protocol's primitive and string enum form fields are allowed.
+        """Accept only primitive form fields and string enumerations.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for field in (
             {"type": "object", "properties": {}},
@@ -397,7 +391,6 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         validate_input_required(self.result("roots/list"), self.request({"roots": {}}))
         sampling = {
@@ -429,7 +422,6 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         validate_input_responses(
             {

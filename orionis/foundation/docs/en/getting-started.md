@@ -48,7 +48,7 @@ The fluent configuration calls prepare the bootstrap. `config(key, value)` chang
 
 ## Use the project bootstrap
 
-From the project's root, read `bootstrap/app.py` before changing its registrations. Create `Application(base_path=...)` with the project's root, register its required routes, middleware, providers, and hooks, then export the instance as `app`. Call `create()` during bootstrap. The core checkout shows one setup in [bootstrap/app.py](../../../../bootstrap/app.py) and its callback registration in [bootstrap/lifespan.py](../../../../bootstrap/lifespan.py).
+From the project's root, read `bootstrap/app.py` before changing its registrations. Create `Application(base_path=...)` with the project's root, register its required routes, middleware, providers, and hooks, then export the instance as `app`. Call `create()` during bootstrap. The [application lifecycle](application-lifecycle.md) describes callback registration and startup.
 
 | Bootstrap registration | What the execution entry point uses |
 | --- | --- |
@@ -60,7 +60,7 @@ From the project's root, read `bootstrap/app.py` before changing its registratio
 
 Each route-file argument accepts one path, a list of paths, or `None`. Put relative paths under the application root. Nonempty files must import from `orionis.support.facades`. Files intended for an ordinary startup must exist. Replacing a routing registration replaces the stored configuration for all contexts. Keep related file choices in one call. See [HTTP routing](../../../http/docs/en/routing.md), [console](../../../console/docs/en/README.md), and [MCP transports](../../../mcp/docs/en/transports-and-configuration.md).
 
-Use `orionis test` from an installed project's root, or `python -B reactor test` if the checkout includes the Reactor launcher. Both run through the application's console lifecycle. For selective test execution, see the [testing guide](../../../test/docs/en/writing-and-running-tests.md).
+Use `uv run orionis tests` from the application root to run tests through its console lifecycle. For selective test execution, see the [testing guide](../../../test/docs/en/writing-and-running-tests.md).
 
 See [installation](installation.md) to prepare an environment, [application lifecycle](application-lifecycle.md) to choose a runtime entry point, and [deployment](deployment-and-reference.md) for server configuration.
 

@@ -10,7 +10,12 @@ class TestInspireRegressions(TestCase):
     """Exercise quote selection through the public constructor and method."""
 
     def testReturnFallbackAfterCallerClearsQuotes(self) -> None:
-        """Return a usable fallback after the supplied list becomes empty."""
+        """Return a usable fallback after the supplied list becomes empty.
+
+        Returns
+        -------
+        None
+        """
         quotes = [{"quote": "Keep learning.", "author": "Example"}]
         inspire = Inspire(quotes)
         quotes.clear()

@@ -1,0 +1,3027 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.foundation.config.auth.Jwt.html" class="internal-link" title="This class"><wbr></wbr>Jwt</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#fromConfig" class="internal-link" title="orionis.foundation.config.auth.Jwt.fromConfig">from<wbr></wbr>Config</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Jwt.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateKeys" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateKeys">_validate<wbr></wbr>Keys</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateScopes" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateScopes">_validate<wbr></wbr>Scopes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateStorage" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateStorage">_validate<wbr></wbr>Storage</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#access_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.access_ttl">access<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#active_kid" class="internal-link" title="orionis.foundation.config.auth.Jwt.active_kid">active<wbr></wbr>_kid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#algorithm" class="internal-link" title="orionis.foundation.config.auth.Jwt.algorithm">algorithm</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#allowed_scopes" class="internal-link" title="orionis.foundation.config.auth.Jwt.allowed_scopes">allowed<wbr></wbr>_scopes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#audience" class="internal-link" title="orionis.foundation.config.auth.Jwt.audience">audience</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#client_id" class="internal-link" title="orionis.foundation.config.auth.Jwt.client_id">client<wbr></wbr>_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#connection" class="internal-link" title="orionis.foundation.config.auth.Jwt.connection">connection</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#enabled" class="internal-link" title="orionis.foundation.config.auth.Jwt.enabled">enabled</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#families_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.families_table">families<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#issuer" class="internal-link" title="orionis.foundation.config.auth.Jwt.issuer">issuer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#leeway" class="internal-link" title="orionis.foundation.config.auth.Jwt.leeway">leeway</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#private_key" class="internal-link" title="orionis.foundation.config.auth.Jwt.private_key">private<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#public_keys" class="internal-link" title="orionis.foundation.config.auth.Jwt.public_keys">public<wbr></wbr>_keys</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_idle_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">refresh<wbr></wbr>_idle<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_table">refresh<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_ttl">refresh<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.foundation.config.auth.html" class="internal-link" title="The parent of this class">auth</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7910"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7910">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.entities.html" class="internal-link" title="orionis.foundation.config.auth.entities">entities</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.auth.html" class="internal-link" title="orionis.foundation.config.auth.entities.auth">auth</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.identity.html" class="internal-link" title="orionis.foundation.config.auth.entities.identity">identity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.jwt.html" class="internal-link" title="orionis.foundation.config.auth.entities.jwt">jwt</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.password_reset.html" class="internal-link" title="orionis.foundation.config.auth.entities.password_reset">password<wbr></wbr>_reset</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.remember.html" class="internal-link" title="orionis.foundation.config.auth.entities.remember">remember</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.session.html" class="internal-link" title="orionis.foundation.config.auth.entities.session">session</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.entities.tokens.html" class="internal-link" title="orionis.foundation.config.auth.entities.tokens">tokens</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7911"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7911">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.enums.html" class="internal-link" title="orionis.foundation.config.auth.enums">enums</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.enums.guards.module.html" class="internal-link" title="orionis.foundation.config.auth.enums.guards">guards</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.enums.Guards.html" class="internal-link" title="orionis.foundation.config.auth.enums.Guards"><wbr></wbr>Guards</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7912"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7912">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.Auth.html" class="internal-link" title="orionis.foundation.config.auth.Auth"><wbr></wbr>Auth</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#__normalizeSection" class="internal-link" title="orionis.foundation.config.auth.Auth.__normalizeSection">__normalize<wbr></wbr>Section</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Auth.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#api_guard" class="internal-link" title="orionis.foundation.config.auth.Auth.api_guard">api<wbr></wbr>_guard</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#default" class="internal-link" title="orionis.foundation.config.auth.Auth.default">default</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#identity" class="internal-link" title="orionis.foundation.config.auth.Auth.identity">identity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#jwt" class="internal-link" title="orionis.foundation.config.auth.Auth.jwt">jwt</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#passwords" class="internal-link" title="orionis.foundation.config.auth.Auth.passwords">passwords</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#remember" class="internal-link" title="orionis.foundation.config.auth.Auth.remember">remember</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#session" class="internal-link" title="orionis.foundation.config.auth.Auth.session">session</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Auth.html#tokens" class="internal-link" title="orionis.foundation.config.auth.Auth.tokens">tokens</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7913"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7913">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.Identity.html" class="internal-link" title="orionis.foundation.config.auth.Identity"><wbr></wbr>Identity</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Identity.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Identity.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Identity.html#model" class="internal-link" title="orionis.foundation.config.auth.Identity.model">model</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Identity.html#username" class="internal-link" title="orionis.foundation.config.auth.Identity.username">username</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7914"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.Jwt.html" class="internal-link" title="orionis.foundation.config.auth.Jwt"><wbr></wbr>Jwt</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#fromConfig" class="internal-link" title="orionis.foundation.config.auth.Jwt.fromConfig">from<wbr></wbr>Config</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Jwt.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateKeys" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateKeys">_validate<wbr></wbr>Keys</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateScopes" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateScopes">_validate<wbr></wbr>Scopes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_validateStorage" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateStorage">_validate<wbr></wbr>Storage</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#access_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.access_ttl">access<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#active_kid" class="internal-link" title="orionis.foundation.config.auth.Jwt.active_kid">active<wbr></wbr>_kid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#algorithm" class="internal-link" title="orionis.foundation.config.auth.Jwt.algorithm">algorithm</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#allowed_scopes" class="internal-link" title="orionis.foundation.config.auth.Jwt.allowed_scopes">allowed<wbr></wbr>_scopes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#audience" class="internal-link" title="orionis.foundation.config.auth.Jwt.audience">audience</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#client_id" class="internal-link" title="orionis.foundation.config.auth.Jwt.client_id">client<wbr></wbr>_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#connection" class="internal-link" title="orionis.foundation.config.auth.Jwt.connection">connection</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#enabled" class="internal-link" title="orionis.foundation.config.auth.Jwt.enabled">enabled</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#families_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.families_table">families<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#issuer" class="internal-link" title="orionis.foundation.config.auth.Jwt.issuer">issuer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#leeway" class="internal-link" title="orionis.foundation.config.auth.Jwt.leeway">leeway</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#private_key" class="internal-link" title="orionis.foundation.config.auth.Jwt.private_key">private<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#public_keys" class="internal-link" title="orionis.foundation.config.auth.Jwt.public_keys">public<wbr></wbr>_keys</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_idle_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">refresh<wbr></wbr>_idle<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_table">refresh<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#refresh_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_ttl">refresh<wbr></wbr>_ttl</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7915"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7915">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.PasswordReset.html" class="internal-link" title="orionis.foundation.config.auth.PasswordReset"><wbr></wbr>Password<wbr></wbr>Reset</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.PasswordReset.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.PasswordReset.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.PasswordReset.html#expiration" class="internal-link" title="orionis.foundation.config.auth.PasswordReset.expiration">expiration</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.PasswordReset.html#table" class="internal-link" title="orionis.foundation.config.auth.PasswordReset.table">table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.PasswordReset.html#throttle" class="internal-link" title="orionis.foundation.config.auth.PasswordReset.throttle">throttle</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7916"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7916">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.RememberAuth.html" class="internal-link" title="orionis.foundation.config.auth.RememberAuth"><wbr></wbr>Remember<wbr></wbr>Auth</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.RememberAuth.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.RememberAuth.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.RememberAuth.html#cookie" class="internal-link" title="orionis.foundation.config.auth.RememberAuth.cookie">cookie</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.RememberAuth.html#lifetime" class="internal-link" title="orionis.foundation.config.auth.RememberAuth.lifetime">lifetime</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.RememberAuth.html#secure" class="internal-link" title="orionis.foundation.config.auth.RememberAuth.secure">secure</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7917"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7917">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.SessionAuth.html" class="internal-link" title="orionis.foundation.config.auth.SessionAuth"><wbr></wbr>Session<wbr></wbr>Auth</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.SessionAuth.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.SessionAuth.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.SessionAuth.html#home" class="internal-link" title="orionis.foundation.config.auth.SessionAuth.home">home</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.SessionAuth.html#key" class="internal-link" title="orionis.foundation.config.auth.SessionAuth.key">key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.SessionAuth.html#redirect_to" class="internal-link" title="orionis.foundation.config.auth.SessionAuth.redirect_to">redirect<wbr></wbr>_to</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId7918"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId7918">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.auth.Tokens.html" class="internal-link" title="orionis.foundation.config.auth.Tokens"><wbr></wbr>Tokens</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Tokens.html#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Tokens.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Tokens.html#expiration" class="internal-link" title="orionis.foundation.config.auth.Tokens.expiration">expiration</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Tokens.html#secret_bytes" class="internal-link" title="orionis.foundation.config.auth.Tokens.secret_bytes">secret<wbr></wbr>_bytes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.Tokens.html#table" class="internal-link" title="orionis.foundation.config.auth.Tokens.table">table</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.html#__dir__" class="internal-link" title="orionis.foundation.config.auth.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.html#__getattr__" class="internal-link" title="orionis.foundation.config.auth.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.foundation.config.auth.html#_EXPORTS" class="internal-link" title="orionis.foundation.config.auth._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.foundation.html" class="internal-link" title="orionis.foundation">foundation</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.html" class="internal-link" title="orionis.foundation.config">config</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.auth.html" class="internal-link" title="orionis.foundation.config.auth">auth</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.auth.Jwt.html" class="internal-link" title="orionis.foundation.config.auth.Jwt">Jwt</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Jwt</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L37" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">Jwt(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.auth.Jwt">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Declare one trusted issuer, audience and first-party client.</p>
+<p>The constructor reads omitted fields from the environment and rejects
+unknown verification settings.
+Key references may be included in the compiled bootstrap configuration.
+Only the enabled codec reads the referenced PEM files.</p>
+</div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id738">
+  
+  
+  <tr class="classmethod">
+    
+    <td>Class Method</td>
+    <td><code><a href="#fromConfig" class="internal-link" title="orionis.foundation.config.auth.Jwt.fromConfig">from<wbr></wbr>Config</a></code></td>
+    <td>Restore the JWT profile from an application's authentication section.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#__post_init__" class="internal-link" title="orionis.foundation.config.auth.Jwt.__post_init__">__post<wbr></wbr>_init__</a></code></td>
+    <td>Reject invalid security settings before any credential is accepted.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_validateKeys" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateKeys">_validate<wbr></wbr>Keys</a></code></td>
+    <td>Validate references without reading private material into configuration.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_validateScopes" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateScopes">_validate<wbr></wbr>Scopes</a></code></td>
+    <td>Normalize the explicit scope catalog after checking its syntax.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_validateStorage" class="internal-link" title="orionis.foundation.config.auth.Jwt._validateStorage">_validate<wbr></wbr>Storage</a></code></td>
+    <td>Validate refresh connection and logical table identifiers.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#access_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.access_ttl">access<wbr></wbr>_ttl</a></code></td>
+    <td>Limit access-token lifetime to at most 300 seconds.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#active_kid" class="internal-link" title="orionis.foundation.config.auth.Jwt.active_kid">active<wbr></wbr>_kid</a></code></td>
+    <td>Select the trusted key ID used to sign new access tokens.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#algorithm" class="internal-link" title="orionis.foundation.config.auth.Jwt.algorithm">algorithm</a></code></td>
+    <td>Select PS256 or RS256 for both signing and verification.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#allowed_scopes" class="internal-link" title="orionis.foundation.config.auth.Jwt.allowed_scopes">allowed<wbr></wbr>_scopes</a></code></td>
+    <td>List the scopes that may restrict issued credentials.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#audience" class="internal-link" title="orionis.foundation.config.auth.Jwt.audience">audience</a></code></td>
+    <td>Identify the resource audience accepted in the <tt class="rst-docutils rst-literal">aud</tt> claim.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#client_id" class="internal-link" title="orionis.foundation.config.auth.Jwt.client_id">client<wbr></wbr>_id</a></code></td>
+    <td>Identify the first-party client in the <tt class="rst-docutils rst-literal">client_id</tt> claim.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#connection" class="internal-link" title="orionis.foundation.config.auth.Jwt.connection">connection</a></code></td>
+    <td>Select the SQL connection for refresh state, or use the default.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#enabled" class="internal-link" title="orionis.foundation.config.auth.Jwt.enabled">enabled</a></code></td>
+    <td>Enable the JWT services without changing the API guard implicitly.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#families_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.families_table">families<wbr></wbr>_table</a></code></td>
+    <td>Name the table that stores revocable refresh families.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#issuer" class="internal-link" title="orionis.foundation.config.auth.Jwt.issuer">issuer</a></code></td>
+    <td>Identify the trusted issuer in the <tt class="rst-docutils rst-literal">iss</tt> claim.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#leeway" class="internal-link" title="orionis.foundation.config.auth.Jwt.leeway">leeway</a></code></td>
+    <td>Allow the configured clock skew in seconds during verification.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#private_key" class="internal-link" title="orionis.foundation.config.auth.Jwt.private_key">private<wbr></wbr>_key</a></code></td>
+    <td>Set the absolute signing-key path for an issuer.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#public_keys" class="internal-link" title="orionis.foundation.config.auth.Jwt.public_keys">public<wbr></wbr>_keys</a></code></td>
+    <td>Map trusted key IDs to absolute public PEM file paths.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#refresh_idle_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">refresh<wbr></wbr>_idle<wbr></wbr>_ttl</a></code></td>
+    <td>Set the maximum interval in seconds between renewals.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#refresh_table" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_table">refresh<wbr></wbr>_table</a></code></td>
+    <td>Name the table that retains refresh digests and consumption history.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#refresh_ttl" class="internal-link" title="orionis.foundation.config.auth.Jwt.refresh_ttl">refresh<wbr></wbr>_ttl</a></code></td>
+    <td>Set the absolute refresh-family lifetime in seconds.</td>
+  </tr>
+</table>
+          
+            <p class="inheritedFrom">
+              Inherited from <code><a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a></code>:
+            </p>
+            <table class="children sortable" id="id739">
+  
+  
+  <tr class="baseclassmethod">
+    
+    <td>Class Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#_cachedFieldMetadata" class="internal-link" title="orionis.support.entities.BaseEntity._cachedFieldMetadata">_cached<wbr></wbr>Field<wbr></wbr>Metadata</a></code></td>
+    <td>Retrieve field definitions and normalized types cached by class.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">__init__</a></code></td>
+    <td>Initialize declared fields and public extra attributes.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#_dynamicAttributes" class="internal-link" title="orionis.support.entities.BaseEntity._dynamicAttributes">_dynamic<wbr></wbr>Attributes</a></code></td>
+    <td>Return public instance attributes that are not declared fields.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#_validateExtraNames" class="internal-link" title="orionis.support.entities.BaseEntity._validateExtraNames">_validate<wbr></wbr>Extra<wbr></wbr>Names</a></code></td>
+    <td>Validate names and storage for public extra attributes.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#getFields" class="internal-link" title="orionis.support.entities.BaseEntity.getFields">get<wbr></wbr>Fields</a></code></td>
+    <td>Describe declared fields and, optionally, dynamic attributes.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#toDict" class="internal-link" title="orionis.support.entities.BaseEntity.toDict">to<wbr></wbr>Dict</a></code></td>
+    <td>Return a recursively copied dictionary of declared and extra values.</td>
+  </tr><tr class="baseclassvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#__slots__" class="internal-link" title="orionis.support.entities.BaseEntity.__slots__">__slots__</a></code></td>
+    <td>Declare that this class introduces no additional instance slots.</td>
+  </tr><tr class="baseclassvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="orionis.support.entities.BaseEntity.html#_orionis_field_metadata" class="internal-link" title="orionis.support.entities.BaseEntity._orionis_field_metadata">_orionis<wbr></wbr>_field<wbr></wbr>_metadata</a></code></td>
+    <td>Cache declared fields and normalized type names for each concrete class.</td>
+  </tr>
+</table>
+            
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="baseclassmethod">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.fromConfig">
+    
+  </a>
+  <a name="fromConfig">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#classmethod" class="intersphinx-link">classmethod</a><br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">fromConfig</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">cls</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>Self</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L145">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#fromConfig" title="orionis.foundation.config.auth.Jwt.fromConfig">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Restore the JWT profile from an application's authentication section.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Effective JWT entity, serialized settings or an absent section.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.foundation.config.auth.Jwt.html" class="internal-link">orionis.foundation.config.auth.Jwt</a></code></td><td class="fieldArgDesc">Validated profile using built-in defaults for missing fields, independent
+of the process environment.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the section is not a JWT entity or a configuration mapping.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a setting in the mapping violates the JWT profile.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.__post_init__">
+    
+  </a>
+  <a name="__post_init__">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L178">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#__post_init__" title="orionis.foundation.config.auth.Jwt.__post_init__">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overrides <code><a href="orionis.support.entities.BaseEntity.html#__post_init__" class="internal-link">orionis.support.entities.BaseEntity.__post_init__</a></code></div>
+    <div><p>Reject invalid security settings before any credential is accepted.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Validate and normalize the immutable configuration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If key references or the activation flag have an invalid type.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the trust profile, lifetimes, scope catalog or storage is invalid.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt._validateKeys">
+    
+  </a>
+  <a name="_validateKeys">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validateKeys</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L232">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_validateKeys" title="orionis.foundation.config.auth.Jwt._validateKeys">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Validate references without reading private material into configuration.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Store a copy of the trusted public key map.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the public key map is not a dictionary.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a key ID or path is invalid, or a required key is missing.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt._validateScopes">
+    
+  </a>
+  <a name="_validateScopes">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validateScopes</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L316">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_validateScopes" title="orionis.foundation.config.auth.Jwt._validateScopes">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Normalize the explicit scope catalog after checking its syntax.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Store a sorted, immutable catalog of distinct scope names.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the catalog exceeds its limit or contains an invalid scope name.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt._validateStorage">
+    
+  </a>
+  <a name="_validateStorage">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validateStorage</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L280">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_validateStorage" title="orionis.foundation.config.auth.Jwt._validateStorage">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Validate refresh connection and logical table identifiers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Return after checking the connection and both table names.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the connection name is blank or invalid, or the table names are
+malformed or refer to the same table.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.access_ttl">
+    
+  </a>
+  <a name="access_ttl">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">access_ttl</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L94">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#access_ttl" title="orionis.foundation.config.auth.Jwt.access_ttl">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Limit access-token lifetime to at most 300 seconds.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.active_kid">
+    
+  </a>
+  <a name="active_kid">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">active_kid</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L87">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#active_kid" title="orionis.foundation.config.auth.Jwt.active_kid">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Select the trusted key ID used to sign new access tokens.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.algorithm">
+    
+  </a>
+  <a name="algorithm">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">algorithm</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L68">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#algorithm" title="orionis.foundation.config.auth.Jwt.algorithm">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Select PS256 or RS256 for both signing and verification.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.allowed_scopes">
+    
+  </a>
+  <a name="allowed_scopes">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">allowed_scopes</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L116">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#allowed_scopes" title="orionis.foundation.config.auth.Jwt.allowed_scopes">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>List the scopes that may restrict issued credentials.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.audience">
+    
+  </a>
+  <a name="audience">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">audience</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L58">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#audience" title="orionis.foundation.config.auth.Jwt.audience">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Identify the resource audience accepted in the <tt class="rst-docutils rst-literal">aud</tt> claim.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.client_id">
+    
+  </a>
+  <a name="client_id">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">client_id</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L63">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#client_id" title="orionis.foundation.config.auth.Jwt.client_id">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Identify the first-party client in the <tt class="rst-docutils rst-literal">client_id</tt> claim.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.connection">
+    
+  </a>
+  <a name="connection">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">connection</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L123">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#connection" title="orionis.foundation.config.auth.Jwt.connection">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Select the SQL connection for refresh state, or use the default.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.enabled">
+    
+  </a>
+  <a name="enabled">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">enabled</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L48">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#enabled" title="orionis.foundation.config.auth.Jwt.enabled">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Enable the JWT services without changing the API guard implicitly.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.families_table">
+    
+  </a>
+  <a name="families_table">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">families_table</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L130">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#families_table" title="orionis.foundation.config.auth.Jwt.families_table">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Name the table that stores revocable refresh families.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.issuer">
+    
+  </a>
+  <a name="issuer">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">issuer</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L53">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#issuer" title="orionis.foundation.config.auth.Jwt.issuer">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Identify the trusted issuer in the <tt class="rst-docutils rst-literal">iss</tt> claim.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.leeway">
+    
+  </a>
+  <a name="leeway">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">leeway</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L99">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#leeway" title="orionis.foundation.config.auth.Jwt.leeway">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Allow the configured clock skew in seconds during verification.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.private_key">
+    
+  </a>
+  <a name="private_key">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">private_key</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L80">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#private_key" title="orionis.foundation.config.auth.Jwt.private_key">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Set the absolute signing-key path for an issuer.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.public_keys">
+    
+  </a>
+  <a name="public_keys">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">public_keys</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L73">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#public_keys" title="orionis.foundation.config.auth.Jwt.public_keys">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Map trusted key IDs to absolute public PEM file paths.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">
+    
+  </a>
+  <a name="refresh_idle_ttl">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">refresh_idle_ttl</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L109">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#refresh_idle_ttl" title="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Set the maximum interval in seconds between renewals.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.refresh_table">
+    
+  </a>
+  <a name="refresh_table">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">refresh_table</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L137">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#refresh_table" title="orionis.foundation.config.auth.Jwt.refresh_table">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Name the table that retains refresh digests and consumption history.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.foundation.config.auth.Jwt.refresh_ttl">
+    
+  </a>
+  <a name="refresh_ttl">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">refresh_ttl</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/auth/entities/jwt.py#L104">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#refresh_ttl" title="orionis.foundation.config.auth.Jwt.refresh_ttl">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Set the absolute refresh-family lifetime in seconds.</p></div>
+    
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

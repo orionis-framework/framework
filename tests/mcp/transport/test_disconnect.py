@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify HTTP stream cleanup after client disconnection."""
+
 import asyncio
 from types import SimpleNamespace
 from orionis.foundation.application import Application
@@ -18,7 +20,6 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.started = asyncio.Event()
         self.cleaned = asyncio.Event()
@@ -29,7 +30,6 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
     def disconnectPaths(self) -> frozenset[str]:
@@ -57,7 +57,6 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         await receive()
         self.started.set()
@@ -79,7 +78,6 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.started.set()
         try:
@@ -120,7 +118,6 @@ class TestProtocolDisconnect(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         application, kernel = await self.application()
         messages = asyncio.Queue()
@@ -137,7 +134,6 @@ class TestProtocolDisconnect(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             self.fail("A cancelled buffered request must not send a response")
 
@@ -159,7 +155,6 @@ class TestProtocolDisconnect(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         application, kernel = await self.application()
         disconnected = asyncio.Event()

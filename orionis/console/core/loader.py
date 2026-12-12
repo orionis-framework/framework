@@ -710,9 +710,9 @@ class Loader(ILoader):
         arg_parser = argparse.ArgumentParser(
             epilog=(
                 "To ensure the command definition is up to date, run "
-                "'python reactor optimize:clear' to clear the command cache."
+                "'orionis optimize:clear' to clear the command cache."
             ),
-            usage=f"python reactor {signature}",
+            usage=f"orionis {signature}",
             description=f"Command [{signature}]: {description}",
             formatter_class=argparse.RawTextHelpFormatter,
             add_help=True,

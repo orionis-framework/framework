@@ -184,6 +184,16 @@
         
 
         
+            <div class="itemName"><code><a href="#setDiscoveryRoot" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">set<wbr></wbr>Discovery<wbr></wbr>Root</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#setFailFast" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.setFailFast">set<wbr></wbr>Fail<wbr></wbr>Fast</a></code>
             </div>
         
@@ -272,7 +282,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId38504"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId39036"> 
                     
                 </input>
 
@@ -313,6 +323,16 @@
 
         
             <div class="itemName"><code><a href="#run" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.run">run</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#setDiscoveryRoot" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">set<wbr></wbr>Discovery<wbr></wbr>Root</a></code>
             </div>
         
 
@@ -464,7 +484,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITestingEngine</span>(<a href="https://docs.python.org/3/library/abc.html#abc.ABC" class="intersphinx-link">ABC</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L12" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.test.core.engine.TestingEngine.html" class="internal-link">orionis.test.core.engine.TestingEngine</a></code></p><p><a href="classIndex.html#orionis.test.contracts.engine.ITestingEngine">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITestingEngine</span>(<a href="https://docs.python.org/3/library/abc.html#abc.ABC" class="intersphinx-link">ABC</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L13" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.test.core.engine.TestingEngine.html" class="internal-link">orionis.test.core.engine.TestingEngine</a></code></p><p><a href="classIndex.html#orionis.test.contracts.engine.ITestingEngine">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -472,7 +492,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id2343">
+          <table class="children sortable" id="id2364">
   
   
   <tr class="method">
@@ -485,6 +505,11 @@
     <td>Async Method</td>
     <td><code><a href="#run" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.run">run</a></code></td>
     <td>Run the discovered test suite asynchronously.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#setDiscoveryRoot" class="internal-link" title="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">set<wbr></wbr>Discovery<wbr></wbr>Root</a></code></td>
+    <td>Set a test import root independently of the running application.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -536,7 +561,7 @@
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">discover</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/library/unittest.html#unittest.TestSuite" class="intersphinx-link">unittest.TestSuite</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L107">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L134">
       
       (source)
     </a>
@@ -563,7 +588,7 @@
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">run</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.test.entities.result.TestResult.html" class="internal-link" title="orionis.test.entities.result.TestResult">TestResult</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L118">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L145">
       
       (source)
     </a>
@@ -584,6 +609,34 @@ to cache if enabled.</p>
 </div><div class="basemethod">
   
   
+  <a name="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">
+    
+  </a>
+  <a name="setDiscoveryRoot">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">setDiscoveryRoot</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">root: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">exclude_dirs: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> = ()</span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L16">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#setDiscoveryRoot" title="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.test.core.engine.TestingEngine.html" class="internal-link">orionis.test.core.engine.TestingEngine</a></code></div>
+    <div><p>Set a test import root independently of the running application.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">root:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Directory from which to resolve selections and import test modules.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exclude<wbr></wbr>_dirs:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a>, <em>optional</em></code></td><td class="fieldArgDesc">Subtrees to skip when walking a broader selection. Relative paths
+use the supplied root.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">The configured engine.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" class="intersphinx-link">NotImplementedError</a></code></td><td>If a custom engine cannot configure a separate discovery root.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.test.contracts.engine.ITestingEngine.setFailFast">
     
   </a>
@@ -594,7 +647,7 @@ to cache if enabled.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setFailFast</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">fail_fast: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L31">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L58">
       
       (source)
     </a>
@@ -621,7 +674,7 @@ to cache if enabled.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setFilePattern</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">file_pattern: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L64">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L91">
       
       (source)
     </a>
@@ -648,7 +701,7 @@ to cache if enabled.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setMethodPattern</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">method_pattern: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L80">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L107">
       
       (source)
     </a>
@@ -675,7 +728,7 @@ to cache if enabled.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setStartDir</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">start_dir: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L47">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L74">
       
       (source)
     </a>
@@ -687,8 +740,8 @@ to cache if enabled.</p>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.test.core.engine.TestingEngine.html" class="internal-link">orionis.test.core.engine.TestingEngine</a></code></div>
-    <div><p>Set the directory or Python file used for test discovery.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">start<wbr></wbr>_dir:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Directory or Python file, relative to the application root when
-not absolute.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">Returns self for method chaining.</td></tr></table></div>
+    <div><p>Set the directory or Python file used for test discovery.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">start<wbr></wbr>_dir:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Directory or Python file, relative to the discovery root when
+not absolute. The default root is the application's base path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">Returns self for method chaining.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -703,7 +756,7 @@ not absolute.</td></tr></table><table class="fieldTable"><tr class="fieldStart">
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setVerbosity</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">verbosity: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L15">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L42">
       
       (source)
     </a>
@@ -730,7 +783,7 @@ not absolute.</td></tr></table><table class="fieldTable"><tr class="fieldStart">
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">withoutPanel</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L96">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/test/contracts/engine.py#L123">
       
       (source)
     </a>
@@ -755,7 +808,7 @@ not absolute.</td></tr></table><table class="fieldTable"><tr class="fieldStart">
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

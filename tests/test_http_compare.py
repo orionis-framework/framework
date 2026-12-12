@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise HTTP compare."""
+
 import csv
 import json
 import math

@@ -10,7 +10,7 @@ from orionis.test import TestCase
 
 
 class _Meta:
-    """Model metadata double publishing a primary key name."""
+    """Provide a model metadata double publishing a primary key name."""
 
     __slots__ = ("primary_key",)
 
@@ -20,7 +20,6 @@ class _Meta:
         Parameters
         ----------
         primary_key : str
-            Value supplied for ``primary_key``.
 
         Returns
         -------
@@ -31,7 +30,7 @@ class _Meta:
 
 
 class _Identity(Authenticatable):
-    """Identity using the default ``id`` and ``password`` attributes."""
+    """Provide an identity using the default ``id`` and ``password`` attributes."""
 
     __slots__ = ("id", "password")
 
@@ -41,9 +40,7 @@ class _Identity(Authenticatable):
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
         stored_hash : object
-            Value supplied for ``stored_hash``.
 
         Returns
         -------
@@ -55,7 +52,7 @@ class _Identity(Authenticatable):
 
 
 class _CustomKeyIdentity(Authenticatable):
-    """Identity whose key and hash columns carry non default names."""
+    """Provide an identity whose key and hash columns carry non default names."""
 
     __slots__ = ("credential_hash", "uuid")
 
@@ -69,9 +66,7 @@ class _CustomKeyIdentity(Authenticatable):
         Parameters
         ----------
         uuid : str
-            Value supplied for ``uuid``.
         stored_hash : str
-            Value supplied for ``stored_hash``.
 
         Returns
         -------
@@ -83,7 +78,7 @@ class _CustomKeyIdentity(Authenticatable):
 
 
 class _UnsavedIdentity(Authenticatable):
-    """Identity that was never persisted, so it holds no key."""
+    """Provide an identity that was never persisted, so it holds no key."""
 
     __slots__ = ()
 

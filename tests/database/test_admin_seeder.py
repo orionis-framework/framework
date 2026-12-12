@@ -1,12 +1,11 @@
 # ruff: noqa: PT009, PT027, S608
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Interpolate only fixed fixture table names; bind every row value.
+"""Verify transactional seeding of an administrator and its role and permissions."""
+
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
-from app.models.user import User
-from database.schemas.users_v1 import USERS_V1
-from database.seeders import s0000000001_create_admin_authorization as admin_seeder
 from orionis.auth.authorization.registrar import PermissionRegistrar
 from orionis.auth.authorization.schema import build_authorization_tables
 from orionis.database.connection import Connection
@@ -18,6 +17,12 @@ from orionis.hashing.hashers.argon2_hasher import Argon2Hasher
 from orionis.orm.query_builder import QueryBuilder
 from orionis.orm.resolver import ConnectionResolver
 from orionis.test import TestCase
+from tests.database.fixtures.seeders import (
+    s0000000001_create_admin_authorization as admin_seeder,
+)
+from tests.fixtures.user import USERS_V1, User
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestAdminSeeder(TestCase):
@@ -91,12 +96,12 @@ class TestAdminSeeder(TestCase):
         )
         self.assertEqual(len(users), 1)
         user = users[0]
-        self.assertEqual(user["name"], "Orionis Admin")
+        self.assertEqual(user["name"], "Fixture Admin")
         self.assertEqual(user["email"], "admin@example.com")
-        self.hashMake.assert_awaited_once_with("Orionis123*+")
-        self.assertNotEqual(user["password"], "Orionis123*+")
+        self.hashMake.assert_awaited_once_with("seeder fixture input")
+        self.assertNotEqual(user["password"], "seeder fixture input")
         self.assertTrue(
-            await self.hasher.check("Orionis123*+", user["password"]),
+            await self.hasher.check("seeder fixture input", user["password"]),
         )
 
         roles = await self.connection.select("SELECT id, name FROM roles")
@@ -126,7 +131,7 @@ class TestAdminSeeder(TestCase):
             [
                 {
                     "role_id": roles[0]["id"],
-                    "model_type": "app.models.user.User",
+                    "model_type": f"{User.__module__}.{User.__qualname__}",
                     "model_id": str(user["id"]),
                 },
             ],
@@ -189,7 +194,7 @@ class TestAdminSeeder(TestCase):
         persisted = await User.find(existing.id)
         self.assertEqual(persisted.password, "existing digest")
 
-    async def testRunnerDiscoversAndTracksBundledAdminSeeder(self) -> None:
+    async def testRunnerDiscoversAndTracksAdminSeeder(self) -> None:
         """Run the real admin seeder once through filesystem discovery.
 
         Returns
@@ -198,8 +203,8 @@ class TestAdminSeeder(TestCase):
             No return value.
         """
         app = SimpleNamespace(
-            basePath=Path.cwd(),
-            path=lambda _key: Path.cwd() / "database" / "seeders",
+            basePath=_REPOSITORY_ROOT,
+            path=lambda _key: Path(admin_seeder.__file__).parent,
             build=AsyncMock(side_effect=lambda cls: cls(self.registrar)),
         )
         runner = SeederRunner(app, self.manager)

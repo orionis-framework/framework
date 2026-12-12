@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules.file``."""
+
 import struct
 from orionis.http.payload.uploaded_file import UploadedFile
 from orionis.schemas.rules.dimensions import Dimensions
@@ -231,6 +233,8 @@ def _upload(
 
 
 class TestImageProbe(TestCase):
+    """Test image probe."""
+
     def testEverySupportedFormatIsIdentified(self) -> None:
         """Read the format and dimensions of every supported raster header.
 
@@ -303,6 +307,8 @@ class TestImageProbe(TestCase):
 
 
 class TestFile(TestCase):
+    """Test ``File``."""
+
     async def testUploadedFilePasses(self) -> None:
         """Return True when the value is a non-empty uploaded file.
 
@@ -343,6 +349,8 @@ class TestFile(TestCase):
 
 
 class TestMimeTypes(TestCase):
+    """Test ``MimeTypes``."""
+
     async def testExactTypeMatches(self) -> None:
         """Return True when the declared type is listed verbatim.
 
@@ -441,6 +449,8 @@ class TestMimeTypes(TestCase):
 
 
 class TestSize(TestCase):
+    """Test ``Size``."""
+
     async def testFileSizeIsComparedInKilobytes(self) -> None:
         """Return True when the upload weighs exactly the required kilobytes.
 
@@ -498,6 +508,8 @@ class TestSize(TestCase):
 
 
 class TestImage(TestCase):
+    """Test ``Image``."""
+
     async def testEverySupportedFormatPasses(self) -> None:
         """Return True for uploads holding any supported raster format.
 
@@ -547,6 +559,8 @@ class TestImage(TestCase):
 
 
 class TestDimensions(TestCase):
+    """Test ``Dimensions``."""
+
     async def testExactDimensionsPass(self) -> None:
         """Return True when width and height match the required values.
 
@@ -671,6 +685,8 @@ class TestDimensions(TestCase):
 
 
 class TestEncoding(TestCase):
+    """Test ``Encoding``."""
+
     async def testEncodableStringPasses(self) -> None:
         """Return True when the string can be encoded with the codec.
 

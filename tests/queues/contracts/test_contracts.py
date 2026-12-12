@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise queue contracts."""
+
 import inspect
 from typing import get_type_hints
 from orionis.queues.context import FailureCallback, JobContext
@@ -32,6 +34,8 @@ _CONTRACTS = (
 
 
 class TestQueueContracts(TestCase):
+    """Test queue contracts."""
+
     def testRuntimeAnnotationsResolveWithoutCallerNamespaces(self) -> None:
         """Resolve public queue types without injecting missing module globals.
 

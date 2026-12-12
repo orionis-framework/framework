@@ -7,7 +7,7 @@ Register a WebSocket endpoint with `Route.websocket(path, action)`. It uses its 
 From your application root, generate an invokable handler.
 
 ```shell
-python -B reactor make:realtime-socket chat
+orionis make:realtime-socket chat
 ```
 
 The default layout creates `app/realtime/sockets/chat_socket.py` with `ChatSocket`, which echoes text and closes on completion. The generator respects `app_realtime_sockets`, accepts nested directories and preserves existing files. Register the class in a route module loaded by the application.

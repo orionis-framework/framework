@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.context.scope``."""
+
 from __future__ import annotations
 import contextvars
 from orionis.container.context.scope import ScopedContext
@@ -7,8 +9,15 @@ from orionis.test import TestCase
 
 
 class TestScopedContext(TestCase):
+    """Check how the current scope is set and retrieved."""
+
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)

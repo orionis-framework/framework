@@ -65,6 +65,10 @@ class _BlockedUpload(HttpUpload):
         ----------
         phase : str
             Read, stream or close operation to block.
+
+        Returns
+        -------
+        None
         """
         super().__init__("payload.txt", "text/plain")
         self.phase = phase
@@ -74,7 +78,12 @@ class _BlockedUpload(HttpUpload):
         self.write(b"payload")
 
     def _wait(self) -> None:
-        """Hold the worker until its owner explicitly releases the barrier."""
+        """Hold the worker until its owner explicitly releases the barrier.
+
+        Returns
+        -------
+        None
+        """
         self.entered.set()
         if not self.release.wait(5):
             message = "The upload worker was not released."
@@ -111,7 +120,12 @@ class _BlockedUpload(HttpUpload):
         yield from super().chunks(size)
 
     def close(self) -> None:
-        """Close the real buffer after the configured worker barrier."""
+        """Close the real buffer after the configured worker barrier.
+
+        Returns
+        -------
+        None
+        """
         if self.phase == "close":
             self._wait()
         super().close()
@@ -121,7 +135,12 @@ class _TrackedUpload(HttpUpload):
     """Retain a chunk iterator to make explicit closure observable."""
 
     def __init__(self) -> None:
-        """Create buffered content and a retained iterator slot."""
+        """Create buffered content and a retained iterator slot.
+
+        Returns
+        -------
+        None
+        """
         super().__init__("payload.txt", "text/plain")
         self.iterator = None
         self.iterator_closed = False
@@ -168,6 +187,10 @@ class _RejectingDriver(MemoryStorageDriver):
         ----------
         error : Exception
             Failure raised after the first chunk.
+
+        Returns
+        -------
+        None
         """
         super().__init__()
         self.error = error
@@ -189,6 +212,10 @@ class _RejectingDriver(MemoryStorageDriver):
             Upload producer retained to prevent garbage-collection cleanup.
         visibility : str | None
             Visibility requested by the caller.
+
+        Raises
+        ------
+        BaseException
         """
         self.target = (path, visibility)
         self.stream = aiter(stream)
@@ -200,7 +227,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
     """Verify storage ownership and public reflection against real components."""
 
     async def testUploadCancellationDrainsTheActiveWorker(self) -> None:
-        """Keep read, iterator advance and close owned until their worker ends."""
+        """Keep read, iterator advance and close owned until their worker ends.
+
+        Returns
+        -------
+        None
+        """
         for phase in ("read", "stream", "close"):
             with self.subTest(phase=phase):
                 source = _BlockedUpload(phase)
@@ -224,7 +256,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
                 self.assertTrue(pending.cancelled())
 
     async def testFailedUploadClosesItsIteratorWithoutClosingItsSource(self) -> None:
-        """Release the owned iterator when the destination fails mid-stream."""
+        """Release the owned iterator when the destination fails mid-stream.
+
+        Returns
+        -------
+        None
+        """
         source = _TrackedUpload()
         error = OSError("destination failed")
         driver = _RejectingDriver(error)
@@ -245,7 +282,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
             source.close()
 
     async def testStreamPersistenceFailurePreservesTheContextBodyError(self) -> None:
-        """Report cleanup separately while propagating the original body failure."""
+        """Report cleanup separately while propagating the original body failure.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         body_error = RuntimeError("body failed")
@@ -259,6 +301,10 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
             ----------
             _handle : BinaryIO
                 Live handle supplied by the stream.
+
+            Raises
+            ------
+            BaseException
             """
             raise flush_error
 
@@ -273,7 +319,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [body_error, flush_error])
 
     async def testFileNamesCannotResolveToDirectorySegments(self) -> None:
-        """Reject dot names before renaming or publishing an uploaded file."""
+        """Reject dot names before renaming or publishing an uploaded file.
+
+        Returns
+        -------
+        None
+        """
         for name in (".", ".."):
             with self.subTest(name=name):
                 manager = _manager()
@@ -291,7 +342,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
                     source.close()
 
     async def testConcurrentDiskResolutionSupportsNestedFactories(self) -> None:
-        """Publish one disk while allowing a factory to resolve another disk."""
+        """Publish one disk while allowing a factory to resolve another disk.
+
+        Returns
+        -------
+        None
+        """
         manager = _manager()
         barrier = Barrier(2)
         dependencies = []
@@ -326,7 +382,12 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         self.assertIsNot(manager.disk(), disks[0])
 
     def testPublicApiAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve every declared public method across the twelve API classes."""
+        """Resolve every declared public method across the twelve API classes.
+
+        Returns
+        -------
+        None
+        """
         for klass in (
             StorageManager,
             Disk,

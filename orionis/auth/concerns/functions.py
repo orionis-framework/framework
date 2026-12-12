@@ -1,16 +1,79 @@
-"""Provide auth concerns operations.
+"""Normalize authentication and authorization keys for identity lookups."""
 
-Includes ``authorizable_key``, ``model_primary_key``.
-"""
-
+from typing import TYPE_CHECKING
 from uuid import UUID
 from orionis.auth.exceptions import AuthException
+
+if TYPE_CHECKING:
+    from orionis.auth.contracts.authenticatable import IAuthenticatable
 
 # Attribute used when the object does not expose ORM metadata.
 _FALLBACK_PRIMARY_KEY: str = "id"
 """Attribute used when the object does not expose ORM metadata."""
 _MAX_KEY_LENGTH: int = 255
 """Max key length value used by ``functions``."""
+
+
+def _scalar_key(identifier: object, message: str) -> str:
+    """
+    Normalize a persisted integer, string or UUID to bounded text.
+
+    Parameters
+    ----------
+    identifier : object
+        Key returned by the application's identity.
+    message : str
+        Error identifying the contract that supplied an invalid key.
+
+    Returns
+    -------
+    str
+        Canonical text used for credential lookup or authorization.
+
+    Raises
+    ------
+    orionis.auth.AuthException
+        If the key is empty, unsupported or exceeds the identifier length limit.
+    """
+    if (
+        not isinstance(identifier, (int, str, UUID))
+        or isinstance(identifier, bool)
+        or (
+            isinstance(identifier, int)
+            and identifier.bit_length() > 4 * _MAX_KEY_LENGTH
+        )
+    ):
+        raise AuthException(message)
+    key = str(identifier)
+    if not key or len(key) > _MAX_KEY_LENGTH:
+        raise AuthException(message)
+    return key
+
+
+def authentication_identifier(identity: IAuthenticatable) -> str:
+    """
+    Normalize the provider lookup key for a JWT subject.
+
+    Parameters
+    ----------
+    identity : orionis.auth.contracts.IAuthenticatable
+        Identity exposing the persisted authentication identifier.
+
+    Returns
+    -------
+    str
+        Canonical subject used to reload and verify the exact identity.
+
+    Raises
+    ------
+    orionis.auth.AuthException
+        If the identity cannot supply a supported persisted authentication key.
+    """
+    identify = getattr(identity, "getAuthIdentifier", None)
+    message = "JWT authentication requires a persisted identity with a scalar key."
+    if not callable(identify):
+        raise AuthException(message)
+    return _scalar_key(identify(), message)
 
 
 def authorizable_key(identity: object) -> tuple[str, str]:
@@ -39,21 +102,9 @@ def authorizable_key(identity: object) -> tuple[str, str]:
         raise AuthException(error_msg)
     kind = describe()
     identifier = identify()
-    if (
-        not isinstance(kind, str)
-        or not kind
-        or len(kind) > _MAX_KEY_LENGTH
-        or not isinstance(identifier, (int, str, UUID))
-        or isinstance(identifier, bool)
-    ):
+    if not isinstance(kind, str) or not kind or len(kind) > _MAX_KEY_LENGTH:
         raise AuthException(error_msg)
-    # Reject obviously oversized integers before Python's decimal conversion limit.
-    if isinstance(identifier, int) and identifier.bit_length() > 4 * _MAX_KEY_LENGTH:
-        raise AuthException(error_msg)
-    key = str(identifier)
-    if not key or len(key) > _MAX_KEY_LENGTH:
-        raise AuthException(error_msg)
-    return kind, key
+    return kind, _scalar_key(identifier, error_msg)
 
 
 def model_primary_key(instance: object) -> str:

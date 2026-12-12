@@ -1,11 +1,12 @@
 # ========================
-# Orionis runtime data
+# Local application and runtime data
 # ========================
-storage/app/private/*
-storage/framework/*
-storage/logs/*
-storage/mail/*
-database/*.sqlite
+/app/
+/bootstrap/
+/database/
+/resources/
+/routes/
+/storage/
 /.docs-build-*/
 
 # ========================

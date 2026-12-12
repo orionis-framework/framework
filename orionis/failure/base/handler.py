@@ -9,6 +9,10 @@ from orionis.auth.context.functions import current_auth_context
 from orionis.auth.exceptions import (
     AuthenticationException,
     AuthorizationException,
+    JwtAuthenticationException,
+    JwtRefreshException,
+    JwtRequestException,
+    JwtStorageException,
 )
 from orionis.console.output.console import Console
 from orionis.foundation.contracts.application import IApplication
@@ -29,6 +33,9 @@ from orionis.logging.contracts.logger import ILogger
 
 # Map handled exception types to their public HTTP status and message.
 _HTTP_STATUS_MAP: dict[type[BaseException], tuple[int, str]] = {
+    JwtRequestException: (400, "Invalid bearer request"),
+    JwtRefreshException: (400, "Invalid refresh token"),
+    JwtStorageException: (503, "Authentication service temporarily unavailable"),
     AuthenticationException: (401, "Unauthenticated"),
     AuthorizationException: (403, "This action is unauthorized"),
     RouteNotFound: (404, "Route not found"),
@@ -38,6 +45,31 @@ _HTTP_STATUS_MAP: dict[type[BaseException], tuple[int, str]] = {
     CSRFTokenMismatchException: (419, "CSRF token mismatch"),
 }
 """Map handled exception types to their public HTTP status and message."""
+
+
+def _bearer_challenge(exception: BaseException, guard: str | None) -> str | None:
+    """
+    Select the HTTP authentication challenge for a bearer failure.
+
+    Parameters
+    ----------
+    exception : BaseException
+        Failure being presented to the HTTP client.
+    guard : str or None
+        Authentication guard for the current request.
+
+    Returns
+    -------
+    str or None
+        Value for the WWW-Authenticate header when the client needs a challenge.
+    """
+    if isinstance(exception, JwtRequestException):
+        return 'Bearer error="invalid_request"'
+    if isinstance(exception, JwtAuthenticationException):
+        return 'Bearer error="invalid_token"'
+    if isinstance(exception, AuthenticationException) and guard in ("token", "jwt"):
+        return "Bearer"
+    return None
 
 
 class BaseExceptionHandler(IBaseExceptionHandler):
@@ -238,13 +270,13 @@ class BaseExceptionHandler(IBaseExceptionHandler):
             The exception instance that was caught.
         flow : str
             Protocol whose execution owner requested presentation.
-        request
-            The HTTP request instance or transport adapter that was being processed.
+        request : Request or TransportAdapter or None, optional
+            Request that supplies the response format and HTTP debug context.
 
         Returns
         -------
         orionis.http.Response | None
-            The HTTP response if handled, otherwise None.
+            Rendered HTTP response, or ``None`` for CLI output or an absent request.
         """
         if flow == "cli":
             console = await self.__application.make(Console)
@@ -264,16 +296,26 @@ class BaseExceptionHandler(IBaseExceptionHandler):
             if mapped is None:
                 continue
             status_code, content = mapped
+            guard = current_auth_context().guard
+            jwt_failure = guard == "jwt" or isinstance(
+                exception,
+                (
+                    JwtAuthenticationException,
+                    JwtRefreshException,
+                    JwtRequestException,
+                    JwtStorageException,
+                ),
+            )
             response = await self.__default_responses.error(
                 status_code=status_code,
                 content=content,
-                expects_json=wants_json,
+                expects_json=wants_json or jwt_failure,
             )
-            if (
-                isinstance(exception, AuthenticationException)
-                and current_auth_context().guard == "token"
-            ):
-                response.setHeader("WWW-Authenticate", "Bearer")
+            challenge = _bearer_challenge(exception, guard)
+            if challenge is not None:
+                response.setHeader("WWW-Authenticate", challenge)
+            if jwt_failure:
+                response.setHeader("Cache-Control", "no-store, private")
             return response
 
         # Hide unhandled exception details when the application is not in debug mode.

@@ -8,7 +8,7 @@ on the resource.
 
 ## Prepare and populate authorization storage
 
-Run `python -B reactor auth:migrate` in the application to prepare Auth
+Run `orionis auth:migrate` in the application to prepare Auth
 storage. The command uses the default SQL connection and requires
 enforced unique constraints. It creates or reuses five authorization tables,
 along with the configured token and password reset tables. Existing tables are
@@ -22,10 +22,10 @@ administration operation. [Migrations and seeders](../../../database/docs/en/mig
 | `model_has_permissions`, `model_has_roles` | Direct grants and role memberships, keyed by owner type and owner ID. |
 | `role_has_permissions` | Permission grants to roles. |
 
-The checkout's administrator seeder is example application data. Define
+The framework tests include an example administrator seeder. Define
 your own seeder and provisioning rules for deployed administrators. A name
 like `admin` or `full_access` has the meaning assigned by application checks
-and policies. [Example seeder](../../../../database/seeders/s0000000001_create_admin_authorization.py)
+and policies. [Example seeder](../../../../tests/database/fixtures/seeders/s0000000001_create_admin_authorization.py)
 
 ### `PermissionRegistrar`
 

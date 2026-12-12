@@ -1,11 +1,13 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.soft_deletes``."""
+
 from __future__ import annotations
 import tests.orm.test_events as feature_fixtures
 
 
 class TestSoftDeletes(feature_fixtures._ModelFeatureTestCase):
-    """Soft delete behavior on instances and on the query builder."""
+    """Exercise soft delete behavior on instances and on the query builder."""
 
     async def testDeleteStampsInsteadOfRemoving(self) -> None:
         """Stamp the delete column instead of removing the row.
@@ -87,7 +89,7 @@ class TestSoftDeletes(feature_fixtures._ModelFeatureTestCase):
         self.assertEqual(await feature_fixtures.Account.withTrashed().count(), 1)
 
     async def testBuilderDeleteSoftDeletesEveryMatch(self) -> None:
-        """Soft delete through a mass delete query.
+        """Perform a soft delete through the mass-delete query.
 
         Validates that the builder honors soft deletes too.
 

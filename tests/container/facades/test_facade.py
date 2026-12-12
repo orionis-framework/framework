@@ -1,6 +1,8 @@
 # ruff: noqa: N815, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Facade doubles expose the application isBooted protocol attribute.
+"""Exercise ``orionis.container.facades.facade``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import patch
@@ -15,7 +17,7 @@ _ACCESSOR = "dummy_service"
 
 
 class _DummyService:
-    """Lightweight service used as a stand-in for facade tests."""
+    """Provide a lightweight service used as a stand-in for facade tests."""
 
     def greet(self) -> str:
         """Return a greeting string.
@@ -23,13 +25,12 @@ class _DummyService:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "hello"
 
 
 class _ConcreteFacade(Facade):
-    """Facade subclass with a fixed accessor key."""
+    """Provide a facade subclass with a fixed accessor key."""
 
     @classmethod
     def getFacadeAccessor(cls) -> str:
@@ -38,13 +39,12 @@ class _ConcreteFacade(Facade):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return _ACCESSOR
 
 
 class _NoAccessorFacade(Facade):
-    """Facade subclass that deliberately omits getFacadeAccessor."""
+    """Provide a facade subclass that deliberately omits getFacadeAccessor."""
 
 
 class _UnbootedApp:
@@ -69,7 +69,6 @@ class _BootedApp:
         Parameters
         ----------
         _key : object
-            Value supplied for ``_key``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -78,7 +77,6 @@ class _BootedApp:
         Returns
         -------
         _DummyService
-            Value produced by the helper.
         """
         return _DummyService()
 
@@ -102,7 +100,6 @@ class _CapturingApp:
         Parameters
         ----------
         key : object
-            Value supplied for ``key``.
         *args : object
             Arguments passed to the wrapped callable.
         **kwargs : object
@@ -111,7 +108,6 @@ class _CapturingApp:
         Returns
         -------
         _DummyService
-            Value produced by the helper.
         """
         _CapturingApp.captured_key = key
         _CapturingApp.captured_args = args
@@ -120,8 +116,7 @@ class _CapturingApp:
 
 
 class _FacadeStateTestCase(TestCase):
-    """
-    Base case installing the facade class state around each test.
+    """Provide a base case installing the facade class state around each test.
 
     Subclasses declare the desired state through class attributes so that no
     test body has to mutate the shared facade globals itself.
@@ -130,7 +125,12 @@ class _FacadeStateTestCase(TestCase):
     application_double: type | None = None
 
     def setUp(self) -> None:
-        """Install isolated facade state and restore the previous class attributes."""
+        """Install isolated facade state and restore the previous class attributes.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.enterContext(
             patch.multiple(
@@ -157,6 +157,8 @@ class _FacadeStateTestCase(TestCase):
 
 
 class TestFacadeClassAttributes(_FacadeStateTestCase):
+    """Test facade class attributes."""
+
     def testFacadeExposesTheSharedStateAttributes(self) -> None:
         """
         Expose the pinned instance and application slots on the base class.
@@ -176,6 +178,8 @@ class TestFacadeClassAttributes(_FacadeStateTestCase):
 
 
 class TestFacadeGetFacadeAccessor(_FacadeStateTestCase):
+    """Test facade get facade accessor."""
+
     def testBaseClassRaisesNotImplementedErrorNamingTheClass(self) -> None:
         """
         Raise NotImplementedError naming the class that lacks an accessor.
@@ -233,6 +237,8 @@ class TestFacadeGetFacadeAccessor(_FacadeStateTestCase):
 
 
 class TestFacadeResolveWithoutBoot(_FacadeStateTestCase):
+    """Test facade resolve without boot."""
+
     application_double = _UnbootedApp
 
     async def testResolveRaisesRuntimeErrorHintingAtBoot(self) -> None:
@@ -268,6 +274,8 @@ class TestFacadeResolveWithoutBoot(_FacadeStateTestCase):
 
 
 class TestFacadeResolveWithBootedApplication(_FacadeStateTestCase):
+    """Test facade resolve with booted application."""
+
     application_double = _BootedApp
 
     async def testResolveReturnsTheServiceInstance(self) -> None:
@@ -327,6 +335,8 @@ class TestFacadeResolveWithBootedApplication(_FacadeStateTestCase):
 
 
 class TestFacadeResolveArgumentForwarding(_FacadeStateTestCase):
+    """Test facade resolve argument forwarding."""
+
     application_double = _CapturingApp
 
     async def testForwardsAccessorKeyAndArgumentsToMake(self) -> None:
@@ -351,6 +361,8 @@ class TestFacadeResolveArgumentForwarding(_FacadeStateTestCase):
 
 
 class TestFacadeLazyApplication(_FacadeStateTestCase):
+    """Test facade lazy application."""
+
     async def testResolveInitialisesTheSharedApplicationLazily(self) -> None:
         """
         Build the shared application on the first resolve without a cache.

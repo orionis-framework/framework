@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise redis rate limit integration."""
+
 import asyncio
 import multiprocessing
 import os

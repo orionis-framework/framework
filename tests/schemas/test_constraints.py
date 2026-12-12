@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.constraints``."""
+
 from orionis.schemas.constraints import (
     GreaterThan,
     GreaterThanOrEqual,
@@ -20,6 +22,7 @@ from orionis.test import TestCase
 
 class TestConstraints(TestCase):
     # ------------------------------------------------------------------ GreaterThan
+    """Test constraints."""
 
     def testGreaterThanStoresValue(self) -> None:
         """Instantiate GreaterThan and verify the value attribute.

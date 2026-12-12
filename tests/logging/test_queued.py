@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise queued logging."""
+
 import asyncio
 import logging
 import threading
@@ -33,6 +35,8 @@ class TestQueuedLogging(TestCase):
         seen = []
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``emit``."""
+
             def emit(self: Self, record: logging.LogRecord) -> None:
                 """
                 Exercise the configured sink behavior for an emitted record.
@@ -91,19 +95,19 @@ class TestQueuedLogging(TestCase):
         """
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``emit``."""
+
             def emit(self: Self, _record: logging.LogRecord) -> None:
-                """
-                Exercise the configured sink behavior for an emitted record.
+                """Exercise the configured sink behavior for an emitted record.
 
                 Parameters
                 ----------
                 _record : logging.LogRecord
                     Log record associated with the simulated sink failure.
 
-                Returns
-                -------
-                None
-                    No return value.
+                Raises
+                ------
+                OSError
                 """
                 error_msg = "unavailable"
                 raise OSError(error_msg)
@@ -204,6 +208,8 @@ class TestQueuedLogging(TestCase):
         closed = []
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``flush`` and ``close``."""
+
             def flush(self: Self) -> None:
                 """
                 Raise a flush failure while the test sink remains open.

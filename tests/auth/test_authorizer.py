@@ -21,7 +21,7 @@ from orionis.auth.contracts.context import IAuthenticationContext
 
 
 class _Identity:
-    """Identity double owning a fixed identifier."""
+    """Provide an identity double owning a fixed identifier."""
 
     __slots__ = ("identifier",)
 
@@ -31,7 +31,6 @@ class _Identity:
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
 
         Returns
         -------
@@ -46,7 +45,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "identifier"
 
@@ -56,7 +54,6 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
@@ -66,13 +63,12 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return ""
 
 
 class _StaticRepository:
-    """Permission repository double returning a fixed authorization."""
+    """Provide a permission repository double returning a fixed authorization."""
 
     __slots__ = ("permissions", "roles")
 
@@ -86,9 +82,7 @@ class _StaticRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
-            Value supplied for ``permissions``.
         roles : tuple[str, ...]
-            Value supplied for ``roles``.
 
         Returns
         -------
@@ -107,18 +101,16 @@ class _StaticRepository:
         Parameters
         ----------
         authorizable : object
-            Value supplied for ``authorizable``.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
-            Value produced by the helper.
         """
         return frozenset(self.permissions), frozenset(self.roles)
 
 
 class _StubApp:
-    """Application double building policies without a real container."""
+    """Provide an application double building policies without a real container."""
 
     __slots__ = ("built",)
 
@@ -138,19 +130,17 @@ class _StubApp:
         Parameters
         ----------
         target : type
-            Value supplied for ``target``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         self.built.append(target)
         return target()
 
 
 class _Post:
-    """Resource double owned by an identifier."""
+    """Provide a resource double owned by an identifier."""
 
     __slots__ = ("owner_id",)
 
@@ -160,7 +150,6 @@ class _Post:
         Parameters
         ----------
         owner_id : int
-            Value supplied for ``owner_id``.
 
         Returns
         -------
@@ -171,13 +160,13 @@ class _Post:
 
 
 class _Draft(_Post):
-    """Resource subclass used to exercise inherited policies."""
+    """Provide a resource subclass used to exercise inherited policies."""
 
     __slots__ = ()
 
 
 class _PostPolicy(Policy):
-    """Policy granting write access only to the owner of a post."""
+    """Provide a policy granting write access only to the owner of a post."""
 
     __slots__ = ()
 
@@ -187,14 +176,11 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         post : _Post
-            Value supplied for ``post``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return post.owner_id == identity.getAuthIdentifier()
 
@@ -204,14 +190,11 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         resource : object
-            Value supplied for ``resource``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return True
 
@@ -221,20 +204,17 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         post : _Post
-            Value supplied for ``post``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return True
 
 
 class _SuperPolicy(Policy):
-    """Policy granting everything through the ``before`` hook."""
+    """Provide a policy granting everything through the ``before`` hook."""
 
     __slots__ = ()
 
@@ -244,20 +224,17 @@ class _SuperPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         ability : str
-            Value supplied for ``ability``.
 
         Returns
         -------
         bool | None
-            Value produced by the helper.
         """
         return True
 
 
 class _DenyingPolicy(Policy):
-    """Policy denying everything through the ``before`` hook."""
+    """Provide a policy denying everything through the ``before`` hook."""
 
     __slots__ = ()
 
@@ -267,14 +244,11 @@ class _DenyingPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         ability : str
-            Value supplied for ``ability``.
 
         Returns
         -------
         bool | None
-            Value produced by the helper.
         """
         return False
 
@@ -284,14 +258,11 @@ class _DenyingPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         post : _Post
-            Value supplied for ``post``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return True
 
@@ -307,14 +278,11 @@ class _UnclearPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         post : _Post
-            Value supplied for ``post``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "denied"
 
@@ -330,7 +298,6 @@ class _InjectedPolicy(Policy):
         Parameters
         ----------
         context : IAuthenticationContext
-            Value supplied for ``context``.
 
         Returns
         -------
@@ -345,14 +312,11 @@ class _InjectedPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         post : _Post
-            Value supplied for ``post``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return (
             self.context.identifier() == post.owner_id
@@ -370,16 +334,12 @@ def authenticated(
     Parameters
     ----------
     permissions : tuple[str, ...]
-        Value supplied for ``permissions``.
     roles : tuple[str, ...]
-        Value supplied for ``roles``.
     abilities : tuple[str, ...] | None
-        Value supplied for ``abilities``.
 
     Returns
     -------
     AuthenticationContext
-        Value produced by the helper.
     """
     return AuthenticationContext(
         identity=_Identity(),
@@ -868,7 +828,6 @@ class TestAuthorizer(TestCase):
             Parameters
             ----------
             identifier : int
-                Value supplied for ``identifier``.
 
             Returns
             -------

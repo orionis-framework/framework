@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.translator``."""
+
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -22,17 +24,16 @@ _ENGLISH_SOURCE = (
 
 
 class _MissingRecorder:
-    """Missing-key handler double recording every invocation."""
+    """Provide a Missing-key handler double recording every invocation."""
 
     __slots__ = ("calls", "line")
 
     def __init__(self, line: str | None) -> None:
-        """Initialize the test helper.
+        """Initialize ``line`` and ``calls``.
 
         Parameters
         ----------
         line : str | None
-            Value supplied for ``line``.
 
         Returns
         -------

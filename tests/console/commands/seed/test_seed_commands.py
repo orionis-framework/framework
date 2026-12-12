@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise seeder commands."""
+
 import argparse
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.migrate.migrate import MigrateCommand

@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S102
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Compile a fixed postponed-annotation fixture in a temporary module namespace.
+"""Exercise ``orionis.queues.serializer``."""
+
 import sys
 from types import ModuleType
 from typing import ClassVar
@@ -32,6 +34,10 @@ class StateJob(BaseJob):
             Persistent user identity.
         data : object
             Primitive data used by serializer tests.
+
+        Returns
+        -------
+        None
         """
         self.user_id = user_id
         self.data = data
@@ -91,16 +97,17 @@ class BlockingJob(BaseJob):
     def handle(self) -> None:
         """Reject execution outside the asynchronous job contract.
 
-        Returns
-        -------
-        None
-            Raise a test-specific execution error.
+        Raises
+        ------
+        RuntimeError
         """
         message = "Synchronous jobs are not supported."
         raise RuntimeError(message)
 
 
 class TestJobSerializer(TestCase):
+    """Test ``JobSerializer``."""
+
     def testPostponedFieldAnnotationsPreserveInheritedState(self) -> None:
         """Resolve postponed fields and exclude ClassVar from persistent state.
 

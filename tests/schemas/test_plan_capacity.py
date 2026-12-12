@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise plan capacity."""
+
 import gc
 import weakref
 from typing import Self
@@ -10,7 +12,7 @@ from orionis.test import TestCase
 
 
 class TestPlanCapacity(TestCase):
-    """Bound class retention even when rules can reference schema types."""
+    """Exercise bound class retention even when rules can reference schema types."""
 
     def testEvictedDynamicSchemasAreCollectable(self: Self) -> None:
         """

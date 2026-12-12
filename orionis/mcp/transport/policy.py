@@ -1,14 +1,19 @@
 # ruff: noqa: TC001, TC003
 # Runtime endpoint contracts and dependency injection need these concrete annotations.
-"""Provide mcp transport operations.
-
-Includes ``McpProtocolResponse``, ``origin_allowed``, ``McpHttpPolicy``.
-"""
+"""Apply origin, authentication, and protocol error policies to MCP over HTTP."""
 
 from http import HTTPStatus
 from typing import ClassVar
 from collections.abc import Mapping
-from orionis.auth.exceptions import AuthenticationException, AuthorizationException
+from orionis.auth.context.functions import current_auth_context
+from orionis.auth.exceptions import (
+    AuthenticationException,
+    AuthorizationException,
+    JwtAuthenticationException,
+    JwtRefreshException,
+    JwtRequestException,
+    JwtStorageException,
+)
 from orionis.failure.runtime import capture_result
 from orionis.foundation.contracts.application import IApplication
 from orionis.http.adapters.response.streams import close_stream
@@ -39,7 +44,10 @@ _REPLACED_HEADERS = frozenset({"content-type", "content-length", "location"})
 """Replaced headers used by ``policy``."""
 _AUTHENTICATION_HEADERS = frozenset({"www-authenticate", "allow"})
 """Authentication headers used by ``policy``."""
-_EXCEPTION_STATUS = {
+_EXCEPTION_STATUS: dict[type[BaseException], HTTPStatus] = {
+    JwtRequestException: HTTPStatus.BAD_REQUEST,
+    JwtRefreshException: HTTPStatus.BAD_REQUEST,
+    JwtStorageException: HTTPStatus.SERVICE_UNAVAILABLE,
     AuthenticationException: HTTPStatus.UNAUTHORIZED,
     AuthorizationException: HTTPStatus.FORBIDDEN,
     RouteNotFound: HTTPStatus.NOT_FOUND,
@@ -49,7 +57,26 @@ _EXCEPTION_STATUS = {
     CSRFTokenMismatchException: HTTPStatus.FORBIDDEN,
     ValidationException: HTTPStatus.UNPROCESSABLE_ENTITY,
 }
-"""Exception status definitions used by ``policy``."""
+"""Map recognized framework failures to HTTP statuses for MCP clients."""
+
+
+def _exception_status(exception: BaseException) -> HTTPStatus:
+    """Select the most specific HTTP status known to the endpoint policy.
+
+    Parameters
+    ----------
+    exception : BaseException
+        Failure being classified or presented.
+
+    Returns
+    -------
+    http.HTTPStatus
+        Mapped status, or an internal server error for an unknown exception.
+    """
+    for ancestor in type(exception).__mro__:
+        if ancestor in _EXCEPTION_STATUS:
+            return _EXCEPTION_STATUS[ancestor]
+    return HTTPStatus.INTERNAL_SERVER_ERROR
 
 
 class McpProtocolResponse(Response):
@@ -249,13 +276,11 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         Returns
         -------
         bool
-            ``True`` for MCP protocol errors with status below 500 or for mapped
-            policy exception types, including subclasses; otherwise ``False``.
+            True for MCP protocol or mapped HTTP client errors, including subclasses.
         """
-        return (
-            isinstance(exception, McpProtocolException)
-            and exception.status < _SERVER_ERROR_START
-        ) or any(ancestor in _EXCEPTION_STATUS for ancestor in type(exception).__mro__)
+        if isinstance(exception, McpProtocolException):
+            return exception.status < _SERVER_ERROR_START
+        return _exception_status(exception) < _SERVER_ERROR_START
 
     async def exception(
         self,
@@ -263,7 +288,7 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         request: Request | TransportAdapter,
     ) -> Response:
         """
-        Report failures without calling the native HTML/debug presenter.
+        Report an HTTP failure and render its MCP response.
 
         Parameters
         ----------
@@ -275,7 +300,7 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         Returns
         -------
         orionis.http.Response
-            Result of the operation described above.
+            Encoded protocol error or HTTP error with the applicable bearer challenge.
         """
         del request
         await report(
@@ -291,8 +316,19 @@ class McpHttpPolicy(IHttpEndpointPolicy):
                 status_code=exception.status,
                 media_type=_JSON_MEDIA_TYPE,
             )
-        for ancestor in type(exception).__mro__:
-            status = _EXCEPTION_STATUS.get(ancestor)
-            if status is not None:
-                return _error(status)
-        return _error(HTTPStatus.INTERNAL_SERVER_ERROR)
+        response = _error(_exception_status(exception))
+        if isinstance(exception, JwtRequestException):
+            response.setHeader("WWW-Authenticate", 'Bearer error="invalid_request"')
+        elif isinstance(exception, JwtAuthenticationException):
+            response.setHeader("WWW-Authenticate", 'Bearer error="invalid_token"')
+        if isinstance(
+            exception,
+            (
+                JwtAuthenticationException,
+                JwtRefreshException,
+                JwtRequestException,
+                JwtStorageException,
+            ),
+        ) or current_auth_context().guard == "jwt":
+            response.setHeader("Cache-Control", "no-store, private")
+        return response

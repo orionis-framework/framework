@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.file``."""
+
 from __future__ import annotations
 import hashlib
 import tempfile
@@ -42,6 +44,8 @@ async def chunk_stream(chunks: tuple[bytes, ...]) -> AsyncIterator[bytes]:
 
 
 class TestFilePath(TestCase):
+    """Test file path."""
+
     def setUp(self) -> None:
         """Build a driver-backed file factory before each test.
 
@@ -107,6 +111,8 @@ class TestFilePath(TestCase):
 
 
 class TestFileContent(TestCase):
+    """Test file content."""
+
     def setUp(self) -> None:
         """Build a disk over a fresh memory driver before each test.
 
@@ -281,6 +287,8 @@ class TestFileContent(TestCase):
 
 
 class TestFileRelocation(TestCase):
+    """Test file relocation."""
+
     def setUp(self) -> None:
         """Build a disk over a fresh memory driver before each test.
 
@@ -415,6 +423,8 @@ class TestFileRelocation(TestCase):
 
 
 class TestFileMetadata(TestCase):
+    """Test file metadata."""
+
     def setUp(self) -> None:
         """Build a public disk over a fresh memory driver.
 

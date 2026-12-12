@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, S704
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise default response cache."""
+
 from __future__ import annotations
 import asyncio
 import json
@@ -18,6 +20,8 @@ if TYPE_CHECKING:
 
 
 class _DefaultFixture:
+    """Expose configuration and maintenance status to the kernel."""
+
     __slots__ = ("basePath", "directory", "settings")
 
     def __init__(self, directory: Path) -> None:
@@ -90,6 +94,8 @@ class _DefaultFixture:
 
 
 class _Request:
+    """Provide ``wantsJson`` on the ``_Request`` fixture."""
+
     __slots__ = ("wants_json",)
 
     def __init__(self, *, wants_json: bool) -> None:
@@ -131,12 +137,10 @@ class _RecordingEngine:
         Parameters
         ----------
         content : str
-            Value supplied for ``content``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.content = content
         self.calls: list[tuple[str, dict[str, object]]] = []
@@ -147,14 +151,11 @@ class _RecordingEngine:
         Parameters
         ----------
         template : str
-            Value supplied for ``template``.
         context : dict[str, object]
-            Value supplied for ``context``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         self.calls.append((template, context))
         return self.content
@@ -169,12 +170,10 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         content : bytes
-            Value supplied for ``content``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         super().__init__(convert_charrefs=True)
         self.tags: list[str] = []
@@ -197,14 +196,11 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         tag : str
-            Value supplied for ``tag``.
         attrs : list[tuple[str, str | None]]
-            Value supplied for ``attrs``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.tags.append(tag)
         classes = (dict(attrs).get("class") or "").split()
@@ -221,12 +217,10 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         tag : str
-            Value supplied for ``tag``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         if tag in {"div", "p"}:
             self._in_description = False
@@ -241,12 +235,10 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         data : str
-            Value supplied for ``data``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         if self._in_description:
             self.description.append(data)
@@ -280,6 +272,8 @@ def _defaults(directory: Path) -> DefaultResponses:
 
 
 class TestDefaultResponseCache(TestCase):
+    """Test default response cache."""
+
     async def testHealthResponseReadsCurrentMaintenanceState(self) -> None:
         """Report maintenance changes made after the response service boots.
 

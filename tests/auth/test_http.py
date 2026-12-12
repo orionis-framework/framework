@@ -81,14 +81,11 @@ async def identity_handler(
     Parameters
     ----------
     auth : IAuthManager
-        Value supplied for ``auth``.
     context : IAuthenticationContext
-        Value supplied for ``context``.
 
     Returns
     -------
     dict[str, object]
-        Value produced by the helper.
     """
     return {
         "identity": auth.identifier(),
@@ -109,16 +106,12 @@ async def concurrent_handler(
     Parameters
     ----------
     auth : IAuthManager
-        Value supplied for ``auth``.
     rendezvous : _Rendezvous
-        Value supplied for ``rendezvous``.
     context : IAuthenticationContext
-        Value supplied for ``context``.
 
     Returns
     -------
     dict[str, object]
-        Value produced by the helper.
     """
     before = auth.identifier()
     await rendezvous.barrier.wait()
@@ -135,12 +128,10 @@ async def logout_handler(auth: IAuthManager) -> Response:
     Parameters
     ----------
     auth : IAuthManager
-        Value supplied for ``auth``.
 
     Returns
     -------
     Response
-        Value produced by the helper.
     """
     await auth.logout()
     return Response(status_code=204)
@@ -157,7 +148,6 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         directory : Path
-            Value supplied for ``directory``.
 
         Returns
         -------
@@ -178,12 +168,10 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         target : type
-            Value supplied for ``target``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         if target in self.builds:
             return self.builds[target]
@@ -195,14 +183,12 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         target : object
-            Value supplied for ``target``.
         **kwargs : object
             Arguments forwarded to the wrapped callable.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return await self.container.invoke(target, **kwargs)
 
@@ -212,14 +198,11 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         abstract : type
-            Value supplied for ``abstract``.
         instance : object
-            Value supplied for ``instance``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return self.container.instance(abstract, instance)
 
@@ -229,7 +212,6 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         ScopeManager
-            Value produced by the helper.
         """
         scope = self.container.beginScope()
         self.scopes.append(scope)
@@ -241,7 +223,6 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return False
 
@@ -251,7 +232,6 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return False
 
@@ -279,9 +259,7 @@ class _HttpCatch:
         Parameters
         ----------
         responses : object
-            Value supplied for ``responses``.
         application : object
-            Value supplied for ``application``.
 
         Returns
         -------
@@ -296,14 +274,11 @@ class _HttpCatch:
         Parameters
         ----------
         exc : Exception
-            Value supplied for ``exc``.
         request : object
-            Value supplied for ``request``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         handling = await self.handler.handleFailure(exc, FailureContext(flow="http"))
         return await handling.present(flow="http", request=request)
@@ -337,11 +312,8 @@ class _RsgiProtocol:
         Parameters
         ----------
         status : int
-            Value supplied for ``status``.
         headers : list[tuple[str, str]]
-            Value supplied for ``headers``.
         body : bytes
-            Value supplied for ``body``.
 
         Returns
         -------
@@ -360,16 +332,12 @@ def route(path: str, function: str, *, web: bool = False) -> CompiledRoute:
     Parameters
     ----------
     path : str
-        Value supplied for ``path``.
     function : str
-        Value supplied for ``function``.
     web : bool
-        Value supplied for ``web``.
 
     Returns
     -------
     CompiledRoute
-        Value produced by the helper.
     """
     guard = AuthenticateSessionMiddleware if web else AuthenticateTokenMiddleware
     middleware = (guard,) if path == "/logout" else (guard, _CanView)
@@ -473,16 +441,12 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
         headers : list[tuple[bytes, bytes]] | None
-            Value supplied for ``headers``.
         method : str
-            Value supplied for ``method``.
 
         Returns
         -------
         tuple[int, dict[str, object], list[tuple[bytes, bytes]]]
-            Value produced by the helper.
         """
         messages: list[dict] = []
 
@@ -492,7 +456,6 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
             Returns
             -------
             dict
-                Value produced by the helper.
             """
             return {"type": "http.request", "body": b"", "more_body": False}
 
@@ -502,7 +465,6 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
             Parameters
             ----------
             message : dict
-                Value supplied for ``message``.
 
             Returns
             -------

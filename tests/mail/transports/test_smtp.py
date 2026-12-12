@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.transports.smtp``."""
+
 import asyncio
 import smtplib
 import ssl
@@ -55,12 +57,11 @@ class SmtpBoundary:
     )
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``clients`` and ``close_error``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.clients: list[RecordingClient] = []
         self.close_error = False
@@ -80,12 +81,10 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
-            Value supplied for ``timeout``.
 
         Returns
         -------
         RecordingClient
-            Value produced by the helper.
         """
         return self._create(timeout, None)
 
@@ -100,14 +99,11 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
-            Value supplied for ``timeout``.
         context : ssl.SSLContext
-            Value supplied for ``context``.
 
         Returns
         -------
         RecordingClient
-            Value produced by the helper.
         """
         return self._create(timeout, context)
 
@@ -121,14 +117,11 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
-            Value supplied for ``timeout``.
         context : ssl.SSLContext | None
-            Value supplied for ``context``.
 
         Returns
         -------
         RecordingClient
-            Value produced by the helper.
         """
         connection = RecordingClient(self, timeout, context)
         self.clients.append(connection)
@@ -146,21 +139,17 @@ class RecordingClient:
         timeout: int | None,
         context: ssl.SSLContext | None,
     ) -> None:
-        """Initialize the test helper.
+        """Initialize ``boundary`` and ``timeout``.
 
         Parameters
         ----------
         boundary : SmtpBoundary
-            Value supplied for ``boundary``.
         timeout : int | None
-            Value supplied for ``timeout``.
         context : ssl.SSLContext | None
-            Value supplied for ``context``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.boundary = boundary
         self.timeout = timeout
@@ -174,14 +163,12 @@ class RecordingClient:
         Parameters
         ----------
         action : str
-            Value supplied for ``action``.
         *values : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -198,14 +185,11 @@ class RecordingClient:
         Parameters
         ----------
         host : str
-            Value supplied for ``host``.
         port : int
-            Value supplied for ``port``.
 
         Returns
         -------
         tuple[int, bytes]
-            Value produced by the helper.
         """
         self._record("connect", host, port)
         return self.boundary.status, b"welcome"
@@ -216,7 +200,6 @@ class RecordingClient:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._record("ehlo")
 
@@ -229,12 +212,10 @@ class RecordingClient:
         Parameters
         ----------
         context : ssl.SSLContext
-            Value supplied for ``context``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._record("starttls", context)
 
@@ -244,14 +225,11 @@ class RecordingClient:
         Parameters
         ----------
         username : str
-            Value supplied for ``username``.
         password : str
-            Value supplied for ``password``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._record("login", username, password)
 
@@ -261,12 +239,10 @@ class RecordingClient:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return name in self.boundary.extensions
 
@@ -286,18 +262,13 @@ class RecordingClient:
         Parameters
         ----------
         sender : str
-            Value supplied for ``sender``.
         recipients : tuple[str, ...]
-            Value supplied for ``recipients``.
         payload : bytes
-            Value supplied for ``payload``.
         mail_options : list[str]
-            Value supplied for ``mail_options``.
 
         Returns
         -------
         Mapping[str, tuple[int, bytes]]
-            Value produced by the helper.
 
         Raises
         ------
@@ -317,7 +288,6 @@ class RecordingClient:
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -332,13 +302,14 @@ class RecordingClient:
 
 
 class TestSmtpTransport(TestCase):
+    """Test ``SmtpTransport``."""
+
     def setUp(self) -> None:
         """Replace only the SMTP boundary, keeping real protocol errors.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.original = smtp_module.smtplib
         self.boundary = SmtpBoundary()
@@ -355,7 +326,6 @@ class TestSmtpTransport(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.boundary.release.set()
         smtp_module.smtplib = self.original
@@ -371,7 +341,6 @@ class TestSmtpTransport(TestCase):
         Returns
         -------
         SmtpTransport
-            Value produced by the helper.
         """
         return SmtpTransport(
             SmtpSettings.fromConfig(

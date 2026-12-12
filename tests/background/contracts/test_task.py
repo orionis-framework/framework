@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.background.contracts.task``."""
+
 import inspect
 from orionis.background.contracts.task import IBackgroundTask
 from orionis.background.task import BackgroundTask
@@ -30,18 +32,28 @@ def parameter_names(owner: type, method: str) -> list[str]:
 
 
 class _IncompleteTask(IBackgroundTask):
-    """Contract implementation that leaves the run method abstract."""
+    """Provide a contract implementation that leaves the run method abstract."""
 
 
 class _MinimalTask(IBackgroundTask):
-    """Smallest possible implementation of the background task contract."""
+    """Provide a smallest possible implementation of the background task contract."""
 
     def __init__(self) -> None:
-        """Initialise the execution log."""
+        """Initialise the execution log.
+
+        Returns
+        -------
+        None
+        """
         self.executions: list[str] = []
 
     async def run(self) -> None:
-        """Record a single execution of the task."""
+        """Record a single execution of the task.
+
+        Returns
+        -------
+        None
+        """
         self.executions.append("ran")
 
 
@@ -54,6 +66,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that implementers know the complete set of methods they
         are required to provide.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(IBackgroundTask.__abstractmethods__, _ABSTRACT_METHODS)
 
@@ -63,6 +78,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that callers can await the contract method without
         inspecting the concrete implementation.
 
+        Returns
+        -------
+        None
         """
         self.assertTrue(inspect.iscoroutinefunction(IBackgroundTask.run))
 
@@ -72,6 +90,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that implementations declaring slots do not gain an
         instance dictionary through the contract.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(IBackgroundTask.__slots__, ())
 
@@ -81,6 +102,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that the contract stays abstract and cannot be used as a
         concrete task by mistake.
 
+        Returns
+        -------
+        None
         """
         with self.assertRaises(TypeError):
             IBackgroundTask()  # type: ignore[abstract]
@@ -91,6 +115,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that the abstract machinery keeps incomplete task
         implementations out of the system.
 
+        Returns
+        -------
+        None
         """
         with self.assertRaises(TypeError):
             _IncompleteTask()  # type: ignore[abstract]
@@ -101,6 +128,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that implementing the single abstract method is enough
         to obtain a usable background task.
 
+        Returns
+        -------
+        None
         """
         task = _MinimalTask()
 
@@ -113,6 +143,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that both concrete classes are substitutable wherever
         the contract is required.
 
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(BackgroundTask, IBackgroundTask))
         self.assertTrue(issubclass(BackgroundTasks, IBackgroundTask))
@@ -123,6 +156,9 @@ class TestBackgroundTaskContract(TestCase):
         Validates that the shipped task exposes the run method with the
         parameters declared by the interface.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(
             parameter_names(BackgroundTask, "run"),

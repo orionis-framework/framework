@@ -25,7 +25,7 @@ que imponga restricciones únicas; en caso contrario, su constructor lanza
 `orionis.database.QueryException`. En un despliegue puedes preparar la tabla:
 
 ```shell
-python reactor session:migrate
+orionis session:migrate
 ```
 
 El comando llama a `await DatabaseSessionStore.migrate()` para crear la tabla

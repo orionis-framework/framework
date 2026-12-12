@@ -1,10 +1,14 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.relations.has_one``."""
+
 from __future__ import annotations
 import tests.orm.relations.test_mixin as relation_fixtures
 
 
 class TestHasOneRelation(relation_fixtures._RelationsTestCase):
+    """Test has one relation."""
+
     async def testAwaitShortcutReturnsModelOrNone(self) -> None:
         """Await a hasOne relationship directly, returning a single model.
 

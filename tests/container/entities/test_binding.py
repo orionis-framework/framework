@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.entities.binding``."""
+
 from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from orionis.container.entities.binding import Binding
@@ -11,6 +13,7 @@ class TestBinding(TestCase):
     # ------------------------------------------------------------------
     # Instantiation — default values
     # ------------------------------------------------------------------
+    """Test ``Binding``."""
 
     def testDefaultInstantiationAllNoneFields(self) -> None:
         """
@@ -47,7 +50,8 @@ class TestBinding(TestCase):
         """
 
         class IService:
-            pass
+            """Identify the contract stored on the binding."""
+
 
         binding = Binding(contract=IService)
         self.assertIs(binding.contract, IService)
@@ -63,7 +67,8 @@ class TestBinding(TestCase):
         """
 
         class ServiceImpl:
-            pass
+            """Identify the concrete implementation stored on the binding."""
+
 
         binding = Binding(concrete=ServiceImpl)
         self.assertIs(binding.concrete, ServiceImpl)
@@ -120,10 +125,12 @@ class TestBinding(TestCase):
         """
 
         class IFoo:
-            pass
+            """Supply the contract for a fully populated binding."""
+
 
         class FooImpl(IFoo):
-            pass
+            """Derive ``FooImpl`` from ``IFoo``."""
+
 
         instance = FooImpl()
         binding = Binding(
@@ -221,7 +228,8 @@ class TestBinding(TestCase):
         """
 
         class Svc:
-            pass
+            """Share one service type between the two bindings being compared."""
+
 
         b1 = Binding(contract=Svc, lifetime=Lifetime.SINGLETON, alias="svc")
         b2 = Binding(contract=Svc, lifetime=Lifetime.SINGLETON, alias="svc")

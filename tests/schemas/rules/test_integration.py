@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema annotations resolve these imports at runtime.
 
+"""Exercise integration."""
+
 from datetime import datetime
 from inspect import iscoroutinefunction
 from orionis.schemas import Schema
@@ -25,6 +27,8 @@ _UUID_V4 = "9f8c1e2a-4b3d-4c5e-8a9b-0c1d2e3f4a5b"
 
 
 class _Registration(Schema):
+    """Declare ``terms``, ``ident`` and ``host`` as schema fields."""
+
     terms: Field[str, Accepted()]
     ident: Field[str, Uuid(4)]
     host: Field[str, IpAddress()]
@@ -36,6 +40,8 @@ class _Registration(Schema):
 
 
 class _Booking(Schema):
+    """Declare ``start`` and ``end`` as schema fields."""
+
     start: datetime
     end: Field[datetime, After("start", message="End must follow start.")]
 
@@ -69,6 +75,8 @@ def _payload(**overrides: object) -> dict:
 
 
 class TestRulesThroughValidator(TestCase):
+    """Test rules through validator."""
+
     async def testValidPayloadIsDecoded(self) -> None:
         """Return a typed instance when every custom rule passes.
 
@@ -171,6 +179,8 @@ class TestRulesThroughValidator(TestCase):
 
 
 class TestRuleExports(TestCase):
+    """Test rule exports."""
+
     def testEveryBundledRuleHasOnlyAsyncEnforcement(self) -> None:
         """
         Require the same single asynchronous contract for every public rule.

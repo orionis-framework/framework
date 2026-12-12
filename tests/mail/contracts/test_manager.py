@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.contracts.manager``."""
+
 import inspect
 import typing
 from orionis.mail.contracts.manager import IMailManager
@@ -26,6 +28,8 @@ _EXPECTED_SURFACE = frozenset(
 
 
 class TestIMailManagerContract(TestCase):
+    """Test i mail manager contract."""
+
     def testDeclaresTheDocumentedPublicSurface(self) -> None:
         """Declare exactly the documented composition and delivery operations.
 

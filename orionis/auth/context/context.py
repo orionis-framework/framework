@@ -203,13 +203,12 @@ class AuthenticationContext(IAuthenticationContext):
     @property
     def credentialId(self) -> object | None:
         """
-        Return the identifier of the credential that authenticated.
+        Return the credential identifier recorded by the active guard.
 
         Returns
         -------
         object | None
-            Identifier of the revocable credential, or ``None`` when the
-            guard uses none.
+            Personal token row ID, JWT ``jti``, or ``None`` for guests and sessions.
         """
         return self.__credential_id if self.__isCurrent() else None
 

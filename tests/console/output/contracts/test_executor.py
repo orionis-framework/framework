@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.contracts.executor``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.output.contracts.executor import IExecutor
@@ -11,6 +13,7 @@ class TestIExecutorContract(TestCase):
     # ------------------------------------------------------------------ #
     #  Abstract class characteristics                                    #
     # ------------------------------------------------------------------ #
+    """Test i executor contract."""
 
     def testIsAbstractClass(self) -> None:
         """Verify that IExecutor is an abstract class.

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.contracts.kernel``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.contracts.kernel import IKernelCLI
@@ -11,6 +13,7 @@ class TestIKernelCLIContract(TestCase):
     # ------------------------------------------------------------------ #
     #  Abstract structure                                                #
     # ------------------------------------------------------------------ #
+    """Test i kernel CLI contract."""
 
     def testIKernelCLIIsAbstractClass(self) -> None:
         """Test that IKernelCLI is an abstract base class.

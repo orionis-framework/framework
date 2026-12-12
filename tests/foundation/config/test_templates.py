@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise configuration templates."""
+
 import ast
 import logging
 import os
@@ -24,6 +26,8 @@ from tests.foundation.config.test_environment import (
 
 
 class TestConfigurationTemplates(ConfigurationTestCase):
+    """Test configuration templates."""
+
     def _environmentKeys(
         self,
         filename: str,

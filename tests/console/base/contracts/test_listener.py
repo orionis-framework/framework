@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.contracts.listener``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestIBaseTaskListener(TestCase):
+    """Test ``IBaseTaskListener``."""
+
     def testIsAbstractClass(self) -> None:
         """
         Verify that IBaseTaskListener is an abstract class.

@@ -1,9 +1,11 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise model regressions."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import get_type_hints
+from typing import NoReturn, get_type_hints
 
 from orionis.database.connection import Connection
 from orionis.database.connection_manager import ConnectionManager
@@ -21,7 +23,7 @@ from tests.orm.test_state import _ComparisonGuard, _Record
 class _Uncopyable:
     """Expose a user value whose snapshot cannot be copied."""
 
-    def __deepcopy__(self, memo: dict[int, object]) -> object:
+    def __deepcopy__(self, memo: dict[int, object]) -> NoReturn:
         """Reject copying independently of the caller's snapshot state.
 
         Parameters
@@ -31,8 +33,8 @@ class _Uncopyable:
 
         Returns
         -------
-        object
-            No value because copying always fails.
+        NoReturn
+            Copying this sentinel always raises an exception.
 
         Raises
         ------
@@ -92,13 +94,19 @@ class TestModelRegressions(TestCase):
         original_name = declaration.name
 
         class _First(Model):
+            """Reuse the same column declaration on the first model."""
+
             first = declaration
 
         class _Abstract(Model):
+            """Bind the shared column declaration on an abstract model."""
+
             __abstract__ = True
             deferred = declaration
 
         class _Second(_Abstract):
+            """Derive ``_Second`` from ``_Abstract``."""
+
             second = declaration
 
         self.assertEqual(_First.__meta__.columns["first"].name, "first")
@@ -119,6 +127,8 @@ class TestModelRegressions(TestCase):
         self.addAsyncCleanup(connection.disconnect)
 
         class _Observed(Model):
+            """Observe write events when the target row is missing."""
+
             id = Integer().primary().autoIncrement()
             name = String()
             deleted_at = DateTime().nullable()

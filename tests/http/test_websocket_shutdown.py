@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise web socket shutdown."""
+
 import asyncio
 from orionis.http.routes.exceptions.route_not_found import RouteNotFound
 from orionis.http.routes.fluent import FluentRoute

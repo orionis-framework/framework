@@ -74,7 +74,12 @@ class TestSchemaCoreRegressions(TestCase):
     """Protect validation boundaries and release discarded dynamic declarations."""
 
     async def testNativePayloadContainersRevalidateExistingChildren(self) -> None:
-        """Reject mutated child instances even when the root is an input mapping."""
+        """Reject mutated child instances even when the root is an input mapping.
+
+        Returns
+        -------
+        None
+        """
         child = _PositiveChild(2)
         child.amount = -1
         for payload, schema, field in (
@@ -118,7 +123,12 @@ class TestSchemaCoreRegressions(TestCase):
         )
 
     async def testExplicitAnnotationNamespacesCompileConstraints(self) -> None:
-        """Apply native constraints to classes created from explicit annotations."""
+        """Apply native constraints to classes created from explicit annotations.
+
+        Returns
+        -------
+        None
+        """
         schema = SchemaMeta(
             "ExplicitConstraintSchema",
             (Schema,),
@@ -132,7 +142,12 @@ class TestSchemaCoreRegressions(TestCase):
             await Validator.validate({"amount": 0}, schema)
 
     async def testFutureAnnotationModeCompilesConstraints(self) -> None:
-        """Apply constraints when a Python 3.14 module requests string annotations."""
+        """Apply constraints when a Python 3.14 module requests string annotations.
+
+        Returns
+        -------
+        None
+        """
         namespace = {"__name__": __name__, "Schema": Schema}
         source = (
             "from __future__ import annotations\n"
@@ -149,7 +164,12 @@ class TestSchemaCoreRegressions(TestCase):
             await Validator.validate({"amount": 0}, schema)
 
     def testCoreAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve runtime-facing metadata and validation signatures completely."""
+        """Resolve runtime-facing metadata and validation signatures completely.
+
+        Returns
+        -------
+        None
+        """
         for function in (
             SchemaMeta._wrap,
             MetaCompiler.compile,
@@ -160,7 +180,12 @@ class TestSchemaCoreRegressions(TestCase):
                 self.assertIn("return", get_type_hints(function))
 
     def testInstancePlansReleaseDiscardedStructClasses(self) -> None:
-        """Release temporary struct types after their instances are expanded."""
+        """Release temporary struct types after their instances are expanded.
+
+        Returns
+        -------
+        None
+        """
         references = []
         for index in range(40):
             schema = msgspec.defstruct(f"TemporaryPayload{index}", [("amount", int)])
@@ -171,7 +196,12 @@ class TestSchemaCoreRegressions(TestCase):
         self.assertFalse(any(reference() is not None for reference in references))
 
     def testConstraintPlansBoundDiscardedAnnotationRetention(self) -> None:
-        """Bound metadata retention after more declarations than cache capacity."""
+        """Bound metadata retention after more declarations than cache capacity.
+
+        Returns
+        -------
+        None
+        """
         references = []
         for index in range(1100):
             # Keep sampled aliases distinct from live declarations in other tests.
@@ -186,7 +216,12 @@ class TestSchemaCoreRegressions(TestCase):
         )
 
     def testLocalMessagesDoNotRetainDiscardedAnnotationsGlobally(self) -> None:
-        """Keep messages with their annotations without an unbounded registry."""
+        """Keep messages with their annotations without an unbounded registry.
+
+        Returns
+        -------
+        None
+        """
         references = []
         for index in range(1100):
             annotation = register_messages(int, {"type": f"Message {index}"})

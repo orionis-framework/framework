@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.handlers.monthly_suffix_resolver``."""
+
 from datetime import UTC, datetime, time
 from orionis.logging.handlers.monthly_suffix_resolver import MonthlySuffixResolver
 from orionis.test import TestCase
@@ -11,12 +13,10 @@ def _make_resolver(at_time: time | None = None) -> MonthlySuffixResolver:
     Parameters
     ----------
     at_time : time | None
-        Value supplied for ``at_time``.
 
     Returns
     -------
     MonthlySuffixResolver
-        Value produced by the helper.
     """
     resolver = MonthlySuffixResolver(at_time=at_time)
     resolver.tz = UTC
@@ -24,6 +24,8 @@ def _make_resolver(at_time: time | None = None) -> MonthlySuffixResolver:
 
 
 class TestMonthlySuffixResolverSuffix(TestCase):
+    """Test monthly suffix resolver suffix."""
+
     def testSuffixUsesTheMonthlyPattern(self) -> None:
         """Build the suffix from the year and month of the given datetime.
 
@@ -52,6 +54,8 @@ class TestMonthlySuffixResolverSuffix(TestCase):
 
 
 class TestMonthlySuffixResolverRotation(TestCase):
+    """Test monthly suffix resolver rotation."""
+
     def testDefaultRotationTimeIsMidnight(self) -> None:
         """Rotate at midnight when no time is configured.
 

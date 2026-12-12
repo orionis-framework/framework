@@ -24,7 +24,12 @@ class TestLoggingHandlerRegressions(TestCase):
     """Check handler behavior using owned files and deterministic suffixes."""
 
     def setUp(self) -> None:
-        """Create a directory owned exclusively by this test."""
+        """Create a directory owned exclusively by this test.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self._root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
@@ -54,7 +59,12 @@ class TestLoggingHandlerRegressions(TestCase):
         return handler
 
     def testCountsByteOrderMarksOnlyWhenWritten(self) -> None:
-        """Track actual bytes after repeated writes with a byte-order-mark codec."""
+        """Track actual bytes after repeated writes with a byte-order-mark codec.
+
+        Returns
+        -------
+        None
+        """
         for encoding in ("utf-16", "utf-32", "utf-8-sig"):
             with self.subTest(encoding=encoding):
                 handler = self._handler(encoding)
@@ -67,7 +77,12 @@ class TestLoggingHandlerRegressions(TestCase):
                 self.assertEqual(path.read_text(encoding=encoding), "first\nsecond\n")
 
     def testPreservesTheNewestArchiveWhenItsPlainSiblingExpires(self) -> None:
-        """Remove only retention candidates without deleting a retained sibling."""
+        """Remove only retention candidates without deleting a retained sibling.
+
+        Returns
+        -------
+        None
+        """
         plain = self._root / "log_fixed.log"
         plain.write_text("older", encoding="utf-8")
         archive = self._root / "log_fixed.log.gz"
@@ -82,7 +97,12 @@ class TestLoggingHandlerRegressions(TestCase):
         self.assertFalse(plain.exists())
 
     def testPreservesExistingArchiveWhenCompressionFails(self) -> None:
-        """Keep prior compressed content when a replacement cannot complete."""
+        """Keep prior compressed content when a replacement cannot complete.
+
+        Returns
+        -------
+        None
+        """
         source = self._root / "collision.log"
         source.write_bytes(b"new content")
         archive = self._root / "collision.log.gz"
@@ -100,7 +120,12 @@ class TestLoggingHandlerRegressions(TestCase):
         self.assertEqual(source.read_bytes(), b"new content")
 
     def testResolvesHandlerAnnotations(self) -> None:
-        """Resolve runtime types used by handler factories and callbacks."""
+        """Resolve runtime types used by handler factories and callbacks.
+
+        Returns
+        -------
+        None
+        """
         for function, parameter, expected in (
             (AdvancedRotatingFileHandler.__init__, "suffix_resolver", SuffixResolver),
             (RotatingHandlerFactory.createHandler, "return", logging.Handler | None),

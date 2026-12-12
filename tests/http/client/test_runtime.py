@@ -15,6 +15,7 @@ import subprocess
 import sys
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Never
 from granian.server import embed
@@ -29,6 +30,7 @@ from orionis.http.client.exceptions import HttpCapacityException, HttpClosedExce
 from orionis.http.client.runtime import HttpRuntime, runtime_for
 from orionis.support.facades.http import Http
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 from tests.foundation.test_application_async import _AsyncCall
 from tests.foundation.test_application_lifecycle import make_application
 from tests.foundation.test_failure_lifecycle import reporting_application
@@ -50,31 +52,32 @@ class _ProbeTransport(IHttpTransport):
     """
 
     def __init__(self, close: Callable[[], Awaitable[None]]) -> None:
-        """
-        Bind the assertion or barrier to run during transport teardown.
+        """Bind the assertion or barrier to run during transport teardown.
 
         Parameters
         ----------
         close : Callable[[], Awaitable[None]]
             Callback controlling the transport's final release.
+
+        Returns
+        -------
+        None
         """
         self.close = close
 
     def open(
         self, _request: PreparedRequest,
     ) -> AbstractAsyncContextManager[TransportResponse]:
-        """
-        Detect accidental network attempts during a resource ownership test.
+        """Detect accidental network attempts during a resource ownership test.
 
         Parameters
         ----------
         _request : PreparedRequest
             Prepared request for this attempt.
 
-        Returns
-        -------
-        AbstractAsyncContextManager[TransportResponse]
-            Context owning the response stream and its release.
+        Raises
+        ------
+        AssertionError
         """
         message = "Unexpected exchange in an ownership test."
         raise AssertionError(message)
@@ -445,20 +448,22 @@ class TestHttpRuntime(TestCase):
             -------
             str
             """
-            return subprocess.check_output(
-                [
-                    sys.executable,
-                    "-B",
-                    "-c",
-                    (
-                        "from tests.http.client.test_runtime import process_probe; "
-                        "process_probe()"
-                    ),
-                ],
-                text=True,
-                timeout=30,
-                cwd=Path(__file__).resolve().parents[3],
-            )
+            with TemporaryDirectory() as directory:
+                return subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-c",
+                        (
+                            "from tests.http.client.test_runtime import process_probe; "
+                            "process_probe()"
+                        ),
+                    ],
+                    text=True,
+                    timeout=30,
+                    cwd=directory,
+                    env=checkout_environment(),
+                )
 
         first, second = await asyncio.gather(
             asyncio.to_thread(worker),
@@ -509,8 +514,7 @@ class TestHttpRuntime(TestCase):
             return _ProbeTransport(close)
 
         async def perform(*, hold: bool = False, fake: bool = False) -> None:
-            """
-            Run either a real or simulated send under the one-connection limit.
+            """Run either a real or simulated send under the one-connection limit.
 
             Parameters
             ----------
@@ -518,18 +522,25 @@ class TestHttpRuntime(TestCase):
                 Whether the operation waits at the test barrier.
             fake : bool
                 Whether to use the in-memory response path.
+
+            Returns
+            -------
+            None
             """
             request = runtime.reserve(4, 4, 1)
             try:
 
                 async def exchange(access: Accessor) -> None:
-                    """
-                    Hold the response and allocate a transport only for real traffic.
+                    """Hold the response and allocate a transport only for real traffic.
 
                     Parameters
                     ----------
                     access : Accessor
                         Accessor for the admitted test transport.
+
+                    Returns
+                    -------
+                    None
                     """
                     if not fake:
                         await access(factory)
@@ -578,25 +589,31 @@ class TestHttpRuntime(TestCase):
         finish = asyncio.Event()
 
         async def attempt(*, block: bool) -> None:
-            """
-            Reserve and execute one temporary send against a one-socket budget.
+            """Reserve and execute one temporary send against a one-socket budget.
 
             Parameters
             ----------
             block : bool
                 Whether to pause the test operation at the barrier.
+
+            Returns
+            -------
+            None
             """
             slot = runtime.reserve(4, 4, 1)
             try:
 
                 async def exchange(access: Accessor) -> None:
-                    """
-                    Wait at the response barrier when the first attempt owns the socket.
+                    """Hold the socket at the first response barrier.
 
                     Parameters
                     ----------
                     access : Accessor
                         Accessor for the admitted test transport.
+
+                    Returns
+                    -------
+                    None
                     """
                     await access(spy.create)
                     if block:
@@ -704,12 +721,11 @@ class TestHttpRuntime(TestCase):
         closes = []
 
         async def close() -> None:
-            """
-            Record the failed cleanup before surfacing its error.
+            """Record the failed cleanup before surfacing its error.
 
-            Returns
-            -------
-            None
+            Raises
+            ------
+            OSError
             """
             closes.append(None)
             message = "close failed"
@@ -835,13 +851,16 @@ class TestHttpRuntimeEntries(TestCase):
             return {"type": "lifespan.shutdown"}
 
         async def acknowledge(message: dict[str, str]) -> None:
-            """
-            Check that the worker closed its pool before acknowledging shutdown.
+            """Check that the worker closed its pool before acknowledging shutdown.
 
             Parameters
             ----------
             message : dict[str, str]
                 ASGI message emitted by the application.
+
+            Returns
+            -------
+            None
             """
             messages.append(message["type"])
             if message["type"] == "lifespan.startup.complete":
@@ -850,13 +869,16 @@ class TestHttpRuntimeEntries(TestCase):
                 self.assertEqual(spy.created, spy.closed)
 
         async def shutdown(**_kwargs: object) -> None:
-            """
-            Make a final outbound call from the command or worker shutdown hook.
+            """Make a final outbound call from the command or worker shutdown hook.
 
             Parameters
             ----------
             **_kwargs : object
                 Keyword arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             responses.append(await handler())
 
@@ -911,13 +933,16 @@ class TestHttpRuntimeEntries(TestCase):
         acknowledged = []
 
         async def startup(**_kwargs: object) -> None:
-            """
-            Open a worker resource before applying the chosen startup outcome.
+            """Open a worker resource before applying the chosen startup outcome.
 
             Parameters
             ----------
             **_kwargs : object
                 Keyword arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             await send(runtime, spy.create)
             if terminal == "failure":
@@ -925,13 +950,16 @@ class TestHttpRuntimeEntries(TestCase):
                 raise ValueError(message)
 
         async def ack(message: dict[str, str]) -> None:
-            """
-            Verify that rollback precedes the startup failure acknowledgement.
+            """Verify that rollback precedes the startup failure acknowledgement.
 
             Parameters
             ----------
             message : dict[str, str]
                 ASGI message emitted by the application.
+
+            Returns
+            -------
+            None
             """
             acknowledged.append(message["type"])
             if message["type"] == "lifespan.startup.failed":
@@ -1083,13 +1111,16 @@ class TestHttpRuntimeEntries(TestCase):
         runtime = runtime_for(app)
 
         async def handler(*_args: object) -> None:
-            """
-            Verify that successive ownerless sends use distinct temporary transports.
+            """Verify that successive ownerless sends use distinct temporary transports.
 
             Parameters
             ----------
             *_args : object
                 Positional arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             first = await send(runtime, spy.create)
             second = await send(runtime, spy.create)
@@ -1129,24 +1160,30 @@ class TestHttpRuntimeEntries(TestCase):
         spy = Spy()
 
         async def startup(**_kwargs: object) -> None:
-            """
-            Open the pool during native RSGI startup.
+            """Open the pool during native RSGI startup.
 
             Parameters
             ----------
             **_kwargs : object
                 Keyword arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             await send(runtime, spy.create)
 
         async def shutdown(**_kwargs: object) -> None:
-            """
-            Use the existing pool while RSGI shutdown hooks can still send requests.
+            """Use the existing pool while RSGI shutdown hooks can still send requests.
 
             Parameters
             ----------
             **_kwargs : object
                 Keyword arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             await send(runtime, spy.create)
             self.assertFalse(spy.closed)
@@ -1203,13 +1240,16 @@ class TestHttpRuntimeEntries(TestCase):
         error = ValueError(failure)
 
         async def startup(**_kwargs: object) -> None:
-            """
-            Open a worker transport and optionally fail during embedded startup.
+            """Open a worker transport and optionally fail during embedded startup.
 
             Parameters
             ----------
             **_kwargs : object
                 Keyword arguments supplied by the caller.
+
+            Returns
+            -------
+            None
             """
             await send(runtime, spy.create)
             if failure == "startup":
@@ -1418,8 +1458,7 @@ def process_probe() -> None:
 
 
 async def start_in_child(runtime: HttpRuntime, spy: Spy, manager: HttpManager) -> None:
-    """
-    Open and close one fresh pool in the child and inspect its process identity.
+    """Open and close one fresh pool in the child and inspect its process identity.
 
     Parameters
     ----------
@@ -1429,6 +1468,10 @@ async def start_in_child(runtime: HttpRuntime, spy: Spy, manager: HttpManager) -
         Observer recording transport ownership and cleanup.
     manager : HttpManager
         Application-scoped outbound HTTP service.
+
+    Returns
+    -------
+    None
     """
     async with runtime.scope("cli"):
         await send(runtime, spy.create)
@@ -1439,13 +1482,16 @@ async def start_in_child(runtime: HttpRuntime, spy: Spy, manager: HttpManager) -
 
 
 async def send_worker_json(manager: HttpManager) -> None:
-    """
-    Exercise bounded JSON preparation and verify the bytes that reach the fake.
+    """Exercise bounded JSON preparation and verify the bytes that reach the fake.
 
     Parameters
     ----------
     manager : HttpManager
         Application-scoped outbound HTTP service.
+
+    Returns
+    -------
+    None
     """
     url = "https://worker.example/callback"
     payload = {"pid": os.getpid()}

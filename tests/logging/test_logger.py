@@ -1,6 +1,8 @@
 # ruff: noqa: LOG001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Direct logger construction isolates the application name from the test runner.
+"""Exercise ``orionis.logging.logger``."""
+
 import gc
 import logging
 from datetime import UTC, datetime
@@ -34,7 +36,7 @@ _FALLBACK_PATH = "storage/logs/default.log"
 
 
 class _StubApp:
-    """Application double exposing the two hooks consumed by the logger."""
+    """Provide an application double exposing the two hooks consumed by the logger."""
 
     __slots__ = ("config_error", "path_error", "root", "settings")
 
@@ -44,9 +46,7 @@ class _StubApp:
         Parameters
         ----------
         root : str
-            Value supplied for ``root``.
         settings : dict
-            Value supplied for ``settings``.
 
         Returns
         -------
@@ -64,12 +64,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
 
         Raises
         ------
@@ -86,12 +84,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         str
-            Value produced by the helper.
 
         Raises
         ------
@@ -109,14 +105,11 @@ def _channel(level: object = logging.INFO, path: str = _STACK_PATH) -> dict:
     Parameters
     ----------
     level : object
-        Value supplied for ``level``.
     path : str
-        Value supplied for ``path``.
 
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     return {"path": path, "level": level}
 
@@ -132,16 +125,12 @@ def _make_app(
     Parameters
     ----------
     root : str
-        Value supplied for ``root``.
     default : str
-        Value supplied for ``default``.
     channels : dict | None
-        Value supplied for ``channels``.
 
     Returns
     -------
     _StubApp
-        Value produced by the helper.
     """
     if channels is None:
         channels = {"stack": _channel()}
@@ -162,7 +151,12 @@ class _LoggerFixture(TestCase):
     """Isolate the process logger while retaining real logging behavior."""
 
     def setUp(self) -> None:
-        """Publish a fresh standard logger for wrappers used by one test."""
+        """Publish a fresh standard logger for wrappers used by one test.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self._standard_logger = logging.Logger(_LOGGER_NAME)
         self.enterContext(
@@ -174,7 +168,12 @@ class _LoggerFixture(TestCase):
         self.addCleanup(self._closeStandardLogger)
 
     def _closeStandardLogger(self) -> None:
-        """Close remaining fixture handlers before restoring the logger registry."""
+        """Close remaining fixture handlers before restoring the logger registry.
+
+        Returns
+        -------
+        None
+        """
         with ExitStack() as cleanup:
             for handler in self._standard_logger.handlers[:]:
                 self._standard_logger.removeHandler(handler)
@@ -182,6 +181,8 @@ class _LoggerFixture(TestCase):
 
 
 class TestLoggerDefinition(_LoggerFixture):
+    """Test logger definition."""
+
     def testImplementsTheLoggerContract(self) -> None:
         """Declare Logger as an implementation of the logging contract.
 
@@ -228,6 +229,8 @@ class TestLoggerDefinition(_LoggerFixture):
 
 
 class TestLoggerLazyInitialisation(_LoggerFixture):
+    """Test logger lazy initialisation."""
+
     def setUp(self) -> None:
         """Create a temporary application root and an idle logger.
 
@@ -316,6 +319,8 @@ class TestLoggerLazyInitialisation(_LoggerFixture):
 
 
 class TestLoggerMessages(_LoggerFixture):
+    """Test logger messages."""
+
     def setUp(self) -> None:
         """Create a temporary application root and an idle logger.
 
@@ -336,7 +341,6 @@ class TestLoggerMessages(_LoggerFixture):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         path = Path(self._tmp.name) / "storage" / "logs" / "stack.log"
         return path.read_text(encoding="utf-8")
@@ -531,10 +535,13 @@ class TestLoggerFormatter(_LoggerFixture):
             logger.close()
 
     def testExistingChannelUsesTheActiveZoneAndRecordInstant(self) -> None:
-        """
-        Verify that a channel applies timezone changes to an existing record.
+        """Verify that a channel applies timezone changes to an existing record.
 
         Check the destination day and formatted time in Tokyo and Bogotá.
+
+        Returns
+        -------
+        None
         """
         logger = Logger(
             _make_app(
@@ -560,6 +567,8 @@ class TestLoggerFormatter(_LoggerFixture):
 
 
 class TestLoggerDefaultChannel(_LoggerFixture):
+    """Test logger default channel."""
+
     def setUp(self) -> None:
         """Create the temporary application root shared by the tests.
 
@@ -808,6 +817,8 @@ class TestLoggerDefaultChannel(_LoggerFixture):
 
 
 class TestLoggerChannelIntrospection(_LoggerFixture):
+    """Test logger channel introspection."""
+
     def setUp(self) -> None:
         """Create the temporary application root shared by the tests.
 
@@ -894,6 +905,8 @@ class TestLoggerChannelIntrospection(_LoggerFixture):
 
 
 class TestLoggerSwitchChannel(_LoggerFixture):
+    """Test logger switch channel."""
+
     def setUp(self) -> None:
         """Create the temporary application root shared by the tests.
 
@@ -912,12 +925,10 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Parameters
         ----------
         level : object
-            Value supplied for ``level``.
 
         Returns
         -------
         Logger
-            Value produced by the helper.
         """
         channels = {
             "stack": _channel(),
@@ -931,7 +942,6 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Returns
         -------
         Logger
-            Value produced by the helper.
         """
         channels = {"stack": _channel(), "daily": {"path": _DAILY_PATH}}
         return Logger(_make_app(self._tmp.name, channels=channels))
@@ -956,7 +966,12 @@ class TestLoggerSwitchChannel(_LoggerFixture):
             logger.close()
 
     def testSwitchClosesAnActiveCachedHandlerOnlyOnce(self) -> None:
-        """Avoid duplicate cleanup of a sink shared by the logger and cache."""
+        """Avoid duplicate cleanup of a sink shared by the logger and cache.
+
+        Returns
+        -------
+        None
+        """
         logger = self._makeLogger()
         try:
             logger.info("before switch")
@@ -968,7 +983,12 @@ class TestLoggerSwitchChannel(_LoggerFixture):
             logger.close()
 
     def testSwitchObservesRecoveredCachedHandlerCloseFailure(self) -> None:
-        """Keep switching while offering recovered cleanup errors to the runtime."""
+        """Keep switching while offering recovered cleanup errors to the runtime.
+
+        Returns
+        -------
+        None
+        """
         logger = self._makeLogger()
         original = OSError("cached sink close")
         cached = MagicMock(spec=logging.Handler)
@@ -1243,6 +1263,8 @@ class TestLoggerSwitchChannel(_LoggerFixture):
 
 
 class TestLoggerReloadConfiguration(_LoggerFixture):
+    """Test logger reload configuration."""
+
     def setUp(self) -> None:
         """Create a temporary application root and an idle logger.
 
@@ -1345,6 +1367,8 @@ class TestLoggerReloadConfiguration(_LoggerFixture):
 
 
 class TestLoggerClose(_LoggerFixture):
+    """Test logger close."""
+
     def setUp(self) -> None:
         """Create a temporary application root and an idle logger.
 
@@ -1483,6 +1507,8 @@ class TestLoggerClose(_LoggerFixture):
 
 
 class TestLoggerDestructor(_LoggerFixture):
+    """Test logger destructor."""
+
     def testGarbageCollectionReleasesTheHandlers(self) -> None:
         """Release the handlers when the logger is garbage collected.
 

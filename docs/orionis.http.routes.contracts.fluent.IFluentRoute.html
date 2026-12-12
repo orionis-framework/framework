@@ -174,6 +174,16 @@
         
 
         
+            <div class="itemName"><code><a href="#authGuard" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">auth<wbr></wbr>Guard</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#export" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.export">export</a></code>
             </div>
         
@@ -275,7 +285,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12377"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12909"> 
                     
                 </input>
 
@@ -306,6 +316,16 @@
 
         
             <div class="itemName"><code><a href="#action" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.action">action</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#authGuard" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">auth<wbr></wbr>Guard</a></code>
             </div>
         
 
@@ -478,7 +498,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1241">
+          <table class="children sortable" id="id1262">
   
   
   <tr class="method">
@@ -486,6 +506,11 @@
     <td>Method</td>
     <td><code><a href="#action" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.action">action</a></code></td>
     <td>Set the controller class and handler for the route.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#authGuard" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">auth<wbr></wbr>Guard</a></code></td>
+    <td>Select the bearer guard used to resolve identities on an API route.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -559,6 +584,33 @@
 </div><div class="basemethod">
   
   
+  <a name="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">
+    
+  </a>
+  <a name="authGuard">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">authGuard</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">guard: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L60">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#authGuard" title="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.http.routes.fluent.FluentRoute.html" class="internal-link">orionis.http.routes.fluent.FluentRoute</a></code></div>
+    <div><p>Select the bearer guard used to resolve identities on an API route.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">guard:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Guard name, either <tt class="rst-docutils rst-literal">token</tt> or <tt class="rst-docutils rst-literal">jwt</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">This route with an explicit identity-resolution mechanism.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" class="intersphinx-link">NotImplementedError</a></code></td><td>If a custom route builder does not support explicit API guards.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.http.routes.contracts.fluent.IFluentRoute.export">
     
   </a>
@@ -569,7 +621,7 @@
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">export</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.http.routes.types.html#ExportedRoute" class="internal-link" title="orionis.http.routes.types.ExportedRoute">ExportedRoute</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L144">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L166">
       
       (source)
     </a>
@@ -581,9 +633,8 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.http.routes.fluent.FluentRoute.html" class="internal-link">orionis.http.routes.fluent.FluentRoute</a></code></div>
-    <div><p>Export a complete route configuration as a plain dictionary.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Dictionary with keys: id, method, path, class, handler,
-callable_handler, view, name, middleware, without_middleware,
-kind, and public.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the route has neither a view nor an assigned action.</td></tr></table></div>
+    <div><p>Export a complete route configuration as a plain dictionary.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.routes.types.html#ExportedRoute" class="internal-link">orionis.http.routes.types.ExportedRoute</a></code></td><td class="fieldArgDesc">Route metadata for dispatch, middleware, and identity resolution.
+Builders may omit the guard to inherit the configured API default.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the route has neither a view nor an assigned action.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -598,7 +649,7 @@ kind, and public.</td></tr></table><table class="fieldTable"><tr class="fieldSta
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">middleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">*middleware: <code><a href="orionis.http.routes.types.html#MiddlewareInput" class="internal-link" title="orionis.http.routes.types.MiddlewareInput">MiddlewareInput</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L86">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L108">
       
       (source)
     </a>
@@ -654,7 +705,7 @@ Classes may be passed individually or wrapped in a
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">prefix</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L128">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L150">
       
       (source)
     </a>
@@ -681,7 +732,7 @@ Classes may be passed individually or wrapped in a
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">public</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">enabled: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L60">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L82">
       
       (source)
     </a>
@@ -713,7 +764,7 @@ False explicitly retains that context inside a public group.</td></tr></table><t
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">withOutMiddleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">*middleware: <code><a href="orionis.http.routes.types.html#MiddlewareInput" class="internal-link" title="orionis.http.routes.types.MiddlewareInput">MiddlewareInput</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L107">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/contracts/fluent.py#L129">
       
       (source)
     </a>
@@ -767,7 +818,7 @@ Classes may be passed individually or wrapped in a
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

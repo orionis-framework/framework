@@ -34,7 +34,12 @@ class TestScopeRegressions(TestCase):
     """Exercise scope state while a stored coroutine is still running."""
 
     async def testPreservesChangesMadeWhileAValueIsResolving(self) -> None:
-        """Keep a replacement or clear operation after an older value finishes."""
+        """Keep a replacement or clear operation after an older value finishes.
+
+        Returns
+        -------
+        None
+        """
         for replacement in (False, True):
             with self.subTest(replacement=replacement):
                 entered = asyncio.Event()
@@ -59,12 +64,22 @@ class TestScopeRegressions(TestCase):
                         self.assertNotIn("value", scope)
 
     def testResolvesScopeExitAnnotations(self) -> None:
-        """Expose complete runtime annotations for the context manager protocol."""
+        """Expose complete runtime annotations for the context manager protocol.
+
+        Returns
+        -------
+        None
+        """
         hints = get_type_hints(ScopeManager.__aexit__)
         self.assertIn("exc_tb", hints)
 
     async def testClosesUnstartedCoroutinesWhenDiscarded(self) -> None:
-        """Release unstarted coroutine frames on replace, clear, and scope exit."""
+        """Release unstarted coroutine frames on replace, clear, and scope exit.
+
+        Returns
+        -------
+        None
+        """
         for operation in ("replace", "clear", "exit"):
             with self.subTest(operation=operation):
                 pending = _build_value(asyncio.Event(), asyncio.Event())
@@ -93,7 +108,12 @@ class TestScopeRegressions(TestCase):
                     pending.close()
 
     async def testLeavesRunningCoroutinesAndBorrowedTasksAlone(self) -> None:
-        """Discard running work without taking over its caller-owned lifecycle."""
+        """Discard running work without taking over its caller-owned lifecycle.
+
+        Returns
+        -------
+        None
+        """
         for store_task in (False, True):
             with self.subTest(store_task=store_task):
                 entered = asyncio.Event()

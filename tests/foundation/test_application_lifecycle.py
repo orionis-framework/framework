@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application lifecycle."""
+
 import asyncio
 from collections import deque
 from pathlib import Path
@@ -25,6 +27,8 @@ def make_application() -> Application:
 
 
 class _Provider:
+    """Provide ``boot`` on the ``_Provider`` fixture."""
+
     __slots__ = ("calls", "entered", "error", "release")
 
     def __init__(self) -> None:
@@ -62,6 +66,8 @@ class _Provider:
 
 
 class _CliKernel:
+    """Provide ``boot`` and ``handle`` on the ``_CliKernel`` fixture."""
+
     __slots__ = ("args", "provider")
 
     def __init__(self, provider: _Provider) -> None:
@@ -75,7 +81,6 @@ class _CliKernel:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.provider = provider
         self.args = []
@@ -115,6 +120,8 @@ class _CliKernel:
 
 
 class TestApplicationLifecycle(TestCase):
+    """Test application lifecycle."""
+
     def testUnknownRuntimeDoesNotRegisterGlobalCallbacks(self) -> None:
         """
         Reject invalid runtime selectors without widening callback ownership.
@@ -291,11 +298,6 @@ class TestApplicationLifecycle(TestCase):
             ----------
             _args : list[str]
                 Command arguments.
-
-            Returns
-            -------
-            int
-                No result is returned because execution fails.
 
             Raises
             ------

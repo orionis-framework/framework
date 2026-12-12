@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Check the public types and HTTP status codes of authentication failures."""
+
 from orionis.auth import exceptions
 from orionis.auth.exceptions import (
     AuthConfigurationException,
@@ -10,6 +12,10 @@ from orionis.auth.exceptions import (
     IdentityProviderException,
     PolicyNotFoundException,
     TokenException,
+    JwtAuthenticationException,
+    JwtRequestException,
+    JwtRefreshException,
+    JwtStorageException,
 )
 from orionis.failure.base.handler import _HTTP_STATUS_MAP
 from orionis.http.enums.status import HTTPStatus
@@ -24,6 +30,10 @@ _SPECIALISED = (
     IdentityProviderException,
     PolicyNotFoundException,
     TokenException,
+    JwtAuthenticationException,
+    JwtRequestException,
+    JwtRefreshException,
+    JwtStorageException,
 )
 
 
@@ -58,21 +68,22 @@ class TestExceptionHierarchy(TestCase):
             self.assertTrue(issubclass(exception, AuthException), exception)
 
     def testEachFailureKeepsItsOwnType(self) -> None:
-        """Compare the specialised failures against each other.
-
-        Validates that callers can tell one failure from another without
-        parsing messages.
+        """Verify which JWT failures specialize authentication errors.
 
         Returns
         -------
         None
-            No return value.
+            Check the shared authentication base and distinct sibling failures.
         """
         self.assertEqual(len(set(_SPECIALISED)), len(_SPECIALISED))
         for exception in _SPECIALISED:
             others = [other for other in _SPECIALISED if other is not exception]
             for other in others:
-                self.assertFalse(issubclass(exception, other), exception)
+                expected = (
+                    other is AuthenticationException
+                    and exception in (JwtAuthenticationException, JwtRequestException)
+                )
+                self.assertEqual(issubclass(exception, other), expected, exception)
 
 
 class TestExceptionModuleSurface(TestCase):

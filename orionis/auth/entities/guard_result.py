@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Keep runtime annotations, guarded exits, and framework integration explicit.
-"""Carry what a guard learned about the incoming request."""
+"""Describe the identity and credential restrictions resolved by a guard."""
 
 from dataclasses import dataclass
 from orionis.auth.contracts.authenticatable import IAuthenticatable
@@ -9,7 +9,7 @@ from orionis.auth.contracts.authenticatable import IAuthenticatable
 @dataclass(frozen=True, slots=True, kw_only=True)
 class GuardResult:
     """
-    Carry what a guard learned about the incoming request.
+    Carry the verified identity, guard name and credential restrictions.
 
     Attributes
     ----------
@@ -21,8 +21,7 @@ class GuardResult:
         Abilities restricting the presented credential, or ``None`` when
         the credential keeps the full authorization of the identity.
     credential_id : object | None
-        Identifier of the credential used, when the guard works with
-        revocable credentials such as personal access tokens.
+        Guard-specific credential identifier, such as a PAT row ID or JWT ``jti``.
     """
 
     identity: IAuthenticatable

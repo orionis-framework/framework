@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise cookie view annotations."""
+
 from collections.abc import ItemsView, KeysView, ValuesView
 from typing import get_args, get_origin, get_type_hints
 from orionis.http.payload.estructures.cookies import Cookies

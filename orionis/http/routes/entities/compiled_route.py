@@ -34,7 +34,7 @@ class CompiledRoute:
         (for controllers and invokable classes).
     name : str | None
         Optional route name used for URL generation.
-    regex : orionis.schemas.constraints.Pattern | None
+    regex : re.Pattern | None
         Compiled regex for dynamic routes; ``None`` for static routes.
     segment_count : int
         Number of non-empty path segments, e.g. ``2`` for
@@ -49,6 +49,8 @@ class CompiledRoute:
         Set by the loader when importing route files.
     public : bool
         Whether automatic session, CSRF, and identity context are omitted.
+    auth_guard : str | None
+        Select the bearer guard for a non-public API route or inherit the default.
     converters : dict[str, collections.abc.Callable]
         Maps each path parameter name to its converter function.
         Empty for static routes.
@@ -76,3 +78,27 @@ class CompiledRoute:
     compiled_middlewares: tuple = field(default_factory=tuple)
     protocol: RouteProtocol = RouteProtocol.HTTP
     hub_protocol: str | None = None
+    auth_guard: str | None = None
+
+    def __post_init__(self) -> None:
+        """
+        Validate explicit bearer selection for compiled and cached routes.
+
+        Returns
+        -------
+        None
+            Accept the route's declared execution profile.
+
+        Raises
+        ------
+        ValueError
+            If a guard is unsupported or the route skips API identity resolution.
+        """
+        if self.auth_guard is not None and (
+            self.auth_guard not in ("token", "jwt")
+            or self.protocol is not RouteProtocol.HTTP
+            or self.kind != "api"
+            or self.public
+        ):
+            error_msg = "An explicit bearer guard requires a non-public HTTP API route."
+            raise ValueError(error_msg)

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise routing runtime."""
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -47,14 +49,11 @@ class LoaderApplicationDouble:
         Parameters
         ----------
         compiled : bool
-            Value supplied for ``compiled``.
         import_error : Exception | None
-            Value supplied for ``import_error``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.compiled = compiled
         self.import_error = import_error
@@ -78,12 +77,10 @@ class LoaderApplicationDouble:
         Parameters
         ----------
         _kind : str
-            Value supplied for ``_kind``.
 
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -103,12 +100,10 @@ class LoaderRouterDouble:
         Parameters
         ----------
         fallback : tuple | None
-            Value supplied for ``fallback``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.fallback = fallback
         self.exports = 0
@@ -120,12 +115,10 @@ class LoaderRouterDouble:
         Parameters
         ----------
         kind : str
-            Value supplied for ``kind``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.kinds.append(kind)
 
@@ -150,12 +143,10 @@ class RoutePersistenceDouble:
         Parameters
         ----------
         cached : dict[str, object]
-            Value supplied for ``cached``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.cached = cached
         self.reads = 0
@@ -178,12 +169,10 @@ class RoutePersistenceDouble:
         Parameters
         ----------
         value : dict[str, object]
-            Value supplied for ``value``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.saved.append(value)
 
@@ -201,14 +190,11 @@ class DoubleNextMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : Request
-            Value supplied for ``_request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         await call_next()
         return await call_next()
@@ -220,12 +206,10 @@ def item_handler(item: int) -> Response:
     Parameters
     ----------
     item : int
-        Value supplied for ``item``.
 
     Returns
     -------
     Response
-        Value produced by the helper.
     """
     return Response(content=str(item))
 
@@ -243,14 +227,11 @@ class RewriteParamMiddleware(BaseMiddleware):
         Parameters
         ----------
         request : Request
-            Value supplied for ``request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         request.routeParams()["item"] += 1
         return await call_next()
@@ -297,11 +278,6 @@ class TestRoutingRuntime(TestCase):
 
         async def terminal() -> Response:
             """Record the terminal invocation and raise its failure.
-
-            Returns
-            -------
-            Response
-                Value produced by the helper.
 
             Raises
             ------
@@ -435,7 +411,6 @@ class TestRoutingCache(TestCase):
             Parameters
             ----------
             path : str
-                Value supplied for ``path``.
 
             Returns
             -------
@@ -511,7 +486,6 @@ class TestRoutingCache(TestCase):
                     Parameters
                     ----------
                     backend : RoutePersistenceDouble
-                        Value supplied for ``backend``.
                     **_options : object
                         Arguments passed to the wrapped callable.
 

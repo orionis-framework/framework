@@ -228,8 +228,7 @@ ejecutor y no lee claves de configuración ni variables de entorno de Orionis.
 
 ## Uso dentro de Orionis
 
-- Las interfaces de consola usan `run` como punto de entrada.
-  [`reactor`](../../../../reactor) y [CLI de Orionis](../../../console/cli.py)
+- La CLI ejecuta comandos asíncronos mediante `Loop.run`. [CLI de Orionis](../../../console/cli.py)
 - El subsistema de correo usa `execute` para resolver invocables y ejecutar
   trabajo bloqueante. [Compositor](../../../mail/composer.py),
   [SMTP](../../../mail/transports/smtp.py) y

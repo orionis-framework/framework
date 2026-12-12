@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.mail``."""
+
 from types import ModuleType
 import orionis.mail as mail_package
 from orionis.mail import (
@@ -20,6 +22,8 @@ from tests.mail.test_composer import RecordingDelivery
 
 
 class TestMailPackage(TestCase):
+    """Check the names exposed by the package."""
+
     def testDeclaresTheConsumerFacingSurface(self) -> None:
         """Export the values and base classes consumers compose mail with.
 

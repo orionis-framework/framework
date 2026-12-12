@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.entities.envelope``."""
+
 from uuid import uuid4
 import msgspec
 from orionis.queues.entities.envelope import JobEnvelope
@@ -29,6 +31,8 @@ def envelope_options() -> dict[str, object]:
 
 
 class TestJobEnvelope(TestCase):
+    """Test ``JobEnvelope``."""
+
     def testImmutableWireRoundTrip(self) -> None:
         """Preserve immutable dispatch options independently of reservation state.
 

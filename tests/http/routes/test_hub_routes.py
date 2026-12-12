@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise hub routes."""
+
 import json
 from typing import cast
 from orionis.http.routes.enums.protocols import RouteProtocol

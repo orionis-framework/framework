@@ -15,13 +15,23 @@ class _MemberFixture:
     __private: int = 9
 
     def __init__(self) -> None:
-        """Create matching instance values and a removable null attribute."""
+        """Create matching instance values and a removable null attribute.
+
+        Returns
+        -------
+        None
+        """
         self._MemberFixtureExtra = 7
         self.__private = 9
         self.empty = None
 
     def _protectedAction(self) -> int:
-        """Return a protected member with a class-name prefix."""
+        """Return a protected member with a class-name prefix.
+
+        Returns
+        -------
+        int
+        """
         return 7
 
     _MemberFixtureAction = _protectedAction
@@ -29,7 +39,17 @@ class _MemberFixture:
 
 
 def _injected(value: int = 11) -> int:
-    """Return the injected method value."""
+    """Return the injected method value.
+
+    Parameters
+    ----------
+    value : int
+        Value supplied to the handler.
+
+    Returns
+    -------
+    int
+    """
     return value
 
 
@@ -37,7 +57,12 @@ class TestMemberRegressions(TestCase):
     """Keep member metadata aligned with the reflected Python object."""
 
     def testPrivateNamesRequireTheFullMangledPrefix(self) -> None:
-        """Do not demangle protected names that start with the class name."""
+        """Do not demangle protected names that start with the class name.
+
+        Returns
+        -------
+        None
+        """
         for reflected in (
             ReflectionConcrete(_MemberFixture),
             ReflectionInstance(_MemberFixture()),
@@ -52,14 +77,24 @@ class TestMemberRegressions(TestCase):
                 self.assertIn("_MemberFixtureExtra", reflected.getAnnotations())
 
     def testNullAttributesCanBeRemoved(self) -> None:
-        """Distinguish a missing attribute from a present null value."""
+        """Distinguish a missing attribute from a present null value.
+
+        Returns
+        -------
+        None
+        """
         instance = _MemberFixture()
         reflected = ReflectionInstance(instance)
         self.assertTrue(reflected.removeAttribute("empty"))
         self.assertFalse(hasattr(instance, "empty"))
 
     def testInjectedMethodsAreDiscoverableAndRemovable(self) -> None:
-        """Read and remove instance callables without modifying the class."""
+        """Read and remove instance callables without modifying the class.
+
+        Returns
+        -------
+        None
+        """
         instance = _MemberFixture()
         reflected = ReflectionInstance(instance)
         self.assertTrue(reflected.setMethod("injected", _injected))
@@ -81,7 +116,12 @@ class TestMemberRegressions(TestCase):
         self.assertTrue(hasattr(_MemberFixture, "_MemberFixtureAction"))
 
     def testDunderMethodNamesExcludeDataDescriptors(self) -> None:
-        """List callable special methods rather than every special attribute."""
+        """List callable special methods rather than every special attribute.
+
+        Returns
+        -------
+        None
+        """
         methods = ReflectionInstance(_MemberFixture()).getDunderMethods()
         self.assertIn("__init__", methods)
         for name in ("__dict__", "__weakref__", "__module__", "__doc__"):
@@ -89,7 +129,12 @@ class TestMemberRegressions(TestCase):
                 self.assertNotIn(name, methods)
 
     def testUserClassesAreNotClassifiedByTheirNames(self) -> None:
-        """Reject built-in classes and distinguish real typing constructs."""
+        """Reject built-in classes and distinguish real typing constructs.
+
+        Returns
+        -------
+        None
+        """
         fake_typing = type("List", (), {})()
         self.assertFalse(Reflection.isTypingConstruct(fake_typing))
         for builtin in (int, str, dict, list):
@@ -99,7 +144,12 @@ class TestMemberRegressions(TestCase):
                     ReflectionConcrete(builtin)
 
     def testSlotValuesAndUnmangledPrivateNamesRemainAccessible(self) -> None:
-        """Reflect stored slot values and classes whose names are underscores."""
+        """Reflect stored slot values and classes whose names are underscores.
+
+        Returns
+        -------
+        None
+        """
         base = type("SlotBase", (), {"__slots__": ("inherited",)})
         derived = type("SlotDerived", (base,), {"__slots__": ("value", "unused")})
         instance = derived()
@@ -129,7 +179,12 @@ class TestMemberRegressions(TestCase):
                 self.assertTrue(target.removeAttribute("__private"))
 
     def testIdentityRefreshPreservesDeclaredPrivateNames(self) -> None:
-        """Refresh mutable class identity without remangling existing fields."""
+        """Refresh mutable class identity without remangling existing fields.
+
+        Returns
+        -------
+        None
+        """
         for wrapper in (ReflectionConcrete, ReflectionInstance):
             with self.subTest(wrapper=wrapper.__name__):
                 cls = type("Original", (), {"_Original__private": 7})

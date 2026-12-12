@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PLR2004, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise kernel body limits."""
+
 from __future__ import annotations
 import asyncio
 from functools import partial
@@ -209,11 +211,6 @@ class TestKernelBodyLimits(TestCase):
             ----------
             *_args : object
                 Adapter, response, and transport arguments.
-
-            Returns
-            -------
-            None
-                The transport does not complete.
 
             Raises
             ------

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise relations integration."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 from unittest.mock import patch
@@ -20,7 +22,7 @@ if TYPE_CHECKING:
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     def config(self, key: str) -> dict:
         """Return the requested database configuration.
@@ -28,12 +30,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         if key != "database":
             raise KeyError(key)
@@ -55,16 +55,12 @@ def _pivot_table(name: str, first: str, second: str) -> TableDefinition:
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
     first : str
-        Value supplied for ``first``.
     second : str
-        Value supplied for ``second``.
 
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {first: Integer(), second: Integer()}
     for key, column in columns.items():
@@ -73,6 +69,8 @@ def _pivot_table(name: str, first: str, second: str) -> TableDefinition:
 
 
 class Team(Model):
+    """Expose the ``players`` and ``members`` relations."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -83,7 +81,6 @@ class Team(Model):
         Returns
         -------
         HasManyRelation[Player]
-            Value produced by the helper.
         """
         return self.hasMany(Player)
 
@@ -93,12 +90,13 @@ class Team(Model):
         Returns
         -------
         BelongsToManyRelation[Member]
-            Value produced by the helper.
         """
         return self.belongsToMany(Member)
 
 
 class Player(Model):
+    """Declare ``Player`` as a model with ``fillable``."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     team_id = Integer().nullable()
@@ -112,12 +110,13 @@ class Player(Model):
         Returns
         -------
         BelongsToRelation[Team]
-            Value produced by the helper.
         """
         return self.belongsTo(Team)
 
 
 class Member(Model):
+    """Expose the ``teams`` relation."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -128,14 +127,12 @@ class Member(Model):
         Returns
         -------
         BelongsToManyRelation[Team]
-            Value produced by the helper.
         """
         return self.belongsToMany(Team)
 
 
 class TestRelationsWithTransactions(TestCase):
-    """
-    Integration tests validating relations compose with real transactions.
+    """Test relations compose with real transactions.
 
     Every relationship terminal ultimately delegates to the same
     :class:`~orionis.database.connection.Connection` a plain model query
@@ -276,8 +273,7 @@ class TestRelationsWithTransactions(TestCase):
 
 
 class TestRelationsWithDbTable(TestCase):
-    """
-    Integration tests validating relations compose with ``DB.table()``.
+    """Test relations compose with ``DB.table()``.
 
     ``BelongsToManyRelation`` resolves its pivot rows through the same
     :class:`~orionis.orm.query.raw_builder.RawQueryBuilder` that backs

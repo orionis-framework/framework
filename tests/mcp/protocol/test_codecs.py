@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify MCP wire encoding and request decoding."""
+
 import msgspec
 
 from orionis.mcp.exceptions import McpProtocolException
@@ -44,12 +46,11 @@ class TestCodecs(TestCase):
         )
 
     def testTypedPayloadStaysInsideArguments(self):
-        """A dependency-looking argument cannot become an invocation kwarg.
+        """Verify that a dependency-looking argument cannot become an invocation kwarg.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(name="weather", arguments={"repository": "attacker"})
         self.assertIsInstance(request.params, msgspec.Raw)
@@ -62,7 +63,6 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for data in (
             b"[]",
@@ -80,12 +80,11 @@ class TestCodecs(TestCase):
             self.assertEqual(caught.exception.code, -32600)
 
     def testParseErrorHasNoNullId(self):
-        """The modern schema omits an unknown ID instead of serializing null.
+        """Omit an unknown request ID from a modern parse error.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with self.assertRaises(McpProtocolException) as caught:
             decode_envelope(b"{")
@@ -99,7 +98,6 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(
             "server/discover",
@@ -120,7 +118,6 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with self.assertRaises(McpProtocolException) as caught:  # NOSONAR
             decode_params(self.request("initialize"))
@@ -128,12 +125,11 @@ class TestCodecs(TestCase):
         self.assertIn("2026-07-28", caught.exception.message)
 
     def testMetadataIsMandatory(self):
-        """Every independent request carries its own version and capabilities.
+        """Require protocol metadata on every independent request.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for meta in (
             {},
@@ -153,7 +149,6 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with self.assertRaises(McpProtocolException):  # NOSONAR
             decode_params(self.request("prompts/get", name="x", arguments={"tone": 1}))
@@ -164,7 +159,6 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = decode_envelope(
             b'{"jsonrpc":"2.0","method":"notifications/cancelled"}',

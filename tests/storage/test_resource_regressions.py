@@ -51,11 +51,21 @@ class TestStorageResourceRegressions(TestCase):
     """Use disposable disks and bounded events to reproduce storage failures."""
 
     async def testSpoolRejectsInvalidMemoryBoundsBeforeConsumption(self) -> None:
-        """Reject unbounded or invalid spool thresholds before reading input."""
+        """Reject unbounded or invalid spool thresholds before reading input.
+
+        Returns
+        -------
+        None
+        """
         consumed = []
 
         async def source() -> AsyncIterator[bytes]:
-            """Observe any input consumption attempted before threshold validation."""
+            """Observe any input consumption attempted before threshold validation.
+
+            Yields
+            ------
+            bytes
+            """
             consumed.append(True)
             yield b"payload"
 
@@ -139,11 +149,21 @@ class TestStorageResourceRegressions(TestCase):
                 await stream.close()
 
     async def testIteratorPreservesEmptyChunksAndCloses(self) -> None:
-        """Distinguish an empty yielded chunk from iterator exhaustion."""
+        """Distinguish an empty yielded chunk from iterator exhaustion.
+
+        Returns
+        -------
+        None
+        """
         closed = []
 
         def source() -> Iterator[bytes]:
-            """Yield empty chunks around data and expose deterministic closure."""
+            """Yield empty chunks around data and expose deterministic closure.
+
+            Yields
+            ------
+            bytes
+            """
             try:
                 yield from (b"", b"a", b"", b"b", b"")
             finally:
@@ -154,7 +174,12 @@ class TestStorageResourceRegressions(TestCase):
         self.assertEqual(closed, [True])
 
     async def testMemoryMoveToItsOwnNormalizedPathKeepsContent(self) -> None:
-        """Retain a file and its timestamps when its normalized destination matches."""
+        """Retain a file and its timestamps when its normalized destination matches.
+
+        Returns
+        -------
+        None
+        """
         driver = MemoryStorageDriver()
         await driver.write("data/item", b"value")
         original = await driver.info("data/item")
@@ -163,7 +188,12 @@ class TestStorageResourceRegressions(TestCase):
         self.assertEqual(await driver.info("data/item"), original)
 
     async def testMemoryOpenHonorsReadWriteAndAppendModes(self) -> None:
-        """Enforce mode capabilities and append after an explicit backward seek."""
+        """Enforce mode capabilities and append after an explicit backward seek.
+
+        Returns
+        -------
+        None
+        """
         driver = MemoryStorageDriver()
         await driver.write("data", b"original")
         with self.subTest(mode="rb"):
@@ -183,7 +213,12 @@ class TestStorageResourceRegressions(TestCase):
             self.assertEqual(await driver.read("data"), b"original!")
 
     async def testMemoryRejectsInvalidChunkSizes(self) -> None:
-        """Reject invalid streaming bounds even for an empty in-memory file."""
+        """Reject invalid streaming bounds even for an empty in-memory file.
+
+        Returns
+        -------
+        None
+        """
         driver = MemoryStorageDriver()
         await driver.write("empty", b"")
         for size in (0, -1, True, 1.5):
@@ -192,7 +227,12 @@ class TestStorageResourceRegressions(TestCase):
                     self.fail("An invalid chunk size yielded content.")
 
     async def testInvalidVisibilityLeavesExistingDataUntouched(self) -> None:
-        """Reject invalid visibility before publishing or consuming upload chunks."""
+        """Reject invalid visibility before publishing or consuming upload chunks.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             for driver in (MemoryStorageDriver(), LocalStorageDriver(Path(directory))):
                 with self.subTest(driver=type(driver).__name__):
@@ -226,7 +266,12 @@ class TestStorageResourceRegressions(TestCase):
                     self.assertEqual(await driver.read("data"), b"original")
 
     async def testLocalRejectsDirectoryLinksOutsideItsRoot(self) -> None:
-        """Reject junction or symlink traversal into a separate owned directory."""
+        """Reject junction or symlink traversal into a separate owned directory.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             parent = Path(directory)
             root, outside = parent / "root", parent / "outside"
@@ -259,7 +304,12 @@ class TestStorageResourceRegressions(TestCase):
                     link.unlink()
 
     async def testCancelledLocalWriteFinishesBeforeReturning(self) -> None:
-        """Drain an active file worker before releasing a cancelled write caller."""
+        """Drain an active file worker before releasing a cancelled write caller.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             driver = LocalStorageDriver(root)
@@ -286,6 +336,10 @@ class TestStorageResourceRegressions(TestCase):
                     Bytes passed unchanged to the real writer.
                 visibility : str | None
                     Requested file visibility passed unchanged.
+
+                Returns
+                -------
+                None
                 """
                 loop.call_soon_threadsafe(started.set)
                 try:
@@ -314,7 +368,12 @@ class TestStorageResourceRegressions(TestCase):
             self.assertTrue(pending.cancelled())
 
     async def testFailedStreamPublicationRemovesStagingFile(self) -> None:
-        """Preserve the target and remove a staged upload when replacement fails."""
+        """Preserve the target and remove a staged upload when replacement fails.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             driver = LocalStorageDriver(root)
@@ -322,7 +381,12 @@ class TestStorageResourceRegressions(TestCase):
             error = OSError("fixture publication failure")
 
             async def chunks() -> AsyncIterator[bytes]:
-                """Produce replacement data for the failed publication."""
+                """Produce replacement data for the failed publication.
+
+                Yields
+                ------
+                bytes
+                """
                 yield b"replacement"
 
             with (
@@ -338,7 +402,12 @@ class TestStorageResourceRegressions(TestCase):
             self.assertEqual(entries, ["data"])
 
     async def testMoveDoesNotFallbackOnPermissionFailure(self) -> None:
-        """Preserve a denied rename without copying or deleting the source."""
+        """Preserve a denied rename without copying or deleting the source.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             driver = LocalStorageDriver(root)
@@ -354,7 +423,12 @@ class TestStorageResourceRegressions(TestCase):
             self.assertFalse((root / "destination").exists())
 
     async def testLocalListsOrdinaryTmpFiles(self) -> None:
-        """List user files ending in tmp while hiding only internal staging names."""
+        """List user files ending in tmp while hiding only internal staging names.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             driver = LocalStorageDriver(Path(directory))
             await driver.write("notes.tmp", b"user data")
@@ -362,7 +436,12 @@ class TestStorageResourceRegressions(TestCase):
             self.assertEqual(await driver.files(recursive=True), ["notes.tmp"])
 
     async def testDriversRejectVariableLengthDigests(self) -> None:
-        """Reject hash algorithms that require an unsupported output-length argument."""
+        """Reject hash algorithms that require an unsupported output-length argument.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             for driver in (MemoryStorageDriver(), LocalStorageDriver(Path(directory))):
                 with self.subTest(driver=type(driver).__name__):

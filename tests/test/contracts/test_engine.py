@@ -1,6 +1,9 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.contracts.engine``."""
+
 from abc import ABC
+from pathlib import Path
 from orionis.test import TestCase
 from orionis.test.contracts.engine import ITestingEngine
 from orionis.test.core.engine import TestingEngine
@@ -60,31 +63,42 @@ def _make_engine(*, skip: str | None = None) -> type:
 
 
 class TestITestingEngineDefinition(TestCase):
+    """Test i testing engine definition."""
+
     def testContractIsAbstract(self) -> None:
-        """
-        Derive the contract from the abstract base class helper.
+        """Derive the contract from the abstract base class helper.
 
         Validates that implementations are enforced instead of merely
         suggested.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(ITestingEngine, ABC))
 
     def testContractCannotBeInstantiated(self) -> None:
-        """
-        Raise TypeError when the bare contract is instantiated.
+        """Raise TypeError when the bare contract is instantiated.
 
         Validates that no partially defined engine can be created by
         accident.
+
+        Returns
+        -------
+        None
         """
         with self.assertRaises(TypeError):
             ITestingEngine()  # type: ignore[abstract]
 
     def testDeclaresExpectedAbstractMethods(self) -> None:
-        """
-        Declare exactly the documented catalogue of abstract methods.
+        """Declare exactly the documented catalogue of abstract methods.
 
         Validates the public surface every engine implementation must
         provide.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(
             set(ITestingEngine.__abstractmethods__),
@@ -92,52 +106,81 @@ class TestITestingEngineDefinition(TestCase):
         )
 
     def testEveryContractMethodIsDocumented(self) -> None:
-        """
-        Attach a docstring to every declared contract method.
+        """Attach a docstring to every declared contract method.
 
         Validates that the interface remains self-describing for
         implementers.
+
+        Returns
+        -------
+        None
         """
         for name in _CONTRACT_METHODS:
             self.assertIsNotNone(getattr(ITestingEngine, name).__doc__)
 
 
 class TestITestingEngineImplementations(TestCase):
+    """Test i testing engine implementations."""
+
     def testCompleteImplementationCanBeInstantiated(self) -> None:
-        """
-        Instantiate a subclass implementing every abstract method.
+        """Instantiate a subclass implementing every abstract method.
 
         Validates that the contract imposes no hidden requirement beyond
         its declared members.
+
+        Returns
+        -------
+        None
         """
         engine = _make_engine()()
         self.assertIsInstance(engine, ITestingEngine)
 
     def testIncompleteImplementationIsRejected(self) -> None:
-        """
-        Raise TypeError when any single contract method is missing.
+        """Raise TypeError when any single contract method is missing.
 
         Validates that every declared member is individually mandatory.
+
+        Returns
+        -------
+        None
         """
         for name in _CONTRACT_METHODS:
             with self.assertRaises(TypeError):
                 _make_engine(skip=name)()
 
-    def testEngineSatisfiesTheContract(self) -> None:
+    def testExistingEngineMayUseItsApplicationRoot(self) -> None:
+        """Preserve implementations that only discover the application tree.
+
+        Returns
+        -------
+        None
+            Check the optional capability reports that it is unsupported.
         """
-        Confirm the production engine implements the contract.
+        engine = _make_engine()()
+        with self.assertRaises(NotImplementedError):
+            engine.setDiscoveryRoot(Path())
+
+    def testEngineSatisfiesTheContract(self) -> None:
+        """Confirm the production engine implements the contract.
 
         Validates that TestingEngine can be resolved wherever the
         contract is requested.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(TestingEngine, ITestingEngine))
 
     def testEngineOverridesEveryContractMethod(self) -> None:
-        """
-        Override every abstract member in the production engine.
+        """Override every abstract member in the production engine.
 
         Validates that no contract method is inherited unimplemented
         from the abstract base class.
+
+        Returns
+        -------
+        None
         """
         for name in _CONTRACT_METHODS:
             self.assertIsNot(

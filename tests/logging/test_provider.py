@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.provider``."""
+
 import inspect
 from unittest.mock import patch
 from orionis.container.providers.service_provider import ServiceProvider
@@ -14,7 +16,7 @@ _LOGGER_ALIAS = "x-orionis-ILogger"
 
 
 class _StubApp:
-    """Container double recording every binding requested by the provider."""
+    """Provide a container double recording every binding requested by the provider."""
 
     __slots__ = ("singletons",)
 
@@ -39,11 +41,8 @@ class _StubApp:
         Parameters
         ----------
         abstract : object
-            Value supplied for ``abstract``.
         concrete : object
-            Value supplied for ``concrete``.
         alias : str | None
-            Value supplied for ``alias``.
 
         Returns
         -------
@@ -54,7 +53,7 @@ class _StubApp:
 
 
 class _StubFacade:
-    """Logger facade double counting how many times it was pinned."""
+    """Provide a logger facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -80,6 +79,8 @@ class _StubFacade:
 
 
 class TestLoggerProviderDefinition(TestCase):
+    """Test logger provider definition."""
+
     def testInheritsFromServiceProvider(self) -> None:
         """Declare the provider as a standard service provider.
 
@@ -122,6 +123,8 @@ class TestLoggerProviderDefinition(TestCase):
 
 
 class TestLoggerProviderRegister(TestCase):
+    """Test logger provider register."""
+
     def testRegisterBindsTheContractToTheImplementation(self) -> None:
         """Bind the logger contract to the concrete implementation.
 
@@ -139,6 +142,8 @@ class TestLoggerProviderRegister(TestCase):
 
 
 class TestLoggerProviderBoot(TestCase):
+    """Test logger provider boot."""
+
     def setUp(self) -> None:
         """Replace the logger facade with a double before each test.
 

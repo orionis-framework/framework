@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.exceptions``."""
+
 from __future__ import annotations
 from orionis.database.exceptions import (
     ConnectionNotFoundException,
@@ -24,6 +26,8 @@ _SPECIFIC_EXCEPTIONS = (
 
 
 class TestDatabaseExceptions(TestCase):
+    """Test database exceptions."""
+
     def testDatabaseExceptionExtendsException(self) -> None:
         """Extend the built-in Exception type.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.facades.debug``."""
+
 import ast
 import asyncio
 import inspect
@@ -21,6 +23,8 @@ from orionis.test import TestCase
 
 
 class TestDebugFacade(TestCase):
+    """Test debug facade."""
+
     def setUp(self) -> None:
         """
         Pin an isolated dumper service for each test.

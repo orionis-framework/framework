@@ -25,7 +25,7 @@ unique constraints or construction raises `orionis.database.QueryException`.
 In a deployment, prepare the configured connection and table explicitly:
 
 ```shell
-python reactor session:migrate
+orionis session:migrate
 ```
 
 The command calls `await DatabaseSessionStore.migrate()` to create a missing

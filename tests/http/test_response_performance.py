@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise response resources."""
+
 from __future__ import annotations
 from functools import partial
 from pathlib import Path
@@ -27,6 +29,8 @@ if TYPE_CHECKING:
 
 
 class _BodyBytes(bytes):
+    """Derive ``_BodyBytes`` from ``bytes``."""
+
     __slots__ = ()
 
 
@@ -167,30 +171,44 @@ class _HeaderHookResponse(Response):
 
 
 class _HookHTMLResponse(HTMLResponse, _HeaderHookResponse):
+    """Derive ``_HookHTMLResponse`` from ``HTMLResponse``."""
+
     __slots__ = ()
 
 
 class _HookJSONResponse(JSONResponse, _HeaderHookResponse):
+    """Derive ``_HookJSONResponse`` from ``JSONResponse``."""
+
     __slots__ = ()
 
 
 class _HookRedirectResponse(RedirectResponse, _HeaderHookResponse):
+    """Derive ``_HookRedirectResponse`` from ``RedirectResponse``."""
+
     __slots__ = ()
 
 
 class _HookStreamingResponse(StreamingResponse, _HeaderHookResponse):
+    """Derive ``_HookStreamingResponse`` from ``StreamingResponse``."""
+
     __slots__ = ()
 
 
 class _HookEventStreamResponse(EventStreamResponse, _HeaderHookResponse):
+    """Derive ``_HookEventStreamResponse`` from ``EventStreamResponse``."""
+
     __slots__ = ()
 
 
 class _HookFileResponse(FileResponse, _HeaderHookResponse):
+    """Derive ``_HookFileResponse`` from ``FileResponse``."""
+
     __slots__ = ()
 
 
 class _ObservedHeaders(dict[str, str]):
+    """Derive ``_ObservedHeaders`` from ``dict[str, str]``."""
+
     __slots__ = ("truth_checks",)
 
     def __init__(self) -> None:
@@ -217,6 +235,8 @@ class _ObservedHeaders(dict[str, str]):
 
 
 class _MediaType(str):
+    """Derive ``_MediaType`` from ``str``."""
+
     __slots__ = ()
 
 
@@ -253,6 +273,8 @@ def _response_factories(path: Path) -> dict[str, Callable[..., Response]]:
 
 
 class TestResponseResources(TestCase):
+    """Test response resources."""
+
     def testBuiltInMetadataKeepsHeaderOrderAndOwnership(self) -> None:
         """Keep default metadata ordered and isolated for every response type.
 
@@ -441,11 +463,6 @@ class TestResponseResources(TestCase):
             ----------
             *_args : object
                 Arguments passed to the string prefix check.
-
-            Returns
-            -------
-            bool
-                No value is returned.
 
             Raises
             ------

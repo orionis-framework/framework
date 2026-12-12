@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.exceptions``."""
+
 from orionis.hashing.exceptions import (
     HashConfigurationException,
     HashDriverNotSupportedException,
@@ -17,6 +19,8 @@ _SPECIALISED_EXCEPTIONS: tuple[type[HashException], ...] = (
 
 
 class TestHashExceptionHierarchy(TestCase):
+    """Test hash exception hierarchy."""
+
     def testBaseExceptionDerivesFromException(self) -> None:
         """Derive the module base failure from the builtin Exception.
 
@@ -80,6 +84,8 @@ class TestHashExceptionHierarchy(TestCase):
 
 
 class TestHashExceptionInstances(TestCase):
+    """Test hash exception instances."""
+
     def testCarriesTheProvidedMessage(self) -> None:
         """Report the message handed to the constructor.
 

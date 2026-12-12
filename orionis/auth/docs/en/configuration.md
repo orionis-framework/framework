@@ -43,7 +43,9 @@ fallbacks.
 
 | Setting | Environment variable | Fallback | Meaning and validation |
 | --- | --- | --- | --- |
-| `auth.default` | `AUTH_GUARD` | `session` | Fallback for `Auth.guard()` without a name and for middleware without a pinned or current guard. Accepts `Guards.SESSION`, `Guards.TOKEN` or a string normalized by case and surrounding whitespace. The HTTP kernel pins `session` for web and `token` for API. |
+| `auth.default` | `AUTH_GUARD` | `session` | Fallback for `Auth.guard()` and unpinned middleware. Accepts session, token or enabled jwt, normalized by case and surrounding whitespace. Web keeps session; API uses its own selection. |
+| `auth.api_guard` | `AUTH_API_GUARD` | `token` | API resolver: token or enabled jwt. A non-public API route can override it with `.authGuard(...)`. |
+| `auth.jwt` | `AUTH_JWT_*` | Disabled | Each field has its own variable. For all 16 names, defaults and dotenv examples, see the [JWT configuration guide](jwt.md#install-and-configure). |
 | `auth.identity.model` | `AUTH_MODEL` | `app.models.user.User` | Nonempty dotted path with identifier components. The provider checks that the resolved class is a concrete ORM model implementing `IAuthenticatable`. |
 | `auth.identity.username` | `AUTH_USERNAME` | `email` | Nonblank username field in the native provider's credential mapping and ORM lookup. |
 | `auth.session.key` | `AUTH_SESSION_KEY` | `_auth_identifier` | Nonblank session key for the authenticated identifier. |
@@ -79,12 +81,12 @@ For a new database, run the application migrations from the project root,
 prepare framework auth storage, and then seed application roles and permissions.
 
 ```shell
-python -B reactor migrate
-python -B reactor auth:migrate
-python -B reactor seed
+orionis migrate
+orionis auth:migrate
+orionis seed
 ```
 
-`auth:migrate` prepares seven tables on the application's default SQL
+By default, `auth:migrate` prepares seven tables on the application's default SQL
 connection. It creates `permissions`, `roles`, `model_has_permissions`,
 `model_has_roles` and `role_has_permissions` plus the configured access-token
 and password-reset tables. The connection applies its configured table prefix
@@ -99,6 +101,8 @@ run as a separate step. If stores use other connections, prepare the
 required tables on the connections those services actually use. For example,
 the native password broker uses the identity model's connection when
 specified and needs its reset and access-token tables there.
+An enabled JWT issuer additionally prepares its two refresh tables on
+`auth.jwt.connection`. Access tokens are never stored. See [JWT storage](jwt.md).
 [Storage preparation and upgrades](../../../database/docs/en/migrations-and-seeders.md#prepare-framework-storage-tables) ·
 [`auth:migrate` implementation](../../../console/commands/auth/migrate.py)
 

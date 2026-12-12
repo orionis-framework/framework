@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.entities.result``."""
+
 import dataclasses
 from orionis.support.entities.base import BaseEntity
 from orionis.test import TestCase
@@ -60,50 +62,67 @@ def _make_result(**overrides: object) -> TestResult:
 
 
 class TestTestResultDefinition(TestCase):
+    """Test test result definition."""
+
     def testExtendsBaseEntity(self) -> None:
-        """
-        Confirm the entity inherits the shared serialisation mixin.
+        """Confirm the entity inherits the shared serialisation mixin.
 
         Validates that TestResult exposes the framework-wide toDict and
         getFields helpers.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(TestResult, BaseEntity))
 
     def testIsADataclass(self) -> None:
-        """
-        Confirm the entity is declared as a dataclass.
+        """Confirm the entity is declared as a dataclass.
 
         Validates that field metadata introspection is available for the
         reporting layer.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(dataclasses.is_dataclass(TestResult))
 
     def testDeclaresExpectedFields(self) -> None:
-        """
-        Declare exactly the documented catalogue of fields.
+        """Declare exactly the documented catalogue of fields.
 
         Validates the public shape of the entity consumed by the JSON
         cache writer.
+
+        Returns
+        -------
+        None
         """
         names = tuple(field.name for field in dataclasses.fields(TestResult))
         self.assertEqual(names, _EXPECTED_FIELDS)
 
     def testEveryFieldDocumentsItself(self) -> None:
-        """
-        Attach a description to every declared field.
+        """Attach a description to every declared field.
 
         Validates that metadata introspection always yields a human
         readable explanation for documentation tooling.
+
+        Returns
+        -------
+        None
         """
         for field in dataclasses.fields(TestResult):
             self.assertIn("description", field.metadata)
 
     def testOptionalFieldsDeclareNoneDefault(self) -> None:
-        """
-        Default every optional field to None.
+        """Default every optional field to None.
 
         Validates that a result can be built from the required fields
         alone, without leaking sentinel values.
+
+        Returns
+        -------
+        None
         """
         for field in dataclasses.fields(TestResult):
             if field.name not in _REQUIRED_FIELDS:
@@ -111,21 +130,29 @@ class TestTestResultDefinition(TestCase):
 
 
 class TestTestResultConstruction(TestCase):
+    """Test test result construction."""
+
     def testRequiredFieldsAreSufficient(self) -> None:
-        """
-        Build an instance from the required fields alone.
+        """Build an instance from the required fields alone.
 
         Validates that identifier, name, status and execution time are
         the only mandatory inputs.
+
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(_make_result(), TestResult)
 
     def testMissingRequiredFieldRaisesTypeError(self) -> None:
-        """
-        Raise TypeError when a mandatory field is omitted.
+        """Raise TypeError when a mandatory field is omitted.
 
         Validates that partially built results cannot reach the
         reporting layer.
+
+        Returns
+        -------
+        None
         """
         with self.assertRaises(TypeError):
             TestResult(  # type: ignore[call-arg]
@@ -135,20 +162,26 @@ class TestTestResultConstruction(TestCase):
             )
 
     def testPositionalArgumentsAreRejected(self) -> None:
-        """
-        Raise TypeError when fields are supplied positionally.
+        """Raise TypeError when fields are supplied positionally.
 
         Validates the keyword-only contract that keeps call sites
         readable and order independent.
+
+        Returns
+        -------
+        None
         """
         with self.assertRaises(TypeError):
             TestResult(1, "test", TestStatus.PASSED, 0.1)  # type: ignore[misc]
 
     def testRequiredValuesAreStored(self) -> None:
-        """
-        Store every required value exactly as provided.
+        """Store every required value exactly as provided.
 
         Validates that no coercion is applied to the mandatory inputs.
+
+        Returns
+        -------
+        None
         """
         result = _make_result(id=42, name="alpha", execution_time=1.25)
         self.assertEqual(
@@ -157,33 +190,42 @@ class TestTestResultConstruction(TestCase):
         )
 
     def testEveryStatusIsAccepted(self) -> None:
-        """
-        Accept each member of the status enumeration.
+        """Accept each member of the status enumeration.
 
         Validates that the entity can represent the four documented
         outcomes.
+
+        Returns
+        -------
+        None
         """
         for status in TestStatus:
             with self.subTest(status=status):
                 self.assertIs(_make_result(status=status).status, status)
 
     def testIdentifierAcceptsArbitraryTypes(self) -> None:
-        """
-        Accept any object as the result identifier.
+        """Accept any object as the result identifier.
 
         Validates the permissive annotation used to store the memory
         address of the originating test instance.
+
+        Returns
+        -------
+        None
         """
         for identifier in ("uuid-abc", 99, object()):
             with self.subTest(identifier=identifier):
                 self.assertIs(_make_result(id=identifier).id, identifier)
 
     def testOptionalFieldsDefaultToNone(self) -> None:
-        """
-        Leave every optional attribute unset when not provided.
+        """Leave every optional attribute unset when not provided.
 
         Validates that omitted diagnostics are reported as None rather
         than empty placeholders.
+
+        Returns
+        -------
+        None
         """
         result = _make_result()
         self.assertEqual(
@@ -203,10 +245,13 @@ class TestTestResultConstruction(TestCase):
         )
 
     def testOptionalFieldsStoreProvidedValues(self) -> None:
-        """
-        Store every optional diagnostic value supplied explicitly.
+        """Store every optional diagnostic value supplied explicitly.
 
         Validates that failure metadata survives construction untouched.
+
+        Returns
+        -------
+        None
         """
         source = [(10, "    self.fail()"), (11, "")]
         result = _make_result(
@@ -247,11 +292,14 @@ class TestTestResultConstruction(TestCase):
         )
 
     def testDiagnosticsDeclareTheStoredShapes(self) -> None:
-        """
-        Declare the diagnostic fields with the shapes actually stored.
+        """Declare the diagnostic fields with the shapes actually stored.
 
         Validates that the traceback holds formatted lines and that the
         exception holds the raised class name.
+
+        Returns
+        -------
+        None
         """
         declared = {
             field.name: str(field.type) for field in dataclasses.fields(TestResult)
@@ -260,53 +308,70 @@ class TestTestResultConstruction(TestCase):
         self.assertEqual(declared["exception"], "str | None")
 
     def testTracebackStoresFormattedLines(self) -> None:
-        """
-        Store the traceback as the list of formatted lines.
+        """Store the traceback as the list of formatted lines.
 
         Validates the payload produced by the result processor for a
         failed test.
+
+        Returns
+        -------
+        None
         """
         lines = ["Traceback (most recent call last)\n", "AssertionError\n"]
         self.assertEqual(_make_result(traceback=lines).traceback, lines)
 
 
 class TestTestResultImmutability(TestCase):
+    """Test test result immutability."""
+
     def testAttributeAssignmentIsRejected(self) -> None:
-        """
-        Raise FrozenInstanceError when an attribute is reassigned.
+        """Raise FrozenInstanceError when an attribute is reassigned.
 
         Validates that a recorded outcome can never be rewritten after
         the fact.
+
+        Returns
+        -------
+        None
         """
         result = _make_result()
         with self.assertRaises(dataclasses.FrozenInstanceError):
             result.name = "modified"  # type: ignore[misc]
 
     def testAttributeDeletionIsRejected(self) -> None:
-        """
-        Raise FrozenInstanceError when an attribute is deleted.
+        """Raise FrozenInstanceError when an attribute is deleted.
 
         Validates that the frozen contract also blocks removal of
         recorded diagnostics.
+
+        Returns
+        -------
+        None
         """
         result = _make_result()
         with self.assertRaises(dataclasses.FrozenInstanceError):
             del result.name  # type: ignore[misc]
 
     def testIdenticalResultsCompareEqual(self) -> None:
-        """
-        Compare two results with identical fields as equal.
+        """Compare two results with identical fields as equal.
 
         Validates the generated equality used when de-duplicating
         reports.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(_make_result(), _make_result())
 
     def testDifferentStatusesCompareUnequal(self) -> None:
-        """
-        Compare two results with different statuses as unequal.
+        """Compare two results with different statuses as unequal.
 
         Validates that the outcome participates in structural equality.
+
+        Returns
+        -------
+        None
         """
         self.assertNotEqual(
             _make_result(status=TestStatus.PASSED),
@@ -314,59 +379,79 @@ class TestTestResultImmutability(TestCase):
         )
 
     def testResultIsHashable(self) -> None:
-        """
-        Hash a frozen result without raising an error.
+        """Hash a frozen result without raising an error.
 
         Validates that results can be stored in sets or used as
         dictionary keys.
+
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(hash(_make_result()), int)
 
 
 class TestTestResultSerialisation(TestCase):
+    """Test test result serialisation."""
+
     def testToDictExposesEveryField(self) -> None:
-        """
-        Export every declared field through toDict.
+        """Export every declared field through toDict.
 
         Validates the payload written to the JSON results cache.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(tuple(_make_result().toDict()), _EXPECTED_FIELDS)
 
     def testToDictConvertsStatusToPlainValue(self) -> None:
-        """
-        Serialise the status as its plain string value.
+        """Serialise the status as its plain string value.
 
         Validates that the exported payload stays JSON friendly.
+
+        Returns
+        -------
+        None
         """
         exported = _make_result(status=TestStatus.ERRORED).toDict()
         self.assertEqual(exported["status"], "ERRORED")
 
     def testToDictPreservesOptionalValues(self) -> None:
-        """
-        Export optional diagnostics with their stored values.
+        """Export optional diagnostics with their stored values.
 
         Validates that failure details survive the dictionary
         conversion.
+
+        Returns
+        -------
+        None
         """
         exported = _make_result(error_message="boom", line_no=7).toDict()
         self.assertEqual((exported["error_message"], exported["line_no"]), ("boom", 7))
 
     def testGetFieldsDescribesEveryField(self) -> None:
-        """
-        Describe every declared field through getFields.
+        """Describe every declared field through getFields.
 
         Validates the introspection helper used by documentation
         generators.
+
+        Returns
+        -------
+        None
         """
         described = tuple(entry["name"] for entry in _make_result().getFields())
         self.assertEqual(described, _EXPECTED_FIELDS)
 
     def testGetFieldsExposesTypesAndMetadata(self) -> None:
-        """
-        Expose the type names and metadata of a described field.
+        """Expose the type names and metadata of a described field.
 
         Validates that each entry carries the documentation attached to
         the dataclass field.
+
+        Returns
+        -------
+        None
         """
         described = {entry["name"]: entry for entry in _make_result().getFields()}
         entry = described["error_message"]

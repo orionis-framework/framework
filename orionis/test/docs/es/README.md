@@ -2,7 +2,7 @@
 
 [Resumen del módulo](../README.es.md) · [English](../en/README.md) · [Índice para agentes](../llms.txt)
 
-1. [Escribir y ejecutar pruebas](writing-and-running-tests.md): ejecutar casos con Reactor, seleccionar métodos y gestionar fixtures.
+1. [Escribir y ejecutar pruebas](writing-and-running-tests.md): ejecutar casos con `orionis tests`, seleccionar métodos y gestionar fixtures.
 2. [Probar MCP dentro del proceso](mcp-testing.md): enviar peticiones JSON-RPC, comprobar resultados y liberar suscripciones.
 3. [Resultados y referencia de API](results-and-reference.md): firmas del motor, runner nativo, estados e informes en caché.
 

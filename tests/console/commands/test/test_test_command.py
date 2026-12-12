@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``TestCommand``."""
+
 from typing import Self
 from unittest.mock import patch
 from orionis.console.commands.test.test import TestCommand
@@ -14,7 +16,7 @@ _FAILURE: int = 1
 
 
 class _StubApp:
-    """Application double exposing only the configuration reader."""
+    """Provide an application double exposing only the configuration reader."""
 
     __slots__ = ("_config",)
 
@@ -24,12 +26,10 @@ class _StubApp:
         Parameters
         ----------
         config : dict[str, object] | None
-            Value supplied for ``config``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._config: dict[str, object] = config or {}
 
@@ -39,18 +39,16 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self._config.get(key)
 
 
 class _RecordingEngine:
-    """Testing engine double recording every option applied to it."""
+    """Provide a testing engine double recording every option applied to it."""
 
     __slots__ = ("applied", "results")
 
@@ -60,12 +58,10 @@ class _RecordingEngine:
         Parameters
         ----------
         results : list[TestResult] | None
-            Value supplied for ``results``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.applied: dict[str, object] = {}
         self.results: list[TestResult] = results or []
@@ -76,12 +72,10 @@ class _RecordingEngine:
         Parameters
         ----------
         verbosity : int
-            Value supplied for ``verbosity``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["verbosity"] = verbosity
         return self
@@ -92,12 +86,10 @@ class _RecordingEngine:
         Parameters
         ----------
         fail_fast : bool
-            Value supplied for ``fail_fast``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["fail_fast"] = fail_fast
         return self
@@ -108,12 +100,10 @@ class _RecordingEngine:
         Parameters
         ----------
         start_dir : str
-            Value supplied for ``start_dir``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["start_dir"] = start_dir
         return self
@@ -124,12 +114,10 @@ class _RecordingEngine:
         Parameters
         ----------
         file_pattern : str
-            Value supplied for ``file_pattern``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["file_pattern"] = file_pattern
         return self
@@ -140,12 +128,10 @@ class _RecordingEngine:
         Parameters
         ----------
         method_pattern : str
-            Value supplied for ``method_pattern``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["method_pattern"] = method_pattern
         return self
@@ -156,7 +142,6 @@ class _RecordingEngine:
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.applied["with_panel"] = False
         return self
@@ -167,7 +152,6 @@ class _RecordingEngine:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         return
 
@@ -177,7 +161,6 @@ class _RecordingEngine:
         Returns
         -------
         list[TestResult]
-            Value produced by the helper.
         """
         return self.results
 
@@ -188,12 +171,10 @@ def _make_result(status: TestStatus) -> TestResult:
     Parameters
     ----------
     status : TestStatus
-        Value supplied for ``status``.
 
     Returns
     -------
     TestResult
-        Value produced by the helper.
     """
     return TestResult(
         id=1,
@@ -209,12 +190,10 @@ def _make_command(arguments: dict[str, object] | None = None) -> TestCommand:
     Parameters
     ----------
     arguments : dict[str, object] | None
-        Value supplied for ``arguments``.
 
     Returns
     -------
     TestCommand
-        Value produced by the helper.
     """
     command = TestCommand()
     command.setArguments(arguments or {})
@@ -355,14 +334,11 @@ class TestTestCommandOptionResolution(TestCase):
         Parameters
         ----------
         arguments : dict[str, object] | None
-            Value supplied for ``arguments``.
         config : dict[str, object] | None
-            Value supplied for ``config``.
 
         Returns
         -------
         dict[str, object]
-            Value produced by the helper.
         """
         engine = _RecordingEngine([_make_result(TestStatus.PASSED)])
         await _make_command(arguments).handle(_StubApp(config), engine)

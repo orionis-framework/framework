@@ -30,7 +30,7 @@ assert job.report_id == "report-42"
 ```
 
 El ejemplo solo construye un job; el logger se resuelve al ejecutarlo.
-`python reactor make:job reports/generate_report` genera un job en `app_jobs`.
+`orionis make:job reports/generate_report` genera un job en `app_jobs`.
 Para cambiar la ruta usa `app.withConfigPaths(app_jobs=...)` antes de crear
 la aplicación, no una opción `queue.jobs`. Durante el arranque se descubren
 clases concretas definidas en módulos de ese directorio, no las que solo se

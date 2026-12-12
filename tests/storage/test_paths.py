@@ -1,11 +1,15 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.paths``."""
+
 from orionis.storage.exceptions import StoragePathException
 from orionis.storage.paths import normalizeFilePath, normalizePath
 from orionis.test import TestCase
 
 
 class TestNormalizePath(TestCase):
+    """Test ``normalizePath``."""
+
     def testEmptyPathResolvesToRoot(self) -> None:
         """Resolve an empty path to the disk root.
 
@@ -173,6 +177,8 @@ class TestNormalizePath(TestCase):
 
 
 class TestNormalizeFilePath(TestCase):
+    """Test ``normalizeFilePath``."""
+
     def testReturnsCanonicalFilePath(self) -> None:
         """Return the canonical form of a valid file path.
 

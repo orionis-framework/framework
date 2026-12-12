@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.base.controller``."""
+
 from orionis.http.base.controller import BaseController
 from orionis.test import TestCase
 
 
 class TestBaseController(TestCase):
-    """Unit tests for the BaseController marker class."""
+    """Test the BaseController marker class."""
 
     def testIsInstantiable(self) -> None:
         """Verify that BaseController can be instantiated without arguments.
@@ -33,13 +35,14 @@ class TestBaseController(TestCase):
         """
 
         class _MyController(BaseController):
+            """Implement ``BaseController`` with ``index``."""
+
             def index(self) -> str:
                 """Return the controller action result.
 
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "ok"
 
@@ -76,13 +79,14 @@ class TestBaseController(TestCase):
         """
 
         class _UserController(BaseController):
+            """Implement ``BaseController`` with ``show``."""
+
             def show(self) -> str:
                 """Return the user action result.
 
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return "user"
 

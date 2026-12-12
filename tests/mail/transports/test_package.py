@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.mail.transports``."""
+
 import orionis.mail.transports as transports_package
 from orionis.mail.contracts.transport import IMailTransport
 from orionis.mail.transports.file import FileTransport, create_file_transport
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestTransportsPackage(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testExportsEveryBuiltInTransportAndFactory(self) -> None:
         """Publish each built-in transport next to its factory.
 

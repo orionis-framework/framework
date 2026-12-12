@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify MCP header validation for requests and notifications."""
+
 import base64
 import msgspec
 from orionis.http.payload.estructures.headers import Headers
@@ -101,7 +103,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with self.assertRaises(McpProtocolException) as caught:
             validate_headers(headers, request, bindings=bindings)
@@ -111,12 +112,11 @@ class TestHeaders(TestCase):
         )
 
     def testStandardHeadersMatchTypedAndRawParameters(self):
-        """Known typed params and unknown raw methods share the same header gate.
+        """Apply the same header checks to typed and raw request parameters.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for method, params, name in (
             ("tools/call", {"name": "weather"}, "weather"),
@@ -143,7 +143,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(name="weather")
         pairs = list(self.headers())
@@ -163,7 +162,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(name="weather")
         validate_headers(
@@ -174,12 +172,11 @@ class TestHeaders(TestCase):
         self.assertMismatch(self.headers(method="TOOLS/CALL"), request)
 
     def testLegacyMissingHeadersFailBeforeUnknownMethod(self):
-        """A header-less initialize receives the modern header validation error.
+        """Reject initialization requests that omit the required headers.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = decode_envelope(b'{"jsonrpc":"2.0","id":1,"method":"initialize"}')
         self.assertMismatch(Headers([]), request)
@@ -190,7 +187,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for params in ({}, {"_meta": {}}, {"_meta": {PROTOCOL_VERSION: None}}):
             request = decode_envelope(
@@ -213,7 +209,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(
             "server/discover",
@@ -241,7 +236,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for name in ("Café 世界", " padded ", "line1\nline2", "=?base64?literal?="):
             request = self.request(name=name)
@@ -254,7 +248,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request = self.request(name="weather")
         for value in (
@@ -269,12 +262,11 @@ class TestHeaders(TestCase):
             self.assertMismatch(self.headers(name=value), request)
 
     def testStaticNestedPathsAreCompiledWithoutDottedKeyExpansion(self):
-        """Nested properties and literal dotted properties resolve independently.
+        """Resolve nested properties independently of literal dotted names.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         schema = {
             "type": "object",
@@ -314,7 +306,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         annotated = {"type": "string", "x-mcp-header": "Region"}
         for schema in (
@@ -334,12 +325,11 @@ class TestHeaders(TestCase):
                 compile_header_bindings(schema)
 
     def testSchemaRejectsInvalidNamesAndNonprimitiveTypes(self):
-        """Token syntax and primitive restrictions cover CRLF and nullable unions.
+        """Validate token syntax and nullable unions in mirrored headers.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for name in ("", "two words", "name:colon", "line\r\n", 1):
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -372,7 +362,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bindings = compile_header_bindings(
             {
@@ -411,7 +400,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         cases = (
             ("string", "Hello 世界", self.encoded("Hello 世界")),
@@ -445,7 +433,6 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         cases = (
             ("boolean", 1, "true"),
@@ -479,12 +466,11 @@ class TestHeaders(TestCase):
             )
 
     def testNotificationHeadersAreNotRequestMetadata(self):
-        """The revision does not prescribe request metadata for notification POSTs.
+        """Verify the metadata requirements for notification POSTs.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         notification = decode_envelope(
             b'{"jsonrpc":"2.0","method":"notifications/cancelled"}',

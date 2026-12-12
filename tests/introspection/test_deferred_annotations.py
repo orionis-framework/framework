@@ -70,7 +70,12 @@ class TestDeferredAnnotations(TestCase):
     """Inspect native deferred annotations without executing the callable."""
 
     def setUp(self) -> None:
-        """Compile a module using the active interpreter's native annotation mode."""
+        """Compile a module using the active interpreter's native annotation mode.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.module = ModuleType("_orionis_native_annotations_regression")
         self.enterContext(
@@ -87,7 +92,12 @@ class TestDeferredAnnotations(TestCase):
         )
 
     def testPreservesUnknownNativeAnnotationsAndResolvesKnownTypes(self) -> None:
-        """Keep unknown names conservative without losing a known parameter type."""
+        """Keep unknown names conservative without losing a known parameter type.
+
+        Returns
+        -------
+        None
+        """
         closure, local_type = self.module.build_closure()
         for target, known_type in ((self.module.deferred, int), (closure, local_type)):
             with self.subTest(target=target.__qualname__, operation="dependencies"):
@@ -107,7 +117,12 @@ class TestDeferredAnnotations(TestCase):
                 self.assertEqual(missing.__forward_arg__, "UndefinedDelayedType")
 
     def testPreservesDeferredClassAndMemberAnnotations(self) -> None:
-        """Read fields, methods, and properties without requiring unknown names."""
+        """Read fields, methods, and properties without requiring unknown names.
+
+        Returns
+        -------
+        None
+        """
         for wrapper in (
             ReflectionAbstract(self.module.Abstract),
             ReflectionConcrete(self.module.Concrete),
@@ -133,7 +148,12 @@ class TestDeferredAnnotations(TestCase):
                 self.assertIsInstance(signature.return_annotation, ForwardRef)
 
     async def testInvokesAndBuildsWithExplicitNativeDeferredArguments(self) -> None:
-        """Pass caller-owned values through native deferred callable and class plans."""
+        """Pass caller-owned values through native deferred callable and class plans.
+
+        Returns
+        -------
+        None
+        """
         container = object.__new__(Container)
         Container.__init__(container)
         missing = object()

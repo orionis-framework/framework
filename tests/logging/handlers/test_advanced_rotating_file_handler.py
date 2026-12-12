@@ -1,6 +1,8 @@
 # ruff: noqa: PLR0913, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep the fixture factory aligned with the handler constructor options.
+"""Exercise ``orionis.logging.handlers.advanced_rotating_file_handler``."""
+
 import gzip
 import logging
 import os
@@ -28,7 +30,7 @@ _CACHE_OVERFLOW = 52
 
 
 class _FixedSuffixResolver(SuffixResolver):
-    """Rotation strategy returning a suffix controlled by the test."""
+    """Provide a rotation strategy returning a suffix controlled by the test."""
 
     __slots__ = ("suffix",)
 
@@ -38,7 +40,6 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         suffix : str
-            Value supplied for ``suffix``.
 
         Returns
         -------
@@ -53,12 +54,10 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         _dt : object
-            Value supplied for ``_dt``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self.suffix
 
@@ -68,12 +67,10 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         current_time : datetime
-            Value supplied for ``current_time``.
 
         Returns
         -------
         datetime
-            Value produced by the helper.
         """
         return current_time + timedelta(hours=1)
 
@@ -100,12 +97,6 @@ class _ExplodingStream:
         Parameters
         ----------
         _line : str
-            Value supplied for ``_line``.
-
-        Returns
-        -------
-        int
-            Value produced by the helper.
 
         Raises
         ------
@@ -128,7 +119,7 @@ class _ExplodingStream:
 
 
 class _ExplodingPattern:
-    """Pattern double failing on every file name inspection."""
+    """Provide a pattern double failing on every file name inspection."""
 
     __slots__ = ()
 
@@ -138,12 +129,6 @@ class _ExplodingPattern:
         Parameters
         ----------
         _name : str
-            Value supplied for ``_name``.
-
-        Returns
-        -------
-        None
-            No return value.
 
         Raises
         ------
@@ -169,24 +154,16 @@ def _make_handler(
     Parameters
     ----------
     root : str
-        Value supplied for ``root``.
     resolver : SuffixResolver | None
-        Value supplied for ``resolver``.
     path_template : str
-        Value supplied for ``path_template``.
     max_bytes : int | None
-        Value supplied for ``max_bytes``.
     backup_count : int
-        Value supplied for ``backup_count``.
     delay : bool
-        Value supplied for ``delay``.
     compress_rotated : bool
-        Value supplied for ``compress_rotated``.
 
     Returns
     -------
     AdvancedRotatingFileHandler
-        Value produced by the helper.
     """
     return AdvancedRotatingFileHandler(
         path_template=path_template,
@@ -205,12 +182,10 @@ def _make_record(message: str = "log record") -> LogRecord:
     Parameters
     ----------
     message : str
-        Value supplied for ``message``.
 
     Returns
     -------
     LogRecord
-        Value produced by the helper.
     """
     return LogRecord(
         name="tests.logging",
@@ -229,16 +204,12 @@ def _seed_file(directory: Path, name: str, mtime: float) -> Path:
     Parameters
     ----------
     directory : Path
-        Value supplied for ``directory``.
     name : str
-        Value supplied for ``name``.
     mtime : float
-        Value supplied for ``mtime``.
 
     Returns
     -------
     Path
-        Value produced by the helper.
     """
     path = directory / name
     path.write_text("seeded content", encoding="utf-8")
@@ -247,6 +218,8 @@ def _seed_file(directory: Path, name: str, mtime: float) -> Path:
 
 
 class TestAdvancedRotatingFileHandlerInitialisation(TestCase):
+    """Test advanced rotating file handler initialisation."""
+
     def setUp(self) -> None:
         """Create a temporary application root and the handler registry.
 
@@ -343,6 +316,8 @@ class TestAdvancedRotatingFileHandlerInitialisation(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerPathResolution(TestCase):
+    """Test advanced rotating file handler path resolution."""
+
     def setUp(self) -> None:
         """Create a temporary application root and a delayed handler.
 
@@ -452,6 +427,8 @@ class TestAdvancedRotatingFileHandlerPathResolution(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerRotationDecision(TestCase):
+    """Test advanced rotating file handler rotation decision."""
+
     def setUp(self) -> None:
         """Create a temporary application root and the handler registry.
 
@@ -529,6 +506,8 @@ class TestAdvancedRotatingFileHandlerRotationDecision(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerEmit(TestCase):
+    """Test advanced rotating file handler emit."""
+
     def setUp(self) -> None:
         """Create a temporary application root and a delayed handler.
 
@@ -550,7 +529,6 @@ class TestAdvancedRotatingFileHandlerEmit(TestCase):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return Path(self._tmp.name, _LOG_DIR, "app_emit.log").read_text(
             encoding="utf-8",
@@ -636,6 +614,8 @@ class TestAdvancedRotatingFileHandlerEmit(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerRotation(TestCase):
+    """Test advanced rotating file handler rotation."""
+
     def setUp(self) -> None:
         """Create a temporary application root and the handler registry.
 
@@ -752,6 +732,8 @@ class TestAdvancedRotatingFileHandlerRotation(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerCompression(TestCase):
+    """Test advanced rotating file handler compression."""
+
     def setUp(self) -> None:
         """Create a temporary application root and a compressing handler.
 
@@ -831,6 +813,8 @@ class TestAdvancedRotatingFileHandlerCompression(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerCleanup(TestCase):
+    """Test advanced rotating file handler cleanup."""
+
     def setUp(self) -> None:
         """Create a temporary application root and the log directory.
 
@@ -851,12 +835,10 @@ class TestAdvancedRotatingFileHandlerCleanup(TestCase):
         Parameters
         ----------
         backup_count : int
-            Value supplied for ``backup_count``.
 
         Returns
         -------
         AdvancedRotatingFileHandler
-            Value produced by the helper.
         """
         handler = _make_handler(self._tmp.name, backup_count=backup_count)
         self.addCleanup(handler.close)
@@ -972,6 +954,8 @@ class TestAdvancedRotatingFileHandlerCleanup(TestCase):
 
 
 class TestAdvancedRotatingFileHandlerClose(TestCase):
+    """Test advanced rotating file handler close."""
+
     def setUp(self) -> None:
         """Create a temporary application root and a delayed handler.
 

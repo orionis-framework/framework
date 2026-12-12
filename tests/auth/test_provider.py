@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify authentication service bindings, lifetimes and provider boot."""
+
 from orionis.auth.authorization.authorizer import Authorizer
 from orionis.auth.authorization.registrar import PermissionRegistrar
 from orionis.auth.authorization.repository import DatabasePermissionRepository
@@ -13,6 +15,10 @@ from orionis.auth.contracts.session_guard import ISessionGuard
 from orionis.auth.contracts.token_repository import IAccessTokenRepository
 from orionis.auth.guards.session_guard import SessionGuard
 from orionis.auth.guards.token_guard import TokenGuard
+from orionis.auth.guards.jwt_guard import JwtGuard
+from orionis.auth.jwt.codec import JwtCodec
+from orionis.auth.jwt.service import JwtTokenService
+from orionis.auth.contracts.jwt_tokens import IJwtTokenService
 from orionis.auth.identity.provider import ModelIdentityProvider
 from orionis.auth.manager import AuthManager
 from orionis.auth import provider as provider_module
@@ -28,7 +34,7 @@ from orionis.test import TestCase
 
 
 class _RecordingApp:
-    """Application double recording every container registration."""
+    """Record the authentication provider's container registrations."""
 
     __slots__ = ("scopeds", "singletons")
 
@@ -49,17 +55,31 @@ class _RecordingApp:
         Parameters
         ----------
         abstract : type
-            Value supplied for ``abstract``.
         concrete : type
-            Value supplied for ``concrete``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.scopeds.append((abstract, concrete))
         return True
+
+    def config(self, key: str) -> bool:
+        """Read the JWT enable flag for the provider registration fixture.
+
+        Parameters
+        ----------
+        key : str
+            Configuration path requested by the provider.
+
+        Returns
+        -------
+        bool
+            False for the default JWT enable flag.
+        """
+        if key != "auth.jwt.enabled":
+            raise KeyError(key)
+        return False
 
     def singleton(self, abstract: type, concrete: type) -> bool:
         """Record a singleton registration.
@@ -67,21 +87,18 @@ class _RecordingApp:
         Parameters
         ----------
         abstract : type
-            Value supplied for ``abstract``.
         concrete : type
-            Value supplied for ``concrete``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.singletons.append((abstract, concrete))
         return True
 
 
 class _StubFacade:
-    """Facade double recording how many times it was pinned."""
+    """Provide a facade double recording how many times it was pinned."""
 
     __slots__ = ("pins",)
 
@@ -148,15 +165,12 @@ class TestAuthProvider(TestCase):
         self.assertFalse(issubclass(AuthProvider, DeferrableProvider))
 
     def testRegistersServicesWithTheirRequiredLifetimes(self) -> None:
-        """Validate the exact set of container bindings.
-
-        Stateless services are shared while authentication contexts belong
-        to one request scope.
+        """Verify the provider registers shared services and request-scoped state.
 
         Returns
         -------
         None
-            No return value.
+            Check the JWT bindings and the scoped authentication context.
         """
         app = _RecordingApp()
         AuthProvider(app).register()
@@ -171,6 +185,9 @@ class TestAuthProvider(TestCase):
                 (IAccessTokenRepository, AccessTokenRepository),
                 (ISessionGuard, SessionGuard),
                 (TokenGuard, TokenGuard),
+                (JwtCodec, JwtCodec),
+                (JwtGuard, JwtGuard),
+                (IJwtTokenService, JwtTokenService),
                 (IAuthManager, AuthManager),
             ],
         )

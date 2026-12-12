@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # The injected method accepts an unused receiver to preserve method binding.
 
+"""Exercise member discovery and mutation on concrete classes."""
+
 import inspect
 from abc import ABC, abstractmethod
 from orionis.introspection.concretes.reflection import ReflectionConcrete
@@ -14,7 +16,7 @@ from orionis.test import TestCase
 
 
 class SampleConcrete:
-    """A concrete class with varied members for introspection testing."""
+    """Expose concrete-class members for reflection."""
 
     public_attr: int = 10
     _protected_attr: str = "protected"
@@ -66,7 +68,7 @@ class SampleConcrete:
         return True
 
     async def _protectedAsyncMethod(self) -> None:
-        """No-op async protected method.
+        """Expose a protected asynchronous method.
 
         Returns
         -------
@@ -184,7 +186,7 @@ class SampleConcrete:
 
     @classmethod
     def _protectedClassMethod(cls) -> None:
-        """No-op protected class method.
+        """Expose a protected class method.
 
         Returns
         -------
@@ -280,6 +282,8 @@ def _make_mutable_concrete() -> type:
     """
 
     class _Mutable:
+        """Provide a concrete class with a removable method."""
+
         mutable_attr: int = 99
 
         def deletableMethod(self) -> int:
@@ -306,6 +310,8 @@ def _make_private_method_concrete() -> type:
     """
 
     class _PrivateHolder:
+        """Expose a name-mangled method on a concrete class."""
+
         def __hiddenMethod(self) -> int:
             """Return 2.
 
@@ -320,8 +326,12 @@ def _make_private_method_concrete() -> type:
 
 
 def _replacement_method(self: object) -> int:
-    """
-    Return a fixed integer used when injecting methods at runtime.
+    """Return a fixed integer used when injecting methods at runtime.
+
+    Parameters
+    ----------
+    self : object
+        Explicit argument named like an instance receiver.
 
     Returns
     -------
@@ -397,6 +407,8 @@ _SCAN_TRIGGERING_GETTERS = (
 
 
 class TestReflectionConcreteInit(TestCase):
+    """Verify construction for concrete classes."""
+
     def testInitWithConcreteClassSucceeds(self) -> None:
         """
         Assert that wrapping a plain concrete class does not raise.
@@ -420,6 +432,8 @@ class TestReflectionConcreteInit(TestCase):
         """
 
         class _Abstract(ABC):
+            """Supply an abstract class to the concrete reflection constructor."""
+
             @abstractmethod
             def m(self) -> None:
                 """Run the m helper.
@@ -477,6 +491,8 @@ class TestReflectionConcreteInit(TestCase):
 
 
 class TestReflectionConcreteCacheProtocol(TestCase):
+    """Verify cache identity and reuse for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for cache tests.
 
@@ -564,6 +580,8 @@ class TestReflectionConcreteCacheProtocol(TestCase):
 
 
 class TestReflectionConcreteIdentity(TestCase):
+    """Verify target identity for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for identity tests.
 
@@ -648,6 +666,8 @@ class TestReflectionConcreteIdentity(TestCase):
 
 
 class TestReflectionConcreteMetadata(TestCase):
+    """Verify metadata lookup for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for metadata tests.
 
@@ -680,7 +700,8 @@ class TestReflectionConcreteMetadata(TestCase):
         """
 
         class _NoDoc:
-            pass
+            """Supply a concrete class whose runtime docstring can be cleared."""
+
 
         _NoDoc.__doc__ = None
         rc = ReflectionConcrete(_NoDoc)
@@ -786,6 +807,8 @@ class TestReflectionConcreteMetadata(TestCase):
 
 
 class TestReflectionConcretePublicAttributes(TestCase):
+    """Verify public attributes discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for attribute tests.
 
@@ -886,6 +909,8 @@ class TestReflectionConcretePublicAttributes(TestCase):
 
 
 class TestReflectionConcreteProtectedAttributes(TestCase):
+    """Verify protected attributes discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for protected attribute tests.
 
@@ -931,6 +956,8 @@ class TestReflectionConcreteProtectedAttributes(TestCase):
 
 
 class TestReflectionConcreteDunderAttributes(TestCase):
+    """Verify special attribute discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for dunder attribute tests.
 
@@ -973,6 +1000,8 @@ class TestReflectionConcreteDunderAttributes(TestCase):
 
 
 class TestReflectionConcreteSetAttribute(TestCase):
+    """Verify attribute assignment for concrete classes."""
+
     def testSetAttributeReturnsTrueOnSuccess(self) -> None:
         """
         Assert that setAttribute returns True when the attribute is set.
@@ -1026,6 +1055,8 @@ class TestReflectionConcreteSetAttribute(TestCase):
 
 
 class TestReflectionConcreteRemoveAttribute(TestCase):
+    """Verify attribute removal for concrete classes."""
+
     def testRemoveAttributeReturnsTrueOnSuccess(self) -> None:
         """
         Assert that removeAttribute returns True when the attribute is removed.
@@ -1058,6 +1089,8 @@ class TestReflectionConcreteRemoveAttribute(TestCase):
 
 
 class TestReflectionConcretePublicMethods(TestCase):
+    """Verify public methods discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for public method tests.
 
@@ -1163,6 +1196,8 @@ class TestReflectionConcretePublicMethods(TestCase):
 
 
 class TestReflectionConcreteProtectedMethods(TestCase):
+    """Verify protected methods discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for protected method tests.
 
@@ -1263,6 +1298,8 @@ class TestReflectionConcreteProtectedMethods(TestCase):
 
 
 class TestReflectionConcretePrivateMethods(TestCase):
+    """Verify private methods discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for private method tests.
 
@@ -1313,6 +1350,8 @@ class TestReflectionConcretePrivateMethods(TestCase):
 
 
 class TestReflectionConcreteClassMethods(TestCase):
+    """Verify class method discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for class method tests.
 
@@ -1388,6 +1427,8 @@ class TestReflectionConcreteClassMethods(TestCase):
 
 
 class TestReflectionConcreteStaticMethods(TestCase):
+    """Verify static method discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for static method tests.
 
@@ -1463,6 +1504,8 @@ class TestReflectionConcreteStaticMethods(TestCase):
 
 
 class TestReflectionConcreteDunderMethods(TestCase):
+    """Verify special method discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for dunder method tests.
 
@@ -1513,6 +1556,8 @@ class TestReflectionConcreteDunderMethods(TestCase):
 
 
 class TestReflectionConcreteMethodOperations(TestCase):
+    """Verify method lookup and mutation for concrete classes."""
+
     def testSetMethodReturnsTrueOnSuccess(self) -> None:
         """
         Assert that setMethod returns True when a new method is added.
@@ -1622,6 +1667,8 @@ class TestReflectionConcreteMethodOperations(TestCase):
 
 
 class TestReflectionConcreteProperties(TestCase):
+    """Verify property discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for property tests.
 
@@ -1754,6 +1801,8 @@ class TestReflectionConcreteProperties(TestCase):
 
 
 class TestReflectionConcreteDependencies(TestCase):
+    """Verify dependency inspection for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for dependency tests.
 
@@ -1822,6 +1871,8 @@ class TestReflectionConcreteDependencies(TestCase):
 
 
 class TestReflectionConcreteClearCache(TestCase):
+    """Verify cache invalidation for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for clearCache tests.
 
@@ -1889,6 +1940,8 @@ class TestReflectionConcreteClearCache(TestCase):
 
 
 class TestReflectionConcreteAsyncMembers(TestCase):
+    """Verify asynchronous member discovery for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for async member tests.
 
@@ -2043,6 +2096,8 @@ class TestReflectionConcreteAsyncMembers(TestCase):
 
 
 class TestReflectionConcretePrivateAccess(TestCase):
+    """Verify access to name-mangled members for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for private access tests.
 
@@ -2171,6 +2226,8 @@ class TestReflectionConcretePrivateAccess(TestCase):
 
 
 class TestReflectionConcreteErrorBranches(TestCase):
+    """Verify error handling for concrete classes."""
+
     def testGetSourceCodeReturnsNoneWhenUnavailable(self) -> None:
         """
         Assert that classes without locatable source return None.
@@ -2263,6 +2320,8 @@ class TestReflectionConcreteErrorBranches(TestCase):
 
 
 class TestReflectionConcreteMemoization(TestCase):
+    """Verify reuse of computed results for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for memoization tests.
 
@@ -2445,6 +2504,8 @@ class TestReflectionConcreteMemoization(TestCase):
 
 
 class TestReflectionConcreteMissingProperties(TestCase):
+    """Verify handling of missing properties for concrete classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionConcrete for missing-name tests.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.contracts.facade``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -18,7 +20,7 @@ _ABSTRACT_METHODS = frozenset(
 
 
 class _StubFacade(IFacade):
-    """Minimal IFacade implementation used only for structural tests."""
+    """Provide a minimal IFacade implementation used only for structural tests."""
 
     @classmethod
     def getFacadeAccessor(cls) -> str:
@@ -27,7 +29,6 @@ class _StubFacade(IFacade):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "stub"
 
@@ -45,7 +46,6 @@ class _StubFacade(IFacade):
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return None
 
@@ -71,6 +71,8 @@ class _StubFacade(IFacade):
 
 
 class TestIFacade(TestCase):
+    """Test ``IFacade``."""
+
     def testContractIsAnAbstractBaseClass(self) -> None:
         """
         Declare IFacade as an ABC that cannot be instantiated directly.
@@ -107,7 +109,12 @@ class TestIFacade(TestCase):
         self.assertIsInstance(_StubFacade(), IFacade)
 
     def testFacadeImplementationMatchesTheContractSignatures(self) -> None:
-        """Match runtime parameter kinds, defaults, annotations, and return types."""
+        """Match runtime parameter kinds, defaults, annotations, and return types.
+
+        Returns
+        -------
+        None
+        """
         for name in sorted(_ABSTRACT_METHODS):
             with self.subTest(method=name):
                 expected = inspect.signature(getattr(IFacade, name), eval_str=True)

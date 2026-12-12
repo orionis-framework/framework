@@ -12,8 +12,8 @@ It checks the signature and refuses a registered duplicate. Implement `handle()`
 before running the generated operation. [Generator implementation](../../commands/make/console.py)
 
 ```shell
-python -B reactor make:console-command sync_users --signature app:sync_users --description "Sync application users."
-python -B reactor app:sync_users --help
+orionis make:console-command sync_users --signature app:sync_users --description "Sync application users."
+orionis app:sync_users --help
 ```
 
 For a class written directly, save this example as
@@ -48,8 +48,8 @@ class GreetCommand(BaseCommand):
 ```
 
 ```shell
-python -B reactor app:greet Ada --times 2
-python -B reactor app:greet --help
+orionis app:greet Ada --times 2
+orionis app:greet --help
 ```
 
 `BaseCommand` is importable from `orionis.console.base`. Declare `signature`,

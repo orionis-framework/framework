@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.scheduler_provider``."""
+
 import inspect
 from orionis.console import scheduler_provider as provider_module
 from orionis.console.contracts.schedule import ISchedule
@@ -15,7 +17,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Application double capturing every binding it receives."""
+    """Provide an application double capturing every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -48,7 +50,7 @@ class _StubApp:
 
 
 class _StubScheduleFacade:
-    """Facade double counting how many times it was pinned."""
+    """Provide a facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -74,6 +76,8 @@ class _StubScheduleFacade:
 
 
 class TestScheduleProviderDefinition(TestCase):
+    """Test schedule provider definition."""
+
     def testInheritsTheServiceProviderBase(self) -> None:
         """Extend the base ServiceProvider class.
 
@@ -139,6 +143,8 @@ class TestScheduleProviderDefinition(TestCase):
 
 
 class TestScheduleProviderRegister(TestCase):
+    """Test schedule provider register."""
+
     def testBindsTheStoreBeforeTheScheduleContract(self) -> None:
         """Bind both contracts, the store first.
 
@@ -175,6 +181,8 @@ class TestScheduleProviderRegister(TestCase):
 
 
 class TestScheduleProviderBoot(TestCase):
+    """Test schedule provider boot."""
+
     def setUp(self) -> None:
         """Replace the Schedule facade with a double before each test.
 
@@ -184,7 +192,6 @@ class TestScheduleProviderBoot(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._original_facade = provider_module.ScheduleFacade
         self._facade = _StubScheduleFacade()
@@ -199,7 +206,6 @@ class TestScheduleProviderBoot(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         provider_module.ScheduleFacade = self._original_facade
 

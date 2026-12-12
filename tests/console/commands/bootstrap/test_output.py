@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise bootstrap output."""
+
 import re
 from contextlib import redirect_stdout
 from io import StringIO

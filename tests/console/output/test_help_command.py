@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.help_command``."""
+
 from __future__ import annotations
 import argparse
 from unittest.mock import MagicMock, patch
@@ -40,6 +42,7 @@ class TestHelpCommand(TestCase):
     # ------------------------------------------------------------------ #
     #  parseActions — return structure                                   #
     # ------------------------------------------------------------------ #
+    """Check how the help command parses and prints actions."""
 
     def testParseActionsReturnsExpectedKeys(self) -> None:
         """Verify that parseActions returns a dict with the expected top-level keys.

@@ -1,10 +1,14 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.entities.failure``."""
+
 from orionis.schemas.entities.failure import ValidationFailure
 from orionis.test import TestCase
 
 
 class TestValidationFailure(TestCase):
+    """Test ``ValidationFailure``."""
+
     def testInstantiationStoresFields(self) -> None:
         """Instantiate ValidationFailure and verify stored attributes.
 

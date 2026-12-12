@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise sse transport."""
+
 import asyncio
 from collections import deque
 from typing import TYPE_CHECKING, Self
@@ -15,6 +17,8 @@ if TYPE_CHECKING:
 
 
 class _Producer:
+    """Provide ``aclose`` on the ``_Producer`` fixture."""
+
     __slots__ = (
         "close_error",
         "closed",
@@ -109,6 +113,8 @@ class _Producer:
 
 
 class _Wire:
+    """Provide ``fail`` and ``send`` on the ``_Wire`` fixture."""
+
     __slots__ = (
         "block_send",
         "chunks",
@@ -305,6 +311,8 @@ class _Wire:
 
 
 class TestSSETransport(TestCase):
+    """Test sse transport."""
+
     async def deliver(
         self,
         name: str,

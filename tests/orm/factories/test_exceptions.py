@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.factories.exceptions``."""
+
 from orionis.orm.factories import exceptions as exceptions_module
 from orionis.orm.factories.exceptions import FactoryException
 from orionis.test import TestCase

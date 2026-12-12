@@ -32,7 +32,12 @@ class TestEnvironmentValidationRegressions(TestCase):
     """Check serialization, parsing, and diagnostics against public contracts."""
 
     def testRejectsInvalidBooleansThroughBothParsers(self) -> None:
-        """Reject unknown boolean spellings consistently."""
+        """Reject unknown boolean spellings consistently.
+
+        Returns
+        -------
+        None
+        """
         for value in ("maybe", "", "truth"):
             entry = f"bool:{value}"
             for parser, arguments in (
@@ -48,7 +53,12 @@ class TestEnvironmentValidationRegressions(TestCase):
                     parser(*arguments)
 
     def testPreservesEmptyTextualPayloads(self) -> None:
-        """Preserve empty string and Base64 payloads through both parsers."""
+        """Preserve empty string and Base64 payloads through both parsers.
+
+        Returns
+        -------
+        None
+        """
         for hint in ("str", "base64"):
             with self.subTest(hint=hint):
                 entry = EnvironmentCaster("").to(hint)
@@ -56,7 +66,12 @@ class TestEnvironmentValidationRegressions(TestCase):
                 self.assertEqual(EnvironmentCaster(entry).get(), "")
 
     def testRoundTripsBooleanIntegersAndBinaryBase64(self) -> None:
-        """Serialize supported values into payloads the parser can read."""
+        """Serialize supported values into payloads the parser can read.
+
+        Returns
+        -------
+        None
+        """
         for value, hint, expected in (
             (True, "int", 1),
             (False, "int", 0),
@@ -68,13 +83,23 @@ class TestEnvironmentValidationRegressions(TestCase):
                 self.assertEqual(EnvironmentCaster.parseTyped(stored), expected)
 
     def testExpandsHomeBeforeResolvingRelativePaths(self) -> None:
-        """Resolve a home-relative path beneath the actual home directory."""
+        """Resolve a home-relative path beneath the actual home directory.
+
+        Returns
+        -------
+        None
+        """
         expected = (Path.home() / "orionis-test-only").as_posix()
         stored = EnvironmentCaster("~/orionis-test-only").to("path")
         self.assertEqual(EnvironmentCaster.parseTyped(stored), expected)
 
     def testInfersSupportedBaseTypesForSubclasses(self) -> None:
-        """Infer serializable canonical hints for supported subclasses."""
+        """Infer serializable canonical hints for supported subclasses.
+
+        Returns
+        -------
+        None
+        """
         for value, expected in (
             (_TextValue("value"), "str"),
             (_IntegerValue(4), "int"),
@@ -88,12 +113,22 @@ class TestEnvironmentValidationRegressions(TestCase):
                 )
 
     def testResolvesCasterContractAnnotations(self) -> None:
-        """Resolve runtime types used by the caster interface."""
+        """Resolve runtime types used by the caster interface.
+
+        Returns
+        -------
+        None
+        """
         hints = get_type_hints(IEnvironmentCaster.to)
         self.assertEqual(hints["type_hint"], str | EnvironmentValueType)
 
     def testOmitsSensitiveValuesFromConversionTracebacks(self) -> None:
-        """Keep synthetic secrets out of conversion errors and visible causes."""
+        """Keep synthetic secrets out of conversion errors and visible causes.
+
+        Returns
+        -------
+        None
+        """
         sensitive_value = "synthetic-secret-marker"
         for hint in ("int", "float", "bool", "list", "dict", "tuple", "set", "base64"):
             entry = f"{hint}:{sensitive_value}"
@@ -118,7 +153,12 @@ class TestEnvironmentProcessValueLimits(TestCase):
     """Check native process limits before publishing persisted values."""
 
     def setUp(self) -> None:
-        """Isolate the singleton, process values, and backing file."""
+        """Isolate the singleton, process values, and backing file.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.addCleanup(
             type.__setattr__,
@@ -133,7 +173,12 @@ class TestEnvironmentProcessValueLimits(TestCase):
         self._environment = DotEnv(str(self._path))
 
     def testValidatesPlatformLimitsBeforePersisting(self) -> None:
-        """Keep file, cache, and process unchanged when native limits reject data."""
+        """Keep file, cache, and process unchanged when native limits reject data.
+
+        Returns
+        -------
+        None
+        """
         key = "ORIONIS_LIMIT_VALUE"
         for value in ("x" * 32767, "\U0001f642" * 16384):
             with self.subTest(utf16_bytes=len(value.encode("utf-16-le"))):
@@ -166,7 +211,12 @@ class TestEnvironmentProcessValueLimits(TestCase):
         self.assertEqual(self._environment.all()[key], boundary_value)
 
     def testValidatesEveryReloadedValueBeforePublishing(self) -> None:
-        """Preserve all process and cached values when a later entry is invalid."""
+        """Preserve all process and cached values when a later entry is invalid.
+
+        Returns
+        -------
+        None
+        """
         key = "ORIONIS_LIMIT_VALUE"
         retained_key = "ORIONIS_LIMIT_RETAINED"
         for value in ("x" * 32767, "\U0001f642" * 16384):

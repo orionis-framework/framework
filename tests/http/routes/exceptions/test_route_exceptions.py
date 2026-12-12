@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise route exceptions."""
+
 from orionis.http.routes.exceptions.fallback_route_already_registered import (
     FallbackRouteAlreadyRegisteredException,
 )
@@ -9,7 +11,7 @@ from orionis.test import TestCase
 
 
 class TestRouteExceptions(TestCase):
-    """Unit tests for HTTP route exception classes."""
+    """Test HTTP route exception classes."""
 
     def testRouteNotFoundIsException(self) -> None:
         """Verify that RouteNotFound derives from Exception.

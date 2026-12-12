@@ -46,7 +46,7 @@ def _make_record(
 
 
 class TestFileSessionStore(TestCase):
-    """Unit tests for the filesystem-backed FileSessionStore."""
+    """Test the filesystem-backed FileSessionStore."""
 
     def setUp(self) -> None:
         """Create an isolated temporary directory before each test.
@@ -340,7 +340,7 @@ class TestFileSessionStore(TestCase):
         self.assertFalse(path.exists())
 
     async def testDeleteAbsentSessionIsNoOp(self) -> None:
-        """Silently ignore delete() when no file exists for the identifier.
+        """Ignore delete() when no file exists for the identifier silently.
 
         Validates that calling delete() on an unknown session ID does
         not raise a FileNotFoundError or any other exception.
@@ -478,7 +478,7 @@ class TestFileSessionStore(TestCase):
 
 
 class TestFileSessionStoreAtomicWrites(TestCase):
-    """Regression tests for the staging file backing every write."""
+    """Exercise regression tests for the staging file backing every write."""
 
     def setUp(self) -> None:
         """Create an isolated temporary directory before each test.

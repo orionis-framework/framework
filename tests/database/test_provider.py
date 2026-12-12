@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.provider``."""
+
 from __future__ import annotations
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.container.providers.service_provider import ServiceProvider
@@ -13,7 +15,7 @@ from orionis.test import TestCase
 
 
 class _CaptureApp:
-    """Application stub capturing singleton registrations."""
+    """Provide an application stub capturing singleton registrations."""
 
     def __init__(self) -> None:
         """Initialize the test double.
@@ -31,9 +33,7 @@ class _CaptureApp:
         Parameters
         ----------
         contract : type
-            Value supplied for ``contract``.
         implementation : type
-            Value supplied for ``implementation``.
 
         Returns
         -------
@@ -44,7 +44,7 @@ class _CaptureApp:
 
 
 class TestConnectionManagerProvider(TestCase):
-    """Registration and boot wiring of the connection manager provider."""
+    """Exercise registration and boot wiring of the connection manager provider."""
 
     def testProviderInheritsFrameworkBase(self) -> None:
         """Extend the framework ServiceProvider base.
@@ -98,7 +98,7 @@ class TestConnectionManagerProvider(TestCase):
 
 
 class TestDBFacade(TestCase):
-    """Contract exposed by the DB facade."""
+    """Exercise contract exposed by the DB facade."""
 
     def testFacadeAccessorIsGatewayContract(self) -> None:
         """Expose IQueryBuilder as the facade accessor.

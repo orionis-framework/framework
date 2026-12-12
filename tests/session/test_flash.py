@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.session.flash``."""
+
 from __future__ import annotations
 from types import MappingProxyType
 from typing import Any
@@ -18,7 +20,7 @@ from orionis.test import TestCase
 
 
 class _FakeFailure:
-    """Minimal stand-in for a single validation failure."""
+    """Provide a minimal stand-in for a single validation failure."""
 
     def __init__(self, field: str | None, message: str | None) -> None:
         """Initialize the test double with its configured state.
@@ -26,9 +28,7 @@ class _FakeFailure:
         Parameters
         ----------
         field : str | None
-            Value supplied for ``field``.
         message : str | None
-            Value supplied for ``message``.
 
         Returns
         -------
@@ -40,7 +40,7 @@ class _FakeFailure:
 
 
 class _FakeValidationException(Exception):
-    """Duck-typed validation exception exposing errors and/or failure."""
+    """Provide a Duck-typed validation exception exposing errors and/or failure."""
 
     def __init__(
         self,
@@ -52,9 +52,7 @@ class _FakeValidationException(Exception):
         Parameters
         ----------
         errors : object | None
-            Value supplied for ``errors``.
         failure : _FakeFailure | None
-            Value supplied for ``failure``.
 
         Returns
         -------
@@ -69,7 +67,7 @@ class _FakeValidationException(Exception):
 
 
 class TestFlashConstants(TestCase):
-    """Unit tests for the reserved keys owned by the session layer."""
+    """Test the reserved keys owned by the session layer."""
 
     def testReservedKeysAreDistinct(self) -> None:
         """Keep every reserved session key unique.
@@ -101,7 +99,7 @@ class TestFlashConstants(TestCase):
 
 
 class TestFilterInput(TestCase):
-    """Unit tests for filter_input()."""
+    """Test filter_input()."""
 
     def testDropsSensitiveFields(self) -> None:
         """Remove credential fields from the payload.
@@ -130,7 +128,7 @@ class TestFilterInput(TestCase):
         self.assertEqual(filter_input(payload), payload)
 
     def testReturnsIndependentCopy(self) -> None:
-        """Never alias the caller's mapping.
+        """Do not alias the caller's mapping.
 
         Validates that mutating the result leaves the original payload
         untouched, both on the fast and the filtered path.
@@ -209,7 +207,7 @@ class TestFilterInput(TestCase):
 
 
 class TestNormalizeErrors(TestCase):
-    """Unit tests for normalize_errors()."""
+    """Test normalize_errors()."""
 
     def testStructuredErrorsKeepOnlyMessagesForTemplates(self) -> None:
         """
@@ -433,7 +431,7 @@ class TestNormalizeErrors(TestCase):
 
 
 class TestQueueBag(TestCase):
-    """Unit tests for queue_bag()."""
+    """Test queue_bag()."""
 
     def testCreatesBagWhenAbsent(self) -> None:
         """Create the reserved bag on first use.
@@ -481,7 +479,7 @@ class TestQueueBag(TestCase):
 
 
 class TestApplyFlash(TestCase):
-    """Unit tests for apply_flash()."""
+    """Test apply_flash()."""
 
     def testRoutesOldInputThroughFlashInput(self) -> None:
         """Send the reserved input bag through flashInput().

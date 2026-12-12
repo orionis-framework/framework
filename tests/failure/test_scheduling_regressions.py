@@ -42,14 +42,31 @@ class _NoPlanHandler:
         exception: BaseException,
         context: FailureContext,
     ) -> None:
-        """Complete the application hook without retaining any arguments."""
+        """Complete the application hook without retaining any arguments.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+        context : FailureContext
+            Context supplied by the caller.
+
+        Returns
+        -------
+        None
+        """
 
 
 async def _completed_worker_report() -> tuple[
     Future,
     dict[str, ReferenceType[object]],
 ]:
-    """Return a terminal future after its worker and operation have released work."""
+    """Return a terminal future after its worker and operation have released work.
+
+    Returns
+    -------
+    tuple[Future, dict[str, ReferenceType[object]]]
+    """
     app, runtime, _ = activate_runtime()
     runtime.handler = _NoPlanHandler()
     original = _RetainedError("completed worker report")
@@ -81,7 +98,17 @@ class _RejectingFactory:
     __slots__ = ("error", "rejected")
 
     def __init__(self, error: Exception) -> None:
-        """Retain the scheduling error and coroutine references for verification."""
+        """Retain the scheduling error and coroutine references for verification.
+
+        Parameters
+        ----------
+        error : Exception
+            Error selected for this operation.
+
+        Returns
+        -------
+        None
+        """
         self.error = error
         self.rejected: list[Coroutine] = []
 
@@ -91,12 +118,30 @@ class _RejectingFactory:
         coroutine: Coroutine,
         **_kwargs: object,
     ) -> asyncio.Task:
-        """Reject admission without assuming ownership of the coroutine."""
+        """Reject admission without assuming ownership of the coroutine.
+
+        Parameters
+        ----------
+        _loop : asyncio.AbstractEventLoop
+            Unused loop required by the caller.
+        coroutine : Coroutine
+        **_kwargs : object
+            Unused keyword arguments.
+
+        Raises
+        ------
+        BaseException
+        """
         self.rejected.append(coroutine)
         raise self.error
 
     def close(self) -> None:
-        """Close any leaked coroutine after assertions, including a failed test."""
+        """Close any leaked coroutine after assertions, including a failed test.
+
+        Returns
+        -------
+        None
+        """
         for coroutine in self.rejected:
             coroutine.close()
 
@@ -105,7 +150,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
     """Use real runtime scheduling with controlled failures at task admission."""
 
     async def testLoopSchedulingFailureReleasesTheClaimAndCoroutine(self) -> None:
-        """Release a rejected report so its incident can be retried."""
+        """Release a rejected report so its incident can be retried.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         loop = asyncio.get_running_loop()
@@ -132,7 +182,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [original])
 
     async def testThreadSchedulingFailureClosesWorkAndReportsOnce(self) -> None:
-        """Complete the worker's future without leaking rejected work."""
+        """Complete the worker's future without leaking rejected work.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         loop = asyncio.get_running_loop()
@@ -170,7 +225,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [original])
 
     async def testRejectedTaskPreservesCallerOwnershipOfTheOriginal(self) -> None:
-        """Close the runtime wrapper while preserving work not admitted by the loop."""
+        """Close the runtime wrapper while preserving work not admitted by the loop.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         loop = asyncio.get_running_loop()
@@ -181,7 +241,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         result = object()
 
         async def work() -> object:
-            """Return a caller-owned result when the original coroutine is awaited."""
+            """Return a caller-owned result when the original coroutine is awaited.
+
+            Returns
+            -------
+            object
+            """
             return result
 
         original = work()
@@ -205,7 +270,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
     async def testCancelledThreadReportRemainsOwnedUntilItsCleanupCompletes(
         self,
     ) -> None:
-        """Keep loop-side cleanup owned after the worker future cancels."""
+        """Keep loop-side cleanup owned after the worker future cancels.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         entered = asyncio.Event()
@@ -214,7 +284,17 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         report_tasks = []
 
         async def log(_exception: BaseException) -> None:
-            """Hold cancellation cleanup until the test releases its event."""
+            """Hold cancellation cleanup until the test releases its event.
+
+            Parameters
+            ----------
+            _exception : BaseException
+                Unused exception required by the caller.
+
+            Returns
+            -------
+            None
+            """
             report_tasks.append(asyncio.current_task())
             entered.set()
             try:
@@ -253,7 +333,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
                 await asyncio.wait_for(draining, timeout=1)
 
     async def testCompletedWorkerFutureReleasesItsApplicationAndOriginal(self) -> None:
-        """Release the retired delivery owner while retaining its receipt future."""
+        """Release the retired delivery owner while retaining its receipt future.
+
+        Returns
+        -------
+        None
+        """
         future, references = await _completed_worker_report()
         await asyncio.sleep(0)
         gc.collect()
@@ -267,7 +352,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
     async def testUnstartedWrapperRetainsItsAlreadyRunningTaskUntilCleanup(
         self,
     ) -> None:
-        """Join admitted task cleanup and observe its original failure once."""
+        """Join admitted task cleanup and observe its original failure once.
+
+        Returns
+        -------
+        None
+        """
         for supervised, cleanup_error in (
             (False, None),
             (False, ValueError("adopted task cleanup")),
@@ -287,7 +377,20 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
                     cleanup_ready: asyncio.Event = cleanup_started,
                     release: asyncio.Event = release_cleanup,
                 ) -> None:
-                    """Wait for cancellation and complete cleanup only on release."""
+                    """Wait for cancellation and complete cleanup only on release.
+
+                    Parameters
+                    ----------
+                    error : Exception | None
+                        Error selected for this operation.
+                    ready : asyncio.Event
+                    cleanup_ready : asyncio.Event
+                    release : asyncio.Event
+
+                    Returns
+                    -------
+                    None
+                    """
                     ready.set()
                     try:
                         await asyncio.Event().wait()
@@ -334,7 +437,12 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
                     await runtime.shutdown()
 
     def testAdoptedCleanupPreservesLifecycleReentryGuards(self) -> None:
-        """Reject recursive startup and return from recursive shutdown and drain."""
+        """Reject recursive startup and return from recursive shutdown and drain.
+
+        Returns
+        -------
+        None
+        """
         script = dedent('''
             import asyncio
             from tests.support.failure_runtime import activate_runtime

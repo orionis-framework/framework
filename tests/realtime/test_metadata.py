@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, TC003
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise ``orionis.realtime.metadata``."""
+
 import asyncio
 import gc
 import weakref
@@ -454,6 +456,8 @@ class TestRemoteMetadata(TestCase):
         """
 
         class CollectionHub(Hub):
+            """Implement ``Hub`` with ``many`` and ``tupled``."""
+
             @remote
             def many(self, values: list[_Payload]) -> None:
                 """
@@ -633,6 +637,11 @@ class TestRemoteMetadata(TestCase):
             """
             Represent an undecorated method for identity comparison.
 
+            Parameters
+            ----------
+            self : object
+                Receiver of the undecorated function passed to the decorator.
+
             Returns
             -------
             None
@@ -669,6 +678,8 @@ class TestRemoteMetadata(TestCase):
         """
 
         class Duplicate(Hub):
+            """Implement ``Hub`` with ``first`` and ``second``."""
+
             @remote(name="same")
             def first(self) -> None:
                 """
@@ -705,6 +716,8 @@ class TestRemoteMetadata(TestCase):
         """
 
         class Override(_MethodsHub):
+            """Implement ``_MethodsHub`` with ``stream``."""
+
             async def stream(self) -> AsyncIterator[int]:
                 """
                 Replace an inherited remote with a local-only method.
@@ -729,6 +742,8 @@ class TestRemoteMetadata(TestCase):
         """
 
         class Variadic(Hub):
+            """Implement ``Hub`` with ``method``."""
+
             @remote
             def method(self, *values: int) -> None:
                 """
@@ -746,6 +761,8 @@ class TestRemoteMetadata(TestCase):
                 """
 
         class Mixed(Hub):
+            """Implement ``Hub`` with ``method``."""
+
             @remote
             def method(self, value: int | _Service) -> None:
                 """
@@ -763,6 +780,8 @@ class TestRemoteMetadata(TestCase):
                 """
 
         class Missing(Hub):
+            """Implement ``Hub`` with ``method``."""
+
             @remote
             def method(self, value: object) -> None:
                 """
@@ -780,6 +799,8 @@ class TestRemoteMetadata(TestCase):
                 """
 
         class Static(Hub):
+            """Implement ``Hub`` with ``method``."""
+
             @staticmethod
             @remote
             def method() -> None:

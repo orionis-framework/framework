@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.debug.dumper``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import MagicMock, patch
@@ -12,6 +14,7 @@ class TestDumper(TestCase):
     # ------------------------------------------------------------------ #
     #  Interface & instantiation                                         #
     # ------------------------------------------------------------------ #
+    """Verify calls to ``Dumper.dump()`` and ``Dumper.dd()``."""
 
     def testInheritsFromIDumper(self) -> None:
         """Verify that Dumper inherits from IDumper.

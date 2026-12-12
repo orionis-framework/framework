@@ -77,7 +77,7 @@ Si falla la creación concurrente del esquema o la inserción de un fallo, la re
 Crea el almacenamiento antes de enviar jobs o iniciar workers:
 
 ```shell
-python reactor queue:migrate
+orionis queue:migrate
 ```
 
 El comando crea las tablas de jobs faltantes de **todas** las conexiones de colas `database` configuradas y la tabla central de fallos, incluso si la conexión de colas predeterminada es `sync` o `redis`. Respeta las conexiones SQL, nombres de tabla y prefijos configurados, sin conectarse a Redis.

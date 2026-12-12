@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.disk``."""
+
 from orionis.storage.contracts.directory import IDirectory
 from orionis.storage.contracts.disk import IDisk
 from orionis.storage.contracts.file import IFile
@@ -16,6 +18,8 @@ from orionis.test import TestCase
 
 
 class TestDisk(TestCase):
+    """Test ``Disk``."""
+
     def setUp(self) -> None:
         """Build a disk over a fresh memory driver before each test.
 

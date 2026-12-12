@@ -30,6 +30,9 @@ Para HTTP, el presentador base recibe la petición activa o su adaptador de tran
 | Excepción | Estado |
 | --- | --- |
 | `AuthenticationException` | 401 |
+| `JwtAuthenticationException` | 401 con challenge Bearer invalid_token |
+| `JwtRequestException`, `JwtRefreshException` | 400 |
+| `JwtStorageException` | 503 |
 | `AuthorizationException` | 403 |
 | `RouteNotFound` | 404 |
 | `MethodNotAllowed` | 405 |

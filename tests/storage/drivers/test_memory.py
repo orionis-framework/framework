@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.memory``."""
+
 from __future__ import annotations
 import asyncio
 import hashlib
@@ -20,6 +22,8 @@ if TYPE_CHECKING:
 
 
 class TestMemoryStorageDriver(TestCase):
+    """Test ``MemoryStorageDriver``."""
+
     def setUp(self) -> None:
         """Create a fresh in-memory driver before each test.
 

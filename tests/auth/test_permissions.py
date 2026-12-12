@@ -30,7 +30,7 @@ from tests.auth import test_manager as auth_fixtures
 
 
 class _StubApp:
-    """Application stub exposing a file backed SQLite database."""
+    """Provide an application stub exposing a file backed SQLite database."""
 
     __slots__ = ("_database",)
 
@@ -40,7 +40,6 @@ class _StubApp:
         Parameters
         ----------
         database : str
-            Value supplied for ``database``.
 
         Returns
         -------
@@ -55,7 +54,6 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
-            Value supplied for ``key``.
 
         Returns
         -------
@@ -75,7 +73,7 @@ class _StubApp:
 
 
 class _Identity:
-    """Authorizable double addressed by a polymorphic pair."""
+    """Provide an authorizable double addressed by a polymorphic pair."""
 
     __slots__ = ("identifier", "kind")
 
@@ -85,9 +83,7 @@ class _Identity:
         Parameters
         ----------
         identifier : object
-            Value supplied for ``identifier``.
         kind : str
-            Value supplied for ``kind``.
 
         Returns
         -------
@@ -103,7 +99,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self.kind
 
@@ -113,7 +108,6 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
@@ -129,7 +123,6 @@ class _CountingConnection(Connection):
         Parameters
         ----------
         config : dict
-            Value supplied for ``config``.
 
         Returns
         -------
@@ -149,14 +142,11 @@ class _CountingConnection(Connection):
         Parameters
         ----------
         query : object
-            Value supplied for ``query``.
         bindings : dict | None
-            Value supplied for ``bindings``.
 
         Returns
         -------
         list[dict]
-            Value produced by the helper.
         """
         self.selects += 1
         return await super().select(query, bindings)
@@ -168,12 +158,10 @@ def named_table(name: str) -> TableDefinition:
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
 
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": BigInteger().primary().autoIncrement(),
@@ -197,14 +185,11 @@ def morph_table(name: str, owner: str) -> TableDefinition:
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
     owner : str
-        Value supplied for ``owner``.
 
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         owner: BigInteger(),
@@ -226,7 +211,6 @@ def role_permissions_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "permission_id": BigInteger(),
@@ -242,7 +226,7 @@ def role_permissions_table() -> TableDefinition:
 
 
 class _AuthorizationCase(TestCase):
-    """Base case creating the authorization schema on SQLite."""
+    """Provide a base case creating the authorization schema on SQLite."""
 
     async def asyncSetUp(self) -> None:
         """Create every authorization table on a temporary database.

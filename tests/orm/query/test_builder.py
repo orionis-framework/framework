@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.orm.query.builder``."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING
 import tests.orm.query.test_base_builder as language_fixtures
@@ -59,7 +61,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
     """Verify relation loading across hydrated result collections."""
 
     async def testWithLoadsHasManyForEveryModel(self) -> None:
-        """Eager load a hasMany relationship across an entire result set.
+        """Load a hasMany relationship across an entire result set eagerly.
 
         Validates ``withRelations()`` populates ``getRelation()`` for every row.
 
@@ -105,7 +107,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
         self.assertEqual([b.title for b in authors[0].getRelation("books")], ["One"])
 
     async def testEagerLoadingAlsoWorksOnFirst(self) -> None:
-        """Eager load a relationship when only the first row is fetched.
+        """Load a relationship when only the first row is fetched eagerly.
 
         Validates ``withRelations()`` integrates with the ``first()`` terminal.
 
@@ -126,7 +128,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
         self.assertEqual(fetched.getRelation("profile").bio, "Bio")
 
     async def testEagerLoadingMultipleRelationsAtOnce(self) -> None:
-        """Eager load several relationships in a single call.
+        """Load several relationships in a single call eagerly.
 
         Validates that ``withRelations()`` accepts multiple relationship names.
 
@@ -166,7 +168,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
         self.assertTrue(fetched.relationLoaded("books"))
 
     async def testEagerLoadedBelongsTo(self) -> None:
-        """Eager load an inverse belongsTo relationship.
+        """Load an inverse belongsTo relationship eagerly.
 
         Validates eager loading works for the "many/one side" too.
 
@@ -183,7 +185,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
         self.assertEqual(books[0].getRelation("author").name, "Ana")
 
     async def testEagerLoadedBelongsToMany(self) -> None:
-        """Eager load a belongsToMany relationship across a result set.
+        """Load a belongsToMany relationship across a result set eagerly.
 
         Validates that the pivot-backed relationship supports eager
         loading like the single-table relationship kinds.
@@ -217,7 +219,7 @@ class TestEagerLoading(relation_fixtures._RelationsTestCase):
 
 
 class TestScopes(feature_fixtures._ModelFeatureTestCase):
-    """Local and global query scopes."""
+    """Exercise local and global query scopes."""
 
     async def testLocalScopeIsCallableOnTheBuilder(self) -> None:
         """Apply a local scope declared on the model.
@@ -426,7 +428,7 @@ class TestModelBuilderContract(TestCase):
 
 
 class TestModelSharesTheEngine(language_fixtures._QueryLanguageTestCase):
-    """The model builder and the model-less builder are one engine."""
+    """Exercise the model builder and the model-less builder are one engine."""
 
     async def testModelSupportsNestedGroups(self) -> None:
         """Group conditions from a model query.

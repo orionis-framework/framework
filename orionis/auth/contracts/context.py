@@ -60,13 +60,13 @@ class IAuthenticationContext(ABC):
     @abstractmethod
     def credentialId(self) -> object | None:
         """
-        Return the identifier of the credential that authenticated.
+        Return the credential identifier recorded by the active guard.
 
         Returns
         -------
         object | None
-            Identifier of the revocable credential, such as a personal
-            access token, or ``None`` when the guard uses none.
+            Guard-specific identifier, such as a PAT row ID or JWT ``jti``.
+            Session authentication and guest contexts return ``None``.
         """
 
     @property

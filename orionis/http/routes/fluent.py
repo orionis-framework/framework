@@ -49,6 +49,8 @@ class FluentRoute(IFluentRoute):
         Kind identifier: ``web``.
     __public
         Whether the route is marked for public access.
+    __auth_guard : str | None
+        Select an explicit API bearer guard or inherit the configured default.
     __view
         Template name rendered directly by the kernel. When given, the route carries no
         Python handler and *action* is not parsed.
@@ -89,22 +91,9 @@ class FluentRoute(IFluentRoute):
         path : str
             Route path.
         action : orionis.http.routes.types.RouteAction | None, optional
-            Action to execute. Three forms are accepted:
-
-            * **Invokable controller** - bare class that defines ``__call__``::
-
-                  FluentRoute("GET", "/", UserController)
-
-            * **Controller + method** - two-element list::
-
-                  FluentRoute("GET", "/", [UserController, "index"])
-
-            * **Callable** - plain function or coroutine function::
-
-                  FluentRoute("GET", "/", my_view)
-
-            Ignored when *view* is provided. If omitted or None, set the
-            controller and method with ``action()`` before exporting.
+            Invokable controller class, controller and method pair, or function.
+            A view takes precedence. An action can also be assigned later
+            through ``action()``.
         view : str | None, optional
             Template name rendered directly by the kernel. When given, the
             route carries no Python handler and *action* is not parsed.
@@ -150,6 +139,7 @@ class FluentRoute(IFluentRoute):
         self.__without_middleware = set()
         self.__kind: str = "web"
         self.__public: bool | None = None
+        self.__auth_guard: str | None = None
         self.__view: str | None = view
         self.__hub: type[Hub] | None = None
         self.__hub_protocol: str | None = None
@@ -283,6 +273,31 @@ class FluentRoute(IFluentRoute):
             error_msg = "Route name must not be empty"
             raise ValueError(error_msg)
         self.__name = name.strip()
+        return self
+
+    def authGuard(self, guard: str) -> Self:
+        """
+        Select the bearer guard used to resolve identities on an API route.
+
+        Parameters
+        ----------
+        guard : str
+            Guard name, either ``token`` or ``jwt``.
+
+        Returns
+        -------
+        typing.Self
+            This route with an explicit identity-resolution mechanism.
+
+        Raises
+        ------
+        ValueError
+            If the guard name is unsupported.
+        """
+        if guard not in ("token", "jwt"):
+            error_msg = "An API authentication guard must be token or jwt."
+            raise ValueError(error_msg)
+        self.__auth_guard = guard
         return self
 
     def public(self, *, enabled: bool = True) -> Self:
@@ -444,10 +459,9 @@ class FluentRoute(IFluentRoute):
 
         Returns
         -------
-        dict
-            Dictionary with keys: id, method, path, class, handler,
-            callable_handler, view, name, middleware, without_middleware,
-            kind, public, protocol, hub, and hub_protocol.
+        orionis.http.routes.types.ExportedRoute
+            Route metadata for dispatch, middleware, and identity resolution.
+            The guard is ``None`` when the route inherits the default.
 
         Raises
         ------
@@ -485,4 +499,5 @@ class FluentRoute(IFluentRoute):
             "without_middleware": self.__without_middleware,
             "kind": self.__kind,
             "public": bool(self.__public),
+            "auth_guard": self.__auth_guard,
         }

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.query_builder``."""
+
 from typing import TYPE_CHECKING
 from orionis.database.exceptions import ConnectionNotFoundException
 from orionis.database.migrations.context import migration_connection_scope

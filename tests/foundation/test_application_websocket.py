@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application web socket dispatch."""
+
 from types import SimpleNamespace
 from orionis.test import TestCase
 from tests.foundation.test_application_async import _AsyncCall, _new_application

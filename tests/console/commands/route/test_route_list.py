@@ -1,6 +1,8 @@
 # ruff: noqa: PLR0913, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``RouteListCommand``."""
+
 from rich.console import Console
 from orionis.console.commands.route.list import RouteListCommand
 from orionis.console.core.commands import CORE_COMMANDS

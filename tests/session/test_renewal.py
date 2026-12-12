@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise session renewal."""
+
 from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -58,7 +60,12 @@ class TestSessionRenewal(TestCase):
     """Exercise persistence, cookie and revocation rules with renewal intervals."""
 
     async def testExpiryAndRenewalAcrossDaylightSavingTransitions(self) -> None:
-        """Renew after elapsed seconds when New York skips or repeats an hour."""
+        """Renew after elapsed seconds when New York skips or repeats an hour.
+
+        Returns
+        -------
+        None
+        """
         for last_save in (
             datetime(2024, 3, 10, 6, 55, tzinfo=UTC),
             datetime(2024, 11, 3, 5, 55, tzinfo=UTC),

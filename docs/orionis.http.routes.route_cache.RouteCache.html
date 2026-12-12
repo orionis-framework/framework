@@ -285,7 +285,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12635"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId13167"> 
                     
                 </input>
 
@@ -498,7 +498,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1277">
+          <table class="children sortable" id="id1298">
   
   
   <tr class="staticmethod">
@@ -545,7 +545,7 @@
     
     <td>Constant</td>
     <td><code><a href="#VERSION" class="internal-link" title="orionis.http.routes.route_cache.RouteCache.VERSION">VERSION</a></code></td>
-    <td>Version value used by <tt class="rst-docutils rst-literal">RouteCache</tt>.</td>
+    <td>Identify the cache format that stores the per-route bearer guard.</td>
   </tr>
 </table>
           
@@ -567,7 +567,7 @@
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__deserializeCompiledRoute</span><span class="function-signature long-signature">(<span class="rst-sig-param">route_data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">resolved_classes: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code>, </span><span class="rst-sig-param">method: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">static_path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L151">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L153">
       
       (source)
     </a>
@@ -585,7 +585,7 @@
 callable converters
 (including lambdas) never need to be serialised.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">route<wbr></wbr>_data:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Dict produced by
-<code><a href="#__serializeCompiledRoute" class="internal-link">orionis.http.routes.route_cache.RouteCache.__serializeCompiledRoute</a></code>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_classes:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></td><td class="fieldArgDesc">Class references shared across this cache load.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dispatch method owning this cache bucket.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">static<wbr></wbr>_path:</span><code>str | None, <em>optional</em></code></td><td class="fieldArgDesc">Expected path for static entries; None selects a dynamic entry.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link">orionis.http.routes.entities.compiled_route.CompiledRoute</a></code></td><td class="fieldArgDesc">Fully initialised compiled route.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If transport, path or bucket metadata contradicts the cached route.</td></tr></table></div>
+<code><a href="#__serializeCompiledRoute" class="internal-link">orionis.http.routes.route_cache.RouteCache.__serializeCompiledRoute</a></code>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_classes:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></td><td class="fieldArgDesc">Class references shared across this cache load.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dispatch method owning this cache bucket.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">static<wbr></wbr>_path:</span><code>str | None, <em>optional</em></code></td><td class="fieldArgDesc">Expected path for static entries; None selects a dynamic entry.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link">orionis.http.routes.entities.compiled_route.CompiledRoute</a></code></td><td class="fieldArgDesc">Fully initialised compiled route.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the route has inconsistent transport, path, bucket, or guard metadata.</td></tr></table></div>
   </div>
 </div><div class="basestaticmethod">
   
@@ -600,7 +600,7 @@ callable converters
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__deserializeFallback</span><span class="function-signature">(<span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L276">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L279">
       
       (source)
     </a>
@@ -628,7 +628,7 @@ callable converters
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__resolveClass</span><span class="function-signature long-signature">(<span class="rst-sig-param">dotted_path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">resolved_classes: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L310">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L313">
       
       (source)
     </a>
@@ -656,7 +656,7 @@ e.g. <tt class="rst-docutils rst-literal">'app.http.middleware.Auth'</tt>.</td><
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__resolveQualname</span><span class="function-signature">(<span class="rst-sig-param">module_path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">qualname: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L339">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L342">
       
       (source)
     </a>
@@ -699,7 +699,8 @@ safely restored from cache.</td></tr></table></div>
     <div><p>Convert a <tt class="rst-docutils rst-literal">CompiledRoute</tt> to a JSON-safe dict.</p>
 <p><tt class="rst-docutils rst-literal">regex</tt> and <tt class="rst-docutils rst-literal">converters</tt> are omitted — they are fully
 deterministic from <tt class="rst-docutils rst-literal">path</tt> and recomputed on deserialisation.
-Middleware class references are stored as dotted import paths.</p>
+Store middleware classes by dotted import path and keep the explicit
+bearer guard with the route.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cr:</span><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link">orionis.http.routes.entities.compiled_route.CompiledRoute</a></code></td><td class="fieldArgDesc">The compiled route to serialise.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">JSON-safe representation of the compiled route.</td></tr></table></div>
   </div>
 </div><div class="basestaticmethod">
@@ -715,7 +716,7 @@ Middleware class references are stored as dotted import paths.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__serializeFallback</span><span class="function-signature">(<span class="rst-sig-param">fallback: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L241">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/route_cache.py#L244">
       
       (source)
     </a>
@@ -809,8 +810,8 @@ Middleware class references are stored as dotted import paths.</p>
   </div>
   <div class="functionBody">
     
-    <div><p>Version value used by <tt class="rst-docutils rst-literal">RouteCache</tt>.</p></div>
-    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>3</code></pre></td></tr></table>
+    <div><p>Identify the cache format that stores the per-route bearer guard.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>4</code></pre></td></tr></table>
   </div>
 </div>
         </div>
@@ -823,7 +824,7 @@ Middleware class references are stored as dotted import paths.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

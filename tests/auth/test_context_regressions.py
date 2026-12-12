@@ -158,6 +158,34 @@ class _RecordingGuard:
 class TestAuthContextRegressions(TestCase):
     """Reject cached and uncached results once their context is replaced."""
 
+    async def testQueuedRevocationPreservesAReplacementCredential(self) -> None:
+        """Keep the original caller from revoking a newly authenticated PAT.
+
+        Returns
+        -------
+        None
+            Check that the replacement credential survives the queued operation.
+        """
+        revoke = AsyncMock(return_value=True)
+        manager = AuthManager(
+            SimpleNamespace(config=lambda _: "session"), None, None,
+            _RecordingGuard(_Identity(7)), SimpleNamespace(name="token"),
+            SimpleNamespace(revoke=revoke),
+        )
+        async with ScopeManager():
+            bind_auth_context(AuthenticationContext(
+                identity=_Identity(7), guard="jwt", credential_id="old",
+            ))
+            async with authentication_lock():
+                pending = asyncio.create_task(manager.revokeCurrentToken())
+                await asyncio.sleep(0)
+                bind_auth_context(AuthenticationContext(
+                    identity=_Identity(8), guard="token", credential_id=19,
+                ))
+            self.assertFalse(await pending)
+            self.assertEqual(manager.context().credentialId, 19)
+        revoke.assert_not_awaited()
+
     async def testStaleContextForkCannotRevokeItsFormerCredential(self) -> None:
         """Drop the old credential when forking a closed or foreign context.
 

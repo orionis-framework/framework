@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.environment.enums.value_type``."""
+
 from enum import Enum
 from orionis.environment.enums import EnvironmentValueType
 from orionis.environment.enums.value_type import (
@@ -27,6 +29,8 @@ _EXPECTED_MEMBERS: dict[str, str] = {
 
 
 class TestEnvironmentValueTypeMembers(TestCase):
+    """Test environment value type members."""
+
     def testIsAnEnumeration(self) -> None:
         """Expose the supported value types as a standard enumeration.
 
@@ -77,6 +81,8 @@ class TestEnvironmentValueTypeMembers(TestCase):
 
 
 class TestEnvironmentValueTypeLookup(TestCase):
+    """Test environment value type lookup."""
+
     def testResolvesEveryMemberByValue(self) -> None:
         """Resolve every member through its canonical string value.
 

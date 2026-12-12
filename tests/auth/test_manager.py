@@ -1,6 +1,8 @@
 # ruff: noqa: ANN401, PT009, PT027, S105, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Model heterogeneous config values and a password-column name, not a secret.
+"""Exercise ``orionis.auth.manager``."""
+
 import asyncio
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -55,7 +57,7 @@ if TYPE_CHECKING:
 
 
 class Account(Model, Authenticatable, Authorizable):
-    """Identity model used by the manager tests."""
+    """Provide an identity model used by the manager tests."""
 
     table = "accounts"
     timestamps = False
@@ -67,7 +69,7 @@ class Account(Model, Authenticatable, Authorizable):
 
 
 class Member(Model, Authenticatable, Authorizable):
-    """Identity model with a native UUID key and a non-default password column."""
+    """Map a UUID identity to a custom password column."""
 
     __slots__ = ()
     table = "members"
@@ -92,7 +94,6 @@ class _LoginRequest:
         Parameters
         ----------
         payload : dict[str, str]
-            Value supplied for ``payload``.
 
         Returns
         -------
@@ -108,13 +109,12 @@ class _LoginRequest:
         Returns
         -------
         dict[str, str]
-            Value produced by the helper.
         """
         return self.payload
 
 
 class _StubApp:
-    """Application stub exposing every configuration this suite needs."""
+    """Provide an application stub exposing every configuration this suite needs."""
 
     __slots__ = ("_tree",)
 
@@ -124,7 +124,6 @@ class _StubApp:
         Parameters
         ----------
         database : str
-            Value supplied for ``database``.
 
         Returns
         -------
@@ -164,12 +163,10 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
-            Value supplied for ``key``.
 
         Returns
         -------
         Any
-            Value produced by the helper.
         """
         if key is None:
             return self._tree
@@ -188,18 +185,16 @@ class _StubApp:
         Parameters
         ----------
         target : type
-            Value supplied for ``target``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return target()
 
 
 class _TokenIdentityMiddleware(ResolveIdentityMiddleware):
-    """Identity middleware pinned to the personal access token guard."""
+    """Provide an identity middleware pinned to the personal access token guard."""
 
     __slots__ = ()
 
@@ -207,7 +202,7 @@ class _TokenIdentityMiddleware(ResolveIdentityMiddleware):
 
 
 class _AccountPolicy(Policy):
-    """Policy allowing an identity to act only on its own account."""
+    """Provide a policy allowing an identity to act only on its own account."""
 
     __slots__ = ()
 
@@ -217,20 +212,17 @@ class _AccountPolicy(Policy):
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         account : Account
-            Value supplied for ``account``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return account.id == identity.getAuthIdentifier()
 
 
 class _UnauthorizableIdentity(Authenticatable):
-    """Identity that can log in but can never own permissions."""
+    """Provide an identity that can log in but can never own permissions."""
 
     __slots__ = ("id",)
 
@@ -255,16 +247,13 @@ def build_table(
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
     columns : dict[str, Any]
-        Value supplied for ``columns``.
     **kwargs : object
         Arguments forwarded to the wrapped callable.
 
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     for column_name, column in columns.items():
         column.name = column_name
@@ -272,7 +261,7 @@ def build_table(
 
 
 class _ManagerCase(TestCase):
-    """Base case wiring the whole authentication stack over SQLite."""
+    """Provide a base case wiring the whole authentication stack over SQLite."""
 
     async def asyncSetUp(self) -> None:
         """Create the schema, seed identities and build the manager.
@@ -381,12 +370,10 @@ class _ManagerCase(TestCase):
         Parameters
         ----------
         session : Session | None
-            Value supplied for ``session``.
 
         Returns
         -------
         SimpleNamespace
-            Value produced by the helper.
         """
         state = SimpleNamespace()
         state.session = session if session is not None else Session()
@@ -403,12 +390,10 @@ class _ManagerCase(TestCase):
         Parameters
         ----------
         token : str | None
-            Value supplied for ``token``.
 
         Returns
         -------
         SimpleNamespace
-            Value produced by the helper.
         """
         return SimpleNamespace(
             state=SimpleNamespace(),
@@ -841,7 +826,6 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -882,7 +866,6 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -918,7 +901,6 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -949,7 +931,6 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -1006,7 +987,6 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -1040,9 +1020,7 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
-                Value supplied for ``name``.
             email : str
-                Value supplied for ``email``.
 
             Returns
             -------
@@ -1085,9 +1063,7 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
-                Value supplied for ``name``.
             account : Account
-                Value supplied for ``account``.
 
             Returns
             -------
@@ -1192,7 +1168,6 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "handled"
 
@@ -1202,9 +1177,7 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
-                Value supplied for ``name``.
             plain_text : str
-                Value supplied for ``plain_text``.
 
             Returns
             -------

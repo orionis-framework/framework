@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.contracts.logger``."""
+
 import inspect
 import logging
 from abc import ABC
@@ -28,7 +30,7 @@ _ABSTRACT_MEMBERS = frozenset(
 
 
 class _CompleteLogger(ILogger):
-    """Fully implemented logger used to verify the contract surface."""
+    """Provide a fully implemented logger used to verify the contract surface."""
 
     @property
     def name(self) -> str:
@@ -37,7 +39,6 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "complete"
 
@@ -47,7 +48,6 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
-            Value supplied for ``_message``.
 
         Returns
         -------
@@ -61,7 +61,6 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
-            Value supplied for ``_message``.
 
         Returns
         -------
@@ -75,7 +74,6 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
-            Value supplied for ``_message``.
 
         Returns
         -------
@@ -89,7 +87,6 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
-            Value supplied for ``_message``.
 
         Returns
         -------
@@ -103,7 +100,6 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
-            Value supplied for ``_message``.
 
         Returns
         -------
@@ -117,7 +113,6 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         logging.Logger
-            Value produced by the helper.
         """
         return logging.getLogger("orionis-contract-probe")
 
@@ -136,12 +131,10 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _channel_name : str
-            Value supplied for ``_channel_name``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return True
 
@@ -160,7 +153,6 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         list[str]
-            Value produced by the helper.
         """
         return []
 
@@ -170,7 +162,6 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         str | None
-            Value produced by the helper.
         """
         return None
 
@@ -180,13 +171,12 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         list[str]
-            Value produced by the helper.
         """
         return []
 
 
 class _IncompleteLogger(ILogger):
-    """Logger implementing a single member of the contract on purpose."""
+    """Provide a logger implementing a single member of the contract on purpose."""
 
     @property
     def name(self) -> str:
@@ -195,12 +185,13 @@ class _IncompleteLogger(ILogger):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "incomplete"
 
 
 class TestILoggerContract(TestCase):
+    """Test i logger contract."""
+
     def testIsAnAbstractContract(self) -> None:
         """Expose the logger contract as a non instantiable abstraction.
 

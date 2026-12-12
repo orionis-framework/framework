@@ -19,6 +19,11 @@ La plantilla de SQL Server establece `DB_ENCRYPT=yes` y `DB_TRUST_SERVER_CERTIFI
 
 ## Inspeccionar el SQL y elegir tipos compatibles
 
+En SQL Server, el constructor de consultas lee el número de filas afectadas
+en la misma conexión justo después de cada `UPDATE` o `DELETE` planificado.
+Esto añade una consulta y devuelve la cuenta de la sentencia original incluso
+con `SET NOCOUNT ON` o un trigger `AFTER` que modifica otras filas.
+
 `Connection.toSql(plan)` renderiza un SELECT con el dialecto y prefijo configurados sin abrir una conexión. Los constructores de consultas también exponen `toSql()`. Usa el valor predeterminado `literal_binds=False` para el diagnóstico. `literal_binds=True` puede exponer valores enlazados y falla con tipos que carecen de representación literal.
 
 ```python

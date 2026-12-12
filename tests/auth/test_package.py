@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports and lazy imports of the authentication package."""
+
 import types
 from orionis import auth as package
 from orionis.auth import __all__ as auth_exports
@@ -11,6 +13,7 @@ from orionis.auth.concerns.must_verify_email import MustVerifyEmail
 from orionis.auth.context.context import AuthenticationContext
 from orionis.auth.entities.access_token import AccessToken
 from orionis.auth.entities.new_access_token import NewAccessToken
+from orionis.auth.entities.jwt_token_pair import JwtTokenPair
 from orionis.auth.exceptions import (
     AuthConfigurationException,
     AuthenticationException,
@@ -20,6 +23,10 @@ from orionis.auth.exceptions import (
     IdentityProviderException,
     PolicyNotFoundException,
     TokenException,
+    JwtAuthenticationException,
+    JwtRequestException,
+    JwtRefreshException,
+    JwtStorageException,
 )
 from orionis.test import TestCase
 
@@ -42,6 +49,11 @@ _EXPECTED_EXPORTS: dict[str, object] = {
     "Policy": Policy,
     "PolicyNotFoundException": PolicyNotFoundException,
     "TokenException": TokenException,
+    "JwtTokenPair": JwtTokenPair,
+    "JwtAuthenticationException": JwtAuthenticationException,
+    "JwtRequestException": JwtRequestException,
+    "JwtRefreshException": JwtRefreshException,
+    "JwtStorageException": JwtStorageException,
 }
 
 # Services deliberately left out of the package because they drag the

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.provider``."""
+
 import ast
 import inspect
 from pathlib import Path
@@ -30,17 +32,15 @@ class AlertService:
     __slots__ = ("mail",)
 
     def __init__(self, mail: IMailManager) -> None:
-        """Initialize the test helper.
+        """Initialize ``mail``.
 
         Parameters
         ----------
         mail : IMailManager
-            Value supplied for ``mail``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.mail = mail
 
@@ -67,6 +67,8 @@ def stub_methods() -> list[ast.FunctionDef | ast.AsyncFunctionDef]:
 
 
 class TestMailProvider(TestCase):
+    """Test ``MailProvider``."""
+
     def testIsAnEagerCoreProvider(self) -> None:
         """Ship as an eager core provider instead of a deferred one.
 
@@ -94,6 +96,8 @@ class TestMailProvider(TestCase):
         recorded: list[tuple[object, object]] = []
 
         class RecordingApp:
+            """Provide ``singleton`` on the ``RecordingApp`` fixture."""
+
             __slots__ = ()
 
             def singleton(self, abstract: object, concrete: object) -> None:
@@ -102,14 +106,11 @@ class TestMailProvider(TestCase):
                 Parameters
                 ----------
                 abstract : object
-                    Value supplied for ``abstract``.
                 concrete : object
-                    Value supplied for ``concrete``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
                 recorded.append((abstract, concrete))
 
@@ -121,13 +122,14 @@ class TestMailProvider(TestCase):
 
 
 class TestMailFacade(TestCase):
+    """Test mail facade."""
+
     def setUp(self) -> None:
         """Keep test-time resolutions out of the ambient runner scope.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.scope_token = ScopedContext.setCurrentScope(None)
 
@@ -137,7 +139,6 @@ class TestMailFacade(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         ScopedContext.reset(self.scope_token)
 
@@ -217,6 +218,8 @@ class TestMailFacade(TestCase):
 
 
 class TestMailFacadeStub(TestCase):
+    """Test mail facade stub."""
+
     def testDeclaresTheManagerContractAndFacadeMethods(self) -> None:
         """Publish every mail manager entry and the typed service accessors.
 

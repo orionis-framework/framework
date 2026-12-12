@@ -11,6 +11,7 @@ que una identidad autenticada.
 | [Identidad y sesiones](identity-and-session.md) | Definir el modelo, iniciar o cerrar una sesión de navegador y consultar la identidad de la petición. |
 | [Autorización](authorization.md) | Asignar permisos y roles, proteger rutas, registrar políticas e interpretar snapshots. |
 | [Tokens personales](personal-access-tokens.md) | Emitir, restringir y revocar credenciales bearer y mantener los registros de tokens. |
+| [JWT y refresh rotativo](jwt.md) | Configurar access firmado sin consulta de tokens y familias refresh persistidas de un solo uso. |
 | [Recuperación de cuentas](account-recovery.md) | Configurar «recordarme», restablecer contraseñas e integrar las rutas web predeterminadas y la verificación de correo. |
 | [Referencia de API](api-reference.md) | Consultar las firmas de la fachada, los imports públicos, los contratos de inyección y los errores. |
 

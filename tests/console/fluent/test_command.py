@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.fluent.command``."""
+
 from __future__ import annotations
 from orionis.console.args.argument import Argument
 from orionis.console.entities.command import Command as CommandEntity
@@ -9,7 +11,7 @@ from orionis.test import TestCase
 
 
 class _Handler:
-    """Minimal concrete class used as command handler in tests."""
+    """Provide a minimal concrete class used as command handler in tests."""
 
     def handle(self) -> None:  # NOSONAR
         """Return a completed command result.
@@ -17,7 +19,6 @@ class _Handler:
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
     def execute(self) -> None:  # NOSONAR
@@ -26,11 +27,12 @@ class _Handler:
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class TestFluentCommand(TestCase):
+    """Test fluent command."""
+
     def _cmd(self, **kwargs: object) -> Command:
         """
         Build a Command with sensible defaults.

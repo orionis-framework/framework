@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.cases.case``."""
+
 import asyncio
 import contextvars
 import fnmatch
@@ -79,22 +81,30 @@ class _McpServer(Server):
 
 
 class TestTestCaseDefinition(TestCase):
+    """Test test case definition."""
+
     def testDerivesFromIsolatedAsyncioTestCase(self) -> None:
-        """
-        Derive from the asynchronous test case of the standard library.
+        """Derive from the asynchronous test case of the standard library.
 
         Validates that coroutine test methods are supported natively by
         every Orionis test case.
+
+        Returns
+        -------
+        None
         """
         ancestors = [base.__name__ for base in CoreTestCase.__mro__]
         self.assertIn("IsolatedAsyncioTestCase", ancestors)
 
     def testDerivesFromStandardTestCase(self) -> None:
-        """
-        Derive from the standard library test case.
+        """Derive from the standard library test case.
 
         Validates that the full assertion API is inherited without
         re-implementation.
+
+        Returns
+        -------
+        None
         """
         ancestors = [base.__name__ for base in CoreTestCase.__mro__]
         self.assertIn("TestCase", ancestors)
@@ -113,74 +123,97 @@ class TestTestCaseDefinition(TestCase):
         self.assertEqual(loop.slow_callback_duration, 1.0)
 
     def testPackageExportsTheSameClass(self) -> None:
-        """
-        Export a single test case class from every public entry point.
+        """Export a single test case class from every public entry point.
 
         Validates that the module and package shortcuts resolve to the
         very same object.
+
+        Returns
+        -------
+        None
         """
         self.assertIs(TestCase, CoreTestCase)
         self.assertIs(PackageTestCase, CoreTestCase)
 
     def testDefaultPatternIsCompiled(self) -> None:
-        """
-        Compile the default discovery pattern once at import time.
+        """Compile the default discovery pattern once at import time.
 
         Validates that method matching never pays for repeated glob
         translation.
+
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(_DEFAULT_PATTERN, re.Pattern)
         self.assertEqual(_DEFAULT_PATTERN.pattern, fnmatch.translate("test*"))
 
     def testUnconfiguredContextUsesTheDefaultPattern(self) -> None:
-        """
-        Fall back to the default pattern when nothing was configured.
+        """Fall back to the default pattern when nothing was configured.
 
         Validates the value observed by a context that never called the
         pattern setter.
+
+        Returns
+        -------
+        None
         """
         pattern = contextvars.Context().run(_METHOD_PATTERN.get)
         self.assertIs(pattern, _DEFAULT_PATTERN)
 
     def testLifecycleHooksAreExcludedFromWrapping(self) -> None:
-        """
-        Declare the complete catalogue of protected lifecycle hooks.
+        """Declare the complete catalogue of protected lifecycle hooks.
 
         Validates that setup and teardown callbacks are never routed
         through the dependency injection container.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(_LIFECYCLE_HOOKS, _EXPECTED_HOOKS)
 
 
 class TestTestCaseMethodPattern(TestCase):
+    """Test test case method pattern."""
+
     def testCustomPatternReplacesTheDefault(self) -> None:
-        """
-        Match method names against a freshly supplied glob pattern.
+        """Match method names against a freshly supplied glob pattern.
 
         Validates that the compiled expression reflects the configured
         pattern instead of the default one.
+
+        Returns
+        -------
+        None
         """
         CoreTestCase.setMethodPattern("check*")
         self.assertIsNotNone(_METHOD_PATTERN.get().match("checkSomething"))
         self.assertIsNone(_METHOD_PATTERN.get().match("testSomething"))
 
     def testPatternIsStoredAsCompiledExpression(self) -> None:
-        """
-        Store the configured pattern as a compiled regular expression.
+        """Store the configured pattern as a compiled regular expression.
 
         Validates that arbitrary glob syntax is translated once and
         reused for every lookup.
+
+        Returns
+        -------
+        None
         """
         CoreTestCase.setMethodPattern("verify_*")
         self.assertIsInstance(_METHOD_PATTERN.get(), re.Pattern)
         self.assertIsNotNone(_METHOD_PATTERN.get().match("verify_something"))
 
     def testDefaultPatternIsRestorable(self) -> None:
-        """
-        Restore the default behaviour by reapplying the default pattern.
+        """Restore the default behaviour by reapplying the default pattern.
 
         Validates that the engine can hand back control to conventional
         discovery after a custom run.
+
+        Returns
+        -------
+        None
         """
         CoreTestCase.setMethodPattern("check*")
         CoreTestCase.setMethodPattern("test*")
@@ -188,11 +221,14 @@ class TestTestCaseMethodPattern(TestCase):
         self.assertIsNone(_METHOD_PATTERN.get().match("checkSomething"))
 
     async def testPatternDoesNotLeakOutOfTheRunningTask(self) -> None:
-        """
-        Keep a configured pattern inside the task that requested it.
+        """Keep a configured pattern inside the task that requested it.
 
         Validates that two runs executing at the same time never
         overwrite the discovery pattern of each other.
+
+        Returns
+        -------
+        None
         """
 
         async def _configure() -> str:
@@ -212,8 +248,15 @@ class TestTestCaseMethodPattern(TestCase):
 
 
 class TestTestCaseWrapping(TestCase):
+    """Test test case wrapping."""
+
     async def testIndividualMethodDiscoveryPreservesInjection(self) -> None:
-        """Load an individual unittest method without mistaking it for a factory."""
+        """Load an individual unittest method without mistaking it for a factory.
+
+        Returns
+        -------
+        None
+        """
         calls = []
 
         class _DiscoveryProbe(CoreTestCase):
@@ -226,6 +269,10 @@ class TestTestCaseWrapping(TestCase):
                 ----------
                 app : IApplication
                     Application injected while the selected test runs.
+
+                Returns
+                -------
+                None
                 """
                 self.assertIsInstance(app, IApplication)
                 calls.append(app)
@@ -240,92 +287,118 @@ class TestTestCaseWrapping(TestCase):
         self.assertEqual(len(calls), 1)
 
     def testMatchingMethodIsWrapped(self) -> None:
-        """
-        Wrap the selected method with an asynchronous invoker.
+        """Wrap the selected method with an asynchronous invoker.
 
         Validates that the instance shadows the class attribute with a
         coroutine function bound to the application context.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertIn("testProbe", probe.__dict__)
         self.assertTrue(inspect.iscoroutinefunction(probe.testProbe))
 
     def testWrappedMethodKeepsItsIdentity(self) -> None:
-        """
-        Preserve the name and docstring of the wrapped method.
+        """Preserve the name and docstring of the wrapped method.
 
         Validates that reporting keeps showing the original method
         metadata after wrapping.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertEqual(probe.testProbe.__name__, "_probe_method")
         self.assertEqual(probe.testProbe.__doc__, _probe_method.__doc__)
 
     async def testWrappedMethodRunsThroughTheApplication(self) -> None:
-        """
-        Execute the wrapped method through the application invoker.
+        """Execute the wrapped method through the application invoker.
 
         Validates that the returned value of the original method is
         forwarded to the caller unchanged.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertEqual(await probe.testProbe(), _PROBE_RESULT)
 
     def testNonMatchingMethodIsNotWrapped(self) -> None:
-        """
-        Leave methods that do not match the pattern untouched.
+        """Leave methods that do not match the pattern untouched.
 
         Validates that helper methods keep their synchronous behaviour.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("checkProbe", _probe_method)("checkProbe")
         self.assertNotIn("checkProbe", probe.__dict__)
         self.assertEqual(probe.checkProbe(), _PROBE_RESULT)
 
     def testPrivateMethodIsNotWrapped(self) -> None:
-        """
-        Leave underscore prefixed methods untouched.
+        """Leave underscore prefixed methods untouched.
 
         Validates that internal helpers are excluded even when the
         configured pattern would match them.
+
+        Returns
+        -------
+        None
         """
         CoreTestCase.setMethodPattern("*")
         probe = _make_probe("_probe", _probe_method)("_probe")
         self.assertNotIn("_probe", probe.__dict__)
 
     def testLifecycleHookIsNotWrapped(self) -> None:
-        """
-        Leave lifecycle hooks untouched under a permissive pattern.
+        """Leave lifecycle hooks untouched under a permissive pattern.
 
         Validates that setup callbacks keep the semantics expected by
         the standard library runner.
+
+        Returns
+        -------
+        None
         """
         CoreTestCase.setMethodPattern("set*")
         probe = _make_probe("setUp", _probe_method)("setUp")
         self.assertNotIn("setUp", probe.__dict__)
 
     def testNonCallableAttributeIsNotWrapped(self) -> None:
-        """
-        Leave non callable attributes untouched.
+        """Leave non callable attributes untouched.
 
         Validates that only executable members are routed through the
         application invoker.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testValue", 7)("testValue")
         self.assertNotIn("testValue", probe.__dict__)
         self.assertEqual(probe.testValue, 7)
 
     def testDefaultMethodNameIsNotWrapped(self) -> None:
-        """
-        Leave the default runTest placeholder untouched.
+        """Leave the default runTest placeholder untouched.
 
         Validates that instantiating a case without an explicit method
         name performs no wrapping at all.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testProbe", _probe_method)()
         self.assertNotIn("testProbe", probe.__dict__)
 
 
 class TestTestCaseResolution(TestCase):
+    """Test test case resolution."""
+
     async def testMcpReusesTheRunnerApplication(self, app: IApplication) -> None:
         """Use MCP support through the standard test case and runner application.
 
@@ -351,22 +424,28 @@ class TestTestCaseResolution(TestCase):
         )
 
     def testResolveTestReturnsCoroutineFunction(self) -> None:
-        """
-        Return a coroutine function from the resolver.
+        """Return a coroutine function from the resolver.
 
         Validates that wrapped methods are always awaited by the
         asynchronous runner.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         wrapped = probe._resolveTest(_probe_method)
         self.assertTrue(inspect.iscoroutinefunction(wrapped))
 
     async def testResolveTestExecutesTheWrappedCallable(self) -> None:
-        """
-        Execute the wrapped callable and forward its produced value.
+        """Execute the wrapped callable and forward its produced value.
 
         Validates that the resolver keeps the calling convention of the
         original bound method intact.
+
+        Returns
+        -------
+        None
         """
         probe = _make_probe("checkProbe", _probe_method)("checkProbe")
         wrapped = probe._resolveTest(probe.checkProbe)

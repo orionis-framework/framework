@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.formatter.serializer``."""
+
 from unittest.mock import patch
 from orionis.support.formatter.exceptions.parser import ExceptionParser
 from orionis.support.formatter.serializer import Parser
@@ -11,7 +13,7 @@ from orionis.test import TestCase
 
 
 class _AppError(Exception):
-    """Custom exception with a numeric error code."""
+    """Provide a custom exception with a numeric error code."""
 
     def __init__(self, message: str, code: int) -> None:
         """Initialize the support test double.
@@ -19,9 +21,7 @@ class _AppError(Exception):
         Parameters
         ----------
         message : str
-            Value supplied for ``message``.
         code : int
-            Value supplied for ``code``.
 
         Returns
         -------
@@ -33,7 +33,7 @@ class _AppError(Exception):
 
 
 class _NoCodeError(Exception):
-    """Custom exception without a code attribute."""
+    """Provide a custom exception without a code attribute."""
 
 
 # ---------------------------------------------------------------------------
@@ -42,6 +42,8 @@ class _NoCodeError(Exception):
 
 
 class TestParser(TestCase):
+    """Verify calls to ``Parser.exception()``."""
+
     def testExceptionReturnsExceptionParser(self) -> None:
         """Return an ExceptionParser from the factory method.
 
@@ -95,7 +97,7 @@ class TestParser(TestCase):
 
 
 class TestExceptionParserToDict(TestCase):
-    """Unit tests for ExceptionParser.toDict()."""
+    """Test ExceptionParser.toDict()."""
 
     # ------------------------------------------------ return structure
 
@@ -391,11 +393,6 @@ class TestExceptionParserToDict(TestCase):
             def inner() -> None:
                 """Raise an inner error for stack-frame inspection.
 
-                Returns
-                -------
-                None
-                    No return value.
-
                 Raises
                 ------
                 ValueError
@@ -536,11 +533,6 @@ class TestExceptionParserToDict(TestCase):
             def inner() -> None:
                 """Raise an inner error for stack-frame inspection.
 
-                Returns
-                -------
-                None
-                    No return value.
-
                 Raises
                 ------
                 ValueError
@@ -631,6 +623,8 @@ class TestExceptionParserToDict(TestCase):
 
 
 class TestExceptionParserGetSourceCode(TestCase):
+    """Test exception parser get source code."""
+
     def testSourceContextIncludesTwoLinesBeforeAndAfter(self) -> None:
         """Return the requested line and two neighboring lines per side.
 

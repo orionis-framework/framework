@@ -1,6 +1,8 @@
 # ruff: noqa: B024, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # The nominal ABC fixture validates contract inheritance without abstract hooks.
+"""Exercise ``orionis.container.container``."""
+
 import asyncio
 import threading
 from abc import ABC
@@ -28,19 +30,19 @@ _NOT_A_CLASS = "not_a_class"
 
 
 class _Plain:
-    """No-dependency service."""
+    """Provide a No-dependency service."""
 
 
 class _IAbstract(ABC):
-    """Minimal abstract contract."""
+    """Provide a minimal abstract contract."""
 
 
 class _ConcreteA(_Plain, _IAbstract):
-    """Satisfies both _Plain and _IAbstract."""
+    """Provide a satisfies both _Plain and _IAbstract."""
 
 
 class _NeedsPlain:
-    """Service with a single positional _Plain dependency."""
+    """Provide a service with a single positional _Plain dependency."""
 
     def __init__(self, dep: _Plain) -> None:
         """Store the injected dependency.
@@ -48,7 +50,6 @@ class _NeedsPlain:
         Parameters
         ----------
         dep : _Plain
-            Value supplied for ``dep``.
 
         Returns
         -------
@@ -59,7 +60,7 @@ class _NeedsPlain:
 
 
 class _NeedsKeywordPlain:
-    """Service with a single keyword-only _Plain dependency."""
+    """Provide a service with a single keyword-only _Plain dependency."""
 
     def __init__(self, *, dep: _Plain) -> None:
         """Store the injected dependency.
@@ -67,7 +68,6 @@ class _NeedsKeywordPlain:
         Parameters
         ----------
         dep : _Plain
-            Value supplied for ``dep``.
 
         Returns
         -------
@@ -78,7 +78,7 @@ class _NeedsKeywordPlain:
 
 
 class _NeedsBuiltin:
-    """Service annotated with a builtin type and no default value."""
+    """Provide a service annotated with a builtin type and no default value."""
 
     def __init__(self, count: int) -> None:
         """Store the builtin argument that the container cannot resolve.
@@ -86,7 +86,6 @@ class _NeedsBuiltin:
         Parameters
         ----------
         count : int
-            Value supplied for ``count``.
 
         Returns
         -------
@@ -97,7 +96,7 @@ class _NeedsBuiltin:
 
 
 class _NeedsDefault:
-    """Service whose only argument carries a default value."""
+    """Provide a service whose only argument carries a default value."""
 
     def __init__(self, flag: str = "fallback") -> None:
         """Store the argument resolved from its own default.
@@ -105,7 +104,6 @@ class _NeedsDefault:
         Parameters
         ----------
         flag : str
-            Value supplied for ``flag``.
 
         Returns
         -------
@@ -119,11 +117,11 @@ class _NeedsDefault:
 # annotations are real class references (not strings), which the reflection
 # engine can resolve correctly.
 class _CircA:
-    """Circular dep node A — constructor patched below."""
+    """Provide a circular dep node A — constructor patched below."""
 
 
 class _CircB:
-    """Circular dep node B — depends on _CircA."""
+    """Provide a circular dep node B — depends on _CircA."""
 
     def __init__(self, a: _CircA) -> None:
         """Store the injected node A.
@@ -131,7 +129,6 @@ class _CircB:
         Parameters
         ----------
         a : _CircA
-            Value supplied for ``a``.
 
         Returns
         -------
@@ -146,8 +143,9 @@ def _circa_init(self: _CircA, b: _CircB) -> None:
 
     Parameters
     ----------
+    self : _CircA
+        Instance passed to the replacement method.
     b : _CircB
-        Value supplied for ``b``.
 
     Returns
     -------
@@ -161,7 +159,7 @@ _CircA.__init__ = _circa_init  # type: ignore[method-assign]
 
 
 class _Host:
-    """Object used to test call() DI dispatch."""
+    """Provide an object used to test call() DI dispatch."""
 
     non_callable: str = "string_value"
 
@@ -171,7 +169,6 @@ class _Host:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "hello"
 
@@ -181,12 +178,10 @@ class _Host:
         Parameters
         ----------
         dep : _Plain
-            Value supplied for ``dep``.
 
         Returns
         -------
         _Plain
-            Value produced by the helper.
         """
         return dep
 
@@ -197,7 +192,6 @@ def _fn_no_dep() -> str:
     Returns
     -------
     str
-        Value produced by the helper.
     """
     return "ok"
 
@@ -208,12 +202,10 @@ def _fn_with_dep(dep: _Plain) -> _Plain:
     Parameters
     ----------
     dep : _Plain
-        Value supplied for ``dep``.
 
     Returns
     -------
     _Plain
-        Value produced by the helper.
     """
     return dep
 
@@ -224,7 +216,6 @@ async def _afn_no_dep() -> str:
     Returns
     -------
     str
-        Value produced by the helper.
     """
     return "async_ok"
 
@@ -235,12 +226,10 @@ async def _afn_with_dep(dep: _Plain) -> _Plain:
     Parameters
     ----------
     dep : _Plain
-        Value supplied for ``dep``.
 
     Returns
     -------
     _Plain
-        Value produced by the helper.
     """
     return dep
 
@@ -270,19 +259,18 @@ class _StubRequest(Request):
         Returns
         -------
         dict[str, object]
-            Value produced by the helper.
         """
         return {"name": _SCHEMA_NAME}
 
 
 class _PayloadSchema(Schema):
-    """Schema declaring the single field carried by the stub request."""
+    """Provide a schema declaring the single field carried by the stub request."""
 
     name: str
 
 
 class _NeedsSchema:
-    """Service receiving a schema as a positional constructor argument."""
+    """Provide a service receiving a schema as a positional constructor argument."""
 
     def __init__(self, payload: _PayloadSchema) -> None:
         """Store the validated schema payload.
@@ -290,7 +278,6 @@ class _NeedsSchema:
         Parameters
         ----------
         payload : _PayloadSchema
-            Value supplied for ``payload``.
 
         Returns
         -------
@@ -301,7 +288,7 @@ class _NeedsSchema:
 
 
 class _NeedsKeywordSchema:
-    """Service receiving a schema as a keyword-only constructor argument."""
+    """Provide a service receiving a schema as a keyword-only constructor argument."""
 
     def __init__(self, *, payload: _PayloadSchema) -> None:
         """Store the validated schema payload.
@@ -309,7 +296,6 @@ class _NeedsKeywordSchema:
         Parameters
         ----------
         payload : _PayloadSchema
-            Value supplied for ``payload``.
 
         Returns
         -------
@@ -346,14 +332,13 @@ class _SlowRequest(Request):
         Returns
         -------
         dict[str, object]
-            Value produced by the helper.
         """
         await asyncio.sleep(0)
         return {"name": _SCHEMA_NAME}
 
 
 class _SuspendingSingleton:
-    """Singleton whose construction suspends on a schema argument."""
+    """Provide a singleton whose construction suspends on a schema argument."""
 
     constructions = 0
 
@@ -363,7 +348,6 @@ class _SuspendingSingleton:
         Parameters
         ----------
         payload : _PayloadSchema
-            Value supplied for ``payload``.
 
         Returns
         -------
@@ -375,7 +359,7 @@ class _SuspendingSingleton:
 
 
 class _SuspendingScoped:
-    """Scoped service whose construction suspends on a schema argument."""
+    """Provide a scoped service whose construction suspends on a schema argument."""
 
     constructions = 0
 
@@ -385,7 +369,6 @@ class _SuspendingScoped:
         Parameters
         ----------
         payload : _PayloadSchema
-            Value supplied for ``payload``.
 
         Returns
         -------
@@ -418,7 +401,6 @@ def _locks_from_two_loops(container: Container) -> tuple[object, object]:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return container._Container__creationLock(_Plain)
 
@@ -428,7 +410,6 @@ def _locks_from_two_loops(container: Container) -> tuple[object, object]:
         Returns
         -------
         tuple[object, object]
-            Value produced by the helper.
         """
         return asyncio.run(take()), asyncio.run(take())
 
@@ -445,15 +426,15 @@ _SYNC_ALIAS = "deferred_sync_service"
 
 
 class _DeferredService:
-    """Service published by the deferred provider doubles."""
+    """Provide a service published by the deferred provider doubles."""
 
 
 class _DeferredKwService:
-    """Dependency published by the deferred provider double."""
+    """Provide a dependency published by the deferred provider double."""
 
 
 class _AsyncDeferredProvider:
-    """Deferred provider double exposing an asynchronous boot hook."""
+    """Provide a deferred provider double exposing an asynchronous boot hook."""
 
     container: Container | None = None
     register_calls: int = 0
@@ -506,7 +487,7 @@ class _AsyncDeferredProvider:
 
 
 class _SyncDeferredProvider:
-    """Deferred provider double exposing a synchronous boot hook."""
+    """Provide a deferred provider double exposing a synchronous boot hook."""
 
     container: Container | None = None
     boot_calls: int = 0
@@ -556,7 +537,7 @@ class _SyncDeferredProvider:
 
 
 class _DependencyProvider:
-    """Deferred provider double binding a constructor dependency."""
+    """Provide a deferred provider double binding a constructor dependency."""
 
     container: Container | None = None
     register_calls: int = 0
@@ -603,7 +584,7 @@ class _DependencyProvider:
 
 
 class _NeedsDeferredDep:
-    """Service depending on a type published by a deferred provider."""
+    """Provide a service depending on a type published by a deferred provider."""
 
     def __init__(self, dep: _DeferredKwService) -> None:
         """Store the deferred dependency.
@@ -611,7 +592,6 @@ class _NeedsDeferredDep:
         Parameters
         ----------
         dep : _DeferredKwService
-            Value supplied for ``dep``.
 
         Returns
         -------
@@ -711,13 +691,13 @@ _RACE_LOCK = _RaceLock()
 
 
 class _SingletonRaceProbe(Container):
-    """Container subclass whose lock publishes a competing instance."""
+    """Provide a container subclass whose lock publishes a competing instance."""
 
     _lock = _RACE_LOCK  # type: ignore[assignment]
 
 
 class _UnknownLifetimeBinding:
-    """Binding double carrying a lifetime outside the Lifetime enum."""
+    """Provide a binding double carrying a lifetime outside the Lifetime enum."""
 
     __slots__ = ("concrete", "contract", "lifetime")
 
@@ -754,14 +734,14 @@ def _fresh() -> Container:
     """
 
     class _Isolated(Container):
-        pass
+        """Derive ``_Isolated`` from ``Container``."""
+
 
     return _Isolated()
 
 
 class _ScopelessTestCase(TestCase):
-    """
-    Base case detaching whatever container scope the runner keeps active.
+    """Provide a base case detaching whatever container scope the runner keeps active.
 
     The CLI runner resolves its own services inside a long-lived scope, and
     that scope object is shared by every test context. Detaching it keeps
@@ -769,7 +749,12 @@ class _ScopelessTestCase(TestCase):
     """
 
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
@@ -782,6 +767,8 @@ class _ScopelessTestCase(TestCase):
 
 
 class TestContainerSingleton(_ScopelessTestCase):
+    """Test container singleton."""
+
     def testSameClassReturnsSameInstance(self) -> None:
         """
         Return the same object when a Container subclass is built twice.
@@ -793,7 +780,8 @@ class TestContainerSingleton(_ScopelessTestCase):
         """
 
         class _S(Container):
-            pass
+            """Derive ``_S`` from ``Container``."""
+
 
         self.assertIs(_S(), _S())
 
@@ -808,10 +796,12 @@ class TestContainerSingleton(_ScopelessTestCase):
         """
 
         class _X(Container):
-            pass
+            """Derive ``_X`` from ``Container``."""
+
 
         class _Y(Container):
-            pass
+            """Derive ``_Y`` from ``Container``."""
+
 
         self.assertIsNot(_X(), _Y())
 
@@ -840,13 +830,16 @@ class TestContainerSingleton(_ScopelessTestCase):
         """
 
         class _S(Container):
-            pass
+            """Derive ``_S`` from ``Container``."""
+
 
         _S().transient(None, _Plain)
         self.assertTrue(_S().bound(_Plain))
 
 
 class TestContainerSingletonRace(_ScopelessTestCase):
+    """Test container singleton race."""
+
     def setUp(self) -> None:
         """Arm the lock double so the probe observes a competing instance.
 
@@ -886,6 +879,8 @@ class TestContainerSingletonRace(_ScopelessTestCase):
 
 
 class TestContainerInstance(_ScopelessTestCase):
+    """Test container instance."""
+
     def testRegisterInstanceReturnsTrue(self) -> None:
         """
         Return True from instance() on a successful registration.
@@ -897,7 +892,8 @@ class TestContainerInstance(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Provide the service instance used for registration."""
+
 
         self.assertTrue(_fresh().instance(None, _Svc()))
 
@@ -962,7 +958,8 @@ class TestContainerInstance(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Provide a service type for duplicate registration."""
+
 
         c = _fresh()
         c.instance(None, _Svc())
@@ -980,7 +977,8 @@ class TestContainerInstance(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Provide a service type for duplicate registration."""
+
 
         c = _fresh()
         c.instance(None, _Svc())
@@ -1002,6 +1000,8 @@ class TestContainerInstance(_ScopelessTestCase):
 
 
 class TestContainerInstanceInsideScope(_ScopelessTestCase):
+    """Test container instance inside scope."""
+
     async def testInstanceIsStoredInTheActiveScope(self) -> None:
         """
         Store an instance in the active scope instead of the global registry.
@@ -1074,6 +1074,8 @@ class TestContainerInstanceInsideScope(_ScopelessTestCase):
 
 
 class TestContainerTransient(_ScopelessTestCase):
+    """Test container transient."""
+
     def testTransientReturnsTrue(self) -> None:
         """
         Return True from transient() on a valid registration.
@@ -1190,7 +1192,8 @@ class TestContainerTransient(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Provide a transient service with independently observable instances."""
+
 
         c = _fresh()
         c.transient(None, _Svc)
@@ -1203,6 +1206,8 @@ class TestContainerTransient(_ScopelessTestCase):
 
 
 class TestContainerSingletonBinding(_ScopelessTestCase):
+    """Test container singleton binding."""
+
     def testSingletonReturnsTrue(self) -> None:
         """
         Return True from singleton() on a valid registration.
@@ -1225,7 +1230,8 @@ class TestContainerSingletonBinding(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Provide a service whose singleton identity can be checked."""
+
 
         c = _fresh()
         c.singleton(None, _Svc)
@@ -1252,6 +1258,8 @@ class TestContainerSingletonBinding(_ScopelessTestCase):
 
 
 class TestContainerScopedBinding(_ScopelessTestCase):
+    """Test container scoped binding."""
+
     def testScopedReturnsTrue(self) -> None:
         """
         Return True from scoped() on a valid registration.
@@ -1312,6 +1320,8 @@ class TestContainerScopedBinding(_ScopelessTestCase):
 
 
 class TestContainerBound(_ScopelessTestCase):
+    """Test container bound."""
+
     def testBoundReturnsFalseForUnregisteredType(self) -> None:
         """
         Return False from bound() for a type that was never registered.
@@ -1358,7 +1368,8 @@ class TestContainerBound(_ScopelessTestCase):
         """
 
         class _Svc:
-            pass
+            """Identify the service whose instance is bound in the container."""
+
 
         c = _fresh()
         c.instance(None, _Svc())
@@ -1371,6 +1382,8 @@ class TestContainerBound(_ScopelessTestCase):
 
 
 class TestContainerAlias(_ScopelessTestCase):
+    """Test container alias."""
+
     def testEmptyAliasRaisesValueError(self) -> None:
         """
         Raise ValueError for an alias made only of whitespace.
@@ -1444,6 +1457,8 @@ class TestContainerAlias(_ScopelessTestCase):
 
 
 class TestContainerOverride(_ScopelessTestCase):
+    """Test container override."""
+
     def testOverrideFalseRaisesValueError(self) -> None:
         """
         Raise ValueError when a contract is re-registered with override False.
@@ -1478,6 +1493,8 @@ class TestContainerOverride(_ScopelessTestCase):
 
 
 class TestContainerMake(_ScopelessTestCase):
+    """Test container make."""
+
     async def testMakeUnregisteredClassAutoResolves(self) -> None:
         """
         Auto-resolve an unregistered class that needs no constructor argument.
@@ -1554,6 +1571,8 @@ class TestContainerMake(_ScopelessTestCase):
 
 
 class TestContainerBuild(_ScopelessTestCase):
+    """Test container build."""
+
     async def testBuildPlainClassReturnsInstance(self) -> None:
         """
         Create an instance of a plain class with no constructor arguments.
@@ -1617,6 +1636,8 @@ class TestContainerBuild(_ScopelessTestCase):
 
 
 class TestContainerSignatureResolution(_ScopelessTestCase):
+    """Test container signature resolution."""
+
     async def testBoundPositionalDependencyIsResolvedFromContainer(
         self,
     ) -> None:
@@ -1678,7 +1699,7 @@ class TestContainerSignatureResolution(_ScopelessTestCase):
         captured: dict[str, object] = {}
 
         class _Variadic:
-            """Service capturing every argument it receives."""
+            """Provide a service capturing every argument it receives."""
 
             def __init__(
                 self,
@@ -1691,7 +1712,6 @@ class TestContainerSignatureResolution(_ScopelessTestCase):
                 Parameters
                 ----------
                 dep : _Plain
-                    Value supplied for ``dep``.
                 *args : object
                     Arguments passed to the wrapped callable.
                 **kwargs : object
@@ -1793,6 +1813,8 @@ class TestContainerSignatureResolution(_ScopelessTestCase):
 
 
 class TestContainerSchemaArguments(_ScopelessTestCase):
+    """Test container schema arguments."""
+
     def setUp(self) -> None:
         """Bind a request double so schema arguments can be validated.
 
@@ -1844,6 +1866,8 @@ class TestContainerSchemaArguments(_ScopelessTestCase):
 
 
 class TestContainerDeferredProviders(_ScopelessTestCase):
+    """Test container deferred providers."""
+
     def setUp(self) -> None:
         """Attach a fresh container to every deferred provider double.
 
@@ -1975,6 +1999,8 @@ class TestContainerDeferredProviders(_ScopelessTestCase):
 
 
 class TestContainerConcurrentResolution(_ScopelessTestCase):
+    """Test container concurrent resolution."""
+
     def setUp(self) -> None:
         """Bind a suspending request double and reset the build counters.
 
@@ -2052,7 +2078,6 @@ class TestContainerConcurrentResolution(_ScopelessTestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             async with self._container.beginScope():
                 return await self._container.make(_SuspendingScoped)
@@ -2120,6 +2145,8 @@ class TestContainerConcurrentResolution(_ScopelessTestCase):
 
 
 class TestContainerCreationLocks(_ScopelessTestCase):
+    """Test container creation locks."""
+
     async def testLockIsReusedForTheSameKeyOnTheSameLoop(self) -> None:
         """
         Return the identical lock for repeated requests on one loop.
@@ -2155,6 +2182,8 @@ class TestContainerCreationLocks(_ScopelessTestCase):
 
 
 class TestContainerThreadSafety(_ScopelessTestCase):
+    """Test container thread safety."""
+
     def testSingletonCreationIsThreadSafe(self) -> None:
         """
         Return one instance when many OS threads construct the same subclass.
@@ -2166,7 +2195,8 @@ class TestContainerThreadSafety(_ScopelessTestCase):
         """
 
         class _Threaded(Container):
-            pass
+            """Derive ``_Threaded`` from ``Container``."""
+
 
         barrier = threading.Barrier(_CONCURRENT_THREADS)
         seen: list[Container] = []
@@ -2204,6 +2234,8 @@ class TestContainerThreadSafety(_ScopelessTestCase):
 
 
 class TestContainerInvoke(_ScopelessTestCase):
+    """Test container invoke."""
+
     async def testInvokeSyncFunctionReturnsResult(self) -> None:
         """
         Execute a plain synchronous function and return its result.
@@ -2285,6 +2317,8 @@ class TestContainerInvoke(_ScopelessTestCase):
 
 
 class TestContainerCall(_ScopelessTestCase):
+    """Test container call."""
+
     async def testCallMethodReturnsCorrectResult(self) -> None:
         """
         Dispatch to the named method and return its value.
@@ -2342,6 +2376,8 @@ class TestContainerCall(_ScopelessTestCase):
 
 
 class TestContainerCircularDependency(_ScopelessTestCase):
+    """Test container circular dependency."""
+
     async def testResolutionStackIsRestoredAfterAFailure(self) -> None:
         """
         Restore the resolution stack after a circular dependency failure.
@@ -2368,6 +2404,8 @@ class TestContainerCircularDependency(_ScopelessTestCase):
 
 
 class TestContainerLifetimeResolution(_ScopelessTestCase):
+    """Test container lifetime resolution."""
+
     async def testSingletonBindingReturnsTheInstanceAlreadyCached(
         self,
     ) -> None:
@@ -2435,6 +2473,8 @@ class TestContainerLifetimeResolution(_ScopelessTestCase):
 
 
 class TestContainerArgumentResolution(_ScopelessTestCase):
+    """Test container argument resolution."""
+
     async def testUnresolvedNonBuiltinArgumentRaisesTypeError(self) -> None:
         """
         Raise TypeError for an unresolved argument outside builtins.
@@ -2467,6 +2507,8 @@ class TestContainerArgumentResolution(_ScopelessTestCase):
 
 
 class TestContainerScopeManagement(_ScopelessTestCase):
+    """Test container scope management."""
+
     def testBeginScopeReturnsScopeManager(self) -> None:
         """
         Return a ScopeManager instance from beginScope().

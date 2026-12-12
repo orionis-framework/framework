@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.failure_collector``."""
+
 from typing import Annotated
 import msgspec
 from orionis.schemas.entities.failure import ValidationFailure
@@ -19,7 +21,7 @@ from orionis.test import TestCase
 
 
 class _RejectRule(Rule):
-    """Rule rejecting every value it inspects."""
+    """Provide a rule rejecting every value it inspects."""
 
     __code__ = "reject"
     __message__ = "Rejected."
@@ -51,33 +53,47 @@ class _RejectRule(Rule):
 
 
 class _Address(Schema):
+    """Declare ``zip_code`` as a schema field."""
+
     zip_code: str
 
 
 class _RuledAddress(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Annotated[str, _RejectRule()]
 
 
 class _Person(Schema):
+    """Declare ``name`` and ``age`` as schema fields."""
+
     name: str
     age: int
 
 
 class _PartialDefaults(Schema):
+    """Declare ``age`` and ``label`` as schema fields."""
+
     age: int
     label: str = "default"
 
 
 class _OptionalNested(Schema):
+    """Declare ``address`` as a schema field."""
+
     address: _Address | None
 
 
 class _NestedParent(Schema):
+    """Declare ``child`` and ``count`` as schema fields."""
+
     child: _RuledAddress
     count: int
 
 
 class _RuledParent(Schema):
+    """Declare ``code`` and ``count`` as schema fields."""
+
     code: Annotated[str, _RejectRule()]
     count: int
 
@@ -133,6 +149,8 @@ def _uncached_struct(name: str, meta: dict[str, list[object]] | None = None) -> 
 
 
 class TestNestedSchema(TestCase):
+    """Test ``_nested_schema``."""
+
     def testBareSchemaIsReturned(self) -> None:
         """Return the schema declared directly by a field annotation.
 
@@ -195,6 +213,8 @@ class TestNestedSchema(TestCase):
 
 
 class TestFieldPlan(TestCase):
+    """Test ``_field_plan``."""
+
     def testPlanIsCachedPerSchema(self) -> None:
         """Return the very same plan object on repeated calls.
 
@@ -266,6 +286,8 @@ class TestFieldPlan(TestCase):
 
 
 class TestFailureCollectorCollect(TestCase):
+    """Test failure collector collect."""
+
     async def testEveryMissingRequiredFieldIsReported(self) -> None:
         """Report each required field absent from the payload.
 
@@ -388,6 +410,8 @@ class TestFailureCollectorCollect(TestCase):
 
 
 class TestFailureCollectorEnforce(TestCase):
+    """Test failure collector enforce."""
+
     async def testUncachedNestedPlanIsBuiltOnDemand(self) -> None:
         """Build the nested rule plan when the value type is not cached.
 
@@ -441,6 +465,8 @@ class TestFailureCollectorEnforce(TestCase):
 
 
 class TestFailureCollectorBlame(TestCase):
+    """Test failure collector blame."""
+
     async def testCleanNestedMappingFallsBackToTheParsedError(self) -> None:
         """Report the parsed error when the nested mapping blames no field.
 
@@ -464,6 +490,8 @@ class TestFailureCollectorBlame(TestCase):
 
 
 class TestFailureCollectorContract(TestCase):
+    """Test failure collector contract."""
+
     def testCollectorDeclaresSlots(self) -> None:
         """Confirm the collector stores no per-instance state.
 

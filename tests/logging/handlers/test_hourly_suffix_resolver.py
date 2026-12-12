@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.handlers.hourly_suffix_resolver``."""
+
 from datetime import UTC, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from orionis.logging.handlers.hourly_suffix_resolver import HourlySuffixResolver
@@ -15,7 +17,6 @@ def _make_resolver() -> HourlySuffixResolver:
     Returns
     -------
     HourlySuffixResolver
-        Value produced by the helper.
     """
     resolver = HourlySuffixResolver()
     resolver.tz = UTC
@@ -23,6 +24,8 @@ def _make_resolver() -> HourlySuffixResolver:
 
 
 class TestHourlySuffixResolverSuffix(TestCase):
+    """Test hourly suffix resolver suffix."""
+
     def testSuffixUsesTheHourlyPattern(self) -> None:
         """Build the suffix from the date and the hour of the given datetime.
 
@@ -53,7 +56,12 @@ class TestHourlySuffixResolverSuffix(TestCase):
         )
 
     def testSkippedAndRepeatedWallTimesUseTheSelectedFold(self) -> None:
-        """Route naive readings on either side of both DST transitions."""
+        """Route naive readings on either side of both DST transitions.
+
+        Returns
+        -------
+        None
+        """
         resolver = HourlySuffixResolver()
         resolver.tz = ZoneInfo("America/New_York")
         readings = (
@@ -69,6 +77,8 @@ class TestHourlySuffixResolverSuffix(TestCase):
 
 
 class TestHourlySuffixResolverRotation(TestCase):
+    """Test hourly suffix resolver rotation."""
+
     def testNextRotationIsTheStartOfTheFollowingHour(self) -> None:
         """Schedule the next rotation at the top of the next hour.
 

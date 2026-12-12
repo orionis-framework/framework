@@ -1,6 +1,8 @@
 # ruff: noqa: ARG001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # The replacement action retains the method receiver required by its descriptor.
+"""Exercise dispatch plans."""
+
 import asyncio
 import gc
 import weakref
@@ -141,7 +143,12 @@ class TestDispatchPlans(TestCase):
     """Keep metadata reusable while dependencies and lifetimes stay dynamic."""
 
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)

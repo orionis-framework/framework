@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.failure.enums.kernel_type``."""
+
 from __future__ import annotations
 
 from orionis.failure.enums.kernel_type import KernelContext
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestKernelContextMembers(TestCase):
+    """Test kernel context members."""
+
     def testConsoleMemberExists(self) -> None:
         """Confirm that CONSOLE is a member of KernelContext.
 
@@ -77,6 +81,8 @@ class TestKernelContextMembers(TestCase):
 
 
 class TestKernelContextLookup(TestCase):
+    """Test kernel context lookup."""
+
     def testLookupConsoleByName(self) -> None:
         """Retrieve CONSOLE via name-based enum lookup.
 

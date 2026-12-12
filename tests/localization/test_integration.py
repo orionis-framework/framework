@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the booted translator through the language facade and view helpers."""
+
 from orionis.foundation.application import Application
 from orionis.support.facades.lang import Lang
 from orionis.test import TestCase
@@ -9,8 +11,8 @@ from orionis.view.contracts.environment import IViewEnvironment
 class TestLangFacadeIntegration(TestCase):
     """Validate the Lang facade against the booted application."""
 
-    def testResolvesLinesFromTheShippedResourceFiles(self) -> None:
-        """Resolve lines from the real resources/lang files.
+    def testResolvesEachLanguageFromItsCatalog(self) -> None:
+        """Resolve the same fixture key from the English and Spanish catalogs.
 
         Validates the wiring between the provider, the manager, and the
         translation sources of the application.
@@ -20,14 +22,13 @@ class TestLangFacadeIntegration(TestCase):
         None
             No return value.
         """
-        self.assertEqual(Lang.get("Welcome", locale="es"), "Bienvenido")
-        self.assertEqual(Lang.get("Welcome", locale="en"), "Welcome")
+        self.assertEqual(Lang.get("Greeting", locale="es"), "Bienvenido")
+        self.assertEqual(Lang.get("Greeting", locale="en"), "Welcome")
 
     def testSubstitutesParametersOnResolvedLines(self) -> None:
         """Substitute placeholders on the resolved line.
 
-        Validates that interpolation also applies to keys echoed back
-        because no translation is registered for them.
+        Resolve the requested locale before replacing the placeholder.
 
         Returns
         -------
@@ -36,11 +37,11 @@ class TestLangFacadeIntegration(TestCase):
         """
         self.assertEqual(
             Lang.get(
-                "This password reset link expires in :minutes minutes.",
+                "Ready in :minutes minutes.",
                 locale="es",
                 minutes=7,
             ),
-            "Este enlace de recuperación expira en 7 minutos.",
+            "Listo en 7 minutos.",
         )
 
     def testEchoesKeysWithoutTranslation(self) -> None:
@@ -85,16 +86,15 @@ class TestLangFacadeIntegration(TestCase):
         try:
             Lang.setLocale("es")
             self.assertEqual(Lang.getLocale(), "es")
-            self.assertEqual(Lang.get("Welcome"), "Bienvenido")
+            self.assertEqual(Lang.get("Greeting"), "Bienvenido")
         finally:
             Lang.setLocale(original)
         self.assertEqual(Lang.getLocale(), original)
 
     def testDiscoversTheConfiguredLocales(self) -> None:
-        """List the locales shipped with the application.
+        """List both locales available in the test application.
 
-        Validates that discovery reflects the real resources/lang
-        directory.
+        Discover locales through the same loader that resolves the messages.
 
         Returns
         -------
@@ -138,7 +138,7 @@ class TestTranslationTemplateIntegration(TestCase):
         None
             No return value.
         """
-        rendered = await self._render('{{ __("Welcome", locale="es") }}')
+        rendered = await self._render('{{ __("Greeting", locale="es") }}')
         self.assertEqual(rendered, "Bienvenido")
 
     async def testTransGlobalSubstitutesParameters(self) -> None:
@@ -152,10 +152,10 @@ class TestTranslationTemplateIntegration(TestCase):
             No return value.
         """
         rendered = await self._render(
-            '{{ trans("This password reset link expires in :minutes minutes.", '
+            '{{ trans("Ready in :minutes minutes.", '
             'locale="es", minutes=15) }}',
         )
-        self.assertEqual(rendered, "Este enlace de recuperación expira en 15 minutos.")
+        self.assertEqual(rendered, "Listo en 15 minutos.")
 
     async def testChoiceGlobalPluralizesInsideTemplates(self) -> None:
         """Pluralize a line through the choice template global.
@@ -216,7 +216,7 @@ class TestTranslationTemplateIntegration(TestCase):
         original = Lang.getLocale()
         try:
             Lang.setLocale("es")
-            rendered = await self._render('{{ __("Welcome") }}|{{ locale() }}')
+            rendered = await self._render('{{ __("Greeting") }}|{{ locale() }}')
             self.assertEqual(rendered, "Bienvenido|es")
         finally:
             Lang.setLocale(original)

@@ -1,6 +1,8 @@
 # ruff: noqa: ANN201, ANN202, PT009, TC003
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Compiling tool handlers evaluates their return annotations at runtime.
+"""Verify dispatcher limits, extensions and subscription policies."""
+
 from collections.abc import AsyncIterator
 import msgspec
 from orionis.container.container import Container
@@ -27,10 +29,14 @@ from tests.mcp.test_dispatcher import _Elicit, _Prompt, _Weather
 
 
 class _Params(RequestParams, frozen=True):
+    """Declare the extension request's integer argument."""
+
     value: int
 
 
 class _Result(CompleteResult, frozen=True):
+    """Return an integer from the negotiated extension."""
+
     value: int
 
 
@@ -53,6 +59,8 @@ def _extension(request: McpRequest, params: _Params) -> _Result:
 
 
 class _BadOutput(Tool):
+    """Return structured content that violates the output schema."""
+
     name = "bad-output"
     output = int
 
@@ -68,6 +76,8 @@ class _BadOutput(Tool):
 
 
 class _CacheResource(Resource):
+    """Declare a resource with a public cache policy."""
+
     name = "cache"
     uri = "data://cache"
     cache = CacheHint(ttl_ms=5000, scope="public")
@@ -178,6 +188,8 @@ class _BoundaryServer(Server):
 
 
 class _Server(Server):
+    """Register the primitives used by the dispatcher tests."""
+
     name = "Dispatcher edges"
     tools = (_BadOutput, ToolCatalog(_Elicit, _Weather))
     resources = (_CacheResource,)
@@ -204,7 +216,8 @@ class TestDispatcherEdges(TestCase):
         """
 
         class _Container(Container):
-            pass
+            """Isolate extension and subscription services."""
+
 
         self.app = _Container()
         self.client = await self.mcp(_Server, app=self.app)
@@ -325,12 +338,11 @@ class TestDispatcherEdges(TestCase):
         self.assertEqual(result.message["error"]["code"], -32602)
 
     async def testExtensionNegotiationAndTypedParams(self):
-        """Extensions require this request's capability and their own decoder.
+        """Require a negotiated capability and a decoder for each extension.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         denied = await self.client.request("example.com/add", {"value": 3})
         self.assertEqual(denied.message["error"]["code"], -32021)
@@ -350,19 +362,17 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         result = await self.client.tool("bad-output")
         self.assertTrue(result.message["result"]["isError"])
         self.assertNotIn("not an integer", str(result.message))
 
     async def testEmptyInputResponsesDisableResourceCache(self):
-        """The presence of a retry field matters even for an empty map.
+        """Verify that the presence of a retry field matters even for an empty map.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         ordinary = await self.client.request("resources/read", {"uri": "data://cache"})
         self.assertEqual(ordinary.message["result"]["ttlMs"], 5000)
@@ -379,7 +389,6 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         completion = await self.client.request(
             "completion/complete",
@@ -393,12 +402,11 @@ class TestDispatcherEdges(TestCase):
             self.assertEqual(response.message["error"]["code"], -32602)
 
     async def testCatalogLimitsAndValidation(self):
-        """Catalog calls cannot bypass argument validation or batch bounds.
+        """Verify that catalog calls cannot bypass argument validation or batch bounds.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         invalid = await self.client.tool(
             "execute_tools",
@@ -427,7 +435,6 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         params = {"name": "execute_tools", "arguments": {"calls": [{"name": "elicit"}]}}
         result = await self.client.request(
@@ -454,7 +461,6 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         client = await self.mcp(_Server, McpConfig(max_subscriptions=1), app=self.app)
         data = msgspec.json.encode(
@@ -488,7 +494,6 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         response = await self.client.request(
             "tools/call",

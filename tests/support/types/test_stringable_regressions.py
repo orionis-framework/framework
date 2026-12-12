@@ -48,7 +48,12 @@ class TestStringableRegressions(TestCase):
                 value.split(pattern, limit)
 
     def testLiteralReplacementsPreserveBackslashes(self) -> None:
-        """Treat literal replacements and separators as data."""
+        """Treat literal replacements and separators as data.
+
+        Returns
+        -------
+        None
+        """
         cases = (
             (
                 lambda: Stringable("ABC").replace("abc", r"\1", case_sensitive=False),
@@ -65,14 +70,24 @@ class TestStringableRegressions(TestCase):
                 self.assertEqual(operation(), expected)
 
     def testSequentialReplacementDoesNotRescanInsertedText(self) -> None:
-        """Apply replacements to successive occurrences in the original input."""
+        """Apply replacements to successive occurrences in the original input.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(
             Stringable("? ?").replaceArray("?", ["?first", "second"]),
             "?first second",
         )
 
     def testRegexReplacementHonorsZeroAndRejectsInvalidLimit(self) -> None:
-        """Treat zero as no replacements and reject limits below minus one."""
+        """Treat zero as no replacements and reject limits below minus one.
+
+        Returns
+        -------
+        None
+        """
         for limit in (0, -2):
             with self.subTest(limit=limit):
                 if limit == 0:
@@ -85,12 +100,22 @@ class TestStringableRegressions(TestCase):
                         Stringable("aaa").replaceMatches("a", "x", limit)
 
     def testEmptySuffixPreservesExistingText(self) -> None:
-        """Handle empty suffixes consistently with native string operations."""
+        """Handle empty suffixes consistently with native string operations.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(Stringable("text").chopEnd(""), "text")
         self.assertEqual(Stringable("text").replaceEnd("", "!"), "text!")
 
     def testScanReturnsWholeCapturesAndEscapesFormatLiterals(self) -> None:
-        """Parse only supported placeholders and retain each complete value."""
+        """Parse only supported placeholders and retain each complete value.
+
+        Returns
+        -------
+        None
+        """
         cases = (
             ("id=123", "id=%d", ["123"]),
             ("value=(hello)", "value=(%s)", ["hello"]),
@@ -102,31 +127,56 @@ class TestStringableRegressions(TestCase):
                 self.assertEqual(Stringable(value).scan(pattern), expected)
 
     def testCaseSensitivePatternsArePlatformIndependent(self) -> None:
-        """Respect case sensitivity even on Windows."""
+        """Respect case sensitivity even on Windows.
+
+        Returns
+        -------
+        None
+        """
         self.assertFalse(Stringable("Report.TXT").isPattern("report.*"))
         self.assertTrue(
             Stringable("Report.TXT").isPattern("report.*", ignore_case=True),
         )
 
     def testMatchAcceptsSinglePassIterables(self) -> None:
-        """Consume iterable patterns once before matching."""
+        """Consume iterable patterns once before matching.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(Stringable("abc").isMatch(iter(("x", "abc"))))
 
     def testUlidRejectsOverflowAndAcceptsMaximum(self) -> None:
-        """Require the 26-character encoding to fit in 128 bits."""
+        """Require the 26-character encoding to fit in 128 bits.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(Stringable("7" + "Z" * 25).isUlid())
         for value in ("8" + "0" * 25, "Z" * 26, "0" + "\u017f" * 25):
             with self.subTest(value=value):
                 self.assertFalse(Stringable(value).isUlid())
 
     def testDateWithoutFormatParsesIsoAndPreservesOffset(self) -> None:
-        """Parse ISO dates while retaining explicit timezone information."""
+        """Parse ISO dates while retaining explicit timezone information.
+
+        Returns
+        -------
+        None
+        """
         result = Stringable("2025-01-02T03:04:05+02:00").toDate(None)
         self.assertEqual(result.utcoffset(), timedelta(hours=2))
         self.assertEqual((result.year, result.month, result.day), (2025, 1, 2))
 
     def testDateNormalizesTheSpringGapInTheApplicationZone(self) -> None:
-        """Normalize a skipped local hour like other offset-free inputs."""
+        """Normalize a skipped local hour like other offset-free inputs.
+
+        Returns
+        -------
+        None
+        """
         with patch(
             "orionis.support.facades.datetime.DateTime.getTimezone",
             return_value="America/New_York",
@@ -135,13 +185,23 @@ class TestStringableRegressions(TestCase):
         self.assertEqual(result.isoformat(), "2024-03-10T01:30:00-05:00")
 
     def testCryptAnnotationsDescribeReturnedStrings(self) -> None:
-        """Describe the existing facade return type accurately."""
+        """Describe the existing facade return type accurately.
+
+        Returns
+        -------
+        None
+        """
         for operation in (Stringable.encrypt, Stringable.decrypt):
             with self.subTest(operation=operation.__name__):
                 self.assertIs(get_type_hints(operation)["return"], str)
 
     def testStripTagsHonorsAllowlistAndQuotedDelimiters(self) -> None:
-        """Keep only explicitly allowed markup and parse quoted attributes."""
+        """Keep only explicitly allowed markup and parse quoted attributes.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(
             Stringable("<b>Hello</b><i>world</i>&amp;").stripTags("<b>"),
             "<b>Hello</b>world&",
@@ -149,6 +209,11 @@ class TestStringableRegressions(TestCase):
         self.assertEqual(Stringable('<b title="1 > 0">Hello</b>').stripTags(), "Hello")
 
     def testNegativeSubstringOffsetsUseCharacterLengths(self) -> None:
-        """Measure length from the normalized negative start position."""
+        """Measure length from the normalized negative start position.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(Stringable("abcdef").substr(-2, 2), "ef")
         self.assertEqual(Stringable("aaaaaa").substrCount("a", -2, 2), 2)

@@ -16,7 +16,12 @@ class TestFacadeRegressions(TestCase):
     """Exercise missing protocol attributes without resolving an application."""
 
     def testRejectsMissingIntrospectionProtocolAttributes(self) -> None:
-        """Keep Python probes from becoming callable service dispatchers."""
+        """Keep Python probes from becoming callable service dispatchers.
+
+        Returns
+        -------
+        None
+        """
         for facade in (Facade, ScopedFacade):
             for name in ("__no_type_check__", "__wrapped__", "__signature__"):
                 with (
@@ -26,7 +31,12 @@ class TestFacadeRegressions(TestCase):
                     getattr(facade, name)
 
     def testReleasesEvictedFacadeClasses(self) -> None:
-        """Bound class retention when applications generate many facade types."""
+        """Bound class retention when applications generate many facade types.
+
+        Returns
+        -------
+        None
+        """
         self.addCleanup(meta._dispatcher_for.cache_clear)
         first = None
         for index in range(1100):
@@ -39,7 +49,12 @@ class TestFacadeRegressions(TestCase):
         self.assertIsNone(first())
 
     def testResolvesFacadeAndInvocationAnnotations(self) -> None:
-        """Retain runtime types used to inspect dispatch and invocation plans."""
+        """Retain runtime types used to inspect dispatch and invocation plans.
+
+        Returns
+        -------
+        None
+        """
         for target, parameter in (
             (Facade, "_application"),
             (ScopedFacade, "_application"),

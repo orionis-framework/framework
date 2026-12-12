@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.contracts.query_builder``."""
+
 from orionis.orm.contracts.query_builder import IQueryBuilder
 from orionis.orm.query_builder import QueryBuilder
 from orionis.test import TestCase

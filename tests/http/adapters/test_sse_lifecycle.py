@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise sse lifecycle."""
+
 import asyncio
 import inspect
 from contextlib import suppress

@@ -21,7 +21,12 @@ class TestDotEnvPersistence(TestCase):
     """Isolate every file, singleton, and process variable touched by the tests."""
 
     def setUp(self) -> None:
-        """Install isolated process state before creating a temporary dotenv file."""
+        """Install isolated process state before creating a temporary dotenv file.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.enterContext(patch.dict(os.environ))
         os.environ.pop("PYTHON_DOTENV_DISABLED", None)
@@ -32,7 +37,12 @@ class TestDotEnvPersistence(TestCase):
         self.path = Path(directory) / ".env"
 
     def testInterpolationIsSharedByTheProcessAndFileSnapshot(self) -> None:
-        """Resolve forward references once during initialization and reload."""
+        """Resolve forward references once during initialization and reload.
+
+        Returns
+        -------
+        None
+        """
         earlier, later = "ORIONIS_ENV_EARLIER", "ORIONIS_ENV_LATER"
         self.enterContext(patch.dict(os.environ, {later: "process-before"}))
         self.path.write_text(
@@ -50,7 +60,12 @@ class TestDotEnvPersistence(TestCase):
             self.assertEqual(service.all()[earlier], service.get(earlier))
 
     def testInvalidProcessValueCannotModifyTheFileOrCache(self) -> None:
-        """Reject a null byte before persisting an unusable environment value."""
+        """Reject a null byte before persisting an unusable environment value.
+
+        Returns
+        -------
+        None
+        """
         service = DotEnv(str(self.path))
         key = "ORIONIS_ENV_ATOMIC_VALUE"
         service.set(key, "previous")
@@ -62,7 +77,12 @@ class TestDotEnvPersistence(TestCase):
         self.assertEqual(service.all()[key], "previous")
 
     def testInvalidReloadCannotPublishEarlierEntries(self) -> None:
-        """Validate the whole parsed file before updating process variables."""
+        """Validate the whole parsed file before updating process variables.
+
+        Returns
+        -------
+        None
+        """
         first, second = "ORIONIS_ENV_FIRST", "ORIONIS_ENV_SECOND"
         self.path.write_text(f"{first}=old\n{second}=old\n", encoding="utf-8")
         service = DotEnv(str(self.path))
@@ -76,7 +96,12 @@ class TestDotEnvPersistence(TestCase):
         self.assertEqual(service.all()[first], "old")
 
     def testDisabledLoadingPreservesProcessValues(self) -> None:
-        """Preserve python-dotenv's loading switch while retaining the file cache."""
+        """Preserve python-dotenv's loading switch while retaining the file cache.
+
+        Returns
+        -------
+        None
+        """
         key = "ORIONIS_ENV_DISABLED_SAMPLE"
         self.enterContext(
             patch.dict(os.environ, {"PYTHON_DOTENV_DISABLED": "true", key: "process"}),
@@ -87,18 +112,33 @@ class TestDotEnvPersistence(TestCase):
         self.assertEqual(service.all()[key], "file")
 
     def testDirectoryCannotMasqueradeAsAnEmptyDotenvFile(self) -> None:
-        """Reject a directory passed where an existing dotenv file is required."""
+        """Reject a directory passed where an existing dotenv file is required.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(OSError):
             DotEnv(str(self.path.parent))
 
     def testPublicTypeHintAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve the enum referenced by the environment facade and contract."""
+        """Resolve the enum referenced by the environment facade and contract.
+
+        Returns
+        -------
+        None
+        """
         for target in (IEnv.set, Env.set):
             with self.subTest(target=target.__qualname__):
                 self.assertIn("type_hint", get_type_hints(target))
 
     def testTypedPrefixesUseTheCasterNormalization(self) -> None:
-        """Recognize typed prefixes with the same case and spacing as the caster."""
+        """Recognize typed prefixes with the same case and spacing as the caster.
+
+        Returns
+        -------
+        None
+        """
         service = DotEnv(str(self.path))
         for encoded, expected in (("INT:42", 42), (" BOOL :yes", True)):
             with (
@@ -108,7 +148,12 @@ class TestDotEnvPersistence(TestCase):
                 self.assertEqual(service.get("ORIONIS_ENV_NORMALIZED"), expected)
 
     def testCustomSerializationCanReadTheEnvironment(self) -> None:
-        """Avoid holding the global lock while invoking a value's text conversion."""
+        """Avoid holding the global lock while invoking a value's text conversion.
+
+        Returns
+        -------
+        None
+        """
         script = '''
 import sys
 sys.path.insert(0, sys.argv[2])

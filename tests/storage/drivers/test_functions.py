@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.functions``."""
+
 from __future__ import annotations
 import tempfile
 from pathlib import Path
@@ -27,6 +29,8 @@ _KEYS: list[str] = [
 
 
 class TestDriverFunctions(TestCase):
+    """Test driver functions."""
+
     def testImportDriverDependencyRaisesWithInstallHint(self) -> None:
         """Raise a descriptive error for a missing optional package.
 

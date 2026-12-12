@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # The injected method accepts an unused receiver to preserve its signature.
 
+"""Exercise reflection on instance attributes and bound methods."""
+
 import inspect
 from orionis.introspection.dependencies.entities.signature import Signature
 from orionis.introspection.instances.reflection import ReflectionInstance
@@ -9,7 +11,7 @@ from orionis.test import TestCase
 
 
 class SampleReflected:
-    """Sample class used as a fixture for ReflectionInstance tests."""
+    """Expose instance members for reflection."""
 
     public_attr: int
     _protected_attr: str
@@ -303,7 +305,7 @@ def _make_mutable_instance() -> ReflectionInstance:
     """
 
     class MutableSample:
-        """Mutable sample class for mutation-based tests."""
+        """Provide an instance whose members can be replaced."""
 
         def toRemove(self) -> str:
             """
@@ -331,7 +333,7 @@ def _make_mutable_instance() -> ReflectionInstance:
 
 
 class _DunderPropertySample:
-    """Class whose only property uses a dunder name."""
+    """Expose a property with a double-underscore name."""
 
     @property
     def __weird__(self) -> int:
@@ -364,8 +366,12 @@ def _make_moduleless_instance() -> ReflectionInstance:
 
 
 def _replacement_method(self: object) -> int:
-    """
-    Return a fixed integer used when injecting methods at runtime.
+    """Return a fixed integer used when injecting methods at runtime.
+
+    Parameters
+    ----------
+    self : object
+        Explicit argument named like an instance receiver.
 
     Returns
     -------
@@ -421,6 +427,8 @@ _SCAN_TRIGGERING_GETTERS = (
 
 
 class TestReflectionInstanceInit(TestCase):
+    """Verify construction for instances."""
+
     def testInitWithValidInstanceSucceeds(self) -> None:
         """
         Assert that passing a valid user-defined instance does not raise.
@@ -471,6 +479,8 @@ class TestReflectionInstanceInit(TestCase):
 
 
 class TestReflectionInstanceCacheProtocol(TestCase):
+    """Verify cache identity and reuse for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for cache protocol tests.
@@ -532,6 +542,8 @@ class TestReflectionInstanceCacheProtocol(TestCase):
 
 
 class TestReflectionInstanceIdentity(TestCase):
+    """Verify target identity for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate SampleReflected and wrap it for identity tests.
@@ -604,6 +616,8 @@ class TestReflectionInstanceIdentity(TestCase):
 
 
 class TestReflectionInstanceMetadata(TestCase):
+    """Verify metadata lookup for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for metadata retrieval tests.
@@ -656,6 +670,8 @@ class TestReflectionInstanceMetadata(TestCase):
 
 
 class TestReflectionInstanceSourceCode(TestCase):
+    """Verify source retrieval for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for source code retrieval tests.
@@ -720,6 +736,8 @@ class TestReflectionInstanceSourceCode(TestCase):
 
 
 class TestReflectionInstanceAnnotations(TestCase):
+    """Verify annotation discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for annotation retrieval tests.
@@ -770,6 +788,8 @@ class TestReflectionInstanceAnnotations(TestCase):
 
 
 class TestReflectionInstancePublicAttributes(TestCase):
+    """Verify public attributes discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for public attribute tests.
@@ -816,6 +836,8 @@ class TestReflectionInstancePublicAttributes(TestCase):
 
 
 class TestReflectionInstanceProtectedAttributes(TestCase):
+    """Verify protected attributes discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for protected attribute tests.
@@ -851,6 +873,8 @@ class TestReflectionInstanceProtectedAttributes(TestCase):
 
 
 class TestReflectionInstancePrivateAttributes(TestCase):
+    """Verify private attributes discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for private attribute tests.
@@ -888,6 +912,8 @@ class TestReflectionInstancePrivateAttributes(TestCase):
 
 
 class TestReflectionInstanceDunderAttributes(TestCase):
+    """Verify special attribute discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for dunder attribute tests.
@@ -926,6 +952,8 @@ class TestReflectionInstanceDunderAttributes(TestCase):
 
 
 class TestReflectionInstanceAttributeOps(TestCase):
+    """Verify attribute lookup and mutation for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for attribute operation tests.
@@ -1052,6 +1080,8 @@ class TestReflectionInstanceAttributeOps(TestCase):
 
 
 class TestReflectionInstancePublicMethods(TestCase):
+    """Verify public methods discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for public method discovery tests.
@@ -1120,6 +1150,8 @@ class TestReflectionInstancePublicMethods(TestCase):
 
 
 class TestReflectionInstanceProtectedMethods(TestCase):
+    """Verify protected methods discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for protected method discovery tests.
@@ -1169,6 +1201,8 @@ class TestReflectionInstanceProtectedMethods(TestCase):
 
 
 class TestReflectionInstancePrivateMethods(TestCase):
+    """Verify private methods discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for private method discovery tests.
@@ -1215,6 +1249,8 @@ class TestReflectionInstancePrivateMethods(TestCase):
 
 
 class TestReflectionInstanceClassMethods(TestCase):
+    """Verify class method discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for class method discovery tests.
@@ -1317,6 +1353,8 @@ class TestReflectionInstanceClassMethods(TestCase):
 
 
 class TestReflectionInstanceStaticMethods(TestCase):
+    """Verify static method discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for static method discovery tests.
@@ -1419,6 +1457,8 @@ class TestReflectionInstanceStaticMethods(TestCase):
 
 
 class TestReflectionInstanceDunderMethods(TestCase):
+    """Verify special method discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for dunder method discovery tests.
@@ -1465,6 +1505,8 @@ class TestReflectionInstanceDunderMethods(TestCase):
 
 
 class TestReflectionInstanceMethodOps(TestCase):
+    """Verify method lookup and mutation for instances."""
+
     def testSetMethodReturnsTrueAndAttributeIsCallable(self) -> None:
         """
         Assert that setMethod returns True and the callable is accessible.
@@ -1573,6 +1615,8 @@ class TestReflectionInstanceMethodOps(TestCase):
 
 
 class TestReflectionInstanceProperties(TestCase):
+    """Verify property discovery for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for property discovery tests.
@@ -1688,6 +1732,8 @@ class TestReflectionInstanceProperties(TestCase):
 
 
 class TestReflectionInstanceDependencies(TestCase):
+    """Verify dependency inspection for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for dependency inspection tests.
@@ -1749,6 +1795,8 @@ class TestReflectionInstanceDependencies(TestCase):
 
 
 class TestReflectionInstanceClearCache(TestCase):
+    """Verify cache invalidation for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for cache clearing tests.
@@ -1786,6 +1834,8 @@ class TestReflectionInstanceClearCache(TestCase):
 
 
 class TestReflectionInstanceLazyScan(TestCase):
+    """Verify deferred member discovery for instances."""
+
     def testEveryAccessorTriggersTheLazyScanOnItsOwn(self) -> None:
         """
         Assert that each accessor populates the member cache by itself.
@@ -1808,6 +1858,8 @@ class TestReflectionInstanceLazyScan(TestCase):
 
 
 class TestReflectionInstancePrivateAccess(TestCase):
+    """Verify access to name-mangled members for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for private member access tests.
@@ -1956,6 +2008,8 @@ class TestReflectionInstancePrivateAccess(TestCase):
 
 
 class TestReflectionInstanceMemoization(TestCase):
+    """Verify reuse of computed results for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for memoization tests.
@@ -2100,6 +2154,8 @@ class TestReflectionInstanceMemoization(TestCase):
 
 
 class TestReflectionInstanceErrorBranches(TestCase):
+    """Verify error handling for instances."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionInstance for error branch tests.

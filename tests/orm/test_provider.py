@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.provider``."""
+
 from orionis.container.providers.deferrable_provider import DeferrableProvider
 from orionis.foundation.core_providers import CORE_PROVIDERS
 from orionis.orm import provider as provider_module

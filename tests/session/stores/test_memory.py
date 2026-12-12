@@ -38,7 +38,7 @@ def _make_record(
 
 
 class TestMemorySessionStore(TestCase):
-    """Unit tests for the in-process MemorySessionStore."""
+    """Test the in-process MemorySessionStore."""
 
     # ── read ─────────────────────────────────────────────────────────────────
 
@@ -204,7 +204,7 @@ class TestMemorySessionStore(TestCase):
         self.assertIsNone(result)
 
     async def testDeleteAbsentKeyIsNoOp(self) -> None:
-        """Silently ignore delete() calls for non-existent identifiers.
+        """Ignore delete() calls for non-existent identifiers silently.
 
         Validates that calling delete() on an unknown session ID does
         not raise any exception.

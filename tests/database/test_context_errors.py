@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise native context control errors."""
+
 import tempfile
 import traceback
 from pathlib import Path
@@ -18,6 +20,8 @@ _FAULT_SQL = "SELECT ? FROM missing_context_control_table"
 
 
 class TestNativeContextControlErrors(TestCase):
+    """Test native context control errors."""
+
     async def asyncSetUp(self) -> None:
         """
         Initialize an isolated SQLite connection for each test.
@@ -53,13 +57,17 @@ class TestNativeContextControlErrors(TestCase):
         engine = self.connection._getEngine().sync_engine
 
         def fault(raw: SqlConnection) -> None:
-            """
-            Trigger a bound SQL error at the selected transaction boundary.
+            """Trigger a bound SQL error at the selected transaction boundary.
 
             Parameters
             ----------
             raw : sqlalchemy.engine.Connection
                 Synchronous connection supplied by the engine event.
+
+            Returns
+            -------
+            None
+
 
             Raises
             ------

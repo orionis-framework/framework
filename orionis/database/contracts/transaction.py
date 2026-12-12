@@ -1,15 +1,16 @@
 # ruff: noqa: TC003
 # Keep the context-manager traceback annotation available at runtime.
-"""Contract for a database transaction usable as an async context manager."""
+"""Define the asynchronous database transaction context contract."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from types import TracebackType
+from typing import Literal
 
 
 class ITransaction(ABC):
     """
-    Contract for a database transaction usable as an async context manager.
+    Define entry and exit operations for a database transaction.
 
     Entering the context begins a transaction (or a savepoint when one is
     already active); leaving it commits on success and rolls back when an
@@ -41,7 +42,7 @@ class ITransaction(ABC):
         exc_type: type[BaseException] | None,
         exc: BaseException | None,
         traceback: TracebackType | None,
-    ) -> bool:
+    ) -> Literal[False]:
         """
         Finalize the transaction when leaving the context.
 
@@ -56,6 +57,6 @@ class ITransaction(ABC):
 
         Returns
         -------
-        bool
-            Always ``False`` so exceptions propagate to the caller.
+        typing.Literal[False]
+            Propagate exceptions raised inside the transaction block.
         """

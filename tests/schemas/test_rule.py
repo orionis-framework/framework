@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rule``."""
+
 import asyncio
 from inspect import iscoroutinefunction
 from typing import get_type_hints
@@ -15,7 +17,7 @@ from orionis.test import TestCase
 
 
 class _AlwaysValidRule(Rule):
-    """Concrete Rule that always passes."""
+    """Provide a concrete Rule that always passes."""
 
     __code__ = "always_valid"
     __message__ = "Should not appear."
@@ -47,7 +49,7 @@ class _AlwaysValidRule(Rule):
 
 
 class _AlwaysInvalidRule(Rule):
-    """Concrete Rule that always fails."""
+    """Provide a concrete Rule that always fails."""
 
     __code__ = "always_invalid"
     __message__ = "Value is always invalid."
@@ -79,7 +81,7 @@ class _AlwaysInvalidRule(Rule):
 
 
 class _BareRule(Rule):
-    """Concrete Rule declaring neither ``__code__`` nor ``__message__``."""
+    """Provide a concrete Rule declaring neither ``__code__`` nor ``__message__``."""
 
     async def enforce(
         self,
@@ -108,7 +110,7 @@ class _BareRule(Rule):
 
 
 class _DelegatingRule(Rule):
-    """Concrete Rule delegating ``enforce`` back to the abstract base."""
+    """Provide a concrete Rule delegating ``enforce`` back to the abstract base."""
 
     async def enforce(
         self,
@@ -170,8 +172,15 @@ class _NativeAsyncRule(Rule):
 
 
 class TestRuleContract(TestCase):
+    """Test rule contract."""
+
     def testRuntimeAnnotationsDescribeTheValidationContract(self) -> None:
-        """Resolve public rule annotations for runtime dependency inspection."""
+        """Resolve public rule annotations for runtime dependency inspection.
+
+        Returns
+        -------
+        None
+        """
         for owner in (IRule, Rule):
             for name, result in (
                 ("__init__", type(None)),
@@ -232,6 +241,8 @@ class TestRuleContract(TestCase):
         with self.assertRaisesRegex(TypeError, r"\.enforce must.*async def"):
 
             class _SynchronousRule(Rule):
+                """Implement ``Rule`` with ``enforce``."""
+
                 def enforce(
                     self,
                     _field: str,
@@ -268,7 +279,8 @@ class TestRuleContract(TestCase):
         """
 
         class _InheritedRule(_AlwaysValidRule):
-            pass
+            """Derive ``_InheritedRule`` from ``_AlwaysValidRule``."""
+
 
         self.assertTrue(iscoroutinefunction(_InheritedRule.enforce))
 
@@ -302,6 +314,8 @@ class TestRuleContract(TestCase):
 
 
 class TestRuleEnforce(TestCase):
+    """Test rule enforce."""
+
     async def testBaseEnforceRaisesNotImplementedError(self) -> None:
         """Raise NotImplementedError when the base enforce is reached.
 
@@ -319,6 +333,8 @@ class TestRuleEnforce(TestCase):
 
 
 class TestRuleValidate(TestCase):
+    """Test rule validate."""
+
     async def testNativeAsyncEnforcementIsAwaited(self) -> None:
         """
         Use native enforcement for both accepted and rejected values.

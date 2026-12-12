@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.system.workers``."""
+
 from __future__ import annotations
 import math
 from unittest.mock import patch
@@ -24,6 +26,8 @@ _RAM_BYTES = int(_RAM_GB * (1 << 30))
 
 
 class TestCpuCountDetection(TestCase):
+    """Test cpu count detection."""
+
     def testUsesProcessCpuCountWhenAvailable(self) -> None:
         """Prefer the CPU count available to the current process.
 
@@ -74,6 +78,8 @@ class TestCpuCountDetection(TestCase):
 
 
 class TestWorkersInterface(TestCase):
+    """Test workers interface."""
+
     def testImplementsIWorkers(self) -> None:
         """Verify Workers is a subclass of the IWorkers contract.
 
@@ -147,6 +153,8 @@ class TestWorkersInterface(TestCase):
 
 
 class TestWorkersDefaultState(TestCase):
+    """Test workers default state."""
+
     def setUp(self) -> None:
         """Save the class-level RAM allocation before each test.
 
@@ -194,6 +202,8 @@ class TestWorkersDefaultState(TestCase):
 
 
 class TestWorkersSetRamPerWorker(TestCase):
+    """Test workers set ram per worker."""
+
     def setUp(self) -> None:
         """Save the class-level RAM allocation before each test.
 
@@ -311,6 +321,8 @@ class TestWorkersSetRamPerWorker(TestCase):
 
 
 class TestWorkersCalculate(TestCase):
+    """Test workers calculate."""
+
     def setUp(self) -> None:
         """Save the class-level RAM allocation before each test.
 
@@ -557,6 +569,8 @@ class TestWorkersCalculate(TestCase):
 
 
 class TestWorkersEdgeCases(TestCase):
+    """Test workers edge cases."""
+
     def setUp(self) -> None:
         """Save the class-level RAM allocation before each test.
 

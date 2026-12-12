@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.types``."""
+
 from collections.abc import Callable
 from typing import TypeAliasType
 from orionis.localization import types as types_module

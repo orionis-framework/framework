@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.listener``."""
+
 from __future__ import annotations
 import asyncio
 import inspect
@@ -13,6 +15,8 @@ from orionis.test import TestCase
 
 
 class TestBaseTaskListener(TestCase):
+    """Test ``BaseTaskListener``."""
+
     def setUp(self) -> None:
         """
         Set up test fixtures before each test method.

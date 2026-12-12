@@ -15,7 +15,12 @@ class TestResolutionRegressions(TestCase):
     """Resolve public bindings without mutating the application's container."""
 
     def setUp(self) -> None:
-        """Create a separate container subclass outside the runner's scope."""
+        """Create a separate container subclass outside the runner's scope.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
@@ -26,7 +31,12 @@ class TestResolutionRegressions(TestCase):
     async def testScopedInstancesOverrideWarmSingletonsOnlyInsideTheirScope(
         self,
     ) -> None:
-        """Honor an explicit scoped instance through types, aliases and injection."""
+        """Honor an explicit scoped instance through types, aliases and injection.
+
+        Returns
+        -------
+        None
+        """
         global_service = _Service()
         scoped_service = _Service()
         self.container.instance(_Service, global_service, alias="service")
@@ -57,7 +67,12 @@ class TestResolutionRegressions(TestCase):
         self.assertIs(await self.container.make("service"), global_service)
 
     async def testPositionalOnlyNamesRemainAvailableToKeywordArguments(self) -> None:
-        """Preserve Python's positional-only defaults and keyword rejection."""
+        """Preserve Python's positional-only defaults and keyword rejection.
+
+        Returns
+        -------
+        None
+        """
 
         def capture(value: int = 3, /, **extras: object) -> tuple[int, dict]:
             """Return the positional-only value and unrelated keyword arguments.
@@ -111,6 +126,10 @@ class TestResolutionRegressions(TestCase):
                     Positional-only value with a default.
                 **extras : object
                     Keywords including the positional-only parameter's name.
+
+                Returns
+                -------
+                None
                 """
                 self.value = value
                 self.extras = extras
@@ -120,7 +139,12 @@ class TestResolutionRegressions(TestCase):
             self.assertEqual((result.value, result.extras), (3, {"value": 9}))
 
     async def testScopedPrimitiveInstancesParticipateInInjection(self) -> None:
-        """Inject explicitly scoped primitives without requiring a global binding."""
+        """Inject explicitly scoped primitives without requiring a global binding.
+
+        Returns
+        -------
+        None
+        """
 
         def positional(value: int) -> int:
             """Return a positional dependency supplied by the scope.

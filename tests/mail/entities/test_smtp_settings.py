@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.entities.smtp_settings``."""
+
 from dataclasses import asdict
 from orionis.foundation.config.mail.entities.smtp import Smtp
 from orionis.mail.entities.smtp_settings import SmtpSettings
@@ -11,6 +13,8 @@ _CREDENTIAL = "p@ss:word"
 
 
 class TestSmtpSettings(TestCase):
+    """Verify calls to ``SmtpSettings.fromConfig()``."""
+
     def testEmptyUrlUsesFieldsAndDoesNotMutateConfig(self) -> None:
         """Resolve the standalone fields when no URL was configured.
 

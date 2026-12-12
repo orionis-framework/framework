@@ -1,10 +1,6 @@
 # ruff: noqa: TC001
 # Resolve public middleware and injection annotations at runtime.
-"""Provide auth middleware operations.
-
-Includes ``AuthenticateMiddleware``, ``AuthenticateSessionMiddleware``,
-``AuthenticateTokenMiddleware``.
-"""
+"""Require authentication with the current, session, personal token or JWT guard."""
 
 from typing import ClassVar
 from orionis.auth.context.functions import current_auth_context
@@ -168,3 +164,13 @@ class AuthenticateTokenMiddleware(AuthenticateMiddleware):
     """Declare that this class introduces no additional instance slots."""
 
     guard: ClassVar[str | None] = Guards.TOKEN.value
+
+
+class AuthenticateJwtMiddleware(AuthenticateMiddleware):
+    """Require the request to authenticate with a signed JWT access token."""
+
+    __slots__ = ()
+    """Declare that this class introduces no additional instance slots."""
+
+    guard: ClassVar[str | None] = Guards.JWT.value
+    """Select the JWT guard and preserve explicit credential restrictions."""

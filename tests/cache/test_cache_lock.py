@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``CacheLock``."""
+
 from __future__ import annotations
 import asyncio
 import tempfile
@@ -13,6 +15,8 @@ from orionis.test import TestCase
 
 
 class TestCacheLock(TestCase):
+    """Test ``CacheLock``."""
+
     def setUp(self) -> None:
         """Create a temporary directory and a FileCacheBackend before each test.
 
@@ -99,12 +103,22 @@ class TestCacheLock(TestCase):
     # ── mutual exclusion ─────────────────────────────────────────────────────
 
     async def testTwoLocksOnSameKeyAreMutuallyExclusive(self) -> None:
-        """Block a second caller until the current file-lock owner exits."""
+        """Block a second caller until the current file-lock owner exits.
+
+        Returns
+        -------
+        None
+        """
         attempted = asyncio.Event()
         entered = asyncio.Event()
 
         async def acquire_second() -> None:
-            """Signal the attempt and record successful acquisition."""
+            """Signal the attempt and record successful acquisition.
+
+            Returns
+            -------
+            None
+            """
             attempted.set()
             async with CacheLock(self._backend, "exclusive"):
                 entered.set()
@@ -123,7 +137,12 @@ class TestCacheLock(TestCase):
                 await asyncio.gather(task, return_exceptions=True)
 
     async def testTwoLocksOnDifferentKeysAreIndependent(self) -> None:
-        """Hold two different keys concurrently within one event loop."""
+        """Hold two different keys concurrently within one event loop.
+
+        Returns
+        -------
+        None
+        """
         async with (
             CacheLock(self._backend, "key_x") as first,
             CacheLock(self._backend, "key_y", timeout=1) as second,
@@ -135,7 +154,12 @@ class TestCacheLock(TestCase):
     # ── timeout expiry ────────────────────────────────────────────────────────
 
     async def testFileLockTimeoutRaisesWhenLockHeld(self) -> None:
-        """Expire a waiter's acquisition deadline while the owner holds its lock."""
+        """Expire a waiter's acquisition deadline while the owner holds its lock.
+
+        Returns
+        -------
+        None
+        """
         async with CacheLock(self._backend, "tight_timeout"):
             with self.assertRaises(TimeoutError):
                 async with CacheLock(self._backend, "tight_timeout", timeout=0.01):
@@ -244,6 +268,8 @@ class TestCacheLock(TestCase):
 
 
 class TestDatabaseCacheLock(TestCase):
+    """Test database cache lock."""
+
     async def asyncSetUp(self) -> None:
         """Create an in-memory SQLite connection and a database-backed lock.
 
@@ -290,7 +316,12 @@ class TestDatabaseCacheLock(TestCase):
         await self._backend.releaseLock(key, "someone-else")
 
     async def testTwoDatabaseLocksOnSameKeyAreMutuallyExclusive(self) -> None:
-        """Block a database contender until its current owner releases the row."""
+        """Block a database contender until its current owner releases the row.
+
+        Returns
+        -------
+        None
+        """
         blocked = asyncio.Event()
         entered = asyncio.Event()
         original = DatabaseCacheBackend.acquireLock
@@ -329,7 +360,12 @@ class TestDatabaseCacheLock(TestCase):
         )
 
         async def acquire_second() -> None:
-            """Signal the attempt and record successful database-lock acquisition."""
+            """Signal the attempt and record successful database-lock acquisition.
+
+            Returns
+            -------
+            None
+            """
             async with CacheLock(self._backend, "db_exclusive", timeout=2):
                 entered.set()
 
@@ -347,7 +383,12 @@ class TestDatabaseCacheLock(TestCase):
                 await asyncio.gather(task, return_exceptions=True)
 
     async def testDatabaseLockTimeoutRaisesWhenLockHeld(self) -> None:
-        """Expire a database contender's deadline while the lock row is held."""
+        """Expire a database contender's deadline while the lock row is held.
+
+        Returns
+        -------
+        None
+        """
         async with CacheLock(self._backend, "db_tight_timeout"):
             with self.assertRaises(TimeoutError):
                 async with CacheLock(self._backend, "db_tight_timeout", timeout=0.05):

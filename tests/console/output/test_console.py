@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.console``."""
+
 from __future__ import annotations
 import asyncio
 import io
@@ -11,6 +13,8 @@ from orionis.test import TestCase
 
 
 class TestConsole(TestCase):
+    """Test ``Console``."""
+
     async def testExitHelpersPreserveFinallyAndBufferedOutput(self) -> None:
         """
         Exit through SystemExit without bypassing cleanup or buffered output.

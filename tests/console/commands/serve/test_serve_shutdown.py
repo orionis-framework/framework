@@ -45,13 +45,16 @@ _WINDOWS_INTERRUPT = dedent("""\
 
 
 def interrupt_server(pid: int) -> None:
-    """
-    Send a terminal interrupt to the isolated foreground server.
+    """Send a terminal interrupt to the isolated foreground server.
 
     Parameters
     ----------
     pid : int
         Process owning the private Windows console or POSIX session.
+
+    Returns
+    -------
+    None
     """
     if os.name == "nt":
         subprocess.run(
@@ -94,8 +97,7 @@ class TestServeShutdown(TestCase):
         await asyncio.to_thread(self._exerciseShutdown, "asgi", ["--no-reload"])
 
     def _exerciseShutdown(self, interface: str, options: list[str]) -> None:
-        """
-        Interrupt a serving application and inspect its completed async callbacks.
+        """Interrupt a serving application and inspect its completed async callbacks.
 
         Parameters
         ----------
@@ -103,6 +105,10 @@ class TestServeShutdown(TestCase):
             Granian HTTP interface used by this application.
         options : list of str
             Additional arguments for the development server.
+
+        Returns
+        -------
+        None
         """
         with TemporaryDirectory(prefix="orionis shutdown ") as temporary:
             base = Path(temporary)

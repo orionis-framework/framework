@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.entities.scheduler_event``."""
+
 from __future__ import annotations
 from dataclasses import fields, is_dataclass
 from orionis.console.entities.scheduler_event import SchedulerEvent
@@ -12,6 +14,7 @@ class TestSchedulerEventEntity(TestCase):
     # ------------------------------------------------------------------ #
     #  Inheritance & type                                                #
     # ------------------------------------------------------------------ #
+    """Test scheduler event entity."""
 
     def testInheritsFromBaseEntity(self) -> None:
         """Verify that SchedulerEvent inherits from BaseEntity.

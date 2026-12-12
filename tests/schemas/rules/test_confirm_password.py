@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules.confirm_password``."""
+
 from types import SimpleNamespace
 from orionis.schemas.entities.failure import ValidationFailure
 from orionis.schemas.rules.confirm_password import ConfirmPassword
@@ -11,6 +13,8 @@ _OTHER = "Other1!"
 
 
 class TestConfirmPasswordEnforce(TestCase):
+    """Test confirm password enforce."""
+
     async def testMatchingConfirmationPasses(self) -> None:
         """Accept a confirmation equal to the compared field.
 
@@ -106,6 +110,8 @@ class TestConfirmPasswordEnforce(TestCase):
 
 
 class TestConfirmPasswordValidate(TestCase):
+    """Test confirm password validate."""
+
     async def testValidateReturnsNoneForMatchingValue(self) -> None:
         """Return None when both values match.
 

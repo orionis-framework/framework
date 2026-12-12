@@ -1,5 +1,7 @@
 # ruff: noqa: ANN201, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.worker``."""
+
 import asyncio
 import traceback
 from dataclasses import dataclass, replace
@@ -238,6 +240,10 @@ class RecordJob(BaseJob):
         ----------
         value : int
             Value recorded during execution.
+
+        Returns
+        -------
+        None
         """
         self.value = value
 
@@ -257,6 +263,10 @@ class RecordJob(BaseJob):
             Isolated scoped dependency.
         state : State
             Shared observation collector.
+
+        Returns
+        -------
+        None
         """
         state.events.append((self.value, context.queue, context.attempts, service))
         state.active += 1
@@ -288,6 +298,10 @@ class FailJob(RecordJob):
             Isolated scoped dependency.
         state : State
             Shared observation collector.
+
+        Raises
+        ------
+        ValueError
         """
         await super().handle(context, service, state)
         message = "Application job failure"
@@ -315,6 +329,10 @@ class ReleaseJob(RecordJob):
             Isolated scoped dependency.
         state : State
             Shared observation collector.
+
+        Returns
+        -------
+        None
         """
         await super().handle(context, service, state)
         if context.attempts == 1:
@@ -342,6 +360,10 @@ class GateJob(RecordJob):
             Isolated scoped dependency.
         state : State
             Shared observation collector.
+
+        Returns
+        -------
+        None
         """
         state.entered.set()
         await state.gate.wait()
@@ -371,6 +393,10 @@ class MemoryDriver(IQueueDriver):
         ----------
         serializer : JobSerializer
             Shared job wire codec.
+
+        Returns
+        -------
+        None
         """
         self.serializer = serializer
         self.entries: dict[str, Entry] = {}
@@ -870,8 +896,7 @@ class TestWorker(TestCase):
         self.assertFalse(self.state.gate.is_set())
 
     async def testTimeoutIncludesAsyncDependencyResolution(self) -> None:
-        """
-        Bound service injection and close its scope when DI suspends too long.
+        """Bound service injection and close its scope when DI suspends too long.
 
         Returns
         -------
@@ -1039,7 +1064,12 @@ class TestWorker(TestCase):
         wait_for_stop = self.worker._stop.wait
 
         async def wait_until_stopped() -> bool:
-            """Observe entry into polling before awaiting the real stop event."""
+            """Observe entry into polling before awaiting the real stop event.
+
+            Returns
+            -------
+            bool
+            """
             polling.set()
             return await wait_for_stop()
 

@@ -248,11 +248,10 @@ class RouteCompiler(IRouteCompiler):
 
         Parameters
         ----------
-        route : dict
-            Raw route dictionary from the router export.
-
-        app_middleware : list[type] | None
-            Value supplied for ``app_middleware``.
+        route : orionis.http.routes.types.ExportedRoute or dict
+            Exported handler, transport, middleware, and optional API guard.
+        app_middleware : list[type] or None, optional
+            Global middleware applied before route-specific HTTP middleware.
 
         Returns
         -------
@@ -323,6 +322,7 @@ class RouteCompiler(IRouteCompiler):
             priority_score=priority_score,
             kind=route.get("kind", "web"),
             public=route.get("public", False),
+            auth_guard=route.get("auth_guard"),
             converters=converters,
             middleware=middleware,
             without_middleware=without_middleware,

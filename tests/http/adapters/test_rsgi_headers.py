@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise RSGI headers."""
+
 from typing import Self
 from orionis.http.adapters.request.asgi import ASGITransportAdapter
 from orionis.http.adapters.request.rsgi import RSGITransportAdapter

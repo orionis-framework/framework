@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.support.types.sentinel``."""
+
 from importlib import import_module
 from orionis.support.types.sentinel import _MISSING_TYPE, MISSING
 from orionis.test import TestCase
@@ -8,6 +10,7 @@ from orionis.test import TestCase
 
 class TestMissingSentinel(TestCase):
     # ------------------------------------------------ __repr__
+    """Test missing sentinel."""
 
     def testReprReturnsMissingString(self) -> None:
         """Return the sentinel string representation.
@@ -195,12 +198,10 @@ class TestMissingSentinel(TestCase):
             Parameters
             ----------
             value : object
-                Value supplied for ``value``.
 
             Returns
             -------
             object
-                Value produced by the helper.
             """
             return value is MISSING
 
@@ -225,12 +226,10 @@ class TestMissingSentinel(TestCase):
             Parameters
             ----------
             value : object
-                Value supplied for ``value``.
 
             Returns
             -------
             object
-                Value produced by the helper.
             """
             return value is MISSING
 

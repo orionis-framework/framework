@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.contracts.container``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -25,7 +27,7 @@ _ABSTRACT_METHODS = frozenset(
 
 
 class _ConcreteContainer(IContainer):
-    """Minimal IContainer implementation used for structural tests."""
+    """Provide a minimal IContainer implementation used for structural tests."""
 
     def instance(
         self,
@@ -40,13 +42,9 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
-            Value supplied for ``_abstract``.
         _instance : object
-            Value supplied for ``_instance``.
         _alias : str | None
-            Value supplied for ``_alias``.
         _override : bool
-            Value supplied for ``_override``.
 
         Returns
         -------
@@ -68,13 +66,9 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
-            Value supplied for ``_abstract``.
         _concrete : object
-            Value supplied for ``_concrete``.
         _alias : str | None
-            Value supplied for ``_alias``.
         _override : bool
-            Value supplied for ``_override``.
 
         Returns
         -------
@@ -96,13 +90,9 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
-            Value supplied for ``_abstract``.
         _concrete : object
-            Value supplied for ``_concrete``.
         _alias : str | None
-            Value supplied for ``_alias``.
         _override : bool
-            Value supplied for ``_override``.
 
         Returns
         -------
@@ -124,13 +114,9 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
-            Value supplied for ``_abstract``.
         _concrete : object
-            Value supplied for ``_concrete``.
         _alias : str | None
-            Value supplied for ``_alias``.
         _override : bool
-            Value supplied for ``_override``.
 
         Returns
         -------
@@ -145,7 +131,6 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _key : object
-            Value supplied for ``_key``.
 
         Returns
         -------
@@ -180,7 +165,6 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _key : object
-            Value supplied for ``_key``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -199,7 +183,6 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _target : object
-            Value supplied for ``_target``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -218,7 +201,6 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _fn : object
-            Value supplied for ``_fn``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -243,9 +225,7 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _instance : object
-            Value supplied for ``_instance``.
         _name : str
-            Value supplied for ``_name``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -260,6 +240,8 @@ class _ConcreteContainer(IContainer):
 
 
 class TestIContainer(TestCase):
+    """Test ``IContainer``."""
+
     def testContractIsAnAbstractBaseClass(self) -> None:
         """
         Declare IContainer as an ABC that cannot be instantiated directly.

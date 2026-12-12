@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.hash_manager``."""
+
 import asyncio
 from dataclasses import asdict
 from orionis.foundation.config.hashing.entities.hashing import Hashing
@@ -19,7 +21,7 @@ _BCRYPT_OPTIONS: dict[str, int] = {"rounds": 4}
 
 
 class _StubApp:
-    """Application double returning a fixed hashing configuration."""
+    """Provide an application double returning a fixed hashing configuration."""
 
     __slots__ = ("requested", "section")
 
@@ -101,6 +103,8 @@ def build_manager(driver: str = "argon2", *, as_entity: bool = False) -> HashMan
 
 
 class TestHashManagerLayout(TestCase):
+    """Test hash manager layout."""
+
     def testImplementsTheManagerContract(self) -> None:
         """Register the manager as an implementation of its contract.
 
@@ -128,6 +132,8 @@ class TestHashManagerLayout(TestCase):
 
 
 class TestHashManagerConstruction(TestCase):
+    """Test hash manager construction."""
+
     def testReadsOnlyTheHashingSection(self) -> None:
         """Read the hashing section from the application configuration.
 
@@ -207,6 +213,8 @@ class TestHashManagerConstruction(TestCase):
 
 
 class TestHashManagerDriverResolution(TestCase):
+    """Test hash manager driver resolution."""
+
     def testResolvesADriverByName(self) -> None:
         """Resolve a named driver regardless of the configured default.
 
@@ -305,6 +313,8 @@ class TestHashManagerDriverResolution(TestCase):
 
 
 class TestHashManagerDelegation(TestCase):
+    """Test hash manager delegation."""
+
     async def testMakeUsesTheDefaultDriver(self) -> None:
         """Produce hashes with the configured default driver.
 
@@ -468,6 +478,8 @@ class TestHashManagerDelegation(TestCase):
 
 
 class TestHashManagerConcurrency(TestCase):
+    """Test hash manager concurrency."""
+
     async def testConcurrentHashingProducesVerifiableHashes(self) -> None:
         """Hash from several tasks without corrupting the shared cache.
 
@@ -488,12 +500,10 @@ class TestHashManagerConcurrency(TestCase):
             Parameters
             ----------
             index : int
-                Value supplied for ``index``.
 
             Returns
             -------
             bool
-                Value produced by the helper.
             """
             value = f"secret-{index}"
             return await manager.check(value, await manager.make(value))

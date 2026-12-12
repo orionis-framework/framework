@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, SLF001, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise abstract route actions."""
+
 import json
 from abc import ABC, abstractmethod
 from orionis.http.responses import Response  # (runtime reflection)
@@ -33,7 +35,6 @@ class _AbstractActionController(ABC):
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
     def index(self) -> Response:
@@ -68,7 +69,6 @@ class _ConcreteActionController(_AbstractActionController):
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 

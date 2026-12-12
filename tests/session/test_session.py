@@ -12,7 +12,7 @@ from tests.session.test_renewal import _NOW, make_manager
 
 
 class _FakeValidationException(Exception):
-    """Duck-typed validation exception exposing a full error bag."""
+    """Provide a Duck-typed validation exception exposing a full error bag."""
 
     def __init__(self, errors: dict[str, list[str]]) -> None:
         """
@@ -33,7 +33,7 @@ class _FakeValidationException(Exception):
 
 
 class TestSession(TestCase):
-    """Unit tests for the Session runtime object."""
+    """Test the Session runtime object."""
 
     # ── Construction ─────────────────────────────────────────────────────────
 
@@ -302,7 +302,7 @@ class TestSession(TestCase):
         self.assertTrue(session.dirty)
 
     def testForgetAbsentKeyIsNoOp(self) -> None:
-        """Silently ignore forget() calls for non-existent keys.
+        """Ignore forget() calls for non-existent keys silently.
 
         Validates that calling forget() on a key that does not exist
         neither raises an exception nor marks the session dirty.
@@ -941,7 +941,7 @@ class TestSession(TestCase):
 
 
 class TestSessionActivation(TestCase):
-    """Unit tests for the lazy-activation rules of a session."""
+    """Test the lazy-activation rules of a session."""
 
     def testPutKeepsIdentifierOfRestoredSession(self) -> None:
         """Reuse the identifier of a session restored from a store.
@@ -1041,10 +1041,10 @@ class TestSessionActivation(TestCase):
 
 
 class TestSessionOldInput(TestCase):
-    """Unit tests for the reserved old-input flash bag."""
+    """Test the reserved old-input flash bag."""
 
     def testFlashInputStripsSensitiveFields(self) -> None:
-        """Never repopulate credential-like fields.
+        """Do not repopulate credential-like fields.
 
         Validates that a submitted password is dropped before reaching
         the flash bag.
@@ -1187,7 +1187,7 @@ class TestSessionOldInput(TestCase):
 
 
 class TestSessionErrors(TestCase):
-    """Unit tests for the reserved validation-errors flash bag."""
+    """Test the reserved validation-errors flash bag."""
 
     def testFlashErrorsNormalisesMessages(self) -> None:
         """Store every message as a list of strings.

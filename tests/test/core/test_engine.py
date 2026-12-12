@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.test.core.engine``."""
+
 import contextlib
 import ctypes
 import io
@@ -86,7 +88,7 @@ class GeneratedCustomCase(TestCase):
 
 
 class _StubApp:
-    """Application double exposing only the members read by the engine."""
+    """Provide an application double exposing only the members read by the engine."""
 
     __slots__ = ("_config", "_storage", "basePath")
 
@@ -106,6 +108,10 @@ class _StubApp:
             Directory returned by the application path lookup.
         config : dict[str, object] | None, optional
             Values that override the default test options.
+
+        Returns
+        -------
+        None
         """
         self.basePath: Path = base_path
         self._storage: Path = storage
@@ -156,7 +162,7 @@ class _StubApp:
 
 
 class _BareApp:
-    """Application double whose testing configuration is entirely absent."""
+    """Provide an application double whose testing configuration is entirely absent."""
 
     __slots__ = ("_storage", "basePath")
 
@@ -169,6 +175,10 @@ class _BareApp:
             Root directory for the generated test suite.
         storage : Path
             Directory returned by the application path lookup.
+
+        Returns
+        -------
+        None
         """
         self.basePath: Path = base_path
         self._storage: Path = storage
@@ -303,14 +313,17 @@ def _project_alias(directory: Path) -> Path:
 
 
 class _EngineTestCase(TestCase):
-    """Base scenario creating an isolated project tree for every test."""
+    """Provide a base scenario creating an isolated project tree for every test."""
 
     def setUp(self) -> None:
-        """
-        Create a disposable project tree before each scenario.
+        """Create a disposable project tree before each scenario.
 
         Guarantees that discovery always runs against a controlled set
         of generated modules.
+
+        Returns
+        -------
+        None
         """
         self._root = Path(tempfile.mkdtemp(prefix="orionis-engine-"))
         self._suite_dir = self._root / _PACKAGE
@@ -319,11 +332,14 @@ class _EngineTestCase(TestCase):
         self._sys_path = list(sys.path)
 
     def tearDown(self) -> None:
-        """
-        Discard every side effect produced by the scenario.
+        """Discard every side effect produced by the scenario.
 
         Restores the import machinery and removes the generated project
         tree.
+
+        Returns
+        -------
+        None
         """
         sys.path[:] = self._sys_path
         for name in [n for n in sys.modules if n.startswith(_PACKAGE)]:
@@ -360,21 +376,29 @@ class _EngineTestCase(TestCase):
 
 
 class TestTestingEngineConfiguration(_EngineTestCase):
+    """Test testing engine configuration."""
+
     def testEngineSatisfiesTheContract(self) -> None:
-        """
-        Build an engine that honours the testing contract.
+        """Build an engine that honours the testing contract.
 
         Validates that the concrete engine can be injected wherever the
         contract is requested.
+
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(self._makeEngine(), ITestingEngine)
 
     def testConfigurationValuesAreStored(self) -> None:
-        """
-        Read every supported option from the application configuration.
+        """Read every supported option from the application configuration.
 
         Validates that the engine is fully driven by configuration
         instead of hard coded defaults.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine(
             {
@@ -388,49 +412,63 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         self.assertEqual(_engine_state(engine, "method_pattern"), "check*")
 
     def testBasePathAndCacheFolderAreResolved(self) -> None:
-        """
-        Resolve the base path and the report cache folder on creation.
+        """Resolve the base path and the report cache folder on creation.
 
         Validates that cached reports are written under the storage
         directory published by the application.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertEqual(_engine_state(engine, "base_path"), self._root)
         self.assertEqual(_engine_state(engine, "cache_folder"), self._cacheFolder())
 
     def testTruthyFailFastValuesAreAccepted(self) -> None:
-        """
-        Interpret every supported truthy representation of fail fast.
+        """Interpret every supported truthy representation of fail fast.
 
         Validates that environment driven configuration values are
         normalised into a boolean.
+
+        Returns
+        -------
+        None
         """
         for value in (1, True, "1", "true", "True"):
             engine = self._makeEngine({"testing.fail_fast": value})
             self.assertIs(_engine_state(engine, "fail_fast"), True)
 
     def testFalsyFailFastValuesAreRejected(self) -> None:
-        """
-        Interpret unsupported representations of fail fast as disabled.
+        """Interpret unsupported representations of fail fast as disabled.
 
         Validates that only the documented truthy values enable the
         early exit behaviour.
+
+        Returns
+        -------
+        None
         """
         for value in (0, False, "0", "false", "no", None):
             engine = self._makeEngine({"testing.fail_fast": value})
             self.assertIs(_engine_state(engine, "fail_fast"), False)
 
     def testStartPanelIsEnabledByDefault(self) -> None:
-        """
-        Enable the start panel unless it is explicitly disabled.
+        """Enable the start panel unless it is explicitly disabled.
 
         Validates the default presentation behaviour of a freshly built
         engine.
+
+        Returns
+        -------
+        None
         """
         self.assertIs(_engine_state(self._makeEngine(), "with_panel"), True)
 
 
 class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
+    """Test testing engine configuration fallbacks."""
+
     def _makeBareEngine(self) -> TestingEngine:
         """
         Build an engine bound to an application without configuration.
@@ -443,59 +481,77 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         return TestingEngine(_BareApp(self._root, self._storage))  # type: ignore[arg-type]
 
     def testMissingVerbosityFallsBackToTheDetailedLevel(self) -> None:
-        """
-        Report every test in detail when the verbosity is not configured.
+        """Report every test in detail when the verbosity is not configured.
 
         Validates that an absent key never reaches the result processor
         as a missing value.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(_engine_state(self._makeBareEngine(), "verbosity"), 2)
 
     def testSilentVerbosityIsNotReplacedByTheDefault(self) -> None:
-        """
-        Preserve the silent level even though it is a falsy value.
+        """Preserve the silent level even though it is a falsy value.
 
         Validates that zero is treated as a configured level instead of
         a missing one.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine({"testing.verbosity": 0})
         self.assertEqual(_engine_state(engine, "verbosity"), 0)
 
     def testMissingStartDirFallsBackToTheTestsFolder(self) -> None:
-        """
-        Discover from the conventional folder when none is configured.
+        """Discover from the conventional folder when none is configured.
 
         Validates that discovery never receives a missing directory.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(_engine_state(self._makeBareEngine(), "start_dir"), "tests")
 
     def testMissingPatternsFallBackToTheConventionalGlobs(self) -> None:
-        """
-        Match the conventional file and method names by default.
+        """Match the conventional file and method names by default.
 
         Validates that discovery keeps working without a testing
         section in the configuration.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeBareEngine()
         self.assertEqual(_engine_state(engine, "file_pattern"), "test_*.py")
         self.assertEqual(_engine_state(engine, "method_pattern"), "test*")
 
     def testMissingFlagsFallBackToDisabled(self) -> None:
-        """
-        Disable fail fast and report caching when they are not configured.
+        """Disable fail fast and report caching when they are not configured.
 
         Validates that optional behaviours stay opt in.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeBareEngine()
         self.assertIs(_engine_state(engine, "fail_fast"), False)
         self.assertIs(_engine_state(engine, "json_cache"), False)
 
     async def testBareConfigurationStillDiscoversTests(self) -> None:
-        """
-        Discover tests through the fallback values end to end.
+        """Discover tests through the fallback values end to end.
 
         Validates that the defaults form a usable configuration instead
         of only avoiding a crash.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeBareEngine().setStartDir(str(self._suite_dir))
@@ -506,86 +562,112 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
 
 
 class TestTestingEngineSetters(_EngineTestCase):
+    """Test testing engine setters."""
+
     def testSetVerbosityStoresValueAndReturnsSelf(self) -> None:
-        """
-        Store the requested verbosity and allow further chaining.
+        """Store the requested verbosity and allow further chaining.
 
         Validates the fluent contract exposed to the console command.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.setVerbosity(2), engine)
         self.assertEqual(_engine_state(engine, "verbosity"), 2)
 
     def testSetFailFastStoresValueAndReturnsSelf(self) -> None:
-        """
-        Store the fail fast flag and allow further chaining.
+        """Store the fail fast flag and allow further chaining.
 
         Validates that the early exit behaviour can be toggled at
         runtime.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.setFailFast(fail_fast=True), engine)
         self.assertIs(_engine_state(engine, "fail_fast"), True)
 
     def testSetStartDirStoresValueAndReturnsSelf(self) -> None:
-        """
-        Store the discovery root and allow further chaining.
+        """Store the discovery root and allow further chaining.
 
         Validates that the console command can narrow a run to a single
         directory.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.setStartDir("tests"), engine)
         self.assertEqual(_engine_state(engine, "start_dir"), "tests")
 
     def testSetFilePatternStoresValueAndReturnsSelf(self) -> None:
-        """
-        Store the file pattern and allow further chaining.
+        """Store the file pattern and allow further chaining.
 
         Validates that discovery can be restricted to a subset of the
         generated modules.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.setFilePattern("check_*.py"), engine)
         self.assertEqual(_engine_state(engine, "file_pattern"), "check_*.py")
 
     def testSetMethodPatternStoresValueAndReturnsSelf(self) -> None:
-        """
-        Store the method pattern and allow further chaining.
+        """Store the method pattern and allow further chaining.
 
         Validates that the engine keeps its own copy of the pattern used
         while filtering discovered cases.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.setMethodPattern("check*"), engine)
         self.assertEqual(_engine_state(engine, "method_pattern"), "check*")
 
     def testSetMethodPatternPreservesTheCallingContext(self) -> None:
-        """
-        Preserve the caller's pattern while configuring an engine.
+        """Preserve the caller's pattern while configuring an engine.
 
         Apply the configured pattern only while constructing discovered cases.
+
+        Returns
+        -------
+        None
         """
         original = _METHOD_PATTERN.get()
         self._makeEngine().setMethodPattern("check*")
         self.assertIs(_METHOD_PATTERN.get(), original)
 
     def testWithoutPanelDisablesTheStartPanelAndReturnsSelf(self) -> None:
-        """
-        Disable the start panel and allow further chaining.
+        """Disable the start panel and allow further chaining.
 
         Validates that embedded runs can suppress the decorative output.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         self.assertIs(engine.withoutPanel(), engine)
         self.assertIs(_engine_state(engine, "with_panel"), False)
 
     def testSettersCanBeChained(self) -> None:
-        """
-        Configure the engine through a single fluent expression.
+        """Configure the engine through a single fluent expression.
 
         Validates that every setter returns the engine so calls compose
         naturally.
+
+        Returns
+        -------
+        None
         """
         engine = self._makeEngine()
         configured = (
@@ -600,14 +682,26 @@ class TestTestingEngineSetters(_EngineTestCase):
 
 
 class TestTestingEngineDiscovery(_EngineTestCase):
+    """Test testing engine discovery."""
+
     def testDiscoverResolvesRelativePathsAgainstTheApplication(self) -> None:
-        """Resolve relative discovery paths from the application root."""
+        """Resolve relative discovery paths from the application root.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.start_dir": _PACKAGE})
         self.assertEqual(engine.discover().countTestCases(), 1)
 
     async def testCustomMethodPatternRunsAsyncCases(self) -> None:
-        """Execute custom-prefix async methods selected by configuration."""
+        """Execute custom-prefix async methods selected by configuration.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_custom", _CUSTOM_METHOD_SOURCE)
         original = _METHOD_PATTERN.get()
         engine = self._makeEngine({"testing.method_pattern": "check*"})
@@ -618,13 +712,23 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertIs(_METHOD_PATTERN.get(), original)
 
     def testDiscoverRejectsAnAbsentDirectory(self) -> None:
-        """Raise a discovery error when the configured directory is absent."""
+        """Raise a discovery error when the configured directory is absent.
+
+        Returns
+        -------
+        None
+        """
         engine = self._makeEngine().setStartDir(str(self._root / "absent"))
         with self.assertRaises(FileNotFoundError):
             engine.discover()
 
     def testDiscoverSelectsOneExplicitPythonFile(self) -> None:
-        """Import only the selected file without inspecting sibling modules."""
+        """Import only the selected file without inspecting sibling modules.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         _write_module(self._suite_dir, "test_broken", _BROKEN_SOURCE)
         engine = self._makeEngine().setStartDir(
@@ -633,7 +737,12 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertEqual(engine.discover().countTestCases(), 1)
 
     def testDiscoverRejectsANonPythonFile(self) -> None:
-        """Reject an explicit discovery file with a non-Python extension."""
+        """Reject an explicit discovery file with a non-Python extension.
+
+        Returns
+        -------
+        None
+        """
         path = self._suite_dir / "notes.txt"
         path.write_text("not a test module", encoding="utf-8")
         engine = self._makeEngine().setStartDir(str(path))
@@ -641,7 +750,12 @@ class TestTestingEngineDiscovery(_EngineTestCase):
             engine.discover()
 
     def testDiscoveryFailureRestoresTheCallingPattern(self) -> None:
-        """Restore the caller's method matcher after a failed module import."""
+        """Restore the caller's method matcher after a failed module import.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_broken", _BROKEN_SOURCE)
         original = _METHOD_PATTERN.get()
         engine = self._makeEngine({"testing.method_pattern": "check*"})
@@ -650,7 +764,12 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertIs(_METHOD_PATTERN.get(), original)
 
     def testDiscoverRejectsAnUnreadableSubdirectory(self) -> None:
-        """Propagate traversal errors instead of dropping an unreadable branch."""
+        """Propagate traversal errors instead of dropping an unreadable branch.
+
+        Returns
+        -------
+        None
+        """
         # Discovery canonicalizes its root, including Windows 8.3 aliases.
         blocked = (self._suite_dir / "blocked").resolve()
         blocked.mkdir()
@@ -686,7 +805,12 @@ class TestTestingEngineDiscovery(_EngineTestCase):
             self._makeEngine().discover()
 
     def testDiscoverRejectsModulesCachedFromAnotherProject(self) -> None:
-        """Reject cached test modules originating in a different application."""
+        """Reject cached test modules originating in a different application.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         self._makeEngine().discover()
         other_root = self._root / "other"
@@ -718,42 +842,54 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertEqual(results[0].module, f"{_PACKAGE}.test_passing")
 
     def testDiscoverCollectsGeneratedTests(self) -> None:
-        """
-        Collect every test declared by a generated module.
+        """Collect every test declared by a generated module.
 
         Validates the happy path of discovery over a controlled project
         tree.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         self.assertEqual(self._makeEngine().discover().countTestCases(), 1)
 
     def testDiscoverTraversesDirectoriesWithoutInitFiles(self) -> None:
-        """
-        Traverse nested folders that are not importable packages.
+        """Traverse nested folders that are not importable packages.
 
         Validates the manual directory walk that replaces the standard
         discovery mechanism.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         _write_module(self._suite_dir / "nested", "test_nested", _MIXED_SOURCE)
         self.assertEqual(self._makeEngine().discover().countTestCases(), 3)
 
     def testDiscoverIgnoresFilesOutsideThePattern(self) -> None:
-        """
-        Ignore modules whose file name does not match the pattern.
+        """Ignore modules whose file name does not match the pattern.
 
         Validates that helper modules living next to the tests are never
         executed.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "helper_passing", _PASSING_SOURCE)
         self.assertEqual(self._makeEngine().discover().countTestCases(), 0)
 
     def testDiscoverFiltersMethodsByPattern(self) -> None:
-        """
-        Keep only the methods matching the configured method pattern.
+        """Keep only the methods matching the configured method pattern.
 
         Validates that a run can be narrowed down to a single method
         family.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_mixed", _MIXED_SOURCE)
         engine = self._makeEngine({"testing.method_pattern": "testAlpha*"})
@@ -793,19 +929,25 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertEqual(results[0].status, TestStatus.ERRORED)
 
     def testDiscoverReturnsEmptySuiteWhenNothingMatches(self) -> None:
-        """
-        Return an empty suite when the tree contains no test module.
+        """Return an empty suite when the tree contains no test module.
 
         Validates that discovery degrades gracefully instead of raising.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(self._makeEngine().discover().countTestCases(), 0)
 
     def testDiscoverRegistersTheTopLevelDirectoryOnce(self) -> None:
-        """
-        Register the project root in the import path exactly once.
+        """Register the project root in the import path exactly once.
 
         Validates that repeated discovery never grows the interpreter
         search path.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine()
@@ -815,11 +957,14 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         self.assertEqual(_count_import_entries(top_level), 1)
 
     def testDiscoverReturnsIndependentSuites(self) -> None:
-        """
-        Build a fresh suite on every discovery call.
+        """Build a fresh suite on every discovery call.
 
         Validates that results of consecutive discoveries never
         accumulate in a shared container.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine()
@@ -830,8 +975,15 @@ class TestTestingEngineDiscovery(_EngineTestCase):
 
 
 class TestTestingEngineExecution(_EngineTestCase):
+    """Test testing engine execution."""
+
     async def testRunPropagatesContextToNativeCases(self) -> None:
-        """Preserve context variables while running native synchronous cases."""
+        """Preserve context variables while running native synchronous cases.
+
+        Returns
+        -------
+        None
+        """
         source = '''import unittest
 from tests.test.core.test_engine import _RUN_CONTEXT
 
@@ -851,7 +1003,12 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertEqual(results[0].status, TestStatus.PASSED)
 
     async def testCachedRunsInTheSameSecondRemainDistinct(self) -> None:
-        """Retain both cached reports when runs share a clock timestamp."""
+        """Retain both cached reports when runs share a clock timestamp.
+
+        Returns
+        -------
+        None
+        """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True}).withoutPanel()
         with patch("orionis.test.core.engine.time.time", return_value=1):
@@ -864,10 +1021,13 @@ class GeneratedContextCase(unittest.TestCase):
             self.assertEqual(payload[0]["status"], TestStatus.PASSED)
 
     async def testRunReturnsResultsForPassingTests(self) -> None:
-        """
-        Report a passed result for every successful generated test.
+        """Report a passed result for every successful generated test.
 
         Validates the end to end execution path of the engine.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         results = await self._makeEngine().withoutPanel().run()
@@ -876,11 +1036,14 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertEqual(results[0].status, TestStatus.PASSED)
 
     async def testRunReportsFailingTests(self) -> None:
-        """
-        Report a failed result for every unsuccessful generated test.
+        """Report a failed result for every unsuccessful generated test.
 
         Validates that assertion errors are captured instead of
         propagated to the caller.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_failing", _FAILING_SOURCE)
         results = await self._makeEngine().withoutPanel().run()
@@ -888,20 +1051,26 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertIsNotNone(results[0].error_message)
 
     async def testRunReturnsEmptyListWhenNothingIsDiscovered(self) -> None:
-        """
-        Return an empty report when the tree contains no test.
+        """Return an empty report when the tree contains no test.
 
         Validates that an empty run is a supported outcome rather than
         an error.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(await self._makeEngine().withoutPanel().run(), [])
 
     async def testRepeatedRunsDoNotAccumulateTests(self) -> None:
-        """
-        Execute the same amount of tests when a run is repeated.
+        """Execute the same amount of tests when a run is repeated.
 
         Validates that every run discovers a fresh suite instead of
         appending to the previously executed one.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine().withoutPanel()
@@ -910,11 +1079,14 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertEqual(len(second), len(first))
 
     async def testRunAppliesTheConfiguredVerbosity(self) -> None:
-        """
-        Render the console output demanded by the configured verbosity.
+        """Render the console output demanded by the configured verbosity.
 
         Validates that the detail level travels with the run instead of
         being published as shared state.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         silent = io.StringIO()
@@ -929,22 +1101,28 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertIn("PASSED", compact.getvalue())
 
     async def testRunWithoutCacheWritesNoReport(self) -> None:
-        """
-        Skip report persistence when result caching is disabled.
+        """Skip report persistence when result caching is disabled.
 
         Validates that the storage directory stays untouched for a
         regular run.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         await self._makeEngine().withoutPanel().run()
         self.assertFalse(self._cacheFolder().exists())
 
     async def testRunWithCacheWritesJsonReport(self) -> None:
-        """
-        Persist the report as JSON when result caching is enabled.
+        """Persist the report as JSON when result caching is enabled.
 
         Validates that every executed test is exported with its name and
         status.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True})
@@ -955,11 +1133,14 @@ class GeneratedContextCase(unittest.TestCase):
         self.assertEqual(payload[0]["status"], "PASSED")
 
     async def testRunWithCacheCreatesTheReportFolder(self) -> None:
-        """
-        Create the report folder when it does not exist yet.
+        """Create the report folder when it does not exist yet.
 
         Validates that a first cached run does not require any manual
         preparation of the storage tree.
+
+        Returns
+        -------
+        None
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True})

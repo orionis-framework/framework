@@ -1,6 +1,8 @@
 # ruff: noqa: N815, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Exercise required hook signatures, synthetic secrets, and declared column names.
+"""Exercise ``orionis.orm.metaclass``."""
+
 from __future__ import annotations
 import ast
 import inspect
@@ -18,6 +20,8 @@ from orionis.test import TestCase
 
 
 class _User(Model):
+    """Declare ``_User`` as a model with ``casts`` and ``hidden``."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     active = Boolean()
@@ -27,24 +31,34 @@ class _User(Model):
 
 
 class _Category(Model):
+    """Exercise the inferred table name for a model ending in y."""
+
     id = Integer().primary()
 
 
 class _Box(Model):
+    """Exercise the inferred table name for a model ending in x."""
+
     id = Integer().primary()
 
 
 class _Account(Model):
+    """Override the table name used for an account model."""
+
     table = "ledger_accounts"
     id = Integer().primary()
 
 
 class _CustomKey(Model):
+    """Use a string primary key without automatic increments."""
+
     uuid = String().primary()
     incrementing = False
 
 
 class _BaseAudit(Model):
+    """Declare ``_BaseAudit`` as a model with ``casts``."""
+
     __abstract__ = True
     id = Integer().primary().autoIncrement()
     created_by = String().nullable()
@@ -53,12 +67,16 @@ class _BaseAudit(Model):
 
 
 class _Invoice(_BaseAudit):
+    """Derive ``_Invoice`` from ``_BaseAudit``."""
+
     total = Integer()
 
     casts: ClassVar[dict[str, str]] = {"total": "int"}
 
 
 class TestNamingHelpers(TestCase):
+    """Test naming helpers."""
+
     def testSnakeCaseSplitsCamelWords(self) -> None:
         """Convert CamelCase names into snake_case.
 
@@ -89,6 +107,8 @@ class TestNamingHelpers(TestCase):
 
 
 class TestModelMetaclass(TestCase):
+    """Test model metaclass."""
+
     def testTableNameDerivedFromClassName(self) -> None:
         """Derive the table name from the pluralized class name.
 
@@ -205,6 +225,8 @@ class TestModelMetaclass(TestCase):
         self.assertTrue(open_meta.isFillable("name"))
 
         class _WhiteListed(Model):
+            """Declare ``_WhiteListed`` as a model with ``fillable``."""
+
             id = Integer().primary()
             name = String()
             fillable: ClassVar[list[str]] = ["name"]
@@ -214,6 +236,8 @@ class TestModelMetaclass(TestCase):
         self.assertFalse(meta.isFillable("id"))
 
         class _BlackListed(Model):
+            """Declare ``_BlackListed`` as a model with ``guarded``."""
+
             id = Integer().primary()
             name = String()
             guarded: ClassVar[list[str]] = ["id"]
@@ -223,6 +247,8 @@ class TestModelMetaclass(TestCase):
         self.assertFalse(meta.isFillable("id"))
 
         class _Locked(Model):
+            """Declare ``_Locked`` as a model with ``guarded``."""
+
             id = Integer().primary()
             name = String()
             guarded: ClassVar[list[str]] = ["*"]
@@ -242,6 +268,8 @@ class TestModelMetaclass(TestCase):
         """
 
         class _Frozen(Model):
+            """Disable timestamp columns on the fixture model."""
+
             id = Integer().primary()
             created_at = String().nullable()
             updated_at = String().nullable()
@@ -263,6 +291,8 @@ class TestModelMetaclass(TestCase):
         """
 
         class _Renamed(Model):
+            """Declare ``_Renamed`` as a model with ``CREATED_AT``."""
+
             id = Integer().primary()
             createdOn = String().nullable()
             CREATED_AT: ClassVar[str] = "createdOn"
@@ -338,6 +368,8 @@ class TestModelMetaclass(TestCase):
         """
 
         class _NoFlaggedPrimary(Model):
+            """Leave the fixture's primary key unmarked."""
+
             id = Integer()
             name = String()
 
@@ -356,10 +388,14 @@ class TestModelMetaclass(TestCase):
         """
 
         class _ConcreteParent(Model):
+            """Declare a concrete parent whose columns can be inherited."""
+
             id = Integer().primary().autoIncrement()
             name = String()
 
         class _ConcreteChild(_ConcreteParent):
+            """Derive ``_ConcreteChild`` from ``_ConcreteParent``."""
+
             extra = String().nullable()
 
         self.assertEqual(
@@ -369,6 +405,8 @@ class TestModelMetaclass(TestCase):
 
 
 class TestModelQueryForwarding(TestCase):
+    """Test model query forwarding."""
+
     def testForwardedDeclarationsTrackTheRuntimeBuilder(self) -> None:
         """Keep the class-level typing surface aligned with the metaclass.
 
@@ -442,10 +480,13 @@ class TestSharedModelSchema(TestCase):
         )
 
         class _Shared(Model):
+            """Bind the model to a shared schema."""
+
             table_definition = definition
 
         class _Descendant(_Shared):
-            pass
+            """Derive ``_Descendant`` from ``_Shared``."""
+
 
         self.assertIs(_Shared.__meta__.table, definition)
         self.assertIs(_Descendant.__meta__.table, definition)
@@ -488,10 +529,14 @@ class TestSharedModelSchema(TestCase):
         """
 
         class _Parent(Model):
+            """Declare the parent schema for soft-delete inheritance."""
+
             id = Integer().primary()
             deleted_at = DateTime()
 
         class _SoftChild(_Parent):
+            """Derive ``_SoftChild`` from ``_Parent``."""
+
             soft_deletes = True
 
         self.assertFalse(_Parent.__meta__.columns["deleted_at"].is_nullable)

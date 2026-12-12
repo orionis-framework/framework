@@ -59,11 +59,17 @@ An allowed CORS preflight is an OPTIONS request with `Origin` and `Access-Contro
 
 ## Session and CSRF
 
-The web context restores the session, applies CSRF, then resolves session identity. The API context resolves token identity. Require authentication middleware explicitly for protected routes. See the [authentication guide](../../../auth/docs/en/README.md) for session and token middleware.
+The web context restores the session, applies CSRF, then resolves session identity. Require authentication middleware explicitly for protected routes. See the [authentication guide](../../../auth/docs/en/README.md) for session middleware.
 
 `CSRF_ENABLED` is true by default. GET, HEAD, OPTIONS and TRACE are safe for this check. Other methods look for the session token first in `X-CSRF-Token` or `X-XSRF-Token`, then in `_csrf` or `csrf_token` for URL-encoded and multipart forms. JSON clients use a header. Use `request.csrfToken()` or `request.csrf_token` when rendering a form. The stock failure handler maps an absent or invalid token to HTTP `419`. `CSRF_TOKEN_LENGTH` sets the number of random bytes before URL-safe encoding and defaults to 32. `CSRF_SESSION_KEY` controls where the token is stored in the session. Keep the session and CSRF layers enabled for endpoints that accept browser session credentials.
 
 `CSRF_XSRF_COOKIE` is off by default. If enabled, the default cookie is `XSRF-TOKEN`, readable by JavaScript so it can send `X-XSRF-Token`. The cookie uses `Secure` on HTTPS or when `CSRF_COOKIE_SECURE` is enabled. Set `CSRF_COOKIE_NAME`, `CSRF_COOKIE_PATH`, `CSRF_COOKIE_DOMAIN` and `CSRF_COOKIE_SAME_SITE` to customize this cookie. The web session has its own cookie.
+
+## API authentication
+
+Non-public HTTP API routes default to personal access tokens (`auth.api_guard="token"`). After enabling JWT, use `.authGuard("jwt")` on an individual API route or set `auth.api_guard="jwt"` and keep individual PAT routes with `.authGuard("token")`. The selected guard resolves the identity before route middleware runs. Add `AuthenticateJwtMiddleware` and the required permission or policy checks to protect a JWT route. Startup rejects pinned JWT middleware on a public or web route, and a conflicting guard on a JWT route. Authentication takes place when the request enters the kernel. Applications serving long-lived streams must enforce their own revalidation or disconnect deadline. See the [JWT guide](../../../auth/docs/en/jwt.md).
+
+On a public route, generic authentication middleware initially falls back to `auth.default`. Startup checks the combined application and route middleware in execution order and rejects an implicit JWT selection there. If the pipeline first resolves an explicitly selected PAT, subsequent generic middleware reuses that guard.
 
 ## Rate limiting
 

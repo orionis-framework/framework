@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.web.csrf_token``."""
+
 from types import SimpleNamespace
 from orionis.http.layer.web.csrf_token import CSRFTokenMiddleware
 from orionis.http.layer.web.exceptions import CSRFTokenMismatchException
@@ -18,14 +20,11 @@ class _Request:
         Parameters
         ----------
         method : str
-            Value supplied for ``method``.
         headers : list[tuple[str, str]]
-            Value supplied for ``headers``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.method = method
         self.scheme = "https"
@@ -39,7 +38,6 @@ class _Request:
         Returns
         -------
         dict[str, object]
-            Value produced by the helper.
         """
         self.bodyReads += 1
         return {}
@@ -54,7 +52,6 @@ class _Terminal:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.calls = 0
         self.response = Response()
@@ -65,7 +62,6 @@ class _Terminal:
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         self.calls += 1
         return self.response

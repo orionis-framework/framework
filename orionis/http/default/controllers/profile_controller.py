@@ -3,8 +3,7 @@
 # Preserve error ownership, cleanup, and non-recursive failure reporting.
 """Handle built-in profile and password-management endpoints."""
 
-from typing import cast
-from app.models.user import User
+from typing import TYPE_CHECKING, cast
 from orionis.auth.contracts.identity_provider import IIdentityProvider
 from orionis.auth.contracts.manager import IAuthManager
 from orionis.hashing.contracts.hash_manager import IHashManager
@@ -12,6 +11,9 @@ from orionis.failure.runtime import capture
 from orionis.http import HTMLResponse, RedirectResponse, response
 from orionis.http.base import BaseController
 from orionis.http.default.schemas.change_password import ChangePasswordSchema
+
+if TYPE_CHECKING:
+    from orionis.orm import Model
 
 
 class ProfileController(BaseController):
@@ -32,8 +34,7 @@ class ProfileController(BaseController):
         orionis.http.HTMLResponse
             Rendered profile page exposing only public account attributes.
         """
-        # Read and cast the identity to the expected User model.
-        identity: User = cast("User", auth.user())
+        identity = cast("Model", auth.user())
 
         # Hand the template a minimal projection of the account.
         return await response.view(
@@ -79,16 +80,16 @@ class ProfileController(BaseController):
         redirect_to: str = "/profile"
 
         # Update only the identity established by the authentication layer.
-        user: User = cast("User", auth.user())
+        identity = auth.user()
 
         # Verify the current password off the event loop, as login does.
         valid: bool = await identities.validateCredentials(
-            identity=user,
+            identity=identity,
             credentials={"password": payload.current_password},
         )
 
         # Reject the change without disclosing anything about the stored hash.
-        if not valid:
+        if not valid or identity is None:
             return response.redirect(redirect_to).withErrors(
                 {
                     "current_password": "The current password is incorrect.",
@@ -96,6 +97,7 @@ class ProfileController(BaseController):
             )
 
         # Hash off the event loop and persist the new credential.
+        user = cast("Model", identity)
         try:
             user.password = await hashing.make(payload.password)
             user.remember_token = None
@@ -114,7 +116,7 @@ class ProfileController(BaseController):
             )
 
         # The session guard rotates both the session identifier and CSRF token.
-        await auth.login(user)
+        await auth.login(identity)
 
         # Confirm the change with a flash message on the profile page.
         return response.redirect(redirect_to).withFlash(

@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.routes.route_id``."""
+
 from orionis.http.routes.route_id import RouteID
 from orionis.test import TestCase
 
 
 class TestRouteID(TestCase):
-    """Unit tests for the RouteID unique-identifier generator."""
+    """Test the RouteID unique-identifier generator."""
 
     def testNextReturnsString(self) -> None:
         """Verify that RouteID.next returns a string value.

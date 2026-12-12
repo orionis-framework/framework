@@ -1,6 +1,8 @@
 # ruff: noqa: PLR0913, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.http.request``."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from xml.etree.ElementTree import ParseError
@@ -46,7 +48,6 @@ class _StubRSGIAdapter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._scope = scope
         self._headers = Headers(raw_headers)
@@ -127,7 +128,6 @@ def make_receive(body: bytes) -> Callable[[], Coroutine[Any, Any, dict[str, Any]
         Returns
         -------
         dict[str, Any]
-            Value produced by the helper.
         """
         return {"type": "http.request", "body": body, "more_body": False}
 
@@ -1707,12 +1707,10 @@ class TestRequestPayloadDispatch(TestCase):
             Parameters
             ----------
             raw : bytes
-                Value supplied for ``raw``.
 
             Returns
             -------
             dict[str, str]
-                Value produced by the helper.
             """
             return {"decoded": raw.decode()}
 

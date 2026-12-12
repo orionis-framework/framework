@@ -1,8 +1,8 @@
 # Pruebas de aplicaciones
 
 `orionis.test` ejecuta pruebas de aplicación sobre `unittest` de Python.
-Usa Reactor cuando el caso necesite Orionis: el método seleccionado, incluso
-si es síncrono, se invoca mediante el contenedor de la aplicación iniciada.
+Ejecuta `uv run orionis tests` desde la raíz del proyecto. El contenedor de
+la aplicación iniciada invoca cada método seleccionado, incluidos los síncronos.
 Aislar el event loop no aísla una base de datos, la caché ni los singletons.
 
 El motor importa los módulos seleccionados, construye una suite nueva y la

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.mailable``."""
+
 from abc import ABC
 from orionis.mail.entities.attachment import Attachment
 from orionis.mail.entities.content import Content
@@ -14,17 +16,15 @@ class WelcomeMail(Mailable):
     __slots__ = ("name",)
 
     def __init__(self, name: str) -> None:
-        """Initialize the test helper.
+        """Initialize ``name``.
 
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.name = name
 
@@ -34,7 +34,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
-            Value produced by the helper.
         """
         return Envelope(from_address="no-reply@example.com", subject="Welcome")
 
@@ -44,12 +43,13 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
-            Value produced by the helper.
         """
         return Content(view="emails.welcome", text=f"Hello, {self.name}.")
 
 
 class TestMailable(TestCase):
+    """Test ``Mailable``."""
+
     def testRequiresTheTwoDeclarativeMethods(self) -> None:
         """Require an envelope and a content declaration in every subclass.
 
@@ -93,6 +93,8 @@ class TestMailable(TestCase):
         """
 
         class GuideMail(WelcomeMail):
+            """Implement ``WelcomeMail`` with ``attachments``."""
+
             __slots__ = ()
 
             def attachments(self) -> list[Attachment]:
@@ -101,7 +103,6 @@ class TestMailable(TestCase):
                 Returns
                 -------
                 list[Attachment]
-                    Value produced by the helper.
                 """
                 return [Attachment.fromStorage("documents/guide.pdf")]
 

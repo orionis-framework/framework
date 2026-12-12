@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, SLF001, TC001, TC003
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise ``orionis.realtime.runtime``."""
+
 import asyncio
 from inspect import CORO_CLOSED, getcoroutinestate
 from collections.abc import AsyncIterator  # Hub annotation reflection.
@@ -123,7 +125,7 @@ class _Probe:
 
 
 class _ClosableItems:
-    """Model asynchronous iterator cleanup that remains pending after exhaustion."""
+    """Model pending async iterator cleanup after exhaustion."""
 
     __slots__ = ("_mode", "_probe", "_sent")
 
@@ -410,18 +412,12 @@ class _RuntimeHub(Hub):
 
     @remote
     async def fail(self, kind: str = "internal") -> None:
-        """
-        Raise application or auth failures to exercise safe error mapping.
+        """Raise application or auth failures to exercise safe error mapping.
 
         Parameters
         ----------
         kind : str, optional
             Requested test failure category.
-
-        Returns
-        -------
-        None
-            Raise the selected application failure.
 
         Raises
         ------
@@ -628,6 +624,11 @@ class TestHubRuntime(TestCase):
             ----------
             coroutine : CoroutineType
                 Unscheduled invocation coroutine.
+
+            Returns
+            -------
+            NoReturn
+
 
             Raises
             ------
@@ -1290,8 +1291,7 @@ class TestHubRuntime(TestCase):
         self.assertTrue(all(not scope.isActive for scope in self.app.scopes))
 
     async def testConcurrencyBudgetAndInvocationTimeoutRemainLocal(self) -> None:
-        """
-        Bound active tasks and release admission on an invocation timeout.
+        """Bound active tasks and release admission on an invocation timeout.
 
         Returns
         -------

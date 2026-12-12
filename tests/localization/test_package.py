@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.localization``."""
+
 from orionis import localization
 from orionis.localization import exceptions as exceptions_module
 from orionis.localization import loader as loader_module

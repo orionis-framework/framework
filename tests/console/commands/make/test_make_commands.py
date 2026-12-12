@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise make commands."""
+
 import ast
 import importlib.util
 from asyncio import CancelledError, gather
@@ -1218,7 +1220,18 @@ class TestMakeCommands(TestCase):
                 await rule.validate("quantity", 1, object())
 
     def _assertDocstringLayout(self, module: ast.Module, path: Path) -> None:
-        """Check that multiline docstrings start their summary on the second line."""
+        """Check that multiline docstrings start their summary on the second line.
+
+        Parameters
+        ----------
+        module : ast.Module
+        path : Path
+            Path of the resource under test.
+
+        Returns
+        -------
+        None
+        """
         for node in ast.walk(module):
             if not isinstance(
                 node,

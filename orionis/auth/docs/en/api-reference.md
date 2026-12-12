@@ -87,13 +87,32 @@ credential used by the current request and returns whether a row was revoked.
 
 ## Public imports and extension points
 
+### JWT
+
+Inject `IJwtTokenService` from `orionis.auth.contracts`. Its async methods are
+`issue(*, abilities) -> JwtTokenPair`, `refresh(refresh_token) -> JwtTokenPair`,
+`revokeFamily(refresh_token) -> None`, `revokeAllFor(identity) -> int`, and
+`purgeExpired(*, limit=100) -> int`. `JwtTokenPair` is exported from `orionis.auth`
+and `orionis.auth.entities`. Its `toDict()` method returns public metadata.
+The default HTTP JSON encoder rejects implicit serialization of the pair.
+See [JWT requirements and examples](jwt.md) for the issuance policy.
+
+Import `JwtGuard` from `orionis.auth.guards` and
+`ResolveJwtIdentityMiddleware` / `AuthenticateJwtMiddleware` from
+`orionis.auth.middleware`. Configure the `Jwt` entity exported by
+`orionis.foundation.config.auth`. When JWT is enabled, `AuthProvider` resolves
+the guard from the container and registers it with the native manager at boot.
+
+`Auth.revokeCurrentToken()` only revokes PAT and raises `AuthException` on JWT.
+Revoke refresh through the service; access is not immediately revoked.
+
 | Import from | Names and purpose |
 | --- | --- |
 | `orionis.auth` | `Authenticatable`, `Authorizable` and `MustVerifyEmail` are model mixins. `AuthenticationContext` and `AuthorizationSnapshot` represent request state. `AccessToken` and `NewAccessToken` represent stored and freshly issued credentials. `Policy` is the base for policy classes. The exceptions are listed below. |
 | `orionis.auth.contracts` | `IAuthManager`, `IAuthenticatable`, `IAuthorizable`, `IAuthenticationContext` and `IAuthorizationSnapshot` describe application-facing services and data. `IGuard`, `ISessionGuard`, `IIdentityProvider`, `IAuthorizer`, `IPolicy`, `IPermissionRepository` and `IAccessTokenRepository` define extension contracts. |
 | `orionis.auth.middleware` | `ResolveIdentityMiddleware`, `ResolveSessionIdentityMiddleware` and `ResolveTokenIdentityMiddleware` bind identity. `AuthenticateMiddleware`, `AuthenticateSessionMiddleware`, `AuthenticateTokenMiddleware` and `GuestMiddleware` enforce authentication state. `RequirePermissionMiddleware`, `RequireRoleMiddleware` and `RequirePolicyMiddleware` enforce authorization. |
-| `orionis.auth.guards` | `SessionGuard` and `TokenGuard` are the built-in guard classes. Call `await guard.resolve(request)` to resolve a credential. |
-| `orionis.auth.entities` | `GuardResult` carries the resolved identity, guard name, abilities and credential ID. A guard returns `None` for an unresolved credential. |
+| `orionis.auth.guards` | `SessionGuard`, `TokenGuard` and `JwtGuard` are the built-in guards. Call `await guard.resolve(request)` to resolve a credential. |
+| `orionis.auth.entities` | `GuardResult` carries identity, guard, abilities and credential ID. JWT returns `None` without a supported credential and explicitly rejects presented invalid JWTs. |
 | `orionis.auth.authorization.registrar` | Inject `PermissionRegistrar` for role and permission data operations. [Registrar methods](authorization.md) |
 | `orionis.auth.passwords.broker` | Resolve `PasswordBroker` for password reset flows. [Broker methods](account-recovery.md) |
 
@@ -117,5 +136,9 @@ can also raise their own exceptions.
 | `IdentityProviderException` | Native identity model lookup or contract validation failed. |
 | `PolicyNotFoundException` | Evaluation reached policy or ability resolution and found no policy class or callable ability. |
 | `TokenException` | Token issuance or credential data validation failed. Rejected bearer credentials ordinarily leave the request unauthenticated. |
+| `JwtAuthenticationException` | Invalid signed access; HTTP 401 with Bearer invalid_token. |
+| `JwtRequestException` | Ambiguous bearer transport; HTTP 400 with Bearer invalid_request. |
+| `JwtRefreshException` | Invalid or unusable refresh proof; generic HTTP 400. |
+| `JwtStorageException` | JWT state/identity database operation failed; HTTP 503, not guest authentication. |
 
 [English index](README.md) · [Configuration](configuration.md) · [Español](../es/api-reference.md)

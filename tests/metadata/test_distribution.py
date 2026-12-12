@@ -1,0 +1,116 @@
+# ruff: noqa: PT009
+# Use framework TestCase assertions for archive contents and build failures.
+"""Verify the source and wheel boundaries of the framework distribution."""
+
+import subprocess
+import sys
+import sysconfig
+import tarfile
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+from orionis.foundation.core_config import CORE_CONFIG_SECTIONS
+from orionis.test import TestCase
+
+
+class TestDistributionContents(TestCase):
+    """Exercise the release backend with stale source lists and build files."""
+
+    def _runBuild(self, root: Path, *arguments: str, status: int = 0) -> None:
+        """Run a setuptools operation inside the synthetic checkout.
+
+        Parameters
+        ----------
+        root : pathlib.Path
+            Project containing the isolated build inputs.
+        *arguments : str
+            Python command or setup script arguments.
+        status : int, optional
+            Expected exit status for this operation.
+
+        Returns
+        -------
+        None
+            Assert the exit status and retain backend output on failure.
+        """
+        result = subprocess.run(  # noqa: S603 - Run this fixture's setuptools commands.
+            [sys.executable, "-I", "-B", *arguments],
+            cwd=root, capture_output=True, text=True, timeout=90, check=False,
+        )
+        self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+
+    def testBuildsKeepProjectResourcesAndToolsOutOfBothArchives(self) -> None:
+        """Build both formats with the real package configuration and stale inputs.
+
+        Returns
+        -------
+        None
+            Verify archive contents and preservation of local build files.
+        """
+        checkout = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in (
+                "setup.py", "MANIFEST.in", "pyproject.toml", "README.md", "LICENCE",
+                "orionis/__init__.py", "orionis/py.typed",
+                "orionis/foundation/core_config.py",
+                *(f"config/{section}.py" for section in CORE_CONFIG_SECTIONS),
+            ):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                copyfile(checkout / name, path)
+            project_files = ("resources/__init__.py", "tools/pydoctor/source.py")
+            build_files = (
+                "build/lib/resources/stale.txt",
+                f"build/bdist.{sysconfig.get_platform()}/wheel/tools/stale.txt",
+            )
+            for name in (*project_files, *build_files):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            metadata = root / "orionis.egg-info"
+            metadata.mkdir()
+            (metadata / "SOURCES.txt").write_text(
+                "\n".join(project_files) + "\n", encoding="utf-8",
+            )
+            skip = ("setup.py", "bdist_wheel", "--skip-build", "--dist-dir=prebuilt")
+            staging = (root / build_files[1]).parents[1]
+            self._runBuild(root, *skip, f"--bdist-dir={staging}", status=1)
+            self.assertEqual(list(staging.iterdir()), [staging / "tools"])
+            self.assertTrue((root / build_files[1]).is_file())
+            prebuilt = root / "prebuilt"
+            self.assertEqual(list(prebuilt.glob("*.whl")), [])
+            self._runBuild(
+                root, "-c",
+                "from setuptools import build_meta\n"
+                "build_meta.build_sdist('dist')\n"
+                "build_meta.build_wheel('dist')",
+            )
+            dist = root / "dist"
+            with tarfile.open(next(dist.glob("*.tar.gz"))) as source:
+                sources = [name.partition("/")[2] for name in source.getnames()]
+            with ZipFile(next(dist.glob("*.whl"))) as wheel:
+                installed = wheel.namelist()
+            self.assertIn("config/auth.py", sources)
+            self.assertIn("orionis/console/templates/config/auth.stub", installed)
+            excluded = ("resources/", "tools/")
+            for files in (sources, installed):
+                leaked = [name for name in files if name.startswith(excluded)]
+                self.assertEqual(leaked, [])
+            for name in build_files:
+                self.assertTrue((root / name).is_file(), name)
+            self._runBuild(root, "setup.py", "build", "--build-base=custom")
+            module = root / "custom/lib/orionis/__init__.py"
+            module.write_text("# prepared by the custom build\n", encoding="utf-8")
+            (root / "setup.cfg").write_text(
+                "[build]\nbuild_base = custom\n", encoding="utf-8",
+            )
+            (root / "stage").mkdir()
+            self._runBuild(root, *skip, "--bdist-dir=stage", "--keep-temp")
+            with ZipFile(next(prebuilt.glob("*.whl"))) as wheel:
+                self.assertCountEqual(wheel.namelist(), installed)
+                self.assertEqual(wheel.read("orionis/__init__.py"), module.read_bytes())
+            self.assertEqual(
+                (root / "stage/orionis/__init__.py").read_bytes(), module.read_bytes(),
+            )

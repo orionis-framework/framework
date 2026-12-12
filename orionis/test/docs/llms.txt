@@ -17,7 +17,8 @@ class TestApplication(TestCase):
 ```
 
 Save as `tests/test_application.py` and run
-`python -B reactor test --start-dir tests/test_application.py --no-panel`.
+`orionis tests --start-dir tests/test_application.py --no-panel`.
+In an application with its own `tests` command, use `orionis test` for the built-in runner. At the framework checkout root, `uv run orionis tests` runs the public suite in a temporary application.
 Both sync and async selected methods run through the booted application's
 `Application.invoke`; keep injectable annotations importable at runtime.
 Do not add DI parameters to `setUp`, `tearDown` or their async/class variants.
@@ -30,6 +31,9 @@ Do not call `asyncio.run()` inside an async test.
   and pins `Test` from `orionis.support.facades`. Fluent setters mutate
   the engine synchronously; `setFailFast(fail_fast=True)` is keyword-only.
   Use `TestingEngine(app)` from `orionis.test.core.engine` for independent settings.
+- `setDiscoveryRoot(root, *, exclude_dirs=())` changes the test import root
+  independently of the application root. It prunes the listed subtrees from a
+  broader search and permits explicit selection of an excluded directory.
 - `discover()` imports selected modules synchronously and returns a fresh
   `unittest.TestSuite`. `await run()` rediscovers and moves the runner, not
   discovery, to a worker thread. An explicit `.py` file bypasses the filename

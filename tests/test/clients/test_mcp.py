@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.clients.mcp``."""
+
 from contextlib import aclosing
 from orionis.container.container import Container
 from orionis.container.context.scope import ScopedContext
@@ -132,7 +134,12 @@ class TestMcpTestResponse(TestCase):
     """Check assertion failures exposed by the native MCP response."""
 
     def testAssertOkRejectsMissingOrMalformedResults(self) -> None:
-        """Reject absent and non-object results instead of reporting success."""
+        """Reject absent and non-object results instead of reporting success.
+
+        Returns
+        -------
+        None
+        """
         for message in (
             {},
             {"method": "notifications/progress", "params": {}},
@@ -150,7 +157,12 @@ class TestMcpTestResponse(TestCase):
                 McpTestResponse(message).assertOk()
 
     def testAssertOkAcceptsAnEmptyResultObject(self) -> None:
-        """Accept a valid result object without requiring tool content."""
+        """Accept a valid result object without requiring tool content.
+
+        Returns
+        -------
+        None
+        """
         McpTestResponse({"result": {}}).assertOk()
 
     def testAssertOkRejectsProtocolAndToolErrors(self) -> None:
@@ -195,7 +207,12 @@ class TestMcpTestResponse(TestCase):
                 response.assertTextContains("missing")
 
     def testAssertTextContainsRequiresTextContent(self) -> None:
-        """Reject malformed content and text attached to a non-text block."""
+        """Reject malformed content and text attached to a non-text block.
+
+        Returns
+        -------
+        None
+        """
         for result in (
             None,
             [],

@@ -1,4 +1,4 @@
-"""Group the auth components and public imports."""
+"""Expose authentication contracts, guards, credentials and exceptions."""
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export
@@ -11,6 +11,7 @@ if _TYPE_CHECKING:
     from orionis.auth.context.context import AuthenticationContext
     from orionis.auth.entities.access_token import AccessToken
     from orionis.auth.entities.new_access_token import NewAccessToken
+    from orionis.auth.entities.jwt_token_pair import JwtTokenPair
     from orionis.auth.concerns.must_verify_email import MustVerifyEmail
     from orionis.auth.exceptions import (
         AuthConfigurationException,
@@ -21,6 +22,10 @@ if _TYPE_CHECKING:
         IdentityProviderException,
         PolicyNotFoundException,
         TokenException,
+        JwtAuthenticationException,
+        JwtRequestException,
+        JwtRefreshException,
+        JwtStorageException,
     )
 
 __all__ = [
@@ -35,17 +40,28 @@ __all__ = [
     "AuthorizationSnapshot",
     "GuardNotFoundException",
     "IdentityProviderException",
+    "JwtAuthenticationException",
+    "JwtRefreshException",
+    "JwtRequestException",
+    "JwtStorageException",
+    "JwtTokenPair",
     "MustVerifyEmail",
     "NewAccessToken",
     "Policy",
     "PolicyNotFoundException",
     "TokenException",
 ]
+"""List the public authentication package exports."""
 
 _EXCEPTIONS_MODULE = "orionis.auth.exceptions"
 """Locate the shared module defining authentication failures."""
 
 _EXPORTS = {
+    "JwtTokenPair": ("orionis.auth.entities.jwt_token_pair", "JwtTokenPair"),
+    "JwtAuthenticationException": (_EXCEPTIONS_MODULE, "JwtAuthenticationException"),
+    "JwtRequestException": (_EXCEPTIONS_MODULE, "JwtRequestException"),
+    "JwtRefreshException": (_EXCEPTIONS_MODULE, "JwtRefreshException"),
+    "JwtStorageException": (_EXCEPTIONS_MODULE, "JwtStorageException"),
     "AccessToken": ("orionis.auth.entities.access_token", "AccessToken"),
     "AuthConfigurationException": (_EXCEPTIONS_MODULE, "AuthConfigurationException"),
     "AuthException": (_EXCEPTIONS_MODULE, "AuthException"),
@@ -66,7 +82,7 @@ _EXPORTS = {
     "PolicyNotFoundException": (_EXCEPTIONS_MODULE, "PolicyNotFoundException"),
     "TokenException": (_EXCEPTIONS_MODULE, "TokenException"),
 }
-"""Public export names mapped to their defining modules and attributes."""
+"""Map public names to their defining modules and attributes."""
 
 
 def __getattr__(name: str) -> object:

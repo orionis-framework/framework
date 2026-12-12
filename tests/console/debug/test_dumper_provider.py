@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``DumperProvider``."""
+
 import inspect
 from unittest.mock import AsyncMock, MagicMock, patch
 from orionis.console.debug.contracts.dumper import IDumper
@@ -15,6 +17,8 @@ from orionis.test import TestCase
 
 
 class TestDumperProvider(TestCase):
+    """Test ``DumperProvider``."""
+
     def testIsAnEagerCoreProvider(self) -> None:
         """
         Verify that the dumper is an eager core provider with asynchronous boot.

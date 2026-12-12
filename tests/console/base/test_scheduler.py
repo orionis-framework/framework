@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.scheduler``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import Mock
@@ -9,6 +11,8 @@ from orionis.test import TestCase
 
 
 class TestBaseScheduler(TestCase):
+    """Test ``BaseScheduler``."""
+
     def setUp(self) -> None:
         """Set up test fixtures.
 
@@ -17,7 +21,6 @@ class TestBaseScheduler(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.scheduler = BaseScheduler()
         self.mock_schedule = Mock()

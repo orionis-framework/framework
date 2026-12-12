@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.session.entities.record``."""
+
 from __future__ import annotations
 from dataclasses import fields, is_dataclass
 from datetime import UTC, datetime
@@ -8,7 +10,7 @@ from orionis.test import TestCase
 
 
 class TestSessionRecord(TestCase):
-    """Unit tests for the SessionRecord dataclass."""
+    """Test the SessionRecord dataclass."""
 
     def testRecordStoresIdentifier(self) -> None:
         """Persist the session identifier in the id field.

@@ -30,6 +30,9 @@ For HTTP, the base presenter needs the live request or a transport adapter. It w
 | Exception | Status |
 | --- | --- |
 | `AuthenticationException` | 401 |
+| `JwtAuthenticationException` | 401 with a Bearer invalid_token challenge |
+| `JwtRequestException`, `JwtRefreshException` | 400 |
+| `JwtStorageException` | 503 |
 | `AuthorizationException` | 403 |
 | `RouteNotFound` | 404 |
 | `MethodNotAllowed` | 405 |

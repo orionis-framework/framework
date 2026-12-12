@@ -4,13 +4,13 @@
 
 ## Consumir trabajo durable
 
-Para preparar todas las tablas SQL de colas configuradas y el almacenamiento de fallos antes de iniciar workers, ejecuta `python reactor queue:migrate`; consulta la [configuración del backend](drivers-and-configuration.md#preparar-las-tablas-de-colas). La creación perezosa de tablas sigue disponible.
+Para preparar todas las tablas SQL de colas configuradas y el almacenamiento de fallos antes de iniciar workers, ejecuta `orionis queue:migrate`; consulta la [configuración del backend](drivers-and-configuration.md#preparar-las-tablas-de-colas). La creación perezosa de tablas sigue disponible.
 
 Arranca un worker desde la raíz de la aplicación con la misma versión de código y configuración que el productor:
 
 ```shell
-python reactor queue:work database --queue high,default --concurrency 4
-python reactor queue:work database --queue reports --stop-when-empty --max-jobs 100
+orionis queue:work database --queue high,default --concurrency 4
+orionis queue:work database --queue reports --stop-when-empty --max-jobs 100
 ```
 
 Las colas se recorren en orden de prioridad; un flujo continuo en `high` puede retrasar `default`. Cada worker tiene consumidores propios hasta su concurrencia y cada ejecución recibe un scope de DI aislado. `--max-jobs` cuenta reservas procesadas, incluidos intentos fallidos y reintentos, no solamente jobs únicos completados.
@@ -66,9 +66,9 @@ Un `handle(self, context: JobContext)` puede decidir:
 ## Inspeccionar y recuperar fallos
 
 ```shell
-python reactor queue:failed
-python reactor queue:retry failure-id
-python reactor queue:forget failure-id
+orionis queue:failed
+orionis queue:retry failure-id
+orionis queue:forget failure-id
 ```
 
 Se guarda el payload original con detalles de excepción y traceback. Protege ese almacenamiento: puede contener datos de negocio sensibles. `await Queue.failed()` devuelve el repositorio, con `all()`, `find(id)` y `forget(id)` async. `await Queue.retryFailed(id)` reenvía el envelope por su conexión original y elimina el registro de fallo **después** de un push correcto; conserva la identidad del job y reinicia intentos en el backend. Un deadline original vencido impide retry; un push fallido conserva el registro.

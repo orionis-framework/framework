@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.provider``."""
+
 import inspect
 from unittest.mock import patch
 from orionis.container.providers.service_provider import ServiceProvider
@@ -12,23 +14,22 @@ from orionis.test import TestCase
 
 
 class _StubTranslator:
-    """Translator double standing in for the shared instance."""
+    """Provide a translator double standing in for the shared instance."""
 
     __slots__ = ()
 
 
 class _StubManager:
-    """Localization manager double returning a fixed translator."""
+    """Provide a localization manager double returning a fixed translator."""
 
     __slots__ = ("calls", "shared")
 
     def __init__(self, shared: object) -> None:
-        """Initialize the test helper.
+        """Initialize ``shared`` and ``calls``.
 
         Parameters
         ----------
         shared : object
-            Value supplied for ``shared``.
 
         Returns
         -------
@@ -52,17 +53,16 @@ class _StubManager:
 
 
 class _StubApp:
-    """Container double recording bindings and resolutions."""
+    """Provide a container double recording bindings and resolutions."""
 
     __slots__ = ("bound", "manager", "resolved", "singletons")
 
     def __init__(self, manager: object | None = None) -> None:
-        """Initialize the test helper.
+        """Initialize ``manager`` and ``singletons``.
 
         Parameters
         ----------
         manager : object | None
-            Value supplied for ``manager``.
 
         Returns
         -------
@@ -127,12 +127,12 @@ class _StubApp:
 
 
 class _StubLangFacade:
-    """Language facade double counting how many times it was pinned."""
+    """Provide a language facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``pinned``.
 
         Returns
         -------

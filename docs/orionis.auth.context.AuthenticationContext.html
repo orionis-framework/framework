@@ -416,7 +416,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId404"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId424"> 
                     
                 </input>
 
@@ -462,11 +462,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId405"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId425"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId405">
+                <label class="lbl-toggle" for="expandableItemId425">
                     
                     
                 </label>
@@ -540,7 +540,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId406"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId426"> 
                     
                 </input>
 
@@ -1057,7 +1057,7 @@ coroutines of the same request share a single database round trip.</p>
     
     <td>Property</td>
     <td><code><a href="#credentialId" class="internal-link" title="orionis.auth.context.AuthenticationContext.credentialId">credential<wbr></wbr>Id</a></code></td>
-    <td>Return the identifier of the credential that authenticated.</td>
+    <td>Return the credential identifier recorded by the active guard.</td>
   </tr><tr class="property">
     
     <td>Property</td>
@@ -1155,7 +1155,7 @@ request, such as a personal access token.</td></tr></table><table class="fieldTa
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__repr__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L299">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L298">
       
       (source)
     </a>
@@ -1243,7 +1243,7 @@ without a revocable credential.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">authorization</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>IAuthorizationSnapshot</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L254">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L253">
       
       (source)
     </a>
@@ -1272,7 +1272,7 @@ shared empty snapshot.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">identifier</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L240">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L239">
       
       (source)
     </a>
@@ -1582,8 +1582,7 @@ authenticated contexts.</p></div>
   </div>
   <div class="functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.auth.contracts.IAuthenticationContext.html#credentialId" class="internal-link">orionis.auth.contracts.IAuthenticationContext.credentialId</a></code></div>
-    <div><p>Return the identifier of the credential that authenticated.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>object | None</code></td><td class="fieldArgDesc">Identifier of the revocable credential, or <tt class="rst-docutils rst-literal">None</tt> when the
-guard uses none.</td></tr></table></div>
+    <div><p>Return the credential identifier recorded by the active guard.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>object | None</code></td><td class="fieldArgDesc">Personal token row ID, JWT <tt class="rst-docutils rst-literal">jti</tt>, or <tt class="rst-docutils rst-literal">None</tt> for guests and sessions.</td></tr></table></div>
     
   </div>
 </div><div class="baseproperty">
@@ -1652,7 +1651,7 @@ guard uses none.</td></tr></table></div>
   <div class="functionHeader">
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
     <span class="py-defname">isAuthenticated</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L216">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L215">
       
       (source)
     </a>
@@ -1679,7 +1678,7 @@ guard uses none.</td></tr></table></div>
   <div class="functionHeader">
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
     <span class="py-defname">isGuest</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L228">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/context/context.py#L227">
       
       (source)
     </a>
@@ -1705,7 +1704,7 @@ guard uses none.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -1,6 +1,8 @@
 # ruff: noqa: N815, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # The application double exposes the isBooted protocol attribute.
+"""Exercise ``orionis.container.facades.meta``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import patch
@@ -17,7 +19,7 @@ _SERVICE_VERSION = "1.0.0"
 
 
 class _DummyAsyncContext:
-    """Minimal async context manager returned by a proxied method."""
+    """Provide a minimal async context manager returned by a proxied method."""
 
     def __init__(self, value: str) -> None:
         """Store the value yielded when the context is entered.
@@ -25,7 +27,6 @@ class _DummyAsyncContext:
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
 
         Returns
         -------
@@ -41,7 +42,6 @@ class _DummyAsyncContext:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self.value
 
@@ -56,23 +56,19 @@ class _DummyAsyncContext:
         Parameters
         ----------
         exc_type : object
-            Value supplied for ``exc_type``.
         exc : object
-            Value supplied for ``exc``.
         tb : object
-            Value supplied for ``tb``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.exited = True
         return False
 
 
 class _DummyService:
-    """Lightweight service used as a stand-in for metaclass tests."""
+    """Provide a lightweight service used as a stand-in for metaclass tests."""
 
     version: str = _SERVICE_VERSION
 
@@ -82,7 +78,6 @@ class _DummyService:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "hello"
 
@@ -92,14 +87,11 @@ class _DummyService:
         Parameters
         ----------
         a : int
-            Value supplied for ``a``.
         b : int
-            Value supplied for ``b``.
 
         Returns
         -------
         int
-            Value produced by the helper.
         """
         return a + b
 
@@ -109,7 +101,6 @@ class _DummyService:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "awaited"
 
@@ -119,13 +110,12 @@ class _DummyService:
         Returns
         -------
         _DummyAsyncContext
-            Value produced by the helper.
         """
         return _DummyAsyncContext(_CONTEXT_VALUE)
 
 
 class _MetaFacade(Facade):
-    """Facade subclass used to exercise the metaclass attribute routing."""
+    """Provide a facade subclass used to exercise the metaclass attribute routing."""
 
     @classmethod
     def getFacadeAccessor(cls) -> str:
@@ -134,7 +124,6 @@ class _MetaFacade(Facade):
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "dummy_service"
 
@@ -155,7 +144,6 @@ class _BootedApp:
         Parameters
         ----------
         _key : object
-            Value supplied for ``_key``.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -164,14 +152,12 @@ class _BootedApp:
         Returns
         -------
         _DummyService
-            Value produced by the helper.
         """
         return _DummyService()
 
 
 class _FacadeStateTestCase(TestCase):
-    """
-    Base case installing the facade class state around each test.
+    """Provide a base case installing the facade class state around each test.
 
     Subclasses declare the desired state through class attributes so that no
     test body has to mutate the shared facade globals itself.
@@ -181,7 +167,12 @@ class _FacadeStateTestCase(TestCase):
     pin_service: bool = False
 
     def setUp(self) -> None:
-        """Install isolated facade state and restore the previous class attributes."""
+        """Install isolated facade state and restore the previous class attributes.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         double = self.application_double
         self.enterContext(
@@ -206,6 +197,8 @@ class _FacadeStateTestCase(TestCase):
 
 
 class TestFacadeMetaWiring(_FacadeStateTestCase):
+    """Test facade meta wiring."""
+
     def testFacadeUsesFacadeMetaAsMetaclass(self) -> None:
         """
         Use FacadeMeta as the metaclass of Facade and of its subclasses.
@@ -228,6 +221,8 @@ class TestFacadeMetaWiring(_FacadeStateTestCase):
 
 
 class TestFacadeMetaPinnedAccess(_FacadeStateTestCase):
+    """Test facade meta pinned access."""
+
     pin_service = True
 
     def testAttributeAccessRoutesToThePinnedInstance(self) -> None:
@@ -265,6 +260,8 @@ class TestFacadeMetaPinnedAccess(_FacadeStateTestCase):
 
 
 class TestFacadeMetaDispatcherConstruction(_FacadeStateTestCase):
+    """Test facade meta dispatcher construction."""
+
     def testUnpinnedAccessReturnsADeferredDispatcher(self) -> None:
         """
         Return a synchronous dispatcher when no instance is pinned.
@@ -306,6 +303,8 @@ class TestFacadeMetaDispatcherConstruction(_FacadeStateTestCase):
 
 
 class TestFacadeMetaDispatcherResolution(_FacadeStateTestCase):
+    """Test facade meta dispatcher resolution."""
+
     application_double = _BootedApp
 
     async def testAwaitingTheDispatcherCallsTheResolvedMethod(self) -> None:

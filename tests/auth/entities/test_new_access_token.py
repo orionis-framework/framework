@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S105
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use a synthetic credential only to verify omission from representations.
+"""Exercise ``orionis.auth.entities.new_access_token``."""
+
 from orionis.auth.entities.access_token import AccessToken
 from orionis.auth.entities.new_access_token import NewAccessToken
 from orionis.test import TestCase
@@ -16,7 +18,6 @@ def build_issued_token() -> NewAccessToken:
     Returns
     -------
     NewAccessToken
-        Value produced by the helper.
     """
     return NewAccessToken(
         access_token=AccessToken(

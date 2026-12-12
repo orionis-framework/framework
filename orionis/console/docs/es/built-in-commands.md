@@ -1,8 +1,8 @@
 # Comandos incluidos
 
-Desde la raíz de la aplicación, ejecuta `python -B reactor` para usar el
-lanzador del proyecto, o usa el punto de entrada instalado `orionis` con
-el mismo comando y argumentos. `list` muestra los comandos disponibles en
+Desde la raíz de la aplicación, ejecuta `uv run orionis <firma>`. Con el
+entorno virtual activo, puedes usar `orionis <firma>` directamente.
+`list` muestra los comandos disponibles en
 la aplicación cargada, incluidos los propios. Añade `--help` a una firma
 para consultar sus argumentos. El catálogo incluido se define en el
 [registro del núcleo](../../core/commands.py). Para los códigos de salida
@@ -10,9 +10,9 @@ y los requisitos de arranque, consulta la
 [ejecución programática](output-and-programmatic-execution.md).
 
 ```shell
-python -B reactor list
-python -B reactor make:console-command --help
-python -B reactor serve --help
+orionis list
+orionis make:console-command --help
+orionis serve --help
 ```
 
 ## Generar componentes de aplicación
@@ -38,8 +38,8 @@ cuando existen.
 | `make:test` | Caso de prueba de la aplicación. |
 
 ```shell
-python -B reactor make:job SendWelcomeEmail --help
-python -B reactor make:factory ProductFactory --help
+orionis make:job SendWelcomeEmail --help
+orionis make:factory ProductFactory --help
 ```
 
 Los generadores validan los identificadores Python, incluidos los nombres
@@ -89,7 +89,7 @@ Un nombre desconocido muestra las opciones disponibles.
 [Código de recuperación](../../commands/bootstrap/_config.py)
 
 ```shell
-python -B reactor bootstrap:config --help
+orionis bootstrap:config --help
 ```
 
 ## Consultar y modificar los datos de aplicación
@@ -113,16 +113,16 @@ ejecutarlos. Contar filas en tablas grandes puede hacer costoso
 [Migraciones y seeders](../../../database/docs/es/migrations-and-seeders.md)
 
 ```shell
-python -B reactor migrate:status --help
-python -B reactor db:show --help
-python -B reactor db:table --help
+orionis migrate:status --help
+orionis db:show --help
+orionis db:table --help
 ```
 
 ### Preparar el almacenamiento del framework
 
 | Comando | Almacenamiento creado |
 | --- | --- |
-| `auth:migrate` | Tablas de autorización, tokens de acceso y restablecimiento de contraseñas en la conexión SQL predeterminada. Requiere restricciones únicas efectivas. |
+| `auth:migrate` | Tablas de autorización, PAT y contraseñas en la conexión predeterminada; los emisores JWT habilitados preparan además dos tablas refresh en su conexión configurada. Exige unicidad efectiva. |
 | `cache:migrate` | Tablas de entradas y bloqueos del almacén de caché en base de datos configurado, incluso si el almacén predeterminado es otro. |
 | `queue:migrate` | Tablas de todas las conexiones SQL de colas configuradas y el repositorio de jobs fallidos. |
 | `schedule:migrate` | Tabla de tareas del almacén del scheduler en base de datos configurado. |
@@ -139,7 +139,7 @@ iniciar workers ni usar las migraciones de aplicación en `database/`.
 | --- | --- |
 | `serve` | Inicia Granian para desarrollo. Opciones `--interface` / `-i` (`asgi` o `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` y `--export`. |
 | `route:list` | Muestra las rutas HTTP y WebSocket registradas con sus nombres, acciones y middleware. Devuelve `1` cuando no encuentra rutas. |
-| `test` | Ejecuta el motor de pruebas de Orionis. Selecciona pruebas con `--start-dir` / `-s`, `--file-pattern` y `--method-pattern`. Controla la salida con `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` o `--no-panel`. Usa `--fail-fast` / `-f` con `1` para detenerse al fallar o `0` para continuar. |
+| `test` (alias `tests`) | Ejecuta el motor de pruebas de Orionis. Un comando `tests` registrado por la aplicación tiene prioridad sobre el alias. Selecciona pruebas con `--start-dir` / `-s`, `--file-pattern` y `--method-pattern`. Controla la salida con `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` o `--no-panel`. Usa `--fail-fast` / `-f` con `1` para detenerse al fallar o `0` para continuar. |
 
 `serve` usa el host y el puerto de la configuración de aplicación salvo
 que se indiquen explícitamente. La interfaz predeterminada es RSGI y
@@ -197,7 +197,7 @@ en `PATH` y apunta al intérprete de Python que ejecuta Orionis.
 interactiva.
 
 ```shell
-python -B reactor packages --list
+orionis packages --list
 ```
 
 El catálogo toma el `orionis/pyproject.toml` empaquetado, el manifiesto

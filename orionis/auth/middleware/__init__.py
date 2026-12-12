@@ -1,10 +1,11 @@
-"""Group the auth middleware components and public imports."""
+"""Expose middleware for resolving identities and enforcing authorization."""
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export
 
 if _TYPE_CHECKING:
     from orionis.auth.middleware.authenticate import (
+        AuthenticateJwtMiddleware,
         AuthenticateMiddleware,
         AuthenticateSessionMiddleware,
         AuthenticateTokenMiddleware,
@@ -17,11 +18,13 @@ if _TYPE_CHECKING:
     from orionis.auth.middleware.policy import RequirePolicyMiddleware
     from orionis.auth.middleware.resolve_identity import (
         ResolveIdentityMiddleware,
+        ResolveJwtIdentityMiddleware,
         ResolveSessionIdentityMiddleware,
         ResolveTokenIdentityMiddleware,
     )
 
 __all__ = [
+    "AuthenticateJwtMiddleware",
     "AuthenticateMiddleware",
     "AuthenticateSessionMiddleware",
     "AuthenticateTokenMiddleware",
@@ -30,9 +33,11 @@ __all__ = [
     "RequirePolicyMiddleware",
     "RequireRoleMiddleware",
     "ResolveIdentityMiddleware",
+    "ResolveJwtIdentityMiddleware",
     "ResolveSessionIdentityMiddleware",
     "ResolveTokenIdentityMiddleware",
 ]
+"""List the supported authentication and authorization middleware."""
 
 _AUTHENTICATE_MODULE = "orionis.auth.middleware.authenticate"
 """Module defining authentication-required middleware variants."""
@@ -40,6 +45,7 @@ _RESOLVE_MODULE = "orionis.auth.middleware.resolve_identity"
 """Module defining optional identity-resolution middleware variants."""
 
 _EXPORTS = {
+    "AuthenticateJwtMiddleware": (_AUTHENTICATE_MODULE, "AuthenticateJwtMiddleware"),
     "AuthenticateMiddleware": (_AUTHENTICATE_MODULE, "AuthenticateMiddleware"),
     "AuthenticateSessionMiddleware": (
         _AUTHENTICATE_MODULE,
@@ -63,6 +69,7 @@ _EXPORTS = {
         "RequireRoleMiddleware",
     ),
     "ResolveIdentityMiddleware": (_RESOLVE_MODULE, "ResolveIdentityMiddleware"),
+    "ResolveJwtIdentityMiddleware": (_RESOLVE_MODULE, "ResolveJwtIdentityMiddleware"),
     "ResolveSessionIdentityMiddleware": (
         _RESOLVE_MODULE,
         "ResolveSessionIdentityMiddleware",
@@ -72,7 +79,7 @@ _EXPORTS = {
         "ResolveTokenIdentityMiddleware",
     ),
 }
-"""Public export names mapped to their defining modules and attributes."""
+"""Map public names to their defining modules and attributes."""
 
 
 def __getattr__(name: str) -> object:

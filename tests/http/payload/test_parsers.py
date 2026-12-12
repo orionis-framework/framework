@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.http.payload.parsers``."""
+
 import json
 from xml.etree.ElementTree import Element, ParseError
 import msgspec

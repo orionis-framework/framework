@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.factory``."""
+
 from __future__ import annotations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,7 +26,7 @@ if TYPE_CHECKING:
 
 
 class _Money:
-    """Domain value object that no JSON encoder handles natively."""
+    """Provide a domain value object that no JSON encoder handles natively."""
 
     __slots__ = ("amount",)
 
@@ -39,13 +41,12 @@ class _Money:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.amount = amount
 
 
 class _StubPendingView:
-    """Stand-in for the pending view returned by the view facade."""
+    """Provide a Stand-in for the pending view returned by the view facade."""
 
     __slots__ = ("context", "options", "template")
 
@@ -62,7 +63,6 @@ class _StubPendingView:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.template = template
         self.context = context
@@ -70,7 +70,7 @@ class _StubPendingView:
 
 
 class _StubViewFacade:
-    """Facade double capturing the arguments the factory forwards."""
+    """Provide a facade double capturing the arguments the factory forwards."""
 
     calls: ClassVar[list[tuple[str, dict[str, object]]]] = []
 
@@ -120,6 +120,8 @@ class _StubViewFacade:
 
 
 class TestResponseFactoryView(TestCase):
+    """Test response factory view."""
+
     def setUp(self) -> None:
         """Install a view facade double for the duration of the test.
 
@@ -129,7 +131,6 @@ class TestResponseFactoryView(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         _StubViewFacade.calls = []
         self._original_facade = factory_module.View
@@ -143,7 +144,6 @@ class TestResponseFactoryView(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         factory_module.View = self._original_facade
 
@@ -206,6 +206,8 @@ class TestResponseFactoryView(TestCase):
 
 
 class TestResponseFactoryHtml(TestCase):
+    """Test response factory html."""
+
     def testHtmlUsesSaneDefaults(self) -> None:
         """Build an empty ``200`` HTML response by default.
 
@@ -244,6 +246,8 @@ class TestResponseFactoryHtml(TestCase):
 
 
 class TestResponseFactoryJson(TestCase):
+    """Test response factory JSON."""
+
     def testJsonSerialisesTheContent(self) -> None:
         """Serialise the payload and advertise the JSON content type.
 
@@ -310,6 +314,8 @@ class TestResponseFactoryJson(TestCase):
 
 
 class TestResponseFactoryText(TestCase):
+    """Test response factory text."""
+
     def testTextUsesSaneDefaults(self) -> None:
         """Build an empty ``200`` plain-text response by default.
 
@@ -345,6 +351,8 @@ class TestResponseFactoryText(TestCase):
 
 
 class TestResponseFactoryRedirect(TestCase):
+    """Test response factory redirect."""
+
     def testRedirectDefaultsToFound(self) -> None:
         """Redirect with ``302`` and the target in the location header.
 
@@ -377,6 +385,8 @@ class TestResponseFactoryRedirect(TestCase):
 
 
 class TestResponseFactoryStream(TestCase):
+    """Test response factory stream."""
+
     async def testStreamAcceptsASynchronousIterable(self) -> None:
         """Adapt a synchronous byte iterable into a streaming response.
 
@@ -416,7 +426,7 @@ class TestResponseFactoryStream(TestCase):
 
 
 class _FileFactoryTestCase(TestCase):
-    """Base case providing a temporary file on disk."""
+    """Provide a base case providing a temporary file on disk."""
 
     def setUp(self) -> None:
         """Create a temporary file served by the file helpers.
@@ -427,7 +437,6 @@ class _FileFactoryTestCase(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._tmp = TemporaryDirectory()
         self._file = Path(self._tmp.name) / "report.txt"
@@ -441,12 +450,13 @@ class _FileFactoryTestCase(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._tmp.cleanup()
 
 
 class TestResponseFactoryFile(_FileFactoryTestCase):
+    """Test response factory file."""
+
     def testFileGuessesTheMediaType(self) -> None:
         """Serve a file and infer its media type from the extension.
 
@@ -492,6 +502,8 @@ class TestResponseFactoryFile(_FileFactoryTestCase):
 
 
 class TestResponseFactoryDownload(_FileFactoryTestCase):
+    """Test response factory download."""
+
     def testDownloadFallsBackToTheFileName(self) -> None:
         """Advertise the file name when no override is supplied.
 
@@ -534,6 +546,8 @@ class TestResponseFactoryDownload(_FileFactoryTestCase):
 
 
 class TestResponseFactoryBareResponses(TestCase):
+    """Test response factory bare responses."""
+
     def testNoContentDefaultsToStatus204(self) -> None:
         """Build an empty ``204`` response by default.
 
@@ -596,6 +610,8 @@ class TestResponseFactoryBareResponses(TestCase):
 
 
 class TestResponseFactoryInstance(TestCase):
+    """Test response factory instance."""
+
     def testFactoryIsStateless(self) -> None:
         """Keep the shared factory free of per-instance state.
 

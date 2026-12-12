@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise mail application integration."""
+
 import asyncio
 import json
 import os
@@ -43,20 +45,20 @@ _PDF = b"%PDF-1.4\nMail integration fixture\n%%EOF\n"
 
 
 class WelcomeMail(Mailable):
+    """Implement ``Mailable`` with ``envelope`` and ``content``."""
+
     __slots__ = ("name",)
 
     def __init__(self, name: str) -> None:
-        """Initialize the test helper.
+        """Initialize ``name``.
 
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.name = name
 
@@ -66,7 +68,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
-            Value produced by the helper.
         """
         return Envelope(
             from_address=Address("no-reply@example.com", "Example App"),
@@ -79,7 +80,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
-            Value produced by the helper.
         """
         return Content(
             view="emails.welcome",
@@ -93,7 +93,6 @@ class WelcomeMail(Mailable):
         Returns
         -------
         list[Attachment]
-            Value produced by the helper.
         """
         return [
             Attachment.fromStorage(
@@ -106,6 +105,8 @@ class WelcomeMail(Mailable):
 
 
 class CompleteWelcomeMail(WelcomeMail):
+    """Implement ``WelcomeMail`` with ``envelope``."""
+
     __slots__ = ()
 
     def envelope(self) -> Envelope:
@@ -114,7 +115,6 @@ class CompleteWelcomeMail(WelcomeMail):
         Returns
         -------
         Envelope
-            Value produced by the helper.
         """
         return Envelope(
             from_address="no-reply@example.com",
@@ -129,7 +129,6 @@ async def send_welcome() -> MailResult:
     Returns
     -------
     MailResult
-        Value produced by the helper.
     """
     return (
         await Mail.mailer("file")
@@ -146,12 +145,10 @@ def configure_welcome(message: Message) -> None:
     Parameters
     ----------
     message : Message
-        Value supplied for ``message``.
 
     Returns
     -------
     None
-        Completes the operation described above.
     """
     message.fromAddress("no-reply@example.com", "Example App")
     message.to("ana@example.com", "Ana")
@@ -170,6 +167,8 @@ def configure_welcome(message: Message) -> None:
 
 
 class WelcomeController(BaseController):
+    """Implement ``BaseController`` with ``sendWelcome``."""
+
     __slots__ = ()
 
     async def sendWelcome(self) -> HttpResponse:
@@ -178,13 +177,14 @@ class WelcomeController(BaseController):
         Returns
         -------
         HttpResponse
-            Value produced by the helper.
         """
         result = await Mail.send("emails.welcome", {"name": "Ana"}, configure_welcome)
         return response.json({"message_id": result.message_id, "status": result.status})
 
 
 class InvoiceDeliveryService:
+    """Provide ``sendInvoice`` on the ``InvoiceDeliveryService`` fixture."""
+
     __slots__ = ()
 
     async def sendInvoice(
@@ -198,16 +198,12 @@ class InvoiceDeliveryService:
         Parameters
         ----------
         recipient : str
-            Value supplied for ``recipient``.
         invoice_number : str
-            Value supplied for ``invoice_number``.
         attachment_path : str
-            Value supplied for ``attachment_path``.
 
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         return await (
             Mail.mailer("file")
@@ -238,7 +234,6 @@ async def send_notifications() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
     await (
         Mail.fromAddress("notifications@example.com", "Example App")
@@ -255,6 +250,8 @@ async def send_notifications() -> None:
 
 
 class NotificationService:
+    """Configure and send test notifications."""
+
     __slots__ = ()
 
     async def configureMessage(self, message: Message) -> None:
@@ -263,12 +260,10 @@ class NotificationService:
         Parameters
         ----------
         message : Message
-            Value supplied for ``message``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         message.fromAddress("notifications@example.com", "Example App")
         message.to("ana@example.com")
@@ -280,7 +275,6 @@ class NotificationService:
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         return await Mail.mailer("file").raw(
             "Your notification is ready.",
@@ -294,7 +288,6 @@ async def send_independent_messages() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
     base = (
         Mail.mailer("file")
@@ -307,20 +300,20 @@ async def send_independent_messages() -> None:
 
 
 class AlertService:
+    """Provide ``sendAlert`` on the ``AlertService`` fixture."""
+
     __slots__ = ("__mail",)
 
     def __init__(self, mail: IMailManager) -> None:
-        """Initialize the test helper.
+        """Initialize ``__mail``.
 
         Parameters
         ----------
         mail : IMailManager
-            Value supplied for ``mail``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.__mail = mail
 
@@ -330,12 +323,10 @@ class AlertService:
         Parameters
         ----------
         recipient : str
-            Value supplied for ``recipient``.
 
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         return await (
             self.__mail.fromAddress("alerts@example.com", "Example App")
@@ -346,34 +337,35 @@ class AlertService:
 
 
 class RecordingSink:
+    """Collect prepared mail delivered by the test transport."""
+
     __slots__ = ("messages",)
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``messages``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.messages: list[PreparedMail] = []
 
 
 class RecordingTransport(IMailTransport):
+    """Implement ``IMailTransport`` with ``send``."""
+
     __slots__ = ("sink",)
 
     def __init__(self, sink: RecordingSink) -> None:
-        """Initialize the test helper.
+        """Initialize ``sink``.
 
         Parameters
         ----------
         sink : RecordingSink
-            Value supplied for ``sink``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.sink = sink
 
@@ -389,16 +381,12 @@ class RecordingTransport(IMailTransport):
         Parameters
         ----------
         message : PreparedMail
-            Value supplied for ``message``.
         mailer : str
-            Value supplied for ``mailer``.
         driver : str
-            Value supplied for ``driver``.
 
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         self.sink.messages.append(message)
         return MailResult(
@@ -419,14 +407,11 @@ async def recording_factory(
     Parameters
     ----------
     app : IApplication
-        Value supplied for ``app``.
     config : Mapping[str, object]
-        Value supplied for ``config``.
 
     Returns
     -------
     IMailTransport
-        Value produced by the helper.
 
     Raises
     ------
@@ -440,6 +425,8 @@ async def recording_factory(
 
 
 class RecordingProvider(ServiceProvider):
+    """Implement ``ServiceProvider`` with ``register`` and ``boot``."""
+
     __slots__ = ()
 
     def register(self) -> None:
@@ -448,7 +435,6 @@ class RecordingProvider(ServiceProvider):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.app.singleton(RecordingSink, RecordingSink)
         self.app.singleton(RecordingTransport, RecordingTransport)
@@ -459,7 +445,6 @@ class RecordingProvider(ServiceProvider):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         manager = await self.app.make(IMailManager)
         manager.extend("recording", recording_factory)
@@ -474,11 +459,6 @@ def forbid_smtp(*_args: object, **_kwargs: object) -> None:
         Arguments passed to the wrapped callable.
     **_kwargs : object
         Arguments passed to the wrapped callable.
-
-    Returns
-    -------
-    None
-        Completes the operation described above.
 
     Raises
     ------
@@ -495,12 +475,10 @@ def semantic_content(path: Path) -> list[tuple[object, ...]]:
     Parameters
     ----------
     path : Path
-        Value supplied for ``path``.
 
     Returns
     -------
     list[tuple[object, ...]]
-        Value produced by the helper.
     """
     parsed = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
     return [
@@ -520,14 +498,11 @@ def require(condition: object, detail: str) -> None:
     Parameters
     ----------
     condition : object
-        Value supplied for ``condition``.
     detail : str
-        Value supplied for ``detail``.
 
     Returns
     -------
     None
-        Completes the operation described above.
 
     Raises
     ------
@@ -544,12 +519,10 @@ async def run_examples(app: Application) -> dict[str, object]:
     Parameters
     ----------
     app : Application
-        Value supplied for ``app``.
 
     Returns
     -------
     dict[str, object]
-        Value produced by the helper.
     """
     require(
         isinstance(Mail.fromAddress("check@example.com"), PendingMail),
@@ -660,7 +633,6 @@ async def main(runtime: str) -> None:
     Parameters
     ----------
     runtime : str
-        Value supplied for ``runtime``.
 
     Returns
     -------
@@ -723,7 +695,6 @@ async def main(runtime: str) -> None:
             Returns
             -------
             dict[str, str]
-                Value produced by the helper.
             """
             return next(events)
 
@@ -733,12 +704,10 @@ async def main(runtime: str) -> None:
             Parameters
             ----------
             event : dict[str, str]
-                Value supplied for ``event``.
 
             Returns
             -------
             None
-                Completes the operation described above.
 
             Raises
             ------
@@ -768,6 +737,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestMailApplicationIntegration(TestCase):
+    """Test mail application integration."""
+
     async def _runApplication(self, runtime: str) -> dict[str, object]:
         """Execute the isolated application with the active dependency search path.
 

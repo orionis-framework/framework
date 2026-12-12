@@ -1,12 +1,14 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.session.exceptions``."""
+
 from __future__ import annotations
 from orionis.session.exceptions import SessionException, SessionStorageException
 from orionis.test import TestCase
 
 
 class TestSessionException(TestCase):
-    """Unit tests for the base SessionException."""
+    """Test the base SessionException."""
 
     def testIsBuiltinException(self) -> None:
         """Confirm SessionException inherits from the built-in Exception.
@@ -52,7 +54,7 @@ class TestSessionException(TestCase):
 
 
 class TestSessionStorageException(TestCase):
-    """Unit tests for the storage-specific session exception."""
+    """Test the storage-specific session exception."""
 
     def testIsSessionException(self) -> None:
         """Confirm SessionStorageException inherits from SessionException.

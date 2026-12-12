@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.contracts.var_dumper``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import MagicMock, patch
@@ -12,6 +14,7 @@ class TestIVarDumperContract(TestCase):
     # ------------------------------------------------------------------ #
     #  Abstract class characteristics                                    #
     # ------------------------------------------------------------------ #
+    """Test i var dumper contract."""
 
     def testIsAbstractClass(self) -> None:
         """Verify that IVarDumper is recognised as an abstract class.

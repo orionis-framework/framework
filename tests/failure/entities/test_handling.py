@@ -16,12 +16,21 @@ class TestFailureHandling(TestCase):
         """Verify concurrent completion logs once.
 
         Every waiter sees the same completed logging effect.
+
+        Returns
+        -------
+        None
         """
         entered = asyncio.Event()
         release = asyncio.Event()
 
         async def write() -> None:
-            """Execute the deferred logging effect for this scenario."""
+            """Execute the deferred logging effect for this scenario.
+
+            Returns
+            -------
+            None
+            """
             entered.set()
             await release.wait()
 
@@ -48,6 +57,10 @@ class TestFailureHandling(TestCase):
         """Verify concurrent presentation reuses original response.
 
         Only the protocol owner that presents first supplies live state.
+
+        Returns
+        -------
+        None
         """
         response = object()
         presentation = AsyncMock(return_value=response)
@@ -63,6 +76,10 @@ class TestFailureHandling(TestCase):
         """Verify failed logging can still present and cannot retry.
 
         A logging error remains stable while HTTP presentation is usable.
+
+        Returns
+        -------
+        None
         """
         error = OSError("logger")
         logging = AsyncMock(side_effect=error)
@@ -81,11 +98,20 @@ class TestFailureHandling(TestCase):
         """Verify cancelled logging is not executed again.
 
         Cancellation propagates without retrying possibly partial logging.
+
+        Returns
+        -------
+        None
         """
         entered = asyncio.Event()
 
         async def write() -> None:
-            """Execute the deferred logging effect for this scenario."""
+            """Execute the deferred logging effect for this scenario.
+
+            Returns
+            -------
+            None
+            """
             entered.set()
             await asyncio.Event().wait()
 
@@ -108,6 +134,10 @@ class TestFailureHandling(TestCase):
         """Verify empty plan has no effects.
 
         Ignored failures can complete without logging or presentation.
+
+        Returns
+        -------
+        None
         """
         handling = FailureHandling()
         await handling.complete()
@@ -118,12 +148,21 @@ class TestFailureHandling(TestCase):
         """Verify cancelling a completion waiter does not cancel the owner.
 
         A waiting caller can leave without interrupting or repeating logging.
+
+        Returns
+        -------
+        None
         """
         entered = asyncio.Event()
         release = asyncio.Event()
 
         async def write() -> None:
-            """Execute the deferred logging effect for this scenario."""
+            """Execute the deferred logging effect for this scenario.
+
+            Returns
+            -------
+            None
+            """
             entered.set()
             await release.wait()
 
@@ -151,6 +190,10 @@ class TestFailureHandling(TestCase):
         """Verify failed presentation caches the original error.
 
         Presentation errors, including internal cancellation, cannot rerun output.
+
+        Returns
+        -------
+        None
         """
         for error in (OSError("presentation"), asyncio.CancelledError()):
             with self.subTest(error=type(error)):

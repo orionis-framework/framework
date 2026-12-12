@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.hashing``."""
+
 from types import ModuleType
 from orionis import hashing as hashing_package
 from orionis.hashing.hash_manager import HashManager
@@ -12,6 +14,8 @@ _PUBLIC_SURFACE: list[str] = ["Argon2Hasher", "BcryptHasher", "HashManager"]
 
 
 class TestHashingPackageSurface(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testDeclaresTheDocumentedPublicSurface(self) -> None:
         """Declare exactly the documented public exports.
 

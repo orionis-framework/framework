@@ -18,20 +18,20 @@ From the new project's root, confirm the interpreter, inspect available commands
 cd example-app
 uv run --locked python --version
 uv run --locked orionis list
-uv run --locked orionis test
+uv run --locked orionis tests
 ```
 
 Choose the runtime according to the generated bootstrap. Use `orionis serve` in a project with HTTP routes. Worker projects can use `orionis queue:work` or `orionis schedule:work` when their services are configured. Projects with MCP registrations can inspect their server handles with `orionis mcp:list`. [Project bootstrap](getting-started.md) · [Deployment and diagnostics](deployment-and-reference.md)
 
-The framework CLI loads `app` from `bootstrap.app` using the working directory. Run it from the application root. In a checkout that supplies `reactor`, `python -B reactor` is another entry point into the same command lifecycle. Installing the framework into an existing environment supplies the runtime. Use a skeleton or provide your own application bootstrap. [Framework CLI](../../../console/cli.py) · [Reactor entry point](../../../../reactor)
+Run the installed CLI from the application root. Commands such as `orionis serve` load `app` from its `bootstrap.app`. Start from a skeleton or provide your own application bootstrap. Older applications that include a `reactor` file can still use their existing launcher. [Framework CLI](../../../console/cli.py)
 
 ## Work against this checkout
 
-The framework checkout includes a sample application and a lockfile. From its root, prepare the locked development environment with uv. [uv locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
+The framework checkout includes its public tests and a lockfile. Prepare its development environment with the JWT extra, then run the public suite against a temporary application. [uv locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 ```shell
-uv sync --locked
-uv run --locked python -c "from orionis.metadata import VERSION; print(VERSION)"
+uv sync --locked --extra jwt
+uv run --no-sync orionis tests
 ```
 
 For an editable pip install in a fresh virtual environment, use the commands for your shell.

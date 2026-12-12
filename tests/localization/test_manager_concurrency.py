@@ -19,7 +19,12 @@ class TestLocalizationManagerConcurrency(TestCase):
     """Check that every concurrent caller receives one shared translator."""
 
     def testPublishesOneTranslatorDuringConcurrentInitialization(self) -> None:
-        """Return one instance when two threads request the cold manager."""
+        """Return one instance when two threads request the cold manager.
+
+        Returns
+        -------
+        None
+        """
         directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         configuration = {
             "app.locale": "en",

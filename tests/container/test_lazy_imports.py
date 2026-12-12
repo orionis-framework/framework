@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Cold-import probes execute fixed source with the current Python interpreter.
+"""Exercise container lazy imports."""
+
 import json
 import subprocess
 import sys

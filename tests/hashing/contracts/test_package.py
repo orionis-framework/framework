@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.hashing.contracts``."""
+
 from orionis.hashing import contracts as contracts_package
 from orionis.hashing.contracts.hash_manager import IHashManager
 from orionis.hashing.contracts.hasher import IHasher
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestHashingContractsPackage(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testDeclaresTheDocumentedPublicSurface(self) -> None:
         """Declare exactly the two hashing contracts as public exports.
 

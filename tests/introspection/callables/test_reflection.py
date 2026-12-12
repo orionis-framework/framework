@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # An unused defaulted parameter and an assigned lambda are reflection targets.
 
+"""Exercise callable identity, source, signatures and dependencies."""
+
 import inspect
 import types
 from orionis.introspection.callables.reflection import ReflectionCallable
@@ -47,6 +49,8 @@ _lambda = lambda a, b: a + b
 
 
 class _SampleClass:
+    """Expose ordinary and static methods for callable inspection."""
+
     def regularMethod(self, value: int) -> int:
         """Return value doubled.
 
@@ -93,6 +97,8 @@ _sourceless_function = types.FunctionType(
 
 
 class TestReflectionCallableInit(TestCase):
+    """Verify construction for callables."""
+
     def testInitWithRegularFunctionSucceeds(self) -> None:
         """
         Assert that wrapping a plain function does not raise.
@@ -165,7 +171,8 @@ class TestReflectionCallableInit(TestCase):
         """
 
         class _Plain:
-            pass
+            """Supply an instance without a call operator."""
+
 
         with self.assertRaises(TypeError):
             ReflectionCallable(_Plain)  # type: ignore[arg-type]
@@ -189,6 +196,8 @@ class TestReflectionCallableInit(TestCase):
 
 
 class TestReflectionCallableCacheProtocol(TestCase):
+    """Verify cache identity and reuse for callables."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionCallable for cache tests.
 
@@ -276,6 +285,8 @@ class TestReflectionCallableCacheProtocol(TestCase):
 
 
 class TestReflectionCallableIdentity(TestCase):
+    """Verify target identity for callables."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionCallable for identity tests.
 
@@ -340,6 +351,8 @@ class TestReflectionCallableIdentity(TestCase):
 
 
 class TestReflectionCallableDocstring(TestCase):
+    """Verify docstring lookup for callables."""
+
     def testGetDocstringReturnsStr(self) -> None:
         """
         Assert that getDocstring returns a str for a documented function.
@@ -383,6 +396,8 @@ class TestReflectionCallableDocstring(TestCase):
 
 
 class TestReflectionCallableSourceCode(TestCase):
+    """Verify source retrieval for callables."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionCallable for source-code tests.
 
@@ -449,6 +464,8 @@ class TestReflectionCallableSourceCode(TestCase):
 
 
 class TestReflectionCallableFile(TestCase):
+    """Verify source file lookup for callables."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionCallable for file-path tests.
 
@@ -501,6 +518,8 @@ class TestReflectionCallableFile(TestCase):
 
 
 class TestReflectionCallableSignature(TestCase):
+    """Verify signature inspection for callables."""
+
     def setUp(self) -> None:
         """Initialise a ReflectionCallable for signature tests.
 
@@ -590,6 +609,8 @@ class TestReflectionCallableSignature(TestCase):
 
 
 class TestReflectionCallableDependencies(TestCase):
+    """Verify dependency inspection for callables."""
+
     def testGetDependenciesReturnsSignature(self) -> None:
         """
         Assert that getDependencies returns a Signature instance.
@@ -647,6 +668,8 @@ class TestReflectionCallableDependencies(TestCase):
 
 
 class TestReflectionCallableClearCache(TestCase):
+    """Verify cache invalidation for callables."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionCallable for clearCache tests.
 
@@ -715,6 +738,8 @@ class TestReflectionCallableClearCache(TestCase):
 
 
 class TestReflectionCallableBoundMethod(TestCase):
+    """Verify bound-method inspection for callables."""
+
     def setUp(self) -> None:
         """Initialise a bound method ReflectionCallable.
 

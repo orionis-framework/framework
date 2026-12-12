@@ -45,7 +45,9 @@ reemplazar esos valores.
 
 | Ajuste | Variable de entorno | Valor predeterminado | Significado y validación |
 | --- | --- | --- | --- |
-| `auth.default` | `AUTH_GUARD` | `session` | Guard que usa `Auth.guard()` sin nombre o un middleware sin guard fijo ni actual. Acepta `Guards.SESSION`, `Guards.TOKEN` o una cadena normalizada sin distinguir mayúsculas ni conservar espacios externos. El kernel HTTP fija `session` en web y `token` en API. |
+| `auth.default` | `AUTH_GUARD` | `session` | Guard de `Auth.guard()` y middleware sin selección fija. Admite session, token o jwt habilitado, normalizados. La web mantiene session; API tiene su propia selección. |
+| `auth.api_guard` | `AUTH_API_GUARD` | `token` | Resolver API: token o jwt habilitado. Una ruta API no pública puede sustituirlo con `.authGuard(...)`. |
+| `auth.jwt` | `AUTH_JWT_*` | Deshabilitado | Cada campo tiene su propia variable. Consulta los 16 nombres, sus valores predeterminados y los ejemplos dotenv en la [guía de configuración JWT](jwt.md#instalación-y-configuración). |
 | `auth.identity.model` | `AUTH_MODEL` | `app.models.user.User` | Ruta punteada no vacía con componentes que sean identificadores válidos. El proveedor comprueba que la clase sea un modelo ORM concreto con `IAuthenticatable`. |
 | `auth.identity.username` | `AUTH_USERNAME` | `email` | Campo de usuario no vacío para el mapa de credenciales y la búsqueda ORM del proveedor nativo. |
 | `auth.session.key` | `AUTH_SESSION_KEY` | `_auth_identifier` | Clave de sesión no vacía que almacena el identificador autenticado. |
@@ -83,12 +85,12 @@ Para una base de datos nueva, ejecuta desde la raíz de la aplicación las
 migraciones, la preparación de Auth y los seeders de la aplicación.
 
 ```shell
-python -B reactor migrate
-python -B reactor auth:migrate
-python -B reactor seed
+orionis migrate
+orionis auth:migrate
+orionis seed
 ```
 
-`auth:migrate` prepara siete tablas en la conexión SQL predeterminada.
+Por defecto, `auth:migrate` prepara siete tablas en la conexión SQL predeterminada.
 Crea `permissions`, `roles`, `model_has_permissions`, `model_has_roles`
 y `role_has_permissions`, además de las tablas configuradas de tokens de
 acceso y de restablecimiento. La conexión aplica su prefijo de tablas
@@ -105,6 +107,8 @@ algún almacén usa otra conexión, prepara sus tablas en la conexión que
 realmente utilice el servicio. Por ejemplo, el broker nativo de contraseñas
 usa la conexión del modelo de identidad cuando se especifica y necesita
 allí las tablas de restablecimiento y tokens de acceso.
+Un emisor JWT habilitado prepara además dos tablas refresh en
+`auth.jwt.connection`. No se almacenan access JWT. Véase [almacenamiento JWT](jwt.md).
 [Preparación y actualización de tablas](../../../database/docs/es/migrations-and-seeders.md#preparar-tablas-internas-del-framework) ·
 [Implementación de `auth:migrate`](../../../console/commands/auth/migrate.py)
 

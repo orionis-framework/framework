@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise configuration regressions."""
+
 import base64
 import dataclasses
 import tempfile
@@ -39,16 +41,12 @@ from tests.foundation.config.test_environment import ConfigurationTestCase
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class _ExtendedMailers(Mailers):
+    """Implement ``Mailers`` with ``toDict``."""
+
     archive: Smtp = dataclasses.field(default_factory=Smtp)
 
     def toDict(self) -> dict[str, object]:
-        """
-        Reject serialization when only declared mailer names are needed.
-
-        Returns
-        -------
-        dict[str, object]
-            Never return a serialized mapping.
+        """Reject serialization when only declared mailer names are needed.
 
         Raises
         ------
@@ -60,6 +58,8 @@ class _ExtendedMailers(Mailers):
 
 
 class TestConfigurationRegressions(ConfigurationTestCase):
+    """Test configuration regressions."""
+
     def testAppNormalizesEnumNamesValuesAndBinaryKeys(self) -> None:
         """Produce the raw key and canonical cipher required by encryption.
 

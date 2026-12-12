@@ -31,7 +31,7 @@ class TestDocumentationSystem(unittest.TestCase):
             Built documentation system and captured diagnostic output.
         """
         from pydoctor.options import Options  # pyright: ignore[reportMissingImports]
-        from resources.docs.pydoctor.system import DocumentationSystem
+        from tools.pydoctor.system import DocumentationSystem
 
         with TemporaryDirectory() as directory:
             if isinstance(source, str):
@@ -423,7 +423,7 @@ class TestDocumentationSite(unittest.TestCase):
         dict[str, object]
             Site validation report.
         """
-        from resources.docs.pydoctor.validate import validate_site
+        from tools.pydoctor.validate import validate_site
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -449,7 +449,12 @@ class TestDocumentationSite(unittest.TestCase):
         self.assertEqual(report["html_pages"], 2)
 
     def testPublishedSiteRequiresNonemptyArtifacts(self) -> None:
-        """Block a partial Pages deployment even when its HTML links resolve."""
+        """Block a partial Pages deployment even when its HTML links resolve.
+
+        Returns
+        -------
+        None
+        """
         pages = {"index.html": "<p>API</p>", "sitemap.xml": ""}
         self.assertEqual(self._validateSite(pages)["errors"], [])
         errors = self._validateSite(pages, published=True)["errors"]
@@ -459,8 +464,13 @@ class TestDocumentationSite(unittest.TestCase):
         self.assertNotIn(diagnostic + "index.html", errors)
 
     def testPublishedSiteRejectsUnreadableArtifact(self) -> None:
-        """Reject artifacts whose metadata is accessible but whose contents are not."""
-        from resources.docs.pydoctor.validate import missing_artifacts
+        """Reject artifacts whose metadata is accessible but whose contents are not.
+
+        Returns
+        -------
+        None
+        """
+        from tools.pydoctor.validate import missing_artifacts
 
         with TemporaryDirectory() as directory:
             root = Path(directory)

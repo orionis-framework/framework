@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.message``."""
+
 from orionis.mail.entities.address import Address
 from orionis.mail.entities.attachment import Attachment
 from orionis.mail.entities.options import MailOptions
@@ -9,13 +11,14 @@ from orionis.test import TestCase
 
 
 class TestMessage(TestCase):
+    """Test ``Message``."""
+
     def setUp(self) -> None:
         """Create a configurator that starts from an empty declaration.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.message = Message()
 

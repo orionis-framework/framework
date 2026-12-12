@@ -89,13 +89,32 @@ si revocó una fila. [Tokens personales](personal-access-tokens.md)
 
 ## Imports públicos y extensiones
 
+### JWT
+
+Inyecta `IJwtTokenService` desde `orionis.auth.contracts`. Sus métodos asíncronos
+son `issue(*, abilities) -> JwtTokenPair`, `refresh(refresh_token) -> JwtTokenPair`,
+`revokeFamily(refresh_token) -> None`, `revokeAllFor(identity) -> int` y
+`purgeExpired(*, limit=100) -> int`. `JwtTokenPair` se exporta desde `orionis.auth`
+y `orionis.auth.entities`. Su método `toDict()` devuelve los metadatos públicos.
+El serializador JSON HTTP predeterminado rechaza la serialización implícita del par.
+Consulta [requisitos y ejemplos JWT](jwt.md) para la política de emisión.
+
+Importa `JwtGuard` desde `orionis.auth.guards` y
+`ResolveJwtIdentityMiddleware` / `AuthenticateJwtMiddleware` desde
+`orionis.auth.middleware`. Configura la entidad `Jwt` de
+`orionis.foundation.config.auth`. Al habilitar JWT, `AuthProvider` resuelve
+el guard desde el contenedor y lo registra en el gestor nativo durante el arranque.
+
+`Auth.revokeCurrentToken()` solo revoca PAT y lanza `AuthException` con JWT.
+Revoca refresh mediante el servicio; el access no se revoca inmediatamente.
+
 | Importa desde | Nombres y propósito |
 | --- | --- |
 | `orionis.auth` | `Authenticatable`, `Authorizable` y `MustVerifyEmail` son mixins de modelo. `AuthenticationContext` y `AuthorizationSnapshot` representan el estado de petición. `AccessToken` y `NewAccessToken` representan credenciales guardadas y recién emitidas. `Policy` es la clase base de las políticas. Las excepciones se enumeran abajo. |
 | `orionis.auth.contracts` | `IAuthManager`, `IAuthenticatable`, `IAuthorizable`, `IAuthenticationContext` e `IAuthorizationSnapshot` describen servicios y datos de aplicación. `IGuard`, `ISessionGuard`, `IIdentityProvider`, `IAuthorizer`, `IPolicy`, `IPermissionRepository` e `IAccessTokenRepository` definen contratos de extensión. |
 | `orionis.auth.middleware` | `ResolveIdentityMiddleware`, `ResolveSessionIdentityMiddleware` y `ResolveTokenIdentityMiddleware` vinculan la identidad. `AuthenticateMiddleware`, `AuthenticateSessionMiddleware`, `AuthenticateTokenMiddleware` y `GuestMiddleware` exigen un estado de autenticación. `RequirePermissionMiddleware`, `RequireRoleMiddleware` y `RequirePolicyMiddleware` verifican la autorización. |
-| `orionis.auth.guards` | `SessionGuard` y `TokenGuard` son los guards incorporados. Usa `await guard.resolve(request)` para resolver una credencial. |
-| `orionis.auth.entities` | `GuardResult` contiene la identidad resuelta, el nombre del guard, las capacidades y el ID de credencial. Si no se resuelve la credencial, el guard devuelve `None`. |
+| `orionis.auth.guards` | `SessionGuard`, `TokenGuard` y `JwtGuard` son los guards incorporados. Usa `await guard.resolve(request)` para resolver una credencial. |
+| `orionis.auth.entities` | `GuardResult` contiene identidad, guard, capacidades e ID de credencial. JWT devuelve `None` sin credencial admitida y rechaza explícitamente un JWT presentado pero inválido. |
 | `orionis.auth.authorization.registrar` | Inyecta `PermissionRegistrar` para administrar datos de roles y permisos. [Métodos del registrador](authorization.md) |
 | `orionis.auth.passwords.broker` | Resuelve `PasswordBroker` para los flujos de restablecimiento. [Métodos del broker](account-recovery.md) |
 
@@ -120,5 +139,9 @@ código de aplicación también pueden lanzar sus propias excepciones.
 | `IdentityProviderException` | Falló la resolución del modelo de identidad nativo o su validación de contrato. |
 | `PolicyNotFoundException` | La evaluación llegó a resolver la política o capacidad y no encontró la clase de política o un método invocable. |
 | `TokenException` | Falló la emisión del token o la validación de datos de credenciales. Un bearer rechazado normalmente deja la petición sin autenticar. |
+| `JwtAuthenticationException` | Access JWT inválido; HTTP 401 con Bearer invalid_token. |
+| `JwtRequestException` | Transporte bearer ambiguo; HTTP 400 con Bearer invalid_request. |
+| `JwtRefreshException` | Refresh inválido o inutilizable; HTTP 400 genérico. |
+| `JwtStorageException` | Fallo SQL de estado/identidad JWT; HTTP 503, no autenticación como invitado. |
 
 [Índice en español](README.md) · [Configuración](configuration.md) · [English](../en/api-reference.md)

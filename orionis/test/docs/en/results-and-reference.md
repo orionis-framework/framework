@@ -20,9 +20,10 @@ while another caller is using it.
 
 | Engine operation | Behavior |
 | --- | --- |
+| `setDiscoveryRoot(root, *, exclude_dirs=())` | Use a separate source tree for imports and relative test paths. Excluded directories are skipped during a recursive walk and can still be selected explicitly. |
 | `setStartDir(start_dir)`, `setFilePattern(file_pattern)`, `setMethodPattern(method_pattern)` | Set discovery path, filename glob and short method-name glob. |
-| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Set per-result detail, early stop and panel suppression. All six setters are synchronous and return the same engine, not a copy. |
-| `discover() -> unittest.TestSuite` | Import matching modules and return a fresh suite without executing the cases. A nonexistent start path raises `FileNotFoundError`; a path outside the application or explicit non-Python file raises `ValueError`. |
+| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Set per-result detail, early stop and panel suppression. The configuration methods are synchronous and return the same engine. |
+| `discover() -> unittest.TestSuite` | Import matching modules and return a fresh suite without executing the cases. A nonexistent start path raises `FileNotFoundError`; a path outside the discovery root or an explicit non-Python file raises `ValueError`. |
 | `await run() -> list[TestResult]` | Rediscover, execute in a worker thread and optionally write the JSON report. Returns `[]` for empty discovery; discovery, runner and cache I/O errors can propagate. |
 
 `TestCase.setMethodPattern(pattern)` sets the wrapping matcher in the current

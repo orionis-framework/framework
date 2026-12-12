@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.default.assistance``."""
+
 from __future__ import annotations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,14 +26,11 @@ def make_trace(count: int = 3, source: str = "return missing_account") -> dict:
     Parameters
     ----------
     count : int
-        Value supplied for ``count``.
     source : str
-        Value supplied for ``source``.
 
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     return {
         "error_type": "LookupError",
@@ -62,12 +61,10 @@ class TestChatGPTHelp(TestCase):
         Parameters
         ----------
         url : str
-            Value supplied for ``url``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         self.assertTrue(url.isascii())
         self.assertLessEqual(len(url), CHATGPT_URL_MAX_LENGTH)
@@ -249,12 +246,10 @@ class TestChatGPTHelp(TestCase):
             Parameters
             ----------
             _parser : ExceptionParser
-                Value supplied for ``_parser``.
 
             Returns
             -------
             dict
-                Value produced by the helper.
             """
             return data
 

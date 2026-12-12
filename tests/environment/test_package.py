@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.environment``."""
+
 from types import ModuleType
 from orionis import environment as environment_package
 from orionis.environment import Env

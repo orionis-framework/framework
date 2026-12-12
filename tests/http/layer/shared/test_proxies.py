@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.shared.proxies``."""
+
 from __future__ import annotations
 from ipaddress import ip_address
 from typing import TYPE_CHECKING

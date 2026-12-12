@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.enums.styles``."""
+
 from __future__ import annotations
 from enum import Enum
 from orionis.console.enums.styles import ANSIColors
@@ -10,6 +12,7 @@ class TestANSIColors(TestCase):
     # ------------------------------------------------------------------ #
     #  Type & membership                                                 #
     # ------------------------------------------------------------------ #
+    """Test ``ANSIColors``."""
 
     def testIsEnumSubclass(self) -> None:
         """Verify that ANSIColors is a subclass of Enum.

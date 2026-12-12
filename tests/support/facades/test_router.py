@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.facades.router``."""
+
 import json
 import subprocess
 import sys
@@ -99,7 +101,7 @@ class TestRouteAuth(TestCase):
         self.assertEqual(resolver.options("/logout"), ["OPTIONS", "POST"])
 
     def testRejectsApiRegistrationBeforeMutatingRoutes(self) -> None:
-        """A misplaced helper must never silently create a session-less API flow.
+        """Reject a misplaced helper in a session-less API flow.
 
         Returns
         -------
@@ -140,7 +142,7 @@ class TestRouteAuth(TestCase):
             self.assertEqual(route.compiled_middlewares, expected_middleware)
 
     def testRepeatedRegistrationUsesTheNormalConflictValidation(self) -> None:
-        """Repeated helpers must fail compilation instead of overwriting routes.
+        """Reject repeated helpers during route compilation.
 
         Returns
         -------
@@ -154,7 +156,7 @@ class TestRouteAuth(TestCase):
             compile_router(router)
 
     def testExistingHandlersAreNeverSilentlyReplaced(self) -> None:
-        """Manual auth routes and generated routes cannot shadow each other.
+        """Verify that manual auth routes and generated routes cannot shadow each other.
 
         Returns
         -------
@@ -168,7 +170,7 @@ class TestRouteAuth(TestCase):
             compile_router(router)
 
     def testFacadeImportDoesNotLoadApplicationAuthCode(self) -> None:
-        """Applications that do not use auth must be able to import the route facade.
+        """Import the route facade in applications without authentication.
 
         Returns
         -------

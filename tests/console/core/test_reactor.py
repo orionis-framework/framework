@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.core.reactor``."""
+
 from __future__ import annotations
 import argparse
 import inspect
@@ -125,7 +127,7 @@ def _make_reactor() -> tuple[
 
 
 class TestReactor(TestCase):
-    """Test suite for the Reactor console command dispatcher."""
+    """Exercise test suite for the Reactor console command dispatcher."""
 
     def setUp(self) -> None:
         """Set up test fixtures before each test method.
@@ -136,7 +138,6 @@ class TestReactor(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         (
             self.reactor,

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.contracts.directory``."""
+
 from abc import ABC
 from inspect import isabstract, signature
 from orionis.foundation.contracts.directory import IDirectory

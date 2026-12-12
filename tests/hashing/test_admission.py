@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise hash admission."""
+
 import asyncio
 import threading
 from types import SimpleNamespace

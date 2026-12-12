@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.s3``."""
+
 from __future__ import annotations
 import dataclasses
 from types import SimpleNamespace
@@ -30,6 +32,8 @@ _CONSUMED_OPTIONS: frozenset[str] = frozenset(
 
 
 class TestS3StorageDriver(TestCase):
+    """Test ``S3StorageDriver``."""
+
     def testEntityDeclaresOnlyConsumedOptions(self) -> None:
         """Declare exactly the options the S3 driver consumes.
 
@@ -127,7 +131,12 @@ class TestS3StorageDriver(TestCase):
             driver.open("f.txt", "w")
 
     async def testOperationsRequireOptionalDependency(self) -> None:
-        """Report controlled SDK absence even when the optional SDK is installed."""
+        """Report controlled SDK absence even when the optional SDK is installed.
+
+        Returns
+        -------
+        None
+        """
         missing = ModuleNotFoundError("Controlled optional SDK absence.")
         importer = Mock(side_effect=missing)
         driver = S3StorageDriver(S3(bucket="media"))

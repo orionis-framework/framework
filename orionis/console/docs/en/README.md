@@ -9,9 +9,9 @@
 | [API reference](api-reference.md) | Check public entry points, type signatures, defaults, and failure behavior. |
 
 Use Python 3.14 or later with the project's Rich 15 and APScheduler 3
-dependencies. The installed `orionis` launcher imports the current
-application's `bootstrap.app`. The stock `reactor` script uses that same
-application entry point. Run commands from the application root.
+dependencies. Run `uv run orionis list` from the application root to load
+`bootstrap.app` and inspect its commands. Older applications that still ship
+a `reactor` file can continue using their local launcher.
 
 Use the scheduler to dispatch commands at specific times. For serialized
 jobs with reservations and retries, see [Queues](../../../queues/docs/en/README.md).

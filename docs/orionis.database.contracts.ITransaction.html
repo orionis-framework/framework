@@ -222,7 +222,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5332"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5832"> 
                     
                 </input>
 
@@ -268,7 +268,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5333"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5833"> 
                     
                 </input>
 
@@ -314,7 +314,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5334"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5834"> 
                     
                 </input>
 
@@ -360,11 +360,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5335"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5835"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId5335">
+                <label class="lbl-toggle" for="expandableItemId5835">
                     
                     
                 </label>
@@ -419,11 +419,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5336"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5836"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId5336">
+                <label class="lbl-toggle" for="expandableItemId5836">
                     
                     
                 </label>
@@ -478,7 +478,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5337"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5837"> 
                     
                 </input>
 
@@ -530,11 +530,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5338"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5838"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId5338">
+                <label class="lbl-toggle" for="expandableItemId5838">
                     
                     
                 </label>
@@ -772,11 +772,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5339"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5839"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId5339">
+                <label class="lbl-toggle" for="expandableItemId5839">
                     
                     
                 </label>
@@ -904,7 +904,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5340"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId5840"> 
                     
                 </input>
 
@@ -1049,11 +1049,11 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITransaction</span>(ABC): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L10" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.database.Transaction.html" class="internal-link">orionis.database.Transaction</a></code></p><p><a href="classIndex.html#orionis.database.contracts.ITransaction">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITransaction</span>(ABC): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L11" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.database.Transaction.html" class="internal-link">orionis.database.Transaction</a></code></p><p><a href="classIndex.html#orionis.database.contracts.ITransaction">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Contract for a database transaction usable as an async context manager.</p>
+          <div><p>Define entry and exit operations for a database transaction.</p>
 <p>Entering the context begins a transaction (or a savepoint when one is
 already active); leaving it commits on success and rolls back when an
 exception escapes the block.</p>
@@ -1061,7 +1061,7 @@ exception escapes the block.</p>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id558">
+          <table class="children sortable" id="id576">
   
   
   <tr class="method">
@@ -1100,7 +1100,7 @@ exception escapes the block.</p>
     
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__aenter__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.database.contracts.ITransaction.html" class="internal-link" title="orionis.database.contracts.ITransaction">ITransaction</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L22">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L23">
       
       (source)
     </a>
@@ -1126,8 +1126,8 @@ exception escapes the block.</p>
   <div class="functionHeader">
     
     <div><span class="decorator">@abstractmethod<br /></span></div>
-    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__aexit__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">exc_type: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">exc: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">traceback: <code>TracebackType | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L38">
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__aexit__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">exc_type: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">exc: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">traceback: <code>TracebackType | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code>Literal[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L39">
       
       (source)
     </a>
@@ -1139,7 +1139,7 @@ exception escapes the block.</p>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overridden in <code><a href="orionis.database.Transaction.html" class="internal-link">orionis.database.Transaction</a></code></div>
-    <div><p>Finalize the transaction when leaving the context.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc<wbr></wbr>_type:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> of <a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Exception class raised inside the block, if any.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Exception instance raised inside the block, if any.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">traceback:</span><code><a href="https://docs.python.org/3/library/types.html#types.TracebackType" class="intersphinx-link">types.TracebackType</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Traceback associated with the exception, if any.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Always <tt class="rst-docutils rst-literal">False</tt> so exceptions propagate to the caller.</td></tr></table></div>
+    <div><p>Finalize the transaction when leaving the context.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc<wbr></wbr>_type:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> of <a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Exception class raised inside the block, if any.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Exception instance raised inside the block, if any.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">traceback:</span><code><a href="https://docs.python.org/3/library/types.html#types.TracebackType" class="intersphinx-link">types.TracebackType</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Traceback associated with the exception, if any.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">typing.Literal</a>[<a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a>]</code></td><td class="fieldArgDesc">Propagate exceptions raised inside the transaction block.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
   
@@ -1153,7 +1153,7 @@ exception escapes the block.</p>
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L19">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/contracts/transaction.py#L20">
       
       (source)
     </a>
@@ -1179,7 +1179,7 @@ exception escapes the block.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

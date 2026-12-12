@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.var_dumper``."""
+
 from __future__ import annotations
 import inspect
 import sys
@@ -13,6 +15,8 @@ from orionis.test import TestCase
 
 
 class TestVarDumper(TestCase):
+    """Test ``VarDumper``."""
+
     def testRedirectedPrintingRestoresEachBorrowedStream(self) -> None:
         """
         Use the original streams for printing and restore each caller's streams.

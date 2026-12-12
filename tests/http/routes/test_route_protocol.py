@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify protocol and guard selection through route compilation and caching."""
+
 import json
 from typing import TYPE_CHECKING
 from orionis.http.routes.enums.protocols import RouteProtocol
@@ -9,6 +11,7 @@ from orionis.http.routes.exceptions.route_not_found import RouteNotFound
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
 from orionis.http.routes.route_resolver import RouteResolver
+from orionis.http.routes.fluent import FluentRoute
 from orionis.http.websocket_middleware import WebSocketMiddleware
 from orionis.test import TestCase
 from tests.http.routes.test_nested_routing import (
@@ -50,6 +53,33 @@ class _SocketMiddleware(WebSocketMiddleware):
 
 class TestRouteProtocol(TestCase):
     """Verify protocol isolation through compilation, resolution and caching."""
+
+    def testApiGuardSurvivesCacheAndRejectsContradictoryMetadata(self) -> None:
+        """Preserve the chosen bearer protocol across cold and cached route loading.
+
+        Returns
+        -------
+        None
+            Check valid cache round trips and rejection by compiler and reader.
+        """
+        raw = FluentRoute("GET", "/jwt", route_handler).authGuard("jwt").export()
+        raw["kind"] = "api"
+        compiled, _ = RouteCompiler().compile([raw], None)
+        cache = RouteCache()
+        snapshot = json.loads(json.dumps(cache.toCache(compiled, None)))
+        restored, _ = cache.fromCache(snapshot)
+        self.assertEqual(
+            RouteResolver(restored).resolve("GET", "/jwt").route.auth_guard,
+            "jwt",
+        )
+        for change in ({"public": True}, {"kind": "web"}, {"auth_guard": "other"}):
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    RouteCompiler().compile([{**raw, **change}], None)
+                altered = json.loads(json.dumps(snapshot))
+                altered["routes"]["GET"]["static"]["/jwt"].update(change)
+                with self.assertRaises(ValueError):
+                    cache.fromCache(altered)
 
     def testProtocolsAllowTheSamePathAndPreserveActionKinds(self) -> None:
         """

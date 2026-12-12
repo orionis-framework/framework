@@ -21,14 +21,38 @@ class _WrappedCollection(Protocol):
 
 
 def _delegate(name: str) -> Callable[..., object]:
-    """Implement one collection contract operation through a contained collection."""
+    """Implement one collection contract operation through a contained collection.
+
+    Parameters
+    ----------
+    name : str
+        Name used to identify the requested resource.
+
+    Returns
+    -------
+    Callable[..., object]
+    """
 
     def delegated(
         self: _WrappedCollection,
         *args: object,
         **kwargs: object,
     ) -> object:
-        """Forward an operation without inheriting the concrete collection type."""
+        """Forward an operation without inheriting the concrete collection type.
+
+        Parameters
+        ----------
+        self : _WrappedCollection
+            Instance passed to the replacement method.
+        *args : object
+            Additional positional arguments accepted by the fixture.
+        **kwargs : object
+            Additional keyword arguments accepted by the fixture.
+
+        Returns
+        -------
+        object
+        """
         return getattr(self.wrapped, name)(*args, **kwargs)
 
     return delegated
@@ -45,7 +69,12 @@ class TestCollectionRegressions(TestCase):
     """Exercise documented collection behavior using real containers."""
 
     def testMissingRemovalReturnsNoneWithoutChangingItems(self) -> None:
-        """Treat absent indices and mapping keys as an empty removal."""
+        """Treat absent indices and mapping keys as an empty removal.
+
+        Returns
+        -------
+        None
+        """
         for items, key in (([], 0), ([1], 5), ({"present": 1}, "absent")):
             with self.subTest(items=items, key=key):
                 collection = Collection(items.copy())
@@ -54,19 +83,34 @@ class TestCollectionRegressions(TestCase):
         self.assertIsNone(Collection().shift())
 
     def testZeroRandomCountReturnsEmptyCollection(self) -> None:
-        """A zero-size sample follows the collection-returning count contract."""
+        """Return a collection when sampling zero items.
+
+        Returns
+        -------
+        None
+        """
         collection = Collection([1, 2, 3])
         result = collection.random(0)
         self.assertIs(result, collection)
         self.assertEqual(result.all(), [])
 
     def testMapIntoForwardsConstructorKeywordArguments(self) -> None:
-        """Forward the same caller arguments to constructors and named factories."""
+        """Forward the same caller arguments to constructors and named factories.
+
+        Returns
+        -------
+        None
+        """
         result = Collection([b"one", b"two"]).mapInto(str, encoding="ascii")
         self.assertEqual(result.all(), ["one", "two"])
 
     def testAcceptsOtherCollectionContractImplementations(self) -> None:
-        """Consume the all() contract instead of requiring a concrete subclass."""
+        """Consume the all() contract instead of requiring a concrete subclass.
+
+        Returns
+        -------
+        None
+        """
         other = _AlternativeCollection()
         other.wrapped = Collection([2, 3])
         cases = (
@@ -89,7 +133,12 @@ class TestCollectionRegressions(TestCase):
                 )
 
     def testAggregatesUseOnlyValuesFromTheRequestedKey(self) -> None:
-        """Distinguish no selected values from no requested selector."""
+        """Distinguish no selected values from no requested selector.
+
+        Returns
+        -------
+        None
+        """
         for method in ("min", "max", "sum", "avg"):
             with self.subTest(method=method, key="missing"):
                 self.assertEqual(
@@ -100,5 +149,10 @@ class TestCollectionRegressions(TestCase):
                 self.assertEqual(getattr(Collection([{"": 3}]), method)(""), 3)
 
     def testEmptyMappingResultsKeepTheirMappingShape(self) -> None:
-        """Keep the documented dictionary result even when there are no groups."""
+        """Keep the documented dictionary result even when there are no groups.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(Collection().groupBy("kind").all(), {})

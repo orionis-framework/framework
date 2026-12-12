@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN202, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.core.contracts.reactor``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.core.contracts.reactor import IReactor
@@ -7,7 +9,7 @@ from orionis.test import TestCase
 
 
 class TestIReactor(TestCase):
-    """Test suite for the IReactor abstract interface."""
+    """Exercise test suite for the IReactor abstract interface."""
 
     def testIsAbstractClass(self) -> None:
         """Verify that IReactor is an abstract class.
@@ -153,20 +155,19 @@ class TestIReactor(TestCase):
         """
 
         class PartialReactor(IReactor):
+            """Implement ``IReactor`` with ``command``."""
+
             def command(self, signature, handler):  # NOSONAR
                 """Accept command registration in the test double.
 
                 Parameters
                 ----------
                 signature : object
-                    Value supplied for ``signature``.
                 handler : object
-                    Value supplied for ``handler``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         with self.assertRaises(TypeError):
@@ -185,6 +186,8 @@ class TestIReactor(TestCase):
         """
 
         class ConcreteReactor(IReactor):
+            """Implement ``IReactor`` with ``command`` and ``info``."""
+
             def command(self, signature, handler):
                 """Accept a command registration in this contract double.
 

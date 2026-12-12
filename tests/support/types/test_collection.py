@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.types.collection``."""
+
 import inspect
 from orionis.support.types.collection import Collection
 from orionis.support.types.contracts.collection import ICollection
@@ -8,6 +10,7 @@ from orionis.test import TestCase
 
 class TestCollection(TestCase):
     # ------------------------------------------------ __init__ / all
+    """Test ``Collection``."""
 
     def testInitWithNoArguments(self) -> None:
         """Initialize collection with no arguments.
@@ -1691,7 +1694,12 @@ class TestCollectionRuntimeContract(TestCase):
     """Keep the concrete collection compatible with runtime reflection."""
 
     def testRuntimeAnnotationsAndParameterContracts(self) -> None:
-        """Resolve public and protocol annotations and preserve call parameters."""
+        """Resolve public and protocol annotations and preserve call parameters.
+
+        Returns
+        -------
+        None
+        """
         for owner in (ICollection, Collection):
             for name, method in vars(owner).items():
                 if not inspect.isfunction(method):

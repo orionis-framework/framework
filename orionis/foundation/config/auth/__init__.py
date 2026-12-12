@@ -1,4 +1,4 @@
-"""Group the foundation config auth components and public imports."""
+"""Expose authentication configuration entities and the supported guard names."""
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export
@@ -6,6 +6,7 @@ from orionis._exports import resolve_export as _resolve_export
 if _TYPE_CHECKING:
     from orionis.foundation.config.auth.entities.auth import Auth
     from orionis.foundation.config.auth.entities.identity import Identity
+    from orionis.foundation.config.auth.entities.jwt import Jwt
     from orionis.foundation.config.auth.entities.password_reset import PasswordReset
     from orionis.foundation.config.auth.entities.remember import RememberAuth
     from orionis.foundation.config.auth.entities.session import SessionAuth
@@ -16,6 +17,7 @@ __all__ = [
     "Auth",
     "Guards",
     "Identity",
+    "Jwt",
     "PasswordReset",
     "RememberAuth",
     "SessionAuth",
@@ -26,6 +28,7 @@ _EXPORTS = {
     "Auth": ("orionis.foundation.config.auth.entities.auth", "Auth"),
     "Guards": ("orionis.foundation.config.auth.enums.guards", "Guards"),
     "Identity": ("orionis.foundation.config.auth.entities.identity", "Identity"),
+    "Jwt": ("orionis.foundation.config.auth.entities.jwt", "Jwt"),
     "PasswordReset": (
         "orionis.foundation.config.auth.entities.password_reset",
         "PasswordReset",

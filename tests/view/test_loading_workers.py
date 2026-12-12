@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise template workers."""
+
 import asyncio
 import threading
 from types import SimpleNamespace
@@ -30,6 +32,8 @@ class TestTemplateWorkers(TestCase):
         calls = []
 
         class Loader(jinja2.DictLoader):
+            """Implement ``jinja2.DictLoader`` with ``getSource``."""
+
             def getSource(
                 self: Self,
                 environment: jinja2.Environment,

@@ -68,7 +68,12 @@ class TestResolutionContext(TestCase):
     """Exercise nested public resolutions belonging to distinct containers."""
 
     async def testIndependentContainerDoesNotInheritAFalseDependencyCycle(self) -> None:
-        """Build the same type in another container during deferred provider boot."""
+        """Build the same type in another container during deferred provider boot.
+
+        Returns
+        -------
+        None
+        """
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
         for container_type in (_FirstContainer, _SecondContainer):

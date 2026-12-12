@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.lifespan.startup``."""
+
 import time
 from io import StringIO
 from typing import Never
@@ -9,10 +11,20 @@ from orionis.test import TestCase
 
 
 class _ImmediateConsole(Console):
+    """Implement ``Console`` with ``screen``."""
+
     __slots__ = ()
 
     def screen(self, *_args: object, **_kwargs: object) -> Never:
         """Reject timed alternate-screen splash panels.
+
+        Parameters
+        ----------
+        *_args : object
+            Unused positional arguments.
+        **_kwargs : object
+            Unused keyword arguments.
+
 
         Returns
         -------
@@ -29,6 +41,8 @@ class _ImmediateConsole(Console):
 
 
 class _LifespanApplication:
+    """Expose the environment flags used by the lifespan checks."""
+
     __slots__ = ("_debug", "_production", "_start_at")
 
     def __init__(self, *, debug: bool = True, production: bool = False) -> None:
@@ -83,6 +97,8 @@ class _LifespanApplication:
 
 
 class TestStartupDisplay(TestCase):
+    """Test startup display."""
+
     def setUp(self) -> None:
         """Capture lifecycle output without entering an alternate screen.
 

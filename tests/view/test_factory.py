@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.view.factory``."""
+
 from typing import Any
 from orionis.http.responses import HTMLResponse
 from orionis.test import TestCase
@@ -13,7 +15,7 @@ _RENDER_FAILURE: str = "render failed"
 
 
 class _StubEngine:
-    """View engine double recording calls and returning canned output."""
+    """Provide a view engine double recording calls and returning canned output."""
 
     __slots__ = ("calls", "error", "html")
 
@@ -68,6 +70,8 @@ class _StubEngine:
 
 
 class TestViewFactory(TestCase):
+    """Test ``ViewFactory``."""
+
     def _buildEngine(
         self,
         html: str = "<html></html>",

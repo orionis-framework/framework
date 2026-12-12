@@ -95,7 +95,7 @@ poder consultar el esquema y crear las tablas faltantes. Para prepararlas
 explícitamente al desplegar, ejecuta este comando en la raíz de la aplicación.
 
 ```shell
-python -B reactor cache:migrate
+orionis cache:migrate
 ```
 
 El comando usa el store database configurado con independencia del store

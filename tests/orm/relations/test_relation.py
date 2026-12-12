@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.relations.relation``."""
+
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from typing import NoReturn
@@ -32,13 +34,13 @@ class _QueryRejectingHasMany(HasManyRelation[fixtures.Book]):
 
     __slots__ = ()
 
-    async def get(self) -> Collection:
+    async def get(self) -> NoReturn:
         """Reject execution of an unexpected related query.
 
         Returns
         -------
-        Collection
-            Never return a result because querying this fixture is forbidden.
+        NoReturn
+            Fetching rows through this guard always raises an exception.
 
         Raises
         ------
@@ -50,6 +52,8 @@ class _QueryRejectingHasMany(HasManyRelation[fixtures.Book]):
 
 
 class TestRelationAwait(fixtures._RelationsTestCase):
+    """Test relation await."""
+
     async def testAwaitShortcutEquivalentToGet(self) -> None:
         """Await a relationship directly without a terminal method.
 

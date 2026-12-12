@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.payload.stream_parser``."""
+
 from __future__ import annotations
 import asyncio
 from threading import Event, get_ident
@@ -25,7 +27,6 @@ class _CountingBuffer(bytearray):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         super().__init__()
         self.paddingReads = 0
@@ -36,12 +37,10 @@ class _CountingBuffer(bytearray):
         Parameters
         ----------
         key : int | slice
-            Value supplied for ``key``.
 
         Returns
         -------
         int | bytearray
-            Value produced by the helper.
         """
         value = super().__getitem__(key)
         if isinstance(key, int) and value in (32, 9):
@@ -123,16 +122,12 @@ def upload_factory(
         Parameters
         ----------
         _filename : str
-            Value supplied for ``_filename``.
         _content_type : str | None
-            Value supplied for ``_content_type``.
         _memory_threshold : int
-            Value supplied for ``_memory_threshold``.
 
         Returns
         -------
         UploadedFile
-            Value produced by the helper.
         """
         return upload
 
@@ -282,7 +277,6 @@ class TestMultipartStreaming(TestCase):
             Yields
             ------
             AsyncIterator[bytes]
-                Value produced by the helper.
             """
             for _ in range(100):
                 yield b"x" * 1024
@@ -423,7 +417,6 @@ class TestMultipartStreaming(TestCase):
             Yields
             ------
             AsyncIterator[bytes]
-                Value produced by the helper.
 
             Raises
             ------
@@ -482,14 +475,11 @@ class TestMultipartStreaming(TestCase):
             Parameters
             ----------
             _file : UploadedFile
-                Value supplied for ``_file``.
             chunk : bytes | bytearray | memoryview
-                Value supplied for ``chunk``.
 
             Returns
             -------
             None
-                Completes the operation described above.
             """
             writer_threads.append(get_ident())
             original_write(chunk)
@@ -530,14 +520,11 @@ class TestMultipartStreaming(TestCase):
             Parameters
             ----------
             _file : UploadedFile
-                Value supplied for ``_file``.
             chunk : bytes | bytearray | memoryview
-                Value supplied for ``chunk``.
 
             Returns
             -------
             None
-                Completes the operation described above.
             """
             started.set()
             release.wait(5)
@@ -585,11 +572,6 @@ class TestMultipartStreaming(TestCase):
 
         def fail_after_release() -> None:
             """Wait at the cancellation barrier and then fail in the worker.
-
-            Returns
-            -------
-            None
-                Raise after recording that the blocking operation has finished.
 
             Raises
             ------

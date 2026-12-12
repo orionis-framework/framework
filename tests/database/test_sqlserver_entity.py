@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise SQL Server entity."""
+
 from __future__ import annotations
 from orionis.foundation.config.database.entities.connections import Connections
 from orionis.foundation.config.database.entities.database import Database
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestSQLServerEntity(TestCase):
+    """Test SQL server entity."""
+
     def testDefaultsAreValid(self) -> None:
         """Build the entity with its default values.
 
@@ -116,6 +120,8 @@ class TestSQLServerEntity(TestCase):
 
 
 class TestConnectionsWithSqlServer(TestCase):
+    """Test connections with SQL server."""
+
     def testConnectionsExposeSqlServerEntry(self) -> None:
         """Expose a sqlserver entry converted to its entity.
 

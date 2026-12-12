@@ -1,4 +1,4 @@
-# ruff: noqa: FBT003, S105, TC001, TC003
+# ruff: noqa: FBT003, S105, SLF001, TC001, TC003
 # Keep runtime injection types, the password field name, and SQL boolean values.
 """Resolve identities from an Orionis model declared in configuration."""
 
@@ -7,6 +7,7 @@ from uuid import UUID
 from orionis.auth.contracts.authenticatable import IAuthenticatable
 from orionis.auth.contracts.identity_provider import IIdentityProvider
 from orionis.auth.exceptions import IdentityProviderException
+from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.foundation.contracts.application import IApplication
 from orionis.hashing.contracts.hash_manager import IHashManager
 from orionis.orm.schema.types.column_type import ColumnType
@@ -133,14 +134,22 @@ class ModelIdentityProvider(IIdentityProvider):
         self.__model = resolved
         return resolved
 
-    async def retrieveById(self, identifier: object) -> IAuthenticatable | None:
+    async def retrieveById(
+        self,
+        identifier: object,
+        *,
+        manager: IConnectionManager | None = None,
+    ) -> IAuthenticatable | None:
         """
-        Retrieve an identity by its primary key.
+        Retrieve a model by its primary key on the selected connection.
 
         Parameters
         ----------
         identifier : object
             Value previously returned by ``getAuthIdentifier()``.
+        manager : orionis.database.contracts.IConnectionManager or None, optional
+            Manager owning the caller's credential transaction on the model
+            connection. By default, use the application's ORM resolver.
 
         Returns
         -------
@@ -155,7 +164,12 @@ class ModelIdentityProvider(IIdentityProvider):
         identifier = self.__normalizeIdentifier(identifier)
         if identifier is None:
             return None
-        return await model.query().where(primary_key, identifier).first()
+        query = model.query()
+        if manager is not None:
+            query._bindConnectionManager(
+                manager, connection=manager.connection(model.connection),
+            )
+        return await query.where(primary_key, identifier).first()
 
     def __normalizeIdentifier(self, identifier: object) -> object | None:
         """

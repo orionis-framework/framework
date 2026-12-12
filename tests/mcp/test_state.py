@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify authentication and continuity of MCP state across workers."""
+
 import base64
 from dataclasses import replace
 import msgspec
@@ -36,7 +38,7 @@ class _App(Container):
 
 
 class _Identity(IAuthenticatable):
-    """An application identity using Orionis' actual authentication contract."""
+    """Implement the authentication contract for MCP state tests."""
 
     def __init__(self, identifier) -> None:
         """Retain the exact identifier type.
@@ -49,7 +51,6 @@ class _Identity(IAuthenticatable):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.identifier = identifier
 
@@ -74,7 +75,7 @@ class _Identity(IAuthenticatable):
         return self.identifier
 
     def getAuthPassword(self):
-        """Passwords are outside this test's authentication path.
+        """Return the password placeholder used by the test identity.
 
         Returns
         -------
@@ -85,7 +86,7 @@ class _Identity(IAuthenticatable):
 
 
 class TestMcpState(TestCase):
-    """State must authenticate across workers without ambient session storage."""
+    """Verify authentication across workers with stateless MCP requests."""
 
     def setUp(self):
         """Isolate framework scope and construct two independent native encrypters.
@@ -93,7 +94,6 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.instances = dict(Container._instances)
         self.scope = ScopedContext.setCurrentScope(None)
@@ -120,19 +120,17 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
         ScopedContext.reset(self.scope)
 
     def testCrossWorkerRetryUsesFreshId(self):
-        """Only stable request context is bound; retry IDs and metadata may differ.
+        """Bind retry state only to the stable parts of the request.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         token = self.state.seal(self.request, {"step": 1, "nullable": None})
         retry = replace(
@@ -149,7 +147,6 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         token = self.state.seal(self.request, {"approved": True})
         retry = replace(self.request, request_state=token)
@@ -193,7 +190,6 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         token = self.state.seal(self.request, {"step": 1})
         payload = msgspec.json.decode(self.encrypter.decrypt(token))
@@ -213,7 +209,6 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         token = self.state.seal(self.request, {"step": 1})
         envelope = msgspec.json.decode(base64.b64decode(token))
@@ -239,7 +234,6 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for ttl in (0, -1, True):
             with self.subTest(ttl=ttl), self.assertRaises(ValueError):
@@ -253,10 +247,11 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class _CbcApp(_App):
+            """Configure the application to use CBC encryption."""
+
             def config(self, key, default=None):
                 """Select a rejected legacy cipher through a custom configuration.
 

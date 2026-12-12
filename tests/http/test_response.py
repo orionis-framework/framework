@@ -1,5 +1,7 @@
 # ruff: noqa: DTZ001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``Response``."""
+
 from __future__ import annotations
 import asyncio
 from datetime import UTC, date, datetime, time, timedelta, timezone
@@ -33,24 +35,23 @@ _CREDENTIAL_FIELD: str = "password"
 
 
 class _Colour(Enum):
-    """Enumeration used to exercise the JSON fallback encoder."""
+    """Provide an enumeration used to exercise the JSON fallback encoder."""
 
     RED = "red"
 
 
 class _Opaque:
-    """Object that no JSON encoder in the framework knows how to render."""
+    """Provide an object that no JSON encoder in the framework knows how to render."""
 
     __slots__ = ()
 
 
 async def _async_chunks() -> AsyncIterator[bytes]:
-    """
-    Yield two byte chunks asynchronously.
+    """Yield two byte chunks asynchronously.
 
-    Returns
-    -------
-    AsyncIterator[bytes]
+    Yields
+    ------
+    bytes
         Asynchronous iterator producing the streamed chunks.
     """
     yield b"first"
@@ -75,6 +76,8 @@ async def _drain(stream: AsyncIterator[bytes]) -> list[bytes]:
 
 
 class TestResponseConstruction(TestCase):
+    """Test response construction."""
+
     def testHeaderExportsRejectUnsafeNamesAndValuesIncludingCachedCopies(self) -> None:
         """Validate emitted headers even after mutable access or template reuse.
 
@@ -261,6 +264,8 @@ class TestResponseConstruction(TestCase):
 
 
 class TestResponseRender(TestCase):
+    """Test response render."""
+
     def testRendersNoneAsAnEmptyBody(self) -> None:
         """Render a missing body as zero bytes.
 
@@ -338,6 +343,8 @@ class TestResponseRender(TestCase):
 
 
 class TestResponseHeaders(TestCase):
+    """Test response headers."""
+
     def testAddHeaderCreatesTheEntry(self) -> None:
         """Create the header entry on the first write.
 
@@ -469,6 +476,8 @@ class TestResponseHeaders(TestCase):
 
 
 class TestResponseCookies(TestCase):
+    """Test response cookies."""
+
     def testSetsACookieWithFrameworkDefaults(self) -> None:
         """Emit a cookie scoped to the root path with lax same-site.
 
@@ -772,6 +781,8 @@ class TestResponseCookies(TestCase):
 
 
 class TestResponseFlash(TestCase):
+    """Test response flash."""
+
     def testNothingIsQueuedByDefault(self) -> None:
         """Allocate no flash bag for a plain response.
 
@@ -877,6 +888,8 @@ class TestResponseFlash(TestCase):
 
 
 class TestResponseAccessors(TestCase):
+    """Test response accessors."""
+
     def testExposesTheStatusCodeAndMediaType(self) -> None:
         """Expose the status code and media type given at construction time.
 
@@ -948,6 +961,8 @@ class TestResponseAccessors(TestCase):
 
 
 class TestHtmlResponse(TestCase):
+    """Test ``HTMLResponse``."""
+
     def testAdvertisesTheHtmlContentType(self) -> None:
         """Set the HTML content type when none is supplied.
 
@@ -1000,6 +1015,8 @@ class TestHtmlResponse(TestCase):
 
 
 class TestPlainTextResponse(TestCase):
+    """Test ``PlainTextResponse``."""
+
     def testAdvertisesThePlainTextContentType(self) -> None:
         """Set the plain-text content type when none is supplied.
 
@@ -1032,6 +1049,8 @@ class TestPlainTextResponse(TestCase):
 
 
 class TestJsonResponse(TestCase):
+    """Test ``JSONResponse``."""
+
     def testSerialisesThroughTheFastPath(self) -> None:
         """Serialise the payload with the compact encoder by default.
 
@@ -1163,6 +1182,8 @@ class TestJsonResponse(TestCase):
 
 
 class TestJsonResponseDefaultEncoder(TestCase):
+    """Test JSON response default encoder."""
+
     def testEncodesTemporalValuesAsIsoStrings(self) -> None:
         """Render datetimes, dates and times in ISO 8601.
 
@@ -1251,6 +1272,8 @@ class TestJsonResponseDefaultEncoder(TestCase):
 
 
 class TestRedirectResponse(TestCase):
+    """Test ``RedirectResponse``."""
+
     def testRejectsANonStringUrl(self) -> None:
         """Reject a redirect target that is not a string.
 
@@ -1341,6 +1364,8 @@ class TestRedirectResponse(TestCase):
 
 
 class TestStreamingResponse(TestCase):
+    """Test ``StreamingResponse``."""
+
     async def testAcceptsAnAsynchronousIterable(self) -> None:
         """Stream the chunks produced by an asynchronous iterable.
 
@@ -1474,6 +1499,8 @@ class TestStreamingResponse(TestCase):
 
 
 class TestFileResponse(TestCase):
+    """Test ``FileResponse``."""
+
     def setUp(self) -> None:
         """Create a temporary file served by the response under test.
 
@@ -1483,7 +1510,6 @@ class TestFileResponse(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._tmp = TemporaryDirectory()
         self._root = Path(self._tmp.name)
@@ -1498,7 +1524,6 @@ class TestFileResponse(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._tmp.cleanup()
 

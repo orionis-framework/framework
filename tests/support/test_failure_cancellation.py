@@ -15,7 +15,12 @@ class TestCancelledFailureObservation(TestCase):
     """Collect errors that finish after their owning task was cancelled."""
 
     async def testDatabaseFailureAfterCancellationIsNotDiscarded(self) -> None:
-        """Verify database failure after cancellation is not discarded."""
+        """Verify database failure after cancellation is not discarded.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         error = OSError("late database failure")
         future = asyncio.get_running_loop().create_future()
@@ -31,7 +36,12 @@ class TestCancelledFailureObservation(TestCase):
         self.assertEqual(handler.failures[0][1].phase, "cancelled_work")
 
     async def testCancellationCleanupFailureDoesNotReplaceCancellation(self) -> None:
-        """Verify cancellation cleanup failure does not replace cancellation."""
+        """Verify cancellation cleanup failure does not replace cancellation.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         error = RuntimeError("late resource cleanup")
         future = asyncio.get_running_loop().create_future()
@@ -48,7 +58,12 @@ class TestCancelledFailureObservation(TestCase):
         self.assertEqual(handler.failures[0][1].phase, "cleanup")
 
     async def testOwnedFutureFailureAfterCancellationIsObserved(self) -> None:
-        """Verify owned future failure after cancellation is observed."""
+        """Verify owned future failure after cancellation is observed.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         error = RuntimeError("late owned work")
         future = asyncio.get_running_loop().create_future()
@@ -63,13 +78,23 @@ class TestCancelledFailureObservation(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testFailingStopCallbackStillDrainsOwnedWork(self) -> None:
-        """Verify failing stop callback still drains owned work."""
+        """Verify failing stop callback still drains owned work.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         error = RuntimeError("stop callback")
         future = asyncio.get_running_loop().create_future()
 
         def stop() -> None:
-            """Raise the fixture error while stopping cancelled work."""
+            """Raise the fixture error while stopping cancelled work.
+
+            Raises
+            ------
+            BaseException
+            """
             raise error
 
         with operation(app):
@@ -84,17 +109,39 @@ class TestCancelledFailureObservation(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testRepeatedCancellationDuringStopReportingStillDrainsWork(self) -> None:
-        """Finish owned work if cancellation interrupts stop-error reporting."""
+        """Finish owned work if cancellation interrupts stop-error reporting.
+
+        Returns
+        -------
+        None
+        """
         future = asyncio.get_running_loop().create_future()
         reporting = asyncio.Event()
 
         def stop() -> None:
-            """Raise the fixture error while stopping cancelled work."""
+            """Raise the fixture error while stopping cancelled work.
+
+            Raises
+            ------
+            RuntimeError
+            """
             message = "stop callback failed"
             raise RuntimeError(message)
 
         async def observe(*_args: object, **_kwargs: object) -> None:
-            """Suspend reporting so repeated cancellation can interrupt it."""
+            """Suspend reporting so repeated cancellation can interrupt it.
+
+            Parameters
+            ----------
+            *_args : object
+                Unused positional arguments.
+            **_kwargs : object
+                Unused keyword arguments.
+
+            Returns
+            -------
+            None
+            """
             reporting.set()
             await asyncio.Event().wait()
 

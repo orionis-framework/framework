@@ -1,10 +1,13 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run fixed import probes using the active interpreter and separate arguments.
+"""Verify optional backends load only when selected in a fresh interpreter."""
+
 import subprocess
 import sys
 import unittest
-from pathlib import Path
+from tempfile import TemporaryDirectory
+from tests.fixtures.subprocess_environment import checkout_environment
 
 
 class TestBackendLazyImports(unittest.TestCase):
@@ -23,15 +26,17 @@ class TestBackendLazyImports(unittest.TestCase):
         None
             Assert successful execution with captured output on failure.
         """
-        result = subprocess.run(
-            [sys.executable, "-B", "-c", script],
-            cwd=Path(__file__).resolve().parents[1],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="utf-8",
-            timeout=30,
-        )
+        with TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, "-B", "-c", script],
+                cwd=directory,
+                env=checkout_environment(),
+                capture_output=True,
+                check=False,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def testProviderDiscoveryDoesNotLoadImplementations(self) -> None:
@@ -59,6 +64,59 @@ for module in ('orionis.cache.cache_manager', 'orionis.database.connection_manag
                'orionis.storage.manager', 'sqlalchemy', 'cryptography', 'pwdlib',
                'redis', 'aiocache'):
     assert module not in sys.modules, module
+""")
+
+    def testDisabledJwtDoesNotRequireTheOptionalLibrary(self) -> None:
+        """Allow disabled JWT configuration to load without PyJWT.
+
+        Returns
+        -------
+        None
+            Check the enabled profile reports the missing optional dependency.
+        """
+        self._check("""
+import builtins
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from orionis.auth.jwt.codec import JwtCodec
+from orionis.auth.exceptions import AuthConfigurationException
+
+original_import = builtins.__import__
+def guarded_import(name, *args, **kwargs):
+    \"\"\"Emulate an environment where the optional PyJWT module is absent.
+
+    Parameters
+    ----------
+    name : str
+        Module name supplied to the import hook.
+    *args : object
+        Positional arguments forwarded to the original import hook.
+    **kwargs : object
+        Keyword arguments forwarded to the original import hook.
+
+    Returns
+    -------
+    ModuleType
+        The module returned by the original import hook for allowed imports.
+    \"\"\"
+    if name == "jwt" or name.startswith("jwt."):
+        raise ModuleNotFoundError("Test blocks optional JWT", name="jwt")
+    return original_import(name, *args, **kwargs)
+
+builtins.__import__ = guarded_import
+codec = JwtCodec(SimpleNamespace(config=lambda key: None))
+assert "jwt" not in sys.modules
+settings = {
+    "enabled": True, "issuer": "issuer", "audience": "api", "client_id": "client",
+    "public_keys": {"key": str(Path.cwd() / "not-loaded-public.pem")},
+}
+try:
+    JwtCodec(SimpleNamespace(config=lambda key: settings))
+except AuthConfigurationException as error:
+    assert "orionis[jwt]" in str(error)
+else:
+    raise AssertionError("Enabled JWT silently ignored its missing dependency")
 """)
 
     def testFileCacheOperationsAndSubclassLocksKeepOtherStoresUnloaded(self) -> None:

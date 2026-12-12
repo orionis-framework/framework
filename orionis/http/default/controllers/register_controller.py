@@ -3,8 +3,8 @@
 """Handle the built-in account-registration endpoints."""
 
 from typing import cast
-from app.models.user import User
 from orionis.auth import MustVerifyEmail
+from orionis.auth.identity.provider import ModelIdentityProvider
 from orionis.background.task import BackgroundTask
 from orionis.failure.runtime import capture
 from orionis.http import HttpResponse, response
@@ -13,7 +13,8 @@ from orionis.http.default.schemas.register import RegisterSchema
 from orionis.http.request import Request
 from orionis.mail.entities.content import Content
 from orionis.mail.entities.result import MailResult
-from orionis.support.facades import DB, Hash, Mail
+import orionis.orm as _orm
+from orionis.support.facades import Application, DB, Hash, Mail
 from orionis.support.facades.encrypter import Crypt
 from orionis.support.facades.lang import Lang
 
@@ -70,9 +71,11 @@ class RegisterController(BaseController):
             If the request is cancelled, after the transaction rolls back.
         """
         try:
+            identities = await Application.make(ModelIdentityProvider)
+            model = identities.model()
             hashed: str = await Hash.make(payload.password)
-            async with DB.transaction():
-                user = User()
+            async with DB.transaction(model.connection):
+                user = model()
                 user.name = payload.name.strip()
                 user.email = payload.email.strip().lower()
                 user.password = hashed
@@ -119,7 +122,7 @@ class RegisterController(BaseController):
     async def sendVerificationEmail(
         self,
         base_url: str,
-        user: User,
+        user: _orm.Model,
     ) -> MailResult:
         """
         Send a verification email to the newly registered user.
@@ -128,15 +131,15 @@ class RegisterController(BaseController):
         ----------
         base_url : str
             The base URL of the application, used to construct the verification link.
-        user : ``app.models.user.User``
-            The user to whom the verification email will be sent.
+        user : orionis.orm.Model
+            Registered identity whose email address requires verification.
 
         Returns
         -------
         orionis.mail.entities.MailResult
             The result of the email sending operation.
         """
-        crypt_id: str = Crypt.encrypt(str(user.id))
+        crypt_id: str = Crypt.encrypt(str(user.getAuthIdentifier()))
         verification_url: str = f"{base_url}/verify-email?id={crypt_id}"
 
         return await (
@@ -176,7 +179,7 @@ class RegisterController(BaseController):
         RuntimeError
             If the model refuses to persist the verification update.
         """
-        user: User | None = await self.__resolveUser(
+        user = await self.__resolveUser(
             request.queryParams.get(self.VERIFY_PARAM_NAME),
         )
 
@@ -201,7 +204,7 @@ class RegisterController(BaseController):
     async def __resolveUser(
         self,
         encrypted_id: str | None,
-    ) -> User | None:
+    ) -> _orm.Model | None:
         """
         Resolve the account referenced by an encrypted verification link.
 
@@ -212,7 +215,7 @@ class RegisterController(BaseController):
 
         Returns
         -------
-        ``app.models.user.User`` | None
+        orionis.orm.Model | None
             Matching user, or ``None`` when the link is absent, forged or
             points to an account that no longer exists.
         """
@@ -221,9 +224,10 @@ class RegisterController(BaseController):
 
         # Only the application key can produce a payload this call accepts.
         try:
-            identifier = int(Crypt.decrypt(encrypted_id))
+            identifier = Crypt.decrypt(encrypted_id)
         except (TypeError, ValueError, RuntimeError) as error:
             await capture(error, flow="http", phase="email.verification", expected=True)
             return None
 
-        return cast("User | None", await User.find(identifier))
+        identities = await Application.make(ModelIdentityProvider)
+        return cast("_orm.Model | None", await identities.retrieveById(identifier))

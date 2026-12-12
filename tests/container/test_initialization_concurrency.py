@@ -19,7 +19,12 @@ class TestInitializationConcurrency(TestCase):
     """Exercise first-time container construction from independent threads."""
 
     async def testPreservesBindingsDuringConcurrentInitialization(self) -> None:
-        """Initialize singleton state once before exposing it to another caller."""
+        """Initialize singleton state once before exposing it to another caller.
+
+        Returns
+        -------
+        None
+        """
         first_assignment = threading.Event()
         second_finished = threading.Event()
         assignment_lock = threading.Lock()

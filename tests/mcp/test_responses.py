@@ -1,6 +1,8 @@
 # ruff: noqa: ANN201, DTZ001, PT009, PT027, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Native schema compilation resolves Field and Coerce from runtime annotations.
+"""Verify MCP response encoding across content types."""
+
 import base64
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -26,10 +28,14 @@ _SERIALIZED_DATA = {"name": "Caf\u00e9", "values": [1, None, False]}
 
 
 class _Status(Enum):
+    """Represent the enumeration embedded in a native payload."""
+
     READY = "ready"
 
 
 class _NativePayload(Schema, omit_defaults=True):
+    """Combine aliases and typed values for wire serialization."""
+
     display_name: str = msgspec.field(name="name")
     created_at: datetime
     amount: Decimal
@@ -39,6 +45,8 @@ class _NativePayload(Schema, omit_defaults=True):
 
 @dataclass
 class _NativeEnvelope:
+    """Wrap the native payload in a dataclass."""
+
     payload: _NativePayload
 
 
@@ -57,10 +65,14 @@ _NATIVE_JSON = {
 
 
 class _SerializationInput(Schema):
+    """Select the MIME type for the response."""
+
     mime_type: str
 
 
 class _SerializationTool(Tool[_SerializationInput]):
+    """Expose serialized data through a tool."""
+
     name = "serialized-data"
 
     def handle(self, payload: _SerializationInput) -> McpResponse:
@@ -84,6 +96,8 @@ class _SerializationTool(Tool[_SerializationInput]):
 
 
 class _SerializationPrompt(Prompt):
+    """Expose serialized data through a prompt."""
+
     name = "serialized-data"
     arguments = (PromptArgument(name="mime_type", required=True),)
 
@@ -108,6 +122,8 @@ class _SerializationPrompt(Prompt):
 
 
 class _SerializationResource(Resource):
+    """Expose serialized data through a resource."""
+
     uri = "demo://serialized/json"
     mime_type = "application/json"
 
@@ -123,11 +139,15 @@ class _SerializationResource(Resource):
 
 
 class _MessagePackResource(_SerializationResource):
+    """Serve the serialized resource as MessagePack."""
+
     uri = "demo://serialized/msgpack"
     mime_type = "application/msgpack"
 
 
 class _ScalarSerializationResource(_SerializationResource):
+    """Serve a scalar resource value."""
+
     uri = "demo://scalar/json"
 
     def handle(self) -> McpResponse:
@@ -142,11 +162,15 @@ class _ScalarSerializationResource(_SerializationResource):
 
 
 class _ScalarMessagePackResource(_ScalarSerializationResource):
+    """Serve a scalar resource as MessagePack."""
+
     uri = "demo://scalar/msgpack"
     mime_type = "application/msgpack"
 
 
 class _TextMessagePackResource(_MessagePackResource):
+    """Encode text as a MessagePack resource."""
+
     uri = "demo://text/msgpack"
 
     def handle(self) -> McpResponse:
@@ -161,6 +185,8 @@ class _TextMessagePackResource(_MessagePackResource):
 
 
 class _SerializationServer(Server):
+    """Register the serialization tool, resource and prompt."""
+
     name = "MIME serialization"
     tools = (_SerializationTool,)
     resources = (
@@ -174,6 +200,8 @@ class _SerializationServer(Server):
 
 
 class _NativeTool(Tool[_SerializationInput, _NativePayload]):
+    """Return native schema values from a tool."""
+
     name = "native-data"
 
     def handle(self) -> McpResponse:
@@ -189,6 +217,8 @@ class _NativeTool(Tool[_SerializationInput, _NativePayload]):
 
 
 class _NativeResource(Resource):
+    """Expose native schema values through a resource."""
+
     uri = "demo://native"
     mime_type = "application/json"
 
@@ -205,6 +235,8 @@ class _NativeResource(Resource):
 
 
 class _NativePrompt(Prompt):
+    """Expose native schema values through a prompt."""
+
     name = "native-data"
 
     def handle(self) -> McpResponse:
@@ -220,6 +252,8 @@ class _NativePrompt(Prompt):
 
 
 class _NativeServer(Server):
+    """Register primitives that return native values."""
+
     name = "Native serialization"
     tools = (_NativeTool,)
     resources = (_NativeResource,)
@@ -284,12 +318,11 @@ class TestResponses(TestCase):
     """Preserve JSON scalar/null values and base64 binary contents."""
 
     def testStructuredJsonValues(self):
-        """Arrays, scalars and null are valid modern structured content.
+        """Verify that arrays, scalars and null are valid modern structured content.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for value in (None, False, 0, [], {}, "ok", [1, 2]):
             response = McpResponse.structured(value)
@@ -394,6 +427,8 @@ class TestResponses(TestCase):
         """
 
         class _TaggedPayload(msgspec.Struct, tag=True):
+            """Declare a tagged structure for schema encoding."""
+
             payload: _NativePayload
             optional: str | msgspec.UnsetType = msgspec.UNSET
 
@@ -465,6 +500,8 @@ class TestResponses(TestCase):
         """
 
         class _InvalidPayload(Schema):
+            """Supply a payload that the serializer must reject."""
+
             value: object
 
         for value in (
@@ -495,7 +532,8 @@ class TestResponses(TestCase):
         """
 
         class _NativeContainer(Container):
-            pass
+            """Isolate services for native response tests."""
+
 
         client = await self.mcp(_NativeServer, app=_NativeContainer())
         tool = await client.tool("native-data", {"mime_type": "application/json"})
@@ -518,12 +556,11 @@ class TestResponses(TestCase):
         self.assertEqual(msgspec.json.decode(content["text"]), _NATIVE_JSON)
 
     def testContentFactories(self):
-        """Images, audio and blobs use protocol-defined shapes.
+        """Verify that images, audio and blobs use protocol-defined shapes.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         responses = (
             McpResponse.image(b"abc", "image/png"),
@@ -548,7 +585,6 @@ class TestResponses(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with self.assertRaises(ValueError):
             McpResponse.progress(float("nan"))
@@ -559,7 +595,6 @@ class TestResponses(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         response = (
             McpResponse.text("example")
@@ -581,7 +616,6 @@ class TestResponses(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for value in (float("nan"), float("inf"), {1: "key"}, b"binary"):
             with self.subTest(value=value), self.assertRaises(ValueError):
@@ -591,6 +625,10 @@ class TestResponses(TestCase):
         """Encode application mappings using JSON MIME types.
 
         Validates native encoding, declared MIME preservation and text framing.
+
+        Returns
+        -------
+        None
         """
         payload = {"name": "Caf\u00e9", "values": [1, None, False]}
         for mime_type in (
@@ -610,6 +648,10 @@ class TestResponses(TestCase):
         """Encode application mappings using MessagePack MIME types.
 
         Validates lossless binary data and protocol-defined Base64 framing.
+
+        Returns
+        -------
+        None
         """
         payload = {"name": "Caf\u00e9", "binary": b"\x00\xff", "values": [None, 1]}
         for mime_type in (
@@ -632,6 +674,10 @@ class TestResponses(TestCase):
         """Infer JSON for application values without an explicit MIME type.
 
         Validates arrays, null, booleans and finite scalar content.
+
+        Returns
+        -------
+        None
         """
         for payload in (None, False, 0, 1.5, [], {}, (1, 2)):
             with self.subTest(payload=payload):
@@ -645,6 +691,10 @@ class TestResponses(TestCase):
         """Keep text and binary buffers compatible with existing callers.
 
         Validates that pre-encoded JSON and MessagePack are not encoded twice.
+
+        Returns
+        -------
+        None
         """
         text = msgspec.json.encode(_SERIALIZED_DATA).decode("utf-8")
         response = McpResponse.resource("docs://value", text, "application/json")
@@ -669,6 +719,10 @@ class TestResponses(TestCase):
         """Serialize string and scalar values as binary MessagePack content.
 
         Validates that a MessagePack MIME type always selects binary framing.
+
+        Returns
+        -------
+        None
         """
         for payload in (None, False, 0, "Caf\u00e9", [1, None]):
             with self.subTest(payload=payload):
@@ -686,6 +740,10 @@ class TestResponses(TestCase):
         """Apply the same strict JSON validation to resources and tool output.
 
         Validates that nonfinite numbers and non-JSON nested data are rejected.
+
+        Returns
+        -------
+        None
         """
         for payload in (
             float("nan"),
@@ -704,6 +762,10 @@ class TestResponses(TestCase):
         """Do not silently stringify data for formats without a codec.
 
         Validates eager rejection while preserving already encoded content.
+
+        Returns
+        -------
+        None
         """
         for mime_type in ("text/plain", "application/xml", "application/octet-stream"):
             with self.subTest(mime_type=mime_type):
@@ -716,6 +778,10 @@ class TestResponses(TestCase):
         """Serialize a stable snapshot without changing application data.
 
         Validates that later mutations do not alter existing response content.
+
+        Returns
+        -------
+        None
         """
         payload = {"values": [1, None]}
         json_response = McpResponse.resource(
@@ -740,10 +806,15 @@ class TestResponses(TestCase):
         """Dispatch identical encoded data through tools, resources and prompts.
 
         Validates actual native scopes, result schemas and JSON-RPC framing.
+
+        Returns
+        -------
+        None
         """
 
         class _SerializationContainer(Container):
-            pass
+            """Isolate services for response serialization tests."""
+
 
         client = await self.mcp(_SerializationServer, app=_SerializationContainer())
         for mime_type, uri in (
@@ -780,10 +851,15 @@ class TestResponses(TestCase):
         """Apply declared resource MIME types without handler-side encoding.
 
         Validates scalar JSON, structured MessagePack and plain text conversion.
+
+        Returns
+        -------
+        None
         """
 
         class _ScalarContainer(Container):
-            pass
+            """Isolate services for scalar response tests."""
+
 
         client = await self.mcp(_SerializationServer, app=_ScalarContainer())
         for mime_type, uri in (

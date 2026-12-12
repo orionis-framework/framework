@@ -163,7 +163,7 @@ permiso, rol o política.
 ## Personalizar servicios
 
 El administrador incluido registra por nombre los servicios inyectados
-`ISessionGuard` y `TokenGuard`, y lanza `GuardNotFoundException` si se
+`ISessionGuard`, `TokenGuard` y `JwtGuard`, y lanza `GuardNotFoundException` si se
 solicita un guard desconocido. Sustituye la resolución de identidad, el guard
 de sesión, el administrador o los repositorios mediante sus enlaces en el
 contenedor antes de que se resuelvan los servicios compartidos. Añadir un
@@ -171,6 +171,10 @@ nombre a la configuración o enlazar solo el contrato genérico `IGuard`
 deja intacto el mapa de guards integrado. El código de aplicación suele usar
 la fachada, los contratos y el middleware. [Referencia de API](api-reference.md) ·
 [Registro de servicios](../../provider.py)
+
+Para access firmado y refresh rotativo, usa el [perfil JWT](jwt.md) optativo.
+Selecciona el resolver API antes del middleware de ruta y conserva el contexto
+y la autorización del framework.
 
 [Código del proveedor de identidad](../../identity/provider.py) · [Código del guard de sesión](../../guards/session_guard.py) ·
 [Código del contexto](../../context/context.py) · [Código del administrador](../../manager.py)

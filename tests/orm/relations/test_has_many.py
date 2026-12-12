@@ -1,11 +1,15 @@
 # ruff: noqa: FBT003, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.orm.relations.has_many``."""
+
 from __future__ import annotations
 import tests.orm.relations.test_mixin as relation_fixtures
 
 
 class TestHasManyRelation(relation_fixtures._RelationsTestCase):
+    """Test has many relation."""
+
     async def testLazyGetReturnsAllRelatedRows(self) -> None:
         """Retrieve every row owned by the parent instance.
 
@@ -127,7 +131,7 @@ class TestHasManyRelation(relation_fixtures._RelationsTestCase):
         self.assertEqual(articles[0].title, "Piece")
 
     async def testUpdateThroughRelationOnlyAffectsOwnRows(self) -> None:
-        """Mass update through a relationship only touches the parent's rows.
+        """Restrict relationship updates to the parent's rows.
 
         Validates that mutation terminals inherit the relation constraint.
 
@@ -154,7 +158,7 @@ class TestHasManyRelation(relation_fixtures._RelationsTestCase):
         self.assertEqual(len(bob_books), 0)
 
     async def testDeleteThroughRelationOnlyAffectsOwnRows(self) -> None:
-        """Bulk delete through a relationship only removes the parent's rows.
+        """Restrict bulk relation deletes to the parent's rows.
 
         Validates that mutation terminals inherit the relation constraint.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify factory generation and model discovery in temporary applications."""
+
 import argparse
 import ast
 import importlib.util
@@ -7,12 +9,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import get_ident
 from typing import TYPE_CHECKING
-from app.models.user import User
 from orionis.console.commands.make.factory import MakeFactory
 from orionis.console.core.commands import CORE_COMMANDS
 from orionis.foundation.core_paths import CORE_APP_PATHS
 from orionis.support.types.sentinel import MISSING
 from orionis.test import TestCase
+from tests.fixtures.user import User
 
 if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
@@ -32,6 +34,10 @@ class _Application:
             Temporary application root directory.
         models_path : str, optional
             Model package relative to the root.
+
+        Returns
+        -------
+        None
         """
         self.basePath = root
         self._models_path = models_path
@@ -77,6 +83,10 @@ class _RecordedFactory(MakeFactory):
         ----------
         count : int, optional
             Number of blank lines requested by the command.
+
+        Returns
+        -------
+        None
         """
 
     def success(self, message: str, *, timestamp: bool = True) -> None:
@@ -88,6 +98,10 @@ class _RecordedFactory(MakeFactory):
             User-facing command output.
         timestamp : bool, optional
             Console timestamp flag.
+
+        Returns
+        -------
+        None
         """
         self.successes.append(message)
         self.timestamps.append(timestamp)
@@ -101,6 +115,10 @@ class _RecordedFactory(MakeFactory):
             Validation error or user-facing command output.
         timestamp : bool, optional
             Console timestamp flag.
+
+        Returns
+        -------
+        None
         """
         self.errors.append(str(message))
         self.timestamps.append(timestamp)
@@ -242,7 +260,8 @@ class TestMakeFactory(TestCase):
         """
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            MakeFactory().createFiles(_Application(root), "UserFactory")
+            app = _Application(root, models_path="tests/fixtures")
+            MakeFactory().createFiles(app, "UserFactory")
             target = root / "database/factories/user_factory.py"
             spec = importlib.util.spec_from_file_location("generated_factory", target)
             module = importlib.util.module_from_spec(spec)

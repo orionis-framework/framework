@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise deferred action."""
+
 import json
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.exceptions.fallback_route_already_registered import (

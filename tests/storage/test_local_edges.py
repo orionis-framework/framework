@@ -22,7 +22,12 @@ class TestLocalStorageEdges(TestCase):
     """Exercise local error boundaries against an isolated filesystem."""
 
     def setUp(self) -> None:
-        """Create a disposable disk with real file and directory entries."""
+        """Create a disposable disk with real file and directory entries.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         # Match the driver's canonical paths before installing targeted mocks.
         # Windows runners may expose the temporary directory through an 8.3 alias.
@@ -33,13 +38,32 @@ class TestLocalStorageEdges(TestCase):
         (self.root / "nested").mkdir()
 
     async def testReadAndOpenPreservePermissionFailures(self) -> None:
-        """Keep the original access error for reads and lazy stream opening."""
+        """Keep the original access error for reads and lazy stream opening.
+
+        Returns
+        -------
+        None
+        """
         original = Path.open
         failure = PermissionError("controlled read denial")
         target = self.root / "data"
 
         def denied(path: Path, *args: object, **kwargs: object) -> object:
-            """Deny only the fixture file and delegate every unrelated open."""
+            """Deny only the fixture file and delegate every unrelated open.
+
+            Parameters
+            ----------
+            path : Path
+                Path of the resource under test.
+            *args : object
+                Additional positional arguments accepted by the fixture.
+            **kwargs : object
+                Additional keyword arguments accepted by the fixture.
+
+            Returns
+            -------
+            object
+            """
             if path == target:
                 raise failure
             return original(path, *args, **kwargs)
@@ -59,7 +83,12 @@ class TestLocalStorageEdges(TestCase):
                     self.assertIs(caught.exception, failure)
 
     async def testMetadataPreservesUnexpectedStatErrors(self) -> None:
-        """Distinguish a failed stat from a missing or non-file path."""
+        """Distinguish a failed stat from a missing or non-file path.
+
+        Returns
+        -------
+        None
+        """
         original = Path.stat
         target = self.root / "data"
         for failure in (PermissionError("controlled denial"), OSError("device error")):
@@ -70,7 +99,22 @@ class TestLocalStorageEdges(TestCase):
                 selected_error: OSError = failure,
                 **kwargs: object,
             ) -> os.stat_result:
-                """Fail only the selected file stat with the original object."""
+                """Fail only the selected file stat with the original object.
+
+                Parameters
+                ----------
+                path : Path
+                    Path of the resource under test.
+                *args : object
+                    Additional positional arguments accepted by the fixture.
+                selected_error : OSError
+                **kwargs : object
+                    Additional keyword arguments accepted by the fixture.
+
+                Returns
+                -------
+                os.stat_result
+                """
                 if path == target:
                     raise selected_error
                 return original(path, *args, **kwargs)
@@ -90,13 +134,32 @@ class TestLocalStorageEdges(TestCase):
                         self.assertIs(caught.exception, failure)
 
     async def testDirectoryErrorsCannotBecomeEmptyOrMissingResults(self) -> None:
-        """Propagate inaccessible directory metadata instead of returning absence."""
+        """Propagate inaccessible directory metadata instead of returning absence.
+
+        Returns
+        -------
+        None
+        """
         original = Path.stat
         failure = PermissionError("controlled directory denial")
         target = self.root / "nested"
 
         def denied(path: Path, *args: object, **kwargs: object) -> os.stat_result:
-            """Reject the selected directory metadata lookup."""
+            """Reject the selected directory metadata lookup.
+
+            Parameters
+            ----------
+            path : Path
+                Path of the resource under test.
+            *args : object
+                Additional positional arguments accepted by the fixture.
+            **kwargs : object
+                Additional keyword arguments accepted by the fixture.
+
+            Returns
+            -------
+            os.stat_result
+            """
             if path == target:
                 raise failure
             return original(path, *args, **kwargs)
@@ -114,13 +177,32 @@ class TestLocalStorageEdges(TestCase):
                     self.assertIs(caught.exception, failure)
 
     async def testChildClassificationPreservesStatErrors(self) -> None:
-        """Reject partial direct listings when a child's type cannot be read."""
+        """Reject partial direct listings when a child's type cannot be read.
+
+        Returns
+        -------
+        None
+        """
         original = Path.stat
         failure = PermissionError("controlled child denial")
         target = self.root / "data"
 
         def denied(path: Path, *args: object, **kwargs: object) -> os.stat_result:
-            """Fail only the child type check used by directory classification."""
+            """Fail only the child type check used by directory classification.
+
+            Parameters
+            ----------
+            path : Path
+                Path of the resource under test.
+            *args : object
+                Additional positional arguments accepted by the fixture.
+            **kwargs : object
+                Additional keyword arguments accepted by the fixture.
+
+            Returns
+            -------
+            os.stat_result
+            """
             if path == target:
                 raise failure
             return original(path, *args, **kwargs)
@@ -133,13 +215,28 @@ class TestLocalStorageEdges(TestCase):
                     self.assertIs(caught.exception, failure)
 
     async def testRecursiveScanPreservesTheOriginalError(self) -> None:
-        """Propagate a failed child scan rather than returning partial results."""
+        """Propagate a failed child scan rather than returning partial results.
+
+        Returns
+        -------
+        None
+        """
         original = os.scandir
         failure = PermissionError("controlled scan denial")
         target = self.root / "nested"
 
         def denied(path: object) -> Iterator[os.DirEntry[str]]:
-            """Deny the selected scan while retaining real traversal elsewhere."""
+            """Deny the selected scan while retaining real traversal elsewhere.
+
+            Parameters
+            ----------
+            path : object
+                Path of the resource under test.
+
+            Returns
+            -------
+            Iterator[os.DirEntry[str]]
+            """
             if Path(path) == target:
                 raise failure
             return original(path)
@@ -152,7 +249,12 @@ class TestLocalStorageEdges(TestCase):
                     self.assertIs(caught.exception, failure)
 
     async def testRecursiveListingNeverScansAnExternalDirectoryLink(self) -> None:
-        """Prune a real directory link before it can traverse an outside tree."""
+        """Prune a real directory link before it can traverse an outside tree.
+
+        Returns
+        -------
+        None
+        """
         outside = self.parent / "outside"
         outside.mkdir()
         (outside / "other-data").write_bytes(b"outside")
@@ -165,7 +267,17 @@ class TestLocalStorageEdges(TestCase):
         visited = []
 
         def tracked(path: object) -> Iterator[os.DirEntry[str]]:
-            """Record scans and reject traversal into the external fixture tree."""
+            """Record scans and reject traversal into the external fixture tree.
+
+            Parameters
+            ----------
+            path : object
+                Path of the resource under test.
+
+            Returns
+            -------
+            Iterator[os.DirEntry[str]]
+            """
             selected = Path(path)
             visited.append(selected)
             if selected.resolve().is_relative_to(outside):

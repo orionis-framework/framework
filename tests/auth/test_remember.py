@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S106, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Exercise explicitly synthetic passwords through the controller.
+"""Exercise ``orionis.auth.remember``."""
+
 import asyncio
 import tempfile
 from pathlib import Path
@@ -47,14 +49,11 @@ def request(cookie: str | None = None, *, scheme: str = "https") -> SimpleNamesp
     Parameters
     ----------
     cookie : str | None
-        Value supplied for ``cookie``.
     scheme : str
-        Value supplied for ``scheme``.
 
     Returns
     -------
     SimpleNamespace
-        Value produced by the helper.
     """
     return SimpleNamespace(
         scheme=scheme,
@@ -69,12 +68,10 @@ def queued_cookie(incoming: SimpleNamespace) -> str:
     Parameters
     ----------
     incoming : SimpleNamespace
-        Value supplied for ``incoming``.
 
     Returns
     -------
     str
-        Value produced by the helper.
     """
     return incoming.state._auth_remember_cookie["value"]
 
@@ -121,12 +118,10 @@ class TestRememberMe(TestCase):
         Parameters
         ----------
         remember : bool
-            Value supplied for ``remember``.
 
         Returns
         -------
         SimpleNamespace
-            Value produced by the helper.
         """
         incoming = request()
         result = await self.guard.attempt(
@@ -166,7 +161,7 @@ class TestRememberMe(TestCase):
         self.assertEqual(outgoing.getHeader("cache-control"), ["no-store"])
 
     async def testRestoreRotatesCredentialAndCreatesFreshSession(self) -> None:
-        """Persistent login renews both the bearer token and session CSRF token.
+        """Renew the bearer and session CSRF tokens during persistent login.
 
         Returns
         -------
@@ -210,7 +205,6 @@ class TestRememberMe(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             self.assertEqual(
                 incoming.state.session.get("_auth_identifier"),
@@ -225,7 +219,7 @@ class TestRememberMe(TestCase):
         self.assertNotEqual(queued_cookie(incoming), queued_cookie(logged_in))
 
     async def testWrongPasswordNeverIssuesPersistentCredential(self) -> None:
-        """A submitted opt-in flag cannot bypass password verification.
+        """Verify that a submitted opt-in flag cannot bypass password verification.
 
         Returns
         -------
@@ -247,7 +241,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone((await RememberAccount.find(self.user.id)).remember_token)
 
     async def testOptOutRevokesExistingRememberedLogin(self) -> None:
-        """A subsequent login without opt-in removes the previous credential.
+        """Clear the previous credential when the next login omits persistence.
 
         Returns
         -------
@@ -261,7 +255,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone(await self.guard.resolve(request(original)))
 
     async def testLogoutRevokesCookieAndServerToken(self) -> None:
-        """A stolen pre-logout cookie cannot silently create another session.
+        """Reject an old cookie after logout.
 
         Returns
         -------
@@ -277,7 +271,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone(await self.guard.resolve(request(original)))
 
     async def testLogoutAfterRestoreRevokesRotatedToken(self) -> None:
-        """Logout reads the fresh database token after restoration has rotated it.
+        """Read the rotated database token during logout.
 
         Returns
         -------
@@ -291,7 +285,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone(await self.guard.resolve(request(rotated)))
 
     async def testNewOptInReplacesPreviousDevice(self) -> None:
-        """The single database column deliberately keeps only the newest grant.
+        """Keep only the newest grant in the database column.
 
         Returns
         -------
@@ -304,7 +298,7 @@ class TestRememberMe(TestCase):
         self.assertIsNotNone(await self.guard.resolve(request(newest)))
 
     async def testTamperedCookieCannotSelectAnotherUserOrExtendExpiry(self) -> None:
-        """Public selectors and timestamps are bound to the stored digest.
+        """Verify that public selectors and timestamps are bound to the stored digest.
 
         Returns
         -------
@@ -324,7 +318,7 @@ class TestRememberMe(TestCase):
                 self.assertIsNone(await self.guard.resolve(request(value)))
 
     async def testExpiredCookieIsRejectedAtServerEvenIfBrowserKeepsIt(self) -> None:
-        """Expiration is enforced independently of the client's Max-Age handling.
+        """Enforce server-side expiration independently of the cookie's Max-Age.
 
         Returns
         -------
@@ -339,7 +333,7 @@ class TestRememberMe(TestCase):
         self.assertEqual(queued_cookie(incoming), "")
 
     async def testInactiveDeletedAndPasswordChangedAccountsCannotRestore(self) -> None:
-        """A valid cookie does not override current account state or credentials.
+        """Recheck account state and credentials even for a valid cookie.
 
         Returns
         -------
@@ -366,7 +360,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone(await self.guard.resolve(request(original)))
 
     async def testConcurrentRestorationHasOneWinner(self) -> None:
-        """Only one request can exchange a token, without erasing its replacement.
+        """Exchange a token only once and preserve its replacement.
 
         Returns
         -------
@@ -383,7 +377,7 @@ class TestRememberMe(TestCase):
         )
 
     async def testSecureModeRejectsHttpWithoutAuthenticating(self) -> None:
-        """A misconfigured HTTP deployment cannot accidentally issue a bearer cookie.
+        """Prevent an insecure HTTP deployment from issuing a bearer cookie.
 
         Returns
         -------
@@ -405,7 +399,7 @@ class TestRememberMe(TestCase):
         self.assertIsNone(await self.guard.resolve(request(original, scheme="http")))
 
     async def testPasswordResetClearsRememberToken(self) -> None:
-        """The reset broker revokes persistent login in its password transaction.
+        """Revoke persistent login inside the password-reset transaction.
 
         Returns
         -------
@@ -429,7 +423,7 @@ class TestRememberConfigurationAndController(TestCase):
     """Verify opt-in wiring and the configuration's safety checks."""
 
     def testSettingsRejectInvalidValues(self) -> None:
-        """Invalid TTLs, names and insecure prefixed cookies fail at boot.
+        """Verify that invalid TTLs, names and insecure prefixed cookies fail at boot.
 
         Returns
         -------
@@ -448,7 +442,7 @@ class TestRememberConfigurationAndController(TestCase):
             RememberAuth(secure="false")
 
     async def testControllerPassesExplicitOptInAndRetiresUsernameCookie(self) -> None:
-        """The login checkbox requests authentication persistence, not autofill.
+        """Verify that the checkbox requests a persistent login.
 
         Returns
         -------

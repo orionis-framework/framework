@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.drivers.database``."""
+
 import tempfile
 import asyncio
 from pathlib import Path

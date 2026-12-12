@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run fixed Python snippets in the active interpreter to check import boundaries.
+"""Verify the public exports of ``orionis.test``."""
+
 import subprocess
 import sys
 from pathlib import Path

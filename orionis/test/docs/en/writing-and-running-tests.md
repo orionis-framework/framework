@@ -15,12 +15,14 @@ class TestArithmetic(TestCase):
         self.assertEqual(2 + 2, 4)
 ```
 
-Run the suite from the project root:
+Run the suite from the application root with the project environment active.
 
 ```powershell
-python -B reactor test --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
-python -B reactor test --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
+orionis tests --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
+orionis tests --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
 ```
+
+From the framework checkout root, `uv run orionis tests` discovers the public framework tests and runs them in a temporary application. In an application with its own registered `tests` command, use `orionis test` to select the built-in runner.
 
 ## Core concepts
 
@@ -32,11 +34,11 @@ Each case gets an isolated event loop. The slow-callback threshold is set to one
 
 ### Discovery and execution
 
-`TestingEngine` walks the configured directory recursively, including directories without `__init__.py`, loads matching files, and filters individual methods. Relative paths resolve from the application's root. An explicit Python file selects that module alone, without walking sibling directories or applying the file glob. Paths must exist inside the application's root; traversal errors propagate instead of silently dropping a branch. A module already imported from another project is rejected to prevent executing the wrong tests.
+`TestingEngine` walks the configured directory recursively, including directories without `__init__.py`, loads matching files, and filters individual methods. Relative paths use the discovery root, which defaults to the application's base path. Set `engine.setDiscoveryRoot(source_root)` when an isolated application runs tests stored in another source tree. An explicit Python file selects that module alone, without walking sibling directories or applying the file glob. Paths must exist inside the discovery root. Directory traversal errors propagate to the caller. A module already imported from another project is rejected to prevent executing the wrong tests.
 
 The method glob applies to short method names, including custom prefixes such as `check*`. The engine installs its matcher only while constructing cases and restores the caller's matcher afterward, including after an import failure. It creates a fresh suite for every run and executes the synchronous `unittest` runner in a worker thread with the caller's context variables, keeping the caller's event loop available.
 
-`reactor test` returns 1 and prints an explicit diagnostic when discovery or filters produce no results. Empty execution is not a successful validation. Nonempty results still distinguish passed, failed, errored and skipped tests; skips are not counted as passes.
+`orionis tests` returns 1 and prints an explicit diagnostic when discovery or filters produce no results. Empty execution is not a successful validation. Nonempty results still distinguish passed, failed, errored and skipped tests; skips are not counted as passes.
 
 Discovery imports modules on the calling thread, before suite execution
 moves to a worker. It is not a dry run: module-level code and import errors
@@ -92,7 +94,7 @@ a `--cache` flag. For quiet runner output use **both** `--verbosity 0` and
 
 ## Integration with Orionis
 
-`TestingProvider` binds `ITestingEngine` as a singleton and pins the `Test` facade at boot. The `reactor test` command resolves that engine, applies command-line overrides, runs it, and derives the process status from the returned structured results.
+`TestingProvider` binds `ITestingEngine` as a singleton and pins the `Test` facade at boot. The `orionis tests` command resolves that engine, applies command-line overrides, runs it, and derives the process status from the returned structured results.
 
 For automated checks, distinguish Reactor's exit status from the
 [engine's result list](results-and-reference.md). For protocol assertions

@@ -4,7 +4,8 @@ Los tokens personales autentican clientes de API mediante `Authorization: Bearer
 Son credenciales opacas respaldadas por registros SQL, con vencimiento opcional
 y revocación. Trata el valor devuelto como una cadena completa. La API pública
 carece de claims JWT, intercambio de refresh tokens y un formato para que el
-cliente descomponga el token.
+cliente descomponga el token. Esto describe la API de PAT; el
+[servicio JWT](jwt.md) proporciona access firmado y refresh rotativo por separado.
 
 ## Emitir una credencial
 

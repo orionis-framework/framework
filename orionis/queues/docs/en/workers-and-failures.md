@@ -4,13 +4,13 @@
 
 ## Consume durable work
 
-To prepare all configured SQL queue tables and failed-job storage before starting workers, run `python reactor queue:migrate`; see [backend configuration](drivers-and-configuration.md#prepare-queue-tables). Lazy table creation remains supported.
+To prepare all configured SQL queue tables and failed-job storage before starting workers, run `orionis queue:migrate`; see [backend configuration](drivers-and-configuration.md#prepare-queue-tables). Lazy table creation remains supported.
 
 Start a worker from the application root with the same code version and configuration as the producer:
 
 ```shell
-python reactor queue:work database --queue high,default --concurrency 4
-python reactor queue:work database --queue reports --stop-when-empty --max-jobs 100
+orionis queue:work database --queue high,default --concurrency 4
+orionis queue:work database --queue reports --stop-when-empty --max-jobs 100
 ```
 
 Queues are checked in priority order; a continuous `high` stream can delay `default`. Each worker owns consumers up to its concurrency, and each execution receives an isolated DI scope. `--max-jobs` counts processed reservations, including failed attempts and retries, rather than only unique completed jobs.
@@ -64,9 +64,9 @@ Inspect `id`, `attempts`, `queue`, `connection`, `finished`, and `failure`. Anot
 ## Inspect and recover failures
 
 ```shell
-python reactor queue:failed
-python reactor queue:retry failure-id
-python reactor queue:forget failure-id
+orionis queue:failed
+orionis queue:retry failure-id
+orionis queue:forget failure-id
 ```
 
 Original payloads are stored with exception details and tracebacks. Protect this storage: it can contain sensitive business data. `await Queue.failed()` returns a repository providing async `all()`, `find(id)`, and `forget(id)`. `await Queue.retryFailed(id)` pushes the envelope through its original connection and removes the failure record **after** successful push; it preserves job identity and resets backend attempts. Expired original deadlines prevent retry; failed pushes retain the failure record.

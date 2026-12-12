@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.contracts.service_provider``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -8,7 +10,7 @@ from orionis.test import TestCase
 
 
 class _ConcreteProvider(IServiceProvider):
-    """Minimal IServiceProvider implementation for structural tests."""
+    """Provide a minimal IServiceProvider implementation for structural tests."""
 
     def register(self) -> None:
         """Skip registration; the stub binds nothing.
@@ -30,6 +32,8 @@ class _ConcreteProvider(IServiceProvider):
 
 
 class TestIServiceProvider(TestCase):
+    """Test ``IServiceProvider``."""
+
     def testContractIsAnAbstractBaseClass(self) -> None:
         """
         Declare IServiceProvider as an ABC that cannot be instantiated.

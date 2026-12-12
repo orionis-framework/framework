@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``SeederRunner``."""
+
 import asyncio
 import tempfile
 from pathlib import Path
@@ -228,7 +230,7 @@ class _NestedTransaction(Seeder):
 
 
 class _SeedLabel:
-    """Value supplied by the test application container."""
+    """Provide a value supplied by the test application container."""
 
     __slots__ = ("value",)
 
@@ -322,6 +324,10 @@ class TestSeederRunner(TestCase):
         ----------
         seeders : dict
             Classes keyed by persisted names.
+
+        Returns
+        -------
+        None
         """
         self._runner._SeederRunner__discovered_cache = dict(
             sorted(
@@ -504,6 +510,10 @@ class TestSeederRunner(TestCase):
                 SQLAlchemy event arguments unused by this observer.
             statement : str
                 SQL about to execute on the competing connection.
+
+            Returns
+            -------
+            None
             """
             if statement == "BEGIN IMMEDIATE":
                 attempted.set()

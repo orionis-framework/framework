@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Cold-import probes execute only the current interpreter and fixed code.
+"""Exercise rules import policy."""
+
 import json
 import subprocess
 import sys
@@ -13,7 +15,12 @@ class TestRulesImportPolicy(TestCase):
     """Exercise schema rule imports in isolated interpreters."""
 
     def testExportedRuleAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve each distinct public constructor and validation method."""
+        """Resolve each distinct public constructor and validation method.
+
+        Returns
+        -------
+        None
+        """
         inspected = set()
         for name in rules.__all__:
             rule = getattr(rules, name)

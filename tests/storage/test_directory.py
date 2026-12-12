@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.directory``."""
+
 from orionis.storage.contracts.directory import IDirectory
 from orionis.storage.contracts.file import IFile
 from orionis.storage.directory import Directory
@@ -10,6 +12,8 @@ from orionis.test import TestCase
 
 
 class TestDirectoryPath(TestCase):
+    """Test directory path."""
+
     def setUp(self) -> None:
         """Build a fresh memory driver before each test.
 
@@ -74,6 +78,8 @@ class TestDirectoryPath(TestCase):
 
 
 class TestDirectoryLifecycle(TestCase):
+    """Test directory lifecycle."""
+
     def setUp(self) -> None:
         """Build a disk over a fresh memory driver before each test.
 
@@ -143,6 +149,8 @@ class TestDirectoryLifecycle(TestCase):
 
 
 class TestDirectoryListing(TestCase):
+    """Test directory listing."""
+
     def setUp(self) -> None:
         """Build a disk over a fresh memory driver before each test.
 

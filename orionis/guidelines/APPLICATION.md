@@ -84,8 +84,9 @@ scope and keep them out of process-wide singletons. See
 ## Verify in the consuming project
 
 Run the affected checks in the project's own environment. Run application-aware
-`orionis.test.TestCase` cases through `orionis test` or the project's `reactor
-test` entry point so the runner starts the application. Inspect the test
+`orionis.test.TestCase` cases through `uv run orionis tests` from the project
+root so the runner starts the application. If the application registered its
+own `tests` command, use `uv run orionis test` for the built-in runner. Inspect the test
 configuration and fixtures before running cases that access services. An
 isolated test loop can still share application services and database state.
 Use fixtures whose data and cleanup the test owns.

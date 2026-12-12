@@ -1,5 +1,7 @@
 # ruff: noqa: PERF401, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise body limits."""
+
 from dataclasses import fields
 from inspect import signature
 from typing import TYPE_CHECKING

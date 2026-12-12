@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 # Schema annotations resolve metadata imports at runtime.
+"""Exercise ``orionis.schemas.rules.empty``."""
+
 from array import array
 from collections import deque
 from decimal import Decimal
@@ -106,10 +108,14 @@ def _present_values() -> tuple[object, ...]:
 
 
 class _EmptyValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: Field[object, Empty()]
 
 
 class _PresentValue(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: Field[object, NoEmpty()]
 
 
@@ -117,7 +123,12 @@ class TestEmptyRules(TestCase):
     """Keep emptiness predicates complementary and independent of truthiness."""
 
     async def testEmptyAcceptsEveryEmptyCategory(self) -> None:
-        """Accept None, blanks, zero, False and zero-length containers."""
+        """Accept None, blanks, zero, False and zero-length containers.
+
+        Returns
+        -------
+        None
+        """
         rule = Empty()
         for value in _empty_values():
             with self.subTest(value=value):
@@ -125,7 +136,12 @@ class TestEmptyRules(TestCase):
                 self.assertIs(await rule.enforce("value", value, _OWNER), True)
 
     async def testEmptyRejectsEveryPresentCategory(self) -> None:
-        """Reject populated values without recursively inspecting their contents."""
+        """Reject populated values without recursively inspecting their contents.
+
+        Returns
+        -------
+        None
+        """
         rule = Empty()
         for value in _present_values():
             with self.subTest(value=value):
@@ -133,7 +149,12 @@ class TestEmptyRules(TestCase):
                 self.assertIs(await rule.enforce("value", value, _OWNER), False)
 
     async def testNoEmptyIsTheExactInverse(self) -> None:
-        """Return the opposite result for every supported input category."""
+        """Return the opposite result for every supported input category.
+
+        Returns
+        -------
+        None
+        """
         empty = Empty()
         no_empty = NoEmpty()
         for value in (*_empty_values(), *_present_values()):
@@ -145,11 +166,23 @@ class TestEmptyRules(TestCase):
                 )
 
     async def testSizedValuesDoNotEvaluateAmbiguousTruthiness(self) -> None:
-        """Check array-like lengths without coercing the container to bool."""
+        """Check array-like lengths without coercing the container to bool.
+
+        Returns
+        -------
+        None
+        """
 
         class AmbiguousList(list[object]):
+            """Derive ``AmbiguousList`` from ``list[object]``."""
+
             def __bool__(self) -> bool:
-                """Reject attempts to evaluate container truthiness."""
+                """Reject attempts to evaluate container truthiness.
+
+                Raises
+                ------
+                AssertionError
+                """
                 error_msg = "Container truthiness must not be evaluated."
                 raise AssertionError(error_msg)
 
@@ -164,7 +197,12 @@ class TestEmptyRules(TestCase):
             )
 
     async def testIteratorsAreNotConsumed(self) -> None:
-        """Leave unsized iterators present without probing their contents."""
+        """Leave unsized iterators present without probing their contents.
+
+        Returns
+        -------
+        None
+        """
         for values in ([], [0]):
             iterator = iter(values)
             self.assertFalse(await Empty().enforce("value", iterator, _OWNER))
@@ -172,7 +210,12 @@ class TestEmptyRules(TestCase):
             self.assertEqual(list(iterator), values)
 
     async def testUploadedFilesUseTheirByteSize(self) -> None:
-        """Recognize empty and disk-backed uploads without changing the file."""
+        """Recognize empty and disk-backed uploads without changing the file.
+
+        Returns
+        -------
+        None
+        """
         upload = UploadedFile(
             "payload.bin",
             "application/octet-stream",
@@ -190,10 +233,20 @@ class TestEmptyRules(TestCase):
             upload.close()
 
     async def testFileContentsAreNeverRead(self) -> None:
-        """Use upload metadata without invoking even a failing file reader."""
+        """Use upload metadata without invoking even a failing file reader.
+
+        Returns
+        -------
+        None
+        """
 
         def read() -> bytes:
-            """Reject unexpected reads while checking upload emptiness."""
+            """Reject unexpected reads while checking upload emptiness.
+
+            Raises
+            ------
+            AssertionError
+            """
             error_msg = "Emptiness checks must not read uploaded files."
             raise AssertionError(error_msg)
 
@@ -213,7 +266,12 @@ class TestEmptyRules(TestCase):
             )
 
     async def testDefaultFailureCodesAndMessages(self) -> None:
-        """Expose distinct stable codes through the shared rule interface."""
+        """Expose distinct stable codes through the shared rule interface.
+
+        Returns
+        -------
+        None
+        """
         for rule, value, code, message in (
             (Empty(), "text", "empty", "Value must be empty."),
             (NoEmpty(), None, "no_empty", "Value must not be empty."),
@@ -227,7 +285,12 @@ class TestEmptyRules(TestCase):
         self.assertIsNone(await NoEmpty().validate("value", "text", _OWNER))
 
     async def testCustomMessagesAndKeywordArgumentsArePreserved(self) -> None:
-        """Keep message overrides and the public enforcement signature."""
+        """Keep message overrides and the public enforcement signature.
+
+        Returns
+        -------
+        None
+        """
         empty = Empty(message="Leave this blank.")
         no_empty = NoEmpty(message="Provide a value.")
         self.assertTrue(
@@ -252,7 +315,12 @@ class TestEmptyRules(TestCase):
         self.assertEqual(present_failure.rule, "no_empty")
 
     def testBothPublicCatalogsExportTheSameRules(self) -> None:
-        """Expose the rule classes through lazy and constraints imports."""
+        """Expose the rule classes through lazy and constraints imports.
+
+        Returns
+        -------
+        None
+        """
         for name, rule in (("Empty", Empty), ("NoEmpty", NoEmpty)):
             self.assertIn(name, rules_module.__all__)
             self.assertIn(name, constraints_module.__all__)
@@ -260,7 +328,12 @@ class TestEmptyRules(TestCase):
             self.assertIs(getattr(constraints_module, name), rule)
 
     async def testValidatorAppliesBothRulesToTypedObjectValues(self) -> None:
-        """Apply the agreed scalar and collection semantics through schemas."""
+        """Apply the agreed scalar and collection semantics through schemas.
+
+        Returns
+        -------
+        None
+        """
         for value in (None, " ", "\t", [], {}, 0, False):
             with self.subTest(value=value):
                 result = await Validator.validate({"value": value}, _EmptyValue)
@@ -287,9 +360,16 @@ class TestEmptyRules(TestCase):
                 self.assertEqual(caught.exception.failure.rule, "empty")
 
     async def testNullableFieldsStillRunTheRules(self) -> None:
-        """Reject None with NoEmpty even when its declared type allows null."""
+        """Reject None with NoEmpty even when its declared type allows null.
+
+        Returns
+        -------
+        None
+        """
 
         class NullableValue(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[str | None, NoEmpty()]
 
         with self.assertRaises(ValidationException) as caught:
@@ -299,13 +379,20 @@ class TestEmptyRules(TestCase):
         self.assertEqual(result.value, "text")
 
     async def testMissingFieldsAndWrongTypesRemainStructuralErrors(self) -> None:
-        """Do not let emptiness checks bypass required fields or declared types."""
+        """Do not let emptiness checks bypass required fields or declared types.
+
+        Returns
+        -------
+        None
+        """
         for schema in (_EmptyValue, _PresentValue):
             with self.assertRaises(ValidationException) as caught:
                 await Validator.validate({}, schema)
             self.assertEqual(caught.exception.failure.rule, "missing")
 
         class IntegerValue(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[int, Empty()]
 
         with self.assertRaises(ValidationException) as caught:
@@ -313,12 +400,21 @@ class TestEmptyRules(TestCase):
         self.assertEqual(caught.exception.failure.rule, "type")
 
     async def testNestedAndSiblingFailuresKeepTheirMessagesAndPaths(self) -> None:
-        """Run both rules on normal and partial conversion error paths."""
+        """Run both rules on normal and partial conversion error paths.
+
+        Returns
+        -------
+        None
+        """
 
         class Child(Schema, rename="camel"):
+            """Declare ``display_name`` as a schema field."""
+
             display_name: Field[str, NoEmpty(message="Name required.")]
 
         class Batch(Schema):
+            """Declare ``children``, ``reserved`` and ``other`` as schema fields."""
+
             children: list[Child]
             reserved: Field[list[int], Empty(message="Leave empty.")]
             other: int
@@ -366,12 +462,21 @@ class TestEmptyRules(TestCase):
         self.assertEqual(result.children[0].display_name, " Ada ")
 
     async def testCoercionPrecedesEmptinessRules(self) -> None:
-        """Check numeric zero after casting without treating the string as zero."""
+        """Check numeric zero after casting without treating the string as zero.
+
+        Returns
+        -------
+        None
+        """
 
         class EmptyCount(Schema):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: Field[int, Coerce(), Empty()]
 
         class RequiredCount(Schema):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: Field[int, Coerce(), NoEmpty()]
 
         self.assertEqual(
@@ -391,9 +496,16 @@ class TestEmptyRules(TestCase):
         )
 
     async def testCombiningBothRulesFailsExactlyOneCheck(self) -> None:
-        """Keep the rules exact opposites when declared on the same field."""
+        """Keep the rules exact opposites when declared on the same field.
+
+        Returns
+        -------
+        None
+        """
 
         class OppositeRules(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[object, Empty(), NoEmpty()]
 
         for value, code in ((None, "no_empty"), ("text", "empty")):

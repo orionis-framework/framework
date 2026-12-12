@@ -79,7 +79,11 @@ async def reset_password(
 The broker hashes before opening the transaction. In the transaction it consumes
 the token, conditionally replaces the same identity's previous password hash,
 clears `remember_token` if mapped, and revokes personal tokens if the model
-implements `IAuthorizable`. It reads the updated identity before committing and
+implements `IAuthorizable`. On a configured JWT issuer, the same transaction
+revokes the owner's refresh families for its trust profile. Existing access JWTs
+can remain usable until expiry plus leeway. [JWT lifecycle](jwt.md)
+
+The broker reads the updated identity before committing and
 returns the freshly loaded model with the committed hash. If the account changes
 or disappears during the transaction, the broker rolls back and returns `None`.
 The reset reads and writes use the same gateway connection, even when the global
@@ -122,9 +126,10 @@ for link requests and keep link tokens and passwords out of logs and flashed inp
 
 ### Built-in registration and verification
 
-The built-in registration controller imports `app.models.user.User` and depends
-on the application's migrations, views, hashing and mail setup. Its transaction
-rolls back on failure, cancellation or a model persistence veto. Ordinary
+The built-in registration controller resolves the ORM model in `auth.identity.model`
+when it handles a registration or verification. The default is `app.models.user.User`.
+It uses the application's migrations, views, hashing and mail setup. Its transaction
+runs on the model's connection and rolls back on failure, cancellation or a model persistence veto. Ordinary
 failures go to the failure runtime and render a generic form error. If `User`
 uses the `MustVerifyEmail` marker, the controller writes the new identity as
 inactive and sends verification after commit. The marker is importable from

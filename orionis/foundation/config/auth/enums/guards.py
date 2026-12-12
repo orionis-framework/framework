@@ -15,12 +15,10 @@ class Guards(StrEnum):
         Guard resolving the identity from the HTTP session.
     TOKEN : str
         Guard resolving the identity from a personal access token.
-
-    Returns
-    -------
-    orionis.foundation.config.auth.enums.Guards
-        An enumeration member representing an authentication guard.
+    JWT : str
+        Guard validating a signed, short-lived JWT access credential.
     """
 
     SESSION = "session"
     TOKEN = "token"
+    JWT = "jwt"

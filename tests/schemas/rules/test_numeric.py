@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise numeric."""
+
 from decimal import Decimal
 from types import SimpleNamespace
 from orionis.schemas.rules.between import Between
@@ -17,6 +19,8 @@ _OWNER = object()
 
 
 class TestBetween(TestCase):
+    """Test ``Between``."""
+
     async def testNumbersAreComparedByMagnitude(self) -> None:
         """Return True when a number falls inside the inclusive range.
 
@@ -90,6 +94,8 @@ class TestBetween(TestCase):
 
 
 class TestGreaterThanOrEqualField(TestCase):
+    """Test ``GreaterThanOrEqualField``."""
+
     async def testValueAboveOrEqualSiblingPasses(self) -> None:
         """Return True when the value reaches the compared field.
 
@@ -149,6 +155,8 @@ class TestGreaterThanOrEqualField(TestCase):
 
 
 class TestLessThanOrEqualField(TestCase):
+    """Test ``LessThanOrEqualField``."""
+
     async def testValueBelowOrEqualSiblingPasses(self) -> None:
         """Return True when the value stays under the compared field.
 
@@ -192,6 +200,8 @@ class TestLessThanOrEqualField(TestCase):
 
 
 class TestDecimalPlaces(TestCase):
+    """Test ``DecimalPlaces``."""
+
     async def testExactNumberOfPlacesPasses(self) -> None:
         """Return True when the value carries exactly the required places.
 
@@ -280,6 +290,8 @@ class TestDecimalPlaces(TestCase):
 
 
 class TestInteger(TestCase):
+    """Test ``Integer``."""
+
     async def testWholeNumbersPass(self) -> None:
         """Return True for integers and for floats without a fraction.
 
@@ -324,6 +336,8 @@ class TestInteger(TestCase):
 
 
 class TestMaxDigits(TestCase):
+    """Test ``MaxDigits``."""
+
     async def testValuesWithinLimitPass(self) -> None:
         """Return True when the digit count stays within the limit.
 
@@ -382,6 +396,8 @@ class TestMaxDigits(TestCase):
 
 
 class TestDifferent(TestCase):
+    """Test ``Different``."""
+
     async def testDistinctValuePasses(self) -> None:
         """Return True when the value differs from every forbidden value.
 

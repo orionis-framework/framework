@@ -10,7 +10,17 @@ from operator import attrgetter
 from threading import BoundedSemaphore
 from typing import TYPE_CHECKING, cast
 import msgspec
+from orionis.auth.context.functions import current_auth_context
+from orionis.auth.exceptions import (
+    AuthenticationException,
+    AuthorizationException,
+    JwtAuthenticationException,
+    JwtRefreshException,
+    JwtRequestException,
+)
 from orionis.auth.middleware.resolve_identity import (
+    ResolveIdentityMiddleware,
+    ResolveJwtIdentityMiddleware,
     ResolveSessionIdentityMiddleware,
     ResolveTokenIdentityMiddleware,
 )
@@ -232,6 +242,7 @@ class KernelHTTP(IKernelHTTP):
     """Serve concurrent requests within one worker event loop."""
 
     __slots__ = (
+        "__api_guard",
         "__api_middleware",
         "__app",
         "__asgi_adapter",
@@ -246,6 +257,7 @@ class KernelHTTP(IKernelHTTP):
         "__fn_dispatch",
         "__health_path",
         "__hub_dispatch",
+        "__jwt_middleware",
         "__middleware_cache",
         "__printer_enabled",
         "__proxies",
@@ -326,14 +338,92 @@ class KernelHTTP(IKernelHTTP):
             if policy.monitor_disconnects
         )
 
-    async def boot(self) -> None:
-        """
-        Boot the HTTP kernel by initializing all core components.
+    async def __configureApiGuards(self) -> None:
+        """Validate API guard selection and build the optional JWT pipeline.
 
         Returns
         -------
         None
-            Boot the HTTP kernel by initializing all core components.
+            Store the default API guard and prepare any required JWT middleware.
+
+        Raises
+        ------
+        ValueError
+            If a guard is unknown, a route conflicts with its identity middleware,
+            or an API route requires JWT while JWT is disabled.
+        """
+        api_guard = self.__app.config("auth.api_guard")
+        if api_guard is None:
+            api_guard = "token"
+        if not isinstance(api_guard, str) or api_guard not in ("token", "jwt"):
+            error_msg = "Unknown API authentication guard."
+            raise ValueError(error_msg)
+        self.__api_guard = api_guard
+        """Select the bearer guard for API routes that inherit the default."""
+        default_jwt = self.__app.config("auth.default") == "jwt"
+        jwt_required = api_guard == "jwt"
+        for route in self.__routes.allRoutes():
+            if self.__validateRouteGuard(route, default_jwt=default_jwt):
+                jwt_required = True
+        if jwt_required and self.__app.config("auth.jwt.enabled") is not True:
+            error_msg = "JWT API routes require auth.jwt.enabled."
+            raise ValueError(error_msg)
+        self.__jwt_middleware: tuple = (
+            (await self.__app.build(ResolveJwtIdentityMiddleware),)
+            if jwt_required else ()
+        )
+        """Hold the identity middleware for routes that select JWT."""
+
+    def __validateRouteGuard(self, route: CompiledRoute, *, default_jwt: bool) -> bool:
+        """Check that each HTTP identity resolver agrees with the route's guard.
+
+        Parameters
+        ----------
+        route : orionis.http.routes.entities.compiled_route.CompiledRoute
+            Compiled route with its middleware in execution order.
+        default_jwt : bool
+            Whether an unpinned resolver on a public route starts with JWT.
+
+        Returns
+        -------
+        bool
+            Whether the route requires the JWT identity pipeline.
+
+        Raises
+        ------
+        ValueError
+            If a resolver would switch the route into or out of JWT authentication.
+        """
+        if route.protocol is not RouteProtocol.HTTP:
+            return False
+        jwt_route = (
+            not route.public and route.kind == "api"
+            and (route.auth_guard or self.__api_guard) == "jwt"
+        )
+        # Public routes start without a context. Unpinned resolvers then
+        # reuse the guard established by the preceding resolver.
+        resolves_jwt = jwt_route or (route.public and default_jwt)
+        for middleware in route.compiled_middlewares:
+            if not issubclass(middleware, ResolveIdentityMiddleware):
+                continue
+            if middleware.guard is not None:
+                resolves_jwt = middleware.guard == "jwt"
+            if resolves_jwt != jwt_route:
+                error_msg = (
+                    f"Authentication middleware on {route.path} conflicts with "
+                    "the selected guard. JWT requires a non-public HTTP API route."
+                )
+                raise ValueError(error_msg)
+        return jwt_route
+
+    async def boot(self) -> None:
+        """
+        Prepare route dispatch, identity resolution, and transport adapters.
+
+        Returns
+        -------
+        None
+            Initialize the worker once before it accepts requests.
         """
         # Prevent redundant initialization on repeated calls.
         if self.__boot:
@@ -343,6 +433,7 @@ class KernelHTTP(IKernelHTTP):
         self.__routeResolve(
             route_loader=await self.__app.build(RouteLoader),
         )
+        await self.__configureApiGuards()
 
         # Eagerly import all handler modules and build int-keyed dispatch tables.
         await self.__preloadHandlers()
@@ -376,9 +467,7 @@ class KernelHTTP(IKernelHTTP):
         self.__api_middleware: tuple = (
             await self.__app.build(ResolveTokenIdentityMiddleware),
         )
-        """
-        API identity resolution uses Bearer credentials without starting a session.
-        """
+        """Resolve a personal access token for API routes using the token guard."""
 
         # Protocol-level response adapters for RSGI and ASGI transports.
         self.__rsgi_adapter = await self.__app.build(RSGIResponseAdapter)
@@ -823,9 +912,9 @@ class KernelHTTP(IKernelHTTP):
         """
         Establish the web or API context before running route middleware.
 
-        Web routes restore the session, validate CSRF, and resolve the session
-        identity. API routes resolve only the token identity. Both allow guests;
-        access restrictions belong to the application's route middleware.
+        Web routes restore the session and enforce CSRF checks. API routes use
+        their selected bearer guard. Public routes skip automatic identity setup.
+        Route middleware can require authentication for any of these profiles.
 
         Parameters
         ----------
@@ -847,7 +936,10 @@ class KernelHTTP(IKernelHTTP):
             instances = self.__web_middleware
             terminal = self.__webTerminal
         else:
-            instances = self.__api_middleware
+            selected = resolved_route.route.auth_guard or self.__api_guard
+            instances = (
+                self.__jwt_middleware if selected == "jwt" else self.__api_middleware
+            )
             terminal = self.__requestLayer
 
         if not instances:
@@ -1135,7 +1227,13 @@ class KernelHTTP(IKernelHTTP):
                 ValidationException,
                 RouteNotFound,
                 MethodNotAllowed,
+                JwtAuthenticationException,
+                JwtRequestException,
+                JwtRefreshException,
             ),
+        ) or (
+            isinstance(exc, (AuthenticationException, AuthorizationException))
+            and current_auth_context().guard == "jwt"
         )
         classifier = getattr(policy, "isExpectedFailure", None)
         if not expected and classifier is not None:

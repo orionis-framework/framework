@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.view.provider``."""
+
 import inspect
 from orionis.container.providers.service_provider import ServiceProvider
 from orionis.test import TestCase
@@ -54,7 +56,7 @@ _EXPECTED_FILTERS: frozenset[str] = frozenset({"json", "markdown"})
 
 
 class _StubEnvironment:
-    """View environment double recording every registration it receives."""
+    """Provide a view environment double recording every registration it receives."""
 
     __slots__ = ("extensions", "filters", "globals")
 
@@ -125,7 +127,7 @@ class _StubEnvironment:
 
 
 class _StubApp:
-    """Application double capturing bindings and resolving the environment."""
+    """Capture bindings and resolve the test environment."""
 
     __slots__ = ("environment", "resolved", "singletons")
 
@@ -199,7 +201,7 @@ class _StubApp:
 
 
 class _StubViewFacade:
-    """View facade double counting how many times it was pinned."""
+    """Provide a view facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -227,6 +229,8 @@ class _StubViewFacade:
 
 
 class TestViewServiceProviderDefinition(TestCase):
+    """Test view service provider definition."""
+
     def testInheritsServiceProvider(self) -> None:
         """
         Verify ViewServiceProvider extends the base service provider.
@@ -274,6 +278,8 @@ class TestViewServiceProviderDefinition(TestCase):
 
 
 class TestViewServiceProviderRegister(TestCase):
+    """Test view service provider register."""
+
     def testRegisterBindsTheRequiredSingletonsInOrder(self) -> None:
         """
         Bind exactly the three required view services in dependency order.
@@ -298,6 +304,8 @@ class TestViewServiceProviderRegister(TestCase):
 
 
 class TestViewServiceProviderBoot(TestCase):
+    """Test view service provider boot."""
+
     def setUp(self) -> None:
         """
         Replace the view facade with a double before each test.

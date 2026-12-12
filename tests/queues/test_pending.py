@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.pending``."""
+
 import asyncio
 from typing import TYPE_CHECKING
 from orionis.queues.exceptions import QueueConfigurationError, QueueDispatchError
@@ -76,6 +78,8 @@ async def await_pending(pending: PendingDispatch) -> str:
 
 
 class TestPendingDispatch(TestCase):
+    """Test ``PendingDispatch``."""
+
     async def testDeferredFluentSelectionAndRepeatedAwait(self) -> None:
         """Submit once after fluent selection even with concurrent awaiters.
 

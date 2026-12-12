@@ -18,7 +18,12 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
     """Exercise both execution styles with a real application handler."""
 
     async def testCancelledCleanupFailureRetainsCancellation(self) -> None:
-        """Report a failed awaitable cleanup once without replacing cancellation."""
+        """Report a failed awaitable cleanup once without replacing cancellation.
+
+        Returns
+        -------
+        None
+        """
         loop = asyncio.get_running_loop()
         awaited = []
 
@@ -106,7 +111,12 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
                 self.assertEqual(handler.failures[0][1].phase, "cancelled_cleanup")
 
     async def testCancelledSyncTaskDrainsItsLateFailure(self) -> None:
-        """Retain cancellation while observing a worker failure after cancellation."""
+        """Retain cancellation while observing a worker failure after cancellation.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         started, release = asyncio.Event(), threading.Event()
@@ -141,7 +151,12 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testOriginalFailureReachesHandlerAndIsReraisedOnce(self) -> None:
-        """Verify original failure reaches handler and is reraised once."""
+        """Verify original failure reaches handler and is reraised once.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         error = ValueError("background original")
@@ -168,7 +183,12 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         log.error.assert_not_called()
 
     async def testInactiveBrokenLoggerCannotReplaceTheOriginal(self) -> None:
-        """Verify inactive broken logger cannot replace the original."""
+        """Verify inactive broken logger cannot replace the original.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("background original")
 
         async def fail() -> None:
@@ -189,13 +209,23 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         self.assertIs(caught.exception, error)
 
     async def testSyncTaskCarriesRuntimeIntoRecoveredServiceErrors(self) -> None:
-        """Verify sync task carries runtime into recovered service errors."""
+        """Verify sync task carries runtime into recovered service errors.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         error = OSError("recovered thread failure")
 
         def recovered() -> None:
-            """Report a recovered service error from the inherited worker context."""
+            """Report a recovered service error from the inherited worker context.
+
+            Returns
+            -------
+            None
+            """
             capture_nowait(error, flow="storage", phase="read")
 
         with operation(app), patch("orionis.background.task.Log", MagicMock()):
@@ -204,13 +234,23 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testSuccessDoesNotInvokeTheFailureHandler(self) -> None:
-        """Verify success does not invoke the failure handler."""
+        """Verify success does not invoke the failure handler.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         calls = []
 
         async def succeed() -> None:
-            """Record successful execution without reporting a failure."""
+            """Record successful execution without reporting a failure.
+
+            Returns
+            -------
+            None
+            """
             calls.append(1)
 
         with operation(app), patch("orionis.background.task.Log", MagicMock()):

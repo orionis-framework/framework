@@ -1,11 +1,15 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.config.validation``."""
+
 from enum import Enum
 from orionis.foundation.config.validation import normalize_enum
 from orionis.test import TestCase
 
 
 class _Mode(Enum):
+    """Derive ``_Mode`` from ``Enum``."""
+
     PRIMARY = "fast-mode"
     ALIAS = PRIMARY
     FAST_MODE = "other"

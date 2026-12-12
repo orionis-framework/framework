@@ -1,12 +1,14 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise stringable conditionals."""
+
 from orionis.support.types.stringable import Stringable
 from orionis.test import TestCase
 
 
 class TestStringableConditionals(TestCase):
-    """Unit tests for Stringable conditional (when*) callback methods."""
+    """Test Stringable conditional (when*) callback methods."""
 
     # ------------------------------------------------------------------- when
 

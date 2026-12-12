@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.contracts.suffix_resolver``."""
+
 import inspect
 from abc import ABC
 from orionis.logging.contracts.suffix_resolver import SuffixResolver
@@ -24,7 +26,7 @@ _SHIPPED_RESOLVERS = (
 
 
 class _IncompleteResolver(SuffixResolver):
-    """Resolver implementing a single member of the contract on purpose."""
+    """Provide a resolver implementing a single member of the contract on purpose."""
 
     __slots__ = ()
 
@@ -34,17 +36,17 @@ class _IncompleteResolver(SuffixResolver):
         Parameters
         ----------
         _dt : object
-            Value supplied for ``_dt``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "suffix"
 
 
 class TestSuffixResolverContract(TestCase):
+    """Test suffix resolver contract."""
+
     def testIsAnAbstractContract(self) -> None:
         """Expose the rotation contract as a non instantiable abstraction.
 

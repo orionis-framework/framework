@@ -239,8 +239,8 @@ Las pruebas de contrato pueden usar un transporte en memoria. Las de TLS, reutil
 Ejecuta las comprobaciones desde la raíz del repositorio. La suite focal usa el mismo punto de entrada que la CI. [Workflow del framework](../../../../../.github/workflows/test.yml) · [Runner de suites](../../../../../.github/scripts/run_tests.py).
 
 ```sh
-uv run python -B reactor test --start-dir=tests/http/client --file-pattern="test_*.py"
-uv run python -B reactor test --start-dir=tests/foundation --file-pattern="test_*.py"
+uv run orionis tests --start-dir=tests/http/client --file-pattern="test_*.py"
+uv run orionis tests --start-dir=tests/foundation --file-pattern="test_*.py"
 uv run ruff check ./orionis/ --statistics
 uv run python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
 uv build

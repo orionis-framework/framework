@@ -1,6 +1,8 @@
 # ruff: noqa: ANN401, ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Preserve dynamic application configuration and hasher override signatures.
+"""Exercise identity and session."""
+
 import inspect
 import threading
 from types import SimpleNamespace
@@ -25,7 +27,7 @@ _HASH_OPTIONS: dict[str, int] = {"memory": 32, "threads": 1, "time": 1}
 
 
 class Account(Model, Authenticatable, Authorizable):
-    """Identity model used by the tests in this module."""
+    """Provide an identity model used by the tests in this module."""
 
     table = "accounts"
     timestamps = False
@@ -37,7 +39,7 @@ class Account(Model, Authenticatable, Authorizable):
 
 
 class _StubApp:
-    """Application stub exposing the database and auth configuration."""
+    """Provide an application stub exposing the database and auth configuration."""
 
     def __init__(self, config: dict[str, Any]) -> None:
         """Store the configuration tree the stub answers from.
@@ -45,7 +47,6 @@ class _StubApp:
         Parameters
         ----------
         config : dict[str, Any]
-            Value supplied for ``config``.
 
         Returns
         -------
@@ -60,12 +61,10 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
-            Value supplied for ``key``.
 
         Returns
         -------
         Any
-            Value produced by the helper.
         """
         if key is None:
             return self._config
@@ -90,7 +89,6 @@ def build_app(**auth: object) -> _StubApp:
     Returns
     -------
     _StubApp
-        Value produced by the helper.
     """
     identity = {
         "model": f"{__name__}.Account",
@@ -128,7 +126,6 @@ def accounts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": BigInteger().primary().autoIncrement(),
@@ -147,12 +144,10 @@ def fake_request(session: Session | None) -> SimpleNamespace:
     Parameters
     ----------
     session : Session | None
-        Value supplied for ``session``.
 
     Returns
     -------
     SimpleNamespace
-        Value produced by the helper.
     """
     state = SimpleNamespace()
     if session is not None:
@@ -161,7 +156,7 @@ def fake_request(session: Session | None) -> SimpleNamespace:
 
 
 class _RecordingHasher:
-    """Hashing double recording every call made by the provider."""
+    """Provide a hashing double recording every call made by the provider."""
 
     __slots__ = ("checked", "hashed")
 
@@ -182,14 +177,12 @@ class _RecordingHasher:
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         **_ : object
             Arguments forwarded to the wrapped callable.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         self.hashed.append(value)
         return f"hashed:{value}"
@@ -200,21 +193,18 @@ class _RecordingHasher:
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         hashed : str
-            Value supplied for ``hashed``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.checked.append((value, hashed))
         return hashed == f"hashed:{value}"
 
 
 class _ThreadRecordingArgon2(Argon2Hasher):
-    """Argon2 driver recording the thread that burns the hashing cost."""
+    """Record which thread performs Argon2 hashing."""
 
     __slots__ = ("thread_ids",)
 
@@ -235,14 +225,11 @@ class _ThreadRecordingArgon2(Argon2Hasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         hashed : str
-            Value supplied for ``hashed``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)
@@ -259,14 +246,7 @@ class _InputRejectingHasher(_RecordingHasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         hashed : str
-            Value supplied for ``hashed``.
-
-        Returns
-        -------
-        bool
-            Value produced by the helper.
 
         Raises
         ------
@@ -801,7 +781,7 @@ class TestSessionGuard(TestCase):
         self.assertEqual(session.get("cart"), ["book"])
 
     def testLoginRejectsAnUnsavedIdentity(self) -> None:
-        """Never authenticate a model whose primary key has not been assigned.
+        """Do not authenticate a model whose primary key has not been assigned.
 
         Returns
         -------

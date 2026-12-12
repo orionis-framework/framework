@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.reactor_provider``."""
+
 import inspect
 from orionis.console import reactor_provider as provider_module
 from orionis.console.core.contracts.reactor import IReactor
@@ -16,7 +18,7 @@ _REACTOR_ALIAS = "x-orionis-IReactor"
 
 
 class _StubApp:
-    """Application double capturing every binding it receives."""
+    """Provide an application double capturing every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -56,7 +58,7 @@ class _StubApp:
 
 
 class _StubReactorFacade:
-    """Facade double counting how many times it was pinned."""
+    """Provide a facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -82,6 +84,8 @@ class _StubReactorFacade:
 
 
 class TestReactorProviderDefinition(TestCase):
+    """Test reactor provider definition."""
+
     def testInheritsTheServiceProviderBase(self) -> None:
         """Extend the base ServiceProvider class.
 
@@ -147,6 +151,8 @@ class TestReactorProviderDefinition(TestCase):
 
 
 class TestReactorProviderRegister(TestCase):
+    """Test reactor provider register."""
+
     def testBindsTheReactorContractAsASingleton(self) -> None:
         """Bind IReactor to the concrete Reactor implementation.
 
@@ -178,6 +184,8 @@ class TestReactorProviderRegister(TestCase):
 
 
 class TestReactorProviderBoot(TestCase):
+    """Test reactor provider boot."""
+
     def setUp(self) -> None:
         """Replace the Reactor facade with a double before each test.
 
@@ -187,7 +195,6 @@ class TestReactorProviderBoot(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._original_facade = provider_module.ReactorFacade
         self._facade = _StubReactorFacade()
@@ -202,7 +209,6 @@ class TestReactorProviderBoot(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         provider_module.ReactorFacade = self._original_facade
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.directory``."""
+
 from pathlib import Path
 from orionis.foundation.contracts.directory import IDirectory
 from orionis.foundation.core_paths import CORE_APP_PATHS

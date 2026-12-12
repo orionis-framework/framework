@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.routes.route_compiler``."""
+
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.route_compiler import RouteCompiler
 from orionis.test import TestCase
@@ -15,7 +17,6 @@ def _handler_a() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
@@ -25,7 +26,6 @@ def _handler_b() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
@@ -35,7 +35,6 @@ def _handler_c() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
@@ -51,20 +50,14 @@ def _make_route_dict(
     Parameters
     ----------
     method : str
-        Value supplied for ``method``.
     path : str
-        Value supplied for ``path``.
     handler : object
-        Value supplied for ``handler``.
     name : str | None
-        Value supplied for ``name``.
     kind : str
-        Value supplied for ``kind``.
 
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     if handler is None:
         handler = _handler_a
@@ -88,7 +81,7 @@ def _make_route_dict(
 
 
 class TestRouteCompilerCompilePath(TestCase):
-    """Unit tests for RouteCompiler.compilePath static method."""
+    """Test RouteCompiler.compilePath static method."""
 
     def testStaticPathReturnsIsStaticTrue(self) -> None:
         """Verify that a path without placeholders is classified as static.
@@ -207,7 +200,7 @@ class TestRouteCompilerCompilePath(TestCase):
 
 
 class TestRouteCompilerCompile(TestCase):
-    """Unit tests for RouteCompiler.compile."""
+    """Test RouteCompiler.compile."""
 
     def testCompileStaticRoute(self) -> None:
         """Verify that a static route is placed in the static bucket.

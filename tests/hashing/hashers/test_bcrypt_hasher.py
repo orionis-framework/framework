@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.hashers.bcrypt_hasher``."""
+
 import threading
 from typing import Self
 from orionis.hashing.contracts.hasher import IHasher
@@ -47,7 +49,6 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         rounds : int
-            Value supplied for ``rounds``.
 
         Returns
         -------
@@ -70,18 +71,13 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         rounds : int | None
-            Value supplied for ``rounds``.
         memory : int | None
-            Value supplied for ``memory``.
         threads : int | None
-            Value supplied for ``threads``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._make(value, rounds=rounds, memory=memory, threads=threads)
@@ -92,20 +88,19 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         hashed : str
-            Value supplied for ``hashed``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)
 
 
 class TestBcryptHasherLayout(TestCase):
+    """Test bcrypt hasher layout."""
+
     def testImplementsTheHasherContract(self: Self) -> None:
         """Register the driver as an implementation of the hashing contract.
 
@@ -145,6 +140,8 @@ class TestBcryptHasherLayout(TestCase):
 
 
 class TestBcryptHasherDefaults(TestCase):
+    """Test bcrypt hasher defaults."""
+
     def testDeclaresTheBoundsImposedByTheAlgorithm(self: Self) -> None:
         """Declare the cost range supported by bcrypt itself.
 
@@ -174,6 +171,8 @@ class TestBcryptHasherDefaults(TestCase):
 
 
 class TestBcryptHasherValidation(TestCase):
+    """Test bcrypt hasher validation."""
+
     def testRejectsACostBelowTheMinimum(self: Self) -> None:
         """Reject a cost factor under the bcrypt lower bound.
 
@@ -291,6 +290,8 @@ class TestBcryptHasherValidation(TestCase):
 
 
 class TestBcryptHasherBackend(TestCase):
+    """Test bcrypt hasher backend."""
+
     def testConstructionNeverTouchesTheBackend(self: Self) -> None:
         """Build the driver without importing its backend package.
 
@@ -401,6 +402,8 @@ class TestBcryptHasherBackend(TestCase):
 
 
 class TestBcryptHasherMake(TestCase):
+    """Test bcrypt hasher make."""
+
     async def testProducesABcryptHash(self: Self) -> None:
         """Produce a hash carrying the bcrypt prefix and cost factor.
 
@@ -468,6 +471,8 @@ class TestBcryptHasherMake(TestCase):
 
 
 class TestBcryptHasherCheck(TestCase):
+    """Test bcrypt hasher check."""
+
     async def testAcceptsTheOriginalValue(self: Self) -> None:
         """Accept the value the hash was produced from.
 
@@ -534,6 +539,8 @@ class TestBcryptHasherCheck(TestCase):
 
 
 class TestBcryptHasherNeedsRehash(TestCase):
+    """Test bcrypt hasher needs rehash."""
+
     async def testFreshHashIsUpToDate(self: Self) -> None:
         """Report a hash created with the current cost as up to date.
 
@@ -598,6 +605,8 @@ class TestBcryptHasherNeedsRehash(TestCase):
 
 
 class TestBcryptHasherConfiguration(TestCase):
+    """Test bcrypt hasher configuration."""
+
     def testSetRoundsReturnsTheSameInstance(self: Self) -> None:
         """Return the driver itself from the fluent setter.
 

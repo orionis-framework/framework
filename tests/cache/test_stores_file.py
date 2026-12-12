@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stores file."""
+
 from __future__ import annotations
 import asyncio
 import tempfile
@@ -12,6 +14,8 @@ from orionis.test import TestCase
 
 
 class TestFileCacheBackend(TestCase):
+    """Test ``FileCacheBackend``."""
+
     def setUp(self) -> None:
         """Create a temporary directory and a FileCacheBackend before each test.
 
@@ -475,6 +479,8 @@ class TestFileCacheBackend(TestCase):
 
 
 class TestFileCacheBackendConcurrency(TestCase):
+    """Test file cache backend concurrency."""
+
     def setUp(self) -> None:
         """Create a temporary directory and a FileCacheBackend before each test.
 
@@ -530,12 +536,10 @@ class TestFileCacheBackendConcurrency(TestCase):
             Parameters
             ----------
             index : int
-                Value supplied for ``index``.
 
             Returns
             -------
             bool
-                Value produced by the helper.
             """
             try:
                 return await self._backend.add("only-once", index)
@@ -625,6 +629,10 @@ class TestFileCacheBackendConcurrency(TestCase):
                 Staged file awaiting publication.
             file : Path
                 Final cache entry path.
+
+            Returns
+            -------
+            None
             """
             staged.set()
             if not resume.wait(timeout=5):

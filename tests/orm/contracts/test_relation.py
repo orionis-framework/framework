@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.contracts.relation``."""
+
 from orionis.orm.contracts.relation import IRelation
 from orionis.orm.relations.relation import Relation
 from orionis.test import TestCase

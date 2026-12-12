@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.routes.route_resolver``."""
+
 from operator import setitem
 from uuid import UUID
 from orionis.http.routes.exceptions.method_not_allowed import MethodNotAllowed
@@ -562,7 +564,6 @@ class TestInvalidRouteDefinitions(TestCase):
             Returns
             -------
             None
-                Completes the operation described above.
             """
 
         router = make_router()

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.concurrency``."""
+
 import asyncio
 import contextvars
 import inspect
@@ -35,13 +37,11 @@ class TestBoundedExecution(TestCase):
 
         @threaded
         def callback(value: str = "default") -> tuple:
-            """
-            Return the argument, request context and executing thread identifier.
+            """Return the argument, request context and executing thread identifier.
 
             Parameters
             ----------
             value : str
-                Value supplied for ``value``.
 
             Returns
             -------
@@ -59,7 +59,8 @@ class TestBoundedExecution(TestCase):
         self.assertNotEqual(caller, worker)
 
         class Dependency:
-            pass
+            """Provide the dependency injected into the threaded callback."""
+
 
         container.singleton(Dependency, Dependency)
 

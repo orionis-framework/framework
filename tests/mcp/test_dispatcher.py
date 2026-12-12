@@ -1,6 +1,8 @@
 # ruff: noqa: ANN201, ANN202, PT009, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Native handler injection and schema compilation evaluate these annotations.
+"""Exercise tool, prompt and resource dispatch on a native container."""
+
 import asyncio
 from orionis.container.container import Container
 from orionis.mcp.config import McpConfig
@@ -52,14 +54,20 @@ class _NonNegativeAsync(Rule):
 
 
 class _ValidatedValue(Schema):
+    """Require a value that passes asynchronous validation."""
+
     value: Field[int, _NonNegativeAsync()]
 
 
 class _ValidatedInput(_ValidatedValue):
+    """Apply the value rule to incoming tool arguments."""
+
     invalid_output: bool = False
 
 
 class _AsyncOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
+    """Return a value subject to asynchronous output validation."""
+
     name = "async-output"
 
     async def handle(self, payload: _ValidatedInput):
@@ -84,6 +92,8 @@ class _AsyncOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
 
 
 class _AsyncProtocolOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
+    """Wrap the output value in a protocol result."""
+
     name = "async-protocol-output"
 
     async def handle(self, payload: _ValidatedInput):
@@ -109,6 +119,8 @@ class _AsyncProtocolOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
 
 
 class _AsyncStreamingOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
+    """Stream typed output subject to asynchronous validation."""
+
     name = "async-streaming-output"
 
     async def handle(self, payload: _ValidatedInput):
@@ -133,12 +145,14 @@ class _AsyncStreamingOutputTool(Tool[_ValidatedInput, _ValidatedValue]):
 
 
 class _AsyncValidationServer(Server):
+    """Register tools that exercise asynchronous validation."""
+
     name = "Async Validation"
     tools = (_AsyncOutputTool, _AsyncProtocolOutputTool, _AsyncStreamingOutputTool)
 
 
 class _Repository:
-    """A trusted injectable dependency."""
+    """Supply a repository through native dependency injection."""
 
     __slots__ = ()
 
@@ -154,10 +168,14 @@ class _Repository:
 
 
 class _Input(Schema):
+    """Accept a location as a tool argument."""
+
     location: str
 
 
 class _Weather(Tool[_Input]):
+    """Resolve the weather response using an injected repository."""
+
     name = "weather"
 
     async def handle(self, payload: _Input, repository: _Repository):
@@ -179,6 +197,8 @@ class _Weather(Tool[_Input]):
 
 
 class _Hidden(_Weather):
+    """Control tool discovery through the registration hook."""
+
     name = "hidden"
 
     async def shouldRegister(self, request: McpRequest) -> bool:
@@ -198,6 +218,8 @@ class _Hidden(_Weather):
 
 
 class _Denied(_Weather):
+    """Reject calls through the tool authorization hook."""
+
     name = "denied"
 
     async def authorize(self) -> bool:
@@ -212,6 +234,8 @@ class _Denied(_Weather):
 
 
 class _Structured(Tool[_Input, list[int]]):
+    """Return a list as structured tool output."""
+
     name = "structured"
 
     async def handle(self, payload: _Input):
@@ -231,6 +255,8 @@ class _Structured(Tool[_Input, list[int]]):
 
 
 class _Stream(Tool):
+    """Produce a stream of tool responses."""
+
     name = "stream"
 
     async def handle(self):
@@ -247,6 +273,8 @@ class _Stream(Tool):
 
 
 class _Broken(Tool):
+    """Raise an error during tool execution."""
+
     name = "broken"
 
     async def handle(self):
@@ -255,13 +283,14 @@ class _Broken(Tool):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         message = "postgresql://secret-db/private/path.py"
         raise RuntimeError(message)
 
 
 class _Document(Resource):
+    """Expose a document at a fixed resource URI."""
+
     name = "document"
     uri = "docs://guide"
 
@@ -277,6 +306,8 @@ class _Document(Resource):
 
 
 class _Profile(Resource):
+    """Read a profile from a templated resource URI."""
+
     name = "profile"
     uri_template = "users://{user_id}/profile"
 
@@ -297,6 +328,8 @@ class _Profile(Resource):
 
 
 class _Prompt(Prompt):
+    """Build a prompt and supply argument completions."""
+
     name = "describe"
     description = "Describe a place"
     arguments = (PromptArgument(name="tone", required=True),)
@@ -331,6 +364,8 @@ class _Prompt(Prompt):
 
 
 class _Elicit(Tool):
+    """Request additional input during a tool call."""
+
     name = "elicit"
 
     async def handle(self, request: McpRequest):
@@ -365,6 +400,8 @@ class _Elicit(Tool):
 
 
 class _Server(Server):
+    """Register the primitives used by the dispatcher tests."""
+
     name = "Test Server"
     tools = (_Weather, _Hidden, _Denied, _Structured, _Stream, _Broken, _Elicit)
     resources = (_Document, _Profile)
@@ -374,6 +411,8 @@ class _Server(Server):
 
 
 class _CatalogServer(Server):
+    """Publish weather tools through a tool catalog."""
+
     name = "Catalog"
     tools = (ToolCatalog(_Weather, _Hidden, _Denied),)
 
@@ -391,7 +430,8 @@ class TestDispatcher(TestCase):
         """
 
         class _TestContainer(Container):
-            pass
+            """Isolate dispatcher services in a fresh container."""
+
 
         self.app = _TestContainer()
         self.client = await self.mcp(_Server, app=self.app)
@@ -433,12 +473,11 @@ class TestDispatcher(TestCase):
                 )
 
     async def testDiscoveryAndCacheMetadata(self):
-        """Discovery advertises only implemented modern capabilities.
+        """Verify that discovery advertises only implemented modern capabilities.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         response = await self.client.request("server/discover")
         result = response.message["result"]
@@ -448,12 +487,11 @@ class TestDispatcher(TestCase):
         self.assertIn("completions", result["capabilities"])
 
     async def testDependencyOverrideCannotEscapePayload(self):
-        """A client argument cannot replace a trusted container service.
+        """Verify that a client argument cannot replace a trusted container service.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         response = await self.client.tool(
             "weather",
@@ -470,7 +508,6 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         listed = await self.client.request("tools/list")
         names = [item["name"] for item in listed.message["result"]["tools"]]
@@ -489,12 +526,11 @@ class TestDispatcher(TestCase):
         self.assertIn("error", hidden_again.message)
 
     async def testProgressRequiresToken(self):
-        """Progress is request-scoped and emitted only with client opt-in.
+        """Verify that progress is request-scoped and emitted only with client opt-in.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         silent = await self.client.tool("stream")
         self.assertEqual(silent.notifications, ())
@@ -510,12 +546,11 @@ class TestDispatcher(TestCase):
         response.assertTextContains("finished")
 
     async def testResourcesTemplatesAndPromptRoles(self):
-        """Exact URIs, templates and prompts normalize to distinct result schemas.
+        """Distinguish resource, URI template and prompt result schemas.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         resource = await self.client.request(
             "resources/read",
@@ -539,7 +574,6 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         result = await self.client.tool("structured", {"location": "abc"})
         self.assertEqual(result.message["result"]["structuredContent"], [3])
@@ -548,12 +582,11 @@ class TestDispatcher(TestCase):
         self.assertNotIn("secret-db", str(error.message))
 
     async def testPaginationIsStateless(self):
-        """A cursor can continue on a fresh dispatcher with the same definition.
+        """Resume a cursor on a fresh dispatcher with the same definition.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         first = await self.mcp(_Server, McpConfig(default_page_size=2), app=self.app)
         second = await self.mcp(_Server, McpConfig(default_page_size=2), app=self.app)
@@ -572,7 +605,6 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         result = await self.client.request(
             "completion/complete",
@@ -587,12 +619,11 @@ class TestDispatcher(TestCase):
         )
 
     async def testMrtrCapabilityAndRetry(self):
-        """Additional input is explicit and may be retried on another instance.
+        """Request additional input explicitly and retry on a fresh instance.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         denied = await self.client.tool("elicit")
         self.assertEqual(denied.message["error"]["code"], -32021)
@@ -616,12 +647,11 @@ class TestDispatcher(TestCase):
         retried.assertTextContains("received")
 
     async def testSubscriptionsAcknowledgeFirstAndCleanup(self):
-        """Notification correlation uses the original request ID.
+        """Verify that notification correlation uses the original request ID.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         stream = self.client.stream(
             "subscriptions/listen",
@@ -640,12 +670,11 @@ class TestDispatcher(TestCase):
         self.assertEqual(self.client.dispatcher.bus.listenerCount, 0)
 
     async def testCatalogAccessCannotBypassAuth(self):
-        """Synthetic tools hide entries and reuse the ordinary invoker.
+        """Verify that synthetic tools hide entries and reuse the ordinary invoker.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         client = await self.mcp(_CatalogServer, app=self.app)
         listed = await client.request("tools/list")
@@ -670,12 +699,11 @@ class TestDispatcher(TestCase):
         self.assertIn("error", denied.message)
 
     async def testConcurrentPayloadsRemainIsolated(self):
-        """Concurrent calls have independent contexts and native scopes.
+        """Verify that concurrent calls have independent contexts and native scopes.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         results = await asyncio.gather(
             *(self.client.tool("weather", {"location": str(i)}) for i in range(12)),

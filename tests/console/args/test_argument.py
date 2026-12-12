@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.args.argument``."""
+
 from __future__ import annotations
 import argparse
 from typing import Any
@@ -10,6 +12,8 @@ from orionis.test import TestCase
 
 
 class TestArgument(TestCase):
+    """Test ``Argument``."""
+
     def testBasicArgumentCreation(self) -> None:
         """
         Create a basic argument with minimal parameters.
@@ -866,7 +870,6 @@ class TestArgument(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)
@@ -917,7 +920,6 @@ class TestArgument(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)
@@ -966,7 +968,6 @@ class TestArgument(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)

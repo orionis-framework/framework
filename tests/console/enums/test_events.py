@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.enums.events``."""
+
 from __future__ import annotations
 from enum import IntEnum
 from orionis.console.enums.events import SchedulerEvent, TaskEvent
@@ -10,6 +12,7 @@ class TestTaskEvent(TestCase):
     # ------------------------------------------------------------------ #
     #  Type & membership                                                 #
     # ------------------------------------------------------------------ #
+    """Test ``TaskEvent``."""
 
     def testIsIntEnumSubclass(self) -> None:
         """Verify that TaskEvent is a subclass of IntEnum.
@@ -213,7 +216,7 @@ class TestTaskEvent(TestCase):
 
 
 class TestSchedulerEvent(TestCase):
-    """Test suite for the SchedulerEvent IntEnum."""
+    """Exercise test suite for the SchedulerEvent IntEnum."""
 
     # ------------------------------------------------------------------ #
     #  Type & membership                                                 #

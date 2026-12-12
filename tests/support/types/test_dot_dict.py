@@ -1,11 +1,14 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.types.dot_dict``."""
+
 from orionis.support.types.dot_dict import DotDict
 from orionis.test import TestCase
 
 
 class TestDotDict(TestCase):
     # ------------------------------------------------ __getattr__
+    """Test ``DotDict``."""
 
     def testGetAttrReturnsValue(self) -> None:
         """Return value for an existing key via attribute access.
@@ -305,7 +308,7 @@ class TestDotDict(TestCase):
         self.assertNotIsInstance(result, DotDict)
 
     def testExportConvertsNestedDotDict(self) -> None:
-        """Recursively convert nested DotDict to plain dicts.
+        """Convert nested DotDict instances to plain dictionaries recursively.
 
         Validates that all nested DotDict instances are converted
         to standard dictionaries during export.

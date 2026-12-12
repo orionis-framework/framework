@@ -1,11 +1,13 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stringable basics."""
+
 from orionis.support.types.stringable import Stringable
 from orionis.test import TestCase
 
 
 class TestStringableBasics(TestCase):
-    """Unit tests for basic Stringable string operations."""
+    """Test basic Stringable string operations."""
 
     # ------------------------------------------------------------------ after
 

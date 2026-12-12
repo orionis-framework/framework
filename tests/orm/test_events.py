@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 # Exercise required hook signatures, synthetic secrets, and declared column names.
+"""Exercise ``orionis.orm.events``."""
+
 from __future__ import annotations
 from typing import ClassVar
 import tests.orm.test_state as state_fixtures
@@ -14,7 +16,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     def config(self, key: str) -> dict:
         """Run the config helper.
@@ -22,12 +24,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -42,7 +42,7 @@ class _StubApp:
 
 
 class Account(Model):
-    """Model exercising soft deletes, scopes, accessors, and events."""
+    """Provide a model exercising soft deletes, scopes, accessors, and events."""
 
     table = "accounts"
     timestamps = False
@@ -65,12 +65,10 @@ class Account(Model):
         Parameters
         ----------
         value : object
-            Value supplied for ``value``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         first = self._attributes.get("first_name")
         last = self._attributes.get("last_name")
@@ -82,12 +80,10 @@ class Account(Model):
         Parameters
         ----------
         value : object
-            Value supplied for ``value``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return str(value).upper() if value is not None else ""
 
@@ -97,12 +93,10 @@ class Account(Model):
         Parameters
         ----------
         value : object
-            Value supplied for ``value``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return str(value)[::-1]
 
@@ -113,12 +107,10 @@ class Account(Model):
         Parameters
         ----------
         query : object
-            Value supplied for ``query``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return query.where("active", True)
 
@@ -129,20 +121,17 @@ class Account(Model):
         Parameters
         ----------
         query : object
-            Value supplied for ``query``.
         role : str
-            Value supplied for ``role``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return query.where("role", role)
 
 
 class Token(Model):
-    """Model using a client-generated UUID primary key."""
+    """Provide a model using a client-generated UUID primary key."""
 
     table = "tokens"
     timestamps = False
@@ -154,7 +143,7 @@ class Token(Model):
 
 
 class _ModelFeatureTestCase(TestCase):
-    """Shared fixture creating the schema and cleaning class-level state."""
+    """Provide a shared fixture creating the schema and cleaning class-level state."""
 
     async def asyncSetUp(self) -> None:
         """Wire an isolated in-memory manager and create the tables.
@@ -210,7 +199,7 @@ class _ModelFeatureTestCase(TestCase):
 
 
 class TestModelEvents(_ModelFeatureTestCase):
-    """Lifecycle events dispatched around persistence operations."""
+    """Exercise lifecycle events dispatched around persistence operations."""
 
     async def testCreateDispatchesTheCreationEvents(self) -> None:
         """Dispatch the saving/creating/created/saved chain.
@@ -317,7 +306,6 @@ class TestModelEvents(_ModelFeatureTestCase):
             Parameters
             ----------
             model : Account
-                Value supplied for ``model``.
 
             Returns
             -------
@@ -359,13 +347,14 @@ class TestModelEvents(_ModelFeatureTestCase):
         fired: list[str] = []
 
         class _Observer:
+            """Provide ``creating`` and ``created`` on the ``_Observer`` fixture."""
+
             def creating(self, _model: Account) -> None:
                 """Record the model creation event.
 
                 Parameters
                 ----------
                 _model : Account
-                    Value supplied for ``_model``.
 
                 Returns
                 -------
@@ -380,7 +369,6 @@ class TestModelEvents(_ModelFeatureTestCase):
                 Parameters
                 ----------
                 _model : Account
-                    Value supplied for ``_model``.
 
                 Returns
                 -------
@@ -420,7 +408,8 @@ class TestModelEventInheritance(TestCase):
         """
 
         class _Ancestor(state_fixtures._Record):
-            pass
+            """Derive ``_Ancestor`` from ``state_fixtures._Record``."""
+
 
         seen = []
         listener = seen.append
@@ -428,16 +417,20 @@ class TestModelEventInheritance(TestCase):
         _Ancestor.registerEvent("saving", listener)
 
         class _Left(_Ancestor):
-            pass
+            """Derive ``_Left`` from ``_Ancestor``."""
+
 
         class _Right(_Ancestor):
-            pass
+            """Derive ``_Right`` from ``_Ancestor``."""
+
 
         class _Diamond(_Left, _Right):
-            pass
+            """Derive ``_Diamond`` from ``_Left``."""
+
 
         class _Descendant(_Diamond):
-            pass
+            """Derive ``_Descendant`` from ``_Diamond``."""
+
 
         record = _Descendant()
         await record.fireEvent("saving")
@@ -453,17 +446,20 @@ class TestModelEventInheritance(TestCase):
         """
 
         class _Ancestor(state_fixtures._Record):
-            pass
+            """Derive ``_Ancestor`` from ``state_fixtures._Record``."""
+
 
         _Ancestor.registerEvent("saving", lambda _model: False)
 
         class _Parent(_Ancestor):
-            pass
+            """Derive ``_Parent`` from ``_Ancestor``."""
+
 
         _Parent.flushEvents("saving")
 
         class _Descendant(_Parent):
-            pass
+            """Derive ``_Descendant`` from ``_Parent``."""
+
 
         self.assertTrue(await _Descendant().fireEvent("saving"))
         self.assertFalse(await _Ancestor().fireEvent("saving"))
@@ -478,7 +474,8 @@ class TestModelEventInheritance(TestCase):
         """
 
         class _Observed(state_fixtures._Record):
-            pass
+            """Derive ``_Observed`` from ``state_fixtures._Record``."""
+
 
         seen = []
 
@@ -488,7 +485,6 @@ class TestModelEventInheritance(TestCase):
             Parameters
             ----------
             record : Model
-                Value supplied for ``record``.
 
             Returns
             -------

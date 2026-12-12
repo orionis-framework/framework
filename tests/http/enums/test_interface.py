@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``Interface``."""
+
 from orionis.http.enums.interfaces import Interface
 from orionis.test import TestCase
 
 
 class TestInterface(TestCase):
-    """Unit tests for the Interface string enumeration."""
+    """Test the Interface string enumeration."""
 
     def testAsgiValue(self) -> None:
         """Confirm that the ASGI member has the string value 'asgi'.

@@ -155,8 +155,21 @@
         
         
 
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__post_init__" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -171,6 +184,16 @@
 
         
             <div class="itemName"><code><a href="#action" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.action">action</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#auth_guard" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">auth<wbr></wbr>_guard</a></code>
             </div>
         
 
@@ -352,7 +375,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12440"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12972"> 
                     
                 </input>
 
@@ -373,8 +396,21 @@
         
         
 
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__post_init__" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">__post<wbr></wbr>_init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -389,6 +425,16 @@
 
         
             <div class="itemName"><code><a href="#action" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.action">action</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#auth_guard" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">auth<wbr></wbr>_guard</a></code>
             </div>
         
 
@@ -632,14 +678,24 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1254">
+          <table class="children sortable" id="id1275">
   
   
-  <tr class="instancevariable">
+  <tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#__post_init__" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">__post<wbr></wbr>_init__</a></code></td>
+    <td>Validate explicit bearer selection for compiled and cached routes.</td>
+  </tr><tr class="instancevariable">
     
     <td>Instance Variable</td>
     <td><code><a href="#action" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.action">action</a></code></td>
     <td>Resolved handler descriptor containing <tt class="rst-docutils rst-literal">module</tt> and either <tt class="rst-docutils rst-literal">function</tt> (for functions) or <tt class="rst-docutils rst-literal">class</tt> + <tt class="rst-docutils rst-literal">method</tt> (for controllers and invokable classes).</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#auth_guard" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">auth<wbr></wbr>_guard</a></code></td>
+    <td>Select the bearer guard for a non-public API route or inherit the default.</td>
   </tr><tr class="instancevariable">
     
     <td>Instance Variable</td>
@@ -723,7 +779,34 @@
         </div>
 
         <div id="child-list">
-          <div class="baseinstancevariable">
+          <div class="basemethod">
+  
+  
+  <a name="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">
+    
+  </a>
+  <a name="__post_init__">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L83">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#__post_init__" title="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Validate explicit bearer selection for compiled and cached routes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Accept the route's declared execution profile.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a guard is unsupported or the route skips API identity resolution.</td></tr></table></div>
+  </div>
+</div><div class="baseinstancevariable">
   
   
   <a name="orionis.http.routes.entities.compiled_route.CompiledRoute.action">
@@ -735,7 +818,7 @@
   <div class="functionHeader">
     
     <span class="py-defname">action</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L68">
       
       (source)
     </a>
@@ -755,6 +838,33 @@
 </div><div class="baseinstancevariable">
   
   
+  <a name="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">
+    
+  </a>
+  <a name="auth_guard">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">auth_guard</span>: <code>str | None</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L81">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#auth_guard" title="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Select the bearer guard for a non-public API route or inherit the default.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
   <a name="orionis.http.routes.entities.compiled_route.CompiledRoute.compiled_middlewares">
     
   </a>
@@ -764,7 +874,7 @@
   <div class="functionHeader">
     
     <span class="py-defname">compiled_middlewares</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L76">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L78">
       
       (source)
     </a>
@@ -791,7 +901,7 @@
   <div class="functionHeader">
     
     <span class="py-defname">converters</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L73">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L75">
       
       (source)
     </a>
@@ -819,7 +929,7 @@ Empty for static routes.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">hub_protocol</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L78">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L80">
       
       (source)
     </a>
@@ -846,7 +956,7 @@ Empty for static routes.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">kind</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L71">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L73">
       
       (source)
     </a>
@@ -874,7 +984,7 @@ Set by the loader when importing route files.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">method</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L64">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L66">
       
       (source)
     </a>
@@ -901,7 +1011,7 @@ Set by the loader when importing route files.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L76">
       
       (source)
     </a>
@@ -928,7 +1038,7 @@ Set by the loader when importing route files.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">name</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L69">
       
       (source)
     </a>
@@ -955,7 +1065,7 @@ Set by the loader when importing route files.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L63">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L65">
       
       (source)
     </a>
@@ -982,7 +1092,7 @@ Set by the loader when importing route files.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">priority_score</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L70">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L72">
       
       (source)
     </a>
@@ -1011,7 +1121,7 @@ Higher scores are matched first. Computed as
   <div class="functionHeader">
     
     <span class="py-defname">protocol</span>: <code><a href="orionis.http.routes.enums.protocols.RouteProtocol.html" class="internal-link">orionis.http.routes.enums.protocols.RouteProtocol</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L77">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L79">
       
       (source)
     </a>
@@ -1038,7 +1148,7 @@ Higher scores are matched first. Computed as
   <div class="functionHeader">
     
     <span class="py-defname">public</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L72">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L74">
       
       (source)
     </a>
@@ -1064,8 +1174,8 @@ Higher scores are matched first. Computed as
   </a>
   <div class="functionHeader">
     
-    <span class="py-defname">regex</span>: <code>orionis.schemas.constraints.Pattern | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L68">
+    <span class="py-defname">regex</span>: <code>re.Pattern | None</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L70">
       
       (source)
     </a>
@@ -1092,7 +1202,7 @@ Higher scores are matched first. Computed as
   <div class="functionHeader">
     
     <span class="py-defname">segment_count</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L69">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L71">
       
       (source)
     </a>
@@ -1121,7 +1231,7 @@ candidates of the same depth.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">type</span>: <code><a href="orionis.http.routes.enums.route_types.RouteType.html" class="internal-link">orionis.http.routes.enums.route_types.RouteType</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L67">
       
       (source)
     </a>
@@ -1148,7 +1258,7 @@ candidates of the same depth.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">without_middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L75">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/entities/compiled_route.py#L77">
       
       (source)
     </a>
@@ -1174,7 +1284,7 @@ candidates of the same depth.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

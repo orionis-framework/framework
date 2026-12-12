@@ -1,10 +1,14 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.inspirational.quotes``."""
+
 from orionis.support.inspirational.quotes import INSPIRATIONAL_QUOTES
 from orionis.test import TestCase
 
 
 class TestInspirationalQuotesType(TestCase):
+    """Test inspirational quotes type."""
+
     def testIsATuple(self) -> None:
         """
         Test that INSPIRATIONAL_QUOTES is a tuple.

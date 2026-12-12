@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN202, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.core.contracts.loader``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -9,6 +11,8 @@ from orionis.test import TestCase
 
 
 class TestILoader(TestCase):
+    """Test ``ILoader``."""
+
     def testIsAbstractClass(self) -> None:
         """Verify that ILoader is an abstract class.
 
@@ -162,18 +166,18 @@ class TestILoader(TestCase):
         with self.assertRaises(TypeError):
 
             class PartialLoader(ILoader):
+                """Implement ``ILoader`` with ``get``."""
+
                 async def get(self, signature):
                     """Return the loader result required by the test double.
 
                     Parameters
                     ----------
                     signature : object
-                        Value supplied for ``signature``.
 
                     Returns
                     -------
                     None
-                        Completes the operation described above.
                     """
 
                 # Missing other abstract methods
@@ -215,18 +219,18 @@ class TestILoader(TestCase):
         # Test that complete implementation works
 
         class CompleteLoader(ILoader):
+            """Implement ``ILoader`` with ``get`` and ``all``."""
+
             async def get(self, signature: str):
                 """Return the loader result required by the test double.
 
                 Parameters
                 ----------
                 signature : str
-                    Value supplied for ``signature``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
 
             async def all(self):
@@ -235,7 +239,6 @@ class TestILoader(TestCase):
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return {}
 
@@ -245,14 +248,11 @@ class TestILoader(TestCase):
                 Parameters
                 ----------
                 _signature : str
-                    Value supplied for ``_signature``.
                 _handler : object
-                    Value supplied for ``_handler``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return Mock()
 
@@ -262,7 +262,6 @@ class TestILoader(TestCase):
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         # Should not raise an error

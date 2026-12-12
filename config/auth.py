@@ -5,6 +5,7 @@ from orionis.foundation.config.auth import (
     Auth,
     Guards,
     Identity,
+    Jwt,
     PasswordReset,
     RememberAuth,
     SessionAuth,
@@ -13,6 +14,7 @@ from orionis.foundation.config.auth import (
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapAppAuth(Auth):
+    """Set application defaults for session, personal access token and JWT guards."""
 
     # ----------------------------------------------------------------------------------
     # default : Guards | str, optional
@@ -22,6 +24,14 @@ class BootstrapAppAuth(Auth):
     # ----------------------------------------------------------------------------------
     default: Guards | str = field(
         default_factory=lambda: Env.get("AUTH_GUARD", Guards.SESSION),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # api_guard : Guards | str, optional
+    # --- Bearer guard for API routes. Individual routes may select their own guard.
+    # ----------------------------------------------------------------------------------
+    api_guard: Guards | str = field(
+        default_factory=lambda: Env.get("AUTH_API_GUARD", Guards.TOKEN),
     )
 
     # ----------------------------------------------------------------------------------
@@ -61,6 +71,32 @@ class BootstrapAppAuth(Auth):
             table=Env.get("AUTH_TOKEN_TABLE", "personal_access_tokens"),
             expiration=Env.get("AUTH_TOKEN_EXPIRATION", None),
             secret_bytes=Env.get("AUTH_TOKEN_SECRET_BYTES", 40),
+        ),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # jwt : Jwt | dict, optional
+    # --- Reads AUTH_JWT_* for each omitted setting. To enable, configure the trusted
+    # --- issuer, audience, client and public PEM paths. Issuers need a private key.
+    # ----------------------------------------------------------------------------------
+    jwt: Jwt | dict = field(
+        default_factory=lambda: Jwt(
+            enabled=Env.get("AUTH_JWT_ENABLED", False),
+            issuer=Env.get("AUTH_JWT_ISSUER", ""),
+            audience=Env.get("AUTH_JWT_AUDIENCE", ""),
+            client_id=Env.get("AUTH_JWT_CLIENT_ID", ""),
+            algorithm=Env.get("AUTH_JWT_ALGORITHM", "PS256"),
+            public_keys=Env.get("AUTH_JWT_PUBLIC_KEYS", {}),
+            private_key=Env.get("AUTH_JWT_PRIVATE_KEY", None),
+            active_kid=Env.get("AUTH_JWT_ACTIVE_KID", None),
+            access_ttl=Env.get("AUTH_JWT_ACCESS_TTL", 300),
+            leeway=Env.get("AUTH_JWT_LEEWAY", 30),
+            refresh_ttl=Env.get("AUTH_JWT_REFRESH_TTL", 2592000),
+            refresh_idle_ttl=Env.get("AUTH_JWT_REFRESH_IDLE_TTL", 604800),
+            allowed_scopes=Env.get("AUTH_JWT_ALLOWED_SCOPES", ()),
+            connection=Env.get("AUTH_JWT_CONNECTION", None),
+            families_table=Env.get("AUTH_JWT_FAMILIES_TABLE", "jwt_refresh_families"),
+            refresh_table=Env.get("AUTH_JWT_REFRESH_TABLE", "jwt_refresh_tokens"),
         ),
     )
 

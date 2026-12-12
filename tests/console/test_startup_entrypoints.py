@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise startup entry points."""
+
 import json
 import os
 import subprocess
@@ -20,7 +22,7 @@ import json
 import runpy
 import sys
 
-entry, scenario, reactor_path, *arguments = sys.argv[1:]
+entry, scenario, *arguments = sys.argv[1:]
 state = {"scenario": scenario, "events": []}
 builtins._orionis_startup_test = state
 
@@ -119,12 +121,11 @@ def observe_import(name, *arguments, **keywords):
 
 builtins.__import__ = observe_import
 try:
+    sys.argv = ["orionis", *arguments]
     if entry == "console":
-        sys.argv = ["orionis", *arguments]
         from orionis.console.cli import main
         raise SystemExit(main())
-    sys.argv = [reactor_path, *arguments]
-    runpy.run_path(reactor_path, run_name="__main__")
+    runpy.run_module("orionis.console.cli", run_name="__main__")
 except BaseException as error:
     state["exception"] = type(error).__name__
     if isinstance(error, SystemExit):
@@ -443,9 +444,11 @@ app = Application()
 
 
 class TestStartupEntryPoints(unittest.TestCase):
+    """Test startup entry points."""
+
     def setUp(self) -> None:
         """
-        Create an isolated bootstrap for both production CLI launchers.
+        Create an isolated bootstrap for the packaged CLI entry points.
 
         Returns
         -------
@@ -490,7 +493,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         Parameters
         ----------
         entry : str
-            Launcher selector: ``"console"`` or ``"reactor"``.
+            Select the console script or the Python module entry point.
         scenario : str
             Fixture behavior to exercise in the isolated bootstrap.
         *arguments : str
@@ -509,7 +512,6 @@ class TestStartupEntryPoints(unittest.TestCase):
                 _DRIVER,
                 entry,
                 scenario,
-                str(_PROJECT_ROOT / "reactor"),
                 *arguments,
             ],
             cwd=self.root,
@@ -548,7 +550,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         None
             Assert early display, one cleanup, and restored streams per launcher.
         """
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result, output, metadata = self._run(entry, "silent", "list")
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -567,7 +569,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         None
             Assert unchanged bootstrap and command text and restored streams.
         """
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             for scenario in ("bootstrap_stdout", "bootstrap_stderr"):
                 with self.subTest(entry=entry, scenario=scenario):
                     result, output, metadata = self._run(entry, scenario, "list")
@@ -595,7 +597,7 @@ class TestStartupEntryPoints(unittest.TestCase):
             Assert literal tokens, the reactor executable name, and exit code 23.
         """
         arguments = ("custom:command", "value with spaces", "literal;value", "")
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result, output, metadata = self._run(entry, "returned_exit", *arguments)
                 self.assertEqual(result.returncode, 23)
@@ -626,7 +628,7 @@ class TestStartupEntryPoints(unittest.TestCase):
             ("bootstrap_error", 1, "RuntimeError", "list"),
             ("command_interrupt", interruption, "KeyboardInterrupt", "long"),
         )
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             for scenario, status, error, argument in cases:
                 with self.subTest(entry=entry, scenario=scenario):
                     result, output, metadata = self._run(entry, scenario, argument)
@@ -650,7 +652,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         None
             Assert exact output on both streams and cleanup after the command.
         """
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result, output, metadata = self._run(entry, "slow", "long")
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -671,7 +673,7 @@ class TestStartupEntryPoints(unittest.TestCase):
             Assert import failure, cleanup before diagnostics, and restored streams.
         """
         self.bootstrap.unlink()
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result, output, metadata = self._run(entry, "silent", "list")
                 self.assertEqual(result.returncode, 1)
@@ -690,7 +692,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         None
             Assert restored streams before construction, native output, and code 23.
         """
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result, output, metadata = self._run(entry, "native", "native")
                 self.assertEqual(result.returncode, 23, result.stderr)
@@ -712,7 +714,7 @@ class TestStartupEntryPoints(unittest.TestCase):
             ("native_missing", "ValueError"),
             ("native_discovery_error", "ImportError"),
         )
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             for scenario, error in cases:
                 with self.subTest(entry=entry, scenario=scenario):
                     result, output, metadata = self._run(entry, scenario, "native")

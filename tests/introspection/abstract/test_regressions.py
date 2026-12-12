@@ -47,7 +47,12 @@ class TestAbstractRegressions(TestCase):
     """Exercise public abstract reflection against real Python class behavior."""
 
     def testRejectsNonClassInputsWithTheDeclaredError(self) -> None:
-        """Reject objects lacking a class name through the public TypeError contract."""
+        """Reject objects lacking a class name through the public TypeError contract.
+
+        Returns
+        -------
+        None
+        """
         for value in (None, 7, object()):
             with (
                 self.subTest(value_type=type(value).__name__),
@@ -56,7 +61,12 @@ class TestAbstractRegressions(TestCase):
                 ReflectionAbstract(value)
 
     def testNormalizesOnlyActualPrivateNamePrefixes(self) -> None:
-        """Preserve protected and public names containing the class-name text."""
+        """Preserve protected and public names containing the class-name text.
+
+        Returns
+        -------
+        None
+        """
         for name in ("Contract", "___"):
             with self.subTest(class_name=name):
                 target = _abstract_type(name)
@@ -95,7 +105,12 @@ class TestAbstractRegressions(TestCase):
                 self.assertNotIn(private_name, vars(target))
 
     def testRemovedMethodsCannotBeReturnedFromWarmCaches(self) -> None:
-        """Reject a removed method after warming both signature representations."""
+        """Reject a removed method after warming both signature representations.
+
+        Returns
+        -------
+        None
+        """
         target = _abstract_type()
         reflection = ReflectionAbstract(target)
         reflection.getMethodSignature("perform")
@@ -107,7 +122,12 @@ class TestAbstractRegressions(TestCase):
             reflection.methodSignature("perform")
 
     def testRemovingAbstractMethodsUpdatesPythonAbstractness(self) -> None:
-        """Recompute abstract declarations when the wrapper removes a method."""
+        """Recompute abstract declarations when the wrapper removes a method.
+
+        Returns
+        -------
+        None
+        """
         target = _abstract_type()
         self.assertTrue(inspect.isabstract(target))
         ReflectionAbstract(target).removeMethod("perform")
@@ -115,7 +135,12 @@ class TestAbstractRegressions(TestCase):
         self.assertIsInstance(target(), target)
 
     def testReplacingPropertiesRefreshesTheirCachedMetadata(self) -> None:
-        """Expose the replacement getter's signature and documentation."""
+        """Expose the replacement getter's signature and documentation.
+
+        Returns
+        -------
+        None
+        """
 
         def initial(_receiver: object) -> int:
             """Return the original property value.
@@ -159,7 +184,12 @@ class TestAbstractRegressions(TestCase):
         self.assertEqual(reflection.getPropertyDocstring("value"), replacement.__doc__)
 
     def testPublicContractAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve actual signature types from the interface and its implementation."""
+        """Resolve actual signature types from the interface and its implementation.
+
+        Returns
+        -------
+        None
+        """
         for owner in (IReflectionAbstract, ReflectionAbstract):
             for name in (
                 "getMethodSignature",
@@ -170,7 +200,12 @@ class TestAbstractRegressions(TestCase):
                     self.assertIn("return", get_type_hints(getattr(owner, name)))
 
     def testIdentityRefreshPreservesDeclaredPrivateNames(self) -> None:
-        """Refresh mutable class identity without renaming compiled private members."""
+        """Refresh mutable class identity without renaming compiled private members.
+
+        Returns
+        -------
+        None
+        """
         target = _abstract_type()
         target._Contract__private = "retained"
         reflection = ReflectionAbstract(target)

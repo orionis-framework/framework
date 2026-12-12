@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.structures.freezer``."""
+
 from types import MappingProxyType
 from typing import Self
 from orionis.support.structures.freezer import FreezeThaw
@@ -8,6 +10,7 @@ from orionis.test import TestCase
 
 class TestFreezeThaw(TestCase):
     # ------------------------------------------------ freeze: dict
+    """Verify calls to ``FreezeThaw.thaw()`` and ``FreezeThaw.freeze()``."""
 
     def testFreezeDictReturnsMappingProxy(self: Self) -> None:
         """Freeze a dict into a MappingProxyType.

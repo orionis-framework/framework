@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise storage migrations."""
+
 from tempfile import TemporaryDirectory
 from threading import get_ident
 from typing import TYPE_CHECKING

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise queue dialect plans."""
+
 from sqlalchemy.dialects import mssql, mysql, oracle, postgresql, sqlite
 from orionis.database.compiler import SQLCompiler
 from orionis.orm.query.expressions import (

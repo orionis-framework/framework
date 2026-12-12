@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application discovery."""
+
 from __future__ import annotations
 import sys
 from abc import abstractmethod

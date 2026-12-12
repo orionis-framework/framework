@@ -22,3 +22,6 @@ recursive-exclude database *
 recursive-exclude routes *
 recursive-exclude storage *
 recursive-exclude tests *
+
+prune resources
+prune tools

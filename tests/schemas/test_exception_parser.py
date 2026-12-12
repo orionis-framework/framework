@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.exception_parser``."""
+
 from typing import Annotated
 from unittest.mock import patch
 import msgspec
@@ -16,33 +18,47 @@ from orionis.test import TestCase
 
 
 class _SimpleSchema(Schema):
+    """Declare ``name`` and ``age`` as schema fields."""
+
     name: str
     age: int
 
 
 class _NestedChild(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: str
 
 
 class _ParentSchema(Schema):
+    """Declare ``child`` and ``value`` as schema fields."""
+
     child: _NestedChild
     value: int
 
 
 class _OptionalParentSchema(Schema):
+    """Declare ``child`` and ``value`` as schema fields."""
+
     child: _NestedChild | None
     value: int
 
 
 class _LengthSchema(Schema):
+    """Declare ``token`` as a schema field."""
+
     token: Annotated[str, MinLength(5)]
 
 
 class _TagSchema(Schema):
+    """Declare ``tag`` as a schema field."""
+
     tag: Annotated[str, MaxLength(3)]
 
 
 class _CustomMessageSchema(Schema):
+    """Declare ``token`` as a schema field."""
+
     token: Annotated[
         str,
         MinLength(4, message="Token is too short."),
@@ -80,6 +96,8 @@ def _conversion_error(payload: object, schema: type) -> msgspec.ValidationError:
 
 
 class TestValidationErrorParserParse(TestCase):
+    """Test validation error parser parse."""
+
     def testTypeErrorReportsTheOffendingField(self) -> None:
         """Report the field carried by the msgspec path suffix.
 
@@ -184,6 +202,8 @@ class TestValidationErrorParserParse(TestCase):
 
 
 class TestValidationErrorParserParseAt(TestCase):
+    """Test validation error parser parse at."""
+
     def testFieldPathIsPrefixedWithTheBase(self) -> None:
         """Prefix the reported field with the path of the converted value.
 
@@ -229,6 +249,8 @@ class TestValidationErrorParserParseAt(TestCase):
 
 
 class TestValidationErrorParserJoinPath(TestCase):
+    """Test validation error parser join path."""
+
     def testRelativePathIsReturnedWithoutABase(self) -> None:
         """Return the relative path when no base is supplied.
 
@@ -280,6 +302,8 @@ class TestValidationErrorParserJoinPath(TestCase):
 
 
 class TestValidationErrorParserCustomMessage(TestCase):
+    """Test validation error parser custom message."""
+
     def testDeclaredMessageIsReturned(self) -> None:
         """Return the message declared for the violated constraint.
 
@@ -332,6 +356,8 @@ class TestValidationErrorParserCustomMessage(TestCase):
 
 
 class TestValidationErrorParserSchemaResolution(TestCase):
+    """Test validation error parser schema resolution."""
+
     def testPlainFieldResolvesToTheRootSchema(self) -> None:
         """Resolve a dot-less path against the root schema.
 
@@ -405,6 +431,8 @@ class TestValidationErrorParserSchemaResolution(TestCase):
         """
 
         class Parent(Schema):
+            """Declare ``child`` as a schema field."""
+
             child: _NestedChild
 
         with patch(
@@ -433,6 +461,8 @@ class TestValidationErrorParserSchemaResolution(TestCase):
 
 
 class TestValidationErrorParserConstraintKeys(TestCase):
+    """Test validation error parser constraint keys."""
+
     def testUnknownMessageReturnsNone(self) -> None:
         """Return None when the message matches no registered pattern.
 
@@ -479,6 +509,8 @@ class TestValidationErrorParserConstraintKeys(TestCase):
 
 
 class TestFieldsMapCache(TestCase):
+    """Test fields map cache."""
+
     def testFieldsMapIsCachedPerSchema(self) -> None:
         """Return the very same mapping object on repeated calls.
 
@@ -505,6 +537,8 @@ class TestFieldsMapCache(TestCase):
 
 
 class TestValidationErrorParserContract(TestCase):
+    """Test validation error parser contract."""
+
     def testParserDeclaresSlots(self) -> None:
         """Confirm the parser stores no per-instance state.
 

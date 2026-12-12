@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify module discovery, source inspection and class loading."""
+
 from __future__ import annotations
 import importlib
 import sys
@@ -48,6 +50,8 @@ _PACKAGE_MODULE_NAMES = ("frozen_sample_module", "reexport_sample_module")
 
 
 class TestModuleInspectorDiscoverModules(TestCase):
+    """Verify discovery of Python modules under a source root."""
+
     def testReturnsEmptySetForEmptyDirectory(self) -> None:
         """
         Assert that discoverModules returns an empty set for an empty tree.
@@ -207,6 +211,8 @@ class TestModuleInspectorDiscoverModules(TestCase):
 
 
 class TestModuleInspectorLoadClass(TestCase):
+    """Verify loading a class by its module and name."""
+
     def testResolvesClassFromValidModule(self) -> None:
         """
         Assert that loadClass retrieves a class from a valid module.
@@ -237,14 +243,24 @@ class TestModuleInspectorLoadClass(TestCase):
         self.assertIs(klass, Path)
 
     def testRepeatedLoadsReturnTheDeclaredClass(self) -> None:
-        """Retain class identity across repeated imports of an unchanged module."""
+        """Retain class identity across repeated imports of an unchanged module.
+
+        Returns
+        -------
+        None
+        """
         first = ModuleInspector.loadClass("pathlib", "Path")
         second = ModuleInspector.loadClass("pathlib", "Path")
         self.assertIs(first, Path)
         self.assertIs(second, Path)
 
     def testImportsModulesNotPresentInSysModules(self) -> None:
-        """Import a fresh file instead of relying on a stdlib module's state."""
+        """Import a fresh file instead of relying on a stdlib module's state.
+
+        Returns
+        -------
+        None
+        """
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             name = "orionis_inspector_fresh_fixture"
@@ -311,8 +327,15 @@ class TestModuleInspectorLoadClass(TestCase):
 
 
 class TestModuleInspectorFileImportsAny(TestCase):
+    """Verify detection of imports in Python source files."""
+
     def setUp(self) -> None:
-        """Create an owned source directory and register cleanup immediately."""
+        """Create an owned source directory and register cleanup immediately.
+
+        Returns
+        -------
+        None
+        """
         self._root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
     def writeSource(self, name: str, payload: str | bytes) -> Path:
@@ -440,8 +463,15 @@ class TestModuleInspectorFileImportsAny(TestCase):
 
 
 class TestModuleInspectorFrozenDataclasses(TestCase):
+    """Verify discovery of frozen dataclasses in loaded modules."""
+
     def setUp(self) -> None:
-        """Scope generated modules, the import path and their source directory."""
+        """Scope generated modules, the import path and their source directory.
+
+        Returns
+        -------
+        None
+        """
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "frozen_sample_module.py").write_text(
             _FROZEN_MODULE_SOURCE,

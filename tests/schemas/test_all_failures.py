@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema metadata is evaluated at runtime.
 # Password literals are controlled sibling-field validation fixtures.
+"""Exercise all failures."""
+
 from datetime import UTC, datetime
 import msgspec
 from orionis.schemas import Schema
@@ -23,6 +25,8 @@ from orionis.test import TestCase
 
 
 class _Order(Schema):
+    """Declare ``quantity`` and ``email`` as schema fields."""
+
     quantity: Field[
         int,
         GreaterThanOrEqual(1, message="Quantity must be positive."),
@@ -36,10 +40,14 @@ class _Order(Schema):
 
 
 class _Child(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Field[str, MinLength(4, message="Too short."), Pattern("^[A-Z]+$")]
 
 
 class TestAllFailures(TestCase):
+    """Test all failures."""
+
     async def testAllConstraintsAndRulesOnEachField(self) -> None:
         """
         Collect every applicable failure and count them in the summary.
@@ -101,6 +109,8 @@ class TestAllFailures(TestCase):
         """
 
         class Batch(Schema):
+            """Declare ``children`` as a schema field."""
+
             children: list[_Child]
 
         result = await Validator.validate({"children": [{"code": "ABCD"}]}, Batch)
@@ -120,6 +130,8 @@ class TestAllFailures(TestCase):
         """
 
         class Batch(Schema):
+            """Declare ``children`` as a schema field."""
+
             children: Field[list[_Child], MinLength(3, message="Need three.")]
 
         with self.assertRaises(ValidationException) as caught:
@@ -162,6 +174,8 @@ class TestAllFailures(TestCase):
         """
 
         class Numbers(Schema):
+            """Declare ``values`` as a schema field."""
+
             values: list[Field[int, msgspec.Meta(ge=1, multiple_of=2)]]
 
         with self.assertRaises(ValidationException) as caught:
@@ -184,6 +198,8 @@ class TestAllFailures(TestCase):
         """
 
         class Exclusive(Schema):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: Field[int, GreaterThan(0, message="Positive.")]
 
         with self.assertRaises(ValidationException) as caught:
@@ -206,9 +222,13 @@ class TestAllFailures(TestCase):
         """
 
         class Parent(Schema, rename="camel"):
+            """Declare ``email_address`` as a schema field."""
+
             email_address: Field[str, MinLength(5, message="Too short."), Email()]
 
         class Child(Parent):
+            """Derive ``Child`` from ``Parent``."""
+
             count: int = 1
 
         for payload in ({"emailAddress": "badmail"}, {"emailAddress": "x"}):
@@ -231,6 +251,8 @@ class TestAllFailures(TestCase):
         """
 
         class Credentials(Schema, rename="camel"):
+            """Declare the schema's ``count`` field."""
+
             count: int
             password_confirmation: Field[str, ConfirmPassword("password_value")]
             password_value: str = "secret"
@@ -259,6 +281,8 @@ class TestAllFailures(TestCase):
         """
 
         class OptionalNumber(Schema):
+            """Declare ``value`` and ``count`` as schema fields."""
+
             value: Field[int, msgspec.Meta(ge=1, multiple_of=2)] | None
             count: int
 
@@ -284,6 +308,8 @@ class TestAllFailures(TestCase):
         """
 
         class Event(Schema):
+            """Declare ``aware`` and ``naive`` as schema fields."""
+
             aware: Field[datetime, TimezoneAware(message="Timezone required.")]
             naive: Field[datetime, TimezoneNaive(message="Timezone not allowed.")]
 
@@ -312,6 +338,8 @@ class TestAllFailures(TestCase):
         """
 
         class Credentials(Schema):
+            """Declare the schema's ``count`` field."""
+
             count: int
             password_confirmation: Field[str, ConfirmPassword("password_value")]
             password_value: str = msgspec.field(default_factory=lambda: "secret")

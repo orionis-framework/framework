@@ -1,6 +1,8 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run fixed import probes and CLI fixtures using the active interpreter.
+"""Exercise MCP registration and dispatch through the framework."""
+
 import asyncio
 import inspect
 import subprocess
@@ -39,6 +41,7 @@ from orionis.mcp.server.primitives import Server
 from orionis.support.facades.mcp import Mcp
 from orionis.support.facades.router import Route
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 
 _RUNTIME_MODULES = (
     "orionis.mcp.context",
@@ -119,7 +122,6 @@ class _Consumer:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.manager = manager
 
@@ -259,7 +261,6 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -291,7 +292,6 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -374,7 +374,6 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -400,7 +399,6 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -434,7 +432,6 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.assertIn(McpProvider, get_core_providers_mapping())
         self.assertEqual(
@@ -461,7 +458,6 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         binary = BytesIO()
         output = TextIOWrapper(binary, encoding="utf-8")
@@ -487,7 +483,6 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         output = StringIO()
         with redirect_stdout(output), protocol_stdio(["reactor", "mcp:list"]):
@@ -500,12 +495,24 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
-        root = Path(__file__).resolve().parents[2]
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        bootstrap = root / "bootstrap"
+        bootstrap.mkdir()
+        (bootstrap / "__init__.py").touch()
+        (bootstrap / "app.py").write_text(
+            "from pathlib import Path\n"
+            "from orionis import Application\n"
+            "app = Application(base_path=Path.cwd()).create()\n",
+            encoding="utf-8",
+        )
         result = subprocess.run(
-            [sys.executable, "-B", "reactor", "mcp:start", "missing-fixture"],
+            [
+                sys.executable, "-B", "-m", "orionis.console.cli",
+                "mcp:start", "missing-fixture",
+            ],
             cwd=root,
+            env=checkout_environment(),
             capture_output=True,
             check=False,
             timeout=30,

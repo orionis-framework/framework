@@ -34,14 +34,39 @@ class _Handler:
     """Collect native handler deliveries without replacing the coordinator."""
 
     def __init__(self) -> None:
+        """Initialize ``events``, ``reports`` and ``results``.
+
+        Returns
+        -------
+        None
+        """
         self.events = []
         self.reports = []
         self.results = []
 
     async def handleFailure(self, exception, context) -> FailureHandling:
+        """Return ``FailureHandling()`` from handle failure.
+
+        Parameters
+        ----------
+        exception : object
+            Exception supplied to the handler.
+        context : object
+            Context supplied by the caller.
+
+        Returns
+        -------
+        FailureHandling
+        """
         self.events.append((exception, context))
 
         async def log() -> None:
+            """Record ``exception`` in ``self.reports``.
+
+            Returns
+            -------
+            None
+            """
             self.reports.append(exception)
 
         return FailureHandling(
@@ -49,28 +74,93 @@ class _Handler:
         )
 
     async def handleResult(self, value, context) -> None:
+        """Record the call in ``self.results``.
+
+        Parameters
+        ----------
+        value : object
+            Value supplied by the caller.
+        context : object
+            Context supplied by the caller.
+
+        Returns
+        -------
+        None
+        """
         self.results.append((value, context))
 
 
 class _State:
+    """Store injected failures and the pending disconnect error."""
+
     def __init__(self) -> None:
+        """Initialize ``failures`` and ``disconnect_error``.
+
+        Returns
+        -------
+        None
+        """
         self.failures = {}
         self.disconnect_error = None
 
 
 class _ReportingHub(Hub):
+    """Implement ``Hub`` with ``fail`` and ``echo``."""
+
     def __init__(self, state: _State) -> None:
+        """Initialize ``state``.
+
+        Parameters
+        ----------
+        state : _State
+
+        Returns
+        -------
+        None
+        """
         self.state = state
 
     @remote
     async def fail(self, identifier: str) -> str:
+        """Raise the configured fail failure.
+
+        Parameters
+        ----------
+        identifier : str
+
+        Raises
+        ------
+        BaseException
+        """
         raise self.state.failures[identifier]
 
     @remote
     async def echo(self, value: str) -> str:
+        """Return ``value`` from echo.
+
+        Parameters
+        ----------
+        value : str
+            Value supplied by the caller.
+
+        Returns
+        -------
+        str
+        """
         return value
 
     async def onDisconnect(self, code: int, reason: str) -> None:
+        """Raise ``self.state.disconnect_error`` during on disconnect.
+
+        Parameters
+        ----------
+        code : int
+        reason : str
+
+        Returns
+        -------
+        None
+        """
         del code, reason
         if self.state.disconnect_error is not None:
             raise self.state.disconnect_error
@@ -80,7 +170,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
     """Require original errors without changing wire messages or ownership."""
 
     async def asyncSetUp(self) -> None:
-        """Prepare an isolated active app with a real recording handler."""
+        """Prepare an isolated active app with a real recording handler.
+
+        Returns
+        -------
+        None
+        """
         self.app = _FailureContainer()
         self.handler = _Handler()
         self.runtime = FailureRuntime(self.app, self.handler)
@@ -92,7 +187,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.tasks = []
 
     async def asyncTearDown(self) -> None:
-        """Join test connections and release application runtime ownership."""
+        """Join test connections and release application runtime ownership.
+
+        Returns
+        -------
+        None
+        """
         for task in self.tasks:
             if not task.done():
                 task.cancel()
@@ -104,7 +204,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
     async def testFinalizationPreservesPrimaryAcrossCleanupAndCloseFailures(
         self,
     ) -> None:
-        """Finish disconnect while retaining the escaping error or cancellation."""
+        """Finish disconnect while retaining the escaping error or cancellation.
+
+        Returns
+        -------
+        None
+        """
         for original in (None, ValueError("primary"), asyncio.CancelledError()):
             for closing_error in (None, RuntimeError("close")):
                 with self.subTest(original=original, closing=closing_error):
@@ -119,7 +224,18 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                         error: OSError = cleanup_error,
                         order: list = order,
                     ) -> None:
-                        """Fail before the connection is unregistered."""
+                        """Fail before the connection is unregistered.
+
+                        Parameters
+                        ----------
+                        error : OSError
+                            Error selected for this operation.
+                        order : list
+
+                        Raises
+                        ------
+                        OSError
+                        """
                         order.append("cleanup")
                         raise error
 
@@ -130,7 +246,24 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                         error: RuntimeError | None = closing_error,
                         order: list = order,
                     ) -> None:
-                        """Attempt socket closure even when owned cleanup failed."""
+                        """Attempt socket closure even when owned cleanup failed.
+
+                        Parameters
+                        ----------
+                        _connection : object
+                            Unused connection required by the caller.
+                        _code : int
+                            Unused code required by the caller.
+                        _reason : str
+                            Unused reason required by the caller.
+                        error : RuntimeError | None
+                            Error selected for this operation.
+                        order : list
+
+                        Returns
+                        -------
+                        None
+                        """
                         order.append("disconnect")
                         if error is not None:
                             raise error
@@ -173,12 +306,23 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                     )
 
     async def connect(self):
-        """Start an authenticated connection through the actual Hub runtime."""
+        """Start an authenticated connection through the actual Hub runtime.
+
+        Returns
+        -------
+        tuple
+        """
         manager = ConnectionManager(RealtimeConfig())
         peer = _RealtimePeer()
         hub = HubRuntime(self.app, manager, _ReportingHub)
 
         async def serve():
+            """Serve a test socket inside its authentication scope.
+
+            Returns
+            -------
+            None
+            """
             async with self.app.beginScope():
                 bind_auth_context(AuthenticationContext())
                 await hub.serve(peer.socket())
@@ -190,7 +334,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         return peer, manager, task
 
     async def testConcurrentInvocationFailuresKeepIdsAndConnection(self) -> None:
-        """Report independent failures while preserving request correlation."""
+        """Report independent failures while preserving request correlation.
+
+        Returns
+        -------
+        None
+        """
         self.state.failures = {
             "first": ValueError("private-first"),
             "second": OSError("private-second"),
@@ -221,7 +370,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         await task
 
     async def testExpectedInvocationFailureIsObservedWithoutServerLog(self) -> None:
-        """Keep controlled RPC failures out of unexpected-error logging."""
+        """Keep controlled RPC failures out of unexpected-error logging.
+
+        Returns
+        -------
+        None
+        """
         error = RPCError("conflict", "private-domain-detail")
         self.state.failures["expected"] = error
         peer, _, task = await self.connect()
@@ -242,7 +396,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         await task
 
     async def testDisconnectHookFailureDoesNotPreventConnectionCleanup(self) -> None:
-        """Observe a failed disconnect hook after unregistering the connection."""
+        """Observe a failed disconnect hook after unregistering the connection.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("disconnect-hook")
         self.state.disconnect_error = error
         peer, manager, task = await self.connect()
@@ -253,7 +412,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.assertEqual(self.handler.events[0][1].phase, "disconnect_hook")
 
     async def testBroadcastFailurePreservesOtherRecipients(self) -> None:
-        """Observe one failed send without changing successful recipients."""
+        """Observe one failed send without changing successful recipients.
+
+        Returns
+        -------
+        None
+        """
         manager = ConnectionManager(RealtimeConfig())
         healthy = _Connection("healthy", hub=_ReportingHub)
         broken = _Connection("broken", hub=_ReportingHub)
@@ -272,7 +436,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.assertEqual(self.handler.events[0][1].correlation_id, "broken")
 
     async def testCleanupObservesAllConcurrentFinallyFailuresOnce(self) -> None:
-        """Deliver every child failure even when all fail during cancellation."""
+        """Deliver every child failure even when all fail during cancellation.
+
+        Returns
+        -------
+        None
+        """
         peer = _RealtimePeer()
         connection = RealtimeConnection(
             HubContext(connection_id="cleanup", socket=peer.socket()),
@@ -284,6 +453,16 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         ready = asyncio.Queue()
 
         async def child(identifier):
+            """Raise ``RuntimeError`` during child.
+
+            Parameters
+            ----------
+            identifier : object
+
+            Returns
+            -------
+            None
+            """
             ready.put_nowait(identifier)
             try:
                 await asyncio.Event().wait()
@@ -306,7 +485,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.assertIsNone(connection.owner)
 
     async def testRejectedInvocationProducesResultWithoutFakeException(self) -> None:
-        """Represent admission failures using the structured result hook."""
+        """Represent admission failures using the structured result hook.
+
+        Returns
+        -------
+        None
+        """
         peer, _, task = await self.connect()
         peer.input({"type": "invoke", "id": "missing", "target": "missing"})
         reply = await peer.nextEnvelope()
@@ -317,11 +501,28 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         await task
 
     async def testFatalWriteHandoffDoesNotDuplicateAtConnectionOwner(self) -> None:
-        """Transfer a fatal child write's receipt before waking its owner."""
+        """Transfer a fatal child write's receipt before waking its owner.
+
+        Returns
+        -------
+        None
+        """
         error = OSError("transport-send")
 
         class Peer(_RealtimePeer):
+            """Implement ``_RealtimePeer`` with ``send``."""
+
             async def send(self, event: dict) -> None:
+                """Raise ``error`` during send.
+
+                Parameters
+                ----------
+                event : dict
+
+                Returns
+                -------
+                None
+                """
                 if event["type"] == "websocket.send":
                     envelope = msgspec.json.decode(event["text"])
                     if envelope["type"] == "completion":
@@ -333,6 +534,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         hub = HubRuntime(self.app, manager, _ReportingHub)
 
         async def serve():
+            """Raise the configured serve failure.
+
+            Returns
+            -------
+            None
+            """
             async with self.app.beginScope():
                 bind_auth_context(AuthenticationContext())
                 with operation(self.app, flow="http"):
@@ -353,7 +560,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.assertEqual(manager.connectionCount, 0)
 
     async def testLateCallbackTransfersFromAnAlreadyClosedInvocation(self) -> None:
-        """Deduplicate a late shielded write after its invocation scope exits."""
+        """Deduplicate a late shielded write after its invocation scope exits.
+
+        Returns
+        -------
+        None
+        """
         error = OSError("late-send")
         wrapper = WebSocketDisconnected()
         wrapper.__cause__ = error
@@ -378,12 +590,29 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         self.assertEqual([event[0] for event in self.handler.events], [error])
 
     async def testShieldedWriteFailureOutlivesCancelledInvocation(self) -> None:
-        """Keep one incident when an actual transport write outlives its caller."""
+        """Keep one incident when an actual transport write outlives its caller.
+
+        Returns
+        -------
+        None
+        """
         error = OSError("late-shielded-send")
         started, release = asyncio.Event(), asyncio.Event()
 
         class Peer(_RealtimePeer):
+            """Implement ``_RealtimePeer`` with ``send``."""
+
             async def send(self, event: dict) -> None:
+                """Raise ``error`` during send.
+
+                Parameters
+                ----------
+                event : dict
+
+                Returns
+                -------
+                None
+                """
                 if event["type"] == "websocket.send":
                     started.set()
                     await release.wait()
@@ -403,6 +632,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
             connection.owner = None
 
             async def invoke():
+                """Send a payload inside an isolated realtime operation.
+
+                Returns
+                -------
+                None
+                """
                 with operation(self.app, flow="realtime", isolated=True):
                     await connection.sendEncoded("{}")
 

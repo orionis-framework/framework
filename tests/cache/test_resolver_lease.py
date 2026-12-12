@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise resolver lease."""
+
 import asyncio
 from typing import Self
 from orionis.cache.locks.coalescing import RedisResolverLease
@@ -42,15 +44,13 @@ class _Backend:
     build_key = buildKey
 
     async def _add(self: Self, key: str, value: str, *, ttl: float) -> None:
-        """
-        Store an unclaimed key and optionally pause acquisition.
+        """Store an unclaimed key and optionally pause acquisition.
 
         Parameters
         ----------
         key : str
             Cache or lease key to access.
         value : str
-            Value supplied for ``value``.
         ttl : float
             Entry lifetime in seconds.
 

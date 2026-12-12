@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, SLF001, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Resolve constructor injection annotations at runtime in migration fixtures.
+"""Verify migration ordering, transactions and history with isolated SQLite files."""
+
 import sys
 import tempfile
 from asyncio import gather
@@ -32,7 +34,7 @@ _DATABASE_FILE: str = "migrator.sqlite"
 
 
 class _StubApp:
-    """Application stub exposing the paths and configuration used."""
+    """Provide an application stub exposing the paths and configuration used."""
 
     def __init__(self, database: str) -> None:
         """Initialize the test double.
@@ -40,14 +42,13 @@ class _StubApp:
         Parameters
         ----------
         database : str
-            Value supplied for ``database``.
 
         Returns
         -------
         None
             No return value.
         """
-        self.basePath = Path.cwd()
+        self.basePath = Path(database).parent
         self._database = database
 
         class _IsolatedContainer(Container):
@@ -85,7 +86,7 @@ class _StubApp:
         """
         if key != "database_migrations":
             raise KeyError(key)
-        return Path.cwd() / "database"
+        return self.basePath / "database"
 
     def config(self, key: str) -> dict:
         """Return the requested database configuration.
@@ -145,7 +146,7 @@ def _definition(name: str) -> TableDefinition:
 
 
 class _CreateAlpha(Migration):
-    """Migration creating and dropping the ``alpha`` table."""
+    """Provide a migration creating and dropping the ``alpha`` table."""
 
     async def up(self) -> None:
         """Apply the test migration.
@@ -169,7 +170,7 @@ class _CreateAlpha(Migration):
 
 
 class _CreateBeta(Migration):
-    """Migration creating and dropping the ``beta`` table."""
+    """Provide a migration creating and dropping the ``beta`` table."""
 
     async def up(self) -> None:
         """Apply the test migration.
@@ -193,7 +194,7 @@ class _CreateBeta(Migration):
 
 
 class _CreateGamma(Migration):
-    """Migration creating and dropping the ``gamma`` table."""
+    """Provide a migration creating and dropping the ``gamma`` table."""
 
     async def up(self) -> None:
         """Apply the test migration.
@@ -217,15 +218,10 @@ class _CreateGamma(Migration):
 
 
 class _Broken(Migration):
-    """Migration whose ``up`` always fails."""
+    """Provide a migration whose ``up`` always fails."""
 
     async def up(self) -> None:
         """Apply the test migration.
-
-        Returns
-        -------
-        None
-            No return value.
 
         Raises
         ------
@@ -320,7 +316,7 @@ class _InjectedMigration(Migration):
 
 
 class TestMigrator(TestCase):
-    """Behaviour of the migration runner against a real sqlite database."""
+    """Exercise behaviour of the migration runner against a real sqlite database."""
 
     async def asyncSetUp(self) -> None:
         """Wire an isolated manager and a migrator with fixed migrations.

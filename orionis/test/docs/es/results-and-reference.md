@@ -20,9 +20,10 @@ mientras otro consumidor lo está usando.
 
 | Operación del motor | Comportamiento |
 | --- | --- |
+| `setDiscoveryRoot(root, *, exclude_dirs=())` | Define una raíz independiente para importar módulos y resolver rutas de pruebas. El recorrido omite los directorios excluidos y permite seleccionarlos explícitamente. |
 | `setStartDir(start_dir)`, `setFilePattern(file_pattern)`, `setMethodPattern(method_pattern)` | Seleccionan ruta, patrón de nombre de archivo y patrón de nombre corto del método. |
-| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Configuran detalle por resultado, parada temprana y ocultación de paneles. Los seis setters son síncronos y devuelven el mismo motor, no una copia. |
-| `discover() -> unittest.TestSuite` | Importa módulos y devuelve una suite nueva sin ejecutar los casos. Una ruta inicial inexistente lanza `FileNotFoundError`; una ruta fuera de la aplicación o un archivo explícito no Python, `ValueError`. |
+| `setVerbosity(verbosity)`, `setFailFast(*, fail_fast)`, `withoutPanel()` | Configuran detalle por resultado, parada temprana y ocultación de paneles. Los métodos de configuración son síncronos y devuelven el mismo motor. |
+| `discover() -> unittest.TestSuite` | Importa módulos y devuelve una suite nueva sin ejecutar los casos. Una ruta inicial inexistente lanza `FileNotFoundError`; una ruta fuera de la raíz de descubrimiento o un archivo explícito no Python, `ValueError`. |
 | `await run() -> list[TestResult]` | Repite el descubrimiento, ejecuta en otro hilo y opcionalmente guarda el informe JSON. Devuelve `[]` si no hay casos; los errores del descubrimiento, runner o escritura pueden propagarse. |
 
 `TestCase.setMethodPattern(pattern)` cambia en el contexto actual qué

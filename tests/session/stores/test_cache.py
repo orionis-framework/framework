@@ -10,7 +10,7 @@ from orionis.test import TestCase
 
 
 class _FakeCacheRepository:
-    """Minimal in-memory stand-in for ICacheRepository."""
+    """Provide a minimal in-memory stand-in for ICacheRepository."""
 
     def __init__(self) -> None:
         """Initialize the test double with its configured state.
@@ -29,7 +29,6 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
@@ -44,16 +43,12 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         value : object
-            Value supplied for ``value``.
         ttl : float | None
-            Value supplied for ``ttl``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.data[key] = value
         self.ttls[key] = ttl
@@ -65,12 +60,10 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         existed = key in self.data
         self.data.pop(key, None)
@@ -98,12 +91,10 @@ class _FakeCacheManager:
         Parameters
         ----------
         name : str | None
-            Value supplied for ``name``.
 
         Returns
         -------
         _FakeCacheRepository
-            Value produced by the helper.
         """
         self.requested_store = name
         return self.repository
@@ -138,7 +129,7 @@ def _make_record(
 
 
 class TestCacheSessionStore(TestCase):
-    """Unit tests for the cache-backed CacheSessionStore."""
+    """Test the cache-backed CacheSessionStore."""
 
     # ── construction ─────────────────────────────────────────────────────────
 
@@ -254,7 +245,16 @@ class TestCacheSessionStore(TestCase):
             """Represent local clock readings with no defined UTC offset."""
 
             def utcoffset(self, dt: datetime | None) -> None:
-                """Leave the UTC offset unspecified for every reading."""
+                """Leave the UTC offset unspecified for every reading.
+
+                Parameters
+                ----------
+                dt : datetime | None
+
+                Returns
+                -------
+                None
+                """
 
         manager = _FakeCacheManager()
         store = CacheSessionStore(cache=manager)
@@ -356,7 +356,7 @@ class TestCacheSessionStore(TestCase):
         self.assertIsNone(result)
 
     async def testDeleteAbsentKeyIsNoOp(self) -> None:
-        """Silently ignore delete() calls for non-existent identifiers.
+        """Ignore delete() calls for non-existent identifiers silently.
 
         Validates that calling delete() on an unknown session ID does
         not raise any exception.

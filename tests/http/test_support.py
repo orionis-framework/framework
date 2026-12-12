@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise temporary attribute replacement."""
+
 from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -95,7 +97,6 @@ class _DescriptorOwner:
         Returns
         -------
         int
-            Value produced by the helper.
         """
         return 1
 
@@ -173,7 +174,6 @@ class TestTemporaryAttributeReplacement(TestCase):
             Returns
             -------
             int
-                Value produced by the helper.
             """
             return 2
 

@@ -1,6 +1,8 @@
 # ruff: noqa: ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Exercise required hook signatures, synthetic secrets, and declared column names.
+"""Exercise ``orionis.orm.resolver``."""
+
 from __future__ import annotations
 from orionis.database.connection_manager import ConnectionManager
 from orionis.database.exceptions import ConnectionNotFoundException
@@ -10,7 +12,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     def config(self, key: str) -> dict:
         """Run the config helper.
@@ -18,12 +20,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -34,6 +34,8 @@ class _StubApp:
 
 
 class TestConnectionResolver(TestCase):
+    """Check how the resolver supplies its connection and manager."""
+
     def setUp(self) -> None:
         """Snapshot the globally installed manager before each test.
 

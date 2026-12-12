@@ -33,7 +33,12 @@ class TestCompilationRegressions(TestCase):
     """Preserve query semantics and connection values without remote providers."""
 
     def testPublicAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve public compiler, dialect and installed Redshift signatures."""
+        """Resolve public compiler, dialect and installed Redshift signatures.
+
+        Returns
+        -------
+        None
+        """
         targets = [
             method
             for name, method in inspect.getmembers(SQLCompiler, inspect.isfunction)
@@ -51,7 +56,12 @@ class TestCompilationRegressions(TestCase):
                 self.assertIn("return", get_type_hints(method))
 
     def testEngineUrlsPreserveSignificantPasswordCharacters(self) -> None:
-        """Preserve whitespace and empty passwords in both URL dialect modes."""
+        """Preserve whitespace and empty passwords in both URL dialect modes.
+
+        Returns
+        -------
+        None
+        """
         for driver in ("mysql", "pgsql", "sqlserver", "oracle", "redshift"):
             for password in (" \tcredential-value\n ", ""):
                 for synchronous in (False, True):
@@ -71,7 +81,12 @@ class TestCompilationRegressions(TestCase):
                             self.assertEqual(config, original)
 
     async def testBatchInsertRejectsAnyUnknownColumnShape(self) -> None:
-        """Keep unknown bindings out of parameterized multi-row insertion."""
+        """Keep unknown bindings out of parameterized multi-row insertion.
+
+        Returns
+        -------
+        None
+        """
         table = TableDefinition(
             name="items",
             columns={
@@ -96,7 +111,12 @@ class TestCompilationRegressions(TestCase):
                 self.assertEqual(await connection.select(SelectPlan(table)), [])
 
     def testNestedUnionPlansRetainEveryBranch(self) -> None:
-        """Execute nested unions through IN, JOIN, scalar and EXISTS contexts."""
+        """Execute nested unions through IN, JOIN, scalar and EXISTS contexts.
+
+        Returns
+        -------
+        None
+        """
         engine = create_engine("sqlite:///:memory:")
         self.addCleanup(engine.dispose)
         table = TableDefinition(name="numbers", columns={"id": Integer().primary()})
@@ -167,7 +187,12 @@ class TestCompilationRegressions(TestCase):
                     self.assertEqual(sorted(actual), expected)
 
     def testForeignPlaceholdersRetainEveryReferencedColumn(self) -> None:
-        """Resolve separate foreign keys to one target before its declaration."""
+        """Resolve separate foreign keys to one target before its declaration.
+
+        Returns
+        -------
+        None
+        """
         compiler = SQLCompiler()
         child = TableDefinition(
             name="children",

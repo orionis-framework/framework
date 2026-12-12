@@ -1,6 +1,8 @@
 # ruff: noqa: ANN201, ANN202, FBT003, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise MCP resource limits, failure handling and cleanup."""
+
 import asyncio
 from orionis.container.container import Container
 from orionis.container.context.scope import ScopedContext
@@ -14,7 +16,7 @@ from tests.mcp.test_streams import _Source
 
 
 class _RequestSnapshot:
-    """A nested native dependency resolved while authorizing a subscription URI."""
+    """Resolve nested request context during subscription authorization."""
 
     def __init__(self, request: McpRequest) -> None:
         """Retain the exact scoped request supplied by native constructor DI.
@@ -27,7 +29,6 @@ class _RequestSnapshot:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.request = request
 
@@ -49,7 +50,6 @@ class _AuthorizedResource(Resource):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.snapshot = snapshot
 
@@ -165,7 +165,6 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
@@ -177,7 +176,6 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         stream = self.client.stream(
             "subscriptions/listen",
@@ -198,12 +196,11 @@ class TestAuditEdges(TestCase):
         self.assertEqual(self.client.dispatcher.bus.listenerCount, 0)
 
     async def testRawProgressNeverEncodesInvalidJsonRpcNotification(self):
-        """NaN, boolean numbers and non-string messages become safe tool failures.
+        """Report invalid progress values as tool failures.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for variant in range(3):
             with self.subTest(variant=variant):
@@ -219,12 +216,11 @@ class TestAuditEdges(TestCase):
                 self.assertNotIn("must not be reached", str(response.message))
 
     async def testStreamFailureKeepsSafeToolErrorSemantics(self):
-        """A deferred exception still ends with isError after valid progress.
+        """Preserve the tool error flag after a stream has emitted progress.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         response = await self.client.request(
             "tools/call",
@@ -241,12 +237,11 @@ class TestAuditEdges(TestCase):
         self.assertNotIn("secret-database", str(response.message))
 
     async def testConcurrentCloseCallersJoinOneCleanupFuture(self):
-        """No closing caller returns while the owned source is still finalizing.
+        """Wait for source finalization in every concurrent close call.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         source = _Source()
         source.release.clear()

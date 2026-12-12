@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.contracts.repository``."""
+
 import inspect
 from orionis.localization.contracts.repository import ITranslationRepository
 from orionis.localization.repository import TranslationRepository

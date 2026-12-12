@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise queue commands."""
+
 import argparse
 import ast
 import asyncio
@@ -45,6 +47,10 @@ class _RecordedOutput:
             Message emitted by the command.
         timestamp : bool, optional
             Whether a timestamp was requested.
+
+        Returns
+        -------
+        None
         """
         self.messages.append(("info", message, timestamp))
 
@@ -57,6 +63,10 @@ class _RecordedOutput:
             Message emitted by the command.
         timestamp : bool, optional
             Whether a timestamp was requested.
+
+        Returns
+        -------
+        None
         """
         self.messages.append(("success", message, timestamp))
 
@@ -69,6 +79,10 @@ class _RecordedOutput:
             Message emitted by the command.
         timestamp : bool, optional
             Whether a timestamp was requested.
+
+        Returns
+        -------
+        None
         """
         self.messages.append(("error", message, timestamp))
 
@@ -354,6 +368,10 @@ class _Application:
         ----------
         directory : str
             Temporary application directory.
+
+        Returns
+        -------
+        None
         """
         self.basePath = Path(directory)
         self.path("app_console_commands").mkdir(parents=True)

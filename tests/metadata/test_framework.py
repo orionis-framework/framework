@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.metadata.framework``."""
+
 import re
 import sys
 import tomllib
@@ -68,7 +70,7 @@ def read_project_table() -> dict[str, Any]:
 
 
 class TestFrameworkModuleSurface(TestCase):
-    """Structural guarantees of the metadata module."""
+    """Exercise structural guarantees of the metadata module."""
 
     def testModuleExposesExactlyTheDocumentedConstants(self) -> None:
         """Expose only the documented metadata constants.
@@ -76,6 +78,9 @@ class TestFrameworkModuleSurface(TestCase):
         Validates that no helper, import or intermediate value leaks into
         the public namespace of the module.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(public_names(), set(_PUBLIC_CONSTANTS))
 
@@ -84,6 +89,9 @@ class TestFrameworkModuleSurface(TestCase):
 
         Validates that the module keeps a constants-only surface.
 
+        Returns
+        -------
+        None
         """
         for name in public_names():
             self.assertRegex(name, _CONSTANT_NAME_PATTERN)
@@ -93,6 +101,9 @@ class TestFrameworkModuleSurface(TestCase):
 
         Validates that a consumer cannot mutate shared metadata in place.
 
+        Returns
+        -------
+        None
         """
         for name in _PUBLIC_CONSTANTS:
             value = getattr(framework, name)
@@ -104,19 +115,25 @@ class TestFrameworkModuleSurface(TestCase):
         Validates that no placeholder is shipped as an empty string or an
         empty tuple.
 
+        Returns
+        -------
+        None
         """
         for name in _PUBLIC_CONSTANTS:
             self.assertGreater(len(getattr(framework, name)), 0, msg=name)
 
 
 class TestFrameworkIdentity(TestCase):
-    """Distribution name and short description."""
+    """Exercise distribution name and short description."""
 
     def testNameIsTheDistributionIdentifier(self) -> None:
         """Publish the distribution under the ``orionis`` identifier.
 
         Validates the name used by package indexes and by the API URL.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(framework.NAME, "orionis")
 
@@ -125,6 +142,9 @@ class TestFrameworkIdentity(TestCase):
 
         Validates that the summary identifies the project it describes.
 
+        Returns
+        -------
+        None
         """
         self.assertIn("Orionis", framework.DESCRIPTION)
 
@@ -134,6 +154,9 @@ class TestFrameworkIdentity(TestCase):
         Validates the shape required by package indexes, which render the
         summary as one line.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(framework.DESCRIPTION, framework.DESCRIPTION.strip())
         self.assertNotIn("\n", framework.DESCRIPTION)
@@ -143,18 +166,24 @@ class TestFrameworkIdentity(TestCase):
 
         Validates that the summary is not degraded to a placeholder.
 
+        Returns
+        -------
+        None
         """
         self.assertGreater(len(framework.DESCRIPTION), 20)
 
 
 class TestFrameworkVersion(TestCase):
-    """Released version string."""
+    """Exercise released version string."""
 
     def testVersionUsesThreeNumericSegments(self) -> None:
         """Format the version as three dot-separated numeric segments.
 
         Validates the release shape consumed by packaging tools.
 
+        Returns
+        -------
+        None
         """
         self.assertRegex(framework.VERSION, _VERSION_PATTERN)
 
@@ -163,6 +192,9 @@ class TestFrameworkVersion(TestCase):
 
         Validates that segments such as ``01`` never reach a release.
 
+        Returns
+        -------
+        None
         """
         for segment in framework.VERSION.split("."):
             self.assertEqual(segment, str(int(segment)), msg=segment)
@@ -173,6 +205,9 @@ class TestFrameworkVersion(TestCase):
         Validates that release tooling can compare two published
         versions.
 
+        Returns
+        -------
+        None
         """
         parsed = tuple(int(segment) for segment in framework.VERSION.split("."))
         self.assertGreater(parsed, (0, 0, 0))
@@ -182,18 +217,24 @@ class TestFrameworkVersion(TestCase):
 
         Validates that the value can be embedded verbatim in output.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(framework.VERSION, framework.VERSION.strip())
 
 
 class TestFrameworkAuthor(TestCase):
-    """Maintainer contact details."""
+    """Exercise maintainer contact details."""
 
     def testAuthorHoldsAFullName(self) -> None:
         """Record the maintainer with at least a first and a last name.
 
         Validates that the value is a person name and not a placeholder.
 
+        Returns
+        -------
+        None
         """
         self.assertGreaterEqual(len(framework.AUTHOR.split()), 2)
 
@@ -202,6 +243,9 @@ class TestFrameworkAuthor(TestCase):
 
         Validates that the value can be embedded verbatim in output.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(framework.AUTHOR, framework.AUTHOR.strip())
 
@@ -211,18 +255,24 @@ class TestFrameworkAuthor(TestCase):
         Validates the ``local@domain.tld`` shape expected by package
         indexes.
 
+        Returns
+        -------
+        None
         """
         self.assertRegex(framework.AUTHOR_EMAIL, _EMAIL_PATTERN)
 
 
 class TestFrameworkUrls(TestCase):
-    """Absolute URLs advertised by the framework."""
+    """Exercise absolute URLs advertised by the framework."""
 
     def testEveryUrlUsesTheHttpsScheme(self) -> None:
         """Advertise every URL over HTTPS.
 
         Validates that no documented resource is served over plain HTTP.
 
+        Returns
+        -------
+        None
         """
         for name in _URL_CONSTANTS:
             parsed = urlparse(getattr(framework, name))
@@ -233,6 +283,9 @@ class TestFrameworkUrls(TestCase):
 
         Validates that the network location carries a domain separator.
 
+        Returns
+        -------
+        None
         """
         for name in _URL_CONSTANTS:
             parsed = urlparse(getattr(framework, name))
@@ -244,6 +297,9 @@ class TestFrameworkUrls(TestCase):
         Validates that the values can be embedded verbatim in rendered
         output without escaping.
 
+        Returns
+        -------
+        None
         """
         for name in _URL_CONSTANTS:
             value = getattr(framework, name)
@@ -255,6 +311,9 @@ class TestFrameworkUrls(TestCase):
 
         Validates that no constant was copied over another by mistake.
 
+        Returns
+        -------
+        None
         """
         urls = [getattr(framework, name) for name in _URL_CONSTANTS]
         self.assertEqual(len(set(urls)), len(urls))
@@ -264,6 +323,9 @@ class TestFrameworkUrls(TestCase):
 
         Validates the framework and skeleton repository locations.
 
+        Returns
+        -------
+        None
         """
         for name in ("FRAMEWORK", "SKELETON"):
             self.assertIn("orionis", getattr(framework, name).lower(), msg=name)
@@ -274,6 +336,9 @@ class TestFrameworkUrls(TestCase):
         Validates that renaming the distribution without updating the
         endpoint is reported as a failure.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(
             framework.API,
@@ -282,7 +347,7 @@ class TestFrameworkUrls(TestCase):
 
 
 class TestFrameworkPythonRequires(TestCase):
-    """Minimum interpreter version required by the framework."""
+    """Exercise minimum interpreter version required by the framework."""
 
     def testPythonRequiresIsATupleOfIntegers(self) -> None:
         """Express the requirement as a tuple of integers.
@@ -290,6 +355,9 @@ class TestFrameworkPythonRequires(TestCase):
         Validates the element type required to compare the value against
         ``sys.version_info``.
 
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(framework.PYTHON_REQUIRES, tuple)
         for part in framework.PYTHON_REQUIRES:
@@ -301,6 +369,9 @@ class TestFrameworkPythonRequires(TestCase):
         Validates the shape consumed by the ``about`` and ``serve``
         commands, which index the first two positions of the tuple.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(len(framework.PYTHON_REQUIRES), 2)
 
@@ -310,6 +381,9 @@ class TestFrameworkPythonRequires(TestCase):
         Validates the guard used by ``Application`` to reject unsupported
         interpreters.
 
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(sys.version_info >= framework.PYTHON_REQUIRES, bool)
 
@@ -319,6 +393,9 @@ class TestFrameworkPythonRequires(TestCase):
         Validates that the declared floor is not above the interpreter
         the framework is actually tested with.
 
+        Returns
+        -------
+        None
         """
         segments = sys.version_info[: len(framework.PYTHON_REQUIRES)]
         self.assertGreaterEqual(segments, framework.PYTHON_REQUIRES)
@@ -329,12 +406,15 @@ class TestFrameworkPythonRequires(TestCase):
         Validates that the floor stays at Python 3.14, the version whose
         PEP 649 support the schema metaclass depends on.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(framework.PYTHON_REQUIRES, (3, 14))
 
 
 class TestFrameworkProjectManifest(TestCase):
-    """Consistency between the metadata module and ``pyproject.toml``."""
+    """Exercise consistency between the metadata module and ``pyproject.toml``."""
 
     project: dict[str, Any]
 
@@ -344,6 +424,9 @@ class TestFrameworkProjectManifest(TestCase):
         The manifest is absent when the package is installed from a built
         distribution, in which case every test of the class is skipped.
 
+        Returns
+        -------
+        None
         """
         if not _PYPROJECT.is_file():
             self.skipTest("pyproject.toml is not available in this installation")
@@ -354,16 +437,24 @@ class TestFrameworkProjectManifest(TestCase):
 
         Validates that a release bump updates both declarations.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(self.project["version"], framework.VERSION)
 
     def testDistributionDiscoversOnlyFrameworkPackages(self) -> None:
-        """Keep development tools in sibling namespaces out of release wheels."""
+        """Keep development tools in sibling namespaces out of release wheels.
+
+        Returns
+        -------
+        None
+        """
         with _PYPROJECT.open("rb") as source:
             discovery = tomllib.load(source)["tool"]["setuptools"]["packages"]["find"]
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for package in ("orionis/support", "resources/docs/pydoctor"):
+            for package in ("orionis/support", "tools/pydoctor"):
                 (root / package).mkdir(parents=True)
             selected = find_namespace_packages(
                 where=temporary,
@@ -373,7 +464,12 @@ class TestFrameworkProjectManifest(TestCase):
         self.assertEqual(set(selected), {"orionis", "orionis.support"})
 
     def testDevelopmentStatusIsProductionStable(self) -> None:
-        """Advertise a single stable production status."""
+        """Advertise a single stable production status.
+
+        Returns
+        -------
+        None
+        """
         status_classifiers = [
             classifier
             for classifier in self.project["classifiers"]
@@ -390,6 +486,9 @@ class TestFrameworkProjectManifest(TestCase):
         Validates that the packaged distribution and the runtime metadata
         never drift apart.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(self.project["name"], framework.NAME)
         self.assertEqual(self.project["description"], framework.DESCRIPTION)
@@ -399,6 +498,9 @@ class TestFrameworkProjectManifest(TestCase):
 
         Validates the author entry rendered by package indexes.
 
+        Returns
+        -------
+        None
         """
         author = self.project["authors"][0]
         self.assertEqual(author["name"], framework.AUTHOR)
@@ -410,6 +512,9 @@ class TestFrameworkProjectManifest(TestCase):
         Validates that installers and the runtime guard agree on the
         minimum supported interpreter.
 
+        Returns
+        -------
+        None
         """
         expected = ">=" + ".".join(str(part) for part in framework.PYTHON_REQUIRES)
         self.assertEqual(self.project["requires-python"], expected)
@@ -419,6 +524,9 @@ class TestFrameworkProjectManifest(TestCase):
 
         Validates the ``[project.urls]`` entries against the constants.
 
+        Returns
+        -------
+        None
         """
         urls = self.project["urls"]
         self.assertEqual(urls["Homepage"], framework.FRAMEWORK)

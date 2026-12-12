@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify stream ownership, iteration and cleanup."""
+
 import asyncio
 import inspect
 from orionis.mcp.streams import OwnedStream
@@ -7,7 +9,7 @@ from orionis.test import TestCase
 
 
 class _Source:
-    """A stateful source that owns cleanup before iteration starts."""
+    """Own stream cleanup before iteration begins."""
 
     def __init__(self) -> None:
         """Initialize the test double.
@@ -15,7 +17,6 @@ class _Source:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.reads = 0
         self.closes = 0
@@ -50,7 +51,6 @@ class _Source:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.closing.set()
         await self.release.wait()
@@ -119,7 +119,6 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         source = _Source()
         owner = OwnedStream(source)
@@ -146,7 +145,6 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         source = _Source()
         stream = OwnedStream(source)
@@ -162,7 +160,6 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         source = _Source()
         source.release.clear()
@@ -185,7 +182,6 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         closed = []
 

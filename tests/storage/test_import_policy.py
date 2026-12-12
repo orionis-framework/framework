@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Launch fixed Python probes with this interpreter to verify cold imports.
+"""Exercise storage import policy."""
+
 import json
 import subprocess
 import sys

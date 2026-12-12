@@ -1,5 +1,7 @@
 # ruff: noqa: ANN003, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.entities.command``."""
+
 from __future__ import annotations
 from dataclasses import fields, is_dataclass
 from orionis.console.entities.command import Command
@@ -8,10 +10,12 @@ from orionis.test import TestCase
 
 
 class _DummyClass:
-    """Minimal class used as the obj field in Command fixtures."""
+    """Provide a minimal class used as the obj field in Command fixtures."""
 
 
 class TestCommandEntity(TestCase):
+    """Test command entity."""
+
     def _make(self, **kwargs) -> Command:
         """
         Build a minimal valid Command instance.

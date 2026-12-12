@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.executor``."""
+
 from __future__ import annotations
 import io
 import sys
@@ -13,6 +15,7 @@ class TestExecutor(TestCase):
     # ------------------------------------------------------------------ #
     #  Instantiation & interface                                         #
     # ------------------------------------------------------------------ #
+    """Test ``Executor``."""
 
     def testInstantiation(self) -> None:
         """Verify that Executor can be instantiated without arguments.

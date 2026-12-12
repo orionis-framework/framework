@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.console``."""
+
 from types import ModuleType
 from orionis import console as console_package
 from orionis.console.args.argument import Argument
@@ -13,6 +15,8 @@ _PUBLIC_SURFACE: list[str] = ["Argument", "Console", "Dumper", "ProgressBar"]
 
 
 class TestConsolePackageSurface(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testDeclaresTheDocumentedPublicSurface(self) -> None:
         """Declare exactly the documented public exports.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.handlers.weekly_suffix_resolver``."""
+
 from datetime import UTC, datetime, time, timedelta, timezone
 from orionis.logging.handlers.weekly_suffix_resolver import WeeklySuffixResolver
 from orionis.test import TestCase
@@ -18,14 +20,11 @@ def _make_resolver(
     Parameters
     ----------
     at_time : time | None
-        Value supplied for ``at_time``.
     tz : timezone
-        Value supplied for ``tz``.
 
     Returns
     -------
     WeeklySuffixResolver
-        Value produced by the helper.
     """
     resolver = WeeklySuffixResolver(at_time=at_time)
     resolver.tz = tz
@@ -33,6 +32,8 @@ def _make_resolver(
 
 
 class TestWeeklySuffixResolverSuffix(TestCase):
+    """Test weekly suffix resolver suffix."""
+
     def testSuffixUsesTheIsoWeekPattern(self) -> None:
         """Build the suffix from the ISO year and week of the given datetime.
 
@@ -75,6 +76,8 @@ class TestWeeklySuffixResolverSuffix(TestCase):
 
 
 class TestWeeklySuffixResolverRotation(TestCase):
+    """Test weekly suffix resolver rotation."""
+
     def testDefaultRotationTimeIsMidnight(self) -> None:
         """Rotate at midnight when no time is configured.
 

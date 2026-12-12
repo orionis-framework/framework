@@ -17,14 +17,24 @@ class _Partial(IReflectionConcrete):
     """Implement one operation while leaving the rest abstract."""
 
     def clearCache(self) -> None:
-        """Implement one operation without completing the contract."""
+        """Implement one operation without completing the contract.
+
+        Returns
+        -------
+        None
+        """
 
 
 class TestIReflectionConcrete(TestCase):
     """Protect required operations and their real runtime signatures."""
 
     def testContractCannotBeInstantiated(self) -> None:
-        """Require implementations to supply all abstract operations."""
+        """Require implementations to supply all abstract operations.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(issubclass(IReflectionConcrete, ABC))
         self.assertTrue(inspect.isabstract(IReflectionConcrete))
         with self.assertRaises(TypeError):
@@ -33,7 +43,12 @@ class TestIReflectionConcrete(TestCase):
             _Partial()
 
     def testRequiredOperations(self) -> None:
-        """Preserve the complete public abstract surface."""
+        """Preserve the complete public abstract surface.
+
+        Returns
+        -------
+        None
+        """
         expected = {
             "getClass",
             "getClassName",
@@ -103,13 +118,23 @@ class TestIReflectionConcrete(TestCase):
         self.assertEqual(IReflectionConcrete.__abstractmethods__, expected)
 
     def testConcreteImplementationSatisfiesTheContract(self) -> None:
-        """Instantiate the real implementation with its supported target."""
+        """Instantiate the real implementation with its supported target.
+
+        Returns
+        -------
+        None
+        """
         self.assertFalse(inspect.isabstract(ReflectionConcrete))
         reflected = ReflectionConcrete(_Target)
         self.assertIsInstance(reflected, IReflectionConcrete)
 
     def testRuntimeSignaturesMatchTheContract(self) -> None:
-        """Resolve every annotation and preserve arguments, defaults and returns."""
+        """Resolve every annotation and preserve arguments, defaults and returns.
+
+        Returns
+        -------
+        None
+        """
         for name in sorted(IReflectionConcrete.__abstractmethods__):
             with self.subTest(method=name):
                 expected = inspect.signature(

@@ -15,7 +15,12 @@ class TestCacheFailureObservation(TestCase):
     """Distinguish expected cache absence from operational read failure."""
 
     async def testPermissionFailureIsObservedFromWorkerThread(self) -> None:
-        """Verify permission failure is observed from worker thread."""
+        """Verify permission failure is observed from worker thread.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         error = PermissionError("denied")
@@ -30,7 +35,12 @@ class TestCacheFailureObservation(TestCase):
         self.assertEqual(handler.failures[0][1].flow, "cache")
 
     async def testMissingEntryRemainsAnExpectedCacheMiss(self) -> None:
-        """Verify missing entry remains an expected cache miss."""
+        """Verify missing entry remains an expected cache miss.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         with (
@@ -46,7 +56,12 @@ class TestCacheFailureObservation(TestCase):
         self.assertEqual(handler.failures, [])
 
     async def testCorruptEntryIsObservedAndStillReturnsCacheMiss(self) -> None:
-        """Verify corrupt entry is observed and still returns cache miss."""
+        """Verify corrupt entry is observed and still returns cache miss.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         with (

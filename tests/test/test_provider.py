@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.provider``."""
+
 from orionis.container.providers.deferrable_provider import DeferrableProvider
 from orionis.container.providers.service_provider import ServiceProvider
 from orionis.test import TestCase
@@ -10,7 +12,7 @@ from orionis.test.provider import TestingProvider
 
 
 class _StubApp:
-    """Application double recording every binding it receives."""
+    """Provide an application double recording every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -45,7 +47,7 @@ class _StubApp:
 
 
 class _StubFacade:
-    """Testing facade double counting how many times it was pinned."""
+    """Provide a testing facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -73,62 +75,84 @@ class _StubFacade:
 
 
 class TestTestingProviderDefinition(TestCase):
+    """Test testing provider definition."""
+
     def testExtendsServiceProvider(self) -> None:
-        """
-        Extend the base service provider.
+        """Extend the base service provider.
 
         Validates that the provider participates in the standard
         register and boot lifecycle.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(TestingProvider, ServiceProvider))
 
     def testIsDeferrable(self) -> None:
-        """
-        Declare the provider as deferrable.
+        """Declare the provider as deferrable.
 
         Validates that the testing engine is only built when it is
         actually requested.
+
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(TestingProvider, DeferrableProvider))
 
     def testPublishesTheEngineContract(self) -> None:
-        """
-        Publish the testing engine contract as the deferred service.
+        """Publish the testing engine contract as the deferred service.
 
         Validates the key the container uses to trigger the deferred
         registration.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(TestingProvider.provides(), [ITestingEngine])
 
     def testStoresTheApplicationReference(self) -> None:
-        """
-        Keep the application instance received at construction time.
+        """Keep the application instance received at construction time.
 
         Validates that bindings are performed against the container that
         created the provider.
+
+        Returns
+        -------
+        None
         """
         app = _StubApp()
         self.assertIs(TestingProvider(app).app, app)  # type: ignore[arg-type]
 
 
 class TestTestingProviderRegistration(TestCase):
+    """Test testing provider registration."""
+
     def testRegisterBindsTheEngineAsSingleton(self) -> None:
-        """
-        Bind the concrete engine to its contract as a singleton.
+        """Bind the concrete engine to its contract as a singleton.
 
         Validates that every consumer shares the same configured
         engine.
+
+        Returns
+        -------
+        None
         """
         app = _StubApp()
         TestingProvider(app).register()  # type: ignore[arg-type]
         self.assertEqual(app.singletons, [(ITestingEngine, TestingEngine)])
 
     def testRegisterIsIdempotent(self) -> None:
-        """
-        Repeat the same binding when registration runs twice.
+        """Repeat the same binding when registration runs twice.
 
         Validates that a deferred provider re-registered by the
         container never changes the published binding.
+
+        Returns
+        -------
+        None
         """
         app = _StubApp()
         provider = TestingProvider(app)  # type: ignore[arg-type]
@@ -141,42 +165,56 @@ class TestTestingProviderRegistration(TestCase):
 
 
 class TestTestingProviderBoot(TestCase):
+    """Test testing provider boot."""
+
     def setUp(self) -> None:
-        """
-        Replace the testing facade with a double before each scenario.
+        """Replace the testing facade with a double before each scenario.
 
         Prevents the boot phase from pinning the real facade, which
         would require a fully booted application.
+
+        Returns
+        -------
+        None
         """
         self._original_facade = provider_module.TestFacade
         self._facade = _StubFacade()
         provider_module.TestFacade = self._facade
 
     def tearDown(self) -> None:
-        """
-        Restore the original testing facade after each scenario.
+        """Restore the original testing facade after each scenario.
 
         Guarantees that module level state is never leaked to the tests
         executed afterwards.
+
+        Returns
+        -------
+        None
         """
         provider_module.TestFacade = self._original_facade
 
     async def testBootPinsTheFacade(self) -> None:
-        """
-        Pin the testing facade once the container is booted.
+        """Pin the testing facade once the container is booted.
 
         Validates that the facade resolves the engine directly instead
         of deferring every attribute access.
+
+        Returns
+        -------
+        None
         """
         await TestingProvider(_StubApp()).boot()  # type: ignore[arg-type]
         self.assertEqual(self._facade.pinned, 1)
 
     async def testBootPerformsNoBinding(self) -> None:
-        """
-        Leave the container untouched during the boot phase.
+        """Leave the container untouched during the boot phase.
 
         Validates that bindings belong exclusively to the registration
         phase.
+
+        Returns
+        -------
+        None
         """
         app = _StubApp()
         await TestingProvider(app).boot()  # type: ignore[arg-type]

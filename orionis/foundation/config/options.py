@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Keep configuration annotations resolvable by runtime type inspection.
-"""Keyword options for application bootstrap and the routing-path snapshot."""
+"""Declare keyword options for application bootstrap and the routing-path snapshot."""
 
 from __future__ import annotations
 from pathlib import Path
@@ -48,7 +48,7 @@ class AppOptions(TypedDict, total=False, extra_items=object):
 
 
 class AuthOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the auth configuration section."""
+    """Define bootstrap overrides for the authentication configuration."""
 
     default: auth.Guards | str
     """Guard used when no explicit guard is named."""
@@ -58,6 +58,10 @@ class AuthOptions(TypedDict, total=False, extra_items=object):
     """Session guard settings for browser authentication."""
     tokens: auth.Tokens | dict[str, Any]
     """Personal access token guard settings."""
+    api_guard: auth.Guards | str
+    """Select the default personal access token or JWT guard for API routes."""
+    jwt: auth.Jwt | dict[str, Any]
+    """Configure signed JWT access tokens and rotating refresh credentials."""
     passwords: auth.PasswordReset | dict[str, Any]
     """Trusted reset URL, token table, lifetime and resend delay."""
     remember: auth.RememberAuth | dict[str, Any]

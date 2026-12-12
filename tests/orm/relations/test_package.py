@@ -1,3 +1,5 @@
+"""Verify the public exports of ``orionis.orm.relations``."""
+
 from orionis.test import TestCase
 from tests.orm.test_package import assert_package_exports
 

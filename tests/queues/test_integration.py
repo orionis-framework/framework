@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise queue application integration."""
+
 import asyncio
 import json
 import os
@@ -17,6 +19,7 @@ from orionis.queues.contracts.serializer import IJobSerializer
 from orionis.queues.serializer import JobSerializer
 from orionis.support.facades.queue import Queue
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 from tests.queues.test_worker import ScopedService, State
 
 if TYPE_CHECKING:
@@ -24,7 +27,6 @@ if TYPE_CHECKING:
     from orionis.queues.job import BaseJob
 
 _JOB_PACKAGE = "queue_probe_jobs"
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 
 class TransactionRollback(RuntimeError):
@@ -44,6 +46,10 @@ def verify_equal(actual: object, expected: object, message: str) -> None:
         Required behavior.
     message : str
         Failure description for subprocess output.
+
+    Returns
+    -------
+    None
     """
     if actual != expected:
         error = f"{message}: expected {expected!r}, received {actual!r}."
@@ -151,6 +157,10 @@ async def call_command(app: Application, *arguments: str) -> None:
         Current bootstrapped application.
     *arguments : str
         Signature and command-line arguments.
+
+    Returns
+    -------
+    None
     """
     result = await app.handleCommand(["reactor", *arguments])
     verify_equal(result, 0, f"Reactor command {' '.join(arguments)}")
@@ -165,6 +175,10 @@ async def verify_transactions(app: Application, manager: IQueueManager) -> None:
         Actual application providing database services.
     manager : IQueueManager
         Queue manager whose database connection shares task-owned transactions.
+
+    Returns
+    -------
+    None
     """
     databases = await app.make(IConnectionManager)
     connection = databases.connection()
@@ -226,6 +240,10 @@ async def verify_success(
         Real persistent backend.
     state : State
         Shared application observation service.
+
+    Returns
+    -------
+    None
     """
     await Queue.dispatch(create_job(1)).onConnection(driver_name).onQueue("high")
     await Queue.dispatch(create_job(2))
@@ -300,6 +318,10 @@ async def verify_failures(
         Persistent backend whose attempt state can be inspected.
     state : State
         Application service observing injected contexts and scopes.
+
+    Returns
+    -------
+    None
     """
     repository = await manager.failed()
     original_job_id = await Queue.dispatch(create_job(101, fail=True))
@@ -429,7 +451,8 @@ class TestQueueApplicationIntegration(TestCase):
             "utf8",
             "-m",
             "tests.queues.test_integration",
-            cwd=_REPOSITORY_ROOT,
+            cwd=self.enterContext(TemporaryDirectory()),
+            env=checkout_environment(),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )

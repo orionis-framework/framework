@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise naming conventions."""
+
 import ast
 import os
 import re
@@ -25,6 +27,11 @@ def _raise_scan_error(error: OSError) -> NoReturn:
     ----------
     error : OSError
         Original error reported while scanning an allowed directory.
+
+    Returns
+    -------
+    NoReturn
+
 
     Raises
     ------
@@ -105,7 +112,12 @@ class TestNamingConventions(unittest.TestCase):
     """Keep framework and test definitions consistent with their scope."""
 
     def testExternalHooksKeepTheirProtocolNames(self) -> None:
-        """Permit inherited HTMLParser hooks without exempting custom snake names."""
+        """Permit inherited HTMLParser hooks without exempting custom snake names.
+
+        Returns
+        -------
+        None
+        """
         source = ast.parse(
             "from html.parser import HTMLParser as Parser\n"
             "class Reader(Parser):\n"
@@ -173,7 +185,12 @@ class TestNamingConventions(unittest.TestCase):
             self.assertIs(raised.exception, failure)
 
     def testExcludedDatabaseTreeIsNeverScanned(self) -> None:
-        """Prune the local database tree before scanning or parsing its contents."""
+        """Prune the local database tree before scanning or parsing its contents.
+
+        Returns
+        -------
+        None
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             excluded = (root / "tests" / "real_database").resolve()
@@ -217,7 +234,12 @@ class TestNamingConventions(unittest.TestCase):
                 self.testDefinitionsFollowTheirScopeConvention()
 
     def testSimilarlyNamedPublicDirectoriesRemainChecked(self) -> None:
-        """Keep unrelated directories in scope despite a matching path segment."""
+        """Keep unrelated directories in scope despite a matching path segment.
+
+        Returns
+        -------
+        None
+        """
         for relative in (
             "orionis/real_database/allowed.py",
             "tests/real_database_unit/allowed.py",

@@ -1,11 +1,16 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.state``."""
+
 from __future__ import annotations
+from typing import NoReturn
 from orionis.orm import Integer, Model, String
 from orionis.test import TestCase
 
 
 class _Note(Model):
+    """Track state changes on a note with a nullable body."""
+
     id = Integer().primary()
     title = String()
     body = String().nullable()
@@ -13,13 +18,14 @@ class _Note(Model):
 
 
 class TestModelState(TestCase):
+    """Test model state."""
+
     def _hydrated(self) -> _Note:
         """Build a hydrated model mimicking a database row.
 
         Returns
         -------
         _Note
-            Value produced by the helper.
         """
         return _Note._newFromDatabase({"id": 1, "title": "a", "body": None})
 
@@ -139,6 +145,8 @@ class TestModelState(TestCase):
 
 
 class _Record(Model):
+    """Define an identified record with a mutable name."""
+
     id = Integer().primary()
     name = String()
     timestamps = False
@@ -147,23 +155,23 @@ class _Record(Model):
 class _ComparisonGuard:
     """Reject comparisons to an attribute outside the requested selection."""
 
-    def __ne__(self, other: object) -> bool:
+    def __ne__(self, other: object) -> NoReturn:
         """Raise if the caller evaluates this attribute.
 
         Parameters
         ----------
         other : object
-            Value supplied for ``other``.
+            Operand that triggered the forbidden comparison.
 
         Returns
         -------
-        bool
-            Value produced by the helper.
+        NoReturn
+            Comparing this sentinel always raises an exception.
 
         Raises
         ------
         AssertionError
-            Raised by this helper to exercise the failure path.
+            If a dirty check compares an unrequested attribute.
         """
         error_msg = f"Unexpected comparison with {type(other).__name__}."
         raise AssertionError(error_msg)

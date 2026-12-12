@@ -26,7 +26,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
     """Exercise the real worker, container, serializer and failure coordinator."""
 
     async def asyncSetUp(self) -> None:
-        """Prepare an isolated runtime and collaborators."""
+        """Prepare an isolated runtime and collaborators.
+
+        Returns
+        -------
+        None
+        """
         self.app = FakeApp()
         self.app.instance(State, State())
         self.app.scoped(None, ScopedService)
@@ -43,7 +48,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         )
 
     async def testRetryAttemptsRemainIndependentAndTerminalIsAResult(self) -> None:
-        """Verify retry attempts remain independent and terminal is a result."""
+        """Verify retry attempts remain independent and terminal is a result.
+
+        Returns
+        -------
+        None
+        """
         await self.driver.push(envelope(self.serializer, FailJob(1), tries=2))
         self.assertEqual(await self.worker.run(max_jobs=2), 2)
         self.assertEqual(len(self.handler.failures), 2)
@@ -57,12 +67,28 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         self.assertEqual([result for result, _ in self.handler.results], ["failed"])
 
     async def testBothConcurrentReservationFailuresReachTheHandler(self) -> None:
-        """Verify both concurrent reservation failures reach the handler."""
+        """Verify both concurrent reservation failures reach the handler.
+
+        Returns
+        -------
+        None
+        """
         entered = 0
         barrier = asyncio.Event()
         errors = [RuntimeError("first reservation"), RuntimeError("second reservation")]
 
         async def reserve(*_args: object):
+            """Raise the configured reserve failure.
+
+            Parameters
+            ----------
+            *_args : object
+                Unused positional arguments.
+
+            Raises
+            ------
+            BaseException
+            """
             nonlocal entered
             index = entered
             entered += 1
@@ -87,7 +113,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         self.assertEqual(len(self.handler.reports), 2)
 
     async def testRecoveryFailureDoesNotHideTheJobError(self) -> None:
-        """Verify recovery failure does not hide the job error."""
+        """Verify recovery failure does not hide the job error.
+
+        Returns
+        -------
+        None
+        """
         await self.driver.push(envelope(self.serializer, FailJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
         self.driver.broken = True
@@ -100,7 +131,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         self.assertEqual(await self.driver.size("default"), 1)
 
     async def testExplicitFailureIsDeliveredWithoutRaiseErrors(self) -> None:
-        """Verify explicit failure is delivered without raise errors."""
+        """Verify explicit failure is delivered without raise errors.
+
+        Returns
+        -------
+        None
+        """
         await self.driver.push(envelope(self.serializer, RecordJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
         context = JobContext(self.driver, reserved, "database", self.worker._fail)
@@ -113,7 +149,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         self.assertTrue(context.finished)
 
     async def testReleaseFailurePreservesCancellationAndReportsTheBackend(self) -> None:
-        """Verify release failure preserves cancellation and reports the backend."""
+        """Verify release failure preserves cancellation and reports the backend.
+
+        Returns
+        -------
+        None
+        """
         await self.driver.push(envelope(self.serializer, GateJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
         state = await self.app.make(State)
@@ -127,7 +168,12 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         self.assertEqual(self.handler.failures[0][1].phase, "release")
 
     async def testBrokenLegacyLoggerCannotPreventRecovery(self) -> None:
-        """Verify broken legacy logger cannot prevent recovery."""
+        """Verify broken legacy logger cannot prevent recovery.
+
+        Returns
+        -------
+        None
+        """
         self.runtime._owners.clear()
         await self.driver.push(envelope(self.serializer, FailJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
@@ -149,6 +195,19 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         original_hook = self.handler.handleFailure
 
         async def observe(exception, context):
+            """Return ``handling`` from observe.
+
+            Parameters
+            ----------
+            exception : object
+                Exception supplied to the handler.
+            context : object
+                Context supplied by the caller.
+
+            Returns
+            -------
+            object
+            """
             handling = await original_hook(exception, context)
             entered.set()
             await asyncio.Event().wait()
@@ -182,6 +241,18 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         original_release = MemoryDriver.release
 
         async def release(driver, reservation, delay=0.0):
+            """Signal ``entered``.
+
+            Parameters
+            ----------
+            driver : object
+            reservation : object
+            delay : object
+
+            Returns
+            -------
+            object
+            """
             entered.set()
             await finish.wait()
             return await original_release(driver, reservation, delay)

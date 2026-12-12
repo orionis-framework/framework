@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise explicit injection."""
+
 from __future__ import annotations
 from orionis.container.container import Container
 from orionis.container.context.scope import ScopedContext
@@ -21,6 +23,10 @@ class _NeedsDependency:
         ----------
         dependency : _Dependency
             Service to store.
+
+        Returns
+        -------
+        None
         """
         self.dependency = dependency
 
@@ -41,6 +47,10 @@ class _NeedsPayload:
         ----------
         payload : _Payload
             Validated request payload.
+
+        Returns
+        -------
+        None
         """
         self.payload = payload
 
@@ -94,7 +104,12 @@ class TestExplicitInjection(TestCase):
     """Preserve caller arguments in the presence of dependency bindings."""
 
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.manager``."""
+
 import tempfile
 from pathlib import Path
 from orionis.localization.contracts.manager import ILocalizationManager
@@ -9,19 +11,17 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Application double exposing a base path and configuration values."""
+    """Provide an application double exposing a base path and configuration values."""
 
     __slots__ = ("_base_path", "_config", "requested")
 
     def __init__(self, base_path: Path, config: dict[str, object]) -> None:
-        """Initialize the test helper.
+        """Initialize ``_base_path`` and ``_config``.
 
         Parameters
         ----------
         base_path : Path
-            Value supplied for ``base_path``.
         config : dict[str, object]
-            Value supplied for ``config``.
 
         Returns
         -------

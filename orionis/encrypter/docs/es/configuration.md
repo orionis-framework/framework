@@ -18,7 +18,7 @@ Foundation admite miembros del enum `Cipher` y sus nombres o valores equivalente
 Desde la raíz de un proyecto con el lanzador del repositorio, ejecuta el comando incorporado. La CLI instalada ejecuta la misma operación con `orionis key:generate`.
 
 ```shell
-python -B reactor key:generate
+orionis key:generate
 ```
 
 El arranque de la aplicación puede generar la clave primero al resolver `app.key` como `None`. En ese caso, el comando informa que `APP_KEY` ya está configurada. El comando conserva una clave existente y finaliza con estado 0. La opción `--force` está desactivada por defecto y reemplaza la clave guardada cuando se indica. El comando genera una clave para el algoritmo configurado, escribe `APP_KEY` mediante `Env.set()` en el archivo dotenv de la aplicación y en el entorno del proceso actual, y devuelve el estado 1 si falla el guardado. [Código del comando](../../../console/commands/support/key_generate.py)

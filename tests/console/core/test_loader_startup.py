@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise loader startup."""
+
 from __future__ import annotations
 import importlib
 import json
@@ -114,13 +116,13 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
             probe = dedent("""\
                 import asyncio, json, sys
                 from pathlib import Path
+                sys.path.insert(1, sys.argv[1])
                 from orionis.console.core.contracts.reactor import IReactor
                 from orionis.foundation.application import Application
-                sys.path.insert(0, sys.argv[1])
                 from recording import Handler, calls
 
                 async def main():
-                    app = Application(base_path=Path(sys.argv[1]))
+                    app = Application(base_path=Path.cwd())
                     app.withConfigPaths(app_console_commands="signature_commands")
                     app.withRouting(console="signature_routes.py").create()
                     try:
@@ -137,8 +139,8 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                 asyncio.run(main())
                 """)
             result = subprocess.run(  # noqa: S603 - runs this test's local fixture
-                [sys.executable, "-B", "-c", probe, str(root)],
-                cwd=_ROOT, capture_output=True, check=False, text=True, timeout=60,
+                [sys.executable, "-B", "-c", probe, str(_ROOT)],
+                cwd=root, capture_output=True, check=False, text=True, timeout=60,
             )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout.splitlines()[-1]), [

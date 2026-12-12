@@ -1,6 +1,8 @@
 # ruff: noqa: B904, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Exercise native implicit exception context as well as explicit causes.
+"""Exercise ``orionis.failure.base.handler``."""
+
 from __future__ import annotations
 
 import logging
@@ -69,7 +71,20 @@ async def _complete(
     exception: BaseException,
     logger: MagicMock,
 ) -> FailureHandling:
-    """Execute default logging with an explicit isolated logger dependency."""
+    """Execute default logging with an explicit isolated logger dependency.
+
+    Parameters
+    ----------
+    handler : BaseExceptionHandler
+        Handler invoked for this operation.
+    exception : BaseException
+        Exception supplied to the handler.
+    logger : MagicMock
+
+    Returns
+    -------
+    FailureHandling
+    """
     handler._BaseExceptionHandler__application.make = AsyncMock(return_value=logger)
     handling = await handler.handleFailure(exception, FailureContext())
     await handling.complete()
@@ -84,7 +99,23 @@ async def _present(
     request: object | None = None,
     console: MagicMock | None = None,
 ) -> object:
-    """Request protocol presentation from the unified hook's deferred plan."""
+    """Request protocol presentation from the unified hook's deferred plan.
+
+    Parameters
+    ----------
+    handler : BaseExceptionHandler
+        Handler invoked for this operation.
+    exception : BaseException
+        Exception supplied to the handler.
+    flow : str
+    request : object | None
+        Request received by the handler.
+    console : MagicMock | None
+
+    Returns
+    -------
+    object
+    """
     if console is not None:
         handler._BaseExceptionHandler__application.make = AsyncMock(
             return_value=console,
@@ -94,6 +125,8 @@ async def _present(
 
 
 class TestBaseExceptionHandlerToThrowable(TestCase):
+    """Test base exception handler to throwable."""
+
     def testConvertsExceptionToThrowable(self) -> None:
         """Convert a standard exception into a Throwable structure.
 
@@ -205,6 +238,8 @@ class TestBaseExceptionHandlerToThrowable(TestCase):
 
 
 class TestBaseExceptionHandlerIsExceptionIgnored(TestCase):
+    """Test base exception handler is exception ignored."""
+
     def testReturnsFalseWhenDontCatchIsEmpty(self) -> None:
         """Return False for any exception when dont_catch is an empty frozenset.
 
@@ -248,7 +283,8 @@ class TestBaseExceptionHandlerIsExceptionIgnored(TestCase):
         """
 
         class _Sub(ValueError):
-            pass
+            """Derive ``_Sub`` from ``ValueError``."""
+
 
         handler = _make_handler(dont_catch=frozenset({ValueError}))
         exc = _Sub("sub")
@@ -287,6 +323,8 @@ class TestBaseExceptionHandlerIsExceptionIgnored(TestCase):
 
 
 class TestBaseExceptionHandlerLogging(TestCase):
+    """Test base exception handler logging."""
+
     async def testReturnsCompletedPlanWhenNotIgnored(self) -> None:
         """Return a completed plan when the exception is not on the ignore list.
 
@@ -527,6 +565,8 @@ class TestBaseExceptionHandlerLogging(TestCase):
 
 
 class TestBaseExceptionHandlerCLIPresentation(TestCase):
+    """Test base exception handler CLI presentation."""
+
     async def testCallsConsoleExceptionWhenNotIgnored(self) -> None:
         """Forward the exception to console.exception when not ignored.
 
@@ -579,6 +619,8 @@ class TestBaseExceptionHandlerCLIPresentation(TestCase):
 
 
 class TestBaseExceptionHandlerHTTPPresentationKnownExceptions(TestCase):
+    """Test base exception handler HTTP presentation known exceptions."""
+
     def _makeRequestMock(self, *, wants_json: bool = False) -> MagicMock:
         """
         Build a mock that mimics a plain HTTP Request object.
@@ -759,6 +801,8 @@ class TestBaseExceptionHandlerHTTPPresentationKnownExceptions(TestCase):
 
 
 class TestBaseExceptionHandlerHTTPPresentationGenericException(TestCase):
+    """Test base exception handler HTTP presentation generic exception."""
+
     async def testGenericExceptionCallsExceptionResponse(self) -> None:
         """Delegate to default_responses.exception for unmapped exceptions.
 
@@ -850,6 +894,8 @@ class TestBaseExceptionHandlerHTTPPresentationGenericException(TestCase):
 
 
 class TestBaseExceptionHandlerDontCatch(TestCase):
+    """Test base exception handler dont catch."""
+
     def testDontCatchIsClassVar(self) -> None:
         """Confirm that dont_catch is a class-level attribute.
 
@@ -897,6 +943,10 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         """Verify observation defers logging and presentation.
 
         Returning the default plan cannot log before custom policy finishes.
+
+        Returns
+        -------
+        None
         """
         application = _make_application()
         logger = MagicMock(spec=ILogger)
@@ -914,6 +964,10 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         """Verify expected and closed logger contexts do not resolve logger.
 
         Both policy gates keep deferred presentation available without logging.
+
+        Returns
+        -------
+        None
         """
         for context in (
             FailureContext(expected=True),
@@ -934,6 +988,10 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         """Verify default failed result has no logging or presentation.
 
         A declared result keeps protocol ownership and gains no fake exception.
+
+        Returns
+        -------
+        None
         """
         application = _make_application()
         responses = MagicMock(spec=IDefaultResponses)

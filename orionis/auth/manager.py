@@ -4,6 +4,7 @@
 
 from collections.abc import Iterable, Mapping
 from datetime import datetime
+from typing import cast
 from orionis.auth.context.context import AuthenticationContext
 from orionis.auth.context.functions import (
     authentication_lock,
@@ -23,6 +24,7 @@ from orionis.auth.contracts.snapshot import IAuthorizationSnapshot
 from orionis.auth.contracts.token_repository import IAccessTokenRepository
 from orionis.auth.entities.new_access_token import NewAccessToken
 from orionis.auth.exceptions import (
+    AuthConfigurationException,
     AuthException,
     AuthenticationException,
     AuthorizationException,
@@ -40,19 +42,11 @@ _UNAUTHENTICATED = "Unauthenticated."
 
 class AuthManager(IAuthManager):
     """
-    Expose authentication and authorization to application code.
+    Resolve authentication guards and delegate authorization for the request.
 
-    The manager owns no per request state. ``user()``, ``can()`` and
-    friends read the context bound to the container scope of the running
-    request, so registering the manager as a singleton is safe even
-    though several requests share it concurrently.
-
-    Concurrency
-    -----------
-    Guards, the authorizer and the repositories are stateless. Login and
-    logout mutate the session of their own request and rebind the context
-    of that scope only, so a request can never observe the identity of
-    another one.
+    The session and personal token guards are available at construction.
+    Providers may register additional named guards during boot. Each request
+    stores its authenticated identity in the current container scope.
     """
 
     __slots__ = (
@@ -61,6 +55,7 @@ class AuthManager(IAuthManager):
         "__guards",
         "__permissions",
         "__session_guard",
+        "__token_guard_name",
         "__tokens",
     )
     """Declare the instance attribute slots reserved by this class."""
@@ -75,7 +70,7 @@ class AuthManager(IAuthManager):
         tokens: IAccessTokenRepository,
     ) -> None:
         """
-        Initialise the manager with the configured collaborators.
+        Register the session and personal token guards with their shared services.
 
         Parameters
         ----------
@@ -105,15 +100,19 @@ class AuthManager(IAuthManager):
         """Store used to issue and revoke personal access tokens."""
         self.__session_guard = session_guard
         """Guard backing web authentication."""
+        self.__token_guard_name = token_guard.name
+        """Identify the guard whose credentials belong to the personal token store."""
 
         # Register the configured guard classes by name.
         self.__guards: dict[str, IGuard] = {
             session_guard.name: session_guard,
-            token_guard.name: token_guard,
+            self.__token_guard_name: token_guard,
         }
         """Register the configured guard classes by name."""
-        self.__default_guard: str = app.config("auth.default") or session_guard.name
-        """Name of the authentication guard selected when none is specified."""
+        self.__default_guard = cast(
+            "str", app.config("auth.default") or session_guard.name,
+        )
+        """Name the guard selected when the caller supplies no override."""
 
     # ── Authentication state ──────────────────────────────────────────
 
@@ -201,6 +200,29 @@ class AuthManager(IAuthManager):
             )
             raise GuardNotFoundException(error_msg)
         return guard
+
+    def registerGuard(self, guard: IGuard) -> None:
+        """
+        Register a guard by name and allow repeat registration of the same instance.
+
+        Parameters
+        ----------
+        guard : orionis.auth.contracts.IGuard
+            Stateless guard to share across request scopes.
+
+        Returns
+        -------
+        None
+            The manager resolves the guard by its declared name.
+
+        Raises
+        ------
+        orionis.auth.AuthConfigurationException
+            When another guard already owns the same name.
+        """
+        if self.__guards.setdefault(guard.name, guard) is not guard:
+            message = f"Authentication guard '{guard.name}' is already registered."
+            raise AuthConfigurationException(message)
 
     # ── Session lifecycle ─────────────────────────────────────────────
 
@@ -562,22 +584,28 @@ class AuthManager(IAuthManager):
 
     async def revokeCurrentToken(self) -> bool:
         """
-        Revoke the token that authenticated the current request.
+        Revoke the personal access token that authenticated the current request.
 
         Returns
         -------
         bool
-            True when a token was revoked by this call.
+            True when a PAT was revoked, or False for an anonymous or session request.
+
+        Raises
+        ------
+        orionis.auth.AuthException
+            When the credential belongs to another guard, including JWT.
         """
         context = current_auth_context()
-        credential = context.credentialId
-        if credential is None:
+        if context.credentialId is None:
             return False
         async with authentication_lock():
-            context = current_auth_context()
             credential = context.credentialId
-            if credential is None:
+            if current_auth_context() is not context or credential is None:
                 return False
+            if context.guard != self.__token_guard_name:
+                error_msg = "Only personal access tokens can be revoked by this method."
+                raise AuthException(error_msg)
             revoked = await self.__tokens.revoke(credential)
             bind_auth_context(AuthenticationContext(guard=context.guard))
             return revoked
@@ -621,14 +649,13 @@ class AuthManager(IAuthManager):
         Raises
         ------
         orionis.auth.AuthException
-            When the caller is not inside an HTTP request, so no session
-            is available to log in or out.
+            If the active container scope has no HTTP request.
         """
         scope = ScopedContext.getCurrentScope()
         if isinstance(scope, ScopeManager) and scope.isActive:
             request = scope[Request]
             if request is not None:
-                return request
+                return cast("Request", request)
 
         error_msg = (
             "No active HTTP request. Session authentication can only be "

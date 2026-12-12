@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise migration seeder lifecycle."""
+
 from unittest.mock import patch
 import tempfile
 from pathlib import Path

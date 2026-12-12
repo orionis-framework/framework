@@ -6,9 +6,9 @@ CLI arguments to Reactor. Reactor loads the command registry and runs each
 handler in a container scope with dependency injection. The scheduler
 dispatches registered commands through the same service.
 
-Start from the application root with `orionis list` or, in a checkout with a
-local launcher, `python -B reactor list`. The active application determines
-which commands are available.
+Start from the application root with `uv run orionis list` or use `orionis list`
+in its active environment. The active application determines which commands
+are available.
 
 | Topic | English | Español |
 | --- | --- | --- |

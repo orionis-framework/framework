@@ -1,6 +1,8 @@
 # ruff: noqa: FBT001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Preserve SQLAlchemy's positional boolean in the before_cursor_execute listener.
+"""Exercise runtime regressions."""
+
 from __future__ import annotations
 import asyncio
 from datetime import datetime
@@ -87,7 +89,6 @@ class TestRuntimeRegressions(TestCase):
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return self.connection.inTransaction()
 
@@ -107,7 +108,6 @@ class TestRuntimeRegressions(TestCase):
             Returns
             -------
             list[dict]
-                Value produced by the helper.
             """
             await ready.wait()
             return await self.connection.select("SELECT 1 AS value")
@@ -243,17 +243,11 @@ class TestRuntimeRegressions(TestCase):
             Parameters
             ----------
             _connection : object
-                Value supplied for ``_connection``.
             _cursor : object
-                Value supplied for ``_cursor``.
             statement : object
-                Value supplied for ``statement``.
             _parameters : object
-                Value supplied for ``_parameters``.
             _context : object
-                Value supplied for ``_context``.
             executemany : object
-                Value supplied for ``executemany``.
 
             Returns
             -------

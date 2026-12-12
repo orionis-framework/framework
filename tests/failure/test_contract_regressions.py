@@ -22,10 +22,31 @@ def _recursive_callback(
     handling: FailureHandling,
     calls: list[str],
 ) -> Callable[..., Awaitable[None]]:
-    """Bind one plan and callback counter independently of other scenarios."""
+    """Bind one plan and callback counter independently of other scenarios.
+
+    Parameters
+    ----------
+    effect : str
+    handling : FailureHandling
+    calls : list[str]
+
+    Returns
+    -------
+    Callable[..., Awaitable[None]]
+    """
 
     async def callback(**_kwargs: object) -> None:
-        """Reenter the same deferred effect from its owner task."""
+        """Reenter the same deferred effect from its owner task.
+
+        Parameters
+        ----------
+        **_kwargs : object
+            Unused keyword arguments.
+
+        Returns
+        -------
+        None
+        """
         calls.append(effect)
         if effect == "logging":
             await handling.complete()
@@ -39,7 +60,12 @@ class TestFailureContractRegressions(TestCase):
     """Inspect real entity types and execute callbacks through the actual plan."""
 
     def testEntityAnnotationsResolveAtRuntime(self) -> None:
-        """Keep public fields and generated constructor annotations available."""
+        """Keep public fields and generated constructor annotations available.
+
+        Returns
+        -------
+        None
+        """
         for entity, field in (
             (FailureContext, "metadata"),
             (FailureHandling, "logging"),
@@ -51,7 +77,12 @@ class TestFailureContractRegressions(TestCase):
                 self.assertEqual(signature.parameters[field].annotation, hints[field])
 
     async def testRecursiveEffectsFailWithoutRepeatingCallbacks(self) -> None:
-        """Reject an owner waiting on its own unfinished effect instead of hanging."""
+        """Reject an owner waiting on its own unfinished effect instead of hanging.
+
+        Returns
+        -------
+        None
+        """
         for effect in ("logging", "presentation"):
             with self.subTest(effect=effect):
                 calls = []
@@ -68,7 +99,12 @@ class TestFailureContractRegressions(TestCase):
                 self.assertEqual(calls, [effect])
 
     async def testRepeatedFailuresPreserveIdentityAndBoundTracebacks(self) -> None:
-        """Retain the original error and cause without chaining each cached raise."""
+        """Retain the original error and cause without chaining each cached raise.
+
+        Returns
+        -------
+        None
+        """
         for effect in ("logging", "presentation"):
             with self.subTest(effect=effect):
                 original = ValueError("deferred effect")
@@ -79,7 +115,19 @@ class TestFailureContractRegressions(TestCase):
                     error: BaseException = original,
                     **_kwargs: object,
                 ) -> None:
-                    """Raise the same original error from the deferred action."""
+                    """Raise the same original error from the deferred action.
+
+                    Parameters
+                    ----------
+                    error : BaseException
+                        Error selected for this operation.
+                    **_kwargs : object
+                        Unused keyword arguments.
+
+                    Raises
+                    ------
+                    BaseException
+                    """
                     raise error
 
                 handling = FailureHandling(**{effect: callback})

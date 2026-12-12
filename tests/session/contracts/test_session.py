@@ -11,7 +11,7 @@ from orionis.test import TestCase
 
 
 class TestISessionContract(TestCase):
-    """Unit tests for the ISession abstract contract."""
+    """Test the ISession abstract contract."""
 
     def testContractIsAbstract(self) -> None:
         """Declare ISession as an abstract base class.

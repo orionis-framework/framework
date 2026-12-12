@@ -1,6 +1,8 @@
 # ruff: noqa: DTZ001, PT009, PT027, S105, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Exercise required hook signatures, synthetic secrets, and declared column names.
+"""Exercise ``orionis.orm.attributes``."""
+
 from __future__ import annotations
 import uuid
 import pendulum
@@ -18,6 +20,8 @@ from orionis.test import TestCase
 
 
 class _Doc(Model):
+    """Declare ``_Doc`` as a model with ``casts``."""
+
     id = Integer().primary().autoIncrement()
     body = Text().nullable()
     payload = StrictJson().nullable()
@@ -170,6 +174,8 @@ class TestCastHandlers(TestCase):
 
 
 class TestSerializeForStorage(TestCase):
+    """Test ``serialize_for_storage``."""
+
     def testJsonStructureOnNonJsonColumnIsDumped(self) -> None:
         """Serialize structures targeting non-JSON columns to strings.
 
@@ -246,6 +252,8 @@ class TestSerializeForStorage(TestCase):
 
 
 class TestAttributeHelpers(TestCase):
+    """Test attribute helpers."""
+
     def testGetAttributeReturnsDefaultWhenAbsent(self) -> None:
         """Return the provided default for missing attributes.
 
@@ -289,7 +297,7 @@ class TestAttributeHelpers(TestCase):
 
 
 class TestAccessorsAndMutators(feature_fixtures._ModelFeatureTestCase):
-    """Attribute transformation on read and write."""
+    """Exercise attribute transformation on read and write."""
 
     async def testAccessorTransformsStoredValue(self) -> None:
         """Serve a stored value through its accessor.

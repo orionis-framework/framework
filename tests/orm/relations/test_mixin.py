@@ -1,6 +1,8 @@
 # ruff: noqa: ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Implement the fixed application-config fixture signature.
+"""Exercise ``orionis.orm.relations.mixin``."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 from unittest.mock import patch
@@ -29,7 +31,7 @@ if TYPE_CHECKING:
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     __slots__ = ()
 
@@ -39,12 +41,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -64,18 +64,14 @@ def _pivot_table(name: str, first: str, second: str, *extra: str) -> TableDefini
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
     first : str
-        Value supplied for ``first``.
     second : str
-        Value supplied for ``second``.
     *extra : str
         Arguments passed to the wrapped callable.
 
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {first: Integer(), second: Integer()}
     for extra_name in extra:
@@ -86,6 +82,8 @@ def _pivot_table(name: str, first: str, second: str, *extra: str) -> TableDefini
 
 
 class Author(Model):
+    """Expose the ``books`` and ``profile`` relations."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -96,7 +94,6 @@ class Author(Model):
         Returns
         -------
         HasManyRelation[Book]
-            Value produced by the helper.
         """
         return self.hasMany(Book)
 
@@ -106,12 +103,13 @@ class Author(Model):
         Returns
         -------
         HasOneRelation[AuthorProfile]
-            Value produced by the helper.
         """
         return self.hasOne(AuthorProfile)
 
 
 class Book(Model):
+    """Declare ``Book`` as a model with ``fillable``."""
+
     id = Integer().primary().autoIncrement()
     title = String()
     author_id = Integer().nullable()
@@ -126,7 +124,6 @@ class Book(Model):
         Returns
         -------
         BelongsToRelation[Author]
-            Value produced by the helper.
         """
         return self.belongsTo(Author)
 
@@ -136,12 +133,13 @@ class Book(Model):
         Returns
         -------
         BelongsToManyRelation[Tag]
-            Value produced by the helper.
         """
         return self.belongsToMany(Tag)
 
 
 class AuthorProfile(Model):
+    """Declare ``AuthorProfile`` as a model with ``fillable``."""
+
     id = Integer().primary().autoIncrement()
     bio = String().nullable()
     author_id = Integer().nullable()
@@ -151,6 +149,8 @@ class AuthorProfile(Model):
 
 
 class Tag(Model):
+    """Expose the ``books`` relation."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -161,12 +161,13 @@ class Tag(Model):
         Returns
         -------
         BelongsToManyRelation[Book]
-            Value produced by the helper.
         """
         return self.belongsToMany(Book)
 
 
 class Writer(Model):
+    """Expose the ``articles`` relation."""
+
     writer_id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -177,12 +178,13 @@ class Writer(Model):
         Returns
         -------
         HasManyRelation[Article]
-            Value produced by the helper.
         """
         return self.hasMany(Article, foreign_key="writer_ref", local_key="writer_id")
 
 
 class Article(Model):
+    """Expose the ``writer`` relation."""
+
     id = Integer().primary().autoIncrement()
     title = String()
     writer_ref = Integer().nullable()
@@ -194,12 +196,13 @@ class Article(Model):
         Returns
         -------
         BelongsToRelation[Writer]
-            Value produced by the helper.
         """
         return self.belongsTo(Writer, foreign_key="writer_ref", owner_key="writer_id")
 
 
 class Student(Model):
+    """Expose the ``courses`` relation."""
+
     student_id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -210,7 +213,6 @@ class Student(Model):
         Returns
         -------
         BelongsToManyRelation[Course]
-            Value produced by the helper.
         """
         return self.belongsToMany(
             Course,
@@ -223,6 +225,8 @@ class Student(Model):
 
 
 class Course(Model):
+    """Expose the ``students`` relation."""
+
     course_id = Integer().primary().autoIncrement()
     name = String()
     timestamps = False
@@ -233,7 +237,6 @@ class Course(Model):
         Returns
         -------
         BelongsToManyRelation[Student]
-            Value produced by the helper.
         """
         return self.belongsToMany(
             Student,
@@ -246,7 +249,7 @@ class Course(Model):
 
 
 class _RelationsTestCase(TestCase):
-    """Base test case wiring an isolated in-memory sqlite connection."""
+    """Provide a base test case wiring an isolated in-memory sqlite connection."""
 
     async def asyncSetUp(self) -> None:
         """Wire an isolated in-memory manager and create every table.
@@ -280,6 +283,8 @@ class _RelationsTestCase(TestCase):
 
 
 class TestRelationConfigurationErrors(_RelationsTestCase):
+    """Test relation configuration errors."""
+
     async def testUnknownRelationNameRaises(self) -> None:
         """Raise a clear error when an eager-loaded name does not exist.
 

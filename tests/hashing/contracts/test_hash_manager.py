@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.contracts.hash_manager``."""
+
 import inspect
 from orionis.hashing.contracts.hash_manager import IHashManager
 from orionis.hashing.contracts.hasher import IHasher
@@ -11,6 +13,8 @@ _MANAGER_METHODS: frozenset[str] = frozenset({"driver", "getDefaultDriver"})
 
 
 class TestIHashManagerDefinition(TestCase):
+    """Test i hash manager definition."""
+
     def testExtendsTheHasherContract(self) -> None:
         """Extend the plain hashing contract instead of duplicating it.
 
@@ -86,6 +90,8 @@ class TestIHashManagerDefinition(TestCase):
 
 
 class TestIHashManagerImplementation(TestCase):
+    """Test i hash manager implementation."""
+
     def testManagerImplementsTheContract(self) -> None:
         """Register HashManager as the implementation of the contract.
 

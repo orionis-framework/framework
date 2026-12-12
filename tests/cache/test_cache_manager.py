@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.cache.cache_manager``."""
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -24,6 +26,10 @@ class _CacheApplication:
         ----------
         base_path : Path
             Directory used by file backends.
+
+        Returns
+        -------
+        None
         """
         self.basePath = base_path
 
@@ -54,7 +60,12 @@ class TestCacheManager(TestCase):
     """Verify named cache backend selection."""
 
     def testPublicContractAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve public cache contract annotations for runtime consumers."""
+        """Resolve public cache contract annotations for runtime consumers.
+
+        Returns
+        -------
+        None
+        """
         for contract in (ICacheManager, ICacheRepository, IFileBasedCache):
             for name, method in vars(contract).items():
                 if name.startswith("_") or not callable(method):

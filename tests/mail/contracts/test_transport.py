@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.contracts.transport``."""
+
 import inspect
 from orionis.mail.contracts.transport import IMailTransport
 from orionis.mail.transports.file import FileTransport
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestIMailTransportContract(TestCase):
+    """Test i mail transport contract."""
+
     def testDeclaresOnlyTheSendOperation(self) -> None:
         """Declare a single asynchronous operation for prepared messages.
 

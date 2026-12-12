@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.buffering``."""
+
 import asyncio
 import io
 import threading
@@ -36,7 +38,12 @@ class TestBufferedStreams(TestCase):
     """Validate read budgets, backpressure and resource ownership under cancellation."""
 
     def testPublicBufferAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve the public buffered streaming signatures at runtime."""
+        """Resolve the public buffered streaming signatures at runtime.
+
+        Returns
+        -------
+        None
+        """
         for function in (read_chunks, iterate_chunks, spool_stream):
             with self.subTest(function=function.__name__):
                 self.assertIn("return", get_type_hints(function))
@@ -53,6 +60,8 @@ class TestBufferedStreams(TestCase):
         sizes = []
 
         class Handle(io.BytesIO):
+            """Implement ``io.BytesIO`` with ``read``."""
+
             def read(self: Self, size: int = -1) -> bytes:
                 """
                 Observe the native read before returning bytes from the buffer.
@@ -98,6 +107,8 @@ class TestBufferedStreams(TestCase):
         events = []
 
         class Handle(io.BytesIO):
+            """Implement ``io.BytesIO`` with ``read`` and ``close``."""
+
             def read(self: Self, size: int = -1) -> bytes:
                 """
                 Observe the native read before returning bytes from the buffer.
@@ -249,7 +260,17 @@ class TestBufferedStreams(TestCase):
         loop = asyncio.get_running_loop()
 
         def write(_chunk: bytes) -> None:
-            """Block the native write until the test releases its worker."""
+            """Block the native write until the test releases its worker.
+
+            Parameters
+            ----------
+            _chunk : bytes
+                Unused chunk required by the caller.
+
+            Returns
+            -------
+            None
+            """
             loop.call_soon_threadsafe(entered.set)
             if not release.wait(5):
                 error_msg = "The test did not release the spool writer."
@@ -257,12 +278,22 @@ class TestBufferedStreams(TestCase):
             events.append("write")
 
         def close() -> None:
-            """Record spool disposal and notify the owning event loop."""
+            """Record spool disposal and notify the owning event loop.
+
+            Returns
+            -------
+            None
+            """
             events.append("close")
             loop.call_soon_threadsafe(closing.set)
 
         async def source() -> AsyncIterator[bytes]:
-            """Yield one upload chunk for the blocked write."""
+            """Yield one upload chunk for the blocked write.
+
+            Yields
+            ------
+            bytes
+            """
             yield b"payload"
 
         buffer = SimpleNamespace(write=write, close=close, seek=MagicMock())
@@ -273,7 +304,20 @@ class TestBufferedStreams(TestCase):
             *args: object,
             **kwargs: object,
         ) -> object:
-            """Expose premature close synchronously and offload other callbacks."""
+            """Expose premature close synchronously and offload other callbacks.
+
+            Parameters
+            ----------
+            callback : Callable[..., object]
+            *args : object
+                Additional positional arguments accepted by the fixture.
+            **kwargs : object
+                Additional keyword arguments accepted by the fixture.
+
+            Returns
+            -------
+            object
+            """
             if callback is close:
                 return callback()
             return await to_thread(callback, *args, **kwargs)
@@ -318,7 +362,12 @@ class TestBufferedStreams(TestCase):
         buffer.close.side_effect = secondary
 
         async def source() -> AsyncIterator[bytes]:
-            """Yield a chunk and then propagate the original producer error."""
+            """Yield a chunk and then propagate the original producer error.
+
+            Yields
+            ------
+            bytes
+            """
             yield b"payload"
             raise primary
 
@@ -396,7 +445,22 @@ class TestBufferedStreams(TestCase):
                     result: MagicMock = handle,
                     **_kwargs: object,
                 ) -> MagicMock:
-                    """Return the late handle after the test releases the worker."""
+                    """Return the late handle after the test releases the worker.
+
+                    Parameters
+                    ----------
+                    owner_loop : asyncio.AbstractEventLoop
+                    started : asyncio.Event
+                    gate : threading.Event
+                    result : MagicMock
+                        Result supplied by the caller.
+                    **_kwargs : object
+                        Unused keyword arguments.
+
+                    Returns
+                    -------
+                    MagicMock
+                    """
                     owner_loop.call_soon_threadsafe(started.set)
                     if not gate.wait(5):
                         error_msg = "The test did not release the handle opener."
@@ -404,7 +468,12 @@ class TestBufferedStreams(TestCase):
                     return result
 
                 async def source() -> AsyncIterator[bytes]:
-                    """Yield a payload for the spool opened by the worker."""
+                    """Yield a payload for the spool opened by the worker.
+
+                    Yields
+                    ------
+                    bytes
+                    """
                     yield b"payload"
 
                 with (

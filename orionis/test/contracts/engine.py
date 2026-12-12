@@ -6,11 +6,38 @@ from typing import Self, TYPE_CHECKING
 
 if TYPE_CHECKING:
     import unittest
+    from pathlib import Path
     from orionis.test.entities.result import TestResult
 
 
 class ITestingEngine(ABC):
     """Define the contract for testing engine implementations."""
+
+    def setDiscoveryRoot(
+        self, root: Path, *, exclude_dirs: tuple[Path, ...] = (),
+    ) -> Self:
+        """Set a test import root independently of the running application.
+
+        Parameters
+        ----------
+        root : pathlib.Path
+            Directory from which to resolve selections and import test modules.
+        exclude_dirs : tuple of pathlib.Path, optional
+            Subtrees to skip when walking a broader selection. Relative paths
+            use the supplied root.
+
+        Returns
+        -------
+        typing.Self
+            The configured engine.
+
+        Raises
+        ------
+        NotImplementedError
+            If a custom engine cannot configure a separate discovery root.
+        """
+        message = "This testing engine does not support a separate discovery root."
+        raise NotImplementedError(message)
 
     @abstractmethod
     def setVerbosity(self, verbosity: int) -> Self:
@@ -52,8 +79,8 @@ class ITestingEngine(ABC):
         Parameters
         ----------
         start_dir : str
-            Directory or Python file, relative to the application root when
-            not absolute.
+            Directory or Python file, relative to the discovery root when
+            not absolute. The default root is the application's base path.
 
         Returns
         -------

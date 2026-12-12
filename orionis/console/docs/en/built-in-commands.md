@@ -1,7 +1,7 @@
 # Built-in commands
 
-Run the checkout launcher as `python -B reactor` from the application root,
-or use the installed `orionis` entry point with the same command and arguments.
+Run `uv run orionis <signature>` from the application root. In an active
+virtual environment, run `orionis <signature>` directly.
 `list` reports the commands available to the loaded application, including its
 own commands. Add `--help` to a signature to inspect its parsed arguments.
 The built-in catalog comes from the [core registry](../../core/commands.py).
@@ -9,9 +9,9 @@ For exit codes and application bootstrap requirements, see
 [programmatic execution](output-and-programmatic-execution.md).
 
 ```shell
-python -B reactor list
-python -B reactor make:console-command --help
-python -B reactor serve --help
+orionis list
+orionis make:console-command --help
+orionis serve --help
 ```
 
 ## Generate application components
@@ -36,8 +36,8 @@ application paths. The table lists extra options where available.
 | `make:test` | Application test case. |
 
 ```shell
-python -B reactor make:job SendWelcomeEmail --help
-python -B reactor make:factory ProductFactory --help
+orionis make:job SendWelcomeEmail --help
+orionis make:factory ProductFactory --help
 ```
 
 Generators validate Python identifiers, including the final class and module
@@ -83,7 +83,7 @@ use the framework checkout's matching templates. An unknown module name reports
 the available options. [Configuration recovery source](../../commands/bootstrap/_config.py)
 
 ```shell
-python -B reactor bootstrap:config --help
+orionis bootstrap:config --help
 ```
 
 ## Inspect and change application data
@@ -106,16 +106,16 @@ them. Large row counts can make `db:show --counts` expensive.
 [Migrations and seeders](../../../database/docs/en/migrations-and-seeders.md)
 
 ```shell
-python -B reactor migrate:status --help
-python -B reactor db:show --help
-python -B reactor db:table --help
+orionis migrate:status --help
+orionis db:show --help
+orionis db:table --help
 ```
 
 ### Prepare framework-owned storage
 
 | Command | Storage created |
 | --- | --- |
-| `auth:migrate` | Authorization, personal access token and password reset tables on the default SQL connection. Requires enforced unique constraints. |
+| `auth:migrate` | Authorization, PAT and password reset tables on the default connection; enabled JWT issuers also prepare two refresh tables on their configured connection. Requires enforced uniqueness. |
 | `cache:migrate` | Entry and lock tables for the configured database cache store, including when another store is the default. |
 | `queue:migrate` | Tables for every configured SQL queue connection and the failed-job repository. |
 | `schedule:migrate` | Task table for the configured database scheduler store. |
@@ -132,7 +132,7 @@ starting workers or using application migrations in `database/`.
 | --- | --- |
 | `serve` | Launch Granian for development. Options are `--interface` / `-i` (`asgi` or `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` and `--export`. |
 | `route:list` | Show registered HTTP and WebSocket routes, including route names, actions and middleware. Exit status `1` means no routes were found. |
-| `test` | Run the Orionis test engine. Select tests with `--start-dir` / `-s`, `--file-pattern` and `--method-pattern`. Control output with `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` or `--no-panel`. Use `--fail-fast` / `-f` with `1` to stop on a failure or `0` to continue. |
+| `test` (alias `tests`) | Run the Orionis test engine. An application command registered as `tests` takes precedence over the alias. Select tests with `--start-dir` / `-s`, `--file-pattern` and `--method-pattern`. Control output with `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` or `--no-panel`. Use `--fail-fast` / `-f` with `1` to stop on a failure or `0` to continue. |
 
 `serve` uses application settings for host and port unless explicitly
 overridden. Its interface defaults to RSGI, and `--log` enables Granian's
@@ -189,7 +189,7 @@ provides confirmation, including when the command runs without an interactive
 terminal.
 
 ```shell
-python -B reactor packages --list
+orionis packages --list
 ```
 
 The catalog uses the bundled `orionis/pyproject.toml`, the source checkout's

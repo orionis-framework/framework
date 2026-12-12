@@ -19,7 +19,12 @@ class TestHashingParameterValidation(TestCase):
     """Validate native parameter boundaries before constructing a backend."""
 
     def testConstructorAnnotationsResolve(self) -> None:
-        """Resolve optional executor annotations used by runtime introspection."""
+        """Resolve optional executor annotations used by runtime introspection.
+
+        Returns
+        -------
+        None
+        """
         for driver in (Argon2Hasher, BcryptHasher):
             with self.subTest(driver=driver.__name__):
                 hints = get_type_hints(driver.__init__)
@@ -30,6 +35,10 @@ class TestHashingParameterValidation(TestCase):
 
         Prevent backend construction because the invalid cases include values
         that could consume excessive resources if mistakenly accepted.
+
+        Returns
+        -------
+        None
         """
         invalid_options = (
             {"memory": 7},

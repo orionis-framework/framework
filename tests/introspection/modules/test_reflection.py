@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise member discovery and mutation on synthetic modules."""
+
 import os as _os_mod
 import sys
 import types
@@ -29,10 +31,10 @@ def _build_fixture() -> types.ModuleType:
 
     # --- classes ---
     class PublicClass:
-        """Public class fixture."""
+        """Expose a public class in the synthetic module."""
 
     class _ProtectedClass:
-        """Protected class fixture."""
+        """Expose a protected class in the synthetic module."""
 
     # --- functions ---
     def public_sync_fn() -> int:
@@ -123,7 +125,7 @@ def _build_private_fixture() -> types.ModuleType:
     mod = types.ModuleType(_PRIVATE_FIXTURE_NAME)
 
     class _PrivateClass:
-        """Private class fixture."""
+        """Expose a private class in the synthetic module."""
 
     def _private_sync_fn() -> int:
         """
@@ -188,7 +190,12 @@ class _ModuleTestCase(TestCase):
     """Give every module-reflection case an isolated import namespace."""
 
     def setUp(self) -> None:
-        """Register fresh fixtures and restore the previous modules after the test."""
+        """Register fresh fixtures and restore the previous modules after the test.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.enterContext(
             patch.dict(
@@ -202,6 +209,8 @@ class _ModuleTestCase(TestCase):
 
 
 class TestReflectionModuleInit(_ModuleTestCase):
+    """Verify construction for modules."""
+
     def testInitWithValidModuleSucceeds(self) -> None:
         """
         Assert that a valid importable module name creates an instance.
@@ -252,6 +261,8 @@ class TestReflectionModuleInit(_ModuleTestCase):
 
 
 class TestReflectionModuleCacheProtocol(_ModuleTestCase):
+    """Verify cache identity and reuse for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for cache protocol tests.
@@ -314,6 +325,8 @@ class TestReflectionModuleCacheProtocol(_ModuleTestCase):
 
 
 class TestReflectionModuleGetModule(_ModuleTestCase):
+    """Verify module retrieval for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule wrapping the synthetic fixture.
@@ -350,6 +363,8 @@ class TestReflectionModuleGetModule(_ModuleTestCase):
 
 
 class TestReflectionModuleClasses(_ModuleTestCase):
+    """Verify classes discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a fresh ReflectionModule for class-related tests.
@@ -486,7 +501,7 @@ class TestReflectionModuleClasses(_ModuleTestCase):
         """
 
         class InjectedClass:
-            """Dynamically injected class."""
+            """Represent a class added to a module at runtime."""
 
         result = self.rm.setClass("InjectedClass", InjectedClass)
         self.assertTrue(result)
@@ -541,7 +556,7 @@ class TestReflectionModuleClasses(_ModuleTestCase):
         """
 
         class TempClass:
-            """Temporary class for removal test."""
+            """Represent a class removed from a module at runtime."""
 
         self.rm.setClass("TempClass", TempClass)
         result = self.rm.removeClass("TempClass")
@@ -562,6 +577,8 @@ class TestReflectionModuleClasses(_ModuleTestCase):
 
 
 class TestReflectionModuleConstants(_ModuleTestCase):
+    """Verify constants discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for constant discovery tests.
@@ -653,6 +670,8 @@ class TestReflectionModuleConstants(_ModuleTestCase):
 
 
 class TestReflectionModulePublicFunctions(_ModuleTestCase):
+    """Verify public functions discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for public function tests.
@@ -755,6 +774,8 @@ class TestReflectionModulePublicFunctions(_ModuleTestCase):
 
 
 class TestReflectionModuleProtectedFunctions(_ModuleTestCase):
+    """Verify protected functions discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for protected function tests.
@@ -841,6 +862,8 @@ class TestReflectionModuleProtectedFunctions(_ModuleTestCase):
 
 
 class TestReflectionModulePrivateFunctions(_ModuleTestCase):
+    """Verify private functions discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for private function tests.
@@ -888,6 +911,8 @@ class TestReflectionModulePrivateFunctions(_ModuleTestCase):
 
 
 class TestReflectionModuleImports(_ModuleTestCase):
+    """Verify imports discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for import discovery tests.
@@ -924,6 +949,8 @@ class TestReflectionModuleImports(_ModuleTestCase):
 
 
 class TestReflectionModuleFileAndSource(_ModuleTestCase):
+    """Verify source path and text retrieval for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule wrapping the real reflection module.
@@ -1000,6 +1027,8 @@ class TestReflectionModuleFileAndSource(_ModuleTestCase):
 
 
 class TestReflectionModuleClearCache(_ModuleTestCase):
+    """Verify cache invalidation for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule for cache clearing tests.
@@ -1056,6 +1085,8 @@ class TestReflectionModuleClearCache(_ModuleTestCase):
 
 
 class TestReflectionModulePrivateMembers(_ModuleTestCase):
+    """Verify private members discovery for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule wrapping the private-member fixture.
@@ -1142,6 +1173,8 @@ class TestReflectionModulePrivateMembers(_ModuleTestCase):
 
 
 class TestReflectionModuleMemoization(_ModuleTestCase):
+    """Verify reuse of computed results for modules."""
+
     def testCachedGettersReturnTheSameObjectOnSecondCall(self) -> None:
         """
         Assert that every memoized getter returns the cached instance.
@@ -1175,6 +1208,8 @@ class TestReflectionModuleMemoization(_ModuleTestCase):
 
 
 class TestReflectionModuleSourceErrors(_ModuleTestCase):
+    """Verify source lookup errors for modules."""
+
     def setUp(self) -> None:
         """
         Instantiate a ReflectionModule wrapping a module without a file.

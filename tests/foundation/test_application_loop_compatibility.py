@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application loop compatibility."""
+
 import asyncio
 import contextvars
 import gc

@@ -29,11 +29,33 @@ class _LegacyHandler(BaseExceptionHandler):
     """Represent the application template that delegates each hook to super."""
 
     async def report(self, exception: Exception, log: ILogger) -> Throwable | None:
-        """Delegate reporting through the existing application signature."""
+        """Delegate reporting through the existing application signature.
+
+        Parameters
+        ----------
+        exception : Exception
+            Exception supplied to the handler.
+        log : ILogger
+
+        Returns
+        -------
+        Throwable | None
+        """
         return await super().report(exception, log)
 
     async def handleCLI(self, exception: Exception, console: Console) -> None:
-        """Delegate CLI output through the existing application signature."""
+        """Delegate CLI output through the existing application signature.
+
+        Parameters
+        ----------
+        exception : Exception
+            Exception supplied to the handler.
+        console : Console
+
+        Returns
+        -------
+        None
+        """
         return await super().handleCLI(exception, console)
 
     async def handleHTTP(
@@ -41,7 +63,19 @@ class _LegacyHandler(BaseExceptionHandler):
         exception: Exception,
         request: Request,
     ) -> Response | None:
-        """Delegate HTTP output through the existing application signature."""
+        """Delegate HTTP output through the existing application signature.
+
+        Parameters
+        ----------
+        exception : Exception
+            Exception supplied to the handler.
+        request : Request
+            Request received by the handler.
+
+        Returns
+        -------
+        Response | None
+        """
         return await super().handleHTTP(exception, request)
 
 
@@ -55,7 +89,12 @@ class TestLegacyExceptionHandler(TestCase):
     """Exercise caller-visible compatibility and deprecation diagnostics."""
 
     def setUp(self) -> None:
-        """Create isolated dependencies without booting an application."""
+        """Create isolated dependencies without booting an application.
+
+        Returns
+        -------
+        None
+        """
         self.application = MagicMock()
         self.application.config.return_value = True
         self.responses = MagicMock(spec=IDefaultResponses)
@@ -63,6 +102,11 @@ class TestLegacyExceptionHandler(TestCase):
 
     async def testReportReturnsThrowableAndPreservesOriginalTraceback(self) -> None:
         """Log once through the supplied logger and return structured details.
+
+        Returns
+        -------
+        None
+
 
         Raises
         ------
@@ -101,7 +145,12 @@ class TestLegacyExceptionHandler(TestCase):
         self.application.make.assert_not_called()
 
     async def testCLIUsesSuppliedConsoleAndReturnsNone(self) -> None:
-        """Preserve immediate CLI output and identify the application call site."""
+        """Preserve immediate CLI output and identify the application call site.
+
+        Returns
+        -------
+        None
+        """
         exception = RuntimeError("cli failure")
         console = MagicMock()
         with self.assertWarnsRegex(DeprecationWarning, "handleCLI") as warning:
@@ -112,7 +161,12 @@ class TestLegacyExceptionHandler(TestCase):
         self.application.make.assert_not_called()
 
     async def testIgnoredExceptionsStillWarnWithoutSideEffects(self) -> None:
-        """Return None for every ignored legacy call while announcing removal."""
+        """Return None for every ignored legacy call while announcing removal.
+
+        Returns
+        -------
+        None
+        """
         handler = _IgnoredLegacyHandler(self.responses, self.application)
         for method in ("report", "handleCLI", "handleHTTP"):
             with self.subTest(method=method):
@@ -129,7 +183,12 @@ class TestLegacyExceptionHandler(TestCase):
         self.assertEqual(self.application.mock_calls, [])
 
     async def testHTTPPreservesKnownStatusInDebugAndProduction(self) -> None:
-        """Return the original response and preserve content negotiation."""
+        """Return the original response and preserve content negotiation.
+
+        Returns
+        -------
+        None
+        """
         request = MagicMock()
         request.wantsJson.return_value = True
         for debug in (False, True):
@@ -150,7 +209,12 @@ class TestLegacyExceptionHandler(TestCase):
                 self.assertEqual(warning.filename, __file__)
 
     async def testHTTPHidesUnexpectedDetailsInProduction(self) -> None:
-        """Keep production failures generic and honor HTML response requests."""
+        """Keep production failures generic and honor HTML response requests.
+
+        Returns
+        -------
+        None
+        """
         self.application.config.return_value = False
         request = MagicMock()
         request.wantsJson.return_value = False
@@ -165,7 +229,12 @@ class TestLegacyExceptionHandler(TestCase):
         self.responses.exception.assert_not_called()
 
     async def testHTTPDebugSupportsRequestsAndTransportAdapters(self) -> None:
-        """Read both request property and adapter method representations."""
+        """Read both request property and adapter method representations.
+
+        Returns
+        -------
+        None
+        """
         request = MagicMock(path="/orders", method="POST")
         adapter = MagicMock(spec=TransportAdapter)
         adapter.path.return_value = "/orders"
@@ -186,7 +255,12 @@ class TestLegacyExceptionHandler(TestCase):
                 self.responses.error.assert_not_called()
 
     async def testHTTPPreservesBearerChallenge(self) -> None:
-        """Retain the authentication challenge used by token clients."""
+        """Retain the authentication challenge used by token clients.
+
+        Returns
+        -------
+        None
+        """
         request = MagicMock()
         request.wantsJson.return_value = True
         with (
@@ -207,7 +281,12 @@ class TestLegacyExceptionHandler(TestCase):
         result.setHeader.assert_called_once_with("WWW-Authenticate", "Bearer")
 
     async def testModernFailurePlanDoesNotEmitLegacyWarnings(self) -> None:
-        """Keep the modern observation path deferred and free of deprecations."""
+        """Keep the modern observation path deferred and free of deprecations.
+
+        Returns
+        -------
+        None
+        """
         logger = MagicMock(spec=ILogger)
         self.application.make = AsyncMock(return_value=logger)
         request = MagicMock()

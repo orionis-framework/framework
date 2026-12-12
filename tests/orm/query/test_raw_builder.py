@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.orm.query.raw_builder``."""
+
 from __future__ import annotations
 from datetime import UTC, datetime
 from unittest.mock import patch
@@ -16,7 +18,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     __slots__ = ()
 
@@ -31,7 +33,6 @@ class _StubApp:
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -51,7 +52,6 @@ def _users_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -69,7 +69,6 @@ def _posts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -82,8 +81,7 @@ def _posts_table() -> TableDefinition:
 
 
 class TestRawQueryBuilder(TestCase):
-    """
-    Integration tests for ``DB.table()`` against a real sqlite connection.
+    """Test ``DB.table()`` against a real sqlite connection.
 
     ``RawQueryBuilder`` never sees the schema created here: it only knows
     the table name, exercising the compiler's schemaless column support.

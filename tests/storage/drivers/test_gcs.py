@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.gcs``."""
+
 from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -15,6 +17,8 @@ from orionis.test import TestCase
 
 
 class TestGoogleStorageDriver(TestCase):
+    """Test ``GoogleStorageDriver``."""
+
     async def testUrlUsesCanonicalGoogleAddress(self) -> None:
         """Compose the canonical storage.googleapis.com URL.
 
@@ -78,7 +82,12 @@ class TestGoogleStorageDriver(TestCase):
             await driver.setVisibility("f.txt", "secret")
 
     async def testOperationsRequireOptionalDependency(self) -> None:
-        """Report controlled SDK absence even when the optional SDK is installed."""
+        """Report controlled SDK absence even when the optional SDK is installed.
+
+        Returns
+        -------
+        None
+        """
         missing = ModuleNotFoundError("Controlled optional SDK absence.")
         importer = Mock(side_effect=missing)
         driver = GoogleStorageDriver(GCS(bucket="media"))

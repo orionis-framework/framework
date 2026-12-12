@@ -164,6 +164,26 @@
         
 
         
+            <div class="itemName"><code><a href="#_scalar_key" class="internal-link" title="orionis.auth.concerns.functions._scalar_key">_scalar<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#authentication_identifier" class="internal-link" title="orionis.auth.concerns.functions.authentication_identifier">authentication<wbr></wbr>_identifier</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#authorizable_key" class="internal-link" title="orionis.auth.concerns.functions.authorizable_key">authorizable<wbr></wbr>_key</a></code>
             </div>
         
@@ -222,7 +242,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId338"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId353"> 
                     
                 </input>
 
@@ -268,7 +288,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId339"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId354"> 
                     
                 </input>
 
@@ -314,7 +334,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId340"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId355"> 
                     
                 </input>
 
@@ -339,6 +359,26 @@
         <ul>
     
     <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_scalar_key" class="internal-link" title="orionis.auth.concerns.functions._scalar_key">_scalar<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#authentication_identifier" class="internal-link" title="orionis.auth.concerns.functions.authentication_identifier">authentication<wbr></wbr>_identifier</a></code>
+            </div>
+        
+
+    </li><li class="">
         
         
         
@@ -396,7 +436,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId341"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId356"> 
                     
                 </input>
 
@@ -448,11 +488,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId342"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId357"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId342">
+                <label class="lbl-toggle" for="expandableItemId357">
                     
                     
                 </label>
@@ -550,11 +590,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId343"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId358"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId343">
+                <label class="lbl-toggle" for="expandableItemId358">
                     
                     
                 </label>
@@ -642,7 +682,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId344"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId359"> 
                     
                 </input>
 
@@ -768,9 +808,7 @@
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Provide auth concerns operations.</p>
-<p>Includes <tt class="rst-docutils rst-literal">authorizable_key</tt>, <tt class="rst-docutils rst-literal">model_primary_key</tt>.</p>
-</div>
+          <div><p>Normalize authentication and authorization keys for identity lookups.</p></div>
         </div>
 
         <div id="split-tables">
@@ -778,6 +816,16 @@
   
   
   <tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_scalar_key" class="internal-link" title="orionis.auth.concerns.functions._scalar_key">_scalar<wbr></wbr>_key</a></code></td>
+    <td>Normalize a persisted integer, string or UUID to bounded text.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#authentication_identifier" class="internal-link" title="orionis.auth.concerns.functions.authentication_identifier">authentication<wbr></wbr>_identifier</a></code></td>
+    <td>Normalize the provider lookup key for a JWT subject.</td>
+  </tr><tr class="function">
     
     <td>Function</td>
     <td><code><a href="#authorizable_key" class="internal-link" title="orionis.auth.concerns.functions.authorizable_key">authorizable<wbr></wbr>_key</a></code></td>
@@ -803,6 +851,60 @@
           <div class="basefunction">
   
   
+  <a name="orionis.auth.concerns.functions._scalar_key">
+    
+  </a>
+  <a name="_scalar_key">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_scalar_key</span><span class="function-signature">(<span class="rst-sig-param">identifier: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">message: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L17">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_scalar_key" title="orionis.auth.concerns.functions._scalar_key">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Normalize a persisted integer, string or UUID to bounded text.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">identifier:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Key returned by the application's identity.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">message:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Error identifying the contract that supplied an invalid key.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Canonical text used for credential lookup or authorization.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.auth.AuthException.html" class="internal-link">orionis.auth.AuthException</a></code></td><td>If the key is empty, unsupported or exceeds the identifier length limit.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.auth.concerns.functions.authentication_identifier">
+    
+  </a>
+  <a name="authentication_identifier">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">authentication_identifier</span><span class="function-signature">(<span class="rst-sig-param">identity: <code>IAuthenticatable</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L53">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#authentication_identifier" title="orionis.auth.concerns.functions.authentication_identifier">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Normalize the provider lookup key for a JWT subject.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">identity:</span><code><a href="orionis.auth.contracts.IAuthenticatable.html" class="internal-link">orionis.auth.contracts.IAuthenticatable</a></code></td><td class="fieldArgDesc">Identity exposing the persisted authentication identifier.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Canonical subject used to reload and verify the exact identity.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.auth.AuthException.html" class="internal-link">orionis.auth.AuthException</a></code></td><td>If the identity cannot supply a supported persisted authentication key.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
   <a name="orionis.auth.concerns.functions.authorizable_key">
     
   </a>
@@ -813,7 +915,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">authorizable_key</span><span class="function-signature">(<span class="rst-sig-param">identity: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L16">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L79">
       
       (source)
     </a>
@@ -839,7 +941,7 @@
   <div class="functionHeader">
     
     <span class="py-defname">_FALLBACK_PRIMARY_KEY</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L10">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L11">
       
       (source)
     </a>
@@ -866,7 +968,7 @@
   <div class="functionHeader">
     
     <span class="py-defname">_MAX_KEY_LENGTH</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L12">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/concerns/functions.py#L13">
       
       (source)
     </a>
@@ -892,7 +994,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

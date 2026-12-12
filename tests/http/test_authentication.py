@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise automatic authentication."""
+
 import asyncio
 from typing import TYPE_CHECKING, ClassVar
 import msgspec
@@ -65,7 +67,6 @@ def identity_handler() -> JSONResponse:
     Returns
     -------
     JSONResponse
-        Value produced by the helper.
     """
     context = current_auth_context()
     request = ScopedContext.getCurrentScope()[Request]
@@ -80,7 +81,7 @@ def identity_handler() -> JSONResponse:
 
 
 class _Session:
-    """Request-local session populated by the session restoration fixture."""
+    """Provide a Request-local session populated by the session restoration fixture."""
 
     __slots__ = ("data",)
 
@@ -90,12 +91,10 @@ class _Session:
         Parameters
         ----------
         identifier : str | None
-            Value supplied for ``identifier``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.data: dict[str, object] = {"_csrf_token": _CSRF}
         if identifier:
@@ -108,12 +107,10 @@ class _Session:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.data.get(key)
 
@@ -123,12 +120,10 @@ class _Session:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.data.pop(key, None)
 
@@ -144,21 +139,18 @@ class _RestoreSession(BaseMiddleware):
         Parameters
         ----------
         request : Request
-            Value supplied for ``request``.
         call_next : NextCallable
-            Value supplied for ``call_next``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         request.state.session = _Session(request.headers.get("x-session-identity"))
         return await call_next()
 
 
 class _Identity(Authenticatable, Authorizable):
-    """Identity double mixing both authentication concerns."""
+    """Provide an identity double mixing both authentication concerns."""
 
     __slots__ = ("id", "password")
 
@@ -168,14 +160,11 @@ class _Identity(Authenticatable, Authorizable):
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
         password : str
-            Value supplied for ``password``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.id = identifier
         self.password = password
@@ -192,7 +181,6 @@ class _Identities:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.calls: list[object] = []
 
@@ -202,12 +190,10 @@ class _Identities:
         Parameters
         ----------
         identifier : object
-            Value supplied for ``identifier``.
 
         Returns
         -------
         _Identity | None
-            Value produced by the helper.
         """
         self.calls.append(identifier)
         await asyncio.sleep(0)
@@ -227,7 +213,6 @@ class _Tokens:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.lookups: list[str] = []
         self.touches: list[object] = []
@@ -238,12 +223,10 @@ class _Tokens:
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
 
         Returns
         -------
         AccessToken | None
-            Value produced by the helper.
         """
         self.lookups.append(value)
         if value != _CREDENTIAL:
@@ -262,12 +245,10 @@ class _Tokens:
         Parameters
         ----------
         identifier : object
-            Value supplied for ``identifier``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.touches.append(identifier)
         return True
@@ -284,7 +265,6 @@ class _AuthApp(_StubApp):
         Returns
         -------
         ScopeManager
-            Value produced by the helper.
         """
         return ScopeManager()
 
@@ -307,14 +287,11 @@ async def boot_auth_kernel(
     Parameters
     ----------
     csrf_enabled : bool
-        Value supplied for ``csrf_enabled``.
     default_guard : str
-        Value supplied for ``default_guard``.
 
     Returns
     -------
     object
-        Value produced by the helper.
     """
     router = make_router()
     router.get("/public", identity_handler)
@@ -380,7 +357,7 @@ class TestAutomaticAuthentication(TestCase):
     """Validate optional identity resolution before application middleware."""
 
     async def testPublicRoutesAllowGuestsWithoutRepositoryCalls(self) -> None:
-        """Anonymous requests stay public and never query authentication storage.
+        """Serve public requests without querying authentication storage.
 
         Returns
         -------
@@ -400,7 +377,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testWebRestoresIdentityBeforePublicAndProtectedHandlers(self) -> None:
-        """Session resolution precedes handlers, guest checks and authorization.
+        """Resolve the session before handlers, guest checks and authorization.
 
         Returns
         -------
@@ -425,7 +402,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testApiResolvesBearerOnceAndRetainsAbilities(self) -> None:
-        """Both explicit and generic authentication reuse the resolved token.
+        """Reuse the resolved token for explicit and generic authentication.
 
         Returns
         -------
@@ -475,7 +452,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testInvalidCredentialsStayAnonymousOnPublicRoutes(self) -> None:
-        """Stale sessions and rejected tokens preserve optional authentication.
+        """Keep authentication optional for stale sessions and rejected tokens.
 
         Returns
         -------
@@ -496,7 +473,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testCredentialsFromTheOtherPipelineNeverAuthenticate(self) -> None:
-        """A session alone cannot authenticate an API and a Bearer cannot log in web.
+        """Reject sessions on token APIs and Bearer credentials on web routes.
 
         Returns
         -------
@@ -515,7 +492,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testRsgiUsesTheSameAuthenticationPipeline(self) -> None:
-        """Both transport entry points establish the same token context.
+        """Verify that both transport entry points establish the same token context.
 
         Returns
         -------
@@ -539,7 +516,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testOptionsDoesNotResolveAnIdentity(self) -> None:
-        """Protocol introspection returns before any authentication storage access.
+        """Answer protocol introspection before accessing authentication storage.
 
         Returns
         -------
@@ -561,7 +538,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(catch.handled, [])
 
     def testViewRegistrationDoesNotSpecialCaseRootAuthentication(self) -> None:
-        """View paths rely on the same kernel policy as controller routes.
+        """Verify that view paths rely on the same kernel policy as controller routes.
 
         Returns
         -------
@@ -574,7 +551,7 @@ class TestAutomaticAuthentication(TestCase):
             self.assertEqual(route.export()["middleware"], [])
 
     async def testProtectedRoutesStillRejectGuests(self) -> None:
-        """Authentication and guest-only rules remain explicit route decisions.
+        """Require explicit route rules for authentication and guest access.
 
         Returns
         -------
@@ -613,7 +590,7 @@ class TestAutomaticAuthentication(TestCase):
         self.assertEqual(identities.calls, ["7"])
 
     async def testConcurrentRequestsNeverShareIdentity(self) -> None:
-        """Shared middleware instances keep identity state in kernel-owned scopes.
+        """Keep identity state in kernel scopes when middleware is shared.
 
         Returns
         -------

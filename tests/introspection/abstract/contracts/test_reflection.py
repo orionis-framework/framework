@@ -14,21 +14,36 @@ class _Target(ABC):
 
     @abstractmethod
     def execute(self) -> None:
-        """Define the required operation."""
+        """Define the required operation.
+
+        Returns
+        -------
+        None
+        """
 
 
 class _Partial(IReflectionAbstract):
     """Implement one operation while leaving the rest abstract."""
 
     def clearCache(self) -> None:
-        """Implement one operation without completing the contract."""
+        """Implement one operation without completing the contract.
+
+        Returns
+        -------
+        None
+        """
 
 
 class TestIReflectionAbstract(TestCase):
     """Protect required operations and their real runtime signatures."""
 
     def testContractCannotBeInstantiated(self) -> None:
-        """Require implementations to supply all abstract operations."""
+        """Require implementations to supply all abstract operations.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(issubclass(IReflectionAbstract, ABC))
         self.assertTrue(inspect.isabstract(IReflectionAbstract))
         with self.assertRaises(TypeError):
@@ -37,7 +52,12 @@ class TestIReflectionAbstract(TestCase):
             _Partial()
 
     def testRequiredOperations(self) -> None:
-        """Preserve the complete public abstract surface."""
+        """Preserve the complete public abstract surface.
+
+        Returns
+        -------
+        None
+        """
         expected = {
             "getClass",
             "getClassName",
@@ -104,13 +124,23 @@ class TestIReflectionAbstract(TestCase):
         self.assertEqual(IReflectionAbstract.__abstractmethods__, expected)
 
     def testConcreteImplementationSatisfiesTheContract(self) -> None:
-        """Instantiate the real implementation with its supported target."""
+        """Instantiate the real implementation with its supported target.
+
+        Returns
+        -------
+        None
+        """
         self.assertFalse(inspect.isabstract(ReflectionAbstract))
         reflected = ReflectionAbstract(_Target)
         self.assertIsInstance(reflected, IReflectionAbstract)
 
     def testRuntimeSignaturesMatchTheContract(self) -> None:
-        """Resolve every annotation and preserve arguments, defaults and returns."""
+        """Resolve every annotation and preserve arguments, defaults and returns.
+
+        Returns
+        -------
+        None
+        """
         for name in sorted(IReflectionAbstract.__abstractmethods__):
             with self.subTest(method=name):
                 expected = inspect.signature(

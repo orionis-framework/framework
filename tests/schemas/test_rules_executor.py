@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules_executor``."""
+
 from typing import Annotated
 import msgspec
 from orionis.schemas.entities.failure import ValidationFailure
@@ -22,7 +24,7 @@ from orionis.test import TestCase
 
 
 class _RejectRule(Rule):
-    """Rule rejecting every value it inspects."""
+    """Provide a rule rejecting every value it inspects."""
 
     __code__ = "reject"
     __message__ = "Rejected."
@@ -54,7 +56,7 @@ class _RejectRule(Rule):
 
 
 class _AcceptRule(Rule):
-    """Rule accepting every value it inspects."""
+    """Provide a rule accepting every value it inspects."""
 
     __code__ = "accept"
     __message__ = "Accepted."
@@ -86,23 +88,33 @@ class _AcceptRule(Rule):
 
 
 class _RejectingChild(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Annotated[str, _RejectRule()]
 
 
 class _PlainSchema(Schema):
+    """Declare ``name`` as a schema field."""
+
     name: str
 
 
 class _ParentSchema(Schema):
+    """Declare ``child`` and ``label`` as schema fields."""
+
     child: _RejectingChild
     label: str
 
 
 class _OptionalParentSchema(Schema):
+    """Declare ``child`` as a schema field."""
+
     child: _RejectingChild | None
 
 
 class _MessageWithRuleSchema(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Annotated[str, Message("Code must be a string."), _AcceptRule()]
 
 
@@ -131,17 +143,29 @@ class _PlanTestCase(TestCase):
     """Restore shared plan ownership after each cache inspection."""
 
     def setUp(self) -> None:
-        """Save the previously published plans before creating local schemas."""
+        """Save the previously published plans before creating local schemas.
+
+        Returns
+        -------
+        None
+        """
         self._original_plans = _PLAN_CACHE.copy()
         self.addCleanup(self._restorePlans)
 
     def _restorePlans(self) -> None:
-        """Restore the cache entries and ordering that preceded this test."""
+        """Restore the cache entries and ordering that preceded this test.
+
+        Returns
+        -------
+        None
+        """
         _PLAN_CACHE.clear()
         _PLAN_CACHE.update(self._original_plans)
 
 
 class TestTypeContainsNested(_PlanTestCase):
+    """Test ``_type_contains_nested``."""
+
     def testDirectSchemaIsDetected(self) -> None:
         """Detect a bare schema annotation as nested.
 
@@ -193,6 +217,8 @@ class TestTypeContainsNested(_PlanTestCase):
 
 
 class TestWarmChildPlan(_PlanTestCase):
+    """Test ``_warm_child_plan``."""
+
     def testDirectSchemaPlanIsBuilt(self) -> None:
         """Build the plan of a nested schema declared directly.
 
@@ -270,6 +296,8 @@ class TestWarmChildPlan(_PlanTestCase):
 
 
 class TestBuildPlan(_PlanTestCase):
+    """Test ``_build_plan``."""
+
     def testPlanIsCachedAtClassCreation(self) -> None:
         """Cache the validation plan when the schema class is created.
 
@@ -356,6 +384,8 @@ class TestBuildPlan(_PlanTestCase):
 
 
 class TestCollectNested(_PlanTestCase):
+    """Test ``_collect_nested``."""
+
     async def testUncachedChildPlanIsBuiltOnDemand(self) -> None:
         """Build the child plan when the nested type is not cached yet.
 
@@ -390,6 +420,8 @@ class TestCollectNested(_PlanTestCase):
 
 
 class TestCollectWithPlan(_PlanTestCase):
+    """Test ``_collect_with_plan``."""
+
     async def testNestedFailuresAreAccumulated(self) -> None:
         """Accumulate failures found inside a nested schema.
 
@@ -437,6 +469,8 @@ class TestCollectWithPlan(_PlanTestCase):
         """
 
         class MultipleRules(Schema):
+            """Declare ``code`` as a schema field."""
+
             code: Annotated[str, _RejectRule(), _RejectRule(message="Rejected again.")]
 
         instance = MultipleRules(code="abc")

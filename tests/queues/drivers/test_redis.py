@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.queues.drivers.redis``."""
+
 from typing import TYPE_CHECKING, Self
 from redis.exceptions import NoScriptError, RedisError
 from orionis.foundation.config.queue import Redis as RedisConfig
@@ -50,17 +52,13 @@ class _RedisTransport:
         self.sha_calls = []
 
     async def evalsha(self: Self, digest: str, numkeys: int, *values: object) -> object:
-        """
-        Model a warmed Redis script cache and an explicit NOSCRIPT response.
+        """Model a warmed Redis script cache and an explicit NOSCRIPT response.
 
         Parameters
         ----------
         digest : str
-            Value supplied for ``digest``.
         numkeys : int
-            Value supplied for ``numkeys``.
         *values : object
-            Value supplied for ``values``.
 
         Returns
         -------

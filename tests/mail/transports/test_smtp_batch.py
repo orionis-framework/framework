@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise smtp batch."""
+
 import smtplib
 from typing import TYPE_CHECKING, Self
 from unittest.mock import patch

@@ -2,7 +2,7 @@
 
 [Module overview](../README.md) · [Español](../es/README.md) · [Agent index](../llms.txt)
 
-1. [Writing and running tests](writing-and-running-tests.md): run a case through Reactor, select methods and manage fixtures.
+1. [Writing and running tests](writing-and-running-tests.md): run a case with `orionis tests`, select methods and manage fixtures.
 2. [Testing MCP in process](mcp-testing.md): send JSON-RPC requests, assert results and release subscriptions.
 3. [Results and API reference](results-and-reference.md): engine signatures, native runner, status mapping and cached reports.
 

@@ -14,7 +14,17 @@ from orionis.test import TestCase
 
 
 def _target(value: int = 1) -> int:
-    """Return a value through a concrete callable target."""
+    """Return a value through a concrete callable target.
+
+    Parameters
+    ----------
+    value : int
+        Value supplied to the handler.
+
+    Returns
+    -------
+    int
+    """
     return value
 
 
@@ -22,7 +32,12 @@ class _Partial(IReflectDependencies):
     """Implement one operation while leaving the rest abstract."""
 
     def callableSignature(self) -> Signature:
-        """Delegate callable reflection while leaving other operations abstract."""
+        """Delegate callable reflection while leaving other operations abstract.
+
+        Returns
+        -------
+        Signature
+        """
         return ReflectDependencies(_target).callableSignature()
 
 
@@ -30,7 +45,12 @@ class TestIReflectDependencies(TestCase):
     """Protect required operations and their real runtime signatures."""
 
     def testContractCannotBeInstantiated(self) -> None:
-        """Require implementations to supply all abstract operations."""
+        """Require implementations to supply all abstract operations.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(issubclass(IReflectDependencies, ABC))
         self.assertTrue(inspect.isabstract(IReflectDependencies))
         with self.assertRaises(TypeError):
@@ -39,7 +59,12 @@ class TestIReflectDependencies(TestCase):
             _Partial()
 
     def testRequiredOperations(self) -> None:
-        """Preserve the complete public abstract surface."""
+        """Preserve the complete public abstract surface.
+
+        Returns
+        -------
+        None
+        """
         expected = {
             "constructorSignature",
             "methodSignature",
@@ -48,13 +73,23 @@ class TestIReflectDependencies(TestCase):
         self.assertEqual(IReflectDependencies.__abstractmethods__, expected)
 
     def testConcreteImplementationSatisfiesTheContract(self) -> None:
-        """Instantiate the real implementation with its supported target."""
+        """Instantiate the real implementation with its supported target.
+
+        Returns
+        -------
+        None
+        """
         self.assertFalse(inspect.isabstract(ReflectDependencies))
         reflected = ReflectDependencies(_target)
         self.assertIsInstance(reflected, IReflectDependencies)
 
     def testRuntimeSignaturesMatchTheContract(self) -> None:
-        """Resolve every annotation and preserve arguments, defaults and returns."""
+        """Resolve every annotation and preserve arguments, defaults and returns.
+
+        Returns
+        -------
+        None
+        """
         for name in sorted(IReflectDependencies.__abstractmethods__):
             with self.subTest(method=name):
                 expected = inspect.signature(

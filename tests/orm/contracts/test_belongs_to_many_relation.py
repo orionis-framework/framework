@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.contracts.belongs_to_many_relation``."""
+
 from orionis.orm.contracts.belongs_to_many_relation import IBelongsToManyRelation
 from orionis.orm.relations.belongs_to_many import BelongsToManyRelation
 from orionis.test import TestCase

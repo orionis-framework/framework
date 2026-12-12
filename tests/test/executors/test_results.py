@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.test.executors.results``."""
+
 import inspect
 import io
 import json
@@ -54,8 +56,7 @@ def _make_case(*, module: str | None = None) -> CoreTestCase:
 
 
 def _raise_failure() -> None:
-    """
-    Raise an assertion error from a known source line.
+    """Raise an assertion error from a known source line.
 
     Raises
     ------
@@ -68,8 +69,7 @@ def _raise_failure() -> None:
 
 
 def _raise_error() -> None:
-    """
-    Raise a runtime error from a known source line.
+    """Raise a runtime error from a known source line.
 
     Raises
     ------
@@ -103,7 +103,7 @@ def _bind_console(processor: TestResultProcessor, width: int) -> io.StringIO:
 
 
 class _ProcessorTestCase(TestCase):
-    """Base scenario providing processors bound to an in-memory console."""
+    """Provide a base scenario providing processors bound to an in-memory console."""
 
     def _makeProcessor(
         self,
@@ -195,41 +195,55 @@ class _ProcessorTestCase(TestCase):
 
 
 class TestTestResultProcessorDefinition(_ProcessorTestCase):
+    """Test test result processor definition."""
+
     def testDerivesFromStandardTestResult(self) -> None:
-        """
-        Derive from the result collector of the standard library.
+        """Derive from the result collector of the standard library.
 
         Validates that the processor can be plugged into any standard
         runner.
+
+        Returns
+        -------
+        None
         """
         ancestors = [base.__name__ for base in TestResultProcessor.__mro__]
         self.assertIn("TestResult", ancestors)
 
     def testFreshProcessorHoldsNoResult(self) -> None:
-        """
-        Start with an empty report collection.
+        """Start with an empty report collection.
 
         Validates that a processor never inherits results from a
         previous run.
+
+        Returns
+        -------
+        None
         """
         self.assertEqual(self._makeProcessor().getTestResults(), [])
 
     def testResultCollectionIsStable(self) -> None:
-        """
-        Return the very same collection on consecutive reads.
+        """Return the very same collection on consecutive reads.
 
         Validates that callers can hold a reference to the growing
         report list.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         self.assertIs(processor.getTestResults(), processor.getTestResults())
 
     def testPrintVerbosityIsStoredPerInstance(self) -> None:
-        """
-        Store the requested reporting verbosity on the instance.
+        """Store the requested reporting verbosity on the instance.
 
         Validates the switch used by the engine to control console
         output detail.
+
+        Returns
+        -------
+        None
         """
         for verbosity in (0, 1, 2):
             processor = TestResultProcessor(verbosity=verbosity)
@@ -239,11 +253,14 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
             )
 
     def testProcessorsDoNotShareTheirVerbosity(self) -> None:
-        """
-        Keep the reporting verbosity isolated between processors.
+        """Keep the reporting verbosity isolated between processors.
 
         Validates that two runs executing at the same time never
         overwrite the output detail of each other.
+
+        Returns
+        -------
+        None
         """
         quiet = self._makeProcessor(verbosity=0)
         verbose = TestResultProcessor(verbosity=2)
@@ -252,11 +269,16 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
 
 
 class TestTestResultProcessorOutcomes(_ProcessorTestCase):
+    """Test test result processor outcomes."""
+
     def testSuccessIsRecorded(self) -> None:
-        """
-        Record a passed report for a successful test.
+        """Record a passed report for a successful test.
 
         Validates the outcome published for tests that raise nothing.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         result = self._addSuccess(processor)
@@ -264,11 +286,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(processor.testsRun, 1)
 
     def testSuccessCarriesTestMetadata(self) -> None:
-        """
-        Describe the executed test in the produced report.
+        """Describe the executed test in the produced report.
 
         Validates that identity, location and documentation are captured
         for later reporting.
+
+        Returns
+        -------
+        None
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertEqual(result.class_name, "_ProbeCase")
@@ -278,10 +303,13 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertIn("test_results.py", str(result.file_path))
 
     def testSuccessCarriesNoDiagnostics(self) -> None:
-        """
-        Leave the failure diagnostics empty for a successful test.
+        """Leave the failure diagnostics empty for a successful test.
 
         Validates that no traceback is attached when nothing went wrong.
+
+        Returns
+        -------
+        None
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertIsNone(result.error_message)
@@ -291,20 +319,26 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(result.source_code, [])
 
     def testExecutionTimeIsMeasured(self) -> None:
-        """
-        Measure the elapsed time between start and outcome.
+        """Measure the elapsed time between start and outcome.
 
         Validates that the reported duration is a non negative number.
+
+        Returns
+        -------
+        None
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertGreaterEqual(result.execution_time, 0.0)
 
     def testFailureIsRecorded(self) -> None:
-        """
-        Record a failed report for a broken assertion.
+        """Record a failed report for a broken assertion.
 
         Validates the outcome published when a test assertion does not
         hold.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         result = self._addOutcome(processor, errored=False)
@@ -312,11 +346,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(len(processor.failures), 1)
 
     def testFailureCarriesDiagnostics(self) -> None:
-        """
-        Attach the exception details of a failed test.
+        """Attach the exception details of a failed test.
 
         Validates that message, exception name and traceback reach the
         report.
+
+        Returns
+        -------
+        None
         """
         result = self._addOutcome(self._makeProcessor(), errored=False)
         self.assertEqual(result.error_message, "probe failure")
@@ -324,18 +361,26 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertIsInstance(result.traceback, list)
 
     def testFailureCarriesSourceContext(self) -> None:
-        """
-        Attach the source lines surrounding a failed assertion.
+        """Attach the source lines surrounding a failed assertion.
 
         Validates that the highlighted line belongs to the captured
         source excerpt.
+
+        Returns
+        -------
+        None
         """
         result = self._addOutcome(self._makeProcessor(), errored=False)
         self.assertIsNotNone(result.line_no)
         self.assertIn(result.line_no, [line for line, _code in result.source_code])
 
     def testDeferredErrorUsesTheProvidedTraceback(self) -> None:
-        """Retain source context when reporting after exception handling ends."""
+        """Retain source context when reporting after exception handling ends.
+
+        Returns
+        -------
+        None
+        """
         processor = self._makeProcessor()
         case = _make_case()
         processor.startTest(case)
@@ -352,11 +397,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         )
 
     def testErrorIsRecorded(self) -> None:
-        """
-        Record an errored report for an unexpected exception.
+        """Record an errored report for an unexpected exception.
 
         Validates the outcome published when a test raises something
         other than an assertion error.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         result = self._addOutcome(processor, errored=True)
@@ -365,11 +413,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(len(processor.errors), 1)
 
     def testSkipIsRecorded(self) -> None:
-        """
-        Record a skipped report together with its reason.
+        """Record a skipped report together with its reason.
 
         Validates that intentionally ignored tests are still published
         in the report.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -379,11 +430,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(processor.skipped[0][1], "not applicable")
 
     def testResultsArePublishedInExecutionOrder(self) -> None:
-        """
-        Publish every recorded outcome in execution order.
+        """Publish every recorded outcome in execution order.
 
         Validates that the report collection mirrors the order in which
         tests ran.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         self._addSuccess(processor)
@@ -396,11 +450,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         )
 
     def testForeignStackFramesAreIgnored(self) -> None:
-        """
-        Ignore stack frames that do not belong to the test source file.
+        """Ignore stack frames that do not belong to the test source file.
 
         Validates that the reported excerpt always points at the test
         itself instead of third party code.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -416,11 +473,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         )
 
     def testUnresolvableSourceFileIsTolerated(self) -> None:
-        """
-        Publish a report even when the source file cannot be resolved.
+        """Publish a report even when the source file cannot be resolved.
 
         Validates that classes without an importable module never break
         the reporting pipeline.
+
+        Returns
+        -------
+        None
         """
         result = self._addOutcome(
             self._makeProcessor(),
@@ -432,11 +492,14 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         self.assertEqual(result.source_code, [])
 
     def testMissingMethodNameIsTolerated(self) -> None:
-        """
-        Publish a report when the test exposes no resolvable method.
+        """Publish a report when the test exposes no resolvable method.
 
         Validates that documentation extraction degrades gracefully for
         synthetic test objects.
+
+        Returns
+        -------
+        None
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -449,33 +512,46 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
 
 
 class TestTestResultProcessorDefaultRendering(_ProcessorTestCase):
+    """Test test result processor default rendering."""
+
     def testUnsetVerbosityRendersNothing(self) -> None:
-        """
-        Render no output when no reporting verbosity was configured.
+        """Render no output when no reporting verbosity was configured.
 
         Validates the default behaviour of a processor used outside the
         engine.
+
+        Returns
+        -------
+        None
         """
         self._addSuccess(self._makeProcessor())
         self.assertEqual(self._output(), "")
 
 
 class TestTestResultProcessorRendering(_ProcessorTestCase):
+    """Test test result processor rendering."""
+
     def testSilentVerbosityRendersNothing(self) -> None:
-        """
-        Render no output when the reporting verbosity is silent.
+        """Render no output when the reporting verbosity is silent.
 
         Validates that embedded runs can execute without touching the
         console.
+
+        Returns
+        -------
+        None
         """
         self._addSuccess(self._makeProcessor(verbosity=0))
         self.assertEqual(self._output(), "")
 
     def testCompactVerbosityRendersASingleLine(self) -> None:
-        """
-        Render one aligned line per test at compact verbosity.
+        """Render one aligned line per test at compact verbosity.
 
         Validates the summary format used during regular runs.
+
+        Returns
+        -------
+        None
         """
         result = self._addSuccess(self._makeProcessor(verbosity=1))
         output = self._output()
@@ -484,11 +560,14 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         self.assertIn("..", output)
 
     def testCompactVerbosityTruncatesLongNames(self) -> None:
-        """
-        Truncate the test name when the line does not fit.
+        """Truncate the test name when the line does not fit.
 
         Validates that narrow consoles never produce wrapped summary
         lines.
+
+        Returns
+        -------
+        None
         """
         result = self._addSuccess(self._makeProcessor(width=40, verbosity=1))
         output = self._output()
@@ -496,10 +575,13 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         self.assertNotIn(result.name, output)
 
     def testDetailedVerbosityRendersAPanel(self) -> None:
-        """
-        Render a metadata panel per test at detailed verbosity.
+        """Render a metadata panel per test at detailed verbosity.
 
         Validates the diagnostic format used while investigating a run.
+
+        Returns
+        -------
+        None
         """
         self._addSuccess(self._makeProcessor(verbosity=2))
         output = self._output()
@@ -509,11 +591,14 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         self.assertNotIn("❌", output)
 
     def testDetailedVerbosityRendersFailureContext(self) -> None:
-        """
-        Render the failing line and its neighbours for a failed test.
+        """Render the failing line and its neighbours for a failed test.
 
         Validates that the panel highlights the offending statement and
         trims overly long source lines.
+
+        Returns
+        -------
+        None
         """
         self._addOutcome(self._makeProcessor(verbosity=2), errored=False)
         output = self._output()
@@ -523,11 +608,14 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         self.assertIn("...", output)
 
     def testDetailedVerbosityRendersErrorContext(self) -> None:
-        """
-        Render a distinct marker for an errored test.
+        """Render a distinct marker for an errored test.
 
         Validates that unexpected exceptions are visually separated from
         assertion failures.
+
+        Returns
+        -------
+        None
         """
         self._addOutcome(self._makeProcessor(verbosity=2), errored=True)
         output = self._output()

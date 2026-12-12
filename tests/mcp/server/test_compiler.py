@@ -1,6 +1,8 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Runtime schema and handler compilation require these concrete annotations.
+"""Verify compilation of server declarations and their schemas."""
+
 from dataclasses import FrozenInstanceError
 import msgspec
 from orionis.mcp.context import McpRequest
@@ -52,7 +54,7 @@ class CurrentWeatherTool(Tool[WeatherInput, list[int]]):
 
 
 class StatusResource(Resource):
-    """A literal URI independent of any filesystem."""
+    """Expose a status resource at a literal URI."""
 
     uri = "demo://status"
 
@@ -68,7 +70,7 @@ class StatusResource(Resource):
 
 
 class ExplainPrompt(Prompt):
-    """A string argument safe to bind by its explicitly declared name."""
+    """Accept a prompt argument by its declared name."""
 
     arguments = (PromptArgument(name="topic", required=True),)
 
@@ -104,7 +106,7 @@ class ExplainPrompt(Prompt):
 
 
 class DemoServer(Server):
-    """A complete minimal declaration."""
+    """Declare a minimal server with its test primitives."""
 
     name = "Weather"
     tools = (CurrentWeatherTool,)
@@ -155,7 +157,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         compiled = compile_server(DemoServer)
         tool = compiled.tools["current-weather"]
@@ -180,7 +181,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         tool = compile_server(DemoServer).tools["current-weather"]
         self.assertEqual(
@@ -267,12 +267,11 @@ class TestCompiledServer(TestCase):
         self.assertEqual(valid["count"], "3")
 
     def testImmutableSnapshot(self):
-        """Compiled metadata and registries cannot be mutated between callers.
+        """Verify that callers share immutable registries and metadata.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         compiled = compile_server(DemoServer)
         with self.assertRaises(TypeError):
@@ -288,7 +287,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for field, entries in (
             ("tools", (CurrentWeatherTool, CurrentWeatherTool)),
@@ -304,7 +302,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         definition = type(
             "Catalog",
@@ -321,12 +318,11 @@ class TestCompiledServer(TestCase):
         self.assertEqual(compiled.tools["execute_tools"].synthetic, "execute")
 
     def testCatalogCollisionFails(self):
-        """Hidden tools cannot collide with ordinary or synthetic tool names.
+        """Reject collisions between hidden, ordinary and synthetic tool names.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         definition = type(
             "Collision",
@@ -339,12 +335,11 @@ class TestCompiledServer(TestCase):
             compile_server(definition)
 
     def testPromptRequiredAndStringArguments(self):
-        """Prompt strings and argument names are validated independently of DI.
+        """Validate prompt strings and argument names independently of injection.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         prompt = compile_server(DemoServer).prompts["explain"]
         for values in ({}, {"topic": 1}, {"topic": "x", "service": "bad"}):
@@ -358,7 +353,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         definition = type("Empty", (Server,), {"name": "Empty"})
         self.assertEqual(dict(compile_server(definition).capabilities), {})
@@ -369,10 +363,11 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class Unsupported(Schema):
+            """Declare a JSON Schema constraint outside runtime validation."""
+
             value: Field[str, ExtraJsonSchema({"const": "only"})]
 
         definition = type("Unvalidated", (CurrentWeatherTool,), {"input": Unsupported})
@@ -386,14 +381,17 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class Node(msgspec.Struct):
+            """Model a recursive tree of named nodes."""
+
             name: str
             children: list[Node] = msgspec.field(default_factory=list)
 
         class TreeTool(Tool[Node]):
+            """Accept a recursive tree as a tool input."""
+
             def handle(self, request: McpRequest) -> str:
                 """Read explicit context without a payload annotation.
 
@@ -415,22 +413,22 @@ class TestCompiledServer(TestCase):
         self.assertIn("Node", schema["$defs"])
 
     async def testNoargToolRejectsPayload(self):
-        """The advertised empty object schema is enforced at runtime.
+        """Verify that the advertised empty object schema is enforced at runtime.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class EmptyTool(Tool):
+            """Accept calls with an empty argument object."""
+
             def handle(self) -> None:
                 """Accept no client arguments.
 
                 Returns
                 -------
                 None
-                    Complete the documented checks or setup without a return value.
                 """
 
         server = type("Empty", (Server,), {"name": "Empty", "tools": (EmptyTool,)})
@@ -440,12 +438,11 @@ class TestCompiledServer(TestCase):
             await validate_payload(primitive, {"unexpected": True})
 
     def testExtensionsRequireDecodersAndCannotOverrideCore(self):
-        """Extension routing is explicit and collision checked before boot.
+        """Verify that extension routing is explicit and collision checked before boot.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for method, decoders in (("tools/list", {}), ("example/echo", {})):
             extension = McpExtension(
@@ -462,12 +459,11 @@ class TestCompiledServer(TestCase):
                 compile_server(server)
 
     def testCacheHintValidation(self):
-        """A boolean or negative TTL cannot reach protocol output.
+        """Verify that a boolean or negative TTL cannot reach protocol output.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for ttl in (-1, True):
             with self.subTest(ttl=ttl), self.assertRaises(ValueError):
@@ -479,7 +475,6 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bad_tool = type("Bad", (CurrentWeatherTool,), {"description": 42})
         bad_server = type("BadServer", (Server,), {"name": "Bad", "tools": (bad_tool,)})
@@ -497,7 +492,6 @@ class TestCompiledServer(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             metadata["inputSchema"]["additionalProperties"] = False
 
@@ -520,7 +514,6 @@ class TestCompiledServer(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             metadata["_meta"] = {"org.example/test": {"view": "compact"}}
 
@@ -566,12 +559,11 @@ class TestCompiledServer(TestCase):
                 compile_server(server)
 
     def testInheritedGenericAndCachePolicy(self):
-        """A subclass keeps its generic payload and inherits its server's cache hint.
+        """Preserve inherited generic payload types and server cache hints.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         inherited = type("HistoricalWeatherTool", (CurrentWeatherTool,), {})
         hint = CacheHint(ttl_ms=1000, scope="public")

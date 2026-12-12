@@ -98,8 +98,8 @@ The MCP endpoint policy checks Origin before the normal HTTP handler and applies
 From the configured application root, list available handles or start the explicit `application` handle. The generators are `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource`, and `make:mcp-prompt`.
 
 ```shell
-python -B reactor mcp:list
-python -B reactor mcp:start application
+orionis mcp:list
+orionis mcp:start application
 ```
 
 A client writes one UTF-8 JSON-RPC message per line to stdin. For example, send this discovery request followed by a newline.

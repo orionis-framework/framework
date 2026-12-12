@@ -1,14 +1,15 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise lazy consumers."""
+
 from __future__ import annotations
 import subprocess
 import sys
 import textwrap
 import unittest
-from pathlib import Path
-
-_ROOT = Path(__file__).resolve().parents[2]
+from tempfile import TemporaryDirectory
+from tests.fixtures.subprocess_environment import checkout_environment
 
 
 class TestLazyConsumers(unittest.TestCase):
@@ -27,15 +28,17 @@ class TestLazyConsumers(unittest.TestCase):
         None
             Assert successful execution with captured output on failure.
         """
-        result = subprocess.run(
-            [sys.executable, "-B", "-c", textwrap.dedent(source)],
-            cwd=_ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=60,
-            check=False,
-        )
+        with TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, "-B", "-c", textwrap.dedent(source)],
+                cwd=directory,
+                env=checkout_environment(),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=60,
+                check=False,
+            )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def testTestingProviderDefersItsImplementationUntilRegistration(self) -> None:

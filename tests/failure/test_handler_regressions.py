@@ -16,7 +16,12 @@ class _OrderFailure(Exception):
     """Format the domain message independently of the raw constructor argument."""
 
     def __str__(self) -> str:
-        """Return the complete diagnostic message for the failed order."""
+        """Return the complete diagnostic message for the failed order.
+
+        Returns
+        -------
+        str
+        """
         return f"Cannot process order {self.args[0]}"
 
 
@@ -24,12 +29,26 @@ class _Records(logging.Handler):
     """Collect real logging records without opening files or external services."""
 
     def __init__(self) -> None:
-        """Initialize an isolated record collector."""
+        """Initialize an isolated record collector.
+
+        Returns
+        -------
+        None
+        """
         super().__init__()
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
-        """Retain the log record for assertions after deferred reporting."""
+        """Retain the log record for assertions after deferred reporting.
+
+        Parameters
+        ----------
+        record : logging.LogRecord
+
+        Returns
+        -------
+        None
+        """
         self.records.append(record)
 
 
@@ -37,7 +56,12 @@ class TestHandlerRegressions(TestCase):
     """Exercise exception conversion and its real standard-library log consumer."""
 
     def testThrowablePreservesNativeMessagesAndArgumentCount(self) -> None:
-        """Preserve custom and multi-argument messages without fabricating arguments."""
+        """Preserve custom and multi-argument messages without fabricating arguments.
+
+        Returns
+        -------
+        None
+        """
         handler = BaseExceptionHandler(
             default_responses=MagicMock(spec=IDefaultResponses),
             application=MagicMock(),
@@ -54,7 +78,12 @@ class TestHandlerRegressions(TestCase):
                 self.assertEqual(throwable.args, tuple(map(str, exception.args)))
 
     async def testDeferredLogPreservesTheOriginalMessageAndTraceback(self) -> None:
-        """Write the custom message once with the original exception information."""
+        """Write the custom message once with the original exception information.
+
+        Returns
+        -------
+        None
+        """
         records = _Records()
         self.addCleanup(records.close)
         logger = logging.Logger("failure-regression")

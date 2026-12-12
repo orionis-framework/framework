@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.transaction``."""
+
 from __future__ import annotations
 from orionis.database.contracts.transaction import ITransaction
 from orionis.database.exceptions import TransactionException
@@ -67,6 +69,8 @@ class _FakeConnection:
 
 
 class TestTransaction(TestCase):
+    """Test ``Transaction``."""
+
     async def testEnterBeginsTransactionAndReturnsItself(self) -> None:
         """Begin the transaction and yield the transaction itself.
 

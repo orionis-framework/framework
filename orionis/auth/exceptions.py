@@ -1,8 +1,4 @@
-"""Provide auth operations.
-
-Includes ``AuthException``, ``AuthConfigurationException``,
-``AuthenticationException``, ``AuthorizationException``.
-"""
+"""Define authentication, authorization and credential lifecycle errors."""
 
 
 class AuthException(Exception):
@@ -35,3 +31,19 @@ class PolicyNotFoundException(AuthException):
 
 class TokenException(AuthException):
     """Raise when a personal access token cannot be issued or verified."""
+
+
+class JwtAuthenticationException(AuthenticationException):
+    """Reject an access JWT without exposing token contents or validation details."""
+
+
+class JwtRequestException(AuthenticationException):
+    """Reject an ambiguous bearer transport before resolving identity."""
+
+
+class JwtRefreshException(AuthException):
+    """Reject an invalid, expired, revoked or reused refresh credential."""
+
+
+class JwtStorageException(AuthException):
+    """Report unavailable JWT state without treating the caller as a guest."""

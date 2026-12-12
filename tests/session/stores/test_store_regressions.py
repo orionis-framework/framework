@@ -109,7 +109,12 @@ class TestStoreRegressions(TestCase):
     """Exercise real files and SQLite while controlling failure boundaries."""
 
     async def testStoresReturnExpiryInTheCurrentZoneAfterAConfigChange(self) -> None:
-        """Read the same instant in the current application timezone on each load."""
+        """Read the same instant in the current application timezone on each load.
+
+        Returns
+        -------
+        None
+        """
         with (
             TemporaryDirectory() as directory,
             patch.object(

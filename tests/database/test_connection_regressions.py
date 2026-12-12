@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, get_type_hints
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 
@@ -27,6 +27,9 @@ from orionis.database.threaded.transaction import ThreadedTransaction
 from orionis.database.threaded.worker import ThreadedWorker, _wait_for_completion
 from orionis.database.transaction import Transaction
 from orionis.failure.runtime import operation
+from orionis.orm.query.expressions import DeletePlan, UpdatePlan
+from orionis.orm.schema.table import TableDefinition
+from orionis.orm.schema.types import Integer
 from tests.support.failure_runtime import IsolatedFailureTestCase, activate_runtime
 
 if TYPE_CHECKING:
@@ -36,8 +39,64 @@ if TYPE_CHECKING:
 class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
     """Exercise database cleanup through real adapters and controlled failures."""
 
+    async def testSqlServerReadsAffectedRowsOnTheWritingConnection(self) -> None:
+        """Read the session count on the checkout that executed the mutation.
+
+        Returns
+        -------
+        None
+            Check suppressed counts, trigger counts and the ordinary driver path.
+        """
+        table = TableDefinition("items", {"id": Integer()})
+        for driver, reported, affected in (
+            ("sqlserver", -1, 0), ("sqlserver", -1, 1), ("sqlserver", -1, 3),
+            ("sqlserver", 3, 0), ("sqlserver", 3, 1), ("sqlserver", 3, 2),
+            ("sqlserver", -1, 2**31),
+            ("sqlite", 0, 0), ("sqlite", 1, 1), ("sqlite", 3, 3),
+        ):
+            connection = Connection("controlled", {"driver": driver})
+            for method, plan in (
+                (connection.update, UpdatePlan(table=table, values={"id": 1})),
+                (connection.delete, DeletePlan(table=table)),
+            ):
+                with self.subTest(
+                    driver=driver, method=method.__name__, reported=reported,
+                    affected=affected,
+                ):
+                    raw = MagicMock()
+                    raw.execute = AsyncMock(side_effect=[
+                        SimpleNamespace(rowcount=reported),
+                        SimpleNamespace(scalar=Mock(return_value=affected)),
+                    ])
+                    raw.close = AsyncMock()
+                    connect = AsyncMock(return_value=raw)
+                    connection._engine = SimpleNamespace(connect=connect)
+
+                    self.assertEqual(await method(plan), affected)
+
+                    connect.assert_awaited_once()
+                    statements = [
+                        str(call.args[0]) for call in raw.execute.await_args_list
+                    ]
+                    self.assertTrue(statements[0].startswith(method.__name__.upper()))
+                    self.assertEqual(
+                        statements[1:],
+                        ["SELECT ROWCOUNT_BIG()"] if driver == "sqlserver" else [],
+                    )
+                    order = [call[0] for call in raw.mock_calls]
+                    commit = order.index("begin().__aexit__")
+                    self.assertNotIn("execute", order[commit:])
+                    raw.begin.return_value.__aexit__.assert_awaited_once_with(
+                        None, None, None,
+                    )
+
     async def testFailedImplicitRollbackCannotReachPoolResetLogs(self) -> None:
-        """Discard failed checkouts while preserving and sanitizing both errors."""
+        """Discard failed checkouts while preserving and sanitizing both errors.
+
+        Returns
+        -------
+        None
+        """
         directory = self.enterContext(TemporaryDirectory())
         marker = "controlled-private-driver-payload"
         for driver in ("sqlite", "redshift"):
@@ -75,10 +134,9 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                         callback : collections.abc.Callable[[object], object]
                             Original rollback operation captured for this driver.
 
-                        Returns
-                        -------
-                        None
-                            No return value.
+                        Raises
+                        ------
+                        SQLAlchemyError
                         """
                         callback(raw)
                         raise SQLAlchemyError(marker)
@@ -109,7 +167,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                     await connection.disconnect()
 
     def testDefaultConnectionPreservesItsConfiguredName(self) -> None:
-        """Prefer an exact default key and retain the legacy lowercase fallback."""
+        """Prefer an exact default key and retain the legacy lowercase fallback.
+
+        Returns
+        -------
+        None
+        """
         for requested, registered in (("Reporting", "Reporting"), ("SQLITE", "sqlite")):
             with self.subTest(requested=requested, registered=registered):
                 configuration = {
@@ -126,7 +189,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                 self.assertIs(manager.configFor(), manager.configFor(registered))
 
     async def testConcurrentResolutionPublishesOneNamedConnection(self) -> None:
-        """Build one real connection when two threads resolve an uncached name."""
+        """Build one real connection when two threads resolve an uncached name.
+
+        Returns
+        -------
+        None
+        """
         configuration = {
             "default": "local",
             "connections": {"local": {"driver": "sqlite", "database": ":memory:"}},
@@ -146,7 +214,18 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                 name: str,
                 default: IConnection | None = None,
             ) -> IConnection | None:
-                """Return the observed entry after synchronizing the first two reads."""
+                """Return the observed entry after synchronizing the first two reads.
+
+                Parameters
+                ----------
+                name : str
+                    Name used to identify the requested resource.
+                default : IConnection | None
+
+                Returns
+                -------
+                IConnection | None
+                """
                 nonlocal reads
                 value = super().get(name, default)
                 with reads_lock:
@@ -175,7 +254,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertEqual(construct.call_count, 1)
 
     async def testDisconnectAllSettlesEveryCachedConnectionAfterFailure(self) -> None:
-        """Finish every registered disconnect and preserve the first failure."""
+        """Finish every registered disconnect and preserve the first failure.
+
+        Returns
+        -------
+        None
+        """
         configuration = {
             "default": "first",
             "connections": {
@@ -194,7 +278,17 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.addAsyncCleanup(runtime.shutdown)
 
         async def disconnect(connection: Connection) -> None:
-            """Record real cached connections and fail at selected boundaries."""
+            """Record real cached connections and fail at selected boundaries.
+
+            Parameters
+            ----------
+            connection : Connection
+                Database connection used by this operation.
+
+            Returns
+            -------
+            None
+            """
             name = connection.getName()
             visited.append(name)
             if name == "first":
@@ -213,13 +307,23 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             self.assertIsNot(manager.connection(instance.getName()), instance)
 
     async def testTransactionRollbackCannotReplaceTheBodyFailure(self) -> None:
-        """Preserve the body's exception while reporting a failed rollback once."""
+        """Preserve the body's exception while reporting a failed rollback once.
+
+        Returns
+        -------
+        None
+        """
         body_error = ValueError("controlled transaction body failure")
         rollback_error = RuntimeError("controlled rollback failure")
         owner = asyncio.current_task()
 
         async def rollback() -> None:
-            """Reject cleanup transferred out of the public transaction's owner."""
+            """Reject cleanup transferred out of the public transaction's owner.
+
+            Raises
+            ------
+            BaseException
+            """
             self.assertIs(asyncio.current_task(), owner)
             raise rollback_error
 
@@ -240,12 +344,22 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         connection.commit.assert_not_awaited()
 
     async def testConcurrentWorkerCloseWaitsForOwnedWork(self) -> None:
-        """Keep all close callers waiting until the worker releases its thread."""
+        """Keep all close callers waiting until the worker releases its thread.
+
+        Returns
+        -------
+        None
+        """
         worker = ThreadedWorker()
         entered, release = Event(), Event()
 
         def blocked() -> str:
-            """Retain the worker until its owner explicitly releases the barrier."""
+            """Retain the worker until its owner explicitly releases the barrier.
+
+            Returns
+            -------
+            str
+            """
             entered.set()
             if not release.wait(5):
                 message = "The test did not release its database worker."
@@ -268,14 +382,24 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertEqual(work.result(), "completed")
 
     async def testWorkerCloseCannotOvertakeCancelledResultCleanup(self) -> None:
-        """Keep a late resource owned until cancellation cleanup has run."""
+        """Keep a late resource owned until cancellation cleanup has run.
+
+        Returns
+        -------
+        None
+        """
         worker = ThreadedWorker()
         entered, release = Event(), Event()
         resource = object()
         disposed = []
 
         def acquire() -> object:
-            """Produce a controlled resource after cancellation can be requested."""
+            """Produce a controlled resource after cancellation can be requested.
+
+            Returns
+            -------
+            object
+            """
             entered.set()
             if not release.wait(5):
                 message = "The test did not release its database acquisition."
@@ -301,11 +425,21 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertEqual(disposed, [resource])
 
     async def testConcurrentCheckoutCloseWaitsForTheSameRelease(self) -> None:
-        """Join an already-started checkout release from every close caller."""
+        """Join an already-started checkout release from every close caller.
+
+        Returns
+        -------
+        None
+        """
         entered, release = Event(), Event()
 
         def release_checkout() -> None:
-            """Hold the native checkout release behind the fixture barrier."""
+            """Hold the native checkout release behind the fixture barrier.
+
+            Returns
+            -------
+            None
+            """
             entered.set()
             if not release.wait(5):
                 message = "The test did not release its native checkout."
@@ -327,7 +461,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             await connection.close()
 
     async def testCursorCleanupCannotReplaceMaterializationFailure(self) -> None:
-        """Preserve failed materialization and observe cursor cleanup separately."""
+        """Preserve failed materialization and observe cursor cleanup separately.
+
+        Returns
+        -------
+        None
+        """
         body_error = ValueError("controlled materialization failure")
         close_error = RuntimeError("controlled cursor close failure")
         result = SimpleNamespace(
@@ -347,7 +486,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [close_error])
 
     async def testLateDriverFailureIsRedactedBeforeCentralReporting(self) -> None:
-        """Keep SQL and bindings out of late cancellation diagnostics."""
+        """Keep SQL and bindings out of late cancellation diagnostics.
+
+        Returns
+        -------
+        None
+        """
         marker = "controlled-private-database-binding"
         failure = OperationalError(
             "SELECT :value",
@@ -373,7 +517,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertIsNone(observed.__cause__)
 
     async def testImplicitCleanupCannotReplaceTheOperationFailure(self) -> None:
-        """Preserve the body while sanitizing both rollback and close failures."""
+        """Preserve the body while sanitizing both rollback and close failures.
+
+        Returns
+        -------
+        None
+        """
         marker = "controlled-private-cleanup-binding"
         body_error = ValueError("controlled query processing failure")
         transaction = SimpleNamespace(
@@ -413,7 +562,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             self.assertNotIn(marker, str(observed))
 
     async def testManualControlPreservesItsFailureWhenCloseAlsoFails(self) -> None:
-        """Keep the sanitized control failure ahead of a secondary release error."""
+        """Keep the sanitized control failure ahead of a secondary release error.
+
+        Returns
+        -------
+        None
+        """
         for action in ("begin", "commit", "rollback"):
             with self.subTest(action=action):
                 first = IntegrityError("CONTROL", {}, RuntimeError("control"))
@@ -447,7 +601,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                     await runtime.shutdown()
 
     async def testCleanupDoesNotInheritAnUnrelatedCallerException(self) -> None:
-        """Propagate a new release failure when called inside another except block."""
+        """Propagate a new release failure when called inside another except block.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         for action in ("cursor", "implicit", "commit", "rollback", "engine"):
@@ -503,7 +662,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [])
 
     def testPublicDatabaseAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve concrete, contract and threaded bridge method annotations."""
+        """Resolve concrete, contract and threaded bridge method annotations.
+
+        Returns
+        -------
+        None
+        """
         with self.subTest(function="_wait_for_completion"):
             self.assertIn("return", get_type_hints(_wait_for_completion))
         for klass in (

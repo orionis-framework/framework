@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.lifespan.shutdown``."""
+
 from io import StringIO
 from orionis.foundation.lifespan import shutdown
 from orionis.test import TestCase
@@ -10,6 +12,8 @@ from tests.foundation.lifespan.test_startup import (
 
 
 class TestShutdownDisplay(TestCase):
+    """Test shutdown display."""
+
     def setUp(self) -> None:
         """Capture shutdown output without entering an alternate screen.
 

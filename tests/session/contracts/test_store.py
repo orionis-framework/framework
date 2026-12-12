@@ -14,7 +14,7 @@ from orionis.test import TestCase
 
 
 class _PartialStore(ISessionStore):
-    """Deliberately incomplete store used to prove the contract is enforced."""
+    """Leave the store incomplete to exercise its abstract contract."""
 
     __slots__ = ()
 
@@ -24,7 +24,6 @@ class _PartialStore(ISessionStore):
         Parameters
         ----------
         session_id : str
-            Value supplied for ``session_id``.
 
         Returns
         -------
@@ -38,7 +37,6 @@ class _PartialStore(ISessionStore):
         Parameters
         ----------
         record : object
-            Value supplied for ``record``.
 
         Returns
         -------
@@ -48,7 +46,7 @@ class _PartialStore(ISessionStore):
 
 
 class TestISessionStoreContract(TestCase):
-    """Unit tests for the ISessionStore abstract contract."""
+    """Test the ISessionStore abstract contract."""
 
     def testContractRequiresEveryPersistenceOperation(self) -> None:
         """Reject complete omission and partial implementations of the contract.

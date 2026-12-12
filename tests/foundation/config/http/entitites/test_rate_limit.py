@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.config.http.entitites.rate_limit``."""
+
 from orionis.foundation.config.http import HTTP, HTTPRateLimit, Redis
 from orionis.test import TestCase
 

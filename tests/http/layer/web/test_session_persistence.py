@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise session persistence."""
+
 from __future__ import annotations
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -46,14 +48,11 @@ class _SessionApplication:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         default : object
-            Value supplied for ``default``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         if key != "session":
             return default
@@ -81,14 +80,11 @@ class _SessionApplication:
         Parameters
         ----------
         _contract : type
-            Value supplied for ``_contract``.
         _instance : object
-            Value supplied for ``_instance``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return True
 
@@ -102,7 +98,6 @@ class _RecordingCatch:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.handled: list[Exception] = []
 
@@ -112,14 +107,11 @@ class _RecordingCatch:
         Parameters
         ----------
         error : Exception
-            Value supplied for ``error``.
         _request : Request
-            Value supplied for ``_request``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         self.handled.append(error)
         return Response(status_code=500)
@@ -138,14 +130,11 @@ class _Terminal:
         Parameters
         ----------
         status_code : int
-            Value supplied for ``status_code``.
         error : Exception | None
-            Value supplied for ``error``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.response = Response(status_code=status_code)
         self.error = error
@@ -156,7 +145,6 @@ class _Terminal:
         Returns
         -------
         Response
-            Value produced by the helper.
 
         Raises
         ------
@@ -180,18 +168,13 @@ def _make_request(
     Parameters
     ----------
     session_id : str | None
-        Value supplied for ``session_id``.
     method : str
-        Value supplied for ``method``.
     path : str
-        Value supplied for ``path``.
     headers : list[tuple[bytes, bytes]] | None
-        Value supplied for ``headers``.
 
     Returns
     -------
     Request
-        Value produced by the helper.
     """
     request_headers = list(headers or [])
     if session_id is not None:
@@ -213,12 +196,10 @@ def _session_id(response: Response) -> str:
     Parameters
     ----------
     response : Response
-        Value supplied for ``response``.
 
     Returns
     -------
     str
-        Value produced by the helper.
     """
     cookies = SimpleCookie()
     for value in response.getHeader("set-cookie") or []:
@@ -257,12 +238,10 @@ async def _seed_navigation(middleware: StartSessionMiddleware) -> str:
     Parameters
     ----------
     middleware : StartSessionMiddleware
-        Value supplied for ``middleware``.
 
     Returns
     -------
     str
-        Value produced by the helper.
     """
     response = await middleware.handle(
         _make_request(path="/last-good"),
@@ -282,18 +261,13 @@ async def _run_csrf_pipeline(
     Parameters
     ----------
     session_middleware : StartSessionMiddleware
-        Value supplied for ``session_middleware``.
     csrf_middleware : CSRFTokenMiddleware
-        Value supplied for ``csrf_middleware``.
     request : Request
-        Value supplied for ``request``.
     terminal : Callable[[], Awaitable[Response]]
-        Value supplied for ``terminal``.
 
     Returns
     -------
     Response
-        Value produced by the helper.
     """
 
     async def next_middleware() -> Response:
@@ -302,7 +276,6 @@ async def _run_csrf_pipeline(
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         return await csrf_middleware.handle(request, terminal)
 
@@ -323,16 +296,12 @@ class TestSessionPersistence(TestCase):
         Parameters
         ----------
         manager : SessionManager
-            Value supplied for ``manager``.
         response : Response
-            Value supplied for ``response``.
         expected : str
-            Value supplied for ``expected``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         request = _make_request(_session_id(response), method="POST", path="/submit")
         request.state.session = await manager.start(request)
@@ -528,7 +497,6 @@ class TestSessionPersistence(TestCase):
             Returns
             -------
             Response
-                Value produced by the helper.
             """
             rotating.state.session.regenerate()
             return Response()

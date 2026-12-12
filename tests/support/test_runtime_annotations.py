@@ -17,7 +17,12 @@ class TestConcurrencyAnnotations(TestCase):
     """Resolve annotations through the same runtime API as consumers."""
 
     def testResolvePublicAnnotations(self) -> None:
-        """Resolve callable and awaitable types without caller namespace patches."""
+        """Resolve callable and awaitable types without caller namespace patches.
+
+        Returns
+        -------
+        None
+        """
         for callback in (
             BoundedExecutor.run,
             close_abandoned_awaitable,

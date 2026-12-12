@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.manager``."""
+
 import asyncio
 from email import policy
 from email.parser import BytesParser
@@ -32,13 +34,14 @@ if TYPE_CHECKING:
 
 
 class TestMailManager(TestCase):
+    """Test ``MailManager``."""
+
     def setUp(self) -> None:
         """Construct a manager with real views and memory-backed storage.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -215,14 +218,11 @@ class TestMailManager(TestCase):
             Parameters
             ----------
             _app : object
-                Value supplied for ``_app``.
             _config : object
-                Value supplied for ``_config``.
 
             Returns
             -------
             None
-                Completes the operation described above.
             """
             return
 
@@ -328,12 +328,10 @@ class TestMailManager(TestCase):
         Parameters
         ----------
         path : Path
-            Value supplied for ``path``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         parsed = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
         return str(parsed["From"])

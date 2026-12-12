@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.payload.uploaded_file``."""
+
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory

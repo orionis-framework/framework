@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 # Schema metadata is evaluated at runtime.
+"""Exercise ``orionis.schemas.coercion``."""
+
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from decimal import Decimal
@@ -32,18 +34,26 @@ _PositiveInteger = Field[
 
 
 class _Quantity(Schema):
+    """Declare ``quantity`` as a schema field."""
+
     quantity: _PositiveInteger
 
 
 class _StrictQuantity(Schema):
+    """Declare ``quantity`` as a schema field."""
+
     quantity: Field[int, GreaterThan(0)]
 
 
 class _CoercionContainer(Container):
+    """Derive ``_CoercionContainer`` from ``Container``."""
+
     __slots__ = ()
 
 
 class _QuantityController(BaseController):
+    """Derive ``_QuantityController`` from ``BaseController``."""
+
     async def __call__(self, payload: _Quantity) -> dict[str, int]:
         """
         Return a quantity validated by request dependency injection.
@@ -65,7 +75,12 @@ class TestCoercion(TestCase):
     """Keep coercion opt-in and separate from structural and custom checks."""
 
     def testMarkerIsImmutableValidationMetadata(self) -> None:
-        """Retain the marker after annotation compilation without instance state."""
+        """Retain the marker after annotation compilation without instance state.
+
+        Returns
+        -------
+        None
+        """
         marker = Coerce()
         self.assertIsInstance(marker, ValidationMetadata)
         self.assertFalse(hasattr(marker, "__dict__"))
@@ -79,14 +94,26 @@ class TestCoercion(TestCase):
         )
 
     def testDuplicateMarkersAreRejected(self) -> None:
-        """Reject duplicate coercion metadata during schema declaration."""
+        """Reject duplicate coercion metadata during schema declaration.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(MetadataConflictError):
 
             class Duplicate(Schema):
+                """Declare ``quantity`` as a schema field."""
+
                 quantity: Field[int, Coerce(), Coerce()]
 
     async def testNumericStringsProduceTypedValues(self) -> None:
-        """Convert textual numbers before checking their numeric constraints."""
+        """Convert textual numbers before checking their numeric constraints.
+
+        Returns
+        -------
+        None
+        """
         for value in ("12", "12.0", 12):
             with self.subTest(value=value):
                 payload = {"quantity": value}
@@ -96,9 +123,16 @@ class TestCoercion(TestCase):
                 self.assertIs(payload["quantity"], value)
 
     async def testCoercionRunsBeforeEveryConstraint(self) -> None:
-        """Report all numeric failures rather than a string type mismatch."""
+        """Report all numeric failures rather than a string type mismatch.
+
+        Returns
+        -------
+        None
+        """
 
         class EvenQuantity(Schema):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: Field[
                 int,
                 GreaterThan(0, message="Positive."),
@@ -121,7 +155,12 @@ class TestCoercion(TestCase):
         self.assertEqual(payload, {"quantity": "-3"})
 
     async def testInvalidValuesAreNotTruncatedOrDefaulted(self) -> None:
-        """Keep incompatible input as a type error with its custom message."""
+        """Keep incompatible input as a type error with its custom message.
+
+        Returns
+        -------
+        None
+        """
         for value in ("abc", "", "0012", "1.5", 1.5, None, True, [], {}):
             with self.subTest(value=value):
                 with self.assertRaises(ValidationException) as caught:
@@ -134,15 +173,27 @@ class TestCoercion(TestCase):
                 )
 
     async def testMissingValuesRemainMissing(self) -> None:
-        """Do not synthesize a default for an omitted coercible field."""
+        """Do not synthesize a default for an omitted coercible field.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(ValidationException) as caught:
             await Validator.validate({}, _Quantity)
         self.assertEqual(caught.exception.failures[0].rule, "missing")
 
     async def testOtherNativeTargetTypesAreSupported(self) -> None:
-        """Use declared float, boolean and decimal types without Python truthiness."""
+        """Use declared float, boolean and decimal types without Python truthiness.
+
+        Returns
+        -------
+        None
+        """
 
         class Values(Schema):
+            """Declare ``price``, ``enabled`` and ``amount`` as schema fields."""
+
             price: Field[float, Coerce(), GreaterThan(0)]
             enabled: Field[bool, Coerce()]
             amount: Field[Decimal, Coerce()]
@@ -162,13 +213,20 @@ class TestCoercion(TestCase):
         self.assertIsInstance(result.amount, Decimal)
 
     async def testUnmarkedSchemasAndSiblingsRemainStrict(self) -> None:
-        """Do not enable coercion outside the marked annotation."""
+        """Do not enable coercion outside the marked annotation.
+
+        Returns
+        -------
+        None
+        """
         payload = {"quantity": "12"}
         self.assertIs(coerce_payload(payload, _StrictQuantity), payload)
         with self.assertRaises(ValidationException):
             await Validator.validate(payload, _StrictQuantity)
 
         class Mixed(Schema):
+            """Declare ``coerced`` and ``strict`` as schema fields."""
+
             coerced: Field[int, Coerce()]
             strict: int
 
@@ -177,10 +235,17 @@ class TestCoercion(TestCase):
         self.assertEqual(set(caught.exception.errors), {"strict"})
 
     async def testRulesSeeConvertedValuesAndSiblingsOnBothPaths(self) -> None:
-        """Supply typed rule arguments even when another field fails conversion."""
+        """Supply typed rule arguments even when another field fails conversion.
+
+        Returns
+        -------
+        None
+        """
         seen: list[tuple[object, object]] = []
 
         class Ordered(Rule):
+            """Implement ``Rule`` with ``enforce``."""
+
             __code__ = "ordered"
             __message__ = "Below minimum."
 
@@ -216,6 +281,8 @@ class TestCoercion(TestCase):
                 )
 
         class Values(Schema):
+            """Declare ``quantity``, ``minimum`` and ``other`` as schema fields."""
+
             quantity: Field[int, Coerce(), GreaterThan(0), Ordered()]
             minimum: Field[int, Coerce()]
             other: int
@@ -259,9 +326,16 @@ class TestCoercion(TestCase):
         self.assertEqual(len(seen), 2)
 
     async def testCollectionItemsUseTheirOwnMarkers(self) -> None:
-        """Convert list, mapping, tuple and set values without changing input."""
+        """Convert list, mapping, tuple and set values without changing input.
+
+        Returns
+        -------
+        None
+        """
 
         class Values(Schema):
+            """Declare ``numbers``, ``by_name`` and ``pair`` as schema fields."""
+
             numbers: list[_PositiveInteger]
             by_name: dict[str, _PositiveInteger]
             pair: tuple[str, _PositiveInteger]
@@ -288,9 +362,16 @@ class TestCoercion(TestCase):
         self.assertEqual(payload, original)
 
     async def testCollectionAliasesAreSupported(self) -> None:
-        """Traverse supported abstract sequence and mapping annotations."""
+        """Traverse supported abstract sequence and mapping annotations.
+
+        Returns
+        -------
+        None
+        """
 
         class Values(Schema):
+            """Declare ``numbers`` and ``by_name`` as schema fields."""
+
             numbers: Sequence[_PositiveInteger]
             by_name: Mapping[str, _PositiveInteger]
 
@@ -305,9 +386,16 @@ class TestCoercion(TestCase):
         self.assertEqual(result.by_name, {"primary": 2})
 
     async def testNestedSchemasAndPartialFailuresKeepTheirPaths(self) -> None:
-        """Retain coercion and all errors through optional nested collections."""
+        """Retain coercion and all errors through optional nested collections.
+
+        Returns
+        -------
+        None
+        """
 
         class Batch(Schema):
+            """Declare ``primary`` and ``grouped`` as schema fields."""
+
             primary: _Quantity | None
             grouped: dict[str, list[_Quantity]]
 
@@ -341,9 +429,16 @@ class TestCoercion(TestCase):
         self.assertEqual(result.grouped["main"][0].quantity, 3)
 
     async def testCollectionMarkersApplyToValuesNotKeysOrSiblings(self) -> None:
-        """Allow whole-value coercion while keeping dictionary keys strict."""
+        """Allow whole-value coercion while keeping dictionary keys strict.
+
+        Returns
+        -------
+        None
+        """
 
         class Values(Schema):
+            """Declare ``numbers``, ``by_number`` and ``other`` as schema fields."""
+
             numbers: Field[list[Field[int, GreaterThan(0)]], Coerce()]
             by_number: Field[dict[int, int], Coerce()]
             other: int = 1
@@ -378,9 +473,16 @@ class TestCoercion(TestCase):
         self.assertEqual(caught.exception.errors["numbers[0]"][0]["rule"], "gt")
 
     async def testNestedSchemaMarkerEnablesOnlyItsSubtree(self) -> None:
-        """Permit explicit coercion of a complete nested schema."""
+        """Permit explicit coercion of a complete nested schema.
+
+        Returns
+        -------
+        None
+        """
 
         class Values(Schema):
+            """Declare ``child`` and ``strict`` as schema fields."""
+
             child: Field[_StrictQuantity, Coerce()]
             strict: int
 
@@ -404,12 +506,21 @@ class TestCoercion(TestCase):
         self.assertEqual(caught.exception.errors["child.quantity"][0]["rule"], "gt")
 
     async def testNullableAnnotationsPreserveNoneAndConstraints(self) -> None:
-        """Coerce both outer and branch markers without replacing null values."""
+        """Coerce both outer and branch markers without replacing null values.
+
+        Returns
+        -------
+        None
+        """
 
         class Outer(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[int | None, Coerce()] = None
 
         class Branch(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: _PositiveInteger | None
 
         for schema in (Outer, Branch):
@@ -423,12 +534,21 @@ class TestCoercion(TestCase):
         self.assertEqual(caught.exception.errors["value"][0]["rule"], "gt")
 
     async def testUnionKeepsAnAlreadyCompatibleBranch(self) -> None:
-        """Avoid turning a string into an integer when the union accepts strings."""
+        """Avoid turning a string into an integer when the union accepts strings.
+
+        Returns
+        -------
+        None
+        """
 
         class Branch(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[int, Coerce()] | str
 
         class Outer(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[int | str, Coerce()]
 
         for schema in (Branch, Outer):
@@ -437,15 +557,26 @@ class TestCoercion(TestCase):
             self.assertIs(type(result.value), str)
 
     async def testTaggedUnionsDoNotCoerceTheWrongBranch(self) -> None:
-        """Respect schema discriminator tags before coercing nested fields."""
+        """Respect schema discriminator tags before coercing nested fields.
+
+        Returns
+        -------
+        None
+        """
 
         class Coerced(Schema, tag="coerced", tag_field="kind"):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: _PositiveInteger
 
         class Strict(Schema, tag="strict", tag_field="kind"):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: int
 
         class Envelope(Schema):
+            """Declare ``item`` as a schema field."""
+
             item: Coerced | Strict
 
         result = await Validator.validate(
@@ -466,17 +597,31 @@ class TestCoercion(TestCase):
         self.assertEqual(caught.exception.errors["item.quantity"][0]["rule"], "type")
 
     async def testUnionSelectionDoesNotRunSchemaHooksTwice(self) -> None:
-        """Construct nested union members only during the final conversion."""
+        """Construct nested union members only during the final conversion.
+
+        Returns
+        -------
+        None
+        """
         calls: list[int] = []
 
         class Child(Schema):
+            """Declare ``quantity`` as a schema field."""
+
             quantity: _PositiveInteger
 
             def __post_init__(self) -> None:
-                """Record each construction of the converted child."""
+                """Record each construction of the converted child.
+
+                Returns
+                -------
+                None
+                """
                 calls.append(self.quantity)
 
         class Parent(Schema):
+            """Declare ``child`` as a schema field."""
+
             child: Child | None
 
         for quantity in (12, "12"):
@@ -491,9 +636,16 @@ class TestCoercion(TestCase):
             self.assertEqual(calls, [12])
 
     async def testTaggedArraySchemasUseEncodedNamesAndPositions(self) -> None:
-        """Keep array tags outside the field positions used for coercion."""
+        """Keep array tags outside the field positions used for coercion.
+
+        Returns
+        -------
+        None
+        """
 
         class Row(Schema, array_like=True, tag="row", rename="camel"):
+            """Declare ``item_count`` as a schema field."""
+
             item_count: _PositiveInteger
 
         payload = ["row", "12"]
@@ -510,12 +662,21 @@ class TestCoercion(TestCase):
         )
 
     async def testInheritedRenamedFieldsKeepTheirMarkers(self) -> None:
-        """Reuse coercion metadata after inheritance and field renaming."""
+        """Reuse coercion metadata after inheritance and field renaming.
+
+        Returns
+        -------
+        None
+        """
 
         class Parent(Schema, rename="camel"):
+            """Declare ``item_count`` as a schema field."""
+
             item_count: _PositiveInteger
 
         class Child(Parent):
+            """Derive ``Child`` from ``Parent``."""
+
             other: int = 1
 
         result = await Validator.validate({"itemCount": "12"}, Child)
@@ -526,7 +687,12 @@ class TestCoercion(TestCase):
         self.assertEqual(caught.exception.errors["itemCount"][0]["rule"], "gt")
 
     async def testExistingInstancesAreConvertedWithoutMutation(self) -> None:
-        """Revalidate marked instances without weakening unmarked output schemas."""
+        """Revalidate marked instances without weakening unmarked output schemas.
+
+        Returns
+        -------
+        None
+        """
         original = _Quantity("12")
         result = await Validator.validate(original, _Quantity)
         self.assertEqual(result.quantity, 12)
@@ -535,7 +701,12 @@ class TestCoercion(TestCase):
             await Validator.validate(_StrictQuantity("12"), _StrictQuantity)
 
     async def testMultipartRequestInjectionReceivesAnInteger(self) -> None:
-        """Convert an actual multipart text field before invoking its controller."""
+        """Convert an actual multipart text field before invoking its controller.
+
+        Returns
+        -------
+        None
+        """
         body = (
             b'--coercion\r\nContent-Disposition: form-data; name="quantity"\r\n'
             b"\r\n12\r\n--coercion--\r\n"

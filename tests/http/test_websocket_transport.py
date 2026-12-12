@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise web socket transport contract."""
+
 import asyncio
 from dataclasses import FrozenInstanceError
 from types import SimpleNamespace

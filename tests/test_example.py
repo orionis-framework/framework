@@ -1,12 +1,16 @@
 # ruff: noqa: PT009, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise example."""
+
 from orionis.foundation.contracts.application import IApplication
 from orionis.foundation.directory import Directory
 from orionis.test import TestCase
 
 
 class TestExample(TestCase):
+    """Test example."""
+
     async def testAsyncMethod(
         self,
         app: IApplication,

@@ -18,7 +18,12 @@ class TestSchedulerFailureObservation(TestCase):
     """Observe jobs, listeners and shutdown through the configured handler."""
 
     async def asyncSetUp(self) -> None:
-        """Prepare an isolated runtime and collaborators."""
+        """Prepare an isolated runtime and collaborators.
+
+        Returns
+        -------
+        None
+        """
         self.app, self.runtime, self.handler = activate_runtime()
         stores = MagicMock()
         stores.config.store = "memory"
@@ -26,13 +31,24 @@ class TestSchedulerFailureObservation(TestCase):
         self.schedule._Schedule__failure_runtime = self.runtime
 
     async def _drain(self) -> None:
+        """Wait for pending scheduler listener tasks to finish.
+
+        Returns
+        -------
+        None
+        """
         pending = self.schedule._Schedule__pending_listener_tasks
         while pending:
             await asyncio.gather(*tuple(pending), return_exceptions=True)
             await asyncio.sleep(0)
 
     async def testJobErrorIsObservedWithoutAnyUserListener(self) -> None:
-        """Verify job error is observed without any user listener."""
+        """Verify job error is observed without any user listener.
+
+        Returns
+        -------
+        None
+        """
         error = ValueError("scheduler backend")
         event = SimpleNamespace(
             code=TaskEvent.ERROR,
@@ -60,7 +76,12 @@ class TestSchedulerFailureObservation(TestCase):
             """Fail while closing an owned in-memory store."""
 
             def shutdown(self) -> None:
-                """Raise the controlled store failure."""
+                """Raise the controlled store failure.
+
+                Raises
+                ------
+                BaseException
+                """
                 raise error
 
         self.schedule._Schedule__reactor.info = AsyncMock(return_value=[])
@@ -82,7 +103,12 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.reports, [error])
 
     async def testJobAndListenerFailuresRemainDistinct(self) -> None:
-        """Verify job and listener failures remain distinct."""
+        """Verify job and listener failures remain distinct.
+
+        Returns
+        -------
+        None
+        """
         original = ValueError("job")
         listener = OSError("listener")
         self.schedule._Schedule__tasks_listeners["test:job"] = {
@@ -101,10 +127,21 @@ class TestSchedulerFailureObservation(TestCase):
         )
 
     async def testManagedTaskFailureIsCollectedBeforeItIsDiscarded(self) -> None:
-        """Verify managed task failure is collected before it is discarded."""
+        """Verify managed task failure is collected before it is discarded.
+
+        Returns
+        -------
+        None
+        """
         error = RuntimeError("managed task")
 
         async def fail():
+            """Raise ``error`` during fail.
+
+            Raises
+            ------
+            BaseException
+            """
             raise error
 
         self.schedule._Schedule__createManagedTask(fail())
@@ -113,7 +150,12 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertIs(self.handler.failures[0][0], error)
 
     async def testShutdownFailureUnblocksWaitAndPreservesItsException(self) -> None:
-        """Verify shutdown failure unblocks wait and preserves its exception."""
+        """Verify shutdown failure unblocks wait and preserves its exception.
+
+        Returns
+        -------
+        None
+        """
         error = RuntimeError("shutdown backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
             shutdown=MagicMock(side_effect=error),
@@ -129,9 +171,20 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.failures[0][1].phase, "shutdown")
 
     async def testCancelledTaskClosesAnUnstartedCoroutine(self) -> None:
-        """Verify cancelled task closes an unstarted coroutine."""
+        """Verify cancelled task closes an unstarted coroutine.
+
+        Returns
+        -------
+        None
+        """
 
         async def never_started():
+            """Create a coroutine that cancellation must close before it starts.
+
+            Returns
+            -------
+            None
+            """
             await asyncio.sleep(1)
 
         coroutine = never_started()
@@ -170,7 +223,12 @@ class TestSchedulerFailureObservation(TestCase):
                     create_task.call_args.args[0].close()
 
     async def testShutdownCancellationBeforeStartingReleasesWaiters(self) -> None:
-        """Expose cancellation even if shutdown never reaches its finally block."""
+        """Expose cancellation even if shutdown never reaches its finally block.
+
+        Returns
+        -------
+        None
+        """
         self.schedule.shutdown(wait=0)
         task = next(iter(self.schedule._Schedule__pending_listener_tasks))
         task.cancel()
@@ -180,7 +238,12 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.failures, [])
 
     async def testRepeatedShutdownDrainsAndStopsTheSchedulerOnce(self) -> None:
-        """Avoid sibling shutdown tasks waiting on one another during draining."""
+        """Avoid sibling shutdown tasks waiting on one another during draining.
+
+        Returns
+        -------
+        None
+        """
         shutdown = MagicMock()
         self.schedule._Schedule__scheduler = SimpleNamespace(
             shutdown=shutdown,
@@ -194,7 +257,12 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.failures, [])
 
     async def testConsumedControlFailureReachesHandlerWithoutLocalLogging(self) -> None:
-        """Observe the public wrapper even if application code consumes it."""
+        """Observe the public wrapper even if application code consumes it.
+
+        Returns
+        -------
+        None
+        """
         original = OSError("scheduler backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
             remove_all_jobs=MagicMock(side_effect=original),
@@ -208,7 +276,12 @@ class TestSchedulerFailureObservation(TestCase):
         log.error.assert_not_called()
 
     async def testControlFailureReportsOnceAcrossTheOuterBoundary(self) -> None:
-        """Reuse the scheduled incident when the same wrapper propagates outward."""
+        """Reuse the scheduled incident when the same wrapper propagates outward.
+
+        Returns
+        -------
+        None
+        """
         original = OSError("scheduler backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
             remove_all_jobs=MagicMock(side_effect=original),
@@ -224,7 +297,12 @@ class TestSchedulerFailureObservation(TestCase):
         log.error.assert_not_called()
 
     async def testInactiveControlFailureKeepsItsLegacyLogging(self) -> None:
-        """Preserve standalone logging and exception chaining before activation."""
+        """Preserve standalone logging and exception chaining before activation.
+
+        Returns
+        -------
+        None
+        """
         self.runtime._owners.clear()
         original = OSError("scheduler backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
@@ -238,7 +316,12 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.failures, [])
 
     async def testSeparateListenersMayRaiseTheSameExceptionInstance(self) -> None:
-        """Keep independent listener invocations independently observable."""
+        """Keep independent listener invocations independently observable.
+
+        Returns
+        -------
+        None
+        """
         error = OSError("reused listener failure")
         with operation(self.app):
             await self.schedule._Schedule__handleListenerException(error)
@@ -246,12 +329,28 @@ class TestSchedulerFailureObservation(TestCase):
         self.assertEqual(self.handler.reports, [error, error])
 
     async def testCancelledShutdownRetainsWorkerFailureWithoutCallerScope(self) -> None:
-        """Keep the saved scheduler runtime available to a cancelled worker drain."""
+        """Keep the saved scheduler runtime available to a cancelled worker drain.
+
+        Returns
+        -------
+        None
+        """
         started, release = asyncio.Event(), threading.Event()
         loop = asyncio.get_running_loop()
         error = OSError("shutdown worker failure")
 
         def shutdown(**_kwargs: object):
+            """Raise ``error`` during shutdown.
+
+            Parameters
+            ----------
+            **_kwargs : object
+                Unused keyword arguments.
+
+            Raises
+            ------
+            BaseException
+            """
             loop.call_soon_threadsafe(started.set)
             release.wait()
             raise error

@@ -1,12 +1,16 @@
 # ruff: noqa: FBT003, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``MsgspecSerializer``."""
+
 from __future__ import annotations
 from orionis.cache.serializers.json import MsgspecSerializer
 from orionis.test import TestCase
 
 
 class TestMsgspecSerializer(TestCase):
+    """Test ``MsgspecSerializer``."""
+
     def setUp(self) -> None:
         """Create a fresh MsgspecSerializer instance before each test.
 

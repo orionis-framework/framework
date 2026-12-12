@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.dynamic.contracts.progress_bar``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.dynamic.contracts.progress_bar import IProgressBar
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestIProgressBar(TestCase):
+    """Test ``IProgressBar``."""
+
     def testIsAbstractClass(self) -> None:
         """Verify that IProgressBar is an abstract class.
 
@@ -124,13 +128,14 @@ class TestIProgressBar(TestCase):
         """
 
         class Partial(IProgressBar):
+            """Implement ``IProgressBar`` with ``start`` and ``advance``."""
+
             def start(self) -> None:  # NOSONAR
                 """Accept the progress operation in the test double.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             def advance(self, increment: int = 1) -> None:  # NOSONAR
@@ -139,12 +144,10 @@ class TestIProgressBar(TestCase):
                 Parameters
                 ----------
                 increment : int
-                    Value supplied for ``increment``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         with self.assertRaises(TypeError):
@@ -163,13 +166,14 @@ class TestIProgressBar(TestCase):
         """
 
         class Concrete(IProgressBar):
+            """Implement ``IProgressBar`` with ``start`` and ``advance``."""
+
             def start(self) -> None:  # NOSONAR
                 """Accept the progress operation in the test double.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             def advance(self, increment: int = 1) -> None:  # NOSONAR
@@ -178,12 +182,10 @@ class TestIProgressBar(TestCase):
                 Parameters
                 ----------
                 increment : int
-                    Value supplied for ``increment``.
 
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             def finish(self) -> None:  # NOSONAR
@@ -192,7 +194,6 @@ class TestIProgressBar(TestCase):
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         instance = Concrete()

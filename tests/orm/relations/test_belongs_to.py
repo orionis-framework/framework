@@ -1,10 +1,14 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.relations.belongs_to``."""
+
 from __future__ import annotations
 import tests.orm.relations.test_mixin as relation_fixtures
 
 
 class TestBelongsToRelation(relation_fixtures._RelationsTestCase):
+    """Test belongs to relation."""
+
     async def testAwaitShortcutReturnsOwner(self) -> None:
         """Await a belongsTo relationship directly, returning the owner.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PLR2004, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise result protocols."""
+
 import asyncio
 import unittest
 from orionis.test import TestCase
@@ -46,8 +48,15 @@ def _probe_success(_case: TestCase) -> None:
 
 
 class TestResultProtocols(TestCase):
+    """Test result protocols."""
+
     async def testClassFixtureFailuresAreReportedBeforeAnyTestStarts(self) -> None:
-        """Preserve setup errors and skips reported before the first test."""
+        """Preserve setup errors and skips reported before the first test.
+
+        Returns
+        -------
+        None
+        """
         for error in (
             ValueError("fixture failed"),
             unittest.SkipTest("fixture skipped"),

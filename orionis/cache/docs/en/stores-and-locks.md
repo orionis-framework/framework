@@ -91,7 +91,7 @@ inspect the schema and create any missing tables. For explicit deployment
 preparation, run this command from the application root.
 
 ```shell
-python -B reactor cache:migrate
+orionis cache:migrate
 ```
 
 The command uses the configured database store regardless of the default cache

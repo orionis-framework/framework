@@ -46,8 +46,8 @@ Ejecuta estos comandos desde la raíz de la aplicación. El punto de entrada
 instalado `orionis` acepta los mismos subcomandos.
 
 ```shell
-python -B reactor schedule:list
-python -B reactor schedule:work
+orionis schedule:list
+orionis schedule:work
 ```
 
 - `schedule:list` invoca `tasks()` y valida las declaraciones contra el
@@ -155,7 +155,7 @@ almacén. Devuelve el código `0` en caso de éxito y `1` cuando informa un
 error de configuración o de base de datos.
 
 ```shell
-python -B reactor schedule:migrate
+orionis schedule:migrate
 ```
 
 Con `replace_existing=True`, el arranque reconstruye las firmas declaradas

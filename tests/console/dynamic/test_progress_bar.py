@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.dynamic.progress_bar``."""
+
 from __future__ import annotations
 import io
 import sys
@@ -10,6 +12,8 @@ from orionis.test import TestCase
 
 
 class TestProgressBar(TestCase):
+    """Test ``ProgressBar``."""
+
     def _make(self, total: int = 100, width: int = 50) -> ProgressBar:
         """
         Create a ProgressBar with stdout patched to suppress terminal output.

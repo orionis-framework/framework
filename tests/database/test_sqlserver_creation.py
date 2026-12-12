@@ -1,6 +1,6 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
-"""Cancellation safety of the SQL Server native client creation boundary."""
+"""Check cancellation safety at the SQL Server client creation boundary."""
 
 import asyncio
 from types import SimpleNamespace
@@ -157,8 +157,7 @@ class TestSQLServerNativeCreation(TestCase):
         loop.set_exception_handler(capture_error)
 
         async def create() -> object:
-            """
-            Raise a native creation failure after explicit release.
+            """Raise a native creation failure after explicit release.
 
             Raises
             ------

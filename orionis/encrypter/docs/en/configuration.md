@@ -18,7 +18,7 @@ Foundation accepts a `Cipher` enum member or a matching name or value. It strips
 From a project root with the checkout launcher, run the built-in command below. The installed CLI accepts the same command as `orionis key:generate`.
 
 ```shell
-python -B reactor key:generate
+orionis key:generate
 ```
 
 Application bootstrap can generate a key first when it resolves `app.key` to `None`. In that case the command reports that `APP_KEY` is already set. The command preserves an existing key and exits with status 0. Its `--force` flag defaults to false and replaces the stored key when supplied. The command generates a key for the configured cipher, writes `APP_KEY` through `Env.set()` to the application's dotenv file and current process environment, and reports a save failure with status 1. [Command source](../../../console/commands/support/key_generate.py)

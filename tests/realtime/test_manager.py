@@ -1,5 +1,7 @@
 # ruff: noqa: ASYNC109, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.realtime.manager``."""
+
 import asyncio
 import gc
 import weakref
@@ -306,8 +308,7 @@ class TestConnectionManager(TestCase):
                 getattr(outside, attribute)
 
     async def testGroupLimitsAndMembershipCleanup(self) -> None:
-        """
-        Bound distinct memberships and release empty groups immediately.
+        """Bound distinct memberships and release empty groups immediately.
 
         Returns
         -------

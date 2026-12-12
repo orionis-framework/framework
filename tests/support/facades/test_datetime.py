@@ -1,5 +1,7 @@
 # ruff: noqa: DTZ001, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.facades.datetime``."""
+
 from datetime import UTC
 from datetime import datetime as stdlib_datetime
 from unittest.mock import patch
@@ -17,7 +19,12 @@ class _DateTimeTestCase(TestCase):
     """Restore process-wide date configuration after every scenario."""
 
     def setUp(self) -> None:
-        """Isolate facade defaults and Pendulum's locale for this test."""
+        """Isolate facade defaults and Pendulum's locale for this test.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.enterContext(patch.object(DateTime, "_timezone", _DEFAULT_TZ))
         self.enterContext(patch.object(DateTime, "_locale", _DEFAULT_LOCALE))
@@ -26,6 +33,8 @@ class _DateTimeTestCase(TestCase):
 
 
 class TestDateTimeConfig(_DateTimeTestCase):
+    """Test date time config."""
+
     def setUp(self) -> None:
         """Reset DateTime class state before each test.
 
@@ -219,6 +228,8 @@ class TestDateTimeConfig(_DateTimeTestCase):
 
 
 class TestDateTimeInstants(_DateTimeTestCase):
+    """Test date time instants."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 
@@ -381,6 +392,8 @@ class TestDateTimeInstants(_DateTimeTestCase):
 
 
 class TestDateTimeFromConversions(_DateTimeTestCase):
+    """Test date time from conversions."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 
@@ -641,6 +654,8 @@ class TestDateTimeFromConversions(_DateTimeTestCase):
 
 
 class TestDateTimeBoundaries(_DateTimeTestCase):
+    """Test date time boundaries."""
+
     def setUp(self) -> None:
         """Reset class state and build a stable reference datetime.
 
@@ -871,6 +886,8 @@ class TestDateTimeBoundaries(_DateTimeTestCase):
 
 
 class TestDateTimeArithmetic(_DateTimeTestCase):
+    """Test date time arithmetic."""
+
     def setUp(self) -> None:
         """Reset class state and build a stable reference datetime.
 
@@ -1096,6 +1113,8 @@ class TestDateTimeArithmetic(_DateTimeTestCase):
 
 
 class TestDateTimePredicates(_DateTimeTestCase):
+    """Test date time predicates."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 
@@ -1385,6 +1404,8 @@ class TestDateTimePredicates(_DateTimeTestCase):
 
 
 class TestDateTimeExtendedConfig(_DateTimeTestCase):
+    """Test date time extended config."""
+
     def setUp(self) -> None:
         """Reset DateTime class state before each test.
 
@@ -1425,6 +1446,8 @@ class TestDateTimeExtendedConfig(_DateTimeTestCase):
 
 
 class TestDateTimeAdditionalInstantiation(_DateTimeTestCase):
+    """Test date time additional instantiation."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 
@@ -1584,6 +1607,8 @@ class TestDateTimeAdditionalInstantiation(_DateTimeTestCase):
 
 
 class TestDateTimeDurationAndInterval(_DateTimeTestCase):
+    """Test date time duration and interval."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 
@@ -1662,6 +1687,8 @@ class TestDateTimeDurationAndInterval(_DateTimeTestCase):
 
 
 class TestDateTimeGenericModifiers(_DateTimeTestCase):
+    """Test date time generic modifiers."""
+
     def setUp(self) -> None:
         """Reset class state and build a stable reference datetime.
 
@@ -1721,6 +1748,8 @@ class TestDateTimeGenericModifiers(_DateTimeTestCase):
 
 
 class TestDateTimeGenericArithmetic(_DateTimeTestCase):
+    """Test date time generic arithmetic."""
+
     def setUp(self) -> None:
         """Reset class state and build a stable reference datetime.
 
@@ -1844,6 +1873,8 @@ class TestDateTimeGenericArithmetic(_DateTimeTestCase):
 
 
 class TestDateTimeFluentModifiers(_DateTimeTestCase):
+    """Test date time fluent modifiers."""
+
     def setUp(self) -> None:
         """Reset class state and build a stable reference datetime.
 
@@ -1952,6 +1983,8 @@ class TestDateTimeFluentModifiers(_DateTimeTestCase):
 
 
 class TestDateTimeAdditionalPredicates(_DateTimeTestCase):
+    """Test date time additional predicates."""
+
     def setUp(self) -> None:
         """Reset class state before each test.
 

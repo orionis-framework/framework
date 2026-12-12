@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.hashers.functions``."""
+
 import importlib
 import sys
 import tempfile
@@ -28,6 +30,8 @@ _UNAVAILABLE_SOURCE: str = (
 
 
 class TestImportHasherBackendSuccess(TestCase):
+    """Test import hasher backend success."""
+
     def testReturnsTheRequestedBackendClass(self) -> None:
         """Return the backend class published by the imported module.
 
@@ -62,6 +66,8 @@ class TestImportHasherBackendSuccess(TestCase):
 
 
 class TestImportHasherBackendMissingModule(TestCase):
+    """Test import hasher backend missing module."""
+
     def testMissingModulePreservesTheOriginalImportError(self) -> None:
         """Preserve the import failure that triggered the translation.
 
@@ -96,6 +102,8 @@ class TestImportHasherBackendMissingModule(TestCase):
 
 
 class TestImportHasherBackendUnavailableBackend(TestCase):
+    """Test import hasher backend unavailable backend."""
+
     def setUp(self) -> None:
         """Publish a module that reports itself as unavailable.
 

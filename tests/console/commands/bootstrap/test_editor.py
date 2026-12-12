@@ -1,6 +1,8 @@
 # ruff: noqa: PLR2004, PT009, PT027, S102, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise ``BootstrapEditor``."""
+
 from __future__ import annotations
 import ast
 import codecs
@@ -17,6 +19,8 @@ from orionis.console.commands.bootstrap._editor import (
 
 
 class TestBootstrapEditor(TestCase):
+    """Test ``BootstrapEditor``."""
+
     def setUp(self) -> None:
         """
         Create an isolated application bootstrap with a canonical root.
@@ -1005,7 +1009,17 @@ class TestBootstrapEditor(TestCase):
         error = PermissionError(13, "File is temporarily locked")
 
         def replace_after_unlock(source: Path, target: Path) -> Path:
-            """Publish the same staging file after five sharing failures."""
+            """Publish the same staging file after five sharing failures.
+
+            Parameters
+            ----------
+            source : Path
+            target : Path
+
+            Returns
+            -------
+            Path
+            """
             replacements.append(source)
             if len(replacements) < 6:
                 raise error
@@ -1537,6 +1551,8 @@ class TestBootstrapEditor(TestCase):
         # Exercise the bootstrap edit and verify the expected source.
 
         class Application:
+            """Provide ``withRouting`` and ``create`` on the ``Application`` fixture."""
+
             def __init__(self) -> None:
                 """
                 Initialize the application test double event log.

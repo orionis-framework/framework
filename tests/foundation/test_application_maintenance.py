@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application maintenance."""
+
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -96,6 +98,10 @@ class _ReadableMarker:
         ----------
         path : Path
             Marker file to read.
+
+        Returns
+        -------
+        None
         """
         self.path = path
         self.error = False

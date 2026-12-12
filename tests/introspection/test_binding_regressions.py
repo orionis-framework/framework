@@ -13,7 +13,19 @@ from orionis.test import TestCase
 
 
 def _named_parameters(self: int = 3, cls: int = 5) -> tuple[int, int]:
-    """Return ordinary parameters named like conventional receivers."""
+    """Return ordinary parameters named like conventional receivers.
+
+    Parameters
+    ----------
+    self : int
+        Explicit argument named like an instance receiver.
+    cls : int
+        Explicit argument named like a class receiver.
+
+    Returns
+    -------
+    tuple[int, int]
+    """
     return self, cls
 
 
@@ -21,21 +33,69 @@ class _UnusualReceiver:
     """Expose every ordinary descriptor with unconventional parameter names."""
 
     def __init__(receiver, self: int = 3, cls: int = 5) -> None:
-        """Store the explicit constructor values."""
+        """Store the explicit constructor values.
+
+        Parameters
+        ----------
+        self : int
+            Explicit argument named like an instance receiver.
+        cls : int
+            Explicit argument named like a class receiver.
+
+        Returns
+        -------
+        None
+        """
         receiver.values = self, cls
 
     def handle(receiver, self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Return the two explicit method values."""
+        """Return the two explicit method values.
+
+        Parameters
+        ----------
+        self : int
+            Explicit argument named like an instance receiver.
+        cls : int
+            Explicit argument named like a class receiver.
+
+        Returns
+        -------
+        tuple[int, int]
+        """
         return self, cls
 
     @staticmethod
     def staticAction(self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Preserve all parameters of a static method."""
+        """Preserve all parameters of a static method.
+
+        Parameters
+        ----------
+        self : int
+            Explicit argument named like an instance receiver.
+        cls : int
+            Explicit argument named like a class receiver.
+
+        Returns
+        -------
+        tuple[int, int]
+        """
         return self, cls
 
     @classmethod
     def classAction(receiver, self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Exclude only the automatically bound class receiver."""
+        """Exclude only the automatically bound class receiver.
+
+        Parameters
+        ----------
+        self : int
+            Explicit argument named like an instance receiver.
+        cls : int
+            Explicit argument named like a class receiver.
+
+        Returns
+        -------
+        tuple[int, int]
+        """
         return self, cls
 
 
@@ -43,7 +103,12 @@ class TestBindingRegressions(TestCase):
     """Check reflection and injection against Python's actual binding rules."""
 
     def testReceiverNamesDoNotIdentifyDependencies(self) -> None:
-        """Keep self and cls except where Python supplies the first receiver."""
+        """Keep self and cls except where Python supplies the first receiver.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(
             tuple(ReflectDependencies(_named_parameters).callableSignature().ordered),
             ("self", "cls"),
@@ -65,7 +130,12 @@ class TestBindingRegressions(TestCase):
         self.assertEqual(tuple(unbound.ordered), ("receiver", "self", "cls"))
 
     async def testContainerUsesOnlyTheExplicitDependencies(self) -> None:
-        """Invoke free functions and construct classes with valid defaults."""
+        """Invoke free functions and construct classes with valid defaults.
+
+        Returns
+        -------
+        None
+        """
         container = Container()
         self.assertEqual(await container.invoke(_named_parameters), (3, 5))
         instance = await container.build(_UnusualReceiver)
@@ -73,7 +143,12 @@ class TestBindingRegressions(TestCase):
         self.assertEqual(await container.invoke(instance.handle), (3, 5))
 
     def testEntityAndFactoryAnnotationsResolveAtRuntime(self) -> None:
-        """Expose usable public annotations on entities and reflection factories."""
+        """Expose usable public annotations on entities and reflection factories.
+
+        Returns
+        -------
+        None
+        """
         for entity in (Argument, Signature):
             with self.subTest(entity=entity.__name__):
                 self.assertTrue(get_type_hints(entity))
@@ -82,7 +157,12 @@ class TestBindingRegressions(TestCase):
                 self.assertIn("return", get_type_hints(getattr(Reflection, name)))
 
     def testUnhashableCallablesRemainInspectable(self) -> None:
-        """Treat cache eligibility independently of the callable contract."""
+        """Treat cache eligibility independently of the callable contract.
+
+        Returns
+        -------
+        None
+        """
         function = type(
             "UnhashableCallable",
             (),

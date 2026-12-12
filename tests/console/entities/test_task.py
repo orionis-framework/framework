@@ -1,5 +1,7 @@
 # ruff: noqa: E731, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.entities.task``."""
+
 from __future__ import annotations
 from dataclasses import fields, is_dataclass
 from orionis.console.entities.task import Task
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestTaskEntity(TestCase):
+    """Test task entity."""
+
     def _make(self, **kwargs: object) -> Task:
         """
         Build a minimal valid Task instance.

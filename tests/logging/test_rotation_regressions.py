@@ -30,10 +30,13 @@ class TestRotationRegressions(TestCase):
     """
 
     def testDelayedRecordsPreserveEarlierCompressedDays(self) -> None:
-        """
-        Verify that a late record can reopen an archived day.
+        """Verify that a late record can reopen an archived day.
 
         Read both days after a second rotation to confirm their full contents.
+
+        Returns
+        -------
+        None
         """
         directory = Path(self.enterContext(TemporaryDirectory()))
         resolver = DailySuffixResolver()
@@ -57,10 +60,13 @@ class TestRotationRegressions(TestCase):
         self.assertEqual(second_day.read_text(encoding="utf-8"), "1\n3\n")
 
     def testSuffixesFollowAppTimezoneAndKeepBothRepeatedHours(self) -> None:
-        """
-        Verify that each resolver converts explicit instants to the application zone.
+        """Verify that each resolver converts explicit instants to the application zone.
 
         Check that the repeated local hour receives two distinct filenames.
+
+        Returns
+        -------
+        None
         """
         utc = datetime(2026, 6, 1, 2, tzinfo=UTC)
         resolvers = (
@@ -91,10 +97,13 @@ class TestRotationRegressions(TestCase):
             )
 
     def testChunkedFilesRotateOnlyAfterReachingTheSizeLimit(self) -> None:
-        """
-        Verify that a size-based log chunk stays open until it reaches its limit.
+        """Verify that a size-based log chunk stays open until it reaches its limit.
 
         Check the byte count and archived lines after the following record rotates it.
+
+        Returns
+        -------
+        None
         """
         directory = Path(self.enterContext(TemporaryDirectory()))
         moment = datetime(2025, 4, 9, 14, 30, tzinfo=UTC)
@@ -109,13 +118,16 @@ class TestRotationRegressions(TestCase):
         self.addCleanup(handler.close)
 
         def emit(message: str) -> None:
-            """
-            Write one record with a fixed creation timestamp.
+            """Write one record with a fixed creation timestamp.
 
             Parameters
             ----------
             message : str
                 Text whose encoded bytes contribute to the chunk size.
+
+            Returns
+            -------
+            None
             """
             record = logging.LogRecord(
                 "rotation", logging.INFO, "", 1, message, (), None,
@@ -138,7 +150,12 @@ class TestRotationRegressions(TestCase):
             self.assertEqual(archive.read(), "first\nsecond\n1234567\n")
 
     def testCalendarRotationUsesAnUpcomingTimeInTheCurrentPeriod(self) -> None:
-        """Use today's scheduled boundary before advancing a full week or month."""
+        """Use today's scheduled boundary before advancing a full week or month.
+
+        Returns
+        -------
+        None
+        """
         for resolver_type, current, expected in (
             (
                 DailySuffixResolver,

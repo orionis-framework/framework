@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify signature binding and scoped handler invocation."""
+
 import asyncio
 import inspect
 from orionis.container.container import Container
@@ -13,13 +15,13 @@ from orionis.test import TestCase
 
 
 class _Repository:
-    """A dependency whose identity must never come from client arguments."""
+    """Supply a repository through native dependency injection."""
 
     __slots__ = ()
 
 
 class _Input(Schema):
-    """A payload is allowed to contain a dependency-looking field name."""
+    """Accept a payload field named like an injected dependency."""
 
     repository: str
 
@@ -60,7 +62,7 @@ class _InjectedTool(Tool[_Input]):
 
 
 class _Server(Server):
-    """Test-only immutable registry."""
+    """Provide an immutable registry for invoker tests."""
 
     name = "Binding"
     tools = (_InjectedTool,)
@@ -75,7 +77,6 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.instances = dict(Container._instances)
         self.scope_token = ScopedContext.setCurrentScope(None)
@@ -87,19 +88,17 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
         ScopedContext.reset(self.scope_token)
 
     async def testPayloadCannotOverrideDependency(self):
-        """A malicious repository argument remains inside the typed payload.
+        """Verify that a malicious repository argument remains inside the typed payload.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         repository = _Repository()
         self.app.instance(_Repository, repository)
@@ -115,12 +114,11 @@ class TestInvoker(TestCase):
         self.assertEqual(result, ("attacker", repository, 1, "native"))
 
     async def testConcurrentScopesDoNotShareRequestOrDependency(self):
-        """Native scoped dependencies and immutable requests remain isolated.
+        """Isolate scoped dependencies and immutable requests across calls.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app.scoped(_Repository, _Repository)
         primitive = compile_server(_Server).tools["injected"]
@@ -154,15 +152,16 @@ class TestInvoker(TestCase):
         self.assertEqual((first[2], second[2]), (1, 2))
 
     async def testGeneratorsAreNotConsumedOrAwaited(self):
-        """The dispatcher owns generator iteration and lifecycle cleanup.
+        """Verify that the dispatcher owns generator iteration and lifecycle cleanup.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class Streaming:
+            """Produce output through an asynchronous generator."""
+
             async def handle(self):
                 """Produce an async iterator, not an awaitable result.
 
@@ -183,15 +182,16 @@ class TestInvoker(TestCase):
         await result.aclose()
 
     def testVariadicHandlerIsRejected(self):
-        """Broad kwargs cannot create an alternate payload-to-DI channel.
+        """Verify that broad kwargs cannot create an alternate payload-to-DI channel.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
 
         class Unsafe:
+            """Declare a variadic handler for signature rejection."""
+
             def handle(self, **arguments: object):
                 """Declare the unsupported signature.
 
@@ -211,12 +211,11 @@ class TestInvoker(TestCase):
             McpInvoker.compile(Unsafe, "handle")
 
     def testRequestDetachesNestedMutableInput(self):
-        """Caller mutations cannot change a request while another task reads it.
+        """Detach nested request data from later caller mutations.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         original = {"nested": {"items": [1]}}
         request = McpRequest(id=1, method="tools/call", arguments=original)

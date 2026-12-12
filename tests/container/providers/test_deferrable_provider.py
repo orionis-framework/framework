@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.providers.deferrable_provider``."""
+
 from __future__ import annotations
 from orionis.container.contracts.deferrable_provider import IDeferrableProvider
 from orionis.container.providers.deferrable_provider import DeferrableProvider
@@ -13,7 +15,7 @@ _ALIAS = "x-orionis-probe"
 
 
 class _ConcreteDeferred(DeferrableProvider):
-    """Concrete provider declaring both a type and an alias."""
+    """Provide a concrete provider declaring both a type and an alias."""
 
     @classmethod
     def provides(cls) -> list[type | str]:
@@ -22,13 +24,12 @@ class _ConcreteDeferred(DeferrableProvider):
         Returns
         -------
         list[type | str]
-            Value produced by the helper.
         """
         return [str, _ALIAS]
 
 
 class _EmptyDeferred(DeferrableProvider):
-    """Concrete provider that publishes no service at all."""
+    """Provide a concrete provider that publishes no service at all."""
 
     @classmethod
     def provides(cls) -> list[type | str]:
@@ -37,7 +38,6 @@ class _EmptyDeferred(DeferrableProvider):
         Returns
         -------
         list[type | str]
-            Value produced by the helper.
         """
         return []
 
@@ -48,6 +48,8 @@ class _EmptyDeferred(DeferrableProvider):
 
 
 class TestDeferrableProviderContract(TestCase):
+    """Test deferrable provider contract."""
+
     def testConcreteProviderSatisfiesTheDeferrableContract(self) -> None:
         """
         Satisfy the IDeferrableProvider contract with a concrete provider.
@@ -68,6 +70,8 @@ class TestDeferrableProviderContract(TestCase):
 
 
 class TestDeferrableProviderProvides(TestCase):
+    """Test deferrable provider provides."""
+
     def testBaseProvidesRaisesNotImplementedError(self) -> None:
         """
         Raise NotImplementedError when provides() is not overridden.

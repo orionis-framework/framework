@@ -17,7 +17,12 @@ class TestDateTimeRegressions(TestCase):
     """
 
     def setUp(self) -> None:
-        """Restore facade and Pendulum defaults after each scenario."""
+        """Restore facade and Pendulum defaults after each scenario.
+
+        Returns
+        -------
+        None
+        """
         self.addCleanup(pendulum.set_locale, pendulum.get_locale())
         for name in ("_timezone", "_locale", "_zoneinfo_cache"):
             value = getattr(DateTime, name)
@@ -26,7 +31,12 @@ class TestDateTimeRegressions(TestCase):
         DateTime._loadConfig(timezone_name="America/Bogota", locale="es")
 
     def testInvalidTimezonePreservesConfiguration(self) -> None:
-        """Reject an unknown zone with the documented error and retain state."""
+        """Reject an unknown zone with the documented error and retain state.
+
+        Returns
+        -------
+        None
+        """
         zone = DateTime.getZoneInfo()
         with self.assertRaisesRegex(ValueError, "Invalid timezone"):
             DateTime._setTimezone("Invalid/Timezone_XXXX")
@@ -34,14 +44,24 @@ class TestDateTimeRegressions(TestCase):
         self.assertIs(DateTime.getZoneInfo(), zone)
 
     def testInvalidLocalePreservesConfiguration(self) -> None:
-        """Keep both locale settings when Pendulum rejects a new locale."""
+        """Keep both locale settings when Pendulum rejects a new locale.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(ValueError):
             DateTime._setLocale("invalid_locale_xxxx")
         self.assertEqual(DateTime.getLocale(), "es")
         self.assertEqual(pendulum.get_locale(), "es")
 
     def testIsTodayUsesConfiguredCalendarDay(self) -> None:
-        """Compare timezone-aware values against today's configured calendar date."""
+        """Compare timezone-aware values against today's configured calendar date.
+
+        Returns
+        -------
+        None
+        """
         today = pendulum.datetime(2026, 1, 1, tz="America/Bogota")
         with patch(
             "orionis.support.facades.datetime.pendulum.today",
@@ -55,7 +75,12 @@ class TestDateTimeRegressions(TestCase):
             )
 
     def testFormatLocalConvertsZoneAndUsesConfiguredLocale(self) -> None:
-        """Format equivalent inputs in the configured zone and locale."""
+        """Format equivalent inputs in the configured zone and locale.
+
+        Returns
+        -------
+        None
+        """
         instant = pendulum.datetime(2026, 1, 2, 2, tz="UTC")
         pendulum.set_locale("en")
         for value in (instant, datetime(2026, 1, 2, 2, tzinfo=UTC)):

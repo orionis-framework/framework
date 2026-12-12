@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise final meta."""
+
 from __future__ import annotations
 import threading
 from orionis.support.patterns.final.meta import Final
@@ -11,7 +13,7 @@ from orionis.test import TestCase
 
 
 class _BaseFinal(metaclass=Final):
-    """Minimal class marked as final."""
+    """Provide a minimal class marked as final."""
 
     def value(self) -> int:
         """Return the value exposed by the final test class.
@@ -19,13 +21,12 @@ class _BaseFinal(metaclass=Final):
         Returns
         -------
         int
-            Value produced by the helper.
         """
         return 42
 
 
 class _UnrelatedBase:
-    """Non-final class used for valid inheritance checks."""
+    """Provide a Non-final class used for valid inheritance checks."""
 
 
 # ---------------------------------------------------------------------------
@@ -35,6 +36,7 @@ class _UnrelatedBase:
 
 class TestFinalMeta(TestCase):
     # ------------------------------------------------ creation
+    """Test final meta."""
 
     def testFinalClassCanBeCreated(self) -> None:
         """Create a class with the Final metaclass without errors.
@@ -92,7 +94,8 @@ class TestFinalMeta(TestCase):
         with self.assertRaises(TypeError):
 
             class _Child(_BaseFinal):
-                pass
+                """Derive ``_Child`` from ``_BaseFinal``."""
+
 
     def testErrorMessageContainsFinalClassName(self) -> None:
         """Include the final class name in the TypeError message.
@@ -113,7 +116,8 @@ class TestFinalMeta(TestCase):
         try:
 
             class _Child(_BaseFinal):
-                pass
+                """Derive ``_Child`` from ``_BaseFinal``."""
+
         except TypeError as exc:
             self.assertIn("_BaseFinal", str(exc))
         else:
@@ -133,7 +137,8 @@ class TestFinalMeta(TestCase):
         """
 
         class _Child(_UnrelatedBase):
-            pass
+            """Derive ``_Child`` from ``_UnrelatedBase``."""
+
 
         obj = _Child()
         self.assertIsInstance(obj, _UnrelatedBase)
@@ -151,13 +156,15 @@ class TestFinalMeta(TestCase):
         """
 
         class _NonFinal(_UnrelatedBase):
-            pass
+            """Derive ``_NonFinal`` from ``_UnrelatedBase``."""
+
 
         # Directly from the final class — must still be blocked
         with self.assertRaises(TypeError):
 
             class _GrandChild(_BaseFinal, _NonFinal):
-                pass
+                """Derive ``_GrandChild`` from ``_BaseFinal``."""
+
 
     # ------------------------------------------------ multiple final classes
 
@@ -174,10 +181,12 @@ class TestFinalMeta(TestCase):
         """
 
         class _FinalA(metaclass=Final):
-            pass
+            """Define the first of two independent final classes."""
+
 
         class _FinalB(metaclass=Final):
-            pass
+            """Define the second independent final class."""
+
 
         self.assertTrue(_FinalA.__dict__.get("__is_final__", False))
         self.assertTrue(_FinalB.__dict__.get("__is_final__", False))
@@ -195,6 +204,8 @@ class TestFinalMeta(TestCase):
         """
 
         class _Config(metaclass=Final):
+            """Provide ``getVersion`` on the ``_Config`` fixture."""
+
             VERSION: str = "1.0"
 
             def getVersion(self) -> str:
@@ -203,7 +214,6 @@ class TestFinalMeta(TestCase):
                 Returns
                 -------
                 str
-                    Value produced by the helper.
                 """
                 return self.VERSION
 

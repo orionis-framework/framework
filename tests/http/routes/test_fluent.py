@@ -1,8 +1,11 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Check how fluent route builders configure and export their routes."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from orionis.http.middleware import BaseMiddleware
+from orionis.http.routes.contracts.fluent import IFluentRoute
 from orionis.http.routes.fluent import FluentRoute
 from orionis.test import TestCase
 
@@ -22,29 +25,30 @@ def _view_handler() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
 class _InvokableController:
+    """Expose a callable controller for fluent route registration."""
+
     def __call__(self) -> None:
         """Invoke the controller.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _RegularController:
+    """Provide ``show`` and ``index`` on the ``_RegularController`` fixture."""
+
     def show(self) -> None:
         """Handle show action.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
     def index(self) -> None:
@@ -53,11 +57,12 @@ class _RegularController:
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _MW1(BaseMiddleware):
+    """Implement ``BaseMiddleware`` with ``handle``."""
+
     async def handle(
         self,
         _request: Request,
@@ -68,9 +73,7 @@ class _MW1(BaseMiddleware):
         Parameters
         ----------
         _request : Request
-            Value supplied for ``_request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
@@ -81,6 +84,8 @@ class _MW1(BaseMiddleware):
 
 
 class _MW2(BaseMiddleware):
+    """Implement ``BaseMiddleware`` with ``handle``."""
+
     async def handle(
         self,
         _request: Request,
@@ -91,9 +96,7 @@ class _MW2(BaseMiddleware):
         Parameters
         ----------
         _request : Request
-            Value supplied for ``_request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
@@ -109,7 +112,7 @@ class _MW2(BaseMiddleware):
 
 
 class TestFluentRouteInit(TestCase):
-    """Unit tests for FluentRoute initialisation."""
+    """Test FluentRoute initialisation."""
 
     def testValidFunctionAction(self) -> None:
         """Verify that a plain function is accepted as an action.
@@ -252,7 +255,7 @@ class TestFluentRouteInit(TestCase):
 
 
 class TestFluentRouteName(TestCase):
-    """Unit tests for FluentRoute.name()."""
+    """Test FluentRoute.name()."""
 
     def testNameIsStoredAndStripped(self) -> None:
         """Verify that setting a name trims whitespace and stores the value.
@@ -311,7 +314,7 @@ class TestFluentRouteName(TestCase):
 
 
 class TestFluentRoutePrefix(TestCase):
-    """Unit tests for FluentRoute.prefix()."""
+    """Test FluentRoute.prefix()."""
 
     def testPrefixIsPrependedToPath(self) -> None:
         """Verify that a prefix is prepended to the existing path.
@@ -371,7 +374,7 @@ class TestFluentRoutePrefix(TestCase):
 
 
 class TestFluentRouteMiddleware(TestCase):
-    """Unit tests for FluentRoute.middleware() and .withOutMiddleware()."""
+    """Test FluentRoute.middleware() and .withOutMiddleware()."""
 
     def testAddSingleMiddleware(self) -> None:
         """Verify that a single middleware class is added to the route.
@@ -461,7 +464,7 @@ class TestFluentRouteMiddleware(TestCase):
 
 
 class TestFluentRouteKind(TestCase):
-    """Unit tests for FluentRoute._kind()."""
+    """Test FluentRoute._kind()."""
 
     def testDefaultKindIsWeb(self) -> None:
         """Verify that the route kind defaults to 'web'.
@@ -521,18 +524,25 @@ class TestFluentRouteKind(TestCase):
 
 
 class TestFluentRouteExport(TestCase):
-    """Unit tests for FluentRoute.export()."""
+    """Verify the metadata exported by fluent route builders."""
 
-    def testExportContainsAllExpectedKeys(self) -> None:
-        """Verify that export() returns a dict with all documented keys.
-
-        Confirms that id, method, path, class, handler, callable_handler,
-        view, name, middleware, without_middleware, and kind are all present.
+    def testExplicitGuardRemainsOptionalForExistingRouteBuilders(self) -> None:
+        """Keep implementations of the earlier fluent contract instantiable.
 
         Returns
         -------
         None
-            Assertions verify the behavior described above.
+            Check that the guard selector adds no abstract requirement.
+        """
+        self.assertNotIn("authGuard", IFluentRoute.__abstractmethods__)
+
+    def testExportContainsAllExpectedKeys(self) -> None:
+        """Verify that route exports include the optional authentication guard.
+
+        Returns
+        -------
+        None
+            Compare the complete exported key set with the public route metadata.
         """
         expected_keys = {
             "id",
@@ -550,6 +560,7 @@ class TestFluentRouteExport(TestCase):
             "without_middleware",
             "kind",
             "public",
+            "auth_guard",
         }
         route = FluentRoute("GET", "/export", _view_handler)
         self.assertEqual(set(route.export().keys()), expected_keys)

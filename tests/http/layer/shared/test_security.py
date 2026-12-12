@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.shared.security``."""
+
 from orionis.http.layer.shared.security import SecurityMiddleware
 from orionis.http.responses import Response
 from orionis.test import TestCase
@@ -16,16 +18,13 @@ class _DefaultResponses:
         Parameters
         ----------
         status_code : int
-            Value supplied for ``status_code``.
         content : str
-            Value supplied for ``content``.
         **_kwargs : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         return Response(status_code=status_code, content=content)
 

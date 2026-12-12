@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, SLF001, TC001, TC003
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise ``orionis.http.websocket``."""
+
 import asyncio
 from collections.abc import Callable  # Runtime test reflection.
 from threading import BoundedSemaphore
@@ -35,7 +37,7 @@ if TYPE_CHECKING:
 
 
 class _ASGIPeer:
-    """Model one server connection with queued events and recorded output."""
+    """Provide a model one server connection with queued events and recorded output."""
 
     __slots__ = ("events", "fail_send", "scope", "sent")
 
@@ -766,10 +768,9 @@ async def failure_handler(socket: WebSocket, **_params: object) -> None:
     **_params : object
         Route parameters unused by this handler.
 
-    Returns
-    -------
-    None
-        Raise a handler failure after accepting the connection.
+    Raises
+    ------
+    RuntimeError
     """
     await socket.accept()
     error_msg = "Connection handler failed"

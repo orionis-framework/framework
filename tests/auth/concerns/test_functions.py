@@ -7,7 +7,7 @@ from orionis.test import TestCase
 
 
 class _Meta:
-    """Model metadata double publishing a primary key name."""
+    """Provide a model metadata double publishing a primary key name."""
 
     __slots__ = ("primary_key",)
 
@@ -28,7 +28,7 @@ class _Meta:
 
 
 class _Documented:
-    """Object exposing ORM style metadata."""
+    """Provide an object exposing ORM style metadata."""
 
     __slots__ = ()
 
@@ -36,7 +36,7 @@ class _Documented:
 
 
 class _Blank:
-    """Object whose metadata declares an unusable primary key."""
+    """Provide an object whose metadata declares an unusable primary key."""
 
     __slots__ = ()
 

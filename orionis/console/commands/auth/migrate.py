@@ -2,13 +2,47 @@
 # Keep runtime reflection annotations and intentionally deferred imports.
 """Create the framework authentication tables without removing data."""
 
+from itertools import combinations
 from orionis.auth.authorization.schema import build_authorization_tables
+from orionis.auth.jwt.storage import build_jwt_tables
 from orionis.auth.passwords.schema import build_password_reset_table
 from orionis.auth.tokens.schema import build_tokens_table
 from orionis.console.base.command import BaseCommand
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.exceptions import DatabaseException, QueryException
+from orionis.foundation.config.auth.entities.jwt import Jwt
 from orionis.foundation.contracts.application import IApplication
+from orionis.orm.schema.table import TableDefinition
+
+
+def _validate_tables(tables: tuple[TableDefinition, ...]) -> None:
+    """
+    Reject names that can refer to the same physical authentication table.
+
+    Parameters
+    ----------
+    tables : tuple of orionis.orm.schema.TableDefinition
+        Tables to be created on one connection.
+
+    Returns
+    -------
+    None
+        Return after checking every pair of names on this connection.
+
+    Raises
+    ------
+    orionis.database.QueryException
+        If two definitions can refer to the same table on the schema search path.
+    """
+    for left, right in combinations(tables, 2):
+        if left.name.casefold() == right.name.casefold() and (
+            left.schema is None or right.schema is None
+            or left.schema.casefold() == right.schema.casefold()
+        ):
+            message = (
+                "Authentication storage table names must be distinct, ignoring case."
+            )
+            raise QueryException(message)
 
 
 class AuthMigrateCommand(BaseCommand):
@@ -18,29 +52,29 @@ class AuthMigrateCommand(BaseCommand):
     """Declare that this class introduces no additional instance slots."""
 
     timestamps: bool = False
-    """Timestamps flag used by ``AuthMigrateCommand``."""
+    """Print migration messages without timestamps."""
     signature: str = "auth:migrate"
-    """Signature identifier: ``auth:migrate``."""
+    """Register the command as ``auth:migrate``."""
     description: str = (
-        "Create framework authorization, access token, and password reset tables."
+        "Create auth tables and explicitly enabled JWT refresh storage."
     )
-    """Description of the authentication storage preparation command."""
+    """Describe the tables created by the command."""
 
     async def handle(self, app: IApplication, manager: IConnectionManager) -> int:
         """
-        Create authorization and credentials on the default SQL connection.
+        Create the authentication tables and any enabled issuer's refresh tables.
 
         Parameters
         ----------
         app : orionis.IApplication
-            Application exposing the configured access and password-reset tables.
+            Application supplying token, password-reset and JWT storage settings.
         manager : orionis.database.contracts.IConnectionManager
-            Manager resolving the default SQL connection for authentication storage.
+            Manager resolving the default and configured JWT connections.
 
         Returns
         -------
         int
-            Zero on success or one for connection or schema creation errors.
+            Zero on success or one if database or table validation fails.
         """
         try:
             connection = manager.connection()
@@ -58,14 +92,23 @@ class AuthMigrateCommand(BaseCommand):
                 build_tokens_table(token_table),
                 build_password_reset_table(reset_table),
             )
-            if len({table.name.casefold() for table in tables}) != len(tables):
-                message = (
-                    "Authentication storage table names must be distinct, "
-                    "ignoring case."
-                )
-                raise QueryException(message)
-            for table in tables:
-                await connection.createTable(table)
+            groups = {connection.getName(): tables}
+            jwt = Jwt.fromConfig(app.config("auth.jwt"))
+            if jwt.enabled and jwt.private_key is not None:
+                jwt_connection = manager.connection(jwt.connection)
+                if not jwt_connection.supportsUniqueConstraints():
+                    message = (
+                        "JWT refresh storage requires enforced unique constraints."
+                    )
+                    raise QueryException(message)
+                name = jwt_connection.getName()
+                groups[name] = (*groups.get(name, ()), *build_jwt_tables(jwt))
+            for definitions in groups.values():
+                _validate_tables(definitions)
+            for name, definitions in groups.items():
+                target = manager.connection(name)
+                for table in definitions:
+                    await target.createTable(table)
         except DatabaseException as error:
             self.error(str(error), timestamp=False)
             return 1

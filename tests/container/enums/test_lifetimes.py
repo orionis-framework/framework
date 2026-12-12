@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.enums.lifetimes``."""
+
 from __future__ import annotations
 from enum import Enum
 from orionis.container.enums.lifetimes import Lifetime
@@ -13,6 +15,8 @@ _EXPECTED_VALUES = {
 
 
 class TestLifetimeMembers(TestCase):
+    """Test lifetime members."""
+
     def testEnumDeclaresExactlyTheExpectedMembers(self) -> None:
         """
         Declare exactly the three documented lifecycle members.
@@ -59,6 +63,8 @@ class TestLifetimeMembers(TestCase):
 
 
 class TestLifetimeLookup(TestCase):
+    """Test lifetime lookup."""
+
     def testUnknownValueRaisesValueError(self) -> None:
         """
         Raise ValueError when constructing a Lifetime from an unknown value.
@@ -85,6 +91,8 @@ class TestLifetimeLookup(TestCase):
 
 
 class TestLifetimeRepresentation(TestCase):
+    """Test lifetime representation."""
+
     def testTextualFormsExposeTheMemberName(self) -> None:
         """
         Include the member name in both ``str()`` and ``repr()`` output.

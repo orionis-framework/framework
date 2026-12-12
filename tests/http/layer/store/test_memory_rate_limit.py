@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.store.memory_rate_limit``."""
+
 from __future__ import annotations
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +21,6 @@ class _Clock:
         Parameters
         ----------
         now : float
-            Value supplied for ``now``.
 
         Returns
         -------

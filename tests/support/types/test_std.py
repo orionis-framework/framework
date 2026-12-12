@@ -1,11 +1,14 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.types.std``."""
+
 from orionis.support.types.std import StdClass
 from orionis.test import TestCase
 
 
 class TestStdClass(TestCase):
     # ------------------------------------------------ __init__ / update
+    """Verify calls to ``StdClass.fromDict()``."""
 
     def testInitWithNoArguments(self) -> None:
         """Initialize StdClass with no arguments.

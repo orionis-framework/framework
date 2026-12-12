@@ -1,17 +1,27 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise registration lifecycle."""
+
 from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Self
-from orionis.database import Connection
+from orionis.auth.identity.provider import ModelIdentityProvider
+from orionis.container.context.manager import ScopeManager
+from orionis.database import Connection, ConnectionManager
+from orionis.hashing.hash_manager import HashManager
 from orionis.http.default.controllers import register_controller as module
 from orionis.http.default.schemas.register import RegisterSchema
 from orionis.http.responses import Response
+from orionis.orm.query_builder import QueryBuilder
+from orionis.orm.resolver import ConnectionResolver
 from orionis.test import TestCase
+from tests.auth.test_identity_and_session import build_app
 from tests.auth.test_password_reset import _View
+from tests.encrypter.test_encrypter import make_encrypter
+from tests.fixtures.user import USERS_V1, User
 from tests.http.test_kernel import make_request_double
 from tests.http.test_support import replace_attribute
 from tests.foundation.test_application_async import _AsyncCall
@@ -63,6 +73,8 @@ def _registration_user(
     class User:
         """Persist only the field needed to verify atomicity."""
 
+        connection = "registration"
+        """Select the test-owned database for the registration transaction."""
         name: str
         email: str
         password: str
@@ -90,6 +102,65 @@ def _registration_user(
 
 class TestRegistrationLifecycle(TestCase):
     """Exercise controller transactions against owned in-memory SQLite."""
+
+    async def testRegisterAndVerifyTheConfiguredIdentityModel(self) -> None:
+        """Register and activate an account through the configured ORM model.
+
+        Returns
+        -------
+        None
+            Assert the persisted identity and its verification state.
+        """
+        app = build_app(identity={"model": "tests.fixtures.user.User"})
+        manager = ConnectionManager(app)
+        self.addAsyncCleanup(manager.disconnect)
+        await manager.connection().createTable(USERS_V1)
+        hasher = HashManager(app)
+        provider = ModelIdentityProvider(app, hasher)
+        controller = module.RegisterController()
+        credential = "SyntheticPassword9!"
+        crypt = make_encrypter("AES-256-GCM")
+        payload = RegisterSchema(
+            name="Example",
+            email="Example@example.test",
+            password=credential,
+            password_confirmation=credential,
+        )
+        async with ScopeManager() as scope:
+            scope.set(ModelIdentityProvider, provider)
+            with (
+                replace_attribute(ConnectionResolver, "_manager", manager),
+                replace_attribute(module, "DB", QueryBuilder(manager)),
+                replace_attribute(module, "Hash", hasher),
+                replace_attribute(module, "Crypt", crypt),
+            ):
+                reply = await controller.register(
+                    payload, make_request_double("/sign-up"),
+                )
+                self.assertEqual(reply.getStatusCode(), 302)
+                user = await User.query().where("email", "example@example.test").first()
+                self.assertIsInstance(user, User)
+                self.assertFalse(user.active)
+                self.assertTrue(await hasher.check(payload.password, user.password))
+                identifier = str(user.getAuthIdentifier())
+                request = SimpleNamespace(queryParams={"id": crypt.encrypt(identifier)})
+                render = _AsyncCall(return_value=Response(content="verification"))
+                with replace_attribute(
+                    module, "response", SimpleNamespace(view=render),
+                ):
+                    await controller.verifyEmail(request)
+                    request.queryParams["id"] = crypt.encrypt("invalid-integer")
+                    await controller.verifyEmail(request)
+                self.assertEqual(
+                    render.calls,
+                    [
+                        (("auth.verify-email",), {"state": "verified"}),
+                        (("auth.verify-email",), {"state": "invalid"}),
+                    ],
+                )
+                verified = await provider.retrieveById(identifier)
+                self.assertTrue(verified.active)
+                self.assertIsNotNone(verified.email_verified_at)
 
     async def testEmailVerificationCannotReportSuccessAfterAPersistenceVeto(
         self,
@@ -204,12 +275,26 @@ class TestRegistrationLifecycle(TestCase):
                 """
                 return form
 
-            gateway = SimpleNamespace(
-                beginTransaction=db.begin,
-                commit=db.commit,
-                rollback=db.rollback,
-                transaction=db.transaction,
-            )
+            user_model = _registration_user(db, failure, saved=saved)
+            provider = SimpleNamespace(model=lambda: user_model)
+            resolve_provider = _AsyncCall(return_value=provider)
+
+            def transaction(connection: str) -> object:
+                """Begin the form submission on its configured model connection.
+
+                Parameters
+                ----------
+                connection : str
+                    Named connection selected by the controller.
+
+                Returns
+                -------
+                object
+                    Transaction context manager for the fixture database.
+                """
+                self.assertEqual(connection, "registration")
+                return db.transaction()
+
             credential = "SyntheticPassword9!"
             payload = RegisterSchema(
                 name="Example User",
@@ -220,11 +305,13 @@ class TestRegistrationLifecycle(TestCase):
             try:
                 await db.statement("CREATE TABLE registrations (name TEXT NOT NULL)")
                 with (
-                    replace_attribute(module, "DB", gateway),
+                    replace_attribute(
+                        module, "DB", SimpleNamespace(transaction=transaction),
+                    ),
                     replace_attribute(
                         module,
-                        "User",
-                        _registration_user(db, failure, saved=saved),
+                        "Application",
+                        SimpleNamespace(make=resolve_provider),
                     ),
                     replace_attribute(module, "Hash", SimpleNamespace(make=make_hash)),
                     replace_attribute(
@@ -257,6 +344,9 @@ class TestRegistrationLifecycle(TestCase):
                                     ),
                                 },
                             )
+                self.assertEqual(
+                    resolve_provider.calls, [((module.ModelIdentityProvider,), {})],
+                )
                 self.assertFalse(db.inTransaction())
                 self.assertEqual(
                     await db.select("SELECT name FROM registrations"),

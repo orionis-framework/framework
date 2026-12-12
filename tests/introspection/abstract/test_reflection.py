@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Optional empty methods exercise classification beside abstract members.
 
+"""Exercise member discovery and mutation on abstract classes."""
+
 import inspect
 from abc import ABC, ABCMeta, abstractmethod
 from orionis.introspection.abstract.reflection import ReflectionAbstract
@@ -14,7 +16,7 @@ from orionis.test import TestCase
 
 
 class SampleABC(ABC):
-    """Fixture ABC with a variety of members for introspection testing."""
+    """Expose abstract-class members for reflection."""
 
     public_attr: int = 10
     _protected_attr: str = "protected"
@@ -310,6 +312,8 @@ def _make_mutable_abc() -> type:
     """
 
     class _MutableABC(ABC):
+        """Expose removable methods on an abstract class."""
+
         mutable_attr: int = 99
 
         @abstractmethod
@@ -348,6 +352,8 @@ def _make_private_method_abc() -> type:
     """
 
     class _PrivateMethodABC(ABC):
+        """Define a name-mangled method on an abstract class."""
+
         @abstractmethod
         def abstractMethod(self) -> str:
             """Run the abstract method helper.
@@ -386,6 +392,11 @@ def _make_sourceless_abc() -> type:
     def _method(self: object) -> None:
         """Do nothing.
 
+        Parameters
+        ----------
+        self : object
+            Explicit argument named like an instance receiver.
+
         Returns
         -------
         None
@@ -412,6 +423,11 @@ def _make_moduleless_abc() -> type:
     def _method(self: object) -> None:
         """Do nothing.
 
+        Parameters
+        ----------
+        self : object
+            Explicit argument named like an instance receiver.
+
         Returns
         -------
         None
@@ -434,6 +450,8 @@ def _make_moduleless_abc() -> type:
 
 
 class TestReflectionAbstractInit(TestCase):
+    """Verify construction for abstract classes."""
+
     def testInitWithConcreteClassRaisesTypeError(self) -> None:
         """
         Assert that passing a non-abstract class raises TypeError.
@@ -463,7 +481,12 @@ class TestReflectionAbstractInit(TestCase):
             ReflectionAbstract(int)
 
     def testInitWithNonTypeRaisesTypeError(self) -> None:
-        """Reject a non-class target with the documented validation error."""
+        """Reject a non-class target with the documented validation error.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(TypeError):
             ReflectionAbstract("not_a_class")
 
@@ -486,6 +509,8 @@ class TestReflectionAbstractInit(TestCase):
 
 
 class TestReflectionAbstractCacheProtocol(TestCase):
+    """Verify cache identity and reuse for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract instance for cache tests.
 
@@ -573,6 +598,8 @@ class TestReflectionAbstractCacheProtocol(TestCase):
 
 
 class TestReflectionAbstractIdentity(TestCase):
+    """Verify target identity for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract instance for identity tests.
 
@@ -660,6 +687,8 @@ class TestReflectionAbstractIdentity(TestCase):
 
 
 class TestReflectionAbstractMetadata(TestCase):
+    """Verify metadata lookup for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract instance for metadata tests.
 
@@ -693,6 +722,8 @@ class TestReflectionAbstractMetadata(TestCase):
         """
 
         class _Bare(ABC):
+            """Supply an abstract class whose runtime docstring can be cleared."""
+
             @abstractmethod
             def m(self) -> None:
                 """Run the m helper.
@@ -787,6 +818,8 @@ class TestReflectionAbstractMetadata(TestCase):
 
 
 class TestReflectionAbstractPublicAttributes(TestCase):
+    """Verify public attributes discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for public attribute tests.
 
@@ -887,6 +920,8 @@ class TestReflectionAbstractPublicAttributes(TestCase):
 
 
 class TestReflectionAbstractProtectedAttributes(TestCase):
+    """Verify protected attributes discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for protected attribute tests.
 
@@ -932,6 +967,8 @@ class TestReflectionAbstractProtectedAttributes(TestCase):
 
 
 class TestReflectionAbstractPrivateAttributes(TestCase):
+    """Verify private attributes discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for private attribute tests.
 
@@ -972,6 +1009,8 @@ class TestReflectionAbstractPrivateAttributes(TestCase):
 
 
 class TestReflectionAbstractDunderAttributes(TestCase):
+    """Verify special attribute discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for dunder attribute tests.
 
@@ -1014,6 +1053,8 @@ class TestReflectionAbstractDunderAttributes(TestCase):
 
 
 class TestReflectionAbstractSetAttribute(TestCase):
+    """Verify attribute assignment for abstract classes."""
+
     def testSetAttributeAddsNewAttribute(self) -> None:
         """
         Assert that setAttribute returns True and the attribute becomes visible.
@@ -1076,6 +1117,8 @@ class TestReflectionAbstractSetAttribute(TestCase):
 
 
 class TestReflectionAbstractRemoveAttribute(TestCase):
+    """Verify attribute removal for abstract classes."""
+
     def testRemoveAttributeReturnsTrueOnSuccess(self) -> None:
         """
         Assert that removeAttribute returns True and the attribute is gone.
@@ -1111,6 +1154,8 @@ class TestReflectionAbstractRemoveAttribute(TestCase):
 
 
 class TestReflectionAbstractPublicMethods(TestCase):
+    """Verify public methods discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for public method tests.
 
@@ -1215,6 +1260,8 @@ class TestReflectionAbstractPublicMethods(TestCase):
 
 
 class TestReflectionAbstractProtectedMethods(TestCase):
+    """Verify protected methods discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for protected method tests.
 
@@ -1286,6 +1333,8 @@ class TestReflectionAbstractProtectedMethods(TestCase):
 
 
 class TestReflectionAbstractPrivateMethods(TestCase):
+    """Verify private methods discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for private method tests.
 
@@ -1325,6 +1374,8 @@ class TestReflectionAbstractPrivateMethods(TestCase):
 
 
 class TestReflectionAbstractClassMethods(TestCase):
+    """Verify class method discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for class method tests.
 
@@ -1397,6 +1448,8 @@ class TestReflectionAbstractClassMethods(TestCase):
 
 
 class TestReflectionAbstractStaticMethods(TestCase):
+    """Verify static method discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for static method tests.
 
@@ -1469,6 +1522,8 @@ class TestReflectionAbstractStaticMethods(TestCase):
 
 
 class TestReflectionAbstractDunderMethods(TestCase):
+    """Verify special method discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for dunder method tests.
 
@@ -1508,6 +1563,8 @@ class TestReflectionAbstractDunderMethods(TestCase):
 
 
 class TestReflectionAbstractMethodOperations(TestCase):
+    """Verify method lookup and mutation for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for method operation tests.
 
@@ -1604,6 +1661,8 @@ class TestReflectionAbstractMethodOperations(TestCase):
 
 
 class TestReflectionAbstractProperties(TestCase):
+    """Verify property discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for property tests.
 
@@ -1732,6 +1791,8 @@ class TestReflectionAbstractProperties(TestCase):
 
 
 class TestReflectionAbstractDependencies(TestCase):
+    """Verify dependency inspection for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for dependency tests.
 
@@ -1784,6 +1845,8 @@ class TestReflectionAbstractDependencies(TestCase):
 
 
 class TestReflectionAbstractClearCache(TestCase):
+    """Verify cache invalidation for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for clearCache tests.
 
@@ -1841,6 +1904,8 @@ class TestReflectionAbstractClearCache(TestCase):
 
 
 class TestReflectionAbstractAsyncMembers(TestCase):
+    """Verify asynchronous member discovery for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for async member tests.
 
@@ -2027,6 +2092,8 @@ class TestReflectionAbstractAsyncMembers(TestCase):
 
 
 class TestReflectionAbstractPrivateAccess(TestCase):
+    """Verify access to name-mangled members for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for private access tests.
 
@@ -2119,6 +2186,8 @@ class TestReflectionAbstractPrivateAccess(TestCase):
 
 
 class TestReflectionAbstractErrorBranches(TestCase):
+    """Verify error handling for abstract classes."""
+
     def testGetSourceCodeRaisesValueErrorForDynamicClasses(self) -> None:
         """
         Assert that classes without locatable source raise ValueError.
@@ -2212,6 +2281,8 @@ class TestReflectionAbstractErrorBranches(TestCase):
 
 
 class TestReflectionAbstractMemoization(TestCase):
+    """Verify reuse of computed results for abstract classes."""
+
     def setUp(self) -> None:
         """Initialise a shared ReflectionAbstract for memoization tests.
 

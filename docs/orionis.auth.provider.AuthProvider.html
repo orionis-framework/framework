@@ -238,7 +238,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1528"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1870"> 
                     
                 </input>
 
@@ -396,40 +396,37 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">AuthProvider</span>(<a href="orionis.container.providers.ServiceProvider.html" class="internal-link" title="orionis.container.providers.ServiceProvider">ServiceProvider</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L23" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.container.providers.ServiceProvider.html#__init__" class="internal-link" title="orionis.container.providers.ServiceProvider.__init__">AuthProvider(app)</a></code></p><p><a href="classIndex.html#orionis.auth.provider.AuthProvider">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">AuthProvider</span>(<a href="orionis.container.providers.ServiceProvider.html" class="internal-link" title="orionis.container.providers.ServiceProvider">ServiceProvider</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L27" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.container.providers.ServiceProvider.html#__init__" class="internal-link" title="orionis.container.providers.ServiceProvider.__init__">AuthProvider(app)</a></code></p><p><a href="classIndex.html#orionis.auth.provider.AuthProvider">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Service provider wiring the authentication module.</p>
-<p>The provider is deliberately eager: <tt class="rst-docutils rst-literal">Auth.user()</tt>, <tt class="rst-docutils rst-literal">Auth.check()</tt>
-and <tt class="rst-docutils rst-literal">Auth.guest()</tt> are synchronous and are called from templates and
-controllers without <tt class="rst-docutils rst-literal">await</tt>. A deferred provider would leave the
-facade unpinned, and the first access would return a dispatcher
-instead of the manager.</p>
+          <div><p>Register authentication collaborators and initialize the Auth facade eagerly.</p>
+<p>Pinning the facade during boot makes synchronous identity lookups available
+to controllers and templates.</p>
 </div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id89">
+          <table class="children sortable" id="id107">
   
   
   <tr class="method">
     
     <td>Async Method</td>
     <td><code><a href="#boot" class="internal-link" title="orionis.auth.provider.AuthProvider.boot">boot</a></code></td>
-    <td>Pin the Auth facade once every service is registered.</td>
+    <td>Register the enabled JWT guard with the native manager and pin the Auth facade.</td>
   </tr><tr class="method">
     
     <td>Method</td>
     <td><code><a href="#register" class="internal-link" title="orionis.auth.provider.AuthProvider.register">register</a></code></td>
-    <td>Bind stateless services and the request-scoped authentication context.</td>
+    <td>Bind shared authentication services and the request-scoped identity context.</td>
   </tr>
 </table>
           
             <p class="inheritedFrom">
               Inherited from <code><a href="orionis.container.providers.ServiceProvider.html" class="internal-link" title="orionis.container.providers.ServiceProvider">ServiceProvider</a></code>:
             </p>
-            <table class="children sortable" id="id90">
+            <table class="children sortable" id="id108">
   
   
   <tr class="basemethod">
@@ -463,7 +460,7 @@ instead of the manager.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">boot</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L67">
       
       (source)
     </a>
@@ -475,7 +472,7 @@ instead of the manager.</p>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.container.providers.ServiceProvider.html#boot" class="internal-link">orionis.container.providers.ServiceProvider.boot</a></code></div>
-    <div><p>Pin the Auth facade once every service is registered.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No return value.</td></tr></table></div>
+    <div><p>Register the enabled JWT guard with the native manager and pin the Auth facade.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Make the configured authentication manager available to the facade.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.auth.AuthConfigurationException.html" class="internal-link">orionis.auth.AuthConfigurationException</a></code></td><td>If JWT key material is invalid or another guard already owns its name.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -490,7 +487,7 @@ instead of the manager.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">register</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L34">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/provider.py#L35">
       
       (source)
     </a>
@@ -502,12 +499,10 @@ instead of the manager.</p>
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.container.providers.ServiceProvider.html#register" class="internal-link">orionis.container.providers.ServiceProvider.register</a></code></div>
-    <div><p>Bind stateless services and the request-scoped authentication context.</p>
-<p>Guards, repositories and the authorizer hold no per request
-state, so a single shared instance is safe. Everything that
-belongs to a request lives in the authentication context, which
-the HTTP kernel scopes with <tt class="rst-docutils rst-literal">contextvars</tt>.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No return value.</td></tr></table></div>
+    <div><p>Bind shared authentication services and the request-scoped identity context.</p>
+<p>Register the JWT services for lazy resolution alongside the session and
+personal token guards. Only an enabled profile loads JWT verification keys.</p>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Register service factories with the application container.</td></tr></table></div>
   </div>
 </div>
         </div>
@@ -520,7 +515,7 @@ the HTTP kernel scopes with <tt class="rst-docutils rst-literal">contextvars</tt
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-09 18:53:22.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

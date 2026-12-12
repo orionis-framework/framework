@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.auth.contracts``."""
+
 from orionis.auth import contracts
 from orionis.test import TestCase
 

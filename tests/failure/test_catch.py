@@ -25,7 +25,12 @@ class _Handler:
     """Select logging and presentation while recording their execution order."""
 
     def __init__(self) -> None:
-        """Initialize isolated state for this failure fixture."""
+        """Initialize isolated state for this failure fixture.
+
+        Returns
+        -------
+        None
+        """
         self.effects = []
         self.failures = []
         self.presentations = []
@@ -53,7 +58,12 @@ class _Handler:
         self.failures.append((exception, context))
 
         async def log() -> None:
-            """Execute the fixture reporting effect for the current incident."""
+            """Execute the fixture reporting effect for the current incident.
+
+            Returns
+            -------
+            None
+            """
             self.effects.append("logging")
 
         async def present(*, flow: str, request: object | None = None) -> object:
@@ -90,12 +100,25 @@ class _Handler:
             Declared failed result supplied by the owner.
         _context : FailureContext
             Immutable failure metadata supplied by the runtime.
+
+        Returns
+        -------
+        FailureHandling | None
         """
         return None
 
 
 def _application(*, active: bool = False) -> tuple[Container, _Handler]:
-    """Use real DI invocation without any application bootstrap or services."""
+    """Use real DI invocation without any application bootstrap or services.
+
+    Parameters
+    ----------
+    active : bool
+
+    Returns
+    -------
+    tuple[Container, _Handler]
+    """
     app = object.__new__(Container)
     Container.__init__(app)
     handler = _Handler()
@@ -110,20 +133,35 @@ class TestCatch(IsolatedFailureTestCase):
     """Verify native transport ownership and one observation per incident."""
 
     def testContractAndTransportRequestAnnotation(self) -> None:
-        """Preserve transport adapter typing and the injectable Catch contract."""
+        """Preserve transport adapter typing and the injectable Catch contract.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(issubclass(Catch, ICatch))
         annotation = inspect.signature(Catch.exception).parameters["request"].annotation
         self.assertIn(TransportAdapter, get_args(annotation))
 
     async def testNoActiveScopeRaises(self) -> None:
-        """Reject presentation without a scope that owns transport state."""
+        """Reject presentation without a scope that owns transport state.
+
+        Returns
+        -------
+        None
+        """
         app, _ = _application()
         with self.assertRaises(RuntimeError):
             await Catch(app).exception(RuntimeError("no scope"))
         app.getExceptionHandler.assert_not_awaited()
 
     async def testNoKernelRaises(self) -> None:
-        """Reject presentation when the active scope has no transport kernel."""
+        """Reject presentation when the active scope has no transport kernel.
+
+        Returns
+        -------
+        None
+        """
         app, _ = _application()
         async with app.beginScope():
             with self.assertRaises(RuntimeError):
@@ -134,6 +172,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify standalone console completes plan before rendering.
 
         A standalone Catch preserves CLI output and logging order.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
         error = ValueError("console")
@@ -148,6 +190,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify standalone http passes request and returns response.
 
         A unified plan retains the caller's HTTP response and live request.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
         request = object()
@@ -164,6 +210,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify unknown kernel has no presentation.
 
         Unknown kernels may observe failures without formatting a response.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
         async with app.beginScope() as scope:
@@ -176,6 +226,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify handler is resolved once for sequential calls.
 
         A standalone Catch shares the resolved handler across incidents.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
         catch = Catch(app)
@@ -190,6 +244,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify handler resolution is shared across concurrent calls.
 
         Overlapping first use resolves one handler and handles each incident.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
 
@@ -216,6 +274,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify standalone resolution does not retain the request scope.
 
         Standalone handling uses the same scope-free preparation as runtime.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application()
         resolved_scopes = []
@@ -242,6 +304,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify capture then catch uses one plan.
 
         An already observed error renders without a second hook or log.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -260,6 +326,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify direct catch retains the owning operation context.
 
         Pass the original operation name and correlation to direct handling.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -284,6 +354,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify concurrent capture and catch wait for original plan.
 
         Presentation waits for an in-flight hook and reuses its only plan.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         entered = asyncio.Event()
@@ -336,6 +410,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify nested propagation keeps the originally selected plan.
 
         An isolated child transfers its existing plan to the HTTP owner.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -355,6 +433,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify none plan suppresses default effects.
 
         A deliberate policy result must not trigger a second default handler.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         handler.handleFailure = AsyncMock(return_value=None)
@@ -370,6 +452,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify cancelled presentation waiter does not cancel capture.
 
         A cancelled HTTP waiter leaves the original delivery available.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         entered = asyncio.Event()
@@ -422,7 +508,12 @@ class TestCatch(IsolatedFailureTestCase):
         self.assertEqual(handler.effects, ["hook", "logging", "presentation"])
 
     async def testPresentationFailurePreservesPrimaryAndDoesNotRetry(self) -> None:
-        """Retain the primary cause and diagnose a failing presenter once."""
+        """Retain the primary cause and diagnose a failing presenter once.
+
+        Returns
+        -------
+        None
+        """
         app, handler = _application(active=True)
         error = ValueError("private primary")
         cause = LookupError("private cause")
@@ -449,7 +540,12 @@ class TestCatch(IsolatedFailureTestCase):
         self.assertNotIn("private", diagnostics.getvalue())
 
     async def testPresentationTimeoutPreservesThePrimary(self) -> None:
-        """Bound a cooperative presenter and retain its failed plan."""
+        """Bound a cooperative presenter and retain its failed plan.
+
+        Returns
+        -------
+        None
+        """
         app, handler = _application(active=True)
         app._failure_runtime.timeout = 0.01
         entered = asyncio.Event()
@@ -461,6 +557,10 @@ class TestCatch(IsolatedFailureTestCase):
             ----------
             _kwargs : object
                 Keyword arguments forwarded to the native operation.
+
+            Returns
+            -------
+            object
             """
             entered.set()
             await asyncio.Event().wait()
@@ -486,6 +586,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify presentation reentry does not wait for its own plan.
 
         A presenter can encounter Catch without deadlocking or reporting again.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -527,6 +631,10 @@ class TestCatch(IsolatedFailureTestCase):
         """Verify internal presentation cancellation preserves the primary.
 
         An internally cancelled presenter does not cancel the HTTP owner.
+
+        Returns
+        -------
+        None
         """
         app, handler = _application(active=True)
         handler.handleFailure = AsyncMock(
@@ -545,7 +653,12 @@ class TestCatch(IsolatedFailureTestCase):
         self.assertIs(raised.exception, error)
 
     async def testCallerCancellationDuringPresentationStillPropagates(self) -> None:
-        """Keep genuine cancellation and never retry partially executed output."""
+        """Keep genuine cancellation and never retry partially executed output.
+
+        Returns
+        -------
+        None
+        """
         app, handler = _application(active=True)
         entered = asyncio.Event()
 
@@ -556,6 +669,10 @@ class TestCatch(IsolatedFailureTestCase):
             ----------
             _kwargs : object
                 Keyword arguments forwarded to the native operation.
+
+            Returns
+            -------
+            object
             """
             entered.set()
             await asyncio.Event().wait()

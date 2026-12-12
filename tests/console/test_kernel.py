@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.kernel``."""
+
 import inspect
 from orionis.console.contracts.kernel import IKernelCLI
 from orionis.console.core.contracts.reactor import IReactor
@@ -17,7 +19,7 @@ _TYPE_ERROR_MESSAGE = "Arguments must be provided as a list."
 
 
 class _RecordingReactor:
-    """Reactor double recording every dispatched signature."""
+    """Provide a Reactor double recording every dispatched signature."""
 
     __slots__ = ("calls", "exit_code")
 
@@ -62,7 +64,7 @@ class _RecordingReactor:
 
 
 class _StubApp:
-    """Application double resolving the reactor contract."""
+    """Provide an application double resolving the reactor contract."""
 
     __slots__ = ("reactor", "requested")
 
@@ -121,6 +123,8 @@ async def boot_kernel(exit_code: int = 0) -> tuple[KernelCLI, _RecordingReactor]
 
 
 class TestKernelCliDefinition(TestCase):
+    """Test kernel CLI definition."""
+
     def testImplementsTheKernelContract(self) -> None:
         """Implement the console kernel contract.
 
@@ -207,6 +211,8 @@ class TestKernelCliDefinition(TestCase):
 
 
 class TestKernelCliBoot(TestCase):
+    """Test kernel CLI boot."""
+
     async def testResolvesTheReactorFromTheApplication(self) -> None:
         """Resolve the reactor contract through the application container.
 
@@ -245,6 +251,8 @@ class TestKernelCliBoot(TestCase):
 
 
 class TestKernelCliArgumentValidation(TestCase):
+    """Test kernel CLI argument validation."""
+
     async def testRejectsArgumentsThatAreNotAList(self) -> None:
         """Reject any argument container that is not a list.
 
@@ -267,6 +275,8 @@ class TestKernelCliArgumentValidation(TestCase):
 
 
 class TestKernelCliHelpFallback(TestCase):
+    """Test kernel CLI help fallback."""
+
     async def testTreatsMissingArgumentsAsTheListingRequest(self) -> None:
         """Fall back to the listing when no argument is supplied.
 
@@ -339,6 +349,8 @@ class TestKernelCliHelpFallback(TestCase):
 
 
 class TestKernelCliDispatch(TestCase):
+    """Test kernel CLI dispatch."""
+
     async def testCommandNamesContainingReactorAreNotDiscarded(self) -> None:
         """Distinguish a real command signature from the launcher filename.
 

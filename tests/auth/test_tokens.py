@@ -1,6 +1,8 @@
 # ruff: noqa: ANN401, ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Preserve dynamic application configuration and provider override signatures.
+"""Exercise tokens."""
+
 import asyncio
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -26,7 +28,7 @@ if TYPE_CHECKING:
 
 
 class _StubApp:
-    """Application stub exposing the database and token configuration."""
+    """Provide an application stub exposing the database and token configuration."""
 
     __slots__ = ("_database", "_tokens")
 
@@ -36,9 +38,7 @@ class _StubApp:
         Parameters
         ----------
         database : str
-            Value supplied for ``database``.
         tokens : dict[str, Any] | None
-            Value supplied for ``tokens``.
 
         Returns
         -------
@@ -54,12 +54,10 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
-            Value supplied for ``key``.
 
         Returns
         -------
         Any
-            Value produced by the helper.
         """
         tree: dict[str, Any] = {
             "database": {
@@ -87,7 +85,7 @@ class _StubApp:
 
 
 class _Identity:
-    """Authorizable double owning personal access tokens."""
+    """Provide an authorizable double owning personal access tokens."""
 
     __slots__ = ("identifier", "kind")
 
@@ -97,9 +95,7 @@ class _Identity:
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
         kind : str
-            Value supplied for ``kind``.
 
         Returns
         -------
@@ -115,7 +111,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "identifier"
 
@@ -125,7 +120,6 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
@@ -135,7 +129,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return ""
 
@@ -145,7 +138,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self.kind
 
@@ -155,13 +147,12 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
 
 class _DirectoryProvider:
-    """Identity provider double backed by an in-memory mapping."""
+    """Provide an identity provider double backed by an in-memory mapping."""
 
     __slots__ = ("entered", "identities", "released")
 
@@ -171,7 +162,6 @@ class _DirectoryProvider:
         Parameters
         ----------
         identities : dict[int, _Identity]
-            Value supplied for ``identities``.
 
         Returns
         -------
@@ -188,12 +178,10 @@ class _DirectoryProvider:
         Parameters
         ----------
         identifier : object
-            Value supplied for ``identifier``.
 
         Returns
         -------
         _Identity | None
-            Value produced by the helper.
         """
         if self.entered is not None and self.released is not None:
             self.entered.set()
@@ -201,34 +189,29 @@ class _DirectoryProvider:
         return self.identities.get(int(identifier))
 
     async def retrieveByCredentials(self, credentials: object) -> _Identity | None:
-        """Credential lookup is never used by the token guard.
+        """Verify that credential lookup is never used by the token guard.
 
         Parameters
         ----------
         credentials : object
-            Value supplied for ``credentials``.
 
         Returns
         -------
         _Identity | None
-            Value produced by the helper.
         """
         return None
 
     async def validateCredentials(self, identity: object, credentials: object) -> bool:
-        """Credential verification is never used by the token guard.
+        """Verify that credential verification is never used by the token guard.
 
         Parameters
         ----------
         identity : object
-            Value supplied for ``identity``.
         credentials : object
-            Value supplied for ``credentials``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return False
 
@@ -239,7 +222,6 @@ def tokens_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     return build_tokens_table("personal_access_tokens")
 
@@ -250,12 +232,10 @@ def bearer_request(token: str | None) -> SimpleNamespace:
     Parameters
     ----------
     token : str | None
-        Value supplied for ``token``.
 
     Returns
     -------
     SimpleNamespace
-        Value produced by the helper.
     """
     return SimpleNamespace(bearerToken=token)
 
@@ -310,7 +290,7 @@ class TestTokenFunctions(TestCase):
 
 
 class _TokenCase(TestCase):
-    """Base case creating the token table on a temporary SQLite file."""
+    """Provide a base case creating the token table on a temporary SQLite file."""
 
     tokens_config: ClassVar[dict[str, Any]] = {}
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise logging configuration."""
+
 from datetime import time
 from typing import Self
 from config.logging import BootstrapLogging
@@ -18,6 +20,8 @@ from tests.foundation.config.test_environment import ConfigurationTestCase
 
 
 class TestLoggingConfiguration(ConfigurationTestCase):
+    """Test logging configuration."""
+
     def testQueueCapacityIsExplicitAndValidatedInBothLayers(self: Self) -> None:
         """Read queue capacity lazily and reject invalid admission limits.
 

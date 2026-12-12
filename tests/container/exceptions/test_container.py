@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.exceptions.container``."""
+
 from __future__ import annotations
 from orionis.container.exceptions.container import CircularDependencyException
 from orionis.test import TestCase
@@ -8,6 +10,8 @@ _MESSAGE = "A -> B -> A"
 
 
 class TestCircularDependencyException(TestCase):
+    """Test ``CircularDependencyException``."""
+
     def testInheritsFromTheBuiltinException(self) -> None:
         """
         Derive from Exception so generic handlers can still catch it.

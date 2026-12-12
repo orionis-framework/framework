@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.support.inspirational.inspire``."""
+
 from orionis.support.inspirational.inspire import Inspire
 from orionis.support.inspirational.quotes import INSPIRATIONAL_QUOTES
 from orionis.test import TestCase
@@ -16,6 +18,8 @@ _VALID_CUSTOM_QUOTES = [
 
 
 class TestInspireInit(TestCase):
+    """Test inspire init."""
+
     def testDefaultConstructionSucceeds(self) -> None:
         """
         Test that Inspire can be instantiated with no arguments.
@@ -163,7 +167,7 @@ class TestInspireInit(TestCase):
 
 
 class TestInspireRandom(TestCase):
-    """Tests for the Inspire.random method."""
+    """Test the Inspire.random method."""
 
     def testRandomReturnsDict(self) -> None:
         """

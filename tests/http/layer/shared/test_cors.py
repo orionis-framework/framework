@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.shared.cors``."""
+
 from orionis.environment import Env
 from orionis.http.layer.shared.cors import CORSException, CORSMiddleware
 from orionis.http.responses import Response
@@ -190,14 +192,11 @@ class TestCORSLifecycle(TestCase):
             Parameters
             ----------
             _middleware : CORSMiddleware
-                Value supplied for ``_middleware``.
             origin : str
-                Value supplied for ``origin``.
 
             Returns
             -------
             bool
-                Value produced by the helper.
             """
             origins.append(origin)
             return True

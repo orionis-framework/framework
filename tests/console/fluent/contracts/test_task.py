@@ -1,5 +1,7 @@
 # ruff: noqa: ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.fluent.contracts.task``."""
+
 import inspect
 from abc import ABC
 from orionis.console.fluent.contracts.task import ITask
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestITaskContract(TestCase):
+    """Test i task contract."""
+
     def testITaskInheritsFromABC(self):
         """Test that ITask inherits from ABC.
 
@@ -47,7 +51,8 @@ class TestITaskContract(TestCase):
         """
 
         class IncompleteTask(ITask):
-            pass
+            """Derive ``IncompleteTask`` from ``ITask``."""
+
 
         with self.assertRaises(TypeError):
             IncompleteTask()

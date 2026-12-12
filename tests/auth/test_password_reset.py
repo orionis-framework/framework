@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``PasswordReset``."""
+
 import asyncio
 import tempfile
 import time
@@ -8,8 +10,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlsplit
-from jinja2 import Environment, FileSystemLoader
-from markupsafe import Markup
+from jinja2 import DictLoader, Environment
 from orionis.auth.guards.session_guard import SessionGuard
 from orionis.auth.identity.provider import ModelIdentityProvider
 from orionis.auth.middleware import AuthenticateSessionMiddleware, GuestMiddleware
@@ -35,7 +36,10 @@ from orionis.schemas.exceptions.validation import ValidationException
 from orionis.schemas.validator import Schema as Validator
 from orionis.session.session import Session
 from orionis.test import TestCase
+from orionis.view.engine import Jinja2Engine
 from orionis.view.extensions.csrf import CsrfExtension
+from orionis.view.factory import ViewFactory
+from orionis.view.globals.csrf import _global_csrf_field
 from tests.auth.test_identity_and_session import (
     Account,
     accounts_table,
@@ -97,7 +101,7 @@ class TestPasswordReset(TestCase):
         )
 
     async def testStoresOnlyDigestAndDoesNotChangePassword(self) -> None:
-        """Issuance must not change the account or store a bearer credential.
+        """Issue a credential without changing the account or storing its bearer secret.
 
         Returns
         -------
@@ -117,7 +121,7 @@ class TestPasswordReset(TestCase):
         self.assertTrue(await self.broker.valid(self.user.email, token))
 
     async def testUnknownEmailDoesNotCreateAToken(self) -> None:
-        """Unknown addresses do not grow the reset store.
+        """Verify that unknown addresses do not grow the reset store.
 
         Returns
         -------
@@ -128,7 +132,7 @@ class TestPasswordReset(TestCase):
         self.assertEqual(await self.db.table("password_reset_tokens").count(), 0)
 
     async def testCooldownAndReplacementInvalidatePreviousLink(self) -> None:
-        """Resends are throttled and only the newest link remains usable.
+        """Verify that resends are throttled and only the newest link remains usable.
 
         Returns
         -------
@@ -147,7 +151,7 @@ class TestPasswordReset(TestCase):
         self.assertTrue(await self.broker.valid(self.user.email, replacement))
 
     async def testConcurrentIssueCreatesExactlyOneCredential(self) -> None:
-        """The primary key arbitrates first requests across separate tasks.
+        """Verify that the primary key arbitrates first requests across separate tasks.
 
         Returns
         -------
@@ -161,7 +165,7 @@ class TestPasswordReset(TestCase):
         self.assertEqual(await self.db.table("password_reset_tokens").count(), 1)
 
     async def testExpiredTamperedAndWrongAccountLinksAreRejected(self) -> None:
-        """A token is bound to its recipient and expires at the boundary.
+        """Verify that a token is bound to its recipient and expires at the boundary.
 
         Returns
         -------
@@ -186,7 +190,7 @@ class TestPasswordReset(TestCase):
         )
 
     async def testResetHashesPasswordRevokesTokensAndSessions(self) -> None:
-        """A successful reset requires fresh login and invalidates old access.
+        """Require fresh login and invalidate old access after a password reset.
 
         Returns
         -------
@@ -215,7 +219,7 @@ class TestPasswordReset(TestCase):
         self.assertIsNone(await self.broker.issue(self.user.email))
 
     async def testConcurrentConsumptionHasOneWinner(self) -> None:
-        """One credential can commit exactly one update across concurrent tasks.
+        """Allow one concurrent update per reset credential.
 
         Returns
         -------
@@ -232,7 +236,7 @@ class TestPasswordReset(TestCase):
         self.assertEqual(sum(result is not None for result in results), 1)
 
     async def testTransactionFailureRestoresPasswordAndToken(self) -> None:
-        """A failure after the password write must roll back both mutations.
+        """Verify that a failure after the password write must roll back both mutations.
 
         Returns
         -------
@@ -256,7 +260,7 @@ class TestPasswordReset(TestCase):
         )
 
     async def testIndependentPasswordChangeInvalidatesTheLink(self) -> None:
-        """A link must not survive a password change through another flow.
+        """Verify that a link must not survive a password change through another flow.
 
         Returns
         -------
@@ -276,7 +280,7 @@ class TestPasswordReset(TestCase):
         self.assertFalse(await self.broker.valid(self.user.email, token))
 
     async def testDeletedAccountCannotTransferLinkToReplacement(self) -> None:
-        """Reusing an email address must not transfer a previous reset grant.
+        """Keep an old reset grant from following a reassigned email address.
 
         Returns
         -------
@@ -295,7 +299,7 @@ class TestPasswordReset(TestCase):
         self.assertFalse(await self.broker.valid(self.user.email, token))
 
     async def testLegacySessionWithoutPasswordFingerprintIsRejected(self) -> None:
-        """Pre-upgrade sessions must log in again rather than evade revocation.
+        """Require fresh login for sessions created before revocation support.
 
         Returns
         -------
@@ -313,7 +317,7 @@ class TestPasswordResetValidation(TestCase):
     """Enforce credential policy and trusted link configuration."""
 
     async def testRejectsWeakMismatchedAndOversizedPasswords(self) -> None:
-        """Schema validation includes inherited email rules and confirmation.
+        """Validate inherited email rules and password confirmation.
 
         Returns
         -------
@@ -363,7 +367,6 @@ class _View:
         Parameters
         ----------
         context : dict
-            Value supplied for ``context``.
 
         Returns
         -------
@@ -379,12 +382,10 @@ class _View:
         Parameters
         ----------
         errors : object
-            Value supplied for ``errors``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         self.errors = errors
         return self
@@ -395,7 +396,6 @@ class _View:
         Returns
         -------
         Generator[object, None, HTMLResponse]
-            Value produced by the helper.
         """
 
         async def render() -> HTMLResponse:
@@ -404,7 +404,6 @@ class _View:
             Returns
             -------
             object
-                Value produced by the helper.
             """
             return HTMLResponse("form")
 
@@ -415,7 +414,7 @@ class TestPasswordResetController(TestCase):
     """Test browser responses and mail construction without sending email."""
 
     async def testMailUsesRequestBaseUrlAndEncodedRecipient(self) -> None:
-        """Mail uses the request origin and encodes the recipient.
+        """Build the mail link from the request origin and encode the recipient.
 
         Returns
         -------
@@ -440,6 +439,7 @@ class TestPasswordResetController(TestCase):
             )
         mail.to.assert_called_once_with(email)
         content = pending.send.call_args.args[0]
+        self.assertEqual(content.view, "emails.reset-password")
         parsed = urlsplit(content.data["reset_url"])
         self.assertEqual(parsed.netloc, "192.168.1.20:8000")
         self.assertEqual(parsed.path, "/base/reset-password")
@@ -447,7 +447,7 @@ class TestPasswordResetController(TestCase):
         self.assertEqual(content.data["expires_minutes"], 60)
 
     async def testMailFailureUsesTheCentralHandlerOnce(self) -> None:
-        """BackgroundTask observes delivery errors without duplicate local logs.
+        """Report delivery errors through BackgroundTask exactly once.
 
         Returns
         -------
@@ -484,7 +484,7 @@ class TestPasswordResetController(TestCase):
         log.info.assert_not_called()
 
     async def testSuccessRedirectsToLoginAndQueuesNotification(self) -> None:
-        """Successful reset does not establish an authenticated session.
+        """Verify that successful reset does not establish an authenticated session.
 
         Returns
         -------
@@ -515,7 +515,7 @@ class TestPasswordResetController(TestCase):
         self.assertNotIn("token", str(result.getFlashData()))
 
     async def testReceiptIsIdenticalAndLookupRunsAfterResponse(self) -> None:
-        """Known and unknown emails follow the same immediate response path.
+        """Verify that known and unknown emails follow the same immediate response path.
 
         Returns
         -------
@@ -545,7 +545,7 @@ class TestPasswordResetController(TestCase):
         broker.issue.assert_awaited_once()
 
     async def testInvalidLinkRendersWithoutEchoingSecrets(self) -> None:
-        """An invalid link gets a safe form state and private response headers.
+        """Render a safe form and private response headers for an invalid link.
 
         Returns
         -------
@@ -573,7 +573,7 @@ class TestPasswordResetController(TestCase):
         )
 
     async def testValidationFailureNeverConsumesOrFlashesPassword(self) -> None:
-        """Passwords stay out of context and flash data when confirmation fails.
+        """Omit passwords from context and flash data after confirmation fails.
 
         Returns
         -------
@@ -634,14 +634,11 @@ class TestPasswordResetWeb(TestCase):
             Parameters
             ----------
             app : object
-                Value supplied for ``app``.
             concrete : object
-                Value supplied for ``concrete``.
 
             Returns
             -------
             object
-                Value produced by the helper.
             """
             if concrete in (GuestMiddleware, AuthenticateSessionMiddleware):
                 return _IdentityMiddlewareDouble()
@@ -657,50 +654,49 @@ class TestPasswordResetWeb(TestCase):
             self.assertIsInstance(catch.handled[-1], CSRFTokenMismatchException)
 
     async def testTemplatesRenderWithEscapingAndCsrf(self) -> None:
-        """Real forms escape attributes, include CSRF and leave passwords empty.
+        """Render reset links and CSRF fields through the controller's view factory.
 
         Returns
         -------
         None
-            No return value.
         """
         environment = Environment(
-            loader=FileSystemLoader("resources/views"),
+            loader=DictLoader({
+                "auth/forgot-password.html": "{% csrf %}",
+                "auth/reset-password.html": (
+                    "{% csrf %}{% if valid %}"
+                    '<input name="email" value="{{ email }}">'
+                    '<input name="token" value="{{ token }}">{% endif %}'
+                ),
+            }),
             extensions=[CsrfExtension],
             autoescape=True,
             enable_async=True,
         )
-        environment.globals.update(
-            {
-                "__": lambda message, **_: message,
-                "config": lambda _: "Orionis",
-                "url": lambda path: path,
-                "asset": lambda path: "/" + path,
-                "route": lambda _: "/reset-password",
-                "old": lambda _: "",
-                "flash": lambda _: None,
-                "csrf_token": lambda: "csrf-test",
-                "csrf_field": lambda: Markup('<input name="_csrf" value="csrf-test">'),
-                "errors": SimpleNamespace(any=lambda: False, has=lambda _: False),
-            },
+        app = SimpleNamespace(
+            config=lambda _: None,
+            make=AsyncMock(return_value={"_csrf_token": "csrf-test"}),
         )
-        template = environment.get_template("auth/reset-password.html")
-        html = await template.render_async(
-            valid=True,
-            email='ada"@example.com',
-            token="x" * 43,
+        environment.globals["csrf_field"] = _global_csrf_field(app)
+        views = ViewFactory(
+            Jinja2Engine(SimpleNamespace(getJinjaEnvironment=lambda: environment)),
         )
-        self.assertIn('name="_csrf"', html)
-        self.assertIn("ada&#34;@example.com", html)
-        self.assertIn('autocomplete="new-password"', html)
-        invalid = await template.render_async(valid=False, email="", token="")
-        self.assertNotIn('name="token"', invalid)
-        await environment.get_template("auth/forgot-password.html").render_async()
-        mail = await environment.get_template(
-            "emails/reset-password.html",
-        ).render_async(
-            user_name="Ada",
-            reset_url="https://trusted.example.com/?token=x",
-            expires_minutes=60,
+        token = "x" * 43
+        request = SimpleNamespace(
+            queryParams={"email": 'ada"@example.com', "token": token},
         )
-        self.assertIn("https://trusted.example.com/?token=x", mail)
+        controller = ForgotPasswordController()
+        broker = SimpleNamespace(valid=AsyncMock(return_value=True))
+        with patch("orionis.http.factory.ResponseFactory.view", side_effect=views.make):
+            forgot = await controller.index()
+            valid = await controller.showResetForm(request, broker)
+            broker.valid.return_value = False
+            invalid = await controller.showResetForm(request, broker)
+
+        csrf = b'name="_csrf" value="csrf-test"'
+        self.assertIn(csrf, forgot.getBody())
+        self.assertIn(csrf, valid.getBody())
+        self.assertIn(b"ada&#34;@example.com", valid.getBody())
+        self.assertIn(token.encode(), valid.getBody())
+        self.assertNotIn(token.encode(), invalid.getBody())
+        self.assertNotIn(b'name="email"', invalid.getBody())

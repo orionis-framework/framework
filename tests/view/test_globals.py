@@ -5,12 +5,11 @@
 
 import asyncio
 import sys
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pendulum
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import DictLoader, Environment, StrictUndefined
 from markupsafe import Markup, escape
 
 from orionis.auth import Authenticatable
@@ -22,7 +21,6 @@ from orionis.support.facades import Auth
 from orionis.support.facades.datetime import DateTime
 from orionis.test import TestCase
 from orionis.view import globals as view_globals
-from orionis.view.extensions import CsrfExtension
 from orionis.view.globals import (
     _global_app,
     _global_auth,
@@ -622,11 +620,10 @@ class TestGlobalAuth(TestCase):
         None
             No return value.
         """
-        self._environment = Environment(enable_async=True, autoescape=True)
-        self._environment.globals["auth"] = _global_auth()
-        self._template_path = (
-            Path(__file__).resolve().parents[2] / "resources" / "views"
+        self._environment = Environment(
+            enable_async=True, autoescape=True, undefined=StrictUndefined,
         )
+        self._environment.globals["auth"] = _global_auth()
 
     @staticmethod
     async def _renderForIdentity(
@@ -735,47 +732,26 @@ class TestGlobalAuth(TestCase):
         )
 
     async def testRendersAuthenticatedLayoutsWithoutControllerContext(self) -> None:
-        """Render the application pages using authentication from their layout.
+        """Resolve the scoped user inside an inherited layout and its include.
 
         Returns
         -------
         None
-            No return value.
         """
-        environment = Environment(
-            loader=FileSystemLoader(str(self._template_path)),
-            extensions=[CsrfExtension],
-            enable_async=True,
-            autoescape=True,
-            undefined=StrictUndefined,
-        )
-        environment.globals.update(
-            {
-                "auth": _global_auth(),
-                "__": str,
-                "config": {"app.locale": "en", "app.name": "Orionis"}.get,
-                "framework_version": _global_framework_version(),
-                "asset": lambda path: f"/assets/{path}",
-                "route": lambda name: f"/{name}",
-                "csrf_token": lambda: "test-csrf-value",
-                "csrf_field": Markup,
-            },
-        )
-        identity = _AuthIdentity("Template User", "template@example.test")
-        pages = [
-            await self._renderForIdentity(environment.get_template(path), identity)
-            for path in (
-                "home/index.html",
-                "admin/roles/index.html",
-                "admin/users/index.html",
-            )
-        ]
-        for page in pages:
-            self.assertIn(
-                "<strong>Template User</strong><span>template@example.test</span>",
-                page,
-            )
-        self.assertIn("Welcome back, Template User.", pages[0])
+        self._environment.loader = DictLoader({
+            "layout.html": (
+                "{% include 'identity.html' %}|{% block content %}{% endblock %}"
+            ),
+            "identity.html": "{{ auth().user().email }}",
+            "page.html": (
+                "{% extends 'layout.html' %}"
+                "{% block content %}{{ auth().user().name }}{% endblock %}"
+            ),
+        })
+        page = self._environment.get_template("page.html")
+        identity = _AuthIdentity("Template <User>", "template@example.test")
+        rendered = await self._renderForIdentity(page, identity)
+        self.assertEqual(rendered, "template@example.test|Template &lt;User&gt;")
 
 
 class TestHelpersPackage(TestCase):

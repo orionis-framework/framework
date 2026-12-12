@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.payload.media_types``."""
+
 from orionis.http.payload.media_types import MediaTypeRegistry
 from orionis.http.payload.parsers import parse_json, parse_text
 from orionis.test import TestCase

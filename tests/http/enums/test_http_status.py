@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``HTTPStatus``."""
+
 from orionis.http.enums.status import HTTPStatus
 from orionis.test import TestCase
 
 
 class TestHTTPStatus(TestCase):
-    """Unit tests for the HTTPStatus enumeration."""
+    """Test the HTTPStatus enumeration."""
 
     def testInformationalCodes(self) -> None:
         """Confirm that 1xx informational codes have correct integer values.

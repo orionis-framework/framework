@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application readiness."""
+
 import asyncio
 from collections import deque
 from pathlib import Path
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class _HeadlessApplication(Application):
+    """Implement ``Application`` with ``create``."""
+
     def create(self) -> Application:
         """Register a controlled configuration stage without global services.
 
@@ -21,6 +25,8 @@ class _HeadlessApplication(Application):
 
 
 class _BootProvider:
+    """Provide ``boot`` on the ``_BootProvider`` fixture."""
+
     __slots__ = ("calls", "entered", "failure", "release")
 
     def __init__(self) -> None:
@@ -70,6 +76,8 @@ def make_application() -> _HeadlessApplication:
 
 
 class TestApplicationReadiness(TestCase):
+    """Test application readiness."""
+
     async def testHeadlessBootCreatesAndAwaitsProviders(self) -> None:
         """Publish provider readiness only after asynchronous startup finishes.
 

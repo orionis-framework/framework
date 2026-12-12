@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S102, S603, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise bootstrap commands."""
+
 from __future__ import annotations
 import ast
 import os
@@ -980,18 +982,16 @@ class TestBootstrapCommands(TestCase):
                     return stream
 
                 def write_partial(content: str) -> None:
-                    """
-                    Persist a prefix before simulating an exhausted filesystem.
+                    """Persist a prefix before simulating an exhausted filesystem.
 
                     Parameters
                     ----------
                     content : str
                         Generated route source to partially persist.
 
-                    Returns
-                    -------
-                    None
-                        Raise the simulated failure after persisting a prefix.
+                    Raises
+                    ------
+                    OSError
                     """
                     # Persist enough data to verify cleanup after a real partial write.
                     stream.write(content[:12])
@@ -1068,21 +1068,18 @@ class TestBootstrapCommands(TestCase):
                 ast.parse(route.read_text(encoding="utf-8"))
             self.assertFalse((root / "routes").exists())
 
-    def testReactorExecutesBootstrapAndListsAllSevenCommands(self) -> None:
+    def testCliExecutesBootstrapAndListsItsCommands(self) -> None:
         """
-        Run the unmodified Reactor entry point against an actual slim project.
+        Run the packaged CLI against a slim application without a Reactor script.
 
         Returns
         -------
         None
             Complete the assertions without returning a value.
         """
-        # Run Reactor in a separate process with the temporary project root.
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             _, bootstrap = _project(root)
-            reactor = root / "reactor"
-            reactor.write_bytes((_ROOT / "reactor").read_bytes())
             environment = {
                 **os.environ,
                 "PYTHONPATH": str(_ROOT),
@@ -1092,7 +1089,7 @@ class TestBootstrapCommands(TestCase):
             }
             for command in ("bootstrap:console", "bootstrap:console", "list"):
                 result = subprocess.run(
-                    [sys.executable, "-B", str(reactor), command],
+                    [sys.executable, "-B", "-m", "orionis.console.cli", command],
                     cwd=root,
                     env=environment,
                     capture_output=True,

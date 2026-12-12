@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise HTTP debug dumper."""
+
 from __future__ import annotations
 import asyncio
 import inspect
@@ -54,8 +56,7 @@ class _UnexpectedCall:
     calls: int = 0
 
     def __call__(self, *_args: object, **_kwargs: object) -> Never:
-        """
-        Count an unexpected invocation before raising its assertion failure.
+        """Count an unexpected invocation before raising its assertion failure.
 
         Parameters
         ----------
@@ -63,6 +64,11 @@ class _UnexpectedCall:
             Unused positional arguments supplied by the caller.
         **_kwargs : object
             Unused keyword arguments supplied by the caller.
+
+        Returns
+        -------
+        Never
+
 
         Raises
         ------
@@ -74,18 +80,12 @@ class _UnexpectedCall:
 
 
 def _dump_path(path: str) -> Response:
-    """
-    Interrupt HTTP dispatch with a dump containing the request path.
+    """Interrupt HTTP dispatch with a dump containing the request path.
 
     Parameters
     ----------
     path : str
         Request path used as the request-local isolation marker.
-
-    Returns
-    -------
-    Response
-        Never returned because dumping must interrupt the handler.
 
     Raises
     ------
@@ -190,13 +190,7 @@ class _DumpController:
         return Response(content="continued")
 
     def showFrozen(self) -> Response:
-        """
-        Capture a dump snapshot before ``finally`` mutates the input.
-
-        Returns
-        -------
-        Response
-            Never returned because dumping interrupts the action.
+        """Capture a dump snapshot before ``finally`` mutates the input.
 
         Raises
         ------
@@ -764,8 +758,7 @@ class TestHttpDebugDumper(TestCase):
         kernel, _app, catch = await self._boot()
 
         def fail_render(*_args: object, **_kwargs: object) -> Never:
-            """
-            Fail HTML fragment rendering with the expected error.
+            """Fail HTML fragment rendering with the expected error.
 
             Parameters
             ----------
@@ -773,6 +766,11 @@ class TestHttpDebugDumper(TestCase):
                 Unused positional arguments supplied by the renderer.
             **_kwargs : object
                 Unused keyword arguments supplied by the renderer.
+
+            Returns
+            -------
+            Never
+
 
             Raises
             ------
@@ -832,8 +830,7 @@ class TestHttpDebugDumper(TestCase):
         kernel, _app, catch = await self._boot()
 
         async def fail_page(*_args: object, **_kwargs: object) -> Never:
-            """
-            Fail asynchronous dump-page rendering with the expected error.
+            """Fail asynchronous dump-page rendering with the expected error.
 
             Parameters
             ----------
@@ -841,6 +838,11 @@ class TestHttpDebugDumper(TestCase):
                 Unused positional arguments supplied by the renderer.
             **_kwargs : object
                 Unused keyword arguments supplied by the renderer.
+
+            Returns
+            -------
+            Never
+
 
             Raises
             ------

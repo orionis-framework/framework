@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.commands.support.clear_logs``."""
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -30,6 +32,10 @@ class _Application:
             Application root used to resolve relative channel paths.
         channels : dict[str, dict[str, str]] | None, optional
             Channel paths declared by the application.
+
+        Returns
+        -------
+        None
         """
         self.logs_path = logs_path
         self.basePath = base_path or logs_path.parent
@@ -213,6 +219,11 @@ class TestClearLogsCommand(TestCase):
                 **kwargs : object
                     Keyword arguments for ``Path.unlink``.
 
+                Returns
+                -------
+                None
+
+
                 Raises
                 ------
                 PermissionError
@@ -270,6 +281,10 @@ class TestClearLogsCommand(TestCase):
                     Positional arguments for ``Path.unlink``.
                 **kwargs : object
                     Keyword arguments for ``Path.unlink``.
+
+                Returns
+                -------
+                None
                 """
                 if path == log:
                     removed.append(path)

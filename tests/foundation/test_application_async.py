@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, PLR2004, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application async."""
+
 from __future__ import annotations
 import asyncio
 from contextlib import suppress
@@ -407,8 +409,7 @@ class TestApplicationAsync(TestCase):
         self.assertTrue(channel.cleaned.is_set())
 
     async def testAsgiLimitsReadAheadForUnreadBodies(self) -> None:
-        """
-        Bound unread body buffering to the queue capacity and a pending message.
+        """Bound unread body buffering to the queue capacity and a pending message.
 
         Returns
         -------
@@ -536,13 +537,7 @@ class TestApplicationAsync(TestCase):
         application._Application__kernel_http_asgi = handler.run
 
         async def receive() -> dict:
-            """
-            Fail after the HTTP kernel starts processing.
-
-            Returns
-            -------
-            dict
-                No message is returned.
+            """Fail after the HTTP kernel starts processing.
 
             Raises
             ------
@@ -571,18 +566,12 @@ class TestApplicationAsync(TestCase):
         channel = _ReceiveChannel()
 
         async def fail_after_receive(*_args: object) -> None:
-            """
-            Fail after the receive monitor begins waiting for server messages.
+            """Fail after the receive monitor begins waiting for server messages.
 
             Parameters
             ----------
             *_args : object
                 Ignored ASGI kernel arguments.
-
-            Returns
-            -------
-            None
-                No result is returned.
 
             Raises
             ------
@@ -797,13 +786,7 @@ class TestApplicationAsync(TestCase):
         application._Application__kernel_http_rsgi = handler.run
 
         def disconnect() -> None:
-            """
-            Raise a protocol error before returning an awaitable.
-
-            Returns
-            -------
-            None
-                No awaitable is returned.
+            """Raise a protocol error before returning an awaitable.
 
             Raises
             ------

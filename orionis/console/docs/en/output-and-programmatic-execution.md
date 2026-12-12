@@ -8,14 +8,14 @@ the running process.
 
 | Entry point | Scope and result |
 | --- | --- |
-| `python -B reactor …` or installed `orionis …` | Load the application's `bootstrap.app`, run the CLI lifecycle and report a process exit status. The installed launcher uses the working directory. |
+| `orionis <signature>` | Load the application’s `bootstrap.app` from the working directory, run the CLI lifecycle and report a process exit status. |
 | `await app.handleCommand(args)` | Run the application's CLI startup and shutdown hooks around dispatch. The kernel can remove a leading launcher token and leading interpreter flags from the supplied list. Pass a fresh list if you need to keep the original. An empty list or top-level help dispatches `list`. |
 | `await Reactor.call(signature, args=None)` | Dispatch inside the booted process with an isolated failure operation and a console-marked dependency scope. The signature and argument tokens are separate. It runs the command without another CLI startup/shutdown cycle. |
 | `await app.invoke(fn, *args, **kwargs)` or `await app.call(instance, method_name, *args, **kwargs)` | Use ordinary dependency injection and return the actual service result. These calls do not perform CLI parsing or status normalization. |
 
 The kernel recognizes a leading `reactor` token by its path stem, including
 `reactor.py`. Names such as `app:reactor-status` remain command signatures.
-Both CLI launchers must be used from the application root.
+When selecting a specific Python interpreter, use `python -B -m orionis.console.cli <signature>` from the application root.
 [CLI entry point](../../cli.py) · [CLI kernel](../../kernel.py) · [Dependency injection](../../../container/docs/en/README.md)
 
 With a booted application and `app:greet` registered, call it with the same

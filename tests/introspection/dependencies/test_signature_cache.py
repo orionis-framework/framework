@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use a nonstandard receiver name to verify binding instead of name guessing.
 
+"""Verify the lifetime and invalidation of cached signatures."""
+
 import gc
 import inspect
 import weakref
@@ -73,7 +75,12 @@ class TestSignatureCache(TestCase):
     """Exercise cached dependency signatures across request-owned instances."""
 
     def setUp(self) -> None:
-        """Isolate global signature entries and release them after every case."""
+        """Isolate global signature entries and release them after every case.
+
+        Returns
+        -------
+        None
+        """
         for cache in (_get_signature, _get_resolved_signature):
             cache.cache_clear()
             self.addCleanup(cache.cache_clear)

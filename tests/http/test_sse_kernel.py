@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise sse kernel."""
+
 import asyncio
 from contextlib import suppress
 from typing import TYPE_CHECKING, ClassVar, Self
@@ -252,6 +254,8 @@ class _SSEApp(_StubApp):
         super().__init__(original.builds, original.config_data)
 
         class _SSEContainer(Container):
+            """Derive ``_SSEContainer`` from ``Container``."""
+
             _instances: ClassVar[dict] = {}
 
         self.container = _SSEContainer()

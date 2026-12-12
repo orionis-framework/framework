@@ -1,21 +1,31 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise shared ci runner."""
+
 import contextlib
 import importlib.util
 import io
 import os
 from pathlib import Path
+from shutil import copyfile, copytree, ignore_patterns
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from typing import TYPE_CHECKING
 from unittest import skipUnless
 from unittest.mock import patch
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from types import ModuleType
+
+_CLI_EXECUTABLE = Path(sysconfig.get_path("scripts")) / (
+    "orionis.exe" if sys.platform == "win32" else "orionis"
+)
+"""Locate the console script installed for the active Python interpreter."""
 
 
 def _load_runner() -> ModuleType:
@@ -112,6 +122,10 @@ class TestSharedCiRunner(TestCase):
         ----------
         path : str
             Relative fixture file path.
+
+        Returns
+        -------
+        None
         """
         target = self.repo / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -204,6 +218,69 @@ class TestSharedCiRunner(TestCase):
         """
         self.assertEqual(self.runner.discover_suites(self.repo), [])
 
+    def testFrameworkLauncherIsolatesApplicationAndPrivateSuite(self) -> None:
+        """Run repository tests independently of local application files.
+
+        Returns
+        -------
+        None
+            Verify native discovery and injection against a temporary app.
+        """
+        source = Path(__file__).resolve().parents[2]
+        self._createFile("tests/__init__.py")
+        self._createFile("tests/real_database/test_private.py")
+        (self.repo / "tests/real_database/test_private.py").write_text(
+            "raise RuntimeError('private suite was imported')", encoding="utf-8",
+        )
+        copytree(
+            source / "orionis", self.repo / "orionis",
+            ignore=ignore_patterns("__pycache__"),
+        )
+        copyfile(source / "pyproject.toml", self.repo / "pyproject.toml")
+        helper = "tests/framework_cli.py"
+        copyfile(source / helper, self.repo / helper)
+        self._createFile("resources/lang/es.json")
+        (self.repo / "resources/lang/es.json").write_text(
+            '{"checkout sentinel": "unexpected application catalog"}', encoding="utf-8",
+        )
+        (self.repo / "tests/test_probe.py").write_text(
+            "from pathlib import Path\n"
+            "from orionis import IApplication\n"
+            "from orionis.support.facades.lang import Lang\n"
+            "from orionis.test import TestCase\n"
+            "class TestIsolation(TestCase):\n"
+            "    def testRoot(self, app: IApplication) -> None:\n"
+            "        self.assertNotEqual(app.basePath, Path.cwd())\n"
+            "        self.assertEqual(app.config('app.env'), 'testing')\n"
+            "        self.assertEqual(Lang.get('checkout sentinel', locale='es'), "
+            "'checkout sentinel')\n",
+            encoding="utf-8",
+        )
+        self._createFile("bootstrap/app.py")
+        self._createFile("app/providers/local.py")
+        for relative in ("bootstrap/app.py", "app/providers/local.py"):
+            (self.repo / relative).write_text(
+                "raise RuntimeError('local application file was imported')",
+                encoding="utf-8",
+            )
+        (self.repo / ".env").write_text("APP_KEY=invalid\n", encoding="utf-8")
+        environment = checkout_environment()
+        environment["PYTHONPATH"] = os.pathsep.join((
+            str(self.repo), environment["PYTHONPATH"],
+        ))
+        environment["PYTHONIOENCODING"] = "utf-8"
+        for command in ("test", "tests"):
+            with self.subTest(command=command):
+                outcome = subprocess.run(  # noqa: S603 - use the active installation
+                    [str(_CLI_EXECUTABLE), command, "--verbosity=0", "--no-panel"],
+                    cwd=self.repo,
+                    env=environment,
+                    capture_output=True, check=False, encoding="utf-8", timeout=60,
+                )
+                self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
+        for name in ("database", "routes", "storage"):
+            self.assertFalse((self.repo / name).exists())
+
     def testDiscoveryExcludesOnlyTheLocalRealDatabaseDirectory(self) -> None:
         """
         Exclude local tests while preserving similarly named public paths.
@@ -245,7 +322,12 @@ class TestSharedCiRunner(TestCase):
         self.assertEqual(self.runner.discover_suites(self.repo), [])
 
     def testDiscoveryPrunesLocalDatabaseDirectoryBeforeTraversal(self) -> None:
-        """Avoid reading excluded directories during suite discovery."""
+        """Avoid reading excluded directories during suite discovery.
+
+        Returns
+        -------
+        None
+        """
         self._createFile("tests/alpha/test_public.py")
         excluded = self.repo / "tests" / "real_database"
         excluded.mkdir()
@@ -274,7 +356,12 @@ class TestSharedCiRunner(TestCase):
         self.assertEqual([suite.directory for suite in suites], ["tests/alpha"])
 
     def testDiscoveryPropagatesUnreadableSuiteErrors(self) -> None:
-        """Reject incomplete discovery when an allowed suite cannot be read."""
+        """Reject incomplete discovery when an allowed suite cannot be read.
+
+        Returns
+        -------
+        None
+        """
         self._createFile("tests/alpha/test_public.py")
         blocked = self.repo / "tests" / "alpha"
         scandir = os.scandir
@@ -340,7 +427,12 @@ class TestSharedCiRunner(TestCase):
             self.assertIn("--fail-fast=0", command)
 
     def testTemporaryDirectoryIsInheritedWithoutChangingTheCaller(self) -> None:
-        """Pass the chosen temporary path to every child without global changes."""
+        """Pass the chosen temporary path to every child without global changes.
+
+        Returns
+        -------
+        None
+        """
         temporary = self.repo / "Temporary files ñ"
         with (
             patch.dict(os.environ, {
@@ -368,7 +460,12 @@ class TestSharedCiRunner(TestCase):
 
     @skipUnless(sys.platform == "win32", "Requires Windows path aliases")
     def testWindowsTemporaryProfileUsesAnAliasWithSpacesAndUnicode(self) -> None:
-        """Exercise the real Windows alias and clean the owned tree afterward."""
+        """Exercise the real Windows alias and clean the owned tree afterward.
+
+        Returns
+        -------
+        None
+        """
         with (
             contextlib.redirect_stdout(self.output),
             self.runner._windows_temp_directory(enabled=True) as temporary,
@@ -385,7 +482,12 @@ class TestSharedCiRunner(TestCase):
 
     @skipUnless(sys.platform == "win32", "Requires Windows directory junctions")
     def testWindowsTemporaryProfileFallsBackWhenShortNamesAreDisabled(self) -> None:
-        """Keep alias coverage on Windows volumes without 8.3 names."""
+        """Keep alias coverage on Windows volumes without 8.3 names.
+
+        Returns
+        -------
+        None
+        """
         with (
             patch.object(self.runner, "_short_path", side_effect=Path),
             contextlib.redirect_stdout(self.output),
@@ -399,7 +501,12 @@ class TestSharedCiRunner(TestCase):
 
     @skipUnless(sys.platform == "win32", "Requires Windows directory junctions")
     def testWindowsTemporaryProfileCleansJunctionAfterFailure(self) -> None:
-        """Clean the alias and its target after a test-process startup error."""
+        """Clean the alias and its target after a test-process startup error.
+
+        Returns
+        -------
+        None
+        """
         failure = OSError("controlled subprocess startup failure")
         with (
             patch.object(self.runner, "_short_path", side_effect=Path),
@@ -413,7 +520,12 @@ class TestSharedCiRunner(TestCase):
         self.assertFalse(root.exists())
 
     def testWindowsTemporaryProfileIsInactiveOnOtherPlatforms(self) -> None:
-        """Avoid Windows API calls on non-Windows test workers."""
+        """Avoid Windows API calls on non-Windows test workers.
+
+        Returns
+        -------
+        None
+        """
         with (
             patch.object(self.runner.sys, "platform", "linux"),
             patch.object(self.runner, "_short_path") as short_path,
@@ -434,7 +546,7 @@ class TestSharedCiRunner(TestCase):
         self.assertEqual(self._runSuites(), 0)
         self.assertEqual(len(self.processes.calls), 3)
         command, cwd, environment, check = self.processes.calls[0]
-        self.assertEqual(command[:4], [sys.executable, "-B", "reactor", "test"])
+        self.assertEqual(command[:2], [str(_CLI_EXECUTABLE), "tests"])
         self.assertIn("--verbosity=1", command)
         self.assertIn("--fail-fast=1", command)
         self.assertEqual(cwd, self.repo)
@@ -518,7 +630,12 @@ class TestSharedCiRunner(TestCase):
         self.assertIn("--start-dir=tests/test_example.py", root_commands[0])
 
     def testCliPassesTheWindowsTemporaryProfileToEverySuite(self) -> None:
-        """Retain the selected profile through every isolated test process."""
+        """Retain the selected profile through every isolated test process.
+
+        Returns
+        -------
+        None
+        """
         temporary = self.repo / "Temporary files ñ"
         with patch.object(
             self.runner,
@@ -534,7 +651,12 @@ class TestSharedCiRunner(TestCase):
             self.assertEqual(environment["TMPDIR"], str(temporary))
 
     def testCliReportsTemporaryProfileSetupErrors(self) -> None:
-        """Keep temporary-profile failures visible instead of skipping tests."""
+        """Keep temporary-profile failures visible instead of skipping tests.
+
+        Returns
+        -------
+        None
+        """
         with patch.object(
             self.runner,
             "_windows_temp_directory",

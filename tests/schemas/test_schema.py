@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.schema``."""
+
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, get_args, get_origin
@@ -20,58 +22,83 @@ from orionis.test import TestCase
 
 
 class _BasicSchema(Schema):
+    """Declare ``name`` and ``age`` as schema fields."""
+
     name: str
     age: int
 
 
 class _DefaultSchema(Schema):
+    """Declare ``label`` and ``count`` as schema fields."""
+
     label: str = "default"
     count: int = 0
 
 
 class _AnnotatedSchema(Schema):
+    """Declare ``score`` as a schema field."""
+
     score: Annotated[int, GreaterThan(0)]
 
 
 class _WithDocMetaSchema(Schema):
+    """Declare ``name`` as a schema field."""
+
     name: Annotated[str, Title("Full name"), Description("The person's full name.")]
 
 
 class _RuleSchema(Schema):
+    """Declare ``password`` as a schema field."""
+
     password: Annotated[str, StrongPassword()]
 
 
 class _MultiAnnotationSchema(Schema):
+    """Declare ``token`` as a schema field."""
+
     token: Annotated[str, MinLength(4), Message("Token too short.")]
 
 
 class _NestedChild(Schema):
+    """Declare ``city`` as a schema field."""
+
     city: str
 
 
 class _ParentWithNested(Schema):
+    """Declare ``child`` and ``count`` as schema fields."""
+
     child: _NestedChild
     count: int
 
 
 class _ValueSchema(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: object
 
 
 class _PlainStruct(msgspec.Struct, rename="camel", tag="location", omit_defaults=True):
+    """Declare ``_PlainStruct`` as a record with ``city_name`` and ``country_code``."""
+
     city_name: str
     country_code: str = "PE"
 
 
 class _FieldlessSchema(Schema):
-    pass
+    """Declare a schema without any fields."""
+
 
 
 class _DoubleMessageSchema(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Annotated[str, Message("First message."), Message("Second message.")]
 
 
 class TestSchemaMeta(TestCase):
+    """Test ``SchemaMeta``."""
+
     def testSchemaSubclassUsesSchemaMeta(self) -> None:
         """Confirm that Schema subclasses have SchemaMeta as their metaclass.
 
@@ -243,6 +270,8 @@ class TestSchemaMeta(TestCase):
 
 
 class TestSchemaInstantiation(TestCase):
+    """Test schema instantiation."""
+
     def testDirectInstantiationWithKeywordArguments(self) -> None:
         """Instantiate a Schema directly with keyword arguments.
 
@@ -275,6 +304,8 @@ class TestSchemaInstantiation(TestCase):
 
 
 class TestSchemaInvalidCustomRule(TestCase):
+    """Test schema invalid custom rule."""
+
     def testUnsupportedMetadataObjectRaisesTypeError(self) -> None:
         """Raise TypeError when an unsupported metadata object is used in Annotated.
 
@@ -289,15 +320,20 @@ class TestSchemaInvalidCustomRule(TestCase):
         """
 
         class _BadMeta:
-            pass
+            """Provide unsupported metadata for schema construction."""
+
 
         with self.assertRaises(TypeError):
 
             class _BadSchema(Schema):
+                """Declare ``field`` as a schema field."""
+
                 field: Annotated[str, _BadMeta()]
 
 
 class TestSchemaToDict(TestCase):
+    """Test schema to dict."""
+
     def testToDictReturnsEveryField(self) -> None:
         """Convert a schema instance into a plain dictionary.
 

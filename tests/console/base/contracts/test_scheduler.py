@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN202, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.contracts.scheduler``."""
+
 from __future__ import annotations
 import inspect
 from abc import ABC
@@ -8,6 +10,8 @@ from orionis.test import TestCase
 
 
 class TestIBaseScheduler(TestCase):
+    """Test ``IBaseScheduler``."""
+
     def testIsAbstractClass(self) -> None:
         """Verify that IBaseScheduler is an abstract class.
 
@@ -120,18 +124,18 @@ class TestIBaseScheduler(TestCase):
         with self.assertRaises(TypeError):
 
             class PartialScheduler(IBaseScheduler):
+                """Implement ``IBaseScheduler`` with ``tasks``."""
+
                 async def tasks(self, schedule):
                     """Leave task access unimplemented in the partial scheduler.
 
                     Parameters
                     ----------
                     schedule : object
-                        Value supplied for ``schedule``.
 
                     Returns
                     -------
                     None
-                        Completes the operation described above.
                     """
 
                 # Missing other abstract methods

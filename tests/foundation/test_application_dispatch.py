@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise application dispatch."""
+
 import asyncio
 from unittest.mock import patch
 from orionis.foundation.config.http.entitites.http import HTTP

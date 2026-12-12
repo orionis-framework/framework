@@ -1,6 +1,8 @@
 # ruff: noqa: PLR0913, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``DbWipeCommand``."""
+
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,6 +24,10 @@ class _ConfigApp:
         ----------
         connections : dict[str, dict[str, object]]
             Connection settings keyed by connection name.
+
+        Returns
+        -------
+        None
         """
         self._connections = connections
 

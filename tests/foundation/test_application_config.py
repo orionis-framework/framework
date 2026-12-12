@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise application configuration."""
+
 from __future__ import annotations
 import locale
 import os
@@ -241,8 +243,7 @@ class TestApplicationConfiguration(TestCase):
         self.assertEqual(app.config("app.items"), [1, 2])
 
     def testManyDistinctKeysKeepReadsAndWritesCorrect(self) -> None:
-        """
-        Bound retained lookup paths while supporting arbitrary configuration keys.
+        """Bound retained lookup paths while supporting arbitrary configuration keys.
 
         Returns
         -------

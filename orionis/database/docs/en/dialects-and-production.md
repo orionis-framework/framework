@@ -19,6 +19,11 @@ SQL Server's template sets `DB_ENCRYPT=yes` and `DB_TRUST_SERVER_CERTIFICATE=Tru
 
 ## Preview SQL and choose compatible types
 
+On SQL Server, the query builder reads the affected row count on the same
+connection immediately after each planned `UPDATE` or `DELETE`. This adds one
+round trip and returns the count for the target statement even with
+`SET NOCOUNT ON` or an `AFTER` trigger that modifies other rows.
+
 `Connection.toSql(plan)` renders a SELECT with the configured dialect and prefix without opening a connection. Query builders also expose `toSql()`. Use the default `literal_binds=False` for diagnostics. `literal_binds=True` can expose bound values and fails for values whose types lack a literal renderer.
 
 ```python

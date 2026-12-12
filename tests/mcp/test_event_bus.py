@@ -1,5 +1,7 @@
 # ruff: noqa: ANN201, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify event delivery and listener cleanup."""
+
 import asyncio
 from orionis.mcp.protocol.requests import SubscriptionFilter
 from orionis.mcp.subscriptions.event_bus import InMemoryMcpEventBus
@@ -10,7 +12,7 @@ _RESOURCE = "notifications/resources/updated"
 
 
 class TestEventBus(TestCase):
-    """No listener or producer task survives its request."""
+    """Verify that listeners and producers are released with their requests."""
 
     async def testFilterAndCoalescing(self):
         """Coalesce duplicates and ignore events outside the explicit filter.
@@ -18,7 +20,6 @@ class TestEventBus(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bus = InMemoryMcpEventBus(buffer_size=1)
         stream = bus.listen(type(self), SubscriptionFilter(toolsListChanged=True))
@@ -30,12 +31,11 @@ class TestEventBus(TestCase):
         self.assertEqual(bus.listenerCount, 0)
 
     async def testOverflowClosesInsteadOfLosingEvents(self):
-        """A full buffer signals closure so clients can refresh state.
+        """Verify that a full buffer signals closure so clients can refresh state.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bus = InMemoryMcpEventBus(buffer_size=1)
         stream = bus.listen(
@@ -49,12 +49,11 @@ class TestEventBus(TestCase):
         self.assertEqual(bus.listenerCount, 0)
 
     async def testCancelReleasesListener(self):
-        """Cancellation while idle releases the request's registration.
+        """Verify that cancellation while idle releases the request's registration.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bus = InMemoryMcpEventBus()
         stream = bus.listen(type(self), SubscriptionFilter())
@@ -66,12 +65,11 @@ class TestEventBus(TestCase):
         self.assertEqual(bus.listenerCount, 0)
 
     async def testShutdownAndUnstartedClose(self):
-        """Even iterators never started by the transport can be cleaned up.
+        """Verify that even iterators never started by the transport can be cleaned up.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         bus = InMemoryMcpEventBus()
         unused = bus.listen(type(self), SubscriptionFilter())

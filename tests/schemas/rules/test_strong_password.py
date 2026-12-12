@@ -1,11 +1,15 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules.strong_password``."""
+
 from orionis.schemas.entities.failure import ValidationFailure
 from orionis.schemas.rules.strong_password import StrongPassword
 from orionis.test import TestCase
 
 
 class TestStrongPasswordEnforce(TestCase):
+    """Test strong password enforce."""
+
     async def testValidPasswordPasses(self) -> None:
         """Accept a password meeting every requirement.
 
@@ -119,6 +123,8 @@ class TestStrongPasswordEnforce(TestCase):
 
 
 class TestStrongPasswordValidate(TestCase):
+    """Test strong password validate."""
+
     async def testValidateReturnsNoneForStrongPassword(self) -> None:
         """Return None when the password satisfies the rule.
 

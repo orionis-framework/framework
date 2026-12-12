@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.manager``."""
+
 from __future__ import annotations
 import tempfile
 from pathlib import Path
@@ -33,7 +35,7 @@ _RELATIVE_ROOT: str = "storage/app/private"
 
 
 class _StubApp:
-    """Application double exposing a base path and raw configuration."""
+    """Provide an application double exposing a base path and raw configuration."""
 
     __slots__ = ("_base_path", "_config")
 
@@ -43,9 +45,7 @@ class _StubApp:
         Parameters
         ----------
         base_path : Path
-            Value supplied for ``base_path``.
         config : object
-            Value supplied for ``config``.
 
         Returns
         -------
@@ -92,7 +92,7 @@ class _StubApp:
 
 
 class _FakeUpload:
-    """Duck-typed multipart payload produced by the HTTP layer."""
+    """Provide a Duck-typed multipart payload produced by the HTTP layer."""
 
     __slots__ = ("content_type", "extension", "filename", "payload")
 
@@ -102,9 +102,7 @@ class _FakeUpload:
         Parameters
         ----------
         filename : str
-            Value supplied for ``filename``.
         data : bytes
-            Value supplied for ``data``.
 
         Returns
         -------
@@ -194,6 +192,8 @@ def build_manager(
 
 
 class TestStorageManagerConfiguration(TestCase):
+    """Test storage manager configuration."""
+
     def setUp(self) -> None:
         """Create an isolated base path before each test.
 
@@ -261,6 +261,8 @@ class TestStorageManagerConfiguration(TestCase):
 
 
 class TestStorageManagerDiskResolution(TestCase):
+    """Test storage manager disk resolution."""
+
     def setUp(self) -> None:
         """Build a manager with two local disks before each test.
 
@@ -384,6 +386,8 @@ class TestStorageManagerDiskResolution(TestCase):
 
 
 class TestStorageManagerDriverSelection(TestCase):
+    """Test storage manager driver selection."""
+
     def setUp(self) -> None:
         """Create an isolated base path before each test.
 
@@ -556,6 +560,8 @@ class TestStorageManagerDriverSelection(TestCase):
 
 
 class TestStorageManagerExtension(TestCase):
+    """Test storage manager extension."""
+
     def setUp(self) -> None:
         """Build a manager with a cloud disk before each test.
 
@@ -614,12 +620,10 @@ class TestStorageManagerExtension(TestCase):
             Parameters
             ----------
             config : object
-                Value supplied for ``config``.
 
             Returns
             -------
             MemoryStorageDriver
-                Value produced by the helper.
             """
             received.append(config)
             return MemoryStorageDriver()
@@ -647,6 +651,8 @@ class TestStorageManagerExtension(TestCase):
 
 
 class TestStorageManagerUploads(TestCase):
+    """Test storage manager uploads."""
+
     def setUp(self) -> None:
         """Build a manager backed by a temporary local disk.
 

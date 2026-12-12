@@ -35,7 +35,7 @@ from orionis.test import TestCase
 
 
 class _Identity:
-    """Identity double answering the authenticatable contract."""
+    """Provide an identity double answering the authenticatable contract."""
 
     __slots__ = ("identifier",)
 
@@ -45,7 +45,6 @@ class _Identity:
         Parameters
         ----------
         identifier : int
-            Value supplied for ``identifier``.
 
         Returns
         -------
@@ -60,7 +59,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "identifier"
 
@@ -70,7 +68,6 @@ class _Identity:
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.identifier
 
@@ -80,7 +77,6 @@ class _Identity:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return ""
 
@@ -96,9 +92,7 @@ class _StaticGuard:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
         result : GuardResult | None
-            Value supplied for ``result``.
 
         Returns
         -------
@@ -116,7 +110,6 @@ class _StaticGuard:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self._name
 
@@ -126,19 +119,17 @@ class _StaticGuard:
         Parameters
         ----------
         request : object
-            Value supplied for ``request``.
 
         Returns
         -------
         GuardResult | None
-            Value produced by the helper.
         """
         self.calls += 1
         return self._result
 
 
 class _StubManager:
-    """Manager double exposing only the guard registry."""
+    """Provide a manager double exposing only the guard registry."""
 
     __slots__ = ("guards", "requested")
 
@@ -148,7 +139,6 @@ class _StubManager:
         Parameters
         ----------
         guards : dict[str | None, _StaticGuard]
-            Value supplied for ``guards``.
 
         Returns
         -------
@@ -164,19 +154,17 @@ class _StubManager:
         Parameters
         ----------
         name : str | None
-            Value supplied for ``name``.
 
         Returns
         -------
         _StaticGuard
-            Value produced by the helper.
         """
         self.requested.append(name)
         return self.guards[name]
 
 
 class _StaticRepository:
-    """Permission repository double returning a fixed authorization."""
+    """Provide a permission repository double returning a fixed authorization."""
 
     __slots__ = ("permissions", "roles")
 
@@ -190,9 +178,7 @@ class _StaticRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
-            Value supplied for ``permissions``.
         roles : tuple[str, ...]
-            Value supplied for ``roles``.
 
         Returns
         -------
@@ -211,18 +197,16 @@ class _StaticRepository:
         Parameters
         ----------
         authorizable : object
-            Value supplied for ``authorizable``.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
-            Value produced by the helper.
         """
         return frozenset(self.permissions), frozenset(self.roles)
 
 
 class _StubApp:
-    """Application double answering only the auth configuration."""
+    """Provide an application double answering only the auth configuration."""
 
     __slots__ = ("_home", "_redirect_to")
 
@@ -236,9 +220,7 @@ class _StubApp:
         Parameters
         ----------
         redirect_to : str | None
-            Value supplied for ``redirect_to``.
         home : str | None
-            Value supplied for ``home``.
 
         Returns
         -------
@@ -254,7 +236,6 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
-            Value supplied for ``key``.
 
         Returns
         -------
@@ -269,7 +250,7 @@ class _StubApp:
 
 
 class _RecordingAuthorizer:
-    """Authorizer double answering fixed verdicts."""
+    """Provide an authorizer double answering fixed verdicts."""
 
     __slots__ = ("calls", "verdict")
 
@@ -279,7 +260,6 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         verdict : bool
-            Value supplied for ``verdict``.
 
         Returns
         -------
@@ -295,14 +275,11 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
-            Value supplied for ``context``.
         permission : str
-            Value supplied for ``permission``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.calls.append(("can", permission))
         return self.verdict
@@ -313,14 +290,11 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
-            Value supplied for ``context``.
         permissions : object
-            Value supplied for ``permissions``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.calls.append(("canAny", tuple(permissions)))
         return self.verdict
@@ -331,14 +305,11 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
-            Value supplied for ``context``.
         permissions : object
-            Value supplied for ``permissions``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.calls.append(("canAll", tuple(permissions)))
         return self.verdict
@@ -349,14 +320,11 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
-            Value supplied for ``context``.
         role : str
-            Value supplied for ``role``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.calls.append(("hasRole", role))
         return self.verdict
@@ -372,16 +340,12 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
-            Value supplied for ``context``.
         ability : str
-            Value supplied for ``ability``.
         resource : object
-            Value supplied for ``resource``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.calls.append(("allows", (ability, resource)))
         return self.verdict
@@ -392,9 +356,7 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         resource : type
-            Value supplied for ``resource``.
         policy : type
-            Value supplied for ``policy``.
 
         Returns
         -------
@@ -405,7 +367,7 @@ class _RecordingAuthorizer:
 
 
 class _Post:
-    """Resource double protected by a policy."""
+    """Provide a resource double protected by a policy."""
 
     __slots__ = ()
 
@@ -416,14 +378,11 @@ def web_request(*, wants_json: bool = False, ajax: bool = False) -> SimpleNamesp
     Parameters
     ----------
     wants_json : bool
-        Value supplied for ``wants_json``.
     ajax : bool
-        Value supplied for ``ajax``.
 
     Returns
     -------
     SimpleNamespace
-        Value produced by the helper.
     """
     return SimpleNamespace(
         state=SimpleNamespace(),
@@ -438,13 +397,12 @@ async def call_next() -> str:
     Returns
     -------
     str
-        Value produced by the helper.
     """
     return "handled"
 
 
 class _CacheableArea(AuthenticateMiddleware):
-    """Protected area opting out of the non-cacheable default."""
+    """Provide a protected area opting out of the non-cacheable default."""
 
     __slots__ = ()
 
@@ -452,7 +410,7 @@ class _CacheableArea(AuthenticateMiddleware):
 
 
 class _BackToRoot(GuestMiddleware):
-    """Guest route pinning its own redirect target."""
+    """Provide a guest route pinning its own redirect target."""
 
     __slots__ = ()
 
@@ -477,7 +435,7 @@ class _CanManageUsers(RequirePermissionMiddleware):
 
 
 class _MissingPermissions(RequirePermissionMiddleware):
-    """Misconfigured route guard declaring no permission."""
+    """Provide a misconfigured route guard declaring no permission."""
 
     __slots__ = ()
 
@@ -491,7 +449,7 @@ class _MustBeAdmin(RequireRoleMiddleware):
 
 
 class _MissingRoles(RequireRoleMiddleware):
-    """Misconfigured route guard declaring no role."""
+    """Provide a misconfigured route guard declaring no role."""
 
     __slots__ = ()
 
@@ -506,7 +464,7 @@ class _CanCreatePosts(RequirePolicyMiddleware):
 
 
 class _MissingPolicy(RequirePolicyMiddleware):
-    """Misconfigured route guard declaring no ability nor resource."""
+    """Provide a misconfigured route guard declaring no ability nor resource."""
 
     __slots__ = ()
 
@@ -681,7 +639,6 @@ class TestAuthenticateMiddleware(TestCase):
             Returns
             -------
             PlainTextResponse
-                Value produced by the helper.
             """
             return PlainTextResponse("handled")
 
@@ -720,7 +677,6 @@ class TestAuthenticateMiddleware(TestCase):
             Returns
             -------
             PlainTextResponse
-                Value produced by the helper.
             """
             return PlainTextResponse("handled")
 

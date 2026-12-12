@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.validation``."""
+
 from typing import Any
 import msgspec
 from orionis.http.adapters.request.asgi import ASGITransportAdapter
@@ -16,7 +18,7 @@ from orionis.test import TestCase
 
 
 class _FakeDefaultResponses:
-    """Minimal stand-in for the default response factory."""
+    """Provide a minimal stand-in for the default response factory."""
 
     __slots__ = ("expects_json",)
 
@@ -26,7 +28,6 @@ class _FakeDefaultResponses:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.expects_json: bool = False
 
@@ -109,7 +110,6 @@ def _make_request(
         Returns
         -------
         dict[str, Any]
-            Value produced by the helper.
         """
         return {"type": "http.request", "body": body, "more_body": False}
 
@@ -146,6 +146,8 @@ def _make_exception() -> ValidationException:
 
 
 class TestValidationResponseForJson(TestCase):
+    """Test validation response for JSON."""
+
     async def testJsonClientGets422(self) -> None:
         """Return a 422 response when the client accepts JSON.
 
@@ -225,6 +227,8 @@ class TestValidationResponseForJson(TestCase):
 
 
 class TestValidationResponseForWeb(TestCase):
+    """Test validation response for web."""
+
     async def testBrowserIsRedirectedBack(self) -> None:
         """Redirect the browser back to the submitted form.
 
@@ -331,6 +335,8 @@ class TestValidationResponseForWeb(TestCase):
 
 
 class TestPreviousUrl(TestCase):
+    """Test ``previous_url``."""
+
     def testSessionPreviousUrlWins(self) -> None:
         """Prefer the page recorded by the session middleware.
 

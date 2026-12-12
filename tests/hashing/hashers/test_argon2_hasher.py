@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.hashers.argon2_hasher``."""
+
 import threading
 from typing import Self
 from orionis.hashing.contracts.hasher import IHasher
@@ -73,18 +75,13 @@ class _ThreadRecordingHasher(Argon2Hasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         rounds : int | None
-            Value supplied for ``rounds``.
         memory : int | None
-            Value supplied for ``memory``.
         threads : int | None
-            Value supplied for ``threads``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._make(value, rounds=rounds, memory=memory, threads=threads)
@@ -95,20 +92,19 @@ class _ThreadRecordingHasher(Argon2Hasher):
         Parameters
         ----------
         value : str
-            Value supplied for ``value``.
         hashed : str
-            Value supplied for ``hashed``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)
 
 
 class TestArgon2HasherLayout(TestCase):
+    """Test argon2 hasher layout."""
+
     def testImplementsTheHasherContract(self: Self) -> None:
         """Register the driver as an implementation of the hashing contract.
 
@@ -148,6 +144,8 @@ class TestArgon2HasherLayout(TestCase):
 
 
 class TestArgon2HasherDefaults(TestCase):
+    """Test argon2 hasher defaults."""
+
     def testDeclaresTheRecommendedCostParameters(self: Self) -> None:
         """Declare the cost parameters recommended for interactive logins.
 
@@ -180,6 +178,8 @@ class TestArgon2HasherDefaults(TestCase):
 
 
 class TestArgon2HasherValidation(TestCase):
+    """Test argon2 hasher validation."""
+
     def testRejectsCostParametersBelowOne(self: Self) -> None:
         """Reject any cost parameter that is not strictly positive.
 
@@ -283,6 +283,8 @@ class TestArgon2HasherValidation(TestCase):
 
 
 class TestArgon2HasherBackend(TestCase):
+    """Test argon2 hasher backend."""
+
     def testConstructionNeverTouchesTheBackend(self: Self) -> None:
         """Build the driver without importing its backend package.
 
@@ -393,6 +395,8 @@ class TestArgon2HasherBackend(TestCase):
 
 
 class TestArgon2HasherMake(TestCase):
+    """Test argon2 hasher make."""
+
     async def testProducesAnArgon2idHash(self: Self) -> None:
         """Produce a hash carrying the Argon2id identifier.
 
@@ -500,6 +504,8 @@ class TestArgon2HasherMake(TestCase):
 
 
 class TestArgon2HasherCheck(TestCase):
+    """Test argon2 hasher check."""
+
     async def testAcceptsTheOriginalValue(self: Self) -> None:
         """Accept the value the hash was produced from.
 
@@ -566,6 +572,8 @@ class TestArgon2HasherCheck(TestCase):
 
 
 class TestArgon2HasherNeedsRehash(TestCase):
+    """Test argon2 hasher needs rehash."""
+
     async def testFreshHashIsUpToDate(self: Self) -> None:
         """Report a hash created with the current costs as up to date.
 
@@ -630,6 +638,8 @@ class TestArgon2HasherNeedsRehash(TestCase):
 
 
 class TestArgon2HasherConfiguration(TestCase):
+    """Test argon2 hasher configuration."""
+
     def testFluentSettersReturnTheSameInstance(self: Self) -> None:
         """Return the driver itself from every fluent setter.
 

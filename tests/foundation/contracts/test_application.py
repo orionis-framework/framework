@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.foundation.contracts.application``."""
+
 import ast
 import re
 from inspect import Parameter, iscoroutinefunction, signature
@@ -193,8 +195,7 @@ class TestApplicationContract(TestCase):
                     )
 
     def testConfigurationKeywordArgumentsDescribeValues(self) -> None:
-        """
-        Type each variadic keyword value according to what callers pass.
+        """Type each variadic keyword value according to what callers pass.
 
         Returns
         -------

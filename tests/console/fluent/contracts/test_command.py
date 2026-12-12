@@ -1,5 +1,7 @@
 # ruff: noqa: ANN202, ARG002, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.fluent.contracts.command``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.fluent.contracts.command import ICommand
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestICommand(TestCase):
+    """Test ``ICommand``."""
+
     def testIsAbstractClass(self) -> None:
         """Verify that ICommand is an abstract class.
 
@@ -146,18 +150,18 @@ class TestICommand(TestCase):
         """
 
         class Partial(ICommand):
+            """Implement ``ICommand`` with ``timestamp`` and ``description``."""
+
             def timestamp(self, *, enabled: bool = True):
                 """Return the command after accepting its timestamp.
 
                 Parameters
                 ----------
                 enabled : bool
-                    Value supplied for ``enabled``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return self
 
@@ -167,12 +171,10 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 desc : str
-                    Value supplied for ``desc``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return self
 
@@ -192,18 +194,18 @@ class TestICommand(TestCase):
         """
 
         class Concrete(ICommand):
+            """Implement ``ICommand`` with ``timestamp`` and ``description``."""
+
             def timestamp(self, *, enabled: bool = True):
                 """Return the command after accepting its timestamp.
 
                 Parameters
                 ----------
                 enabled : bool
-                    Value supplied for ``enabled``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return self
 
@@ -213,12 +215,10 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 desc : str
-                    Value supplied for ``desc``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return self
 
@@ -228,12 +228,10 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 args : list
-                    Value supplied for ``args``.
 
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return self
 
@@ -243,7 +241,6 @@ class TestICommand(TestCase):
                 Returns
                 -------
                 object
-                    Value produced by the helper.
                 """
                 return ("sig", None)
 

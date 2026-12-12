@@ -387,11 +387,16 @@ class IAuthManager(ABC):
     @abstractmethod
     async def revokeCurrentToken(self) -> bool:
         """
-        Revoke the presented token and clear this request's identity.
+        Revoke the presented personal access token and clear the request identity.
 
         Returns
         -------
         bool
-            True when a token was revoked by this call. Requests
-            authenticated through the session always answer ``False``.
+            Whether this call revoked a personal token. Guest and session
+            requests return ``False``.
+
+        Raises
+        ------
+        orionis.auth.AuthException
+            When the current credential belongs to a different token guard.
         """

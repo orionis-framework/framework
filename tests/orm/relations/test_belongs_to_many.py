@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.relations.belongs_to_many``."""
+
 from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING
@@ -68,6 +70,8 @@ class _RecordingPivotRelation(BelongsToManyRelation[fixtures.Tag]):
 
 
 class TestBelongsToManyRelation(relation_fixtures._RelationsTestCase):
+    """Test ``BelongsToManyRelation``."""
+
     async def testAttachLinksRecords(self) -> None:
         """Link records through the pivot table via ``attach()``.
 

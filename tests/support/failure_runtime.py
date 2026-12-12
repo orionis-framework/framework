@@ -32,7 +32,12 @@ class RecordingFailureHandler:
     """Record original failures and results without external logging services."""
 
     def __init__(self) -> None:
-        """Create independent record lists for one runtime fixture."""
+        """Create independent record lists for one runtime fixture.
+
+        Returns
+        -------
+        None
+        """
         self.failures: list[tuple[BaseException, FailureContext]] = []
         self.reports: list[BaseException] = []
         self.results: list[tuple[object, FailureContext]] = []
@@ -43,7 +48,19 @@ class RecordingFailureHandler:
         exception: BaseException,
         context: FailureContext,
     ) -> FailureHandling:
-        """Select isolated logging and presentation for the original failure."""
+        """Select isolated logging and presentation for the original failure.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+        context : FailureContext
+            Context supplied by the caller.
+
+        Returns
+        -------
+        FailureHandling
+        """
         self.failures.append((exception, context))
         return FailureHandling(
             logging=(
@@ -55,11 +72,33 @@ class RecordingFailureHandler:
         )
 
     async def log(self, exception: BaseException) -> None:
-        """Record the selected logging effect without external dependencies."""
+        """Record the selected logging effect without external dependencies.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+
+        Returns
+        -------
+        None
+        """
         self.reports.append(exception)
 
     async def handleResult(self, value: object, context: FailureContext) -> None:
-        """Retain declared failures without manufacturing exceptions."""
+        """Retain declared failures without manufacturing exceptions.
+
+        Parameters
+        ----------
+        value : object
+            Value supplied by the caller.
+        context : FailureContext
+            Context supplied by the caller.
+
+        Returns
+        -------
+        None
+        """
         self.results.append((value, context))
 
     async def present(
@@ -69,13 +108,36 @@ class RecordingFailureHandler:
         flow: str,
         request: object = None,
     ) -> object:
-        """Record rendering separately and return the caller's HTTP response."""
+        """Record rendering separately and return the caller's HTTP response.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+        flow : str
+        request : object
+            Request received by the handler.
+
+        Returns
+        -------
+        object
+        """
         self.rendered.append(exception)
         return request if flow == "http" else None
 
 
 def activate_runtime(app: object | None = None) -> tuple:
-    """Activate a real coordinator on an isolated DI container for one test."""
+    """Activate a real coordinator on an isolated DI container for one test.
+
+    Parameters
+    ----------
+    app : object | None
+        Application that owns the test services.
+
+    Returns
+    -------
+    tuple
+    """
     if app is None:
         app = object.__new__(Container)
         Container.__init__(app)

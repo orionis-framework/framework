@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.startup``."""
+
 import io
 import os
 import sys
@@ -13,6 +15,8 @@ _CLEAR = "\r" + " " * len(_FRAME) + "\r"
 
 
 class _BinaryStream(io.BytesIO):
+    """Implement ``io.BytesIO`` with ``write``."""
+
     def __init__(self, events: list[tuple[str, str | bytes]], name: str) -> None:
         """
         Initialize a byte buffer that records writes in a shared log.
@@ -52,6 +56,8 @@ class _BinaryStream(io.BytesIO):
 
 
 class _Terminal(io.StringIO):
+    """Implement ``io.StringIO`` with ``encoding`` and ``fileno``."""
+
     def __init__(
         self,
         events: list[tuple[str, str | bytes]],
@@ -139,6 +145,8 @@ class _Terminal(io.StringIO):
 
 
 class TestStartupFeedback(unittest.TestCase):
+    """Test ``startup_feedback``."""
+
     def setUp(self) -> None:
         """
         Create interactive streams and isolate terminal detection.

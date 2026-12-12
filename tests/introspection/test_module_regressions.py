@@ -14,21 +14,36 @@ from orionis.test import TestCase
 
 
 def _function() -> None:
-    """Represent a module function which a class may replace."""
+    """Represent a module function which a class may replace.
+
+    Returns
+    -------
+    None
+    """
 
 
 class TestModuleRegressions(TestCase):
     """Mutate only synthetic modules and files owned by each test."""
 
     def setUp(self) -> None:
-        """Install an isolated module and temporary source directory."""
+        """Install an isolated module and temporary source directory.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self.module = ModuleType("_orionis_module_regression")
         self.enterContext(patch.dict(sys.modules, {self.module.__name__: self.module}))
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
     def testRefreshesClassCategoriesAfterMutation(self) -> None:
-        """Refresh cached class categories after replacement and removal."""
+        """Refresh cached class categories after replacement and removal.
+
+        Returns
+        -------
+        None
+        """
         reflection = ReflectionModule(self.module.__name__)
         for name, getter in (
             ("Public", reflection.getPublicClasses),
@@ -45,7 +60,12 @@ class TestModuleRegressions(TestCase):
                 self.assertNotIn(name, getter())
 
     def testRefreshesNonClassViewsAfterReplacingAnAttribute(self) -> None:
-        """Remove replaced functions, constants, and imports from cached views."""
+        """Remove replaced functions, constants, and imports from cached views.
+
+        Returns
+        -------
+        None
+        """
         reflection = ReflectionModule(self.module.__name__)
         for name, value, getter in (
             ("function", _function, reflection.getPublicSyncFunctions),
@@ -59,7 +79,12 @@ class TestModuleRegressions(TestCase):
                 self.assertNotIn(name, getter())
 
     def testLoadsTheCurrentModuleClass(self) -> None:
-        """Observe class and module replacements instead of retaining old objects."""
+        """Observe class and module replacements instead of retaining old objects.
+
+        Returns
+        -------
+        None
+        """
         self.module.Example = type("First", (), {})
         self.assertIs(
             ModuleInspector.loadClass(self.module.__name__, "Example"),
@@ -87,7 +112,12 @@ class TestModuleRegressions(TestCase):
                 ModuleInspector.loadClass(self.module.__name__, "Example")
 
     def testRecognizesImportsInSupportedPythonSourceEncodings(self) -> None:
-        """Read encoding cookies and a UTF-8 BOM as Python itself does."""
+        """Read encoding cookies and a UTF-8 BOM as Python itself does.
+
+        Returns
+        -------
+        None
+        """
         for encoding in ("latin-1", "utf-8-sig"):
             with self.subTest(encoding=encoding):
                 cookie = "latin-1" if encoding == "latin-1" else "utf-8"
@@ -113,7 +143,12 @@ class TestModuleRegressions(TestCase):
     def testReportsTraversalErrorsWithoutRejectingAnAbsentOptionalDirectory(
         self,
     ) -> None:
-        """Distinguish missing optional modules from denied directory traversal."""
+        """Distinguish missing optional modules from denied directory traversal.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(
             ModuleInspector.discoverModules(self.root, self.root / "absent"),
             set(),

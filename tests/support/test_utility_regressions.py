@@ -41,7 +41,12 @@ class TestUtilityRegressions(TestCase):
     """Exercise finite numeric limits and the lifetime of temporary classes."""
 
     def testCounterContextSignaturesResolveAtRuntime(self) -> None:
-        """Expose both context-manager traceback annotations to reflection."""
+        """Expose both context-manager traceback annotations to reflection.
+
+        Returns
+        -------
+        None
+        """
         for name in ("__exit__", "__aexit__"):
             with self.subTest(method=name):
                 signature = inspect.signature(
@@ -51,7 +56,12 @@ class TestUtilityRegressions(TestCase):
                 self.assertIn("exc_tb", signature.parameters)
 
     def testAcceptsFiniteLargeWorkerBudgetsWithoutOverflow(self) -> None:
-        """Convert a finite budget even if an intermediate float would overflow."""
+        """Convert a finite budget even if an intermediate float would overflow.
+
+        Returns
+        -------
+        None
+        """
 
         class IsolatedWorkers(Workers):
             """Keep the test budget separate from the process-wide policy."""
@@ -60,7 +70,12 @@ class TestUtilityRegressions(TestCase):
         self.assertEqual(IsolatedWorkers.calculate(), 1)
 
     def testMetadataCacheDoesNotRetainDynamicEntityClasses(self) -> None:
-        """Allow a temporary entity class to disappear after its last owner."""
+        """Allow a temporary entity class to disappear after its last owner.
+
+        Returns
+        -------
+        None
+        """
         entity_type = make_dataclass(
             "TemporaryEntity",
             [("value", int, 1)],
@@ -83,7 +98,12 @@ class TestUtilityRegressions(TestCase):
         self.assertIsNone(reference())
 
     def testRecursiveFieldMetadataDoesNotKeepItsClassAlive(self) -> None:
-        """Release an entity even when its field type refers to the class itself."""
+        """Release an entity even when its field type refers to the class itself.
+
+        Returns
+        -------
+        None
+        """
         entity_type = type("RecursiveEntity", (BaseEntity,), {"value": None})
         entity_type.__annotations__ = {"value": entity_type}
         entity_type = dataclass(entity_type)
@@ -94,7 +114,12 @@ class TestUtilityRegressions(TestCase):
         self.assertIsNone(reference())
 
     def testRecursiveSingletonConstructionFailsAndCanBeRetried(self) -> None:
-        """Bound a potential deadlock to an isolated child process."""
+        """Bound a potential deadlock to an isolated child process.
+
+        Returns
+        -------
+        None
+        """
         result = subprocess.run(
             [sys.executable, "-B", "-c", _REENTRANT_SINGLETON],
             capture_output=True,

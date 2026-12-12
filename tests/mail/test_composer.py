@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.composer``."""
+
 import asyncio
 from email import policy
 from email.parser import BytesParser
@@ -67,17 +69,15 @@ class ViewApplication:
     __slots__ = ("base_path",)
 
     def __init__(self, path: Path) -> None:
-        """Initialize the test helper.
+        """Initialize ``base_path``.
 
         Parameters
         ----------
         path : Path
-            Value supplied for ``path``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.base_path = path
 
@@ -88,7 +88,6 @@ class ViewApplication:
         Returns
         -------
         Path
-            Value produced by the helper.
         """
         return self.base_path
 
@@ -98,12 +97,10 @@ class ViewApplication:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         object
-            Value produced by the helper.
 
         Raises
         ------
@@ -126,19 +123,16 @@ class MailApplication(ViewApplication):
     __slots__ = ("mail_config", "resolved")
 
     def __init__(self, path: Path, config: object) -> None:
-        """Initialize the test helper.
+        """Initialize ``mail_config`` and ``resolved``.
 
         Parameters
         ----------
         path : Path
-            Value supplied for ``path``.
         config : object
-            Value supplied for ``config``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         super().__init__(path)
         self.mail_config = config
@@ -150,12 +144,10 @@ class MailApplication(ViewApplication):
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.mail_config if key == "mail" else super().config(key)
 
@@ -165,12 +157,10 @@ class MailApplication(ViewApplication):
         Parameters
         ----------
         contract : type
-            Value supplied for ``contract``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         self.resolved.append(contract)
         return contract()
@@ -182,12 +172,11 @@ class RenderingEngine:
     __slots__ = ("failure", "rendered", "requested")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``failure`` and ``rendered``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.failure: Exception | None = None
         self.rendered: object = "rendered"
@@ -199,14 +188,11 @@ class RenderingEngine:
         Parameters
         ----------
         template : str
-            Value supplied for ``template``.
         data : dict[str, object]
-            Value supplied for ``data``.
 
         Returns
         -------
         object
-            Value produced by the helper.
 
         Raises
         ------
@@ -225,12 +211,11 @@ class MemoryStorage:
     __slots__ = ("default_disk", "disks", "selected")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``disks`` and ``default_disk``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.disks = {
             "local": Disk("local", MemoryStorageDriver()),
@@ -245,12 +230,10 @@ class MemoryStorage:
         Parameters
         ----------
         name : str | None
-            Value supplied for ``name``.
 
         Returns
         -------
         Disk
-            Value produced by the helper.
         """
         self.selected.append(name)
         return self.disks[name or self.default_disk]
@@ -270,12 +253,11 @@ class RemoteStream:
     )
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``close_error`` and ``closed``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.close_error = False
         self.closed = 0
@@ -292,7 +274,6 @@ class RemoteStream:
         Returns
         -------
         Self
-            Value produced by the helper.
 
         Raises
         ------
@@ -312,7 +293,6 @@ class RemoteStream:
         Returns
         -------
         object
-            Value produced by the helper.
 
         Raises
         ------
@@ -330,7 +310,6 @@ class RemoteStream:
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -349,12 +328,11 @@ class RemoteStorage:
     __slots__ = ("metadata_calls", "mime_type", "paths", "selected", "stream")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``metadata_calls`` and ``mime_type``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.metadata_calls = 0
         self.mime_type: str | None = None
@@ -368,12 +346,10 @@ class RemoteStorage:
         Parameters
         ----------
         name : str | None
-            Value supplied for ``name``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.selected.append(name)
         return self
@@ -384,12 +360,10 @@ class RemoteStorage:
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
 
         Returns
         -------
         Self
-            Value produced by the helper.
         """
         self.paths.append(path)
         return self
@@ -400,7 +374,6 @@ class RemoteStorage:
         Returns
         -------
         str | None
-            Value produced by the helper.
 
         Raises
         ------
@@ -419,12 +392,10 @@ class RemoteStorage:
         Parameters
         ----------
         mode : str
-            Value supplied for ``mode``.
 
         Returns
         -------
         RemoteStream
-            Value produced by the helper.
 
         Raises
         ------
@@ -443,12 +414,11 @@ class RecordingDelivery:
     __slots__ = ("messages",)
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``messages``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.messages: list[
             tuple[str | None, Envelope, Content, tuple[Attachment, ...]]
@@ -466,18 +436,13 @@ class RecordingDelivery:
         Parameters
         ----------
         mailer : str | None
-            Value supplied for ``mailer``.
         envelope : Envelope
-            Value supplied for ``envelope``.
         content : Content
-            Value supplied for ``content``.
         attachments : tuple[Attachment, ...]
-            Value supplied for ``attachments``.
 
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         self.messages.append((mailer, envelope, content, attachments))
         await asyncio.sleep(0)
@@ -496,12 +461,11 @@ class RecordingTransport(IMailTransport):
     __slots__ = ("messages",)
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``messages``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.messages: list[PreparedMail] = []
 
@@ -517,16 +481,12 @@ class RecordingTransport(IMailTransport):
         Parameters
         ----------
         message : PreparedMail
-            Value supplied for ``message``.
         mailer : str
-            Value supplied for ``mailer``.
         driver : str
-            Value supplied for ``driver``.
 
         Returns
         -------
         MailResult
-            Value produced by the helper.
         """
         self.messages.append(message)
         return MailResult(
@@ -544,12 +504,11 @@ class RecordingFactory:
     __slots__ = ("configs", "transports")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``configs`` and ``transports``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.configs: list[object] = []
         self.transports: list[RecordingTransport] = []
@@ -560,14 +519,11 @@ class RecordingFactory:
         Parameters
         ----------
         app : object
-            Value supplied for ``app``.
         config : object
-            Value supplied for ``config``.
 
         Returns
         -------
         IMailTransport
-            Value produced by the helper.
         """
         self.configs.append(config)
         transport = await app.make(RecordingTransport)
@@ -576,13 +532,14 @@ class RecordingFactory:
 
 
 class TestMailComposer(TestCase):
+    """Test ``MailComposer``."""
+
     def setUp(self) -> None:
         """Build real Jinja and storage engines with isolated fixtures.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -748,13 +705,14 @@ class TestMailComposer(TestCase):
 
 
 class TestMailComposerStorageAttachments(TestCase):
+    """Test mail composer storage attachments."""
+
     def setUp(self) -> None:
         """Build the composer with an explicit pathless storage boundary.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.storage = RemoteStorage()
         self.composer = MailComposer(
@@ -777,7 +735,6 @@ class TestMailComposerStorageAttachments(TestCase):
         Returns
         -------
         PreparedMail
-            Value produced by the helper.
         """
         return await self.composer.prepare(
             self.envelope,
@@ -973,13 +930,14 @@ class TestMailComposerStorageAttachments(TestCase):
 
 
 class TestMailComposerGuards(TestCase):
+    """Test mail composer guards."""
+
     def setUp(self) -> None:
         """Build a composer over a view engine controlled by the test.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.view = RenderingEngine()
         self.composer = MailComposer(

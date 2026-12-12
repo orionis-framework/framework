@@ -18,9 +18,11 @@ class TestArithmetic(TestCase):
 Ejecuta la suite desde la raíz del proyecto:
 
 ```powershell
-python -B reactor test --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
-python -B reactor test --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
+orionis tests --start-dir tests/test_arithmetic.py --no-panel --verbosity 1
+orionis tests --start-dir tests --file-pattern "test_arithmetic.py" --method-pattern "testAdd*"
 ```
+
+Desde la raíz del repositorio del framework, `uv run orionis tests` descubre sus pruebas públicas y las ejecuta en una aplicación temporal. Si una aplicación tiene registrado su propio comando `tests`, usa `orionis test` para seleccionar el ejecutor del framework.
 
 ## Conceptos principales
 
@@ -32,11 +34,11 @@ Cada caso obtiene un event loop aislado. El umbral de callbacks lentos se establ
 
 ### Descubrimiento y ejecución
 
-`TestingEngine` recorre recursivamente el directorio configurado, incluidos directorios sin `__init__.py`, carga archivos coincidentes y filtra métodos individuales. Las rutas relativas se resuelven desde la raíz de la aplicación. Un archivo Python explícito selecciona únicamente ese módulo, sin recorrer directorios hermanos ni aplicar el patrón de archivos. Las rutas deben existir dentro de la raíz de la aplicación; los errores de recorrido se propagan en vez de omitir una rama silenciosamente. Se rechaza un módulo ya importado desde otro proyecto para evitar ejecutar pruebas equivocadas.
+`TestingEngine` recorre recursivamente el directorio configurado, incluidos directorios sin `__init__.py`, carga archivos coincidentes y filtra métodos individuales. Las rutas relativas se resuelven desde la raíz de descubrimiento, que por defecto coincide con la raíz de la aplicación. Usa `engine.setDiscoveryRoot(raiz_fuentes)` cuando una aplicación aislada deba ejecutar pruebas que residen en otro árbol de fuentes. Un archivo Python explícito selecciona únicamente ese módulo, sin recorrer directorios hermanos ni aplicar el patrón de archivos. Las rutas deben existir dentro de la raíz de descubrimiento. El motor propaga los errores de recorrido. Se rechaza un módulo ya importado desde otro proyecto para evitar ejecutar pruebas equivocadas.
 
 El patrón de métodos se aplica a nombres cortos, incluidos prefijos personalizados como `check*`. El motor instala su patrón solo mientras construye los casos y restaura el patrón del llamador al terminar, incluso si falla una importación. Crea una suite nueva en cada ejecución y ejecuta el runner síncrono de `unittest` en un hilo con las variables de contexto del llamador, manteniendo disponible su event loop.
 
-`reactor test` devuelve 1 y muestra un diagnóstico explícito si el descubrimiento o los filtros no producen resultados. Una ejecución vacía no constituye una validación exitosa. Los resultados no vacíos siguen distinguiendo pruebas aprobadas, fallidas, con error y omitidas; las omisiones no se cuentan como aprobaciones.
+`orionis tests` devuelve 1 y muestra un diagnóstico explícito si el descubrimiento o los filtros no producen resultados. Una ejecución vacía no constituye una validación exitosa. Los resultados no vacíos siguen distinguiendo pruebas aprobadas, fallidas, con error y omitidas; las omisiones no se cuentan como aprobaciones.
 
 El descubrimiento importa módulos en el hilo del llamador, antes de ejecutar
 la suite en otro hilo. No es una simulación: el código a nivel de módulo se
@@ -96,7 +98,7 @@ del código probado.
 
 ## Integración con Orionis
 
-`TestingProvider` enlaza `ITestingEngine` como singleton y fija la fachada `Test` durante el arranque. El comando `reactor test` resuelve ese motor, aplica las opciones de línea de comandos, lo ejecuta y deriva el estado del proceso a partir de los resultados estructurados.
+`TestingProvider` enlaza `ITestingEngine` como singleton y fija la fachada `Test` durante el arranque. El comando `orionis tests` resuelve ese motor, aplica las opciones de línea de comandos, lo ejecuta y deriva el estado del proceso a partir de los resultados estructurados.
 
 Para automatización, distingue el código de salida de Reactor de la
 [lista de resultados del motor](results-and-reference.md). Para aserciones

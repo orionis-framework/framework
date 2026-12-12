@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.functions``."""
+
 from types import MappingProxyType
 from orionis.mail.exceptions import MailAttachmentException, MailCompositionException
 from orionis.mail.functions import (
@@ -15,6 +17,8 @@ _CREDENTIAL = "p@ss:word"
 
 
 class TestHeaderValue(TestCase):
+    """Test ``header_value``."""
+
     def testReturnsSafeTextUnchanged(self) -> None:
         """Return safe header text exactly as supplied.
 
@@ -47,6 +51,8 @@ class TestHeaderValue(TestCase):
 
 
 class TestAttachmentName(TestCase):
+    """Test ``attachment_name``."""
+
     def testAcceptsUnicodeBasenames(self) -> None:
         """Accept a visible basename with Unicode characters.
 
@@ -75,6 +81,8 @@ class TestAttachmentName(TestCase):
 
 
 class TestMediaType(TestCase):
+    """Test ``media_type``."""
+
     def testNormalizesTypeAndSubtypeToLowercase(self) -> None:
         """Normalize a valid type/subtype pair to lowercase.
 
@@ -104,6 +112,8 @@ class TestMediaType(TestCase):
 
 
 class TestFreezeOwned(TestCase):
+    """Test ``freeze_owned``."""
+
     def testCopiesContainersRecursively(self) -> None:
         """Convert owned containers into read-only equivalents.
 
@@ -170,6 +180,8 @@ class TestFreezeOwned(TestCase):
 
 
 class TestSanitizeReason(TestCase):
+    """Test ``sanitize_reason``."""
+
     def testRemovesControlCharactersAndBounds(self) -> None:
         """Collapse control characters and bound the diagnostic length.
 

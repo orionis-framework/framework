@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.provider``."""
+
 import inspect
 from unittest.mock import patch
 from orionis.container.providers.deferrable_provider import DeferrableProvider
@@ -17,7 +19,7 @@ _CHEAP_COSTS: dict[str, int] = {"rounds": 1, "memory": 8, "threads": 1}
 
 
 class _StubApp:
-    """Application double capturing every binding it receives."""
+    """Provide an application double capturing every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -50,7 +52,7 @@ class _StubApp:
 
 
 class _StubHashFacade:
-    """Facade double counting how many times it was pinned."""
+    """Provide a facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -76,6 +78,8 @@ class _StubHashFacade:
 
 
 class TestHashProviderDefinition(TestCase):
+    """Test hash provider definition."""
+
     def testInheritsTheServiceProviderBase(self) -> None:
         """Extend the base ServiceProvider class.
 
@@ -143,6 +147,8 @@ class TestHashProviderDefinition(TestCase):
 
 
 class TestHashProviderRegister(TestCase):
+    """Test hash provider register."""
+
     def testRegisterBindsTheManagerAsASingleton(self) -> None:
         """Bind IHashManager to the concrete HashManager implementation.
 
@@ -159,6 +165,8 @@ class TestHashProviderRegister(TestCase):
 
 
 class TestHashProviderBoot(TestCase):
+    """Test hash provider boot."""
+
     def setUp(self) -> None:
         """Replace the Hash facade with a double before each test.
 
@@ -203,6 +211,8 @@ class TestHashProviderBoot(TestCase):
 
 
 class TestHashFacade(TestCase):
+    """Test hash facade."""
+
     def testAccessorIsTheManagerContract(self) -> None:
         """Resolve the hashing manager contract from the container.
 

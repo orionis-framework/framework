@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise framing, concurrency and cleanup on standard I/O."""
+
 import asyncio
 import inspect
 import io
@@ -27,7 +29,6 @@ class _Reader:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.queue = asyncio.Queue()
 
@@ -53,7 +54,6 @@ class _Writer:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.queue = asyncio.Queue()
         self.writes = []
@@ -70,7 +70,6 @@ class _Writer:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         if self.broken:
             message = "closed pipe"
@@ -139,7 +138,6 @@ class _App:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.container = Container()
         self.gates = {}
@@ -180,7 +178,6 @@ class _Dispatcher:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app = app
 
@@ -245,7 +242,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.original = module.McpDispatcher
         module.McpDispatcher = _Dispatcher
@@ -259,7 +255,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         module.McpDispatcher = self.original
 
@@ -321,18 +316,16 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         await self.reader.queue.put(b"")
         await asyncio.wait_for(running, 1)
 
     async def testConcurrentCallsHaveIndependentScopesAndFraming(self):
-        """A blocked first call does not delay a second response or share its scope.
+        """Isolate concurrent calls while one response is blocked.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -406,7 +399,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -430,12 +422,11 @@ class TestStdioTransport(TestCase):
         self.assertEqual(len(self.writer.writes), 1)
 
     async def testEofCancelsWorkAndJoinsScopeCleanup(self):
-        """Closing stdin disposes work without emitting late protocol output.
+        """Drain active work at EOF without emitting late output.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -453,7 +444,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport(max_concurrent_requests=1)
@@ -475,7 +465,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport()
         running = asyncio.create_task(transport.run(self.reader, self.writer))
@@ -493,12 +482,11 @@ class TestStdioTransport(TestCase):
         await self.finish(running)
 
     async def testBrokenWriterTerminatesReaderAndCleansTasks(self):
-        """A failed output pipe must not leave the owner stuck waiting for stdin.
+        """Stop waiting for input after an output pipe failure.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport()
         self.writer.broken = True
@@ -515,7 +503,6 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         reader = StandardReader(io.BytesIO(b"x" * 100 + b"\nnext\n"), 16)
         output = io.BytesIO()

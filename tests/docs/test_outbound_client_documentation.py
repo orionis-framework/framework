@@ -3,7 +3,7 @@
 """
 Check the outbound HTTP reference before building the full HTML site.
 
-The model and value renderer use the same documentation system as orionis.sh.
+The model and value renderer use the public builder's documentation system.
 """
 
 import io
@@ -33,7 +33,7 @@ class TestOutboundClientDocumentation(unittest.TestCase):
         from pydoctor import epydoc2stan
         from pydoctor.options import Options
         from pydoctor.stanutils import flatten
-        from resources.docs.pydoctor.system import DocumentationSystem
+        from tools.pydoctor.system import DocumentationSystem
 
         source = Path(__file__).resolve().parents[2] / "orionis" / "http" / "client"
         system = DocumentationSystem(

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stores database."""
+
 from __future__ import annotations
 import asyncio
 import tempfile
@@ -13,6 +15,8 @@ from orionis.test import TestCase
 
 
 class TestDatabaseCacheBackend(TestCase):
+    """Test ``DatabaseCacheBackend``."""
+
     async def asyncSetUp(self: Self) -> None:
         """Create an in-memory SQLite connection and a fresh backend per test.
 
@@ -526,7 +530,7 @@ class TestDatabaseCacheBackend(TestCase):
 
 
 class TestDatabaseCacheBackendConcurrency(TestCase):
-    """Atomicity tests for the operations several callers may race on.
+    """Test the atomicity of the operations several callers may race on.
 
     These run against a file database on purpose: an in-memory SQLite
     database is served by a ``StaticPool``, so every task shares a single

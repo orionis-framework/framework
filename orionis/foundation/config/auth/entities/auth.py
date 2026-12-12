@@ -1,8 +1,10 @@
 """Represent the authentication and authorization configuration."""
 
 from dataclasses import dataclass, field
+from typing import cast
 from orionis.environment import Env
 from orionis.foundation.config.auth.entities.identity import Identity
+from orionis.foundation.config.auth.entities.jwt import Jwt
 from orionis.foundation.config.auth.entities.password_reset import PasswordReset
 from orionis.foundation.config.auth.entities.remember import RememberAuth
 from orionis.foundation.config.auth.entities.session import SessionAuth
@@ -35,10 +37,16 @@ class Auth(BaseEntity):
         Trusted reset URL, token table, lifetime and resend delay.
     remember : orionis.foundation.config.auth.RememberAuth | dict
         Optional persistent login cookie name, lifetime and HTTPS requirement.
+    api_guard : orionis.foundation.config.auth.enums.Guards | str
+        Default API resolver, independent of the web session guard.
+    jwt : orionis.foundation.config.auth.Jwt | dict
+        Opt-in signed access and rotating refresh settings.
     """
 
     default: Guards | str = field(
-        default_factory=lambda: Env.get("AUTH_GUARD", Guards.SESSION.value),
+        default_factory=lambda: cast(
+            "str", Env.get("AUTH_GUARD", Guards.SESSION.value),
+        ),
         metadata={
             "description": "Guard used when no explicit guard is named.",
             "default": "session",
@@ -89,6 +97,23 @@ class Auth(BaseEntity):
         },
     )
 
+    api_guard: Guards | str = field(
+        default_factory=lambda: cast(
+            "str", Env.get("AUTH_API_GUARD", Guards.TOKEN.value),
+        ),
+        metadata={
+            "description": "Default bearer guard on non-public HTTP API routes.",
+            "default": "token",
+        },
+    )
+    jwt: Jwt | dict = field(
+        default_factory=Jwt,
+        metadata={
+            "description": "Optional signed access and rotating refresh credentials.",
+            "default": lambda: Jwt().toDict(),
+        },
+    )
+
     def __post_init__(self) -> None:
         """
         Validate and normalize the authentication configuration.
@@ -96,14 +121,14 @@ class Auth(BaseEntity):
         Returns
         -------
         None
-            This method validates and normalizes attributes in place.
+            Store canonical guard names and typed authentication sections.
 
         Raises
         ------
         TypeError
             If an option has an unexpected type.
         ValueError
-            If the default guard is not one of the supported guards.
+            If a guard is unsupported or JWT is selected while disabled.
         """
         super().__post_init__()
 
@@ -134,8 +159,20 @@ class Auth(BaseEntity):
         self.__normalizeSection("tokens", Tokens)
         self.__normalizeSection("passwords", PasswordReset)
         self.__normalizeSection("remember", RememberAuth)
+        jwt = self.__normalizeSection("jwt", Jwt)
+        if not isinstance(self.api_guard, str):
+            error_msg = "The API guard must be token or jwt."
+            raise TypeError(error_msg)
+        api_guard = self.api_guard.strip().lower()
+        if api_guard not in {Guards.TOKEN.value, Guards.JWT.value}:
+            error_msg = "The API guard must be token or jwt."
+            raise ValueError(error_msg)
+        object.__setattr__(self, "api_guard", api_guard)
+        if Guards.JWT.value in (self.default, api_guard) and not jwt.enabled:
+            error_msg = "Selecting the jwt guard requires auth.jwt.enabled."
+            raise ValueError(error_msg)
 
-    def __normalizeSection(self, name: str, entity: type) -> None:
+    def __normalizeSection[T](self, name: str, entity: type[T]) -> T:
         """
         Coerce a configuration section into its typed entity.
 
@@ -144,12 +181,12 @@ class Auth(BaseEntity):
         name : str
             Name of the attribute holding the section.
         entity : type
-            Entity class the section must end up being an instance of.
+            Configuration class used to construct the section from a dictionary.
 
         Returns
         -------
-        None
-            The attribute is replaced in place when a dictionary is given.
+        orionis.support.entities.BaseEntity
+            Instance of the requested section class stored on this configuration.
 
         Raises
         ------
@@ -164,4 +201,6 @@ class Auth(BaseEntity):
             )
             raise TypeError(error_msg)
         if isinstance(value, dict):
-            object.__setattr__(self, name, entity(**value))
+            value = entity(**value)
+            object.__setattr__(self, name, value)
+        return value

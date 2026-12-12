@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify reflected signature ordering, validation and accessors."""
+
 from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from orionis.introspection.dependencies.entities.argument import Argument
@@ -104,6 +106,8 @@ def _make_typed_argument(
 
 
 class TestSignature(TestCase):
+    """Verify the representation of a reflected signature."""
+
     def testCanBeInstantiatedWithEmptyDicts(self) -> None:
         """
         Assert that Signature can be created with empty dicts.
@@ -297,6 +301,8 @@ class TestSignature(TestCase):
 
 
 class TestSignatureAccessors(TestCase):
+    """Verify access to ordered and classified parameters."""
+
     def setUp(self) -> None:
         """
         Build a Signature holding resolved, unresolved and keyword arguments.
@@ -415,6 +421,8 @@ class TestSignatureAccessors(TestCase):
 
 
 class TestSignatureValidation(TestCase):
+    """Verify validation of reflected signatures."""
+
     def testResolvedMustBeADict(self) -> None:
         """
         Assert that a non-dict resolved bucket raises TypeError.

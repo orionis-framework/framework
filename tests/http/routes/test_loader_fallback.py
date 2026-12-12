@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise loader fallback."""
+
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -35,7 +37,6 @@ class _LoaderApp:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "/up"
 
@@ -51,16 +52,12 @@ class _LoaderApp:
         Parameters
         ----------
         path : Path
-            Value supplied for ``path``.
         compiled : bool
-            Value supplied for ``compiled``.
         cache_only : bool
-            Value supplied for ``cache_only``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.compiled = compiled
         self.compiledPath = path
@@ -76,7 +73,6 @@ class _LoaderApp:
         Returns
         -------
         list[type]
-            Value produced by the helper.
         """
         return []
 
@@ -101,7 +97,6 @@ class _LoaderApp:
         Parameters
         ----------
         kind : str
-            Value supplied for ``kind``.
 
         Returns
         -------
@@ -128,11 +123,6 @@ class _CacheOnlyRouter(Router):
     def export(self) -> dict:
         """Fail if cached routes are rebuilt from router registrations.
 
-        Returns
-        -------
-        dict
-            Value produced by the helper.
-
         Raises
         ------
         AssertionError
@@ -153,12 +143,6 @@ class _IdentityOnlyMeta(type):
         Parameters
         ----------
         _other : object
-            Value supplied for ``_other``.
-
-        Returns
-        -------
-        bool
-            Value produced by the helper.
 
         Raises
         ------

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.contracts.console``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.output.console import Console
@@ -8,7 +10,7 @@ from orionis.test import TestCase
 
 
 class TestIConsoleContract(TestCase):
-    """Test suite for the IConsole abstract interface contract."""
+    """Exercise test suite for the IConsole abstract interface contract."""
 
     # ------------------------------------------------------------------ #
     #  Abstract class characteristics                                    #

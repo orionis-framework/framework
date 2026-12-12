@@ -81,7 +81,12 @@ async def reset_password(
 El broker aplica hashing antes de abrir la transacción. En ella consume el token,
 reemplaza de forma condicional el hash anterior de la misma identidad, limpia
 `remember_token` si está mapeado y revoca los tokens personales si el modelo
-implementa `IAuthorizable`. Lee la identidad actualizada antes de confirmar y
+implementa `IAuthorizable`. En un emisor JWT configurado, la misma transacción
+revoca las familias de renovación del propietario para ese perfil de confianza.
+Los JWT de acceso ya emitidos pueden utilizarse hasta su vencimiento más la
+tolerancia configurada. [Ciclo de vida de JWT](jwt.md)
+
+El broker lee la identidad actualizada antes de confirmar y
 devuelve el modelo recién cargado con el hash confirmado. Si la identidad cambia
 o desaparece durante la transacción, revierte los cambios y devuelve `None`. Las
 lecturas y escrituras del reset usan la misma conexión del gateway incluso si
@@ -127,9 +132,10 @@ datos de formulario guardados para la respuesta siguiente.
 
 ### Registro y verificación integrados
 
-El controlador de registro integrado importa `app.models.user.User` y depende
-de las migraciones, vistas, hashing y correo de la aplicación. Su transacción se
-revierte ante fallos, cancelación o un veto de persistencia del modelo. Los
+El controlador de registro integrado resuelve el modelo ORM de `auth.identity.model`
+al registrar o verificar una cuenta. El valor predeterminado es `app.models.user.User`.
+Utiliza las migraciones, vistas, hashing y correo de la aplicación. Su transacción se
+ejecuta en la conexión del modelo y se revierte ante fallos, cancelación o un veto de persistencia. Los
 fallos ordinarios se entregan al runtime de fallos y se muestra un error genérico.
 Si `User` usa el marcador `MustVerifyEmail`, el controlador registra la identidad
 como inactiva y envía la verificación después de confirmar la transacción. Importa

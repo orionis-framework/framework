@@ -48,7 +48,7 @@ Las llamadas encadenadas de configuración preparan el arranque. `config(key, va
 
 ## Usar el arranque del proyecto
 
-Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registros. Construye `Application(base_path=...)` con la raíz del proyecto, registra las rutas, el middleware, los proveedores y los callbacks necesarios, y exporta la instancia como `app`. Llama a `create()` durante el arranque. Este repositorio incluye una configuración en [bootstrap/app.py](../../../../bootstrap/app.py) y sus callbacks en [bootstrap/lifespan.py](../../../../bootstrap/lifespan.py).
+Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registros. Construye `Application(base_path=...)` con la raíz del proyecto, registra las rutas, el middleware, los proveedores y los callbacks necesarios, y exporta la instancia como `app`. Llama a `create()` durante el arranque. Consulta el [ciclo de vida de la aplicación](application-lifecycle.md) para el registro de callbacks y el arranque.
 
 | Registro de arranque | Uso en el punto de entrada |
 | --- | --- |
@@ -60,7 +60,7 @@ Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registr
 
 Cada argumento de archivos acepta una ruta, una lista de rutas o `None`. Escribe las rutas relativas desde la raíz de la aplicación. Los archivos con contenido deben importar desde `orionis.support.facades`. Los archivos deben existir para el arranque ordinario. Un nuevo registro de rutas reemplaza la configuración guardada de todos los contextos. Mantén la selección de archivos relacionados en una sola llamada. Consulta el [enrutamiento HTTP](../../../http/docs/es/routing.md), la [consola](../../../console/docs/es/README.md) y los [transportes MCP](../../../mcp/docs/es/transports-and-configuration.md).
 
-Usa `orionis test` desde la raíz de un proyecto instalado o `python -B reactor test` si el checkout incluye el ejecutor Reactor. Ambos recorren el ciclo de vida de consola de la aplicación. Para seleccionar las pruebas que quieres ejecutar, consulta la [guía de pruebas](../../../test/docs/es/writing-and-running-tests.md).
+Usa `uv run orionis tests` desde la raíz de la aplicación para ejecutar las pruebas mediante su ciclo de vida de consola. Para seleccionar las pruebas que quieres ejecutar, consulta la [guía de pruebas](../../../test/docs/es/writing-and-running-tests.md).
 
 Consulta la [instalación](installation.md) para preparar el entorno, el [ciclo de vida de la aplicación](application-lifecycle.md) para elegir el punto de entrada y el [despliegue](deployment-and-reference.md) para configurar el servidor.
 

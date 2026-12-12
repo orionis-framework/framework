@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.middleware``."""
+
 from orionis.http.layer.contracts.middleware import IBaseMiddleware
 from orionis.http.middleware import BaseMiddleware, NextCallable
 from orionis.http.responses import Response
@@ -7,13 +9,13 @@ from orionis.test import TestCase
 
 
 class _BareMiddleware(BaseMiddleware):
-    """Middleware that forgets to override the request hook."""
+    """Provide a middleware that forgets to override the request hook."""
 
     __slots__ = ()
 
 
 class _PassThroughMiddleware(BaseMiddleware):
-    """Middleware that simply advances the pipeline."""
+    """Provide a middleware that simply advances the pipeline."""
 
     __slots__ = ()
 
@@ -55,6 +57,8 @@ async def terminal() -> Response:
 
 
 class TestBaseMiddlewareContract(TestCase):
+    """Test base middleware contract."""
+
     def testImplementsTheMiddlewareContract(self) -> None:
         """Derive the base class from the middleware contract.
 
@@ -83,6 +87,8 @@ class TestBaseMiddlewareContract(TestCase):
 
 
 class TestBaseMiddlewareHandle(TestCase):
+    """Test base middleware handle."""
+
     async def testRejectsASubclassThatDoesNotOverrideHandle(self) -> None:
         """Refuse to serve a middleware without a request hook.
 

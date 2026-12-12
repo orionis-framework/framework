@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema annotations resolve these imports at runtime.
 
+"""Exercise schema collections."""
+
 import asyncio
 from collections.abc import Collection, Mapping, Sequence
 from collections.abc import Set as AbstractSet
@@ -20,42 +22,60 @@ from orionis.test import TestCase
 
 
 class _Contact(Schema):
+    """Declare ``email`` and ``nickname`` as schema fields."""
+
     email: Field[str, Email(message="Invalid contact email.")]
     nickname: Field[str, MinLength(3, message="Nickname is too short.")] = "guest"
 
 
 class _Account(Schema):
+    """Declare ``contact`` as a schema field."""
+
     contact: _Contact
 
 
 class _ListAccount(Schema):
+    """Declare ``contacts`` and ``count`` as schema fields."""
+
     contacts: list[_Contact]
     count: int = 1
 
 
 class _DictAccount(Schema):
+    """Declare ``contacts`` and ``count`` as schema fields."""
+
     contacts: dict[str, _Contact]
     count: int = 1
 
 
 class _FrozenContact(Schema, frozen=True):
+    """Declare ``email`` as a schema field."""
+
     email: Field[str, Email()]
 
 
 class _PlainChild(Schema):
+    """Declare ``label`` as a schema field."""
+
     label: str
 
 
 class _TaggedEmailContact(Schema, tag="email"):
+    """Declare ``email`` and ``count`` as schema fields."""
+
     email: Field[str, Email()]
     count: int = 1
 
 
 class _TaggedPlainContact(Schema, tag="plain"):
+    """Declare ``label`` as a schema field."""
+
     label: str
 
 
 class _WaitingRule(Rule):
+    """Implement ``Rule`` with ``enforce``."""
+
     __code__ = "waiting"
     __message__ = "Rejected after yielding."
 
@@ -87,15 +107,21 @@ class _WaitingRule(Rule):
 
 
 class _AsyncChild(Schema):
+    """Declare ``value`` and ``allowed`` as schema fields."""
+
     value: Field[str, _WaitingRule()]
     allowed: bool = False
 
 
 class _SchemaContainer(Container):
+    """Derive ``_SchemaContainer`` from ``Container``."""
+
     __slots__ = ()
 
 
 class _SchemaRequest(Request):
+    """Implement ``Request`` with ``data``."""
+
     __slots__ = ("_data",)
 
     def __init__(self, data: dict[str, object]) -> None:
@@ -127,6 +153,8 @@ class _SchemaRequest(Request):
 
 
 class _AccountController(BaseController):
+    """Derive ``_AccountController`` from ``BaseController``."""
+
     async def __call__(self, payload: _Account) -> dict:
         """
         Return the direct nested schema only after container validation.
@@ -145,6 +173,8 @@ class _AccountController(BaseController):
 
 
 class _ListController(BaseController):
+    """Derive ``_ListController`` from ``BaseController``."""
+
     async def __call__(self, payload: _ListAccount) -> dict:
         """
         Return the schema collection only after container validation.
@@ -163,6 +193,8 @@ class _ListController(BaseController):
 
 
 class TestSchemaCollections(TestCase):
+    """Test schema collections."""
+
     async def testDirectNestedSchemaStillRunsItsRules(self) -> None:
         """
         Preserve validation of a directly declared child schema.
@@ -251,6 +283,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Optional(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: list[_Contact | None] | None = None
 
         for payload in ({}, {"contacts": None}, {"contacts": []}, {"contacts": [None]}):
@@ -270,6 +304,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Nested(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: Annotated[
                 list[
                     dict[
@@ -315,6 +351,8 @@ class TestSchemaCollections(TestCase):
             with self.subTest(annotation=annotation):
 
                 class _CollectionSchema(Schema):
+                    """Declare ``contacts`` as a schema field."""
+
                     contacts: annotation  # pyright: ignore[reportInvalidTypeForm]
 
                 with self.assertRaises(ValidationException) as caught:
@@ -337,6 +375,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _UnionAccount(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: list[_Contact] | Mapping[str, _Contact]
 
         for contacts, path in (
@@ -447,6 +487,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _TupleAccount(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: tuple[_PlainChild, _Contact]
 
         with self.assertRaises(ValidationException) as caught:
@@ -482,6 +524,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Bounded(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: Field[
                 list[_Contact],
                 MinLength(3, message="Three contacts required."),
@@ -518,6 +562,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Tuple(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: tuple[_Contact, _PlainChild]
 
         with self.assertRaises(ValidationException) as caught:
@@ -538,6 +584,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Tagged(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: list[_TaggedPlainContact | _TaggedEmailContact]
 
         with self.assertRaises(ValidationException) as caught:
@@ -570,14 +618,15 @@ class TestSchemaCollections(TestCase):
         """
 
         class _FailingRule(Rule):
+            """Implement ``Rule`` with ``enforce``."""
+
             async def enforce(
                 self,
                 _field: str,
                 _value: object,
                 _instance: object,
             ) -> bool:
-                """
-                Simulate an unavailable application service.
+                """Simulate an unavailable application service.
 
                 Parameters
                 ----------
@@ -597,9 +646,13 @@ class TestSchemaCollections(TestCase):
                 raise RuntimeError(message)
 
         class _FailingChild(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: Field[str, _FailingRule()]
 
         class _FailingCollection(Schema):
+            """Declare ``contacts`` and ``count`` as schema fields."""
+
             contacts: list[_FailingChild]
             count: int
 
@@ -624,12 +677,18 @@ class TestSchemaCollections(TestCase):
         """
 
         class _First(Schema, tag="first"):
+            """Declare ``label`` as a schema field."""
+
             label: Field[str, MinLength(3, message="First child label is too short.")]
 
         class _Second(Schema, tag="second"):
+            """Declare ``label`` as a schema field."""
+
             label: Field[str, MinLength(3, message="Second child label is too short.")]
 
         class _TaggedCollection(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: list[_First | _Second]
 
         with self.assertRaises(ValidationException) as caught:
@@ -645,6 +704,8 @@ class TestSchemaCollections(TestCase):
         )
 
         class _CollectionUnion(Schema):
+            """Declare ``contacts`` as a schema field."""
+
             contacts: list[_First] | dict[str, _Second]
 
         with self.assertRaises(ValidationException) as caught:
@@ -670,10 +731,14 @@ class TestSchemaCollections(TestCase):
         """
 
         class _Confirmation(Schema):
+            """Declare ``original`` and ``confirmation`` as schema fields."""
+
             original: str
             confirmation: Field[str, ConfirmPassword("original")]
 
         class _Confirmations(Schema):
+            """Declare ``contacts`` and ``count`` as schema fields."""
+
             contacts: list[_Confirmation]
             count: int
 
@@ -703,6 +768,8 @@ class TestSchemaCollections(TestCase):
         """
 
         class _AsyncCollection(Schema):
+            """Declare ``contacts`` and ``count`` as schema fields."""
+
             contacts: list[_AsyncChild]
             count: int
 

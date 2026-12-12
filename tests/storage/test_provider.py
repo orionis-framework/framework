@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.provider``."""
+
 import inspect
 from unittest.mock import patch
 from orionis.container.providers.deferrable_provider import DeferrableProvider
@@ -12,7 +14,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Application double capturing every binding it receives."""
+    """Provide an application double capturing every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -46,7 +48,7 @@ class _StubApp:
 
 
 class _StubStorageFacade:
-    """Storage facade double counting how many times it was pinned."""
+    """Provide a storage facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 
@@ -73,6 +75,8 @@ class _StubStorageFacade:
 
 
 class TestStorageProviderDefinition(TestCase):
+    """Test storage provider definition."""
+
     def testInheritsTheFrameworkProviderBases(self) -> None:
         """Extend both ServiceProvider and DeferrableProvider.
 
@@ -125,6 +129,8 @@ class TestStorageProviderDefinition(TestCase):
 
 
 class TestStorageProviderRegister(TestCase):
+    """Test storage provider register."""
+
     def testRegisterBindsTheManagerAsSingleton(self) -> None:
         """Bind IStorageManager to the concrete StorageManager.
 
@@ -141,6 +147,8 @@ class TestStorageProviderRegister(TestCase):
 
 
 class TestStorageProviderBoot(TestCase):
+    """Test storage provider boot."""
+
     def setUp(self) -> None:
         """Replace the storage facade with a double before each test.
 

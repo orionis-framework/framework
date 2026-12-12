@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.hashing.contracts.hasher``."""
+
 import inspect
 from abc import ABC
 from orionis.hashing.contracts.hasher import IHasher
@@ -20,6 +22,8 @@ _DRIVERS: tuple[type[IHasher], ...] = (Argon2Hasher, BcryptHasher)
 
 
 class TestIHasherDefinition(TestCase):
+    """Test i hasher definition."""
+
     def testIsAnAbstractBaseClass(self) -> None:
         """Derive from the abstract base class machinery.
 
@@ -108,6 +112,8 @@ class TestIHasherDefinition(TestCase):
 
 
 class TestIHasherImplementations(TestCase):
+    """Test i hasher implementations."""
+
     def testEveryDriverImplementsTheContract(self) -> None:
         """Register both shipped drivers as implementations.
 

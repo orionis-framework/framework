@@ -73,7 +73,7 @@ def _relaxed_sessions_table(table: str) -> TableDefinition:
 
 
 class TestDatabaseSessionStore(TestCase):
-    """Unit tests for the database-backed DatabaseSessionStore."""
+    """Test the database-backed DatabaseSessionStore."""
 
     async def asyncSetUp(self) -> None:
         """Create an in-memory SQLite connection and a fresh store per test.
@@ -491,7 +491,7 @@ class TestDatabaseSessionStore(TestCase):
         self.assertIsNone(result)
 
     async def testDeleteAbsentKeyIsNoOp(self) -> None:
-        """Silently ignore delete() calls for non-existent identifiers.
+        """Ignore delete() calls for non-existent identifiers silently.
 
         Validates that calling delete() on an unknown session ID does
         not raise any exception.

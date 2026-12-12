@@ -1,17 +1,18 @@
 # ruff: noqa: PLC0415, TC001, TC003
 # Keep protocol and context-manager annotations available to runtime reflection.
-"""Async context manager driving a connection-level transaction."""
+"""Manage database transactions through an asynchronous context manager."""
 
 from __future__ import annotations
 from orionis.database.contracts.transaction import ITransaction
 from types import TracebackType
+from typing import Literal
 from orionis.database.contracts.connection import IConnection
 from orionis.database.threaded.worker import _diagnostic_error
 
 
 class Transaction(ITransaction):
     """
-    Async context manager driving a connection-level transaction.
+    Manage a transaction on its owning connection.
 
     Entering the context begins a transaction on the wrapped connection
     (a savepoint when one is already active); leaving it commits on
@@ -60,7 +61,7 @@ class Transaction(ITransaction):
         exc_type: type[BaseException] | None,
         exc: BaseException | None,
         traceback: TracebackType | None,
-    ) -> bool:
+    ) -> Literal[False]:
         """
         Commit or roll back the transaction when leaving the context.
 
@@ -78,8 +79,8 @@ class Transaction(ITransaction):
 
         Returns
         -------
-        bool
-            Always ``False`` so exceptions propagate to the caller.
+        typing.Literal[False]
+            Propagate exceptions raised inside the transaction block.
         """
         # Commit on a clean exit; roll back when an exception escaped.
         if exc_type is None:

@@ -1,6 +1,8 @@
 # ruff: noqa: ARG002, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep collaborator method signatures while ignoring unused stub inputs.
+"""Exercise ``orionis.session.manager``."""
+
 import asyncio
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -27,7 +29,7 @@ from orionis.test import TestCase
 
 
 class _FakeCacheRepository:
-    """Minimal in-memory stand-in for ICacheRepository."""
+    """Provide a minimal in-memory stand-in for ICacheRepository."""
 
     def __init__(self) -> None:
         """Initialize the test double with its configured state.
@@ -45,12 +47,10 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self.data.get(key)
 
@@ -60,16 +60,12 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         value : object
-            Value supplied for ``value``.
         ttl : float | None
-            Value supplied for ``ttl``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.data[key] = value
         return True
@@ -80,12 +76,10 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         return self.data.pop(key, None) is not None
 
@@ -109,19 +103,17 @@ class _FakeCacheManager:
         Parameters
         ----------
         name : str | None
-            Value supplied for ``name``.
 
         Returns
         -------
         _FakeCacheRepository
-            Value produced by the helper.
         """
         self.requested_store = name
         return self.repository
 
 
 class _StubDatabaseApp:
-    """Application stub exposing an in-memory SQLite configuration."""
+    """Provide an application stub exposing an in-memory SQLite configuration."""
 
     def config(self, key: str) -> dict[str, object]:
         """Return session configuration for the requested key.
@@ -129,12 +121,10 @@ class _StubDatabaseApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict[str, object]
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -192,7 +182,6 @@ class _FakeRequest:
         Parameters
         ----------
         cookies : dict[str, str] | None
-            Value supplied for ``cookies``.
 
         Returns
         -------
@@ -215,20 +204,17 @@ class _RecordingCatch:
         Parameters
         ----------
         error : Exception
-            Value supplied for ``error``.
         request : object
-            Value supplied for ``request``.
 
         Returns
         -------
         JSONResponse
-            Value produced by the helper.
         """
         return JSONResponse(content={"message": "Request failed"}, status_code=500)
 
 
 class _FakeResponse:
-    """Response stub recording cookie mutations issued by the manager."""
+    """Provide a response stub recording cookie mutations issued by the manager."""
 
     def __init__(self) -> None:
         """Initialize the test double with its configured state.
@@ -247,9 +233,7 @@ class _FakeResponse:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
         value : str
-            Value supplied for ``value``.
         **options : object
             Arguments passed to the wrapped callable.
 
@@ -266,7 +250,6 @@ class _FakeResponse:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
         **options : object
             Arguments passed to the wrapped callable.
 
@@ -279,7 +262,7 @@ class _FakeResponse:
 
 
 class _FakeApplication:
-    """Application stub providing config, base path and instance binding."""
+    """Provide an application stub providing config, base path and instance binding."""
 
     def __init__(self, config: dict[str, object], base_path: Path) -> None:
         """Initialize the test double with its configured state.
@@ -287,9 +270,7 @@ class _FakeApplication:
         Parameters
         ----------
         config : dict[str, object]
-            Value supplied for ``config``.
         base_path : Path
-            Value supplied for ``base_path``.
 
         Returns
         -------
@@ -306,14 +287,11 @@ class _FakeApplication:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         default : object
-            Value supplied for ``default``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         return self._config if key == "session" else default
 
@@ -323,23 +301,20 @@ class _FakeApplication:
         Parameters
         ----------
         abstract : object
-            Value supplied for ``abstract``.
         instance : object
-            Value supplied for ``instance``.
         **_options : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.bindings.append((abstract, instance))
         return True
 
 
 class _RecordingStore:
-    """Store stub tracking every call made by the manager."""
+    """Record each call the session manager makes to the store."""
 
     def __init__(self, record: SessionRecord | None = None) -> None:
         """Initialize the test double with its configured state.
@@ -347,7 +322,6 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord | None
-            Value supplied for ``record``.
 
         Returns
         -------
@@ -365,12 +339,10 @@ class _RecordingStore:
         Parameters
         ----------
         session_id : str
-            Value supplied for ``session_id``.
 
         Returns
         -------
         SessionRecord | None
-            Value produced by the helper.
         """
         self.read_ids.append(session_id)
         return self.record
@@ -381,7 +353,6 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord
-            Value supplied for ``record``.
 
         Returns
         -------
@@ -396,12 +367,10 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord
-            Value supplied for ``record``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.written.append(record)
         return True
@@ -412,12 +381,10 @@ class _RecordingStore:
         Parameters
         ----------
         session_id : str
-            Value supplied for ``session_id``.
 
         Returns
         -------
         bool
-            Value produced by the helper.
         """
         self.deleted.append(session_id)
         return True
@@ -434,7 +401,7 @@ class _RecordingStore:
 
 
 class TestSessionManager(TestCase):
-    """Unit tests for the request-scoped SessionManager coordinator."""
+    """Test the request-scoped SessionManager coordinator."""
 
     def setUp(self) -> None:
         """
@@ -1028,11 +995,6 @@ class TestSessionManager(TestCase):
         async def controller() -> None:
             """Invalidate the active session before returning.
 
-            Returns
-            -------
-            None
-                No return value.
-
             Raises
             ------
             ValueError
@@ -1089,7 +1051,7 @@ class TestSessionManager(TestCase):
 
 
 class TestSessionManagerDatabaseDriver(TestCase):
-    """Unit tests for the database-backed store resolution."""
+    """Test the database-backed store resolution."""
 
     async def asyncSetUp(self) -> None:
         """

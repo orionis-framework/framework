@@ -55,6 +55,18 @@
     <loc>https://api.orionis-framework.com/orionis.auth.IdentityProviderException.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.JwtAuthenticationException.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.JwtRefreshException.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.JwtRequestException.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.JwtStorageException.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.PolicyNotFoundException.html</loc>
   </url>
   <url>
@@ -166,6 +178,9 @@
     <loc>https://api.orionis-framework.com/orionis.auth.contracts.IIdentityProvider.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.contracts.IJwtTokenService.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.contracts.IPermissionRepository.html</loc>
   </url>
   <url>
@@ -196,6 +211,9 @@
     <loc>https://api.orionis-framework.com/orionis.auth.contracts.identity_provider.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.contracts.jwt_tokens.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.contracts.manager.html</loc>
   </url>
   <url>
@@ -220,6 +238,9 @@
     <loc>https://api.orionis-framework.com/orionis.auth.entities.GuardResult.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.entities.JwtTokenPair.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.entities.NewAccessToken.html</loc>
   </url>
   <url>
@@ -232,10 +253,16 @@
     <loc>https://api.orionis-framework.com/orionis.auth.entities.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.entities.jwt_token_pair.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.entities.new_access_token.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.exceptions.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.guards.JwtGuard.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.guards.SessionGuard.html</loc>
@@ -245,6 +272,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.guards.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.guards.jwt_guard.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.guards.session_guard.html</loc>
@@ -265,10 +295,40 @@
     <loc>https://api.orionis-framework.com/orionis.auth.identity.provider.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.codec.JwtClaims.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.codec.JwtCodec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.codec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.service.JwtTokenService.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.service._Family.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.service._Refresh.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.service.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.jwt.storage.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.auth.manager.AuthManager.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.manager.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.middleware.AuthenticateJwtMiddleware.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.middleware.AuthenticateMiddleware.html</loc>
@@ -293,6 +353,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.middleware.ResolveIdentityMiddleware.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.auth.middleware.ResolveJwtIdentityMiddleware.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.auth.middleware.ResolveSessionIdentityMiddleware.html</loc>
@@ -2110,6 +2173,9 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.Identity.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.Jwt.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.PasswordReset.html</loc>
   </url>
   <url>
@@ -2129,6 +2195,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.entities.identity.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.entities.jwt.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.auth.entities.password_reset.html</loc>

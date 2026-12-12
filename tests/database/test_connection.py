@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.connection``."""
+
 from __future__ import annotations
 import traceback
 from datetime import datetime
@@ -45,7 +47,6 @@ def _make_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
-        Value produced by the helper.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -57,6 +58,8 @@ def _make_table() -> TableDefinition:
 
 
 class TestConnection(TestCase):
+    """Test ``Connection``."""
+
     async def asyncSetUp(self) -> None:
         """Create an in-memory connection with a fresh table per test.
 
@@ -81,12 +84,10 @@ class TestConnection(TestCase):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         plan = InsertPlan(table=self._table, values=[{"name": name}])
         return await self._connection.insert(plan)
@@ -219,13 +220,23 @@ class TestConnection(TestCase):
     # ── Raw SQL ───────────────────────────────────────────────────────────────
 
     def _gateway(self) -> QueryBuilder:
-        """Return the application query builder bound to this SQLite database."""
+        """Return the application query builder bound to this SQLite database.
+
+        Returns
+        -------
+        QueryBuilder
+        """
         manager = Mock(spec=IConnectionManager)
         manager.connection.return_value = self._connection
         return QueryBuilder(manager)
 
     async def testNamedBuilderUsesPhysicalTemporalColumns(self) -> None:
-        """Apply the database column types to ordinary name-only queries."""
+        """Apply the database column types to ordinary name-only queries.
+
+        Returns
+        -------
+        None
+        """
         await self._connection.statement(
             "CREATE TABLE moments (id INTEGER, stamp DATETIME, note TEXT, untyped)",
         )
@@ -261,7 +272,12 @@ class TestConnection(TestCase):
             self.assertEqual(physical, [{"stamp": "2026-12-01 12:00:00.000000"}])
 
     async def testNamedBuilderTracksSchemaChangesAcrossSavepointRollback(self) -> None:
-        """Read the type visible on the active transaction after DDL and rollback."""
+        """Read the type visible on the active transaction after DDL and rollback.
+
+        Returns
+        -------
+        None
+        """
         gateway = self._gateway()
         async with self._connection.transaction():
             await self._connection.statement("CREATE TABLE events (stamp DATETIME)")
@@ -284,7 +300,12 @@ class TestConnection(TestCase):
             self.assertEqual(row["stamp"].microsecond, 123456)
 
     async def testFailedFirstWriteAllowsReadingTheSameSQLiteTransaction(self) -> None:
-        """Keep a timed-out writer usable as a reader while another writer is active."""
+        """Keep a timed-out writer usable as a reader while another writer is active.
+
+        Returns
+        -------
+        None
+        """
         directory = self.enterContext(TemporaryDirectory())
         config = {
             "driver": "sqlite", "database": str(Path(directory) / "busy.sqlite"),
@@ -313,7 +334,12 @@ class TestConnection(TestCase):
         )
 
     async def testEmptySQLiteTransactionsAndSavepointsCanSettle(self) -> None:
-        """Commit and roll back an empty root or nested transaction."""
+        """Commit and roll back an empty root or nested transaction.
+
+        Returns
+        -------
+        None
+        """
         for finish in (self._connection.commit, self._connection.rollback):
             await self._connection.begin()
             await finish()
@@ -638,6 +664,8 @@ class TestConnection(TestCase):
 
 
 class TestConnectionSqlCompilation(TestCase):
+    """Test connection SQL compilation."""
+
     def testToSqlKeepsValuesBoundAndDoesNotCreateAnEngine(self) -> None:
         """Render placeholders and prefixes without initializing the database.
 

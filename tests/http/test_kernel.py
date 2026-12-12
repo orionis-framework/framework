@@ -1,11 +1,15 @@
 # ruff: noqa: PLR0913, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise HTTP kernel startup, middleware, dispatch and response handling."""
+
 from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, ClassVar, Self
 import msgspec
+from orionis.auth.middleware.authenticate import AuthenticateMiddleware
 from orionis.auth.middleware.resolve_identity import (
+    ResolveJwtIdentityMiddleware,
     ResolveSessionIdentityMiddleware,
     ResolveTokenIdentityMiddleware,
 )
@@ -25,6 +29,8 @@ from orionis.http.payload.body import BodyStream
 from orionis.http.request import Request
 from orionis.http.responses import HTMLResponse, JSONResponse, Response
 from orionis.http.routes.entities.compiled_route import CompiledRoute
+from orionis.http.routes.fluent import FluentRoute
+from orionis.http.routes.route_compiler import RouteCompiler
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.exceptions.route_not_found import RouteNotFound
 from orionis.http.routes.exceptions.method_not_allowed import MethodNotAllowed
@@ -82,7 +88,7 @@ def dict_handler() -> dict[str, int]:
 
 
 class _Payload(msgspec.Struct):
-    """Structured payload returned by a handler."""
+    """Provide a structured payload returned by a handler."""
 
     name: str
 
@@ -112,13 +118,7 @@ def invalid_handler() -> None:
 
 
 def failing_handler() -> Response:
-    """
-    Raise a domain error to exercise the failure handler.
-
-    Returns
-    -------
-    Response
-        Never returned; the call always raises.
+    """Raise a domain error to exercise the failure handler.
 
     Raises
     ------
@@ -130,13 +130,7 @@ def failing_handler() -> Response:
 
 
 def validation_handler() -> Response:
-    """
-    Raise a validation failure to exercise the validation branches.
-
-    Returns
-    -------
-    Response
-        Never returned; the call always raises.
+    """Raise a validation failure to exercise the validation branches.
 
     Raises
     ------
@@ -161,7 +155,7 @@ def fallback_function() -> Response:
 
 
 class _Controller:
-    """Controller resolved through the class dispatch table."""
+    """Provide a controller resolved through the class dispatch table."""
 
     __slots__ = ()
 
@@ -178,7 +172,7 @@ class _Controller:
 
 
 class _FallbackController:
-    """Controller registered as the route fallback."""
+    """Provide a controller registered as the route fallback."""
 
     __slots__ = ()
 
@@ -195,7 +189,7 @@ class _FallbackController:
 
 
 class _BrokenFallbackController:
-    """Fallback controller that does not honour the response contract."""
+    """Provide a fallback controller that does not honour the response contract."""
 
     __slots__ = ()
 
@@ -246,7 +240,7 @@ class _RecordingMiddleware(BaseMiddleware):
 
 
 class _SessionMiddlewareDouble(BaseMiddleware):
-    """Stand-in for the session middleware installed by the kernel."""
+    """Provide a Stand-in for the session middleware installed by the kernel."""
 
     calls: ClassVar[list[str]] = []
 
@@ -283,20 +277,17 @@ class _IdentityMiddlewareDouble(BaseMiddleware):
         Parameters
         ----------
         _request : Request
-            Value supplied for ``_request``.
         call_next : object
-            Value supplied for ``call_next``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         return await call_next()
 
 
 class _DoubleNextMiddleware(BaseMiddleware):
-    """Middleware that wrongly advances the pipeline twice."""
+    """Provide a middleware that wrongly advances the pipeline twice."""
 
     __slots__ = ()
 
@@ -326,7 +317,7 @@ class _DoubleNextMiddleware(BaseMiddleware):
 
 
 class _StubScope:
-    """Container scope double recording per-request bindings."""
+    """Provide a container scope double recording per-request bindings."""
 
     __slots__ = ("entries", "tags")
 
@@ -336,7 +327,6 @@ class _StubScope:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.entries: dict[object, object] = {}
         self.tags: dict[str, object] = {}
@@ -380,7 +370,6 @@ class _StubScope:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.tags[key] = value
 
@@ -397,7 +386,6 @@ class _StubScope:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.entries[key] = value
 
@@ -428,7 +416,6 @@ class _StubDefaultResponses:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.asset_paths: list[str] = []
         self.calls: list[tuple[int, object, bool]] = []
@@ -440,7 +427,6 @@ class _StubDefaultResponses:
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         self.health_calls += 1
         return Response(content=f"health:{self.health_calls}")
@@ -451,12 +437,10 @@ class _StubDefaultResponses:
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
 
         Returns
         -------
         Response
-            Value produced by the helper.
         """
         self.asset_paths.append(path)
         return Response(content=f"asset:{path}")
@@ -514,7 +498,7 @@ class _StubDefaultResponses:
 
 
 class _StubCatch:
-    """Failure handler double translating exceptions into responses."""
+    """Provide a failure handler double translating exceptions into responses."""
 
     __slots__ = ("handled",)
 
@@ -524,7 +508,6 @@ class _StubCatch:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.handled: list[BaseException] = []
 
@@ -566,7 +549,6 @@ class _StubRouteLoader:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._routes = routes
         self._fallback = fallback
@@ -606,7 +588,6 @@ class _StubRequestPrinter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.enabled: bool = False
         self.printed: list[Response] = []
@@ -623,7 +604,6 @@ class _StubRequestPrinter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.enabled = enabled
 
@@ -633,7 +613,6 @@ class _StubRequestPrinter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.timers += 1
 
@@ -650,13 +629,12 @@ class _StubRequestPrinter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.printed.append(response)
 
 
 class _StubResponseAdapter:
-    """Response adapter double returning the response it would send."""
+    """Provide a response adapter double returning the response it would send."""
 
     __slots__ = ("sent",)
 
@@ -666,7 +644,6 @@ class _StubResponseAdapter:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.sent: list[Response] = []
 
@@ -698,7 +675,7 @@ class _StubResponseAdapter:
 
 
 class _StubApp:
-    """Application double resolving the kernel collaborators."""
+    """Provide an application double resolving the kernel collaborators."""
 
     __slots__ = (
         "build_calls",
@@ -733,7 +710,6 @@ class _StubApp:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.builds = builds
         self.build_calls: list[type] = []
@@ -780,6 +756,14 @@ class _StubApp:
 
     def on(self, *_callbacks: object, **_options: object) -> Self:
         """Accept lifecycle wiring in kernel fixtures.
+
+        Parameters
+        ----------
+        *_callbacks : object
+            Unused positional arguments.
+        **_options : object
+            Unused keyword arguments.
+
 
         Returns
         -------
@@ -879,7 +863,7 @@ class _StubApp:
 
 
 class _StubRsgiHeaders:
-    """Header container mimicking the Granian RSGI header map."""
+    """Provide a header container mimicking the Granian RSGI header map."""
 
     __slots__ = ("_data", "get_all")
 
@@ -894,7 +878,6 @@ class _StubRsgiHeaders:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self._data = data
         # Expose the third-party header protocol through the local accessor.
@@ -937,7 +920,6 @@ class _ViewFactoryDouble:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.templates: list[str] = []
 
@@ -967,7 +949,6 @@ class _MaintenancePassThrough:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.paths: list[str] = []
         self.states: list[bool] = []
@@ -990,14 +971,13 @@ class _MaintenancePassThrough:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.paths.append(adapter.path())
         self.states.append(bool(under_maintenance))
 
 
 class _StubRsgiScope:
-    """Granian RSGI scope double exposing the fields the adapter reads."""
+    """Provide a Granian RSGI scope double exposing the fields the adapter reads."""
 
     __slots__ = (
         "authority",
@@ -1026,7 +1006,6 @@ class _StubRsgiScope:
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.proto = "http"
         self.http_version = "1.1"
@@ -1042,17 +1021,16 @@ class _StubRsgiScope:
 
 
 class _StubRsgiProtocol:
-    """RSGI protocol double yielding an empty request body."""
+    """Provide a RSGI protocol double yielding an empty request body."""
 
     __slots__ = ()
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
-        """
-        Yield no body chunk at all.
+        """Yield no body chunk at all.
 
-        Returns
-        -------
-        AsyncIterator[bytes]
+        Yields
+        ------
+        bytes
             Empty asynchronous iterator.
         """
         return
@@ -1321,7 +1299,6 @@ async def send_noop(_message: object) -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
     return
 
@@ -1388,6 +1365,8 @@ def make_request_double(path: str) -> Request:
 
 
 class TestMiddlewarePipeline(TestCase):
+    """Test middleware pipeline."""
+
     async def testInvokesTheTerminalWithoutMiddleware(self) -> None:
         """Call the terminal handler when the stack is empty.
 
@@ -1477,6 +1456,82 @@ class TestMiddlewarePipeline(TestCase):
 
 
 class TestKernelBoot(TestCase):
+    """Check route and middleware validation during HTTP kernel startup."""
+
+    async def testPublicAuthMiddlewareRespectsTheEffectiveDefaultGuard(self) -> None:
+        """Validate implicit guard resolution in the combined global and route stack.
+
+        Returns
+        -------
+        None
+            Check startup for global and route-level middleware combinations.
+        """
+        _, app, _, catch = await boot_kernel()
+        app.config_data["auth.default"] = "jwt"
+        app.builds[AuthenticateMiddleware] = _IdentityMiddlewareDouble()
+        for kind, public, global_stack, route_stack, reject in (
+            ("api", True, [], [AuthenticateMiddleware], True),
+            ("web", True, [AuthenticateMiddleware], [], True),
+            (
+                "api", True,
+                [AuthenticateMiddleware], [ResolveTokenIdentityMiddleware], True,
+            ),
+            (
+                "api", True,
+                [ResolveTokenIdentityMiddleware], [AuthenticateMiddleware], False,
+            ),
+            ("api", True, [], [], False),
+            ("api", False, [AuthenticateMiddleware], [], False),
+            ("web", False, [AuthenticateMiddleware], [], False),
+        ):
+            with self.subTest(
+                kind=kind, public=public, global_stack=global_stack, route=route_stack,
+            ):
+                route = FluentRoute("GET", "/test", api_handler).public(enabled=public)
+                route._kind(kind)
+                route.middleware(*route_stack)
+                compiled, _ = RouteCompiler().compile(
+                    [route.export()], None, global_stack,
+                )
+                app.builds[RouteLoader] = _StubRouteLoader(compiled, None)
+                kernel = KernelHTTP(app, catch)
+                if reject:
+                    with self.assertRaisesRegex(ValueError, "selected guard"):
+                        await kernel.boot()
+                else:
+                    await kernel.boot()
+
+    async def testJwtRequiresAnExclusiveNonPublicApiResolver(self) -> None:
+        """Reject contradictory route pipelines before building their middleware.
+
+        Returns
+        -------
+        None
+            Check that each incompatible middleware stack fails at startup.
+        """
+        for kind, public, guard, middleware in (
+            ("api", False, "jwt", ResolveSessionIdentityMiddleware),
+            ("api", False, "jwt", ResolveTokenIdentityMiddleware),
+            ("api", False, "token", ResolveJwtIdentityMiddleware),
+            ("api", True, None, ResolveJwtIdentityMiddleware),
+            ("web", False, None, ResolveJwtIdentityMiddleware),
+        ):
+            route = replace(
+                make_route("/test", kind=kind, function="api_handler"),
+                public=public,
+                auth_guard=guard,
+                compiled_middlewares=(middleware,),
+            )
+            with (
+                self.subTest(
+                    kind=kind, public=public, guard=guard, middleware=middleware,
+                ),
+                self.assertRaisesRegex(ValueError, "conflicts with the selected guard"),
+            ):
+                await boot_kernel(
+                    routes={"GET": {"static": {"/test": route}, "dynamic": []}},
+                )
+
     async def testBootWiresEveryCollaborator(self) -> None:
         """Resolve every collaborator exactly once during boot.
 
@@ -1626,6 +1681,8 @@ class TestKernelBoot(TestCase):
 
 
 class TestKernelDispatch(TestCase):
+    """Test kernel dispatch."""
+
     async def testReusesDefaultsAndBuildsOtherControllersPerRequest(self) -> None:
         """Retain the bootstrapped default factory without sharing user controllers.
 
@@ -1844,6 +1901,8 @@ class TestKernelDispatch(TestCase):
 
 
 class TestKernelGlobalMiddleware(TestCase):
+    """Test kernel global middleware."""
+
     async def testAssetsRemainAvailableDuringMaintenance(self) -> None:
         """Serve default-page assets before maintenance or session middleware.
 
@@ -1943,7 +2002,7 @@ class TestKernelGlobalMiddleware(TestCase):
         self.assertEqual(catch.handled, [])
 
     async def testAssetsRejectUnsupportedMethods(self) -> None:
-        """Only permit GET and HEAD for the packaged asset namespace.
+        """Permit only GET and HEAD for the packaged asset namespace.
 
         Returns
         -------
@@ -2087,6 +2146,8 @@ class TestKernelGlobalMiddleware(TestCase):
 
 
 class TestKernelOptionsRequests(TestCase):
+    """Test kernel options requests."""
+
     async def testMethodNotAllowedAddsTheResolvedAllowHeader(self) -> None:
         """Include the actual method set when the failure presenter emits 405.
 
@@ -2169,6 +2230,8 @@ class TestKernelOptionsRequests(TestCase):
 
 
 class TestKernelValidationFailures(TestCase):
+    """Test kernel validation failures."""
+
     async def testWebRoutesRedirectBackWithTheErrors(self) -> None:
         """Redirect a browser back when validation fails on a web route.
 
@@ -2201,6 +2264,8 @@ class TestKernelValidationFailures(TestCase):
 
 
 class TestKernelFailureHandling(TestCase):
+    """Test kernel failure handling."""
+
     async def testRejectsANoncallableFallbackDescriptor(self) -> None:
         """Reject a fallback descriptor containing neither handler form.
 
@@ -2297,6 +2362,8 @@ class TestKernelFailureHandling(TestCase):
 
 
 class TestKernelRequestLogging(TestCase):
+    """Test kernel request logging."""
+
     async def testLogsRequestsInDebugMode(self) -> None:
         """Log every request while the application runs in debug mode.
 
@@ -2332,6 +2399,8 @@ class TestKernelRequestLogging(TestCase):
 
 
 class TestKernelRateLimiting(TestCase):
+    """Test kernel rate limiting."""
+
     async def testSkipsTheLimiterWhenDisabled(self) -> None:
         """Bypass the limiter entirely when it is turned off.
 
@@ -2388,6 +2457,8 @@ class TestKernelRateLimiting(TestCase):
 
 
 class TestKernelRsgiEntryPoint(TestCase):
+    """Test kernel RSGI entry point."""
+
     async def testServesPackagedAssetsDuringMaintenance(self) -> None:
         """Serve assets through the shared path for the RSGI transport.
 
@@ -2459,14 +2530,11 @@ class TestMiddlewareTerminalArguments(TestCase):
             Parameters
             ----------
             first : object
-                Value supplied for ``first``.
             second : object
-                Value supplied for ``second``.
 
             Returns
             -------
             Response
-                Value produced by the helper.
             """
             self.assertEqual((first, second), ("request", "route"))
             return expected

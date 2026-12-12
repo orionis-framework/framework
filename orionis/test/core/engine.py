@@ -129,9 +129,10 @@ class TestingEngine(ITestingEngine):
         # Verbosity needs an explicit check because 0 is a valid level.
         verbosity = app.config("testing.verbosity")
 
-        # Retrieve configuration values from the application instance.
         self.__base_path: Path = app.basePath
-        """Retrieve configuration values from the application instance."""
+        """Resolve test module names relative to this directory."""
+        self.__exclude_dirs: set[Path] = set()
+        """Prune these directories from recursive discovery."""
         self.__verbosity: int = _DEFAULT_VERBOSITY if verbosity is None else verbosity
         """Configured detail level for test-runner output."""
         self.__fail_fast: bool = app.config("testing.fail_fast") in [
@@ -158,6 +159,30 @@ class TestingEngine(ITestingEngine):
         """Directory used to persist structured test-run results."""
         self.__with_panel: bool = True  # Default to showing the start panel
         """With panel flag used by ``TestingEngine``."""
+
+    def setDiscoveryRoot(
+        self, root: Path, *, exclude_dirs: tuple[Path, ...] = (),
+    ) -> Self:
+        """Select a source tree for discovery independently of application storage.
+
+        Parameters
+        ----------
+        root : pathlib.Path
+            Root for resolving test selections and importing their modules.
+        exclude_dirs : tuple of pathlib.Path, optional
+            Subtrees to skip during recursive discovery, relative to the root
+            unless absolute. A directly selected subtree can still be tested.
+
+        Returns
+        -------
+        typing.Self
+            The configured engine.
+        """
+        self.__base_path = root.resolve()
+        self.__exclude_dirs = {
+            (self.__base_path / path).resolve() for path in exclude_dirs
+        }
+        return self
 
     def setVerbosity(self, verbosity: int) -> Self:
         """
@@ -200,8 +225,8 @@ class TestingEngine(ITestingEngine):
         Parameters
         ----------
         start_dir : str
-            Directory or Python file, relative to the application root when
-            not absolute.
+            Directory or Python file, relative to the discovery root when
+            not absolute. The default root is the application's base path.
 
         Returns
         -------
@@ -313,6 +338,11 @@ class TestingEngine(ITestingEngine):
             start_path,
             onerror=_raise_discovery_error,
         ):
+            if self.__exclude_dirs:
+                directories[:] = [
+                    name for name in directories
+                    if Path(directory) / name not in self.__exclude_dirs
+                ]
             directories.sort()
             for filename in sorted(filenames):
                 if fnmatch.fnmatch(filename, self.__file_pattern):
@@ -332,7 +362,7 @@ class TestingEngine(ITestingEngine):
         OSError
             If the selected path is absent or a directory cannot be read.
         ValueError
-            If the selected path is outside the application or is not Python.
+            If the selected path is outside the discovery root or is not Python.
         ImportError
             If a matching module was imported from another project directory.
         Exception

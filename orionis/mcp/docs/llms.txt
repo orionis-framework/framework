@@ -12,7 +12,7 @@
 
 - Import declarations, `McpConfig`, `McpRequest`, `McpResponse`, `InputRequiredResult`, `McpState`, and `MCP_PROTOCOL_VERSION` from `orionis.mcp`. Import `Mcp` from `orionis.support.facades` and `McpTestClient` from `orionis.test`.
 - Define `Tool[Input, Output]` and a `handle()` method. Keep injectable parameter annotations available at runtime. Use `McpResponse.structured(value)` for a declared output schema, `McpResponse.text(value)` for plain content, and `McpResponse.error(message)` for an expected tool failure.
-- Use `Mcp.web(path, ServerClass)` for a fixed native POST endpoint. Use `Mcp.local(name, ServerClass)` and `reactor mcp:start <name>` for a registered STDIO server. Put HTTP registration in the configured bootstrap or AI route file and apply the application's authentication policy before route compilation.
+- Use `Mcp.web(path, ServerClass)` for a fixed native POST endpoint. Use `Mcp.local(name, ServerClass)` and `orionis mcp:start <name>` for a registered STDIO server. Put HTTP registration in the configured bootstrap or AI route file and apply the application's authentication policy before route compilation.
 
 ### Operational rules for coding agents
 

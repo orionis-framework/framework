@@ -14,7 +14,12 @@ class TestICatchContract(TestCase):
     """Keep optional capture and required presentation compatible."""
 
     def testAbstractSurfaceRequiresException(self) -> None:
-        """Reject the interface and subclasses missing presentation."""
+        """Reject the interface and subclasses missing presentation.
+
+        Returns
+        -------
+        None
+        """
         self.assertEqual(ICatch.__abstractmethods__, frozenset({"exception"}))
         incomplete = type("IncompleteCatch", (ICatch,), {})
         for implementation in (ICatch, incomplete):
@@ -25,13 +30,23 @@ class TestICatchContract(TestCase):
                 implementation()
 
     def testConcreteImplementationSatisfiesContract(self) -> None:
-        """Construct the real Catch service with an isolated container."""
+        """Construct the real Catch service with an isolated container.
+
+        Returns
+        -------
+        None
+        """
         app = object.__new__(Container)
         Container.__init__(app)
         self.assertIsInstance(Catch(app), ICatch)
 
     def testRuntimeAnnotationsPreserveImplementationParameters(self) -> None:
-        """Resolve runtime type hints and retain public call parameters."""
+        """Resolve runtime type hints and retain public call parameters.
+
+        Returns
+        -------
+        None
+        """
         for name in ("capture", "exception"):
             with self.subTest(method=name):
                 contract = inspect.signature(getattr(ICatch, name), eval_str=True)

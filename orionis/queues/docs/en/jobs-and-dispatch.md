@@ -30,7 +30,7 @@ assert job.report_id == "report-42"
 ```
 
 This example only constructs a job; the logger is resolved when it runs.
-`python reactor make:job reports/generate_report` generates a job under
+`orionis make:job reports/generate_report` generates a job under
 `app_jobs`. To change discovery, use `app.withConfigPaths(app_jobs=...)`
 before application creation, not a `queue.jobs` setting. Boot discovers
 concrete job classes defined in modules under that directory, not classes

@@ -1,9 +1,12 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify guard selection, typed defaults and auth configuration validation."""
+
 from orionis.foundation.config.auth import (
     Auth,
     Guards,
     Identity,
+    Jwt,
     SessionAuth,
     Tokens,
 )
@@ -15,18 +18,16 @@ class TestGuardsEnum(TestCase):
     """Validate the guards shipped with the framework."""
 
     def testDeclaresExactlyTheImplementedGuards(self) -> None:
-        """Validate the closed set of guards of this version.
-
-        JWT, OAuth and the rest are deliberately out of scope.
+        """Check the session, opaque-token and JWT guard names.
 
         Returns
         -------
         None
-            No return value.
+            Compare the enum values with the supported authentication mechanisms.
         """
         self.assertEqual(
             {member.value for member in Guards},
-            {"session", "token"},
+            {"session", "token", "jwt"},
         )
 
 
@@ -218,20 +219,21 @@ class TestAuthConfiguration(TestCase):
     """Validate the root authentication configuration entity."""
 
     def testProvidesUsableDefaults(self) -> None:
-        """Validate the shape of a default configuration.
-
-        Every section resolves to its typed entity.
+        """Verify the default session and API guards and their typed configuration.
 
         Returns
         -------
         None
-            No return value.
+            Check the core retains the opaque-token API guard and disables JWT.
         """
         auth = Auth()
         self.assertEqual(auth.default, "session")
         self.assertIsInstance(auth.identity, Identity)
         self.assertIsInstance(auth.session, SessionAuth)
         self.assertIsInstance(auth.tokens, Tokens)
+        self.assertEqual(auth.api_guard, "token")
+        self.assertIsInstance(auth.jwt, Jwt)
+        self.assertFalse(auth.jwt.enabled)
 
     def testNormalisesTheDefaultGuard(self) -> None:
         """Validate that guards may be named in several ways.
@@ -248,17 +250,15 @@ class TestAuthConfiguration(TestCase):
         self.assertEqual(Auth(default=" token ").default, "token")
 
     def testRejectsAnUnknownGuard(self) -> None:
-        """Validate the guard whitelist.
-
-        Naming a guard that does not exist must fail at boot.
+        """Reject unsupported guard names and invalid guard types.
 
         Returns
         -------
         None
-            No return value.
+            Check string and non-string configuration errors.
         """
         with self.assertRaises(ValueError):
-            Auth(default="jwt")
+            Auth(default="oauth")
         with self.assertRaises(TypeError):
             Auth(default=1)
 
@@ -295,19 +295,20 @@ class TestAuthConfiguration(TestCase):
             Auth(identity="app.models.user.User")
 
     def testIsSerialisable(self) -> None:
-        """Validate that the entity can be flattened for the container.
-
-        The application stores configuration as plain dictionaries.
+        """Verify that the container receives all authentication sections.
 
         Returns
         -------
         None
-            No return value.
+            Check the serialized keys and default personal access token table.
         """
         payload = Auth().toDict()
         self.assertEqual(
             sorted(payload),
-            ["default", "identity", "passwords", "remember", "session", "tokens"],
+            [
+                "api_guard", "default", "identity", "jwt",
+                "passwords", "remember", "session", "tokens",
+            ],
         )
         self.assertEqual(payload["tokens"]["table"], "personal_access_tokens")
 

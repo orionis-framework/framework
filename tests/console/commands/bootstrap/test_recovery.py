@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise ``bootstrap_recovery``."""
+
 import os
 import subprocess
 import sys
@@ -63,7 +65,6 @@ class TestBootstrapRecovery(unittest.TestCase):
             + "app.create()\n",
             encoding="utf-8",
         )
-        (root / "reactor").write_bytes((_ROOT / "reactor").read_bytes())
         return bootstrap
 
     def _run(
@@ -71,12 +72,12 @@ class TestBootstrapRecovery(unittest.TestCase):
         root: Path,
         *arguments: str,
     ) -> subprocess.CompletedProcess[str]:
-        """Invoke the unmodified Reactor executable in a clean subprocess.
+        """Invoke the packaged CLI from the disposable application.
 
         Parameters
         ----------
         root : Path
-            Root directory containing the disposable Reactor executable.
+            Root directory containing the application bootstrap.
         *arguments : str
             CLI arguments forwarded unchanged to Reactor.
 
@@ -87,7 +88,7 @@ class TestBootstrapRecovery(unittest.TestCase):
         """
         # Keep the application subprocess independent of local imports and caches.
         return subprocess.run(
-            [sys.executable, "-B", str(root / "reactor"), *arguments],
+            [sys.executable, "-B", "-m", "orionis.console.cli", *arguments],
             cwd=root,
             env={
                 **os.environ,

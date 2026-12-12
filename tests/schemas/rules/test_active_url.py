@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules.active_url``."""
+
 import socket
 from threading import get_ident
 from typing import Annotated

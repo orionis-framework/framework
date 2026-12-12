@@ -155,13 +155,17 @@ permission, role or policy.
 ## Customize service bindings
 
 The built-in manager registers its injected `ISessionGuard` and concrete
-`TokenGuard` by name and raises `GuardNotFoundException` for a missing
+`TokenGuard` and `JwtGuard` by name and raises `GuardNotFoundException` for a missing
 named guard. Replace identity lookup, session authentication, the manager or
 the repositories through their container bindings before shared services are
 resolved. Adding a configuration name or binding only the generic `IGuard`
 contract leaves the built-in guard map unchanged. Application code generally
 uses the facade, contracts and middleware. [API reference](api-reference.md) ·
 [Provider bindings](../../provider.py)
+
+For signed access and rotating refresh, use the opt-in [JWT profile](jwt.md).
+It selects its API resolver before route middleware and retains the same
+request context and authorization machinery.
 
 [Identity provider source](../../identity/provider.py) · [Session guard source](../../guards/session_guard.py) ·
 [Context source](../../context/context.py) · [Manager source](../../manager.py)

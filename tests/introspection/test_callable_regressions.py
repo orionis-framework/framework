@@ -10,10 +10,20 @@ class TestCallableRegressions(TestCase):
     """Refresh mutable callable metadata through the public cache lifecycle."""
 
     def testRefreshesNamesAndDocstringsWhenClearingTheCache(self) -> None:
-        """Refresh mutable Python function attributes after explicit invalidation."""
+        """Refresh mutable Python function attributes after explicit invalidation.
+
+        Returns
+        -------
+        None
+        """
 
         def original() -> None:
-            """Represent a callable whose descriptive metadata can change."""
+            """Represent a callable whose descriptive metadata can change.
+
+            Returns
+            -------
+            None
+            """
 
         reflection = ReflectionCallable(original)
         original.__name__ = "renamed"

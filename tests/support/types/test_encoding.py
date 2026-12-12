@@ -1,11 +1,13 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stringable encoding."""
+
 from orionis.support.types.stringable import Stringable
 from orionis.test import TestCase
 
 
 class TestStringableEncoding(TestCase):
-    """Unit tests for Stringable encoding, hashing, and serialization."""
+    """Test Stringable encoding, hashing, and serialization."""
 
     # --------------------------------------------------------------- toBase64
 

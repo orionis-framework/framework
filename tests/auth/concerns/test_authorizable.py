@@ -8,7 +8,7 @@ from orionis.test import TestCase
 
 
 class _Meta:
-    """Model metadata double publishing a primary key name."""
+    """Provide a model metadata double publishing a primary key name."""
 
     __slots__ = ("primary_key",)
 
@@ -29,7 +29,7 @@ class _Meta:
 
 
 class _Owner(Authorizable):
-    """Permission owner relying on the derived polymorphic type."""
+    """Provide a permission owner relying on the derived polymorphic type."""
 
     __slots__ = ("id",)
 
@@ -50,7 +50,7 @@ class _Owner(Authorizable):
 
 
 class _RenamedOwner(Authorizable):
-    """Permission owner pinning its polymorphic type explicitly."""
+    """Provide a permission owner pinning its polymorphic type explicitly."""
 
     __slots__ = ("uuid",)
 
@@ -75,7 +75,7 @@ class _RenamedOwner(Authorizable):
 
 
 class _UnsavedOwner(Authorizable):
-    """Permission owner that was never persisted."""
+    """Provide a permission owner that was never persisted."""
 
     __slots__ = ()
 

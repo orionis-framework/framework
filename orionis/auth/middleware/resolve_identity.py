@@ -1,10 +1,6 @@
 # ruff: noqa: TC001
 # Resolve public middleware, context, and injection annotations at runtime.
-"""Provide auth middleware operations.
-
-Includes ``ResolveIdentityMiddleware``, ``ResolveSessionIdentityMiddleware``,
-``ResolveTokenIdentityMiddleware``.
-"""
+"""Bind a guard-specific identity or guest context to the current request."""
 
 from typing import ClassVar
 from orionis.auth.context.context import AuthenticationContext
@@ -27,20 +23,12 @@ from orionis.http.responses import Response
 
 class ResolveIdentityMiddleware(BaseMiddleware):
     """
-    Establish authentication while allowing anonymous requests to continue.
+    Resolve the selected guard while allowing anonymous requests to continue.
 
-    The HTTP kernel installs the session variant for web routes and the
-    token variant for API routes. Guests reach the controller with a guest
-    context, and ``Auth.check()`` answers ``False``.
-
-    An authenticated context cannot be replaced by another guard. Repeated
-    resolution by the same guard reuses the context, including guest results.
-
-    Subclasses pin a specific guard by overriding the ``guard`` class
-    attribute::
-
-        class ResolveApiIdentity(ResolveIdentityMiddleware):
-            guard = "token"
+    The HTTP kernel selects session authentication on web routes and the
+    configured bearer guard on API routes. Subclasses can pin the guard.
+    Repeated resolution reuses the existing context, including a guest.
+    Authenticated requests and requests assigned to JWT retain their guard.
     """
 
     __slots__ = ("_manager", "_permissions")
@@ -104,7 +92,7 @@ class ResolveIdentityMiddleware(BaseMiddleware):
 
     async def _establish(self, request: Request) -> IAuthenticationContext:
         """
-        Resolve the identity and bind the resulting context.
+        Resolve the selected guard and bind its identity to the request scope.
 
         The context is stored in the container scope opened by the HTTP
         kernel, never on this middleware: instances are shared by every
@@ -119,6 +107,11 @@ class ResolveIdentityMiddleware(BaseMiddleware):
         -------
         orionis.auth.contracts.IAuthenticationContext
             Context bound for the rest of the request.
+
+        Raises
+        ------
+        orionis.auth.AuthenticationException
+            If a request switches an authenticated context or switches to or from JWT.
         """
         async with authentication_lock():
             context = current_auth_context()
@@ -127,6 +120,11 @@ class ResolveIdentityMiddleware(BaseMiddleware):
                 return context
             if context.isAuthenticated:
                 error_msg = "An authenticated request cannot switch guards."
+                raise AuthenticationException(error_msg)
+            if context.guard is not None and Guards.JWT.value in (
+                context.guard, guard.name,
+            ):
+                error_msg = "A request using JWT cannot switch guards."
                 raise AuthenticationException(error_msg)
             result = await guard.resolve(request)
 
@@ -182,3 +180,13 @@ class ResolveTokenIdentityMiddleware(ResolveIdentityMiddleware):
     """Declare that this class introduces no additional instance slots."""
 
     guard: ClassVar[str | None] = Guards.TOKEN.value
+
+
+class ResolveJwtIdentityMiddleware(ResolveIdentityMiddleware):
+    """Resolve an access JWT while permitting requests without credentials."""
+
+    __slots__ = ()
+    """Declare that this class introduces no additional instance slots."""
+
+    guard: ClassVar[str | None] = Guards.JWT.value
+    """Select the JWT guard without trying other bearer mechanisms."""

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise unique indexing."""
+
 from typing import Self
 from orionis.support.types.collection import Collection
 from orionis.test import TestCase
@@ -52,6 +54,8 @@ class TestUniqueIndexing(TestCase):
         """
 
         class Same:
+            """Supply objects with custom equality to the unique-index fallback."""
+
             __hash__ = None
 
             def __eq__(self: Self, other: object) -> bool:

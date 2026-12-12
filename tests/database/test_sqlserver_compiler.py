@@ -11,6 +11,8 @@ from orionis.test import TestCase
 
 
 class TestSQLServerCompiler(TestCase):
+    """Test SQL server compiler."""
+
     def definition(self, *, incrementing: bool = False) -> TableDefinition:
         """
         Build a schema-qualified table with explicit key generation.

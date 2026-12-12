@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S102
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Execute the repository-owned extension example inside a test-owned directory.
+"""Exercise mail documentation."""
+
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +17,8 @@ _PYTHON_BLOCK = re.compile(r"```python\n(.*?)\n```", re.DOTALL)
 
 
 class TestMailDocumentation(TestCase):
+    """Test mail documentation."""
+
     def testBothManualsShareTheSameCompilableExamples(self) -> None:
         """Keep bilingual code examples identical and valid for the selected Python.
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.metadata``."""
+
 from orionis.schemas.meta.document import DocumentMetadata
 from orionis.schemas.meta.validation import ValidationMetadata
 from orionis.schemas.metadata import (
@@ -14,6 +16,8 @@ from orionis.test import TestCase
 
 
 class TestTitleMetadata(TestCase):
+    """Test title metadata."""
+
     def testTitleStoresValue(self) -> None:
         """Instantiate Title and verify the value attribute.
 
@@ -71,6 +75,8 @@ class TestTitleMetadata(TestCase):
 
 
 class TestDescriptionMetadata(TestCase):
+    """Test description metadata."""
+
     def testDescriptionStoresValue(self) -> None:
         """Instantiate Description and verify the value attribute.
 
@@ -114,6 +120,8 @@ class TestDescriptionMetadata(TestCase):
 
 
 class TestExamplesMetadata(TestCase):
+    """Test examples metadata."""
+
     def testExamplesStoresValues(self) -> None:
         """Instantiate Examples and verify the values attribute.
 
@@ -156,6 +164,8 @@ class TestExamplesMetadata(TestCase):
 
 
 class TestExtraJsonSchemaMetadata(TestCase):
+    """Test extra JSON schema metadata."""
+
     def testExtraJsonSchemaStoresData(self) -> None:
         """Instantiate ExtraJsonSchema and verify the data attribute.
 
@@ -198,6 +208,8 @@ class TestExtraJsonSchemaMetadata(TestCase):
 
 
 class TestExtraMetadata(TestCase):
+    """Test extra metadata."""
+
     def testExtraStoresData(self) -> None:
         """Instantiate Extra and verify the data attribute.
 
@@ -227,6 +239,8 @@ class TestExtraMetadata(TestCase):
 
 
 class TestMessageMetadata(TestCase):
+    """Test message metadata."""
+
     def testMessageStoresText(self) -> None:
         """Instantiate Message and verify the text attribute.
 

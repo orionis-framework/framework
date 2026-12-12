@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.background``."""
+
 from types import ModuleType
 import orionis.background as package
 from orionis.background import BackgroundTask, BackgroundTasks
@@ -20,6 +22,9 @@ class TestBackgroundPackageExports(TestCase):
         Validates that ``__all__`` is a stable, canonical listing instead
         of an accidental accumulation of names.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(package.__all__, sorted(_EXPORTED_NAMES))
 
@@ -29,6 +34,9 @@ class TestBackgroundPackageExports(TestCase):
         Validates that no public attribute beyond the declared exports is
         reachable from the package root.
 
+        Returns
+        -------
+        None
         """
         public_names = {
             name
@@ -43,6 +51,9 @@ class TestBackgroundPackageExports(TestCase):
         Validates that the package root and the concrete modules resolve
         to the same objects, so both import paths are interchangeable.
 
+        Returns
+        -------
+        None
         """
         self.assertIs(BackgroundTask, TaskImplementation)
         self.assertIs(BackgroundTasks, TasksImplementation)

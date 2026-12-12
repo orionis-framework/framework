@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.local``."""
+
 from __future__ import annotations
 import asyncio
 import hashlib
@@ -24,6 +26,8 @@ if TYPE_CHECKING:
 
 
 class TestLocalStorageDriver(TestCase):
+    """Test ``LocalStorageDriver``."""
+
     def setUp(self) -> None:
         """Create a temporary root and a local driver before each test.
 

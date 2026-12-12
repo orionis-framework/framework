@@ -1,11 +1,15 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.cache.exceptions``."""
+
 from __future__ import annotations
 from orionis.cache.exceptions import CacheException, CacheStoreException
 from orionis.test import TestCase
 
 
 class TestCacheExceptions(TestCase):
+    """Test cache exceptions."""
+
     def testCacheExceptionInheritsFromException(self) -> None:
         """Verify CacheException is a subclass of Exception.
 

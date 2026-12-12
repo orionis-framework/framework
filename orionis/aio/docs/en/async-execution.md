@@ -212,8 +212,7 @@ is per thread. Orionis provides no AIO configuration keys, environment
 variables, separate installation extra or public factory override. Worker
 capacity and shutdown follow the default executor of the actual loop.
 
-The `reactor` script and console CLI use `Loop.run` for asynchronous entry
-points. Mail composition and single-message SMTP and file transports use
+The [Orionis CLI](../../../console/cli.py) uses `Loop.run` to dispatch asynchronous commands. Mail composition and single-message SMTP and file transports use
 `Loop.execute` to dispatch synchronous work. Task supervision and observation
 of abandoned errors integrate with the [failure runtime](../../../failure/docs/en/README.md).
 Source evidence includes the [package export tests](../../../../tests/aio/test_package.py),

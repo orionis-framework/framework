@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.environment.functions``."""
+
 from unittest.mock import patch
 from orionis.environment import functions as functions_module
 from orionis.environment.functions import env
@@ -11,7 +13,7 @@ from orionis.test import TestCase
 
 
 class _RecordingEnv:
-    """Env facade double recording every lookup it receives."""
+    """Provide an env facade double recording every lookup it receives."""
 
     __slots__ = ("calls", "value")
 
@@ -21,7 +23,6 @@ class _RecordingEnv:
         Parameters
         ----------
         value : object
-            Value supplied for ``value``.
 
         Returns
         -------
@@ -37,14 +38,11 @@ class _RecordingEnv:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         default : object | None
-            Value supplied for ``default``.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         self.calls.append((key, default))
         return self.value
@@ -56,6 +54,8 @@ class _RecordingEnv:
 
 
 class TestEnvHelperDelegation(TestCase):
+    """Test environment helper delegation."""
+
     def setUp(self) -> None:
         """Replace the Env facade with a controllable double.
 

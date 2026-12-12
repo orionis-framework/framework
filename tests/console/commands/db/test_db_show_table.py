@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise database show table commands."""
+
 import argparse
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.db._inspection import DatabaseInspector
@@ -79,6 +81,10 @@ class _RecordingConnection:
         ----------
         delegate : Connection
             Real SQLite connection used by the test.
+
+        Returns
+        -------
+        None
         """
         self.delegate = delegate
         self.queries: list[str] = []
@@ -128,6 +134,10 @@ class _CatalogConnection:
         ----------
         name : str
             Table name present in the fake catalog.
+
+        Returns
+        -------
+        None
         """
         self.rows = [{"name": name}]
         self.queries: list[str] = []
@@ -169,6 +179,10 @@ class _FailingMetadataConnection:
         ----------
         failure : Exception
             Exception to raise from a metadata query.
+
+        Returns
+        -------
+        None
         """
         self.failure = failure
 
@@ -185,11 +199,6 @@ class _FailingMetadataConnection:
             SQL statement that would be executed.
         _bindings : dict[str, object] | None, optional
             Bound SQL parameters.
-
-        Returns
-        -------
-        list[dict[str, object]]
-            This method never returns rows.
 
         Raises
         ------

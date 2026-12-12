@@ -1,5 +1,7 @@
 # ruff: noqa: ANN002, ANN003, ANN205, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.debug.contracts.dumper``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.debug.contracts.dumper import IDumper
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestIDumper(TestCase):
+    """Test ``IDumper``."""
+
     def testIsAbstractClass(self) -> None:
         """Verify that IDumper is an abstract class.
 
@@ -145,6 +149,8 @@ class TestIDumper(TestCase):
         """
 
         class PartialDumper(IDumper):
+            """Implement ``IDumper`` with ``dd``."""
+
             @staticmethod
             def dd(*args, **kwargs):
                 """Accept the dump request in the test double.
@@ -159,7 +165,6 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         with self.assertRaises(TypeError):
@@ -178,6 +183,8 @@ class TestIDumper(TestCase):
         """
 
         class ConcreteDumper(IDumper):
+            """Implement ``IDumper`` with ``dd`` and ``dump``."""
+
             @staticmethod
             def dd(*args, **kwargs):
                 """Accept the dump request in the test double.
@@ -192,7 +199,6 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
             @staticmethod
@@ -209,7 +215,6 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
-                    Completes the operation described above.
                 """
 
         instance = ConcreteDumper()

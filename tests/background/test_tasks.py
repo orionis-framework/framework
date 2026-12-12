@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.background.tasks``."""
+
 from orionis.background.contracts.task import IBackgroundTask
 from orionis.background.task import BackgroundTask
 from orionis.background.tasks import BackgroundTasks
@@ -7,7 +9,12 @@ from orionis.test import TestCase
 
 
 def noop() -> None:
-    """Do nothing."""
+    """Do nothing.
+
+    Returns
+    -------
+    None
+    """
 
 
 class TestBackgroundTasksInitialization(TestCase):
@@ -19,6 +26,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that a collection built without arguments exposes an
         empty task list ready to be filled.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(BackgroundTasks().tasks, [])
 
@@ -28,6 +38,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that an explicit None behaves exactly like omitting the
         argument altogether.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(BackgroundTasks(None).tasks, [])
 
@@ -37,6 +50,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that a falsy sequence takes the same branch as None and
         yields an independent empty list.
 
+        Returns
+        -------
+        None
         """
         self.assertEqual(BackgroundTasks([]).tasks, [])
 
@@ -46,6 +62,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that every task supplied at construction is stored
         verbatim, without wrapping or reordering.
 
+        Returns
+        -------
+        None
         """
         first = BackgroundTask(noop)
         second = BackgroundTask(noop)
@@ -59,6 +78,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that immutable inputs such as tuples are converted so
         further tasks can still be appended.
 
+        Returns
+        -------
+        None
         """
         collection = BackgroundTasks((BackgroundTask(noop),))
 
@@ -70,6 +92,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that mutating the original container after construction
         cannot alter the collection.
 
+        Returns
+        -------
+        None
         """
         provided = [BackgroundTask(noop)]
 
@@ -83,6 +108,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that a collection never populates the callable and
         argument slots used by an individual task.
 
+        Returns
+        -------
+        None
         """
         collection = BackgroundTasks()
 
@@ -95,6 +123,9 @@ class TestBackgroundTasksInitialization(TestCase):
         Validates that extending the task class does not reintroduce an
         instance dictionary.
 
+        Returns
+        -------
+        None
         """
         self.assertFalse(hasattr(BackgroundTasks(), "__dict__"))
 
@@ -108,6 +139,9 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that the collection grows by a single entry each time a
         callable is registered.
 
+        Returns
+        -------
+        None
         """
         collection = BackgroundTasks()
 
@@ -121,6 +155,9 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that callers may register raw callables and still obtain
         a uniform collection of task objects.
 
+        Returns
+        -------
+        None
         """
         collection = BackgroundTasks()
 
@@ -133,6 +170,9 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that registration is a pure side effect on the internal
         list, matching the declared None return type.
 
+        Returns
+        -------
+        None
         """
         collection = BackgroundTasks()
 
@@ -144,6 +184,9 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that arguments captured during registration reach the
         callable when the collection runs.
 
+        Returns
+        -------
+        None
         """
         received: list[tuple[int, int]] = []
 
@@ -153,10 +196,11 @@ class TestBackgroundTasksAddTask(TestCase):
             Parameters
             ----------
             first : int
-                Value supplied for ``first``.
             second : int
-                Value supplied for ``second``.
 
+            Returns
+            -------
+            None
             """
             received.append((first, second))
 
@@ -171,6 +215,9 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that keyword arguments captured during registration are
         applied when the collection runs.
 
+        Returns
+        -------
+        None
         """
         received: list[tuple[str, int]] = []
 
@@ -180,10 +227,11 @@ class TestBackgroundTasksAddTask(TestCase):
             Parameters
             ----------
             name : str
-                Value supplied for ``name``.
             value : int
-                Value supplied for ``value``.
 
+            Returns
+            -------
+            None
             """
             received.append((name, value))
 
@@ -198,11 +246,19 @@ class TestBackgroundTasksAddTask(TestCase):
         Validates that asynchronous callables are wrapped with the same
         API and awaited when the collection runs.
 
+        Returns
+        -------
+        None
         """
         calls: list[int] = []
 
         async def async_func() -> None:
-            """Run an asynchronous test callable."""
+            """Run an asynchronous test callable.
+
+            Returns
+            -------
+            None
+            """
             calls.append(1)
 
         collection = BackgroundTasks()
@@ -220,19 +276,37 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that the collection preserves the order callers relied
         on when registering their side effects.
 
+        Returns
+        -------
+        None
         """
         results: list[int] = []
 
         def first() -> None:
-            """Record the first task marker."""
+            """Record the first task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append(1)
 
         def second() -> None:
-            """Record the second task marker."""
+            """Record the second task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append(2)
 
         def third() -> None:
-            """Record the third task marker."""
+            """Record the third task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append(3)
 
         collection = BackgroundTasks()
@@ -248,11 +322,19 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that invoking the collection directly and calling its
         run method execute the very same work.
 
+        Returns
+        -------
+        None
         """
         results: list[str] = []
 
         def append_entry() -> None:
-            """Append a marker to the execution log."""
+            """Append a marker to the execution log.
+
+            Returns
+            -------
+            None
+            """
             results.append("entry")
 
         collection = BackgroundTasks()
@@ -267,6 +349,9 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that an empty collection is a harmless no-op rather than
         an error condition.
 
+        Returns
+        -------
+        None
         """
         self.assertIsNone(await BackgroundTasks().run())
 
@@ -276,11 +361,19 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that seeded tasks are treated exactly like tasks added
         afterwards.
 
+        Returns
+        -------
+        None
         """
         results: list[int] = []
 
         def append_entry() -> None:
-            """Append a marker to the execution log."""
+            """Append a marker to the execution log.
+
+            Returns
+            -------
+            None
+            """
             results.append(1)
 
         await BackgroundTasks([BackgroundTask(append_entry)]).run()
@@ -292,15 +385,28 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that synchronous and asynchronous callables can be
         combined while keeping the declared order.
 
+        Returns
+        -------
+        None
         """
         results: list[str] = []
 
         def sync_func() -> None:
-            """Run a synchronous test callable."""
+            """Run a synchronous test callable.
+
+            Returns
+            -------
+            None
+            """
             results.append("sync")
 
         async def async_func() -> None:
-            """Run an asynchronous test callable."""
+            """Run an asynchronous test callable.
+
+            Returns
+            -------
+            None
+            """
             results.append("async")
 
         collection = BackgroundTasks()
@@ -315,15 +421,28 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that a collection is itself a valid task, so groups of
         side effects can be composed.
 
+        Returns
+        -------
+        None
         """
         results: list[str] = []
 
         def inner_func() -> None:
-            """Record the inner task execution."""
+            """Record the inner task execution.
+
+            Returns
+            -------
+            None
+            """
             results.append("inner")
 
         def outer_func() -> None:
-            """Record the outer task execution."""
+            """Record the outer task execution.
+
+            Returns
+            -------
+            None
+            """
             results.append("outer")
 
         inner = BackgroundTasks()
@@ -338,11 +457,19 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that nesting through the registration API awaits the
         inner collection instead of dropping its coroutine in a thread.
 
+        Returns
+        -------
+        None
         """
         results: list[str] = []
 
         def inner_func() -> None:
-            """Record the inner task execution."""
+            """Record the inner task execution.
+
+            Returns
+            -------
+            None
+            """
             results.append("inner")
 
         inner = BackgroundTasks()
@@ -358,11 +485,19 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that the failure is propagated and that tasks queued
         after the failing one are never executed.
 
+        Returns
+        -------
+        None
         """
         results: list[int] = []
 
         def first() -> None:
-            """Record the first task marker."""
+            """Record the first task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append(1)
 
         def failing() -> None:
@@ -377,7 +512,12 @@ class TestBackgroundTasksExecution(TestCase):
             raise RuntimeError(error_msg)
 
         def third() -> None:
-            """Record the third task marker."""
+            """Record the third task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append(3)
 
         collection = BackgroundTasks()
@@ -396,11 +536,19 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that running the collection does not consume or clear
         the registered tasks.
 
+        Returns
+        -------
+        None
         """
         calls: list[int] = []
 
         def append_entry() -> None:
-            """Append a marker to the execution log."""
+            """Append a marker to the execution log.
+
+            Returns
+            -------
+            None
+            """
             calls.append(1)
 
         collection = BackgroundTasks()
@@ -415,15 +563,28 @@ class TestBackgroundTasksExecution(TestCase):
         Validates that the collection reads its task list on every
         invocation instead of caching it.
 
+        Returns
+        -------
+        None
         """
         results: list[str] = []
 
         def first() -> None:
-            """Record the first task marker."""
+            """Record the first task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append("first")
 
         def second() -> None:
-            """Record the second task marker."""
+            """Record the second task marker.
+
+            Returns
+            -------
+            None
+            """
             results.append("second")
 
         collection = BackgroundTasks()
@@ -443,6 +604,9 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Validates that isinstance checks expecting a single task, such as
         the one guarding HTTP responses, also accept a collection.
 
+        Returns
+        -------
+        None
         """
         self.assertTrue(issubclass(BackgroundTasks, BackgroundTask))
         self.assertIsInstance(BackgroundTasks(), BackgroundTask)
@@ -453,6 +617,9 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Validates that a collection is usable wherever the abstract
         contract is required.
 
+        Returns
+        -------
+        None
         """
         self.assertIsInstance(BackgroundTasks(), IBackgroundTask)
 
@@ -462,5 +629,8 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Validates that the collection does not duplicate the delegation
         already implemented for a single task.
 
+        Returns
+        -------
+        None
         """
         self.assertIs(BackgroundTasks.run, BackgroundTask.run)

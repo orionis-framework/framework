@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify Faker delegation and data isolation across factory instances."""
+
 import ast
 from itertools import pairwise
 from pathlib import Path
@@ -7,10 +9,10 @@ import faker as faker_module
 from faker import Faker
 from faker.exceptions import UniquenessException
 from faker.providers import BaseProvider
-from database.factories.user_factory import UserFactory
 from orionis.orm.factories import Fake, OptionalFake, UniqueFake
 from orionis.orm.factories import fake as fake_module
 from orionis.test import TestCase
+from tests.orm.factories.user_factory import UserFactory
 
 _DEFAULT_POPULATIONS = frozenset(
     {

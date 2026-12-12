@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.validator``."""
+
 import asyncio
 from inspect import iscoroutinefunction
 from typing import Annotated
@@ -29,55 +31,79 @@ from orionis.test import TestCase
 
 
 class _PersonSchema(Schema):
+    """Declare ``name`` and ``age`` as schema fields."""
+
     name: str
     age: int
 
 
 class _WithDefaultsSchema(Schema):
+    """Declare ``label`` and ``count`` as schema fields."""
+
     label: str = "default"
     count: int = 0
 
 
 class _ConstrainedSchema(Schema):
+    """Declare ``score`` and ``tag`` as schema fields."""
+
     score: Annotated[int, GreaterThanOrEqual(0), LessThanOrEqual(100)]
     tag: Annotated[str, MinLength(2), MaxLength(20)]
 
 
 class _PatternSchema(Schema):
+    """Declare ``code`` as a schema field."""
+
     code: Annotated[str, Pattern(r"^\d{4}$")]
 
 
 class _MultipleOfSchema(Schema):
+    """Declare ``quantity`` as a schema field."""
+
     quantity: Annotated[int, MultipleOf(5)]
 
 
 class _NullableSchema(Schema):
+    """Declare ``value`` as a schema field."""
+
     value: int | None
 
 
 class _PasswordSchema(Schema):
+    """Declare ``password`` as a schema field."""
+
     password: Annotated[str, StrongPassword()]
 
 
 class _MessageSchema(Schema):
+    """Declare ``name`` as a schema field."""
+
     name: Annotated[str, Message("Name must be a string.")]
 
 
 class _NestedAddress(Schema):
+    """Declare ``zip_code`` as a schema field."""
+
     zip_code: str
 
 
 class _NestedPersonSchema(Schema):
+    """Declare ``address`` and ``age`` as schema fields."""
+
     address: _NestedAddress
     age: int
 
 
 class _CredentialsSchema(Schema):
+    """Declare ``email`` and ``password`` as schema fields."""
+
     email: Annotated[str, MinLength(5), Email()]
     password: Annotated[str, MinLength(8)]
 
 
 class _PlainStruct(msgspec.Struct):
+    """Declare ``_PlainStruct`` as a record with ``label``."""
+
     label: str
 
 
@@ -115,11 +141,15 @@ class _RejectAsyncRule(Rule):
 
 
 class _MixedRulesSchema(Schema):
+    """Declare ``password`` and ``count`` as schema fields."""
+
     password: Annotated[str, StrongPassword(), _RejectAsyncRule()]
     count: int
 
 
 class TestValidatorBasic(TestCase):
+    """Test validator basic."""
+
     def testValidateIsAlwaysAsync(self) -> None:
         """
         Expose validation as a coroutine even for schemas without rules.
@@ -215,6 +245,8 @@ class TestValidatorBasic(TestCase):
 
 
 class TestValidatorConstraints(TestCase):
+    """Test validator constraints."""
+
     async def testScoreWithinBoundsIsAccepted(self) -> None:
         """Accept a score value within the declared inclusive bounds.
 
@@ -342,6 +374,8 @@ class TestValidatorConstraints(TestCase):
 
 
 class TestValidatorCustomRules(TestCase):
+    """Test validator custom rules."""
+
     async def testMixedRulesKeepTheirOrderOnBothConversionPaths(self) -> None:
         """
         Collect sync and native async failures even after a sibling type error.
@@ -434,6 +468,8 @@ class TestValidatorCustomRules(TestCase):
 
 
 class TestValidatorNullable(TestCase):
+    """Test validator nullable."""
+
     async def testNullableFieldAcceptsNone(self) -> None:
         """Accept None for a field annotated as Nullable.
 
@@ -464,6 +500,8 @@ class TestValidatorNullable(TestCase):
 
 
 class TestValidatorCustomMessage(TestCase):
+    """Test validator custom message."""
+
     async def testCustomTypeMessageAppearsInException(self) -> None:
         """Surface a custom Message text in the ValidationException on type error.
 
@@ -481,6 +519,8 @@ class TestValidatorCustomMessage(TestCase):
 
 
 class TestValidatorNestedSchema(TestCase):
+    """Test validator nested schema."""
+
     async def testValidNestedPayloadIsAccepted(self) -> None:
         """Accept a valid nested schema payload.
 
@@ -533,6 +573,8 @@ class TestValidatorNestedSchema(TestCase):
 
 
 class TestValidatorMultipleErrors(TestCase):
+    """Test validator multiple errors."""
+
     async def testEveryInvalidFieldIsReported(self) -> None:
         """Report every invalid field instead of stopping at the first one.
 
@@ -643,6 +685,8 @@ class TestValidatorMultipleErrors(TestCase):
 
 
 class TestValidatorGreaterThan(TestCase):
+    """Test validator greater than."""
+
     async def testGreaterThanIsEnforced(self) -> None:
         """Raise ValidationException when a GreaterThan constraint is violated.
 
@@ -656,6 +700,8 @@ class TestValidatorGreaterThan(TestCase):
         """
 
         class _GtSchema(Schema):
+            """Declare ``n`` as a schema field."""
+
             n: Annotated[int, GreaterThan(0)]
 
         with self.assertRaises(ValidationException):
@@ -673,6 +719,8 @@ class TestValidatorGreaterThan(TestCase):
         """
 
         class _GtSchema(Schema):
+            """Declare ``n`` as a schema field."""
+
             n: Annotated[int, GreaterThan(0)]
 
         result = await Validator.validate({"n": 1}, _GtSchema)
@@ -691,6 +739,8 @@ class TestValidatorGreaterThan(TestCase):
         """
 
         class _LtSchema(Schema):
+            """Declare ``n`` as a schema field."""
+
             n: Annotated[int, LessThan(10)]
 
         with self.assertRaises(ValidationException):
@@ -698,6 +748,8 @@ class TestValidatorGreaterThan(TestCase):
 
 
 class TestValidatorWithPlainStruct(TestCase):
+    """Test validator with plain struct."""
+
     async def testPlanIsBuiltForAStructWithoutAPrebuiltPlan(self) -> None:
         """Validate a struct that the schema metaclass never processed.
 

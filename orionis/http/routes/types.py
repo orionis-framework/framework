@@ -1,8 +1,8 @@
-"""Define types for http routes."""
+"""Define declarations and export types for HTTP and WebSocket routes."""
 
 from collections.abc import Callable, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.middleware import BaseMiddleware
 from orionis.http.websocket_middleware import WebSocketMiddleware
@@ -48,9 +48,10 @@ ExportedRoute = TypedDict(
         "without_middleware": set[type[BaseMiddleware | WebSocketMiddleware]],
         "kind": str,
         "public": bool,
+        "auth_guard": NotRequired[str | None],
     },
 )
-"""HTTP or WebSocket route declaration, including its handler and middleware."""
+"""Describe an HTTP or WebSocket route and its optional API guard override."""
 
 
 class RouterExport(TypedDict):

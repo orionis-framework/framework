@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.commands.support.optimize_clear``."""
+
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory

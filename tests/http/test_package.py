@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.http``."""
+
 from types import ModuleType
 import orionis.http as http_package
 from orionis.http import factory as factory_module
@@ -37,6 +39,8 @@ _EXPECTED_EXPORTS: tuple[str, ...] = (
 
 
 class TestHttpPackageExports(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testDeclaresTheDocumentedPublicSurface(self) -> None:
         """Expose exactly the documented set of public names.
 
@@ -151,6 +155,8 @@ class TestHttpPackageExports(TestCase):
 
 
 class TestHttpResponseAlias(TestCase):
+    """Check the identity of objects exported by the package."""
+
     def testAliasResolvesToTheResponseBaseClass(self) -> None:
         """Point the handler return alias at the response base class.
 

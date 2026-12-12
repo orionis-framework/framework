@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise schedule commands."""
+
 import asyncio
 from io import StringIO
 from unittest.mock import patch

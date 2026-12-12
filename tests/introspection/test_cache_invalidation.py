@@ -22,7 +22,12 @@ class TestCacheInvalidation(TestCase):
     """Invalidate public reflection data after deliberately changing a callable."""
 
     def setUp(self) -> None:
-        """Create an independent container outside the runner's active scope."""
+        """Create an independent container outside the runner's active scope.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
@@ -31,7 +36,12 @@ class TestCacheInvalidation(TestCase):
         self.addCleanup(Container._instances.pop, container_type, None)
 
     async def testClearCacheRefreshesDefaultsAndExplicitSignatures(self) -> None:
-        """Refresh dependency defaults and invocation plans after signature changes."""
+        """Refresh dependency defaults and invocation plans after signature changes.
+
+        Returns
+        -------
+        None
+        """
         for mutation in ("defaults", "signature"):
             with self.subTest(mutation=mutation):
 
@@ -76,7 +86,12 @@ class TestCacheInvalidation(TestCase):
                     self.assertEqual(await self.container.invoke(target), 2)
 
     async def testClearCacheRefreshesRuntimeDependencyAnnotations(self) -> None:
-        """Inject the replacement type after clearing the callable's cached metadata."""
+        """Inject the replacement type after clearing the callable's cached metadata.
+
+        Returns
+        -------
+        None
+        """
 
         def target(value: _FirstDependency) -> object:
             """Return the dependency selected by the active parameter annotation.

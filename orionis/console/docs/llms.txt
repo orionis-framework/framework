@@ -4,7 +4,8 @@
 
 ### Public entry points
 
-- Run `orionis <signature> [arguments]` from the application root. The installed launcher imports `bootstrap.app`. A checkout with a local launcher can use `python -B reactor <signature> [arguments]`. Use `list` and `<signature> --help` for the registered commands and options.
+- Use `uv run orionis <signature> [arguments]` from an application root, or `orionis` in its active environment. Application commands load `bootstrap.app`. `orionis list` shows the registered commands and `<signature> --help` describes their options.
+- Run `orionis tests` for the built-in test runner. An application-defined `tests` command takes precedence. `orionis test` retains its original signature. At the framework checkout root either spelling runs the public suite in a temporary application.
 - Import `Argument`, `Console`, `Dumper`, and `ProgressBar` from `orionis.console`. Import `BaseCommand`, `BaseScheduler`, and `BaseTaskListener` from `orionis.console.base`. `ISchedule` is in `orionis.console.contracts`.
 - Class-based commands declare a `signature` and a `handle()` method. For fluent registration, import `Reactor` from `orionis.support.facades` and call `Reactor.command(signature, [Handler, "method"])` during console route loading. Use an importable class. Add description, arguments and timestamp options before command metadata is loaded.
 - Await `Reactor.call(signature, args=None)` inside an initialized application for in-process dispatch. `args` contains just the argument tokens. `await app.handleCommand(args)` adds CLI startup and shutdown. Await `Reactor.hasCommand(signature)` and `Reactor.info()` for registry queries.

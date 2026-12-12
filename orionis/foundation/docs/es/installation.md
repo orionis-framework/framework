@@ -18,20 +18,20 @@ Desde la raíz del nuevo proyecto, comprueba el intérprete, revisa los comandos
 cd example-app
 uv run --locked python --version
 uv run --locked orionis list
-uv run --locked orionis test
+uv run --locked orionis tests
 ```
 
 Elige el entorno de ejecución según el arranque generado. Usa `orionis serve` en un proyecto con rutas HTTP. Un proyecto de workers puede usar `orionis queue:work` o `orionis schedule:work` si esos servicios están configurados. Un proyecto con registros MCP puede consultar sus identificadores con `orionis mcp:list`. [Arranque del proyecto](getting-started.md) · [Despliegue y diagnóstico](deployment-and-reference.md)
 
-La CLI del framework carga `app` desde `bootstrap.app` a partir del directorio de trabajo. Ejecútala desde la raíz de la aplicación. Si el proyecto incluye `reactor`, `python -B reactor` es otra entrada al mismo ciclo de comandos. Instalar el framework en un entorno existente aporta el runtime. Usa una plantilla o proporciona tu propio arranque. [CLI del framework](../../../console/cli.py) · [Punto de entrada Reactor](../../../../reactor)
+Ejecuta la CLI instalada desde la raíz de la aplicación. Comandos como `orionis serve` cargan `app` desde su `bootstrap.app`. Parte de una plantilla o proporciona tu propio arranque. Las aplicaciones anteriores que incluyen el archivo `reactor` pueden seguir usando su lanzador. [CLI del framework](../../../console/cli.py)
 
 ## Trabajar con este checkout
 
-El checkout del framework incluye una aplicación de ejemplo y un archivo de bloqueo. Desde su raíz, prepara el entorno de desarrollo con las versiones bloqueadas mediante uv. [Bloqueo y sincronización con uv](https://docs.astral.sh/uv/concepts/projects/sync/)
+El repositorio del framework incluye las pruebas públicas y un archivo de bloqueo. Prepara el entorno de desarrollo con el extra JWT y ejecuta estas pruebas en una aplicación temporal. [Bloqueo y sincronización con uv](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 ```shell
-uv sync --locked
-uv run --locked python -c "from orionis.metadata import VERSION; print(VERSION)"
+uv sync --locked --extra jwt
+uv run --no-sync orionis tests
 ```
 
 Para una instalación editable con pip en un entorno virtual nuevo, usa los comandos de tu shell.

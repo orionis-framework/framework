@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.routes.functions``."""
+
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from functools import partial
@@ -41,7 +43,6 @@ def _plain_handler() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
@@ -51,34 +52,35 @@ async def _async_handler() -> None:
     Returns
     -------
     None
-        Completes the operation described above.
     """
 
 
 class _InvokableCtrl:
+    """Expose a controller instance callable as a route action."""
+
     def __call__(self) -> None:
         """Invoke the controller.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _CtrlWithMethod:
+    """Provide ``index`` on the ``_CtrlWithMethod`` fixture."""
+
     def index(self) -> None:
         """Handle index action.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _CtrlNoCall:
-    """Controller that does not define __call__."""
+    """Provide a controller that does not define __call__."""
 
 
 class _NonCallableFunctionImpostor:
@@ -89,6 +91,8 @@ class _NonCallableFunctionImpostor:
 
 
 class _StaticInvokableCtrl:
+    """Expose a controller's static call method for route validation."""
+
     @staticmethod
     def __call__() -> None:
         """Provide an invokable controller with a static method.
@@ -96,11 +100,12 @@ class _StaticInvokableCtrl:
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _ClassInvokableCtrl:
+    """Expose a class-bound call method for route validation."""
+
     @classmethod
     def __call__(cls) -> None:
         """Provide an invokable controller with a class method.
@@ -108,11 +113,12 @@ class _ClassInvokableCtrl:
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _AbstractInvokableCtrl(ABC):
+    """Derive ``_AbstractInvokableCtrl`` from ``ABC``."""
+
     @abstractmethod
     def __call__(self) -> None:
         """Require a concrete invokable implementation.
@@ -120,18 +126,14 @@ class _AbstractInvokableCtrl(ABC):
         Returns
         -------
         None
-            Completes the operation described above.
         """
 
 
 class _UnconstructedInvokableCtrl:
+    """Reject controller construction or execution during validation."""
+
     def __init__(self) -> None:
         """Fail if validation tries to construct a controller.
-
-        Returns
-        -------
-        None
-            Completes the operation described above.
 
         Raises
         ------
@@ -144,11 +146,6 @@ class _UnconstructedInvokableCtrl:
     def __call__(self) -> None:
         """Fail if validation tries to execute an action.
 
-        Returns
-        -------
-        None
-            Completes the operation described above.
-
         Raises
         ------
         AssertionError
@@ -159,20 +156,15 @@ class _UnconstructedInvokableCtrl:
 
 
 class _FailingHandlerDescriptor:
+    """Raise when route validation looks up the handler descriptor."""
+
     def __get__(self, _instance: object, _owner: type | None = None) -> object:
         """Expose an unexpected failure while looking up the handler.
 
         Parameters
         ----------
         _instance : object
-            Value supplied for ``_instance``.
         _owner : type | None
-            Value supplied for ``_owner``.
-
-        Returns
-        -------
-        object
-            Value produced by the helper.
 
         Raises
         ------
@@ -184,16 +176,13 @@ class _FailingHandlerDescriptor:
 
 
 class _CtrlWithFailingDescriptor:
+    """Expose a route handler through a descriptor that raises."""
+
     index = _FailingHandlerDescriptor()
 
 
 def _guard_handler() -> None:
     """Fail if validation tries to execute a function handler.
-
-    Returns
-    -------
-    None
-        Completes the operation described above.
 
     Raises
     ------
@@ -205,6 +194,8 @@ def _guard_handler() -> None:
 
 
 class _ConcreteMiddleware(BaseMiddleware):
+    """Implement ``BaseMiddleware`` with ``handle``."""
+
     async def handle(
         self,
         _request: Request,
@@ -215,9 +206,7 @@ class _ConcreteMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : Request
-            Value supplied for ``_request``.
         call_next : Callable[[], Awaitable[Response]]
-            Value supplied for ``call_next``.
 
         Returns
         -------
@@ -233,7 +222,7 @@ class _ConcreteMiddleware(BaseMiddleware):
 
 
 class TestNormalizePath(TestCase):
-    """Unit tests for the normalize_path route utility."""
+    """Test the normalize_path route utility."""
 
     def testSimplePathUnchanged(self) -> None:
         """Verify that an already-canonical path is returned unchanged.
@@ -327,7 +316,7 @@ class TestNormalizePath(TestCase):
 
 
 class TestNormalizeRequestPath(TestCase):
-    """Unit tests for the normalizeRequestPath utility."""
+    """Test the normalizeRequestPath utility."""
 
     def testEmptyStringBecomesRoot(self) -> None:
         """Verify that an empty input becomes '/'.
@@ -396,7 +385,7 @@ class TestNormalizeRequestPath(TestCase):
 
 
 class TestStripRegexAnchors(TestCase):
-    """Unit tests for the stripRegexAnchors utility."""
+    """Test the stripRegexAnchors utility."""
 
     def testBothAnchorsRemoved(self) -> None:
         """Verify that both '^' and '$' anchors are stripped.
@@ -465,7 +454,7 @@ class TestStripRegexAnchors(TestCase):
 
 
 class TestFlattenMiddleware(TestCase):
-    """Unit tests for the flattenMiddleware utility."""
+    """Test the flattenMiddleware utility."""
 
     def testSingleClassPassed(self) -> None:
         """Verify that a single middleware class is returned as a one-item list.
@@ -492,6 +481,8 @@ class TestFlattenMiddleware(TestCase):
         """
 
         class _MW2(BaseMiddleware):
+            """Implement ``BaseMiddleware`` with ``handle``."""
+
             async def handle(
                 self,
                 _request: Request,
@@ -502,9 +493,7 @@ class TestFlattenMiddleware(TestCase):
                 Parameters
                 ----------
                 _request : Request
-                    Value supplied for ``_request``.
                 call_next : Callable[[], Awaitable[Response]]
-                    Value supplied for ``call_next``.
 
                 Returns
                 -------
@@ -604,7 +593,7 @@ class TestFlattenMiddleware(TestCase):
 
 
 class TestIsValidHandler(TestCase):
-    """Unit tests for the isValidHandler utility."""
+    """Test the isValidHandler utility."""
 
     def testPlainFunctionIsValid(self) -> None:
         """Verify that a named plain function is a valid handler.
@@ -813,7 +802,7 @@ class TestIsValidHandler(TestCase):
 
 
 class TestParseAction(TestCase):
-    """Unit tests for the parseAction route-action parser."""
+    """Test the parseAction route-action parser."""
 
     def testParsePlainFunction(self) -> None:
         """Verify that a plain function is parsed to (function, None).

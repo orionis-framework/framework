@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S603, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run controlled Python child processes with the inherited isolation guard.
+"""Exercise ``orionis.database.redshift``."""
+
 from typing import Never
 
 import asyncio
@@ -1014,13 +1016,17 @@ class TestThreadedRedshiftConnection(TestCase):
                 if control == "begin":
 
                     def fail_begin(_raw: object) -> Never:
-                        """
-                        Simulate a driver failure while beginning a transaction.
+                        """Simulate a driver failure while beginning a transaction.
 
                         Parameters
                         ----------
                         _raw : object
                             Unused connection supplied to the begin event.
+
+                        Returns
+                        -------
+                        Never
+
 
                         Raises
                         ------
@@ -1042,8 +1048,7 @@ class TestThreadedRedshiftConnection(TestCase):
                         raw: object,
                         callback: Callable[[object], object] = original,
                     ) -> Never:
-                        """
-                        Raise a driver error after completing transaction control.
+                        """Raise a driver error after completing transaction control.
 
                         Parameters
                         ----------
@@ -1052,6 +1057,11 @@ class TestThreadedRedshiftConnection(TestCase):
                         callback : Callable[[object], object], optional
                             Original transaction-control callback captured for this
                             case.
+
+                        Returns
+                        -------
+                        Never
+
 
                         Raises
                         ------
@@ -1102,8 +1112,7 @@ class TestThreadedRedshiftConnection(TestCase):
                     raw: object,
                     callback: Callable[[object], object] = original,
                 ) -> Never:
-                    """
-                    Simulate a driver failure after manual transaction control.
+                    """Simulate a driver failure after manual transaction control.
 
                     Parameters
                     ----------
@@ -1111,6 +1120,11 @@ class TestThreadedRedshiftConnection(TestCase):
                         Driver connection passed to transaction control.
                     callback : Callable[[object], object], optional
                         Original transaction-control callback captured for this case.
+
+                    Returns
+                    -------
+                    Never
+
 
                     Raises
                     ------

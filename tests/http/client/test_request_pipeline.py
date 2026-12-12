@@ -34,13 +34,16 @@ from orionis.http.client.urls import origin
 
 
 async def forbid_transport(_config: object) -> None:
-    """
-    Fail immediately if any simulated operation requests a network pool.
+    """Fail immediately if any simulated operation requests a network pool.
 
     Parameters
     ----------
     _config : object
         Configuration passed to the guarded transport factory.
+
+    Raises
+    ------
+    AssertionError
     """
     msg = "Unexpected network transport"
     raise AssertionError(msg)
@@ -212,7 +215,12 @@ class TestRequestPipeline(TestCase):
             fake.assertSentCount(0)
 
     async def testIpPortDestinationsUseTheAuthorizedHttpOrigin(self) -> None:
-        """Resolve IP and port targets through direct, bound and named clients."""
+        """Resolve IP and port targets through direct, bound and named clients.
+
+        Returns
+        -------
+        None
+        """
         for host in ("192.0.2.10", "[::1]"):
             with self.subTest(host=host):
                 service = f"{host}:8080/swm-api-net2"

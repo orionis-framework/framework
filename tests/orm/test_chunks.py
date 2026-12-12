@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise chunked queries."""
+
 from typing import Self
 from orionis.orm.exceptions import InvalidQueryException
 from tests.auth.test_identity_and_session import Account, accounts_table

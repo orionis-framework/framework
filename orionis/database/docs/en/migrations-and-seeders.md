@@ -7,8 +7,8 @@ Migrations apply and reverse schema changes. Seeders insert application data and
 Run the generators from the application root.
 
 ```shell
-python -B reactor make:database-migration create_flags
-python -B reactor make:database-seeder default_flags
+orionis make:database-migration create_flags
+orionis make:database-seeder default_flags
 ```
 
 By default they write to `database/migrations` and `database/seeders`. The resolved application paths are `database_migrations` and `database_seeders`. The generators prefix filenames with `m` or `s` and a timestamp from the application's timezone. The seeder generator also adds the `_seeder` filename suffix. [Console generators](../../../console/docs/en/built-in-commands.md)
@@ -46,8 +46,8 @@ DDL rollback depends on the backend. Completed steps can stay committed when a l
 After adding the migration and seeder shown here, run the following from the application root. These commands use the configured default connection. To select a named connection, pass `--database NAME` or `-d NAME`. That option applies to the migration commands and `seed` and `db:seed`.
 
 ```shell
-python -B reactor migrate:status
-python -B reactor migrate --seed
+orionis migrate:status
+orionis migrate --seed
 ```
 
 | Command | Behavior |
@@ -95,7 +95,7 @@ These commands create missing tables from framework-owned definitions. They use 
 
 | Command | Configured tables | SQL connection |
 | --- | --- | --- |
-| `auth:migrate` | `AUTH_TOKEN_TABLE`, `AUTH_PASSWORD_RESET_TABLE`, and the five authorization tables. | Application default. |
+| `auth:migrate` | PAT/password reset and five authorization tables; two additional refresh tables only for enabled JWT issuers. | Application default; JWT refresh uses `auth.jwt.connection`. |
 | `cache:migrate` | `DB_CACHE_TABLE` and `DB_CACHE_LOCK_TABLE`. | `DB_CACHE_CONNECTION`. |
 | `queue:migrate` | Each SQL queue's `QUEUE_TABLE` and the shared `QUEUE_FAILED_TABLE`. | `QUEUE_DB_CONNECTION` and `QUEUE_FAILED_DB_CONNECTION`. Additional configured SQL queues use their own named connections. |
 | `schedule:migrate` | `DB_TASK_TABLE`. | `DB_TASK_CONNECTION`. |
@@ -105,6 +105,6 @@ These commands work even when a memory, file, or synchronous driver is active. C
 
 The framework commands have no `--database` option. Repeated runs preserve existing data. They create missing tables and leave changes to existing layouts to application migrations. A successful operation returns exit code 0 and a reported connection or schema creation error returns 1. Backend constraints still apply.
 
-`auth:migrate` creates `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, and `role_has_permissions`, plus the configured token and password reset tables. The credential tables need distinct names from each other and from the authorization tables, ignoring case. Manage identity tables, roles, permissions, assignments, policies, and administrator data in the application. For a new database whose seeders use authentication tables, run `python -B reactor migrate`, then `python -B reactor auth:migrate`, then `python -B reactor seed`. When upgrading an existing application, keep already applied legacy migration files for rollback.
+`auth:migrate` creates `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, and `role_has_permissions`, plus the configured token and password reset tables. The credential tables need distinct names from each other and from the authorization tables, ignoring case. Manage identity tables, roles, permissions, assignments, policies, and administrator data in the application. For a new database whose seeders use authentication tables, run `orionis migrate`, then `orionis auth:migrate`, then `orionis seed`. When upgrading an existing application, keep already applied legacy migration files for rollback.
 
 [Module index](README.md) · [Español](../es/migrations-and-seeders.md)

@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise combined token lookup."""
+
 import asyncio
 from typing import TYPE_CHECKING, Any, Self
 from unittest.mock import patch
@@ -204,8 +206,7 @@ class TestCombinedTokenLookup(_TokenCase):
     async def testMalformedOwnerKeysAreRejectedWithoutDatabaseCastErrors(
         self: Self,
     ) -> None:
-        """
-        Bound SQL casts before evaluating malformed stored identifiers.
+        """Bound SQL casts before evaluating malformed stored identifiers.
 
         Returns
         -------

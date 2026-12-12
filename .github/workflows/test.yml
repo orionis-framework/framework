@@ -24,6 +24,16 @@ jobs:
       - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Verify the Git index excludes local application directories
+        shell: bash
+        run: |
+          tracked=$(git ls-files -- app/ bootstrap/ database/ resources/ routes/ storage/)
+          if [[ -n "$tracked" ]]; then
+            echo "Local application files found in the Git index:"
+            printf '%s\n' "$tracked"
+            exit 1
+          fi
+
       - name: 🦀 Install uv
         uses: astral-sh/setup-uv@v3
 
@@ -31,10 +41,13 @@ jobs:
         run: uv python install 3.14
 
       - name: 📦 Sync Dependencies
-        run: uv sync --locked
+        run: uv sync --locked --extra jwt
 
       - name: 🔍 Lint Orionis
-        run: uv run ruff check ./orionis/ --statistics
+        run: uv run --no-sync ruff check ./orionis/ --statistics
+
+      - name: Check public test docstrings
+        run: uv run --no-sync ruff check tests --select D --ignore-noqa --statistics
 
       - name: 🧪 Run All Test Suites
-        run: uv run python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
+        run: uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp

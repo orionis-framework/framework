@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise the MCP HTTP transport across protocol operations."""
+
 import asyncio
 from dataclasses import dataclass, field
 from types import SimpleNamespace
@@ -36,7 +38,6 @@ class _Input:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.body = body
         self.reads = 0
@@ -73,7 +74,6 @@ class _Messages:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.messages = iter(messages)
         self.closed = 0
@@ -111,7 +111,6 @@ class _Messages:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.closed += 1
 
@@ -148,7 +147,6 @@ class _Dispatcher:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.state = app
 
@@ -197,7 +195,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.original = module.McpDispatcher
         module.McpDispatcher = _Dispatcher
@@ -210,7 +207,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         module.McpDispatcher = self.original
 
@@ -310,7 +306,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport()
         request, _, incoming = self.request()
@@ -328,7 +323,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         configured = McpConfig(allowed_origins=["https://trusted.example"])
         transport = McpHttpTransport(self.state, self.compiled, configured, None)
@@ -354,7 +348,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport(max_request_size=10)
         request, _, _ = self.request()
@@ -376,7 +369,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport()
         request, _, _ = self.request(rpc="initialize")
@@ -399,7 +391,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         source = _Messages((b"", b'{"jsonrpc":"2.0","id":1,"result":{}}'))
         self.state.result = DispatchResult(source)
@@ -421,7 +412,6 @@ class TestHttpTransport(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             sent.append(message)
 
@@ -437,7 +427,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         transport = self.transport(max_concurrent_requests=1)
         source = _Messages((b"wait",))
@@ -464,7 +453,6 @@ class TestHttpTransport(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             return
 
@@ -477,12 +465,11 @@ class TestHttpTransport(TestCase):
         self.assertEqual((source.closed, transport._active), (1, 0))
 
     async def testCompiledToolHeadersGateDispatch(self):
-        """A valid envelope cannot bypass a tool's compiled mirrored arguments.
+        """Check mirrored tool arguments after envelope validation.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         primitive = SimpleNamespace(
             mirrored_headers=compile_header_bindings(
@@ -540,7 +527,6 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         request, _, _ = self.request(
             body=b'{"jsonrpc":"2.0","method":"notifications/custom"}',

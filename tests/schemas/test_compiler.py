@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.compiler``."""
+
 import msgspec
 from orionis.schemas.compiler import MetaCompiler, MetadataConflictError
 from orionis.schemas.constraints import (
@@ -25,6 +27,8 @@ from orionis.test import TestCase
 
 
 class TestMetaCompilerCompile(TestCase):
+    """Test meta compiler compile."""
+
     def testCompileEmptyListReturnsDefaultMeta(self) -> None:
         """Compile an empty metadata list and return a default msgspec.Meta.
 
@@ -269,6 +273,8 @@ class TestMetaCompilerCompile(TestCase):
 
 
 class TestMetaCompilerConflicts(TestCase):
+    """Test meta compiler conflicts."""
+
     def testDuplicateConstraintRaises(self) -> None:
         """Raise MetadataConflictError when the same constraint type appears twice.
 
@@ -386,6 +392,8 @@ class TestMetaCompilerConflicts(TestCase):
 
 
 class TestMetaCompilerInvalidValues(TestCase):
+    """Test meta compiler invalid values."""
+
     def testMultipleOfZeroRaises(self) -> None:
         """Raise MetadataConflictError when MultipleOf value is zero.
 
@@ -443,6 +451,8 @@ class TestMetaCompilerInvalidValues(TestCase):
 
 
 class TestMetaCompilerContract(TestCase):
+    """Test meta compiler contract."""
+
     def testCompilerDeclaresSlots(self) -> None:
         """Confirm the compiler stores no per-instance state.
 

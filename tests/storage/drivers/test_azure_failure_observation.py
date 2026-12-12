@@ -16,7 +16,12 @@ class TestAzureFailureObservation(TestCase):
     """Retain private visibility while notifying original service errors."""
 
     async def testVisibilityFallbackReportsOriginalPolicyError(self) -> None:
-        """Verify visibility fallback reports original policy error."""
+        """Verify visibility fallback reports original policy error.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         error = OSError("policy service")
@@ -40,7 +45,12 @@ class TestAzureFailureObservation(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testInfoFallbackReportsWithoutLosingMetadata(self) -> None:
-        """Verify info fallback reports without losing metadata."""
+        """Verify info fallback reports without losing metadata.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
         error = OSError("policy service")

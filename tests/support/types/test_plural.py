@@ -1,11 +1,13 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stringable plural."""
+
 from orionis.support.types.stringable import Stringable
 from orionis.test import TestCase
 
 
 class TestStringablePlural(TestCase):
-    """Unit tests for Stringable pluralisation and parse methods."""
+    """Test Stringable pluralisation and parse methods."""
 
     # ----------------------------------------------------------------- plural
 

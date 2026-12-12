@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.localization.repository``."""
+
 from unittest.mock import patch
 from orionis.localization.contracts.loader import ITranslationLoader
 from orionis.localization.contracts.repository import ITranslationRepository
@@ -8,17 +10,16 @@ from orionis.test import TestCase
 
 
 class _RecordingLoader(ITranslationLoader):
-    """Loader double recording every locale read from disk."""
+    """Provide a loader double recording every locale read from disk."""
 
     __slots__ = ("calls", "payloads")
 
     def __init__(self, payloads: dict[str, dict[str, str]]) -> None:
-        """Initialize the test helper.
+        """Initialize ``payloads`` and ``calls``.
 
         Parameters
         ----------
         payloads : dict[str, dict[str, str]]
-            Value supplied for ``payloads``.
 
         Returns
         -------

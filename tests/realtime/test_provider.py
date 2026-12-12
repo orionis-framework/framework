@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, S603, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run fixed cold-import probes through the selected interpreter without a shell.
+"""Exercise ``orionis.realtime.provider``."""
+
 import subprocess
 import sys
 from dataclasses import FrozenInstanceError, asdict

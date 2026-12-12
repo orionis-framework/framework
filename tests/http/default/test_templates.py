@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise default templates."""
+
 from __future__ import annotations
 import asyncio
 import json
@@ -189,6 +191,8 @@ def local_defaults(
     """
 
     class LocalDefaults(DefaultResponses):
+        """Derive ``LocalDefaults`` from ``DefaultResponses``."""
+
         __slots__ = ()
         _ASSETS_DIR = assets
 

@@ -1,6 +1,8 @@
 # ruff: noqa: E731, FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.console.tasks.schedule``."""
+
 from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime
@@ -31,10 +33,13 @@ class TestSchedule(TestCase):
     """
 
     async def testRestartUpgradesDeclaredPersistentCronAndCatchup(self) -> None:
-        """
-        Verify that restarting replaces an older persisted cron trigger.
+        """Verify that restarting replaces an older persisted cron trigger.
 
         Replay missed runs from SQLite across a repeated local hour.
+
+        Returns
+        -------
+        None
         """
         directory = self.enterContext(TemporaryDirectory())
         url = f"sqlite:///{Path(directory) / 'jobs.db'}"
@@ -93,12 +98,27 @@ class TestSchedule(TestCase):
             """Record cleanup of a partially initialized memory store."""
 
             def start(self, scheduler: object, alias: str) -> None:
-                """Raise after the native store receives its owner."""
+                """Raise after the native store receives its owner.
+
+                Parameters
+                ----------
+                scheduler : object
+                alias : str
+
+                Raises
+                ------
+                BaseException
+                """
                 super().start(scheduler, alias)
                 raise error
 
             def shutdown(self) -> None:
-                """Release the initialized store once."""
+                """Release the initialized store once.
+
+                Returns
+                -------
+                None
+                """
                 released.append(self)
                 super().shutdown()
 
@@ -134,7 +154,12 @@ class TestSchedule(TestCase):
         )
 
         async def job() -> None:
-            """Hold asynchronous cleanup after native cancellation."""
+            """Hold asynchronous cleanup after native cancellation.
+
+            Returns
+            -------
+            None
+            """
             started.set()
             try:
                 await asyncio.Event().wait()
@@ -182,7 +207,12 @@ class TestSchedule(TestCase):
         instances = []
 
         async def commands() -> list[dict]:
-            """Pause command discovery so another startup can overlap."""
+            """Pause command discovery so another startup can overlap.
+
+            Returns
+            -------
+            list[dict]
+            """
             entered.set()
             await release.wait()
             return []
@@ -228,7 +258,17 @@ class TestSchedule(TestCase):
         )
 
         async def on_shutdown(_event: object) -> None:
-            """Hold the native shutdown callback until explicitly released."""
+            """Hold the native shutdown callback until explicitly released.
+
+            Parameters
+            ----------
+            _event : object
+                Unused event required by the caller.
+
+            Returns
+            -------
+            None
+            """
             entered.set()
             await release.wait()
             finished.set()

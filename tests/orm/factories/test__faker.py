@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.factories._faker``."""
+
 from faker import Faker
 from datetime import UTC
 from unittest.mock import patch

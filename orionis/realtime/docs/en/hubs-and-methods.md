@@ -7,7 +7,7 @@ Use a Hub to group operations sharing an audience and protocol. Only ordinary in
 ## Generate a hub
 
 ```shell
-python -B reactor make:realtime-hub chat
+orionis make:realtime-hub chat
 ```
 
 This creates `app/realtime/hubs/chat_hub.py` with `ChatHub(Hub)` and an asynchronous `echo(message: str) -> str` method marked with `@remote`. Register it explicitly in your WebSocket routes:

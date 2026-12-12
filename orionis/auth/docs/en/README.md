@@ -10,6 +10,7 @@ to endpoints that require more than an authenticated identity.
 | [Identity and sessions](identity-and-session.md) | Define the identity model, start or end a browser session, and read the request's identity. |
 | [Authorization](authorization.md) | Assign permissions and roles, protect routes, register policies, and interpret snapshots. |
 | [Personal access tokens](personal-access-tokens.md) | Issue, restrict and revoke bearer credentials, and maintain stored token records. |
+| [JWT access and rotating refresh](jwt.md) | Configure opt-in signed access without token lookups and persist single-use refresh families. |
 | [Account recovery](account-recovery.md) | Configure remember-me, reset passwords, and integrate the default web routes and email verification. |
 | [API reference](api-reference.md) | Look up facade signatures, public imports, injection contracts, and errors. |
 

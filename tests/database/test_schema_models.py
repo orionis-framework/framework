@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise schema models."""
+
 from __future__ import annotations
 from unittest.mock import AsyncMock, Mock
 from orionis.database.connection_manager import ConnectionManager
@@ -14,6 +16,8 @@ from orionis.test import TestCase
 
 
 class _CurrentModel(Model):
+    """Select an explicit connection for model-based schema operations."""
+
     table = "schema_models"
     connection = "model_connection"
     timestamps = False
@@ -22,6 +26,8 @@ class _CurrentModel(Model):
 
 
 class _DefaultModel(Model):
+    """Use the default connection for model-based schema operations."""
+
     table = "schema_defaults"
     timestamps = False
     id = Integer().primary().autoIncrement()
@@ -200,12 +206,10 @@ class _SchemaApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         if key != "database":
             raise KeyError(key)
@@ -243,6 +247,8 @@ class TestVersionedSchemaIntegration(TestCase):
         )
 
         class VersionedUser(Model):
+            """Share a versioned definition between the model and migration."""
+
             table_definition = current
             timestamps = False
 

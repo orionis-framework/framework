@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise xml exception contract."""
+
 from xml.etree.ElementTree import ParseError
 from defusedxml.common import DefusedXmlException, EntitiesForbidden
 from orionis.http.payload.parsers import parse_xml

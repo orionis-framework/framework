@@ -1,11 +1,15 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.entities.content``."""
+
 from orionis.mail.entities.content import Content
 from orionis.mail.exceptions import MailCompositionException
 from orionis.test import TestCase
 
 
 class TestContent(TestCase):
+    """Test ``Content``."""
+
     def testDeclaresViewsAndLiteralsSeparately(self) -> None:
         """Keep view identifiers and literal bodies in their own fields.
 

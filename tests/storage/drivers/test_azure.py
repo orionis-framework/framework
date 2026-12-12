@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.drivers.azure``."""
+
 from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -14,6 +16,8 @@ from orionis.test import TestCase
 
 
 class TestAzureStorageDriver(TestCase):
+    """Test ``AzureStorageDriver``."""
+
     async def testUrlComposedFromAccountAndContainer(self) -> None:
         """Compose the canonical Azure Blob URL for the container.
 
@@ -85,7 +89,12 @@ class TestAzureStorageDriver(TestCase):
             await driver.temporaryUrl("f.txt", 60)
 
     async def testOperationsRequireOptionalDependency(self) -> None:
-        """Report controlled SDK absence even when the optional SDK is installed."""
+        """Report controlled SDK absence even when the optional SDK is installed.
+
+        Returns
+        -------
+        None
+        """
         missing = ModuleNotFoundError("Controlled optional SDK absence.")
         importer = Mock(side_effect=missing)
         driver = AzureStorageDriver(Azure(container="media"))

@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise granian integration."""
+
 import asyncio
 import base64
 from contextlib import suppress

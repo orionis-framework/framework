@@ -1,15 +1,18 @@
 # ruff: noqa: PLC0415, SLF001, TC001
 # Keep runtime annotations, guarded exits, and framework integration explicit.
-"""Issue hashed credentials and consume them with the password atomically."""
+"""Issue single-use password reset credentials and replace passwords atomically."""
 
 import re
 import secrets
 import time
 from orionis.auth.contracts.authorizable import IAuthorizable
+from orionis.auth.exceptions import AuthConfigurationException
 from orionis.auth.identity.provider import ModelIdentityProvider
+from orionis.auth.jwt.storage import revoke_refresh_families
 from orionis.auth.tokens.functions import hash_token_secret
 from orionis.auth.tokens.repository import AccessTokenRepository
 from orionis.database.exceptions import QueryException
+from orionis.foundation.config.auth.entities.jwt import Jwt
 from orionis.foundation.config.auth.entities.password_reset import PasswordReset
 from orionis.foundation.contracts.application import IApplication
 from orionis.hashing.contracts.hash_manager import IHashManager
@@ -23,7 +26,7 @@ class _StalePassword(Exception):
 
 
 class PasswordBroker:
-    """Issue hashed credentials and consume them with the password atomically."""
+    """Reset passwords and invalidate the affected account's persistent credentials."""
 
     def __init__(
         self,
@@ -32,7 +35,7 @@ class PasswordBroker:
         hashing: IHashManager,
     ) -> None:
         """
-        Initialize the broker with the configured identity and services.
+        Bind password reset and credential revocation to the identity store.
 
         Parameters
         ----------
@@ -47,6 +50,11 @@ class PasswordBroker:
         -------
         None
             No return value.
+
+        Raises
+        ------
+        orionis.auth.AuthConfigurationException
+            If an issuing JWT profile uses a different connection from the identity.
         """
         # Resolve the configured identity once for this broker.
         self.settings = PasswordReset(**(app.config("auth.passwords") or {}))
@@ -59,6 +67,15 @@ class PasswordBroker:
         """Password hasher used to fingerprint and replace passwords."""
         self.tokens = AccessTokenRepository(app, self.db)
         """Tokens produced by ``AccessTokenRepository``."""
+        self.jwt = Jwt.fromConfig(app.config("auth.jwt"))
+        """Configure refresh-family revocation during password reset."""
+        if (
+            self.jwt.enabled and self.jwt.private_key is not None
+            and (self.jwt.connection or db.getDefaultName())
+            != (self.model.connection or db.getDefaultName())
+        ):
+            message = "Password reset and JWT refresh must use the same SQL connection."
+            raise AuthConfigurationException(message)
 
     def _records(self, email: str) -> IRawQueryBuilder:
         """
@@ -255,7 +272,10 @@ class PasswordBroker:
 
     async def reset(self, email: str, token: str, password: str) -> _orm.Model | None:
         """
-        Consume a reset token and atomically replace the password.
+        Replace the password and revoke credentials in the reset transaction.
+
+        A successful reset consumes the proof, clears the remember token when
+        present, and revokes personal tokens and enabled issuer refresh grants.
 
         Parameters
         ----------
@@ -316,6 +336,8 @@ class PasswordBroker:
                     raise _StalePassword
                 if isinstance(user, IAuthorizable):
                     await self.tokens.revokeAll(user)
+                    if self.jwt.enabled and self.jwt.private_key is not None:
+                        await revoke_refresh_families(self.db, self.jwt, user)
                 refreshed = (
                     await self._query()
                     .where(

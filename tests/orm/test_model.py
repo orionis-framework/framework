@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
 # Exercise required hook signatures, synthetic secrets, and declared column names.
+"""Exercise ``orionis.orm.model``."""
+
 from __future__ import annotations
 import uuid
 from datetime import UTC, date, datetime, time
@@ -25,7 +27,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Minimal application stub exposing the database configuration."""
+    """Provide a minimal application stub exposing the database configuration."""
 
     def config(self, key: str) -> dict:
         """Run the config helper.
@@ -33,12 +35,10 @@ class _StubApp:
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
 
         Returns
         -------
         dict
-            Value produced by the helper.
         """
         return {
             "default": "sqlite",
@@ -58,6 +58,8 @@ class _StubApp:
 
 
 class Person(Model):
+    """Declare ``Person`` as a model with ``casts`` and ``hidden``."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     email = String().nullable()
@@ -71,6 +73,8 @@ class Person(Model):
 
 
 class Secret(Model):
+    """Declare ``Secret`` as a model with ``fillable``."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     token = String().nullable()
@@ -80,6 +84,8 @@ class Secret(Model):
 
 
 class Guarded(Model):
+    """Declare ``Guarded`` as a model with ``guarded``."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     role = String().nullable()
@@ -89,6 +95,8 @@ class Guarded(Model):
 
 
 class Legacy(Model):
+    """Declare the model's timestamp columns explicitly."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     created_at = DateTime().nullable()
@@ -96,6 +104,8 @@ class Legacy(Model):
 
 
 class Remote(Model):
+    """Select the replica connection for the remote model."""
+
     id = Integer().primary().autoIncrement()
     name = String()
     connection = "replica"
@@ -103,6 +113,8 @@ class Remote(Model):
 
 
 class TestModelCrud(TestCase):
+    """Test model creation, retrieval, updates, and deletion."""
+
     async def asyncSetUp(self) -> None:
         """Wire an isolated in-memory manager and create the tables.
 
@@ -413,7 +425,7 @@ class TestModelCrud(TestCase):
         self.assertFalse(person.wasChanged())
 
     async def testMassUpdateThroughBuilder(self) -> None:
-        """Mass update every row matched by the query.
+        """Update every row matched by the query in bulk.
 
         Validates the builder update terminal.
 
@@ -820,7 +832,7 @@ class TestModelCrud(TestCase):
 
 
 class TestUniqueIds(feature_fixtures._ModelFeatureTestCase):
-    """Client-generated primary keys."""
+    """Exercise Client-generated primary keys."""
 
     async def testUuidPrimaryKeyIsGeneratedOnInsert(self) -> None:
         """Generate the primary key before the row is written.
@@ -1064,6 +1076,8 @@ class TestModelConnectionRouting(TestCase):
         """
 
         class Versioned(Model):
+            """Define the rowversion model used in hydration and filter checks."""
+
             version = StrictTimestamp()
 
         version = bytes.fromhex("0000000000000001")
@@ -1084,6 +1098,8 @@ class TestModelConnectionRouting(TestCase):
         self.addAsyncCleanup(connection.disconnect)
 
         class _Routed(Model):
+            """Declare ``_Routed`` as a model with ``calls``."""
+
             id = Integer().primary().autoIncrement()
             name = String()
             created_at = DateTime()

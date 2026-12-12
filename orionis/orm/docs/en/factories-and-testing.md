@@ -134,5 +134,5 @@ temporary database. `ConnectionResolver.setManager(manager)` installs the
 process-wide bridge; restore the previous manager or call `clear()` in a
 standalone test, and disconnect the test-owned manager at teardown. Do not
 replace the global resolver while other tasks use it. Run the public ORM
-suite in the core checkout with `uv run python -B reactor test --start-dir=tests/orm`.
+suite in the core checkout with `uv run orionis tests --start-dir=tests/orm`.
 Other backend tests need their own fixtures. See [Testing](../../../test/docs/en/README.md).

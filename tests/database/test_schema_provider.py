@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.database.schema_provider``."""
+
 from __future__ import annotations
 from orionis.container.providers.service_provider import ServiceProvider
 from orionis.database.contracts.schema import ISchema
@@ -9,7 +11,7 @@ from orionis.test import TestCase
 
 
 class _CaptureApp:
-    """Application stub capturing transient and singleton registrations."""
+    """Provide an application stub capturing transient and singleton registrations."""
 
     def __init__(self) -> None:
         """Initialize the test double.
@@ -28,9 +30,7 @@ class _CaptureApp:
         Parameters
         ----------
         contract : type
-            Value supplied for ``contract``.
         implementation : type
-            Value supplied for ``implementation``.
 
         Returns
         -------
@@ -45,9 +45,7 @@ class _CaptureApp:
         Parameters
         ----------
         contract : type
-            Value supplied for ``contract``.
         implementation : type
-            Value supplied for ``implementation``.
 
         Returns
         -------
@@ -58,6 +56,8 @@ class _CaptureApp:
 
 
 class TestSchemaProvider(TestCase):
+    """Test ``SchemaProvider``."""
+
     def testProviderInheritsFrameworkBase(self) -> None:
         """Extend the framework ServiceProvider base.
 

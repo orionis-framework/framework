@@ -2,6 +2,8 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # A nominal ABC with no abstract members is an intentional classification target.
 
+"""Verify reflection factories and object classification."""
+
 import abc
 import inspect
 import types
@@ -19,7 +21,7 @@ from orionis.test import TestCase
 
 
 class _AbstractFixture(abc.ABC):
-    """Abstract class fixture for isAbstract / isConcreteClass checks."""
+    """Provide an abstract class for classification."""
 
     @abc.abstractmethod
     def run(self) -> None:
@@ -33,7 +35,7 @@ class _AbstractFixture(abc.ABC):
 
 
 class _ConcreteFixture:
-    """Concrete user-defined class fixture."""
+    """Provide a concrete user-defined class for classification."""
 
     def __init__(self, value: int = 0) -> None:
         """Initialize the test helper.
@@ -52,11 +54,11 @@ class _ConcreteFixture:
 
 
 class _ABCDirectBase(abc.ABC):
-    """Class that inherits directly from abc.ABC (used in isConcreteClass)."""
+    """Inherit directly from ABC for concrete-class checks."""
 
 
 class _ProtocolFixture(typing.Protocol):
-    """Protocol fixture for isProtocol checks."""
+    """Declare a protocol for runtime classification."""
 
     def greet(self) -> str:
         """Return a greeting.
@@ -70,13 +72,13 @@ class _ProtocolFixture(typing.Protocol):
 
 
 class _SlottedFixture:
-    """Class with __slots__ used to obtain a member descriptor."""
+    """Expose a member descriptor through a slot."""
 
     __slots__ = ("slot_attr",)
 
 
 class _DescriptorFixture:
-    """Class exposing a pure-Python property descriptor."""
+    """Expose a Python property descriptor."""
 
     @property
     def value(self) -> int:
@@ -92,7 +94,7 @@ class _DescriptorFixture:
 
 
 class _OriginFixture:
-    """Class carrying a legacy __origin__ marker for isGeneric checks."""
+    """Expose a legacy generic origin marker."""
 
     __origin__ = list
 
@@ -147,6 +149,8 @@ def _plain_fn() -> int:
 
 
 class TestReflectionInstance(TestCase):
+    """Verify reflection of instances."""
+
     def testInstanceReturnsWrappedObject(self) -> None:
         """
         Assert that instance() returns a reflection object for a class instance.
@@ -188,6 +192,8 @@ class TestReflectionInstance(TestCase):
 
 
 class TestReflectionAbstract(TestCase):
+    """Verify reflection of abstract classes."""
+
     def testAbstractReturnsReflectionObject(self) -> None:
         """
         Assert that abstract() returns a reflection object for an ABC.
@@ -214,6 +220,8 @@ class TestReflectionAbstract(TestCase):
 
 
 class TestReflectionConcrete(TestCase):
+    """Verify reflection of concrete classes."""
+
     def testConcreteReturnsReflectionObject(self) -> None:
         """
         Assert that concrete() returns a reflection object for a concrete class.
@@ -240,6 +248,8 @@ class TestReflectionConcrete(TestCase):
 
 
 class TestReflectionModule(TestCase):
+    """Verify reflection of modules."""
+
     def testModuleReturnsReflectionObject(self) -> None:
         """
         Assert that module() returns a reflection object for a valid module.
@@ -290,6 +300,8 @@ class TestReflectionModule(TestCase):
 
 
 class TestReflectionCallable(TestCase):
+    """Verify reflection of callables."""
+
     def testCallableReturnsReflectionObject(self) -> None:
         """
         Assert that callable() returns a reflection object for a plain function.
@@ -334,6 +346,8 @@ class TestReflectionCallable(TestCase):
 
 
 class TestIsAbstract(TestCase):
+    """Verify recognition of abstract classes."""
+
     def testAbstractClassReturnsTrue(self) -> None:
         """
         Assert that isAbstract returns True for an ABC with abstract methods.
@@ -396,6 +410,8 @@ class TestIsAbstract(TestCase):
 
 
 class TestIsConcreteClass(TestCase):
+    """Verify recognition of concrete classes."""
+
     def testConcreteClassReturnsTrue(self) -> None:
         """
         Assert that isConcreteClass returns True for a plain concrete class.
@@ -419,7 +435,12 @@ class TestIsConcreteClass(TestCase):
         self.assertFalse(Reflection.isConcreteClass(_AbstractFixture))
 
     def testBuiltinIntIsNotAUserDefinedConcreteClass(self) -> None:
-        """Reject builtin classes from the user-defined concrete wrapper."""
+        """Reject builtin classes from the user-defined concrete wrapper.
+
+        Returns
+        -------
+        None
+        """
         self.assertFalse(Reflection.isConcreteClass(int))
         with self.assertRaises(TypeError):
             Reflection.concrete(int)
@@ -486,6 +507,8 @@ class TestIsConcreteClass(TestCase):
 
 
 class TestIsAsyncGen(TestCase):
+    """Verify recognition of asynchronous generators."""
+
     async def testAsyncGenObjectReturnsTrue(self) -> None:
         """
         Assert that isAsyncGen returns True for an async generator object.
@@ -527,6 +550,8 @@ class TestIsAsyncGen(TestCase):
 
 
 class TestIsAsyncGenFunction(TestCase):
+    """Verify recognition of asynchronous generator functions."""
+
     def testAsyncGenFunctionReturnsTrue(self) -> None:
         """
         Assert that isAsyncGenFunction returns True for an async gen function.
@@ -567,6 +592,8 @@ class TestIsAsyncGenFunction(TestCase):
 
 
 class TestIsAwaitable(TestCase):
+    """Verify recognition of awaitable objects."""
+
     def testCoroutineObjectReturnsTrue(self) -> None:
         """
         Assert that isAwaitable returns True for a coroutine object.
@@ -609,6 +636,8 @@ class TestIsAwaitable(TestCase):
 
 
 class TestIsBuiltIn(TestCase):
+    """Verify recognition of built-in functions."""
+
     def testBuiltinLenReturnsTrue(self) -> None:
         """
         Assert that isBuiltIn returns True for the built-in len function.
@@ -660,6 +689,8 @@ class TestIsBuiltIn(TestCase):
 
 
 class TestIsClass(TestCase):
+    """Verify recognition of classes."""
+
     def testUserClassReturnsTrue(self) -> None:
         """
         Assert that isClass returns True for a user-defined class.
@@ -722,6 +753,8 @@ class TestIsClass(TestCase):
 
 
 class TestIsCode(TestCase):
+    """Verify recognition of code objects."""
+
     def testCodeObjectReturnsTrue(self) -> None:
         """
         Assert that isCode returns True for a function's __code__ attribute.
@@ -762,6 +795,8 @@ class TestIsCode(TestCase):
 
 
 class TestIsCoroutine(TestCase):
+    """Verify recognition of coroutines."""
+
     def testCoroutineObjectReturnsTrue(self) -> None:
         """
         Assert that isCoroutine returns True for a running coroutine object.
@@ -799,6 +834,8 @@ class TestIsCoroutine(TestCase):
 
 
 class TestIsCoroutineFunction(TestCase):
+    """Verify recognition of coroutine functions."""
+
     def testAsyncFunctionReturnsTrue(self) -> None:
         """
         Assert that isCoroutineFunction returns True for an async function.
@@ -841,6 +878,8 @@ class TestIsCoroutineFunction(TestCase):
 
 
 class TestIsDataDescriptor(TestCase):
+    """Verify recognition of data descriptors."""
+
     def testPropertyReturnsTrue(self) -> None:
         """
         Assert that isDataDescriptor returns True for a property object.
@@ -882,6 +921,8 @@ class TestIsDataDescriptor(TestCase):
 
 
 class TestIsFunction(TestCase):
+    """Verify recognition of functions."""
+
     def testUserFunctionReturnsTrue(self) -> None:
         """
         Assert that isFunction returns True for a user-defined function.
@@ -944,6 +985,8 @@ class TestIsFunction(TestCase):
 
 
 class TestIsGenerator(TestCase):
+    """Verify recognition of generators."""
+
     def testSyncGenObjectReturnsTrue(self) -> None:
         """
         Assert that isGenerator returns True for a sync generator object.
@@ -985,6 +1028,8 @@ class TestIsGenerator(TestCase):
 
 
 class TestIsGeneratorFunction(TestCase):
+    """Verify recognition of generator functions."""
+
     def testSyncGenFunctionReturnsTrue(self) -> None:
         """
         Assert that isGeneratorFunction returns True for a sync gen function.
@@ -1025,6 +1070,8 @@ class TestIsGeneratorFunction(TestCase):
 
 
 class TestIsMethod(TestCase):
+    """Verify recognition of bound methods."""
+
     def testBoundMethodReturnsTrue(self) -> None:
         """
         Assert that isMethod returns True for a bound method on an instance.
@@ -1068,6 +1115,8 @@ class TestIsMethod(TestCase):
 
 
 class TestIsModule(TestCase):
+    """Verify recognition of modules."""
+
     def testRealModuleReturnsTrue(self) -> None:
         """
         Assert that isModule returns True for the built-in inspect module.
@@ -1120,6 +1169,8 @@ class TestIsModule(TestCase):
 
 
 class TestIsRoutine(TestCase):
+    """Verify recognition of routines."""
+
     def testUserFunctionReturnsTrue(self) -> None:
         """
         Assert that isRoutine returns True for a user-defined function.
@@ -1183,6 +1234,8 @@ class TestIsRoutine(TestCase):
 
 
 class TestIsGeneric(TestCase):
+    """Verify recognition of generic types."""
+
     def testListIntReturnsTrue(self) -> None:
         """
         Assert that isGeneric returns True for list[int] generic alias.
@@ -1285,6 +1338,8 @@ class TestIsGeneric(TestCase):
 
 
 class TestIsProtocol(TestCase):
+    """Verify recognition of protocols."""
+
     def testProtocolSubclassReturnsTrue(self) -> None:
         """
         Assert that isProtocol returns True for a user-defined Protocol.
@@ -1347,6 +1402,8 @@ class TestIsProtocol(TestCase):
 
 
 class TestIsInstance(TestCase):
+    """Verify recognition of class instances."""
+
     def testUserDefinedInstanceReturnsTrue(self) -> None:
         """
         Assert that isInstance returns True for an instance of a user class.
@@ -1410,8 +1467,15 @@ class TestIsInstance(TestCase):
 
 
 class TestIsTypingConstruct(TestCase):
+    """Verify recognition of typing constructs."""
+
     def testAnyReturnsTrue(self) -> None:
-        """Recognize the public typing construct."""
+        """Recognize the public typing construct.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(Reflection.isTypingConstruct(typing.Any))
 
     def testTypeVarReturnsTrue(self) -> None:
@@ -1427,7 +1491,12 @@ class TestIsTypingConstruct(TestCase):
         self.assertTrue(Reflection.isTypingConstruct(T))
 
     def testLiteralReturnsTrue(self) -> None:
-        """Recognize the public typing construct."""
+        """Recognize the public typing construct.
+
+        Returns
+        -------
+        None
+        """
         self.assertTrue(Reflection.isTypingConstruct(typing.Literal[1]))
 
     def testConcreteClassReturnsFalse(self) -> None:
@@ -1470,6 +1539,8 @@ class TestIsTypingConstruct(TestCase):
 
 
 class TestIsTraceback(TestCase):
+    """Verify recognition of tracebacks."""
+
     def testRealTracebackReturnsTrue(self) -> None:
         """Assert that isTraceback returns True for a live traceback object.
 
@@ -1515,6 +1586,8 @@ class TestIsTraceback(TestCase):
 
 
 class TestIsFrame(TestCase):
+    """Verify recognition of frames."""
+
     def testLiveFrameReturnsTrue(self) -> None:
         """
         Assert that isFrame returns True for a live frame object.
@@ -1559,6 +1632,8 @@ class TestIsFrame(TestCase):
 
 
 class TestIsGetSetDescriptor(TestCase):
+    """Verify recognition of get-set descriptors."""
+
     def testFunctionDunderDictReturnsTrue(self) -> None:
         """
         Assert that a getset descriptor is recognised.
@@ -1593,6 +1668,8 @@ class TestIsGetSetDescriptor(TestCase):
 
 
 class TestIsMemberDescriptor(TestCase):
+    """Verify recognition of member descriptors."""
+
     def testSlotEntryReturnsTrue(self) -> None:
         """
         Assert that a slot descriptor is recognised as a member descriptor.
@@ -1623,6 +1700,8 @@ class TestIsMemberDescriptor(TestCase):
 
 
 class TestIsMethodDescriptor(TestCase):
+    """Verify recognition of method descriptors."""
+
     def testBuiltinMethodDescriptorReturnsTrue(self) -> None:
         """
         Assert that an unbound C method is recognised as a method descriptor.

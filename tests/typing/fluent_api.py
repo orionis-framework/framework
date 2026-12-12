@@ -1,4 +1,4 @@
-"""Static regression cases for completions across public Orionis APIs."""
+"""Check the inferred types of public fluent APIs and resolved services."""
 
 from typing import TYPE_CHECKING
 
@@ -7,6 +7,8 @@ if TYPE_CHECKING:
     from typing import assert_type
     from orionis import IApplication
     from orionis.aio import Loop
+    from orionis.auth import JwtTokenPair
+    from orionis.auth.contracts import IJwtTokenService
     from orionis.auth.contracts.authenticatable import IAuthenticatable
     from orionis.cache.locks.lock import CacheLock
     from orionis.console.enums.events import TaskEvent
@@ -15,6 +17,7 @@ if TYPE_CHECKING:
     from orionis.hashing.hashers.argon2_hasher import Argon2Hasher
     from orionis.http import Request
     from orionis.http.payload.uploaded_file import UploadedFile
+    from orionis.http.routes.fluent import FluentRoute
     from orionis.introspection.reflection import Reflection
     from orionis.orm import Model, String
     from orionis.orm.factories.factory import Factory
@@ -30,9 +33,13 @@ if TYPE_CHECKING:
     from orionis.view.pending import PendingView
 
     class Customer(Model):
+        """Supply the model type used by the fluent typing checks."""
+
         name = String()
 
     class Registration(Schema):
+        """Declare ``email`` as a schema field."""
+
         email: str
 
     async def check_queries(customer: Customer, factory: Factory[Customer]) -> None:
@@ -100,6 +107,9 @@ if TYPE_CHECKING:
         assert_type((await request.formUrlEncoded())["name"], str)
         assert_type((await request.form()).files["photo"][0], UploadedFile)
         assert_type(Route.export()["routes"][0]["path"], str)
+        assert_type(Route.get("/reports").authGuard("jwt"), FluentRoute)
+        tokens = await app.make(IJwtTokenService)
+        assert_type(await tokens.issue(abilities=("reports.read",)), JwtTokenPair)
         assert_type((await Reactor.info())[0]["signature"], str)
         result = Stringable("name").when(condition=True, callback=lambda s: s.slug())
         assert_type(result, Stringable)

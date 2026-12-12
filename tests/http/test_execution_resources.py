@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise execution resources."""
+
 from __future__ import annotations
 import asyncio
 from dataclasses import FrozenInstanceError, replace

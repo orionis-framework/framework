@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.contracts.deferrable_provider``."""
+
 from __future__ import annotations
 from abc import ABC
 from orionis.container.contracts.deferrable_provider import IDeferrableProvider
@@ -7,7 +9,7 @@ from orionis.test import TestCase
 
 
 class _ConcreteProvider(IDeferrableProvider):
-    """Minimal IDeferrableProvider implementation for structural tests."""
+    """Provide a minimal IDeferrableProvider implementation for structural tests."""
 
     @classmethod
     def provides(cls) -> list[type | str]:
@@ -16,12 +18,13 @@ class _ConcreteProvider(IDeferrableProvider):
         Returns
         -------
         list[type | str]
-            Value produced by the helper.
         """
         return [int, "x-orionis-probe"]
 
 
 class TestIDeferrableProvider(TestCase):
+    """Test ``IDeferrableProvider``."""
+
     def testContractIsAnAbstractBaseClass(self) -> None:
         """
         Declare IDeferrableProvider as an ABC that cannot be instantiated.

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.exceptions``."""
+
 from typing import Never
 from orionis.storage.exceptions import (
     DiskNotFoundException,
@@ -24,6 +26,8 @@ _STORAGE_EXCEPTIONS: tuple[type[StorageException], ...] = (
 
 
 class TestStorageExceptions(TestCase):
+    """Test storage exceptions."""
+
     def __raiseChained(self) -> Never:
         """
         Raise a storage error caused by a lower-level failure.

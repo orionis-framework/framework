@@ -8,14 +8,14 @@ despacha un comando registrado en el proceso activo.
 
 | Punto de entrada | Alcance y resultado |
 | --- | --- |
-| `python -B reactor …` u `orionis …` instalado | Cargan `bootstrap.app`, ejecutan el ciclo de vida de la CLI y devuelven un código de salida del proceso. El ejecutable instalado usa el directorio de trabajo. |
+| `orionis <firma>` | Carga `bootstrap.app` desde el directorio de trabajo, ejecuta el ciclo de vida de la CLI y devuelve el código de salida del proceso. |
 | `await app.handleCommand(args)` | Ejecuta los hooks de inicio y cierre de la CLI alrededor del despacho. El kernel puede eliminar de la lista un token inicial del lanzador y opciones iniciales del intérprete. Pasa una lista nueva si necesitas conservar la original. Una lista vacía o la ayuda de nivel superior despachan `list`. |
 | `await Reactor.call(signature, args=None)` | Despacha dentro del proceso inicializado, con una operación aislada de fallos y un ámbito de dependencias marcado como consola. Recibe la firma y los argumentos por separado. Ejecuta el comando sin otro ciclo de inicio y cierre de la CLI. |
 | `await app.invoke(fn, *args, **kwargs)` o `await app.call(instance, method_name, *args, **kwargs)` | Usan la inyección de dependencias y devuelven el resultado del servicio. Estas llamadas carecen de análisis de argumentos CLI y normalización del código. |
 
 El kernel reconoce un token inicial `reactor` por el nombre del archivo,
 incluso con extensión como `reactor.py`. `app:reactor-status` sigue siendo
-una firma de comando. Usa ambos lanzadores desde la raíz de la aplicación.
+una firma de comando. Para seleccionar un intérprete concreto, ejecuta `python -B -m orionis.console.cli <firma>` desde la raíz de la aplicación.
 [Punto de entrada CLI](../../cli.py) · [Kernel CLI](../../kernel.py) · [Inyección de dependencias](../../../container/docs/es/README.md)
 
 Con la aplicación inicializada y `app:greet` registrado, invócalo con los

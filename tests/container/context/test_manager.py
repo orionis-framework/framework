@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.context.manager``."""
+
 from __future__ import annotations
 import asyncio
 from orionis.container.context.manager import ScopeManager
@@ -8,8 +10,15 @@ from orionis.test import TestCase
 
 
 class TestScopeManager(TestCase):
+    """Test ``ScopeManager``."""
+
     def setUp(self) -> None:
-        """Isolate the active scope and restore its original value during cleanup."""
+        """Isolate the active scope and restore its original value during cleanup.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)
@@ -242,7 +251,8 @@ class TestScopeManager(TestCase):
         sm[("a", "b")] = "tuple_key_value"
 
         class _Dummy:
-            pass
+            """Supply a custom hashable scope key."""
+
 
         sm[_Dummy] = "class_key_value"
 
@@ -431,7 +441,6 @@ class TestScopeManager(TestCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "coroutine_result"
 
@@ -464,7 +473,6 @@ class TestScopeManager(TestCase):
             Returns
             -------
             int
-                Value produced by the helper.
             """
             return 42
 
@@ -546,7 +554,6 @@ class TestScopeManager(TestCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             return "produced"
 
@@ -589,7 +596,6 @@ class TestScopeManager(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             entered.set()
             await finished.wait()

@@ -26,7 +26,12 @@ class _FalsyCause(Exception):
     """Provide a legitimate exception whose truth value is false."""
 
     def __bool__(self) -> bool:
-        """Return false without changing exception identity."""
+        """Return false without changing exception identity.
+
+        Returns
+        -------
+        bool
+        """
         return False
 
 
@@ -34,7 +39,12 @@ class _UnbooleanableCause(Exception):
     """Reject truth-value inspection of an exception."""
 
     def __bool__(self) -> bool:
-        """Fail if runtime bookkeeping evaluates exception truthiness."""
+        """Fail if runtime bookkeeping evaluates exception truthiness.
+
+        Raises
+        ------
+        AssertionError
+        """
         message = "Exception truthiness must not be evaluated."
         raise AssertionError(message)
 
@@ -47,15 +57,35 @@ class _ClosingAwaitable:
     """Raise an original cleanup error when discarded before execution."""
 
     def __init__(self, error: Exception) -> None:
-        """Store one original cleanup exception."""
+        """Store one original cleanup exception.
+
+        Parameters
+        ----------
+        error : Exception
+            Error selected for this operation.
+
+        Returns
+        -------
+        None
+        """
         self.error = error
 
     def __await__(self) -> Iterator[object]:
-        """Complete immediately if the work is ever started."""
+        """Complete immediately if the work is ever started.
+
+        Returns
+        -------
+        Iterator[object]
+        """
         return iter(())
 
     def close(self) -> None:
-        """Raise the stored error during abandoned-work cleanup."""
+        """Raise the stored error during abandoned-work cleanup.
+
+        Raises
+        ------
+        BaseException
+        """
         raise self.error
 
 
@@ -63,14 +93,24 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
     """Keep failure observation bounded and isolated from retired contexts."""
 
     async def testShutdownRejectsNewWorkUntilExplicitRestart(self) -> None:
-        """Cancel new work before entry under ordinary and eager task factories."""
+        """Cancel new work before entry under ordinary and eager task factories.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = activate_runtime()
         loop = asyncio.get_running_loop()
         previous = loop.get_task_factory()
         entered = []
 
         async def work() -> int:
-            """Record execution so rejected coroutine bodies remain observable."""
+            """Record execution so rejected coroutine bodies remain observable.
+
+            Returns
+            -------
+            int
+            """
             entered.append(True)
             return 7
 
@@ -96,7 +136,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await runtime.shutdown()
 
     async def testExternalRestartWaitsAndCleanupRestartFailsPromptly(self) -> None:
-        """Wait for a shared shutdown without allowing its own work to reenter."""
+        """Wait for a shared shutdown without allowing its own work to reenter.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
         cleanup_started = asyncio.Event()
@@ -104,7 +149,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         rejected = []
 
         async def work() -> None:
-            """Attempt a forbidden restart while shutdown drains this task."""
+            """Attempt a forbidden restart while shutdown drains this task.
+
+            Returns
+            -------
+            None
+            """
             try:
                 started.set()
                 await asyncio.Event().wait()
@@ -136,7 +186,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await runtime.shutdown()
 
     async def testConcurrentShutdownWaitersDoNotRecancelSharedCleanup(self) -> None:
-        """Keep cleanup alive when a second waiter joins or another is cancelled."""
+        """Keep cleanup alive when a second waiter joins or another is cancelled.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
         cleanup_started = asyncio.Event()
@@ -144,7 +199,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         release = asyncio.Event()
 
         async def work() -> None:
-            """Retain a cleanup operation until its explicit release."""
+            """Retain a cleanup operation until its explicit release.
+
+            Returns
+            -------
+            None
+            """
             try:
                 started.set()
                 await asyncio.Event().wait()
@@ -180,7 +240,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await runtime.shutdown()
 
     async def testControlSignalsDoNotEnterStandaloneOrCallbackReporting(self) -> None:
-        """Skip control signals consistently while retaining mixed groups intact."""
+        """Skip control signals consistently while retaining mixed groups intact.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         standalone = FailureRuntime(app, handler)
         context = FailureContext(flow="worker", phase="execution")
@@ -214,7 +279,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         self.assertIs(handler.failures[-1][0], mixed)
 
     async def testCausalLinkDoesNotEvaluateExceptionTruthiness(self) -> None:
-        """Link the explicit cause by identity even when its bool is unusual."""
+        """Link the explicit cause by identity even when its bool is unusual.
+
+        Returns
+        -------
+        None
+        """
         for kind in (_FalsyCause, _UnbooleanableCause):
             with self.subTest(kind=kind.__name__):
                 _, runtime, handler = activate_runtime()
@@ -231,12 +301,22 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
                 )
 
     async def testClosedOperationDoesNotSupplyLateTaskMetadata(self) -> None:
-        """Use fresh defaults after the inherited operation owner has closed."""
+        """Use fresh defaults after the inherited operation owner has closed.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, handler = activate_runtime()
         ready = asyncio.Event()
 
         async def report_later() -> None:
-            """Capture explicitly after the creating operation exits."""
+            """Capture explicitly after the creating operation exits.
+
+            Returns
+            -------
+            None
+            """
             await ready.wait()
             await capture(ValueError("late"), runtime=runtime)
 
@@ -258,17 +338,32 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await pending
 
     async def testShutdownSettlesTasksCreatedDuringCleanup(self) -> None:
-        """Retain and settle children created by a cancelled owner's finally."""
+        """Retain and settle children created by a cancelled owner's finally.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
         children = []
 
         async def child_work() -> None:
-            """Wait until shutdown takes ownership of this child."""
+            """Wait until shutdown takes ownership of this child.
+
+            Returns
+            -------
+            None
+            """
             await asyncio.Event().wait()
 
         async def work() -> None:
-            """Create a supervised child while cancellation unwinds."""
+            """Create a supervised child while cancellation unwinds.
+
+            Returns
+            -------
+            None
+            """
             try:
                 started.set()
                 await asyncio.Event().wait()
@@ -289,14 +384,31 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await runtime.drain()
 
     async def testCancelledWorkCleanupUsesTheCentralObserver(self) -> None:
-        """Capture close errors once instead of leaking a callback exception."""
+        """Capture close errors once instead of leaking a callback exception.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, handler = activate_runtime()
         loop = asyncio.get_running_loop()
         previous = loop.get_exception_handler()
         loop_errors = []
 
         def record_loop_error(_loop: object, context: dict) -> None:
-            """Retain unexpected callback errors for an explicit assertion."""
+            """Retain unexpected callback errors for an explicit assertion.
+
+            Parameters
+            ----------
+            _loop : object
+                Unused loop required by the caller.
+            context : dict
+                Context supplied by the caller.
+
+            Returns
+            -------
+            None
+            """
             loop_errors.append(context)
 
         loop.set_exception_handler(record_loop_error)
@@ -316,7 +428,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             await runtime.shutdown()
 
     async def testDeepObservedGroupDoesNotOverflowTheLedgerLookup(self) -> None:
-        """Deduplicate an intact nested group without recursive Python calls."""
+        """Deduplicate an intact nested group without recursive Python calls.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, handler = activate_runtime()
         error = ValueError("original")
         group = error
@@ -330,7 +447,12 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         self.assertEqual(handler.reports, [error])
 
     def testPublicRuntimeAnnotationsResolve(self) -> None:
-        """Resolve exported runtime helper annotations without caller namespaces."""
+        """Resolve exported runtime helper annotations without caller namespaces.
+
+        Returns
+        -------
+        None
+        """
         for function in (capture, capture_nowait, capture_result, reporting_from):
             with self.subTest(function=function.__name__):
                 self.assertIn("return", get_type_hints(function))

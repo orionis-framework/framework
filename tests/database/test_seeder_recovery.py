@@ -20,7 +20,12 @@ class _UnusedSeeder(Seeder):
     """Represent a discovered step whose claim must fail before execution."""
 
     async def run(self) -> None:
-        """Reject execution when the tracking claim has not succeeded."""
+        """Reject execution when the tracking claim has not succeeded.
+
+        Raises
+        ------
+        AssertionError
+        """
         message = "The failed claim must prevent seeder execution."
         raise AssertionError(message)
 

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.container.providers.service_provider``."""
+
 from __future__ import annotations
 import inspect
 from orionis.container.contracts.service_provider import IServiceProvider
@@ -12,7 +14,7 @@ from orionis.test import TestCase
 
 
 class _FakeApp:
-    """Lightweight application stub; satisfies the type hint without booting."""
+    """Supply the application interface without booting."""
 
 
 class _FullProvider(ServiceProvider):
@@ -24,7 +26,6 @@ class _FullProvider(ServiceProvider):
         Parameters
         ----------
         app : _FakeApp
-            Value supplied for ``app``.
 
         Returns
         -------
@@ -62,6 +63,8 @@ class _FullProvider(ServiceProvider):
 
 
 class TestServiceProviderConstruction(TestCase):
+    """Test service provider construction."""
+
     def testApplicationIsStoredOnTheInstance(self) -> None:
         """
         Keep the injected application object untouched on the provider.
@@ -109,6 +112,8 @@ class TestServiceProviderConstruction(TestCase):
 
 
 class TestServiceProviderDefaultHooks(TestCase):
+    """Test service provider default hooks."""
+
     def testBaseRegisterIsANoopReturningNone(self) -> None:
         """
         Return None from the inherited, empty register() implementation.
@@ -153,6 +158,8 @@ class TestServiceProviderDefaultHooks(TestCase):
 
 
 class TestServiceProviderOverriddenHooks(TestCase):
+    """Test service provider overridden hooks."""
+
     async def testRegisterAndBootRunIndependentlyAndRepeatedly(self) -> None:
         """
         Run the overridden hooks independently and tolerate repeated calls.

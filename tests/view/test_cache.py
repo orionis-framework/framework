@@ -9,7 +9,7 @@ from orionis.view.cache import OrionisBytecodeCache
 
 
 class _StubBucket:
-    """Bytecode bucket double exposing only the cache key."""
+    """Provide a bytecode bucket double exposing only the cache key."""
 
     __slots__ = ("key",)
 
@@ -31,6 +31,8 @@ class _StubBucket:
 
 
 class TestOrionisBytecodeCache(TestCase):
+    """Test ``OrionisBytecodeCache``."""
+
     def setUp(self) -> None:
         """
         Create an isolated temporary directory before each test.

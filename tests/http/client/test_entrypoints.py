@@ -8,7 +8,6 @@ Each probe boots an isolated application with a named integration.
 
 import asyncio
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,11 +22,11 @@ from orionis.http.client.contracts.manager import IHttpManager
 from orionis.http.client import manager as manager_module
 from orionis.support.facades import Http
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 from tests.http.test_support import replace_attribute
 
 _ORIGIN = "https://crm.example.com"
 _CONTACT = {"id": 42, "name": "Ana"}
-_ROOT = Path(__file__).resolve().parents[3]
 
 
 class ContactsController(BaseController):
@@ -117,8 +116,7 @@ def _application(base: Path) -> Application:
 
 
 async def _probe(mode: str, root: Path) -> None:
-    """
-    Exercise both real dispatchers from cold, application-local registrations.
+    """Exercise both real dispatchers from cold, application-local registrations.
 
     Parameters
     ----------
@@ -126,6 +124,10 @@ async def _probe(mode: str, root: Path) -> None:
         Entry point selected for the subprocess probe.
     root : Path
         Root directory of the isolated test application.
+
+    Returns
+    -------
+    None
     """
     sys.path.insert(0, str(root))
     app = _application(root)
@@ -238,19 +240,27 @@ class TestOutboundEntrypoints(TestCase):
     """
 
     def _run(self, mode: str) -> None:
-        """
-        Propagate a failed child probe with its startup diagnostics.
+        """Propagate a failed child probe with its startup diagnostics.
 
         Parameters
         ----------
         mode : str
             Entry point selected for the subprocess probe.
+
+        Returns
+        -------
+        None
         """
-        completed = subprocess.run(
-            [sys.executable, "-B", "-m", "tests.http.client.test_entrypoints", mode],
-            cwd=_ROOT, capture_output=True, timeout=45, check=False,
-            encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-        )
+        with TemporaryDirectory() as directory:
+            completed = subprocess.run(
+                [
+                    sys.executable, "-B", "-m",
+                    "tests.http.client.test_entrypoints", mode,
+                ],
+                cwd=directory, capture_output=True, timeout=45, check=False,
+                encoding="utf-8",
+                env={**checkout_environment(), "PYTHONIOENCODING": "utf-8"},
+            )
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
 
     def testAsgiControllerFluentFacade(self) -> None:

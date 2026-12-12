@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise mail configuration."""
+
 from dataclasses import FrozenInstanceError, asdict
 from config.mail import BootstrapMail
 from orionis.foundation.config.mail.entities.file import File
@@ -11,6 +13,8 @@ from orionis.test import TestCase
 
 
 class TestMailConfiguration(TestCase):
+    """Test mail configuration."""
+
     def testNamedMailerSurvivesSerialization(self) -> None:
         """Preserve named mailers through the central configuration entity.
 

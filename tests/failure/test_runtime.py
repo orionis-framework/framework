@@ -52,6 +52,8 @@ from tests.support.failure_runtime import IsolatedFailureTestCase
 
 
 class _Handler(BaseExceptionHandler):
+    """Implement ``BaseExceptionHandler`` with ``handleFailure`` and ``log``."""
+
     def __init__(self, app: Container) -> None:
         """Initialize isolated state for this failure fixture.
 
@@ -59,6 +61,10 @@ class _Handler(BaseExceptionHandler):
         ----------
         app : Container
             Isolated application container.
+
+        Returns
+        -------
+        None
         """
         super().__init__(MagicMock(), app)
         self.failures = []
@@ -70,7 +76,19 @@ class _Handler(BaseExceptionHandler):
         exception: BaseException,
         context: FailureContext,
     ) -> FailureHandling:
-        """Record the original and select deferred side effects."""
+        """Record the original and select deferred side effects.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+        context : FailureContext
+            Context supplied by the caller.
+
+        Returns
+        -------
+        FailureHandling
+        """
         self.failures.append((exception, context))
         return FailureHandling(
             logging=(
@@ -82,15 +100,48 @@ class _Handler(BaseExceptionHandler):
         )
 
     async def log(self, exception: BaseException) -> None:
-        """Record logging performed by the returned plan."""
+        """Record logging performed by the returned plan.
+
+        Parameters
+        ----------
+        exception : BaseException
+            Exception supplied to the handler.
+
+        Returns
+        -------
+        None
+        """
         self.reports.append(exception)
 
     async def handleResult(self, value: object, context: FailureContext) -> None:
-        """Record a failed result separately from exceptions."""
+        """Record a failed result separately from exceptions.
+
+        Parameters
+        ----------
+        value : object
+            Value supplied by the caller.
+        context : FailureContext
+            Context supplied by the caller.
+
+        Returns
+        -------
+        None
+        """
         self.results.append((value, context))
 
     async def present(self, *, flow: str, request: object = None) -> object:
-        """Preserve a caller-owned HTTP response in logger failure tests."""
+        """Preserve a caller-owned HTTP response in logger failure tests.
+
+        Parameters
+        ----------
+        flow : str
+        request : object
+            Request received by the handler.
+
+        Returns
+        -------
+        object
+        """
         return request if flow == "http" else None
 
 
@@ -98,7 +149,12 @@ class _FailingContractHandler(IBaseExceptionHandler):
     """Exercise fallback construction for a handler that does not inherit Base."""
 
     def __init__(self) -> None:
-        """Initialize isolated state for this failure fixture."""
+        """Initialize isolated state for this failure fixture.
+
+        Returns
+        -------
+        None
+        """
         self.calls = []
         self.failure = ValueError("policy")
 
@@ -137,25 +193,50 @@ class _FailingContractHandler(IBaseExceptionHandler):
             Declared failed result supplied by the owner.
         context : FailureContext
             Immutable failure metadata supplied by the runtime.
+
+        Returns
+        -------
+        FailureHandling | None
         """
         return None
 
 
 class _App(Container):
+    """Implement ``Container`` with ``getExceptionHandler``."""
+
     def __init__(self) -> None:
-        """Initialize isolated state for this failure fixture."""
+        """Initialize isolated state for this failure fixture.
+
+        Returns
+        -------
+        None
+        """
         super().__init__()
         self.handler = _Handler(self)
         self.resolved_scopes = []
 
     async def getExceptionHandler(self) -> _Handler:
-        """Record resolution context without filesystem or application startup."""
+        """Record resolution context without filesystem or application startup.
+
+        Returns
+        -------
+        _Handler
+        """
         self.resolved_scopes.append(self.getCurrentScope())
         return self.handler
 
 
 def _runtime(*, active: bool = True) -> tuple[_App, FailureRuntime, object]:
-    """Create an isolated app and explicit runtime owner."""
+    """Create an isolated app and explicit runtime owner.
+
+    Parameters
+    ----------
+    active : bool
+
+    Returns
+    -------
+    tuple[_App, FailureRuntime, object]
+    """
     app = object.__new__(_App)
     app.__init__()
     runtime = FailureRuntime(app, app.handler)
@@ -167,8 +248,15 @@ def _runtime(*, active: bool = True) -> tuple[_App, FailureRuntime, object]:
 
 
 class TestFailureRuntime(IsolatedFailureTestCase):
+    """Test ``failure_runtime``."""
+
     async def testInactiveRuntimeDoesNotReport(self) -> None:
-        """Exclude failures before activation and after the last owner exits."""
+        """Exclude failures before activation and after the last owner exits.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, owner = _runtime(active=False)
         error = ValueError("before")
         self.assertIsNone(await capture(error, app=app))
@@ -179,7 +267,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(app.handler.reports, [error])
 
     async def testOwnersDoNotDeactivateEachOther(self) -> None:
-        """Keep observation active until every independently started owner exits."""
+        """Keep observation active until every independently started owner exits.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, first = _runtime()
         second = object()
         runtime.activate(second)
@@ -189,7 +282,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertFalse(runtime.active)
 
     async def testScopeFreeDeliveryPreservesOriginal(self) -> None:
-        """Deliver cause, notes and traceback through real container invocation."""
+        """Deliver cause, notes and traceback through real container invocation.
+
+        Returns
+        -------
+        None
+        """
         app, _, _ = _runtime()
         cause = KeyError("cause")
         error = ValueError("original")
@@ -208,6 +306,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify expected failure still reaches hook.
 
         Expected errors are observed without mandatory error logging.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError("invalid input")
@@ -218,7 +320,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertIs(app.handler.failures[0][0], error)
 
     async def testDeclaredResultHasNoInventedException(self) -> None:
-        """Retain nonzero outcomes as results without synthetic tracebacks."""
+        """Retain nonzero outcomes as results without synthetic tracebacks.
+
+        Returns
+        -------
+        None
+        """
         app, _, _ = _runtime()
         receipt = await capture_result(1, app=app, flow="cli")
         self.assertTrue(receipt.delivered)
@@ -230,6 +337,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify report failure does not prevent http rendering.
 
         A broken reporter must not replace the original or prevent a response.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError("original")
@@ -265,6 +376,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify hook failure still reports original.
 
         A failed policy hook falls back to native logging for the original.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -309,6 +424,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify reporter recursion is bounded.
 
         Recursive reporting uses emergency output without reentering the hook.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
 
@@ -319,6 +438,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             await capture(RuntimeError("reporter"), app=app)
 
@@ -328,7 +451,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(len(app.handler.failures), 1)
 
     async def testReporterTimeoutIsDegradedAndDrained(self) -> None:
-        """Timeout a cooperative reporter without leaving a detached task."""
+        """Time out a cooperative reporter without leaving a detached task.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, _ = _runtime()
         runtime.timeout = 0.01
         finished = asyncio.Event()
@@ -340,6 +468,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             try:
                 await asyncio.Event().wait()
@@ -357,6 +489,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify caller cancellation propagates.
 
         Cancellation of the caller is not converted to a reporting failure.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         entered = asyncio.Event()
@@ -368,6 +504,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             entered.set()
             await asyncio.Event().wait()
@@ -383,6 +523,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify control exceptions are not server errors.
 
         Normal control flow never invokes the failure hook or error logger.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         for error in (
@@ -395,7 +539,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(app.handler.failures, [])
 
     async def testNestedGroupIsDeliveredIntact(self) -> None:
-        """Keep nested groups as original objects instead of flattening them."""
+        """Keep nested groups as original objects instead of flattening them.
+
+        Returns
+        -------
+        None
+        """
         app, _, _ = _runtime()
         group = ExceptionGroup(
             "outer",
@@ -408,6 +557,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify same incident is deduplicated within operation.
 
         Multiple boundaries for one propagation notify the handler once.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -423,6 +576,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify distinct attempts reuse exception without hiding failure.
 
         Per-attempt ledgers never deduplicate subsequent job attempts.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -432,7 +589,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(app.handler.reports, [error, error])
 
     async def testNestedReraiseTransfersReceiptToParent(self) -> None:
-        """Preserve identity when an isolated child propagates to its parent."""
+        """Preserve identity when an isolated child propagates to its parent.
+
+        Returns
+        -------
+        None
+        """
         app, _, _ = _runtime()
         error = ValueError()
         with operation(app, isolated=True):
@@ -448,6 +610,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify concurrent operations remain independent.
 
         Concurrent invocations can reuse an error object without sharing state.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -459,6 +625,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             identifier : str
                 Correlation identifier for this independent operation.
+
+            Returns
+            -------
+            None
             """
             with operation(app, correlation_id=identifier, isolated=True):
                 await asyncio.sleep(0)
@@ -475,6 +645,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify no ledger allocation on success.
 
         Successful operations allocate no event, traceback or dedup dictionary.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         with operation(app) as boundary:
@@ -485,6 +659,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify runtime isolation.
 
         Explicit application ownership wins over another current runtime.
+
+        Returns
+        -------
+        None
         """
         first, _, _ = _runtime()
         second, _, _ = _runtime()
@@ -498,6 +676,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify callback report can be drained.
 
         Callback reports are retained and awaitable by their owner.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -508,7 +690,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(app.handler.reports, [error])
 
     async def testDrainLetsCompletedReportCallbacksReleaseOwnership(self) -> None:
-        """Drain completed tasks without starving their queued release callbacks."""
+        """Drain completed tasks without starving their queued release callbacks.
+
+        Returns
+        -------
+        None
+        """
         _, runtime, _ = _runtime()
         completed = asyncio.create_task(asyncio.sleep(0))
         await completed
@@ -545,7 +732,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertIsNone(completed.result())
 
     async def testCallbackAndAwaitedCaptureDoNotDoubleReport(self) -> None:
-        """Claim a callback incident before scheduling to prevent a racing report."""
+        """Claim a callback incident before scheduling to prevent a racing report.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, _ = _runtime()
         error = ValueError()
         with operation(app):
@@ -558,6 +750,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify thread report uses owning loop.
 
         Owned threads can notify without DI scopes or unsafe loop access.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -571,6 +767,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify concurrent threads claim the same incident once.
 
         Copied operation contexts cannot allocate two events for one failure.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("shared worker failure")
@@ -598,7 +798,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             return identifier
 
         def submit() -> None:
-            """Submit the shared failure and retain worker errors for assertions."""
+            """Submit the shared failure and retain worker errors for assertions.
+
+            Returns
+            -------
+            None
+            """
             try:
                 start.wait(timeout=1)
                 submitted.append(capture_nowait(error))
@@ -636,6 +841,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify prepare resolves outside request scope.
 
         Preparation cannot pin request-scoped constructor dependencies.
+
+        Returns
+        -------
+        None
         """
         app = object.__new__(_App)
         app.__init__()
@@ -651,6 +860,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify metadata is copied bounded and redacted.
 
         Metadata snapshots never retain transport objects or credentials.
+
+        Returns
+        -------
+        None
         """
         source = {"job": "42", "access_token": "sensitive", "request": object()}
         context = FailureContext(metadata=source)
@@ -662,7 +875,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             context.metadata["job"] = "mutable"
 
     async def testDirectCatchCaptureNeedsNoScope(self) -> None:
-        """Expose the same active coordinator through the compatible ICatch API."""
+        """Expose the same active coordinator through the compatible ICatch API.
+
+        Returns
+        -------
+        None
+        """
         app, _, _ = _runtime()
         error = ValueError()
         receipt = await Catch(app).capture(error, context=FailureContext(flow="queue"))
@@ -673,6 +891,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify explicit app does not inherit another apps correlation.
 
         Context metadata is isolated as strictly as handler selection.
+
+        Returns
+        -------
+        None
         """
         first, _, _ = _runtime()
         second, _, _ = _runtime()
@@ -686,6 +908,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify secondary failure references original receipt.
 
         Cleanup failures are separate events related to their original cause.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         primary = ValueError()
@@ -701,6 +927,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify duplicate callback receipt is awaitable.
 
         A duplicate scheduled capture remains awaitable on the owning loop.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -715,6 +945,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify loop task failure reaches handler and remains awaitable.
 
         Supervised tasks retain their normal await and exception semantics.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("task")
@@ -743,6 +977,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify shutdown reports cleanup of supervised task.
 
         Stopping an owned detached task observes a failing finally block.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         entered = asyncio.Event()
@@ -750,6 +988,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
 
         async def wait() -> None:
             """Raise the cleanup error when the supervised task is cancelled.
+
+            Returns
+            -------
+            None
+
 
             Raises
             ------
@@ -774,12 +1017,18 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify queued logger reports every sink failure.
 
         Background logging failures are observed without reusing that sink.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         release = threading.Event()
         errors = []
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``emit``."""
+
             def emit(self, record: logging.LogRecord) -> None:
                 """Inject the configured failure into native logging delivery.
 
@@ -814,6 +1063,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify default handler hook preserves legacy logging.
 
         Optional inherited hooks work through the real dependency injector.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         log = MagicMock(spec=ILogger)
@@ -828,6 +1081,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify callback handoff deduplicates an awaiting owner.
 
         A consumed child error can explicitly wake its owner without duplication.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = OSError("write failed")
@@ -845,6 +1102,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify closed owner does not retain late receipts.
 
         A stale callback cannot repopulate a completed operation's ledger.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -857,6 +1118,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify group handoff retains native presentation without relogging.
 
         A group of reported leaves still obtains native HTTP presentation.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         leaves = [ValueError("first"), OSError("second")]
@@ -884,6 +1149,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify concurrent group owners share fallback selection.
 
         Only one owner constructs a fallback for an already reported group.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("reported")
@@ -942,7 +1211,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         self.assertEqual(app.handler.reports, [error])
 
     async def testTransferredFallbackCannotAwaitItsOwnIncident(self) -> None:
-        """Keep fallback construction inside the same reporter reentry guard."""
+        """Keep fallback construction inside the same reporter reentry guard.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, _ = _runtime()
         original = ValueError("reported")
         group = ExceptionGroup("combined", [original])
@@ -987,6 +1261,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify correlation is allocated only after first error.
 
         Uncorrelated requests gain a stable identifier on their error path.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         with operation(app) as boundary:
@@ -1001,6 +1279,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify closing logger keeps hook without reopening reporter.
 
         Final logging cleanup remains observable without resolving a new sink.
+
+        Returns
+        -------
+        None
         """
         app, runtime, owner = _runtime()
         self.assertTrue(runtime.hasOwner(owner))
@@ -1020,6 +1302,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify start waits for physical logger close.
 
         A new owner cannot publish while the previous logger is closing.
+
+        Returns
+        -------
+        None
         """
         _, runtime, _ = _runtime()
         owner = object()
@@ -1034,6 +1320,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify equivalent nested context preserves parent lifetime.
 
         Reused metadata must not clear receipts or close the parent boundary.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         error = ValueError("same")
@@ -1050,6 +1340,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify inactive application does not inherit another owner.
 
         An explicitly inactive app must not report to an active neighbour.
+
+        Returns
+        -------
+        None
         """
         active, _, _ = _runtime()
         inactive, _, _ = _runtime(active=False)
@@ -1063,6 +1357,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify inactive runtime does not inherit another owner.
 
         An explicit inactive runtime suppresses its neighbour's observation.
+
+        Returns
+        -------
+        None
         """
         active, _, _ = _runtime()
         inactive, runtime, _ = _runtime(active=False)
@@ -1076,6 +1374,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify nowait recursion does not queue more reports.
 
         Recursive callbacks settle immediately and cannot grow the drain set.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         receipts = []
@@ -1087,6 +1389,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             receipts.append(await capture_nowait(OSError(), app=app))
 
@@ -1102,11 +1408,17 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify queued reporting retains recursion guard across thread.
 
         A recovered rotation failure cannot repeatedly enqueue itself.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         errors = []
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``emit``."""
+
             def emit(self, record: logging.LogRecord) -> None:
                 """Inject the configured failure into native logging delivery.
 
@@ -1114,6 +1426,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 ----------
                 record : logging.LogRecord
                     Native log record delivered to the sink.
+
+                Returns
+                -------
+                None
                 """
                 error = OSError("rotation")
                 errors.append(error)
@@ -1128,6 +1444,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             handler.handle(logging.LogRecord("test", 40, "", 1, "error", (), None))
 
@@ -1147,11 +1467,17 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify synchronous sink failure degrades without replacing original.
 
         An emit implementation that swallows OSError still fails reporting.
+
+        Returns
+        -------
+        None
         """
         app, _, _ = _runtime()
         original = ValueError("application")
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``emit``."""
+
             def emit(self, record: logging.LogRecord) -> None:
                 """Inject the configured failure into native logging delivery.
 
@@ -1159,6 +1485,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 ----------
                 record : logging.LogRecord
                     Native log record delivered to the sink.
+
+                Returns
+                -------
+                None
+
 
                 Raises
                 ------
@@ -1185,6 +1516,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             handler.handle(logging.LogRecord("test", 40, "", 1, "error", (), None))
 
@@ -1199,6 +1534,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify reporter cannot join or cancel its own supervisor.
 
         Reentrant shutdown/drain defer to the external owner without deadlock.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("owned task")
@@ -1210,6 +1549,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
             """
             await runtime.drain()
             await runtime.shutdown()
@@ -1239,16 +1582,27 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify queued close preserves both flush and close errors.
 
         The public first error can remain unchanged without losing cleanup.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         flush_error = OSError("flush")
         close_error = OSError("close")
 
         class Sink(logging.Handler):
+            """Implement ``logging.Handler`` with ``flush`` and ``close``."""
+
             broken = True
 
             def flush(self) -> None:
                 """Raise the configured flush error while the sink is broken.
+
+                Returns
+                -------
+                None
+
 
                 Raises
                 ------
@@ -1260,6 +1614,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
 
             def close(self) -> None:
                 """Close the sink and raise its configured cleanup error once.
+
+                Returns
+                -------
+                None
+
 
                 Raises
                 ------
@@ -1283,6 +1642,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify retired owner still observes cleanup without owning new resources.
 
         Pending cleanup does not prevent the next generation closing its logger.
+
+        Returns
+        -------
+        None
         """
         app, runtime, owner = _runtime()
         runtime.beginClosing(owner)
@@ -1301,6 +1664,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify queued stream failure delivers the original object.
 
         Standard logging's handleError translation keeps original identity.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = OSError("write")
@@ -1317,6 +1684,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify drain cannot overtake an owned thread submission.
 
         Shutdown waits for submission publication before deactivating its app.
+
+        Returns
+        -------
+        None
         """
         app, runtime, owner = _runtime()
         entered = threading.Event()
@@ -1381,6 +1752,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify hook raising after super logs original only once.
 
         Default effects remain deferred when a custom hook later fails.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -1394,6 +1769,8 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         calls = []
 
         class Handler(BaseExceptionHandler):
+            """Implement ``BaseExceptionHandler`` with ``handleFailure``."""
+
             async def handleFailure(
                 self,
                 exception: BaseException,
@@ -1440,6 +1817,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify native logger failure still produces http response.
 
         Failed native logging cannot consume the plan's HTTP presentation.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -1471,12 +1852,17 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify completed operation releases plan and live request.
 
         Retained receipts and contexts cannot retain plans or request state.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         contexts = []
 
         class Payload:
-            pass
+            """Supply a payload whose lifetime can be tracked after completion."""
+
 
         payload = Payload()
         reference = weakref.ref(payload)
@@ -1505,7 +1891,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             selected = exception.payload
 
             async def log() -> None:
-                """Execute the fixture reporting effect for the current incident."""
+                """Execute the fixture reporting effect for the current incident.
+
+                Returns
+                -------
+                None
+                """
                 self.assertIsNotNone(selected)
 
             async def present(*, flow: str, request: object | None = None) -> object:
@@ -1544,12 +1935,18 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify direct contract implementation completes both hook plans.
 
         The runtime needs only the unified exception and result entry points.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         events = []
         logs = []
 
         class Handler(IBaseExceptionHandler):
+            """Handle failures and results through the exception-handler contract."""
+
             async def handleFailure(
                 self,
                 exception: BaseException,
@@ -1572,7 +1969,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 events.append((exception, context))
 
                 async def write() -> None:
-                    """Execute the deferred logging effect for this scenario."""
+                    """Execute the deferred logging effect for this scenario.
+
+                    Returns
+                    -------
+                    None
+                    """
                     logs.append(exception)
 
                 return FailureHandling(logging=write)
@@ -1599,7 +2001,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 events.append((value, context))
 
                 async def write() -> None:
-                    """Execute the deferred logging effect for this scenario."""
+                    """Execute the deferred logging effect for this scenario.
+
+                    Returns
+                    -------
+                    None
+                    """
                     logs.append(value)
 
                 return FailureHandling(logging=write)
@@ -1617,6 +2024,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify scheduled handoff outlives closed child operation.
 
         A parent's presentation awaits the child callback's original plan.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("late child callback")
@@ -1642,6 +2053,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify cancelled unstarted capture can be reclaimed by its owner.
 
         A task cancelled before entering capture must not leave a stuck claim.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("cancelled callback")
@@ -1668,13 +2083,22 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify cancelled unstarted thread capture can be reclaimed.
 
         A cancelled worker future cannot strand presentation on the owner loop.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         error = ValueError("cancelled worker callback")
         submitted = []
 
         def submit_and_cancel() -> None:
-            """Cancel a worker submission before the owning loop starts it."""
+            """Cancel a worker submission before the owning loop starts it.
+
+            Returns
+            -------
+            None
+            """
             future = capture_nowait(error)
             future.cancel()
             submitted.append(future)
@@ -1708,6 +2132,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify fallback construction has the reporting timeout.
 
         Fallback dependency construction cannot hang after the policy fails.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         runtime.timeout = 0.01
@@ -1721,6 +2149,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             _type : type[BaseExceptionHandler]
                 Requested handler implementation.
+
+            Returns
+            -------
+            BaseExceptionHandler
             """
             try:
                 await asyncio.Event().wait()
@@ -1741,6 +2173,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify fallback construction does not retain request state.
 
         A cached native fallback is constructed outside the failing request.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
@@ -1777,6 +2213,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify lazy resolution has the reporting timeout.
 
         An embedder's unresolved handler cannot hang either incident hook.
+
+        Returns
+        -------
+        None
         """
         for capture_function, value in ((capture, ValueError()), (capture_result, 1)):
             with self.subTest(hook=capture_function.__name__):
@@ -1797,6 +2237,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     ----------
                     completed : asyncio.Event
                         Event set when handler resolution exits.
+
+                    Returns
+                    -------
+                    None
                     """
                     try:
                         await asyncio.Event().wait()
@@ -1818,6 +2262,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify internal resolution cancellation preserves the original.
 
         An embedder's CancelledError is protected like a failed handler hook.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         runtime.handler = None
@@ -1843,6 +2291,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         """Verify fallback internal cancellation degrades original failure.
 
         A dependency's own CancelledError does not cancel the reporting owner.
+
+        Returns
+        -------
+        None
         """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
@@ -1856,7 +2308,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         app.build.assert_awaited_once_with(BaseExceptionHandler)
 
     async def testCallerCancellationDuringFallbackStillPropagates(self) -> None:
-        """Protect fallback failures while retaining caller cancellation semantics."""
+        """Protect fallback failures while retaining caller cancellation semantics.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
         entered = asyncio.Event()
@@ -1869,6 +2326,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             _type : type[BaseExceptionHandler]
                 Requested handler implementation.
+
+            Returns
+            -------
+            BaseExceptionHandler
             """
             try:
                 entered.set()
@@ -1889,7 +2350,12 @@ class TestFailureRuntime(IsolatedFailureTestCase):
     async def testConsumedCallerCancellationDoesNotHideInternalReportingFailure(
         self,
     ) -> None:
-        """Distinguish old cancellation counts from fresh reporter cancellation."""
+        """Distinguish old cancellation counts from fresh reporter cancellation.
+
+        Returns
+        -------
+        None
+        """
         for stage in ("hook", "resolution", "fallback", "logging", "presentation"):
             with self.subTest(stage=stage):
                 app, runtime, _ = _runtime()
@@ -1926,6 +2392,10 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                         Primary exception that must remain unchanged.
                     presenter : AsyncMock
                         Callback injecting the internal cancellation.
+
+                    Returns
+                    -------
+                    None
                     """
                     task = asyncio.current_task()
                     task.cancel("previous")
@@ -1955,12 +2425,22 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 cancelled.assert_awaited_once()
 
     async def testPendingCallerCancellationPrecedesReportingEffects(self) -> None:
-        """Deliver cancellation already requested before starting the hook."""
+        """Deliver cancellation already requested before starting the hook.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, _ = _runtime()
         app.handler.handleFailure = AsyncMock(return_value=None)
 
         async def observe() -> None:
-            """Exercise cancellation while observing the original failure."""
+            """Exercise cancellation while observing the original failure.
+
+            Returns
+            -------
+            None
+            """
             task = asyncio.current_task()
             task.cancel("pending")
             try:

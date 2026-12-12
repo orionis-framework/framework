@@ -1,11 +1,15 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.enums.status``."""
+
 from enum import StrEnum
 from orionis.mail.enums.status import MailStatus
 from orionis.test import TestCase
 
 
 class TestMailStatus(TestCase):
+    """Test ``MailStatus``."""
+
     def testDeclaresTheThreeConfirmableOutcomes(self) -> None:
         """Expose exactly the outcomes a transport can confirm.
 

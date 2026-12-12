@@ -22,7 +22,12 @@ class TestThreadedOracle(TestCase):
     """Exercise named queries and transaction control without an Oracle server."""
 
     async def asyncSetUp(self) -> None:
-        """Supply a local synchronous pool when the named Thick connection is opened."""
+        """Supply a local synchronous pool when the named Thick connection is opened.
+
+        Returns
+        -------
+        None
+        """
         directory = self.enterContext(TemporaryDirectory())
         path = (Path(directory) / "items.sqlite").as_posix()
         self.engine = create_engine(f"sqlite:///{path}")
@@ -44,7 +49,12 @@ class TestThreadedOracle(TestCase):
         self.addAsyncCleanup(self.connection.disconnect)
 
     async def testNamedQueryAndNestedTransactions(self) -> None:
-        """Commit and roll back individual levels and obtain ordinary ORM results."""
+        """Commit and roll back individual levels and obtain ordinary ORM results.
+
+        Returns
+        -------
+        None
+        """
         items = self.gateway.connection("local").table("items")
         async with self.connection.transaction():
             await items.insert({"name": "outer"})
@@ -61,7 +71,12 @@ class TestThreadedOracle(TestCase):
         self.assertEqual(self.engine.pool.checkedout(), 0)
 
     async def testBufferedReturningRowsAndGeneratedPrimaryKeys(self) -> None:
-        """Explicit RETURNING rows and automatic generated keys survive cursor close."""
+        """Preserve RETURNING rows and generated keys after closing the cursor.
+
+        Returns
+        -------
+        None
+        """
         table = Table("items", MetaData(), Column("id", Integer, primary_key=True))
         async with ThreadedEngine(self.engine, "local").begin() as connection:
             generated = await connection.execute(table.insert().return_defaults())
@@ -71,10 +86,25 @@ class TestThreadedOracle(TestCase):
         self.assertEqual([dict(row) for row in returned.mappings()], [{"id": 2}])
 
     async def testOracleFailuresExposeOnlyThePublicClassAndCodes(self) -> None:
-        """Preserve nested codes on query and transaction errors."""
+        """Preserve nested codes on query and transaction errors.
+
+        Returns
+        -------
+        None
+        """
 
         def driver_failure(*_args: object) -> Never:
-            """Simulate two nested driver failures wrapped by SQLAlchemy."""
+            """Simulate two nested driver failures wrapped by SQLAlchemy.
+
+            Parameters
+            ----------
+            *_args : object
+                Unused positional arguments.
+
+            Returns
+            -------
+            Never
+            """
             failure = RuntimeError(SimpleNamespace(full_code="DPY-6005", dsn="private"))
             failure.__cause__ = RuntimeError(
                 SimpleNamespace(full_code="DPY-3001", message="private"),
@@ -99,11 +129,26 @@ class TestThreadedOracle(TestCase):
         )
 
     async def testCancelledSavepointRollsBackBeforePoolRelease(self) -> None:
-        """Drain a late worker savepoint and leave the next checkout usable."""
+        """Drain a late worker savepoint and leave the next checkout usable.
+
+        Returns
+        -------
+        None
+        """
         started, release, rolled_back = Event(), Event(), Event()
 
         def pause_savepoint(*_args: object) -> None:
-            """Hold worker execution until the caller cancels its savepoint."""
+            """Hold worker execution until the caller cancels its savepoint.
+
+            Parameters
+            ----------
+            *_args : object
+                Unused positional arguments.
+
+            Returns
+            -------
+            None
+            """
             started.set()
             if not release.wait(5):
                 message = "The savepoint was not released."
@@ -113,7 +158,12 @@ class TestThreadedOracle(TestCase):
         event.listen(self.engine, "rollback_savepoint", lambda *_: rolled_back.set())
 
         async def nested() -> None:
-            """Open both transaction levels in their owning task."""
+            """Open both transaction levels in their owning task.
+
+            Returns
+            -------
+            None
+            """
             async with self.connection.transaction():
                 await self.connection.execute(
                     "INSERT INTO items (name) VALUES ('outer')",

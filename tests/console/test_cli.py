@@ -1,14 +1,18 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise ``orionis.console.cli``."""
+
 import json
 import os
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import tomllib
 from pathlib import Path
 from orionis.test import TestCase
+from tests.fixtures.subprocess_environment import checkout_environment
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _ENTRY_POINT = (
@@ -68,6 +72,8 @@ app = Application()
 
 
 class TestCliEntryPoint(TestCase):
+    """Test CLI entry point."""
+
     def setUp(self) -> None:
         """Create an isolated project with a bootstrap but no Reactor script.
 
@@ -350,3 +356,144 @@ class TestCliEntryPoint(TestCase):
             manifest["project"]["scripts"]["orionis"],
             "orionis.console.cli:main",
         )
+
+
+class TestInstalledCli(TestCase):
+    """Exercise the installed console script against isolated applications."""
+
+    def setUp(self) -> None:
+        """Create a minimal application in a temporary project root.
+
+        Returns
+        -------
+        None
+        """
+        temporary = tempfile.TemporaryDirectory(prefix="orionis installed cli ")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        bootstrap = self.root / "bootstrap"
+        bootstrap.mkdir()
+        (bootstrap / "app.py").write_text(
+            "from pathlib import Path\n"
+            "from orionis import Application\n"
+            "app = Application(base_path=Path.cwd()).create()\n",
+            encoding="utf-8",
+        )
+
+    def _runInstalled(
+        self, *arguments: str, encoding: str = "utf-8",
+    ) -> subprocess.CompletedProcess[bytes]:
+        """Run the installed command and capture its encoded output.
+
+        Parameters
+        ----------
+        *arguments : str
+            Tokens supplied to the console script.
+        encoding : str, optional
+            Encoding and optional error handler for the child streams.
+
+        Returns
+        -------
+        subprocess.CompletedProcess[bytes]
+            Process status and the exact bytes written to each pipe.
+        """
+        executable = Path(sysconfig.get_path("scripts")) / (
+            "orionis.exe" if sys.platform == "win32" else "orionis"
+        )
+        return subprocess.run(
+            [str(executable), *arguments], cwd=self.root,
+            env={**checkout_environment(), "PYTHONIOENCODING": encoding},
+            capture_output=True, check=False, timeout=60,
+        )
+
+    def testRunApplicationTestsThroughLegacyAndUtf8Pipes(self) -> None:
+        """Run the test alias on pipes with UTF-8 and limited encodings.
+
+        Returns
+        -------
+        None
+        """
+        tests = self.root / "tests"
+        tests.mkdir()
+        (tests / "test_probe.py").write_text(
+            "from pathlib import Path\n"
+            "from orionis.test import TestCase\n"
+            "class TestConsumer(TestCase):\n"
+            "    def testSelected(self):\n"
+            "        print('consumer ' + chr(0x1f680), flush=True)\n"
+            "        Path(__file__).with_name('selected').touch()\n",
+            encoding="utf-8",
+        )
+        for encoding, marker in (
+            ("cp1252:strict", b"consumer \\U0001f680"),
+            ("cp1252:surrogateescape", b"consumer \\U0001f680"),
+            ("utf-8:strict", "consumer \U0001f680".encode()),
+        ):
+            with self.subTest(encoding=encoding):
+                result = self._runInstalled(
+                    "tests", "--start-dir=tests", "--file-pattern=test_probe.py",
+                    "--method-pattern=testSelected", "--no-panel", encoding=encoding,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(marker, result.stdout)
+                self.assertTrue((tests / "selected").is_file())
+
+    def testPreferApplicationTestsCommandWithFrameworkNamedFiles(self) -> None:
+        """Dispatch an application's own tests command in a legacy project.
+
+        Returns
+        -------
+        None
+        """
+        for relative in ("tests/framework_cli.py", "orionis/console/cli.py", "reactor"):
+            target = self.root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("raise AssertionError('unexpected entry')\n", "utf-8")
+        (self.root / "bootstrap/app.py").write_text(
+            "from pathlib import Path\n"
+            "from orionis import Application\n"
+            "app = Application(base_path=Path.cwd())\n"
+            "app.withRouting(console='custom_routes.py').create()\n",
+            encoding="utf-8",
+        )
+        (self.root / "custom_routes.py").write_text(
+            "from orionis.support.facades import Reactor\n"
+            "class Handler:\n"
+            "    def run(self):\n"
+            "        print('application tests command')\n"
+            "Reactor.command('tests', [Handler, 'run'])\n",
+            encoding="utf-8",
+        )
+        result = self._runInstalled("tests")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(b"application tests command", result.stdout)
+
+    def testRejectOtherFrameworkInstallation(self) -> None:
+        """Report the repair command when the active CLI comes from another tree.
+
+        Returns
+        -------
+        None
+        """
+        for relative in ("tests/framework_cli.py", "orionis/console/cli.py"):
+            target = self.root / relative
+            target.parent.mkdir(parents=True)
+            target.write_text("raise AssertionError('unexpected entry')\n", "utf-8")
+        (self.root / "pyproject.toml").write_text(
+            '[project]\nname = "orionis"\n', encoding="utf-8",
+        )
+        result = self._runInstalled("tests")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(b"uv sync --locked --extra jwt", result.stderr)
+
+    def testServeHelpWithoutProjectLauncher(self) -> None:
+        """Display serve options from an application without a launcher file.
+
+        Returns
+        -------
+        None
+        """
+        result = self._runInstalled("serve", "--help")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(b"--port", result.stdout)
+        self.assertIn(b"--no-reload", result.stdout)

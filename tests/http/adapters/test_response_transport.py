@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise response transport."""
+
 from __future__ import annotations
 import asyncio
 from pathlib import Path
@@ -23,6 +25,8 @@ if TYPE_CHECKING:
 
 
 class _AsgiEvent(TypedDict, total=False):
+    """Derive ``_AsgiEvent`` from ``TypedDict``."""
+
     type: str
     status: int
     headers: list[tuple[bytes, bytes]]
@@ -31,6 +35,8 @@ class _AsgiEvent(TypedDict, total=False):
 
 
 class _RsgiHeaders:
+    """Provide ``getAll`` on the ``_RsgiHeaders`` fixture."""
+
     def __init__(self) -> None:
         """
         Expose the header accessor required by the RSGI interface.
@@ -97,6 +103,8 @@ def _request(range_header: str | None = None) -> ASGITransportAdapter:
 
 
 class TestResponseTransport(TestCase):
+    """Test response transport."""
+
     async def testHeadAndFailedDeliveryCloseTransferredSynchronousGenerators(
         self,
     ) -> None:
@@ -139,10 +147,9 @@ class TestResponseTransport(TestCase):
                         _message : dict
                             Outgoing ASGI frame.
 
-                        Returns
-                        -------
-                        None
-                            No return value.
+                        Raises
+                        ------
+                        BaseException
                         """
                         raise ConnectionError
 
@@ -154,10 +161,9 @@ class TestResponseTransport(TestCase):
                         *_args : object
                             RSGI response arguments.
 
-                        Returns
-                        -------
-                        None
-                            No return value.
+                        Raises
+                        ------
+                        BaseException
                         """
                         raise ConnectionError
 
@@ -229,10 +235,9 @@ class TestResponseTransport(TestCase):
                     async def __anext__(self) -> bytes:
                         """Reject any attempt to consume the HEAD body.
 
-                        Returns
-                        -------
-                        bytes
-                            Never returned.
+                        Raises
+                        ------
+                        BaseException
                         """
                         reads.append(True)
                         raise StopAsyncIteration
@@ -518,11 +523,6 @@ class TestResponseTransport(TestCase):
                 ----------
                 _chunk : bytes
                     Byte chunk rejected by the protocol.
-
-                Returns
-                -------
-                None
-                    No return value.
 
                 Raises
                 ------

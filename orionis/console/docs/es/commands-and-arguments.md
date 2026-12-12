@@ -13,8 +13,8 @@ Valida la firma y rechaza duplicados ya registrados. Implementa `handle()`
 antes de ejecutar la operación generada. [Implementación del generador](../../commands/make/console.py)
 
 ```shell
-python -B reactor make:console-command sync_users --signature app:sync_users --description "Sync application users."
-python -B reactor app:sync_users --help
+orionis make:console-command sync_users --signature app:sync_users --description "Sync application users."
+orionis app:sync_users --help
 ```
 
 Para escribir la clase directamente, guarda este ejemplo como
@@ -49,8 +49,8 @@ class GreetCommand(BaseCommand):
 ```
 
 ```shell
-python -B reactor app:greet Ada --times 2
-python -B reactor app:greet --help
+orionis app:greet Ada --times 2
+orionis app:greet --help
 ```
 
 Importa `BaseCommand` desde `orionis.console.base`. Declara `signature`,

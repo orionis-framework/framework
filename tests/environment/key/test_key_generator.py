@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.environment.key.key_generator``."""
+
 import base64
 from orionis.environment.key.key_generator import SecureKeyGenerator
 from orionis.foundation.config.app.enums.ciphers import Cipher
@@ -14,6 +16,8 @@ _KEY_PREFIX: str = "base64:"
 
 
 class TestSecureKeyGeneratorCatalogue(TestCase):
+    """Test secure key generator catalogue."""
+
     def testCoversEveryDeclaredCipher(self) -> None:
         """Map every declared cipher to a key size.
 
@@ -55,6 +59,8 @@ class TestSecureKeyGeneratorCatalogue(TestCase):
 
 
 class TestSecureKeyGeneratorOutput(TestCase):
+    """Test secure key generator output."""
+
     def testDefaultsToTheAes256GcmCipher(self) -> None:
         """Generate a 32 byte key when no cipher is supplied.
 
@@ -127,6 +133,8 @@ class TestSecureKeyGeneratorOutput(TestCase):
 
 
 class TestSecureKeyGeneratorRejections(TestCase):
+    """Test secure key generator rejections."""
+
     def testRejectsAnUnknownCipherName(self) -> None:
         """Raise ValueError when the cipher name is not recognised.
 
@@ -180,6 +188,8 @@ class TestSecureKeyGeneratorRejections(TestCase):
 
 
 class TestSecureKeyGeneratorLayout(TestCase):
+    """Test secure key generator layout."""
+
     def testDeclaresEmptySlots(self) -> None:
         """Declare empty slots for a generator that holds no state.
 

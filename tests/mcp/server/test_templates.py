@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify URI template matching and argument extraction."""
+
 from uritemplate import URITemplate
 from orionis.mcp.server.primitives import Resource
 from orionis.mcp.server.templates import UriMatcher

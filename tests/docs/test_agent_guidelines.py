@@ -64,7 +64,12 @@ finally:
 
 
 def component_documents() -> set[str]:
-    """Collect the checkout's distributable docs paths relative to the package."""
+    """Collect the checkout's distributable docs paths relative to the package.
+
+    Returns
+    -------
+    set[str]
+    """
     return {
         resource.relative_to(_SOURCE_PACKAGE).as_posix()
         for docs in _SOURCE_PACKAGE.glob("*/docs")
@@ -102,7 +107,12 @@ class TestAgentGuidelines(unittest.TestCase):
     """Keep the checkout entry points and the installed reading contract in sync."""
 
     def testGuidesAreReadableLinkedResources(self) -> None:
-        """Check UTF-8 guides, relative links and explicit core source references."""
+        """Check UTF-8 guides, relative links and explicit core source references.
+
+        Returns
+        -------
+        None
+        """
         guides = {
             resource.name: resource.read_text(encoding="utf-8")
             for resource in files(_PACKAGE).iterdir()
@@ -138,7 +148,12 @@ class TestAgentGuidelines(unittest.TestCase):
                     self.assertTrue((_ROOT / reference).is_file(), reference)
 
     def testSetuptoolsManifestSelectsBundledDocumentation(self) -> None:
-        """Evaluate the checkout's actual manifest on an isolated resource tree."""
+        """Evaluate the checkout's actual manifest on an isolated resource tree.
+
+        Returns
+        -------
+        None
+        """
         package = Path("orionis", "guidelines")
         expected = {
             (package / guide.name).as_posix()
@@ -176,7 +191,12 @@ class TestAgentGuidelines(unittest.TestCase):
             self.assertSetEqual(set(result.stdout.splitlines()), expected)
 
     def testCoreEntryPointsLeadToTheCheckoutIndex(self) -> None:
-        """Keep the two root entry points anchored in the checkout."""
+        """Keep the two root entry points anchored in the checkout.
+
+        Returns
+        -------
+        None
+        """
         agents = (_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         claude = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("orionis/guidelines/INDEX.md", agents)
@@ -185,7 +205,12 @@ class TestAgentGuidelines(unittest.TestCase):
         self.assertRegex(prose, r"(?m)(?:^|<p>)@AGENTS\.md(?:$|</p>)")
 
     def testReaderPrintsTheSelectedResourceWithProvenance(self) -> None:
-        """Read the default index and a named topic through the module entry point."""
+        """Read the default index and a named topic through the module entry point.
+
+        Returns
+        -------
+        None
+        """
         for arguments, name in (((), _INDEX), (("CORE.md",), "CORE.md")):
             with self.subTest(guide=name):
                 result = read_guide(*arguments)
@@ -199,7 +224,12 @@ class TestAgentGuidelines(unittest.TestCase):
                 self.assertEqual(content, resource.read_text(encoding="utf-8"))
 
     def testReaderOpensComponentDocsWithoutImportingTheComponent(self) -> None:
-        """Read a summary and its nested Spanish documentation as raw resources."""
+        """Read a summary and its nested Spanish documentation as raw resources.
+
+        Returns
+        -------
+        None
+        """
         for name in (
             "http/docs/llms.txt",
             "http/docs/es/outbound-client/README.md",
@@ -215,7 +245,12 @@ class TestAgentGuidelines(unittest.TestCase):
                 )
 
     def testReaderRejectsMissingAndNonGuidePaths(self) -> None:
-        """Refuse missing guides, parent traversal and the reader's own source."""
+        """Refuse missing guides, parent traversal and the reader's own source.
+
+        Returns
+        -------
+        None
+        """
         for name in (
             "MISSING.md",
             "../INDEX.md",
@@ -233,7 +268,12 @@ class TestAgentGuidelines(unittest.TestCase):
                 self.assertNotIn(b"Traceback", result.stderr)
 
     def testReaderReportsMissingComponentDocWithRelease(self) -> None:
-        """Distinguish missing packaged docs from invalid resource paths."""
+        """Distinguish missing packaged docs from invalid resource paths.
+
+        Returns
+        -------
+        None
+        """
         name = "http/docs/MISSING.md"
         result = read_guide(name)
         self.assertNotEqual(result.returncode, 0)
@@ -244,7 +284,12 @@ class TestAgentGuidelines(unittest.TestCase):
         )
 
     def testReaderExplainsResourceDecodingFailures(self) -> None:
-        """Exercise an unreadable UTF-8 guide without modifying package files."""
+        """Exercise an unreadable UTF-8 guide without modifying package files.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "BROKEN.md").write_bytes(b"\xff")

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.stream``."""
+
 import io
 from orionis.storage.contracts.stream import IStorageStream
 from orionis.storage.stream import AsyncStream
@@ -7,7 +9,7 @@ from orionis.test import TestCase
 
 
 class _RecordingHandle:
-    """Binary handle double backed by an in-memory buffer."""
+    """Provide a binary handle double backed by an in-memory buffer."""
 
     __slots__ = ("buffer", "closed")
 
@@ -17,7 +19,6 @@ class _RecordingHandle:
         Parameters
         ----------
         data : bytes
-            Value supplied for ``data``.
 
         Returns
         -------
@@ -100,7 +101,6 @@ class _CountingOpener:
         Parameters
         ----------
         handle : _RecordingHandle
-            Value supplied for ``handle``.
 
         Returns
         -------
@@ -158,6 +158,8 @@ class _CloseRecorder:
 
 
 class TestAsyncStream(TestCase):
+    """Test ``AsyncStream``."""
+
     def setUp(self) -> None:
         """Build a stream over a recording handle before each test.
 

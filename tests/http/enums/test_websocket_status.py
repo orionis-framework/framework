@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``WebSocketStatus``."""
+
 from orionis.http.enums.status import WebSocketStatus
 from orionis.test import TestCase
 
 
 class TestWebSocketStatus(TestCase):
-    """Unit tests for the WebSocketStatus enumeration."""
+    """Test the WebSocketStatus enumeration."""
 
     def testNormalClosure(self) -> None:
         """Confirm that NORMAL_CLOSURE equals 1000.

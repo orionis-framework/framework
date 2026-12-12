@@ -360,6 +360,8 @@ class Reactor(IReactor):
 
                 # Retrieve the command from the registry by its signature
                 command = await self.__loader.get(signature)
+                if command is None and signature == "tests":
+                    command = await self.__loader.get("test")
                 if command is None:
                     error_msg: str = f"Command '{signature}' not found."
                     raise ValueError(error_msg)

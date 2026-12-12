@@ -7,7 +7,7 @@ Usa un Hub para agrupar operaciones que comparten audiencia y protocolo. Solo m�
 ## Generar un hub
 
 ```shell
-python -B reactor make:realtime-hub chat
+orionis make:realtime-hub chat
 ```
 
 Crea `app/realtime/hubs/chat_hub.py` con `ChatHub(Hub)` y un método asíncrono `echo(message: str) -> str` marcado con `@remote`. Regístralo explícitamente en tus rutas WebSocket:

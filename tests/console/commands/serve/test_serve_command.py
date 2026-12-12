@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, S104, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``ServerCommand``."""
+
 import asyncio
 import os
 import json
@@ -42,8 +44,7 @@ class _Application:
     )
 
     def __init__(self, base_path: Path, *, production: bool = False) -> None:
-        """
-        Store paths and metadata used to build the server command.
+        """Store paths and metadata used to build the server command.
 
         Parameters
         ----------
@@ -51,6 +52,10 @@ class _Application:
             Existing project directory.
         production : bool, optional
             Whether the server runs in production mode.
+
+        Returns
+        -------
+        None
         """
         self.basePath = base_path
         self.compiled = False

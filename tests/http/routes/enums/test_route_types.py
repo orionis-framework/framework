@@ -1,11 +1,13 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.routes.enums.route_types``."""
+
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.test import TestCase
 
 
 class TestRouteType(TestCase):
-    """Unit tests for the RouteType string enumeration."""
+    """Test the RouteType string enumeration."""
 
     def testControllerValue(self) -> None:
         """Confirm that the CONTROLLER member has value 'controller'.

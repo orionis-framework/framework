@@ -74,9 +74,11 @@ uv sync
 uv run orionis serve
 ```
 
-Explore the available commands with `uv run orionis list`.
-This repository contains the framework core; the installer creates your
-application from the [application skeleton](https://github.com/orionis-framework/skeleton).
+List the application’s commands with `uv run orionis list` and run its tests
+with `uv run orionis tests`. From the root of this framework repository,
+`uv run orionis tests` runs the public framework suite in a temporary
+application. The installer creates new applications from the
+[application skeleton](https://github.com/orionis-framework/skeleton).
 
 ## Learning Orionis
 

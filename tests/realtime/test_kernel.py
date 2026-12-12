@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN202, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise hub kernel."""
+
 import asyncio
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast

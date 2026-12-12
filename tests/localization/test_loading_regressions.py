@@ -26,7 +26,12 @@ class TestTranslationLoadingRegressions(TestCase):
     """Keep translation reads within the configured language directory."""
 
     def setUp(self) -> None:
-        """Create independent language and external fixture directories."""
+        """Create independent language and external fixture directories.
+
+        Returns
+        -------
+        None
+        """
         super().setUp()
         self._directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self._root = self._directory / "lang"
@@ -34,7 +39,12 @@ class TestTranslationLoadingRegressions(TestCase):
         self._loader = TranslationLoader(self._root)
 
     def testRejectsMalformedLocalesBeforeLoading(self) -> None:
-        """Reject path components and trailing newlines at the loader boundary."""
+        """Reject path components and trailing newlines at the loader boundary.
+
+        Returns
+        -------
+        None
+        """
         outside = self._directory / "outside.json"
         outside.write_text('{"message": "outside fixture"}', encoding="utf-8")
         for locale in (
@@ -52,7 +62,12 @@ class TestTranslationLoadingRegressions(TestCase):
                 self._loader.load(locale)
 
     def testRejectsLocaleDirectoriesLinkedOutsideTheRoot(self) -> None:
-        """Reject external directory links during loading and omit discovery."""
+        """Reject external directory links during loading and omit discovery.
+
+        Returns
+        -------
+        None
+        """
         outside = self._directory / "external"
         outside.mkdir()
         (outside / "messages.json").write_text(
@@ -70,7 +85,12 @@ class TestTranslationLoadingRegressions(TestCase):
             self.assertEqual(self._loader.availableLocales(), ())
 
     def testResolvesConcreteConstructorAnnotations(self) -> None:
-        """Resolve concrete dependency annotations used during injection."""
+        """Resolve concrete dependency annotations used during injection.
+
+        Returns
+        -------
+        None
+        """
         for constructor, parameter, expected in (
             (TranslationLoader.__init__, "path", Path),
             (TranslationRepository.__init__, "loader", ITranslationLoader),
@@ -79,7 +99,12 @@ class TestTranslationLoadingRegressions(TestCase):
                 self.assertEqual(get_type_hints(constructor)[parameter], expected)
 
     def testPreservesMissingFileErrorsDuringRead(self) -> None:
-        """Translate a source disappearing after discovery to the public error."""
+        """Translate a source disappearing after discovery to the public error.
+
+        Returns
+        -------
+        None
+        """
         (self._root / "en.json").write_text("{}", encoding="utf-8")
         with (
             patch.object(Path, "read_bytes", side_effect=FileNotFoundError),

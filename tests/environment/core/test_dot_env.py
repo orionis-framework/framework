@@ -1,6 +1,8 @@
 # ruff: noqa: FBT003, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise ``orionis.environment.core.dot_env``."""
+
 import os
 import tempfile
 from pathlib import Path
@@ -22,7 +24,7 @@ _MALFORMED_PATH: str = "broken\x00path"
 
 
 class _OpaqueValue:
-    """Value outside the supported catalogue with a stable text form."""
+    """Provide a value outside the supported catalogue with a stable text form."""
 
     __slots__ = ()
 
@@ -32,7 +34,6 @@ class _OpaqueValue:
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return "opaque-value"
 
@@ -43,6 +44,8 @@ class _OpaqueValue:
 
 
 class _DotEnvTestCase(TestCase):
+    """Implement ``TestCase`` with ``setUp``."""
+
     def setUp(self) -> None:
         """Isolate the file, singleton, and process variables for this test.
 
@@ -100,6 +103,8 @@ class _DotEnvTestCase(TestCase):
 
 
 class TestDotEnvInitialisation(TestCase):
+    """Test dot environment initialisation."""
+
     def setUp(self) -> None:
         """Detach the singleton and preserve all process state.
 
@@ -250,6 +255,8 @@ class TestDotEnvInitialisation(TestCase):
 
 
 class TestDotEnvSet(_DotEnvTestCase):
+    """Test dot environment set."""
+
     def testReportsASuccessfulAssignment(self) -> None:
         """Report success after storing a variable.
 
@@ -482,6 +489,8 @@ class TestDotEnvSet(_DotEnvTestCase):
 
 
 class TestDotEnvGet(_DotEnvTestCase):
+    """Test dot environment get."""
+
     def testReturnsNoneForAnUnknownVariable(self) -> None:
         """Return ``None`` when the variable is not defined.
 
@@ -689,6 +698,8 @@ class TestDotEnvGet(_DotEnvTestCase):
 
 
 class TestDotEnvUnset(_DotEnvTestCase):
+    """Test dot environment unset."""
+
     def testReportsASuccessfulRemoval(self) -> None:
         """Report success after removing a variable.
 
@@ -788,6 +799,8 @@ class TestDotEnvUnset(_DotEnvTestCase):
 
 
 class TestDotEnvAll(_DotEnvTestCase):
+    """Test dot environment all."""
+
     def testReturnsAnEmptyMappingForAnEmptyFile(self) -> None:
         """Return an empty mapping when the file holds no variables.
 
@@ -889,6 +902,8 @@ class TestDotEnvAll(_DotEnvTestCase):
 
 
 class TestDotEnvReload(_DotEnvTestCase):
+    """Test dot environment reload."""
+
     def testReportsASuccessfulReload(self) -> None:
         """Report success after reloading the file.
 
@@ -974,6 +989,8 @@ class TestDotEnvReload(_DotEnvTestCase):
 
 
 class TestDotEnvLayout(_DotEnvTestCase):
+    """Test dot environment layout."""
+
     def testDoesNotExposeAnInstanceDictionary(self) -> None:
         """Keep the reader free of an instance dictionary.
 

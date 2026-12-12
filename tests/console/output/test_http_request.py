@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.output.http_request``."""
+
 from __future__ import annotations
 import asyncio
 import io
@@ -11,6 +13,8 @@ from orionis.test import TestCase
 
 
 class TestHTTPRequestPrinter(TestCase):
+    """Test ``HTTPRequestPrinter``."""
+
     def testOverlappingRequestContextsKeepIndependentTimers(self) -> None:
         """
         Measure each request from its own timer rather than the newest request.

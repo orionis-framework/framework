@@ -139,5 +139,5 @@ puente de todo el proceso; restaura el gestor anterior o llama `clear()`
 en una prueba independiente y desconecta el gestor de pruebas al terminar.
 No sustituyas el resolver global mientras otras tareas lo usen. Ejecuta
 la suite pública del ORM en el checkout del framework con
-`uv run python -B reactor test --start-dir=tests/orm`. Los demás motores
+`uv run orionis tests --start-dir=tests/orm`. Los demás motores
 requieren fixtures propios. Consulta [Testing](../../../test/docs/es/README.md).

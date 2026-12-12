@@ -1,8 +1,8 @@
 # Application testing
 
 `orionis.test` runs application-aware tests using Python's `unittest`.
-Run cases through Reactor when they need Orionis: the selected test method,
-even a synchronous one, is invoked through the booted application container.
+Run `uv run orionis tests` from the project root. The booted application
+container invokes each selected test method, including synchronous methods.
 An isolated event loop does not isolate a database, cache or singleton.
 
 The testing engine imports matching modules, builds a fresh suite and

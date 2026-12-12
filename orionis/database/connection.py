@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC001, TC002, TC003
 # Preserve dynamic SQL values and runtime reflection of public/native annotations.
-"""Named database connection encapsulating the SQL engine."""
+"""Execute query plans and manage transactions on named database connections."""
 
 from __future__ import annotations
 from asyncio import CancelledError, create_task, current_task, ensure_future
@@ -143,7 +143,7 @@ class _TransactionState:
 
 class Connection(IConnection):
     """
-    Named database connection encapsulating the SQL engine.
+    Execute queries and manage transactions on a named connection.
 
     The connection lazily builds its async engine from the Orionis
     configuration, compiles query plans through :class:`orionis.database.SQLCompiler`,
@@ -423,7 +423,7 @@ class Connection(IConnection):
         plan: UpdatePlan,
     ) -> int:
         """
-        Execute an UPDATE plan and return the driver's affected row count.
+        Execute an UPDATE plan and return the number of affected rows.
 
         Parameters
         ----------
@@ -444,14 +444,14 @@ class Connection(IConnection):
             plan, lambda compiler: compiler.compileUpdate(plan),
         ) as (connection, statement):
             result = await self._run(connection, statement)
-            return int(result.rowcount or 0)
+            return await self._affectedRows(connection, result)
 
     async def delete(
         self,
         plan: DeletePlan,
     ) -> int:
         """
-        Execute a DELETE plan and return the driver's affected row count.
+        Execute a DELETE plan and return the number of deleted rows.
 
         Parameters
         ----------
@@ -461,7 +461,7 @@ class Connection(IConnection):
         Returns
         -------
         int
-            Driver-reported number of deleted rows.
+            Number of rows deleted by the statement.
 
         Raises
         ------
@@ -472,7 +472,42 @@ class Connection(IConnection):
             plan, lambda compiler: compiler.compileDelete(plan),
         ) as (connection, statement):
             result = await self._run(connection, statement)
+            return await self._affectedRows(connection, result)
+
+    async def _affectedRows(
+        self,
+        connection: AsyncConnection | ThreadedConnection,
+        result: CursorResult[Any] | ThreadedResult,
+    ) -> int:
+        """Read the affected row count for a planned update or delete.
+
+        Parameters
+        ----------
+        connection : ``sqlalchemy.ext.asyncio.AsyncConnection`` or ThreadedConnection
+            Checkout on which the preceding statement executed.
+        result : ``sqlalchemy.engine.CursorResult`` or ThreadedResult
+            Driver result for that statement.
+
+        Returns
+        -------
+        int
+            Number of rows affected by the outer update or delete.
+
+        Raises
+        ------
+        orionis.database.QueryException
+            If SQL Server fails to return an affected row count.
+        """
+        if resolve_driver(self._config) != "sqlserver":
             return int(result.rowcount or 0)
+        # NOCOUNT can suppress the ODBC count and a trigger can supply its own.
+        # Read the outer statement's count before the session executes other SQL.
+        rows = await self._run(connection, _text_statement("SELECT ROWCOUNT_BIG()"))
+        count = rows.scalar()
+        if not isinstance(count, int) or count < 0:
+            message = "SQL Server did not return an affected row count."
+            raise QueryException(message)
+        return count
 
     async def scalar(
         self,

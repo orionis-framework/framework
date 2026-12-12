@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.cache.repository``."""
+
 import asyncio
 import tempfile
 from pathlib import Path
@@ -32,14 +34,12 @@ class _PausedMemoryCache(SimpleMemoryCache):
         Parameters
         ----------
         key : str
-            Value supplied for ``key``.
         **kwargs : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         object
-            Value produced by the helper.
         """
         value = await super()._gets(key, **kwargs)
         self.entered.set()
@@ -48,7 +48,7 @@ class _PausedMemoryCache(SimpleMemoryCache):
 
 
 class TestCacheRepository(TestCase):
-    """Tests for CacheRepository backed by FileCacheBackend."""
+    """Test CacheRepository backed by FileCacheBackend."""
 
     def setUp(self) -> None:
         """Create a temporary directory and a CacheRepository before each test.
@@ -288,7 +288,6 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             calls.append(1)
             return "computed"
@@ -318,7 +317,6 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             calls.append(1)
             return "should not run"
@@ -345,7 +343,6 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             int
-                Value produced by the helper.
             """
             return 99
 
@@ -374,7 +371,6 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
-                Value produced by the helper.
             """
             calls.append(1)
             return "forever"
@@ -555,7 +551,7 @@ class TestCacheRepository(TestCase):
 
 
 class TestCacheRepositoryOnMemoryBackend(TestCase):
-    """Tests for CacheRepository backed by the in-memory aiocache store."""
+    """Test CacheRepository backed by the in-memory aiocache store."""
 
     def setUp(self) -> None:
         """Create a CacheRepository over a fresh in-memory backend.

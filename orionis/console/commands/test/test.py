@@ -40,7 +40,7 @@ class TestCommand(BaseCommand):
     """Command signature and description."""
 
     # Command description
-    description: str = "Executes test cases defined in the project."
+    description: str = "Run project tests with orionis test or orionis tests."
     """Command description."""
 
     # List of Argument instances defining command-line options and arguments

@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.auth.entities.guard_result``."""
+
 from orionis.auth.entities.guard_result import GuardResult
 from orionis.test import TestCase
 

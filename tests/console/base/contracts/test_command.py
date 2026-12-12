@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.base.contracts.command``."""
+
 from __future__ import annotations
 import inspect
 from orionis.console.base.contracts.command import IBaseCommand
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestIBaseCommand(TestCase):
+    """Test ``IBaseCommand``."""
+
     def testIsAbstractClass(self) -> None:
         """
         Verify that IBaseCommand is an abstract class.

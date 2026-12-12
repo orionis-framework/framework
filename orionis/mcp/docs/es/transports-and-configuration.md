@@ -98,8 +98,8 @@ La política del endpoint MCP comprueba el origen antes del manejador HTTP y tam
 Desde la raíz de la aplicación configurada, lista los identificadores disponibles o inicia el identificador explícito `application`. Los generadores son `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource` y `make:mcp-prompt`.
 
 ```shell
-python -B reactor mcp:list
-python -B reactor mcp:start application
+orionis mcp:list
+orionis mcp:start application
 ```
 
 El cliente escribe un mensaje JSON-RPC UTF-8 por línea en stdin. Por ejemplo, envía esta petición de descubrimiento seguida de un salto de línea.

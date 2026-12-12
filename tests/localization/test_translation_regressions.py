@@ -12,7 +12,12 @@ class TestTranslationRegressions(TestCase):
     """Exercise interpolation through the public translation methods."""
 
     def testReplacementValuesRemainLiteral(self) -> None:
-        """Replace source placeholders once without interpreting inserted text."""
+        """Replace source placeholders once without interpreting inserted text.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             loader = TranslationLoader(Path(directory))
             translator = Translator(

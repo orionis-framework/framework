@@ -12,7 +12,7 @@ from orionis.view.exceptions import ViewRenderException, ViewTemplateNotFoundExc
 
 
 class _StubTemplate:
-    """Template double recording the context passed to render_async."""
+    """Provide a template double recording the context passed to render_async."""
 
     __slots__ = ("calls", "error", "html")
 
@@ -69,7 +69,7 @@ class _StubTemplate:
 
 
 class _StubJinjaEnvironment:
-    """Jinja2 environment double resolving a single stubbed template."""
+    """Provide a Jinja2 environment double resolving a single stubbed template."""
 
     __slots__ = ("error", "requested", "template")
 
@@ -126,7 +126,7 @@ class _StubJinjaEnvironment:
 
 
 class _StubViewEnvironment:
-    """View environment double exposing a stubbed Jinja2 environment."""
+    """Provide a view environment double exposing a stubbed Jinja2 environment."""
 
     __slots__ = ("calls", "jinja")
 
@@ -161,6 +161,8 @@ class _StubViewEnvironment:
 
 
 class TestJinja2EngineNormalisePath(TestCase):
+    """Test jinja2 engine normalise path."""
+
     def setUp(self) -> None:
         """
         Clear the module-level path cache before each test.
@@ -322,6 +324,8 @@ class TestJinja2EngineNormalisePath(TestCase):
 
 
 class TestJinja2EngineRender(TestCase):
+    """Test jinja2 engine render."""
+
     def setUp(self) -> None:
         """
         Clear the module-level path cache before each test.

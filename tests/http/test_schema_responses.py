@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise schema responses."""
+
 import asyncio
 from dataclasses import replace
 from typing import ClassVar
@@ -55,11 +57,15 @@ class _Ready(Rule):
 
 
 class _Output(Schema):
+    """Declare ``quantity`` and ``state`` as schema fields."""
+
     quantity: Field[int, GreaterThanOrEqual(1)]
     state: Field[str, _Ready()] = "ready"
 
 
 class _NestedOutput(Schema):
+    """Declare ``items`` as a schema field."""
+
     items: list[_Output]
 
 

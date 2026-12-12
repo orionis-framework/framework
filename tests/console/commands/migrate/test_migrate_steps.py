@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise migration step commands."""
+
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.migrate.refresh import MigrateRefreshCommand
 from orionis.console.commands.migrate.rollback import MigrateRollbackCommand

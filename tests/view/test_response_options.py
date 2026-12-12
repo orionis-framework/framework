@@ -330,7 +330,17 @@ class TestViewResponseOptions(TestCase):
                     message: dict[str, object],
                     journal: list[str] = events,
                 ) -> None:
-                    """Record the ASGI body and verify the emitted start metadata."""
+                    """Record the ASGI body and verify the emitted start metadata.
+
+                    Parameters
+                    ----------
+                    message : dict[str, object]
+                    journal : list[str]
+
+                    Returns
+                    -------
+                    None
+                    """
                     if message["type"] == "http.response.start":
                         self.assertEqual(message["status"], HTTPStatus.UNAUTHORIZED)
                         self.assertIn(
@@ -347,7 +357,19 @@ class TestViewResponseOptions(TestCase):
                     body: bytes,
                     journal: list[str] = events,
                 ) -> None:
-                    """Record the RSGI body and verify its status and headers."""
+                    """Record the RSGI body and verify its status and headers.
+
+                    Parameters
+                    ----------
+                    status : int
+                    headers : list[tuple[str, str]]
+                    body : bytes
+                    journal : list[str]
+
+                    Returns
+                    -------
+                    None
+                    """
                     self.assertEqual(status, HTTPStatus.UNAUTHORIZED)
                     self.assertIn(("cache-control", "no-store"), headers)
                     self.assertEqual(body, b"<h1>Unauthorized</h1>")

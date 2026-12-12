@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.logging.handlers.rotating_handler_factory``."""
+
 import logging
 from datetime import time
 from logging import FileHandler, Handler
@@ -24,6 +26,8 @@ _DEFAULT_PATH = "storage/logs/default.log"
 
 
 class TestRotatingHandlerFactory(TestCase):
+    """Test ``RotatingHandlerFactory``."""
+
     def setUp(self) -> None:
         """Create a temporary application root and the handler registry.
 
@@ -42,14 +46,11 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         channel : str
-            Value supplied for ``channel``.
         config : dict
-            Value supplied for ``config``.
 
         Returns
         -------
         Handler | None
-            Value produced by the helper.
         """
         handler = RotatingHandlerFactory.createHandler(
             channel_name=channel,
@@ -70,14 +71,11 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         channel : str
-            Value supplied for ``channel``.
         config : dict
-            Value supplied for ``config``.
 
         Returns
         -------
         AdvancedRotatingFileHandler
-            Value produced by the helper.
         """
         handler = self._createHandler(channel, config)
         if not isinstance(handler, AdvancedRotatingFileHandler):
@@ -90,12 +88,10 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         config : dict
-            Value supplied for ``config``.
 
         Returns
         -------
         FileHandler
-            Value produced by the helper.
         """
         handler = self._createHandler("stack", config)
         if not isinstance(handler, FileHandler):

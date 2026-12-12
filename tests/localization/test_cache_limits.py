@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise translation cache limits."""
+
 from typing import Self
 from unittest.mock import patch
 from orionis.localization.repository import TranslationRepository
@@ -8,7 +10,7 @@ from tests.localization.test_repository import _RecordingLoader
 
 
 class TestTranslationCacheLimits(TestCase):
-    """Bound negative entries and allow translations to appear after a miss."""
+    """Exercise bound negative entries and allow translations to appear after a miss."""
 
     def testCapacityAndRecentLocales(self: Self) -> None:
         """

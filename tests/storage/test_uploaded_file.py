@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.storage.uploaded_file``."""
+
 from typing import TYPE_CHECKING
 from orionis.storage.contracts.uploaded_file import IUploadedFile
 from orionis.storage.disk import Disk
@@ -14,7 +16,7 @@ if TYPE_CHECKING:
 
 
 class _FakeUpload:
-    """Duck-typed multipart payload produced by the HTTP layer."""
+    """Provide a Duck-typed multipart payload produced by the HTTP layer."""
 
     __slots__ = ("closed", "content_type", "extension", "filename", "payload")
 
@@ -24,9 +26,7 @@ class _FakeUpload:
         Parameters
         ----------
         filename : str
-            Value supplied for ``filename``.
         data : bytes
-            Value supplied for ``data``.
 
         Returns
         -------
@@ -92,7 +92,7 @@ class _FakeUpload:
 
 
 class _RecordingManager:
-    """Manager double handing out a single disk and recording lookups."""
+    """Provide a manager double handing out a single disk and recording lookups."""
 
     __slots__ = ("disk_names", "target")
 
@@ -102,7 +102,6 @@ class _RecordingManager:
         Parameters
         ----------
         target : Disk
-            Value supplied for ``target``.
 
         Returns
         -------
@@ -131,6 +130,8 @@ class _RecordingManager:
 
 
 class TestUploadedFileMetadata(TestCase):
+    """Test uploaded file metadata."""
+
     def setUp(self) -> None:
         """Build an uploaded file over a memory-backed disk.
 
@@ -231,6 +232,8 @@ class TestUploadedFileMetadata(TestCase):
 
 
 class TestUploadedFilePersistence(TestCase):
+    """Test uploaded file persistence."""
+
     def setUp(self) -> None:
         """Build an uploaded file over a memory-backed disk.
 
@@ -422,12 +425,26 @@ class TestUploadedFilePersistence(TestCase):
             __slots__ = ()
 
             def read(self) -> bytes:
-                """Reject a read that would bypass the chunked upload protocol."""
+                """Reject a read that would bypass the chunked upload protocol.
+
+                Raises
+                ------
+                AssertionError
+                """
                 error_msg = "Storage must consume the upload's chunks."
                 raise AssertionError(error_msg)
 
             def chunks(self, size: int = 4) -> Iterator[bytes]:
-                """Record each source chunk before handing it to storage."""
+                """Record each source chunk before handing it to storage.
+
+                Parameters
+                ----------
+                size : int
+
+                Yields
+                ------
+                bytes
+                """
                 for chunk in super().chunks(size):
                     chunks.append(chunk)
                     yield chunk

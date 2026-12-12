@@ -1,11 +1,15 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.logging``."""
+
 from orionis import logging as logging_package
 from orionis.logging.logger import Logger
 from orionis.test import TestCase
 
 
 class TestLoggingPackage(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testExportsOnlyTheLoggerSymbol(self) -> None:
         """Declare Logger as the only public export of the package.
 

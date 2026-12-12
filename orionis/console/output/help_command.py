@@ -143,7 +143,7 @@ class HelpCommand(IHelpCommand):
         else:
             # Show command help panel
             panel_title = (
-                "[bold green]python reactor[/bold green] "
+                "[bold green]orionis[/bold green] "
                 f"[bold white]{command_name}[/bold white]"
             )
             console.print(

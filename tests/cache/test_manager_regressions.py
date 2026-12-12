@@ -26,7 +26,12 @@ class _RacingManager(CacheManager):
     """Coordinate concurrent store construction without replacing the backend."""
 
     def __init__(self) -> None:
-        """Configure an isolated memory store and a construction barrier."""
+        """Configure an isolated memory store and a construction barrier.
+
+        Returns
+        -------
+        None
+        """
         configuration = SimpleNamespace(
             default="memory",
             prefix="race",
@@ -61,7 +66,12 @@ class _UnconfirmedDatabaseLock(DatabaseCacheBackend):
     """Model a committed ownership write whose acknowledgement is cancelled."""
 
     def __init__(self) -> None:
-        """Create controlled ownership state without opening a database."""
+        """Create controlled ownership state without opening a database.
+
+        Returns
+        -------
+        None
+        """
         self.owners = {}
         self.written = asyncio.Event()
 
@@ -97,6 +107,10 @@ class _UnconfirmedDatabaseLock(DatabaseCacheBackend):
             Resource key to release.
         owner : str
             Token that must still own the resource.
+
+        Returns
+        -------
+        None
         """
         if self.owners.get(key) == owner:
             del self.owners[key]
@@ -106,14 +120,24 @@ class TestCacheManagerRegressions(TestCase):
     """Preserve store identity and ownership across asynchronous boundaries."""
 
     async def testStoredNoneRemainsAHitAndCanBePulled(self) -> None:
-        """Distinguish serialized null from absence across public operations."""
+        """Distinguish serialized null from absence across public operations.
+
+        Returns
+        -------
+        None
+        """
         backend = build_memory()
         self.addAsyncCleanup(backend.close)
         repository = CacheRepository(backend, "nullable")
         calls = []
 
         def resolve() -> None:
-            """Record regeneration and return a cacheable null."""
+            """Record regeneration and return a cacheable null.
+
+            Returns
+            -------
+            None
+            """
             calls.append(True)
 
         for method_name in ("remember", "rememberOnce"):
@@ -128,7 +152,12 @@ class TestCacheManagerRegressions(TestCase):
         self.assertFalse(await repository.has("pull"))
 
     async def testConcurrentStoreResolutionPublishesOneRepository(self) -> None:
-        """Reuse one repository when multiple threads resolve the same store."""
+        """Reuse one repository when multiple threads resolve the same store.
+
+        Returns
+        -------
+        None
+        """
         manager = _RacingManager()
         with ThreadPoolExecutor(max_workers=2) as executor:
             repositories = await asyncio.gather(
@@ -142,7 +171,12 @@ class TestCacheManagerRegressions(TestCase):
         self.assertEqual(await repositories[1].get("shared"), 7)
 
     async def testCompletedResolverDoesNotPoisonItsChildContext(self) -> None:
-        """Allow a child task to resolve after its inherited owner has finished."""
+        """Allow a child task to resolve after its inherited owner has finished.
+
+        Returns
+        -------
+        None
+        """
         backend = build_memory()
         self.addAsyncCleanup(backend.close)
         repository = CacheRepository(backend)
@@ -189,7 +223,12 @@ class TestCacheManagerRegressions(TestCase):
     async def testCancelledAcquisitionReleasesDatabaseOwnership(
         self,
     ) -> None:
-        """Release a committed lease even when its acknowledgement is cancelled."""
+        """Release a committed lease even when its acknowledgement is cancelled.
+
+        Returns
+        -------
+        None
+        """
         backend = _UnconfirmedDatabaseLock()
         lock = CacheLock(backend, "resource", timeout=1)
         acquiring = asyncio.create_task(lock.__aenter__())
@@ -204,7 +243,12 @@ class TestCacheManagerRegressions(TestCase):
             await asyncio.gather(acquiring, return_exceptions=True)
 
     async def testIndependentMemoryBackendsKeepSeparateLockEvents(self) -> None:
-        """Release identical lock keys independently on separate memory stores."""
+        """Release identical lock keys independently on separate memory stores.
+
+        Returns
+        -------
+        None
+        """
         first = build_memory()
         second = build_memory()
         self.addAsyncCleanup(first.close)
@@ -229,12 +273,21 @@ class TestCacheManagerRegressions(TestCase):
             ----------
             lock : RedLock
                 Underlying lease waiting for its current owner.
+
+            Returns
+            -------
+            None
             """
             waiting.set()
             await original_wait(lock)
 
         async def acquire() -> None:
-            """Enter a second lease on the same backend after the holder leaves."""
+            """Enter a second lease on the same backend after the holder leaves.
+
+            Returns
+            -------
+            None
+            """
             async with CacheLock(first, "resource"):
                 entered.set()
 
@@ -252,7 +305,12 @@ class TestCacheManagerRegressions(TestCase):
         self.assertTrue(entered.is_set())
 
     def testPublicAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve callable and traceback annotations used by extension APIs."""
+        """Resolve callable and traceback annotations used by extension APIs.
+
+        Returns
+        -------
+        None
+        """
         for method in (
             CacheManager.remember,
             CacheRepository.remember,

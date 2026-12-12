@@ -13,7 +13,7 @@ from orionis.view.extensions import CsrfExtension
 
 
 class _StubApp:
-    """Application double exposing view configuration and a base path."""
+    """Provide an application double exposing view configuration and a base path."""
 
     __slots__ = ("basePath", "requested", "view_config")
 
@@ -56,6 +56,8 @@ class _StubApp:
 
 
 class TestViewEnvironment(TestCase):
+    """Test ``ViewEnvironment``."""
+
     def setUp(self) -> None:
         """
         Create an isolated temporary directory before each test.
@@ -496,8 +498,7 @@ class TestViewEnvironment(TestCase):
         self.assertTrue(env.getJinjaEnvironment().autoescape("application.html"))
 
     def testBuiltinAutoescapeDoesNotChangeApplicationConfiguration(self) -> None:
-        """
-        Always escape built-ins while honouring the application's flag.
+        """Escape built-ins regardless of the application flag.
 
         Returns
         -------

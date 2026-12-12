@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise router typing."""
+
 import ast
 from pathlib import Path
 from orionis.test import TestCase
@@ -11,14 +13,11 @@ def public_signatures(path: Path, class_name: str) -> dict:
     Parameters
     ----------
     path : Path
-        Value supplied for ``path``.
     class_name : str
-        Value supplied for ``class_name``.
 
     Returns
     -------
     dict
-        Value produced by the helper.
     """
     tree = ast.parse(path.read_text(encoding="utf-8"))
     definition = next(

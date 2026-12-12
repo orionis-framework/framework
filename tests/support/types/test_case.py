@@ -1,11 +1,13 @@
 # ruff: noqa: PLR2004, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise stringable case."""
+
 from orionis.support.types.stringable import Stringable
 from orionis.test import TestCase
 
 
 class TestStringableCase(TestCase):
-    """Unit tests for Stringable case-conversion and formatting methods."""
+    """Test Stringable case-conversion and formatting methods."""
 
     # ----------------------------------------------------------------- lower
 

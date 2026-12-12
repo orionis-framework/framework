@@ -1,5 +1,7 @@
 # ruff: noqa: ANN001, ANN201, ANN202, PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify MCP access policies in the HTTP kernel."""
+
 from typing import ClassVar
 import msgspec
 from orionis.auth.exceptions import AuthenticationException
@@ -33,7 +35,6 @@ class _Reporter:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.reported = []
 
@@ -62,13 +63,18 @@ class _Reporter:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         if method != "handleFailure":
             message = "The HTML exception presenter must not run"
             raise AssertionError(message)
 
         async def log():
+            """Record the failure reported by the HTTP kernel.
+
+            Returns
+            -------
+            None
+            """
             self.reported.append(arguments["exception"])
 
         return FailureHandling(logging=log)
@@ -85,7 +91,6 @@ class _Policy(McpHttpPolicy):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         super().__init__(
             _Reporter(),
@@ -147,7 +152,6 @@ class _AuthMiddleware(BaseMiddleware):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         message = "private credential details"
         raise AuthenticationException(message)
@@ -214,7 +218,6 @@ class _Protocol:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.result = None
 
@@ -233,7 +236,6 @@ class _Protocol:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.result = status, dict(headers), body
 
@@ -253,7 +255,6 @@ class _Protocol:
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         self.responseBytes(status, headers, b"")
 
@@ -337,7 +338,6 @@ class TestKernelPolicy(TestCase):
             Returns
             -------
             None
-                Complete the documented checks or setup without a return value.
             """
             sent.append(message)
 
@@ -382,12 +382,11 @@ class TestKernelPolicy(TestCase):
         return headers
 
     async def testOriginsPrecedeGlobalAndRouteWorkForEveryMethod(self):
-        """Invalid origins are rejected even during maintenance and OPTIONS.
+        """Verify that invalid origins are rejected even during maintenance and OPTIONS.
 
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         kernel, app, _ = await self.kernel(maintenance=True)
         for interface in ("asgi", "rsgi"):
@@ -407,7 +406,6 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         kernel, _, catch = await self.kernel()
         for interface in ("asgi", "rsgi"):
@@ -434,7 +432,6 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         kernel, _, catch = await self.kernel(_AuthMiddleware, debug=True)
         for interface in ("asgi", "rsgi"):
@@ -453,7 +450,6 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         for interface in ("asgi", "rsgi"):
             kernel, _, _ = await self.kernel(_RedirectMiddleware)
@@ -478,7 +474,6 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
-            Complete the documented checks or setup without a return value.
         """
         kernel, _, _ = await self.kernel()
         for interface in ("asgi", "rsgi"):

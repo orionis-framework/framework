@@ -7,8 +7,8 @@ Las migraciones aplican y revierten cambios de esquema. Los seeders insertan dat
 Ejecuta los generadores desde la raíz de la aplicación.
 
 ```shell
-python -B reactor make:database-migration create_flags
-python -B reactor make:database-seeder default_flags
+orionis make:database-migration create_flags
+orionis make:database-seeder default_flags
 ```
 
 De forma predeterminada escriben en `database/migrations` y `database/seeders`. Las rutas de aplicación correspondientes son `database_migrations` y `database_seeders`. Los generadores añaden al nombre un prefijo `m` o `s` y una marca de tiempo de la zona horaria de la aplicación. El generador de seeders también añade el sufijo `_seeder` al nombre de archivo. [Generadores de consola](../../../console/docs/es/built-in-commands.md)
@@ -46,8 +46,8 @@ La reversión del DDL depende del motor. Los pasos completados pueden seguir con
 Tras añadir la migración y el seeder de esta guía, ejecuta los siguientes comandos desde la raíz de la aplicación. Usan la conexión predeterminada. Para seleccionar una conexión por nombre, pasa `--database NOMBRE` o `-d NOMBRE`. Esta opción se aplica a los comandos de migración y a `seed` y `db:seed`.
 
 ```shell
-python -B reactor migrate:status
-python -B reactor migrate --seed
+orionis migrate:status
+orionis migrate --seed
 ```
 
 | Comando | Comportamiento |
@@ -95,7 +95,7 @@ Estos comandos crean las tablas que faltan a partir de definiciones del framewor
 
 | Comando | Tablas configuradas | Conexión SQL |
 | --- | --- | --- |
-| `auth:migrate` | `AUTH_TOKEN_TABLE`, `AUTH_PASSWORD_RESET_TABLE` y las cinco tablas de autorización. | Predeterminada de la aplicación. |
+| `auth:migrate` | PAT/contraseñas y cinco tablas de autorización; dos tablas refresh adicionales solo para emisores JWT habilitados. | Predeterminada; refresh JWT usa `auth.jwt.connection`. |
 | `cache:migrate` | `DB_CACHE_TABLE` y `DB_CACHE_LOCK_TABLE`. | `DB_CACHE_CONNECTION`. |
 | `queue:migrate` | `QUEUE_TABLE` de cada cola SQL y la tabla compartida `QUEUE_FAILED_TABLE`. | `QUEUE_DB_CONNECTION` y `QUEUE_FAILED_DB_CONNECTION`. Las colas SQL adicionales usan sus propias conexiones. |
 | `schedule:migrate` | `DB_TASK_TABLE`. | `DB_TASK_CONNECTION`. |
@@ -105,6 +105,6 @@ Estos comandos funcionan incluso con un driver de memoria, de archivos o síncro
 
 Los comandos del framework carecen de opción `--database`. Se pueden volver a ejecutar y conservan los datos existentes. Crean las tablas que faltan y dejan los cambios de estructura de las tablas existentes para las migraciones de aplicación. Una operación correcta devuelve código de salida 0 y un error de conexión o de creación de esquema devuelve 1. Se aplican las restricciones del motor.
 
-`auth:migrate` crea `permissions`, `roles`, `model_has_permissions`, `model_has_roles` y `role_has_permissions`, además de las tablas configuradas de tokens y recuperación de contraseñas. Las tablas de credenciales deben tener nombres distintos entre sí y de los nombres de autorización, sin distinguir mayúsculas. Gestiona en la aplicación las tablas de identidad, roles, permisos, asignaciones, políticas y datos de administradores. En una base nueva cuyos seeders usan tablas de autenticación, ejecuta `python -B reactor migrate`, luego `python -B reactor auth:migrate` y después `python -B reactor seed`. Al actualizar una aplicación, conserva los archivos de las migraciones antiguas ya aplicadas para poder revertirlas.
+`auth:migrate` crea `permissions`, `roles`, `model_has_permissions`, `model_has_roles` y `role_has_permissions`, además de las tablas configuradas de tokens y recuperación de contraseñas. Las tablas de credenciales deben tener nombres distintos entre sí y de los nombres de autorización, sin distinguir mayúsculas. Gestiona en la aplicación las tablas de identidad, roles, permisos, asignaciones, políticas y datos de administradores. En una base nueva cuyos seeders usan tablas de autenticación, ejecuta `orionis migrate`, luego `orionis auth:migrate` y después `orionis seed`. Al actualizar una aplicación, conserva los archivos de las migraciones antiguas ya aplicadas para poder revertirlas.
 
 [Índice del módulo](README.md) · [English](../en/migrations-and-seeders.md)

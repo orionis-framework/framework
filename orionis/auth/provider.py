@@ -1,4 +1,4 @@
-"""Service provider wiring the authentication module."""
+"""Register authentication services and bind the Auth facade."""
 
 from orionis.auth.authorization.authorizer import Authorizer
 from orionis.auth.authorization.registrar import PermissionRegistrar
@@ -11,8 +11,12 @@ from orionis.auth.contracts.manager import IAuthManager
 from orionis.auth.contracts.permission_repository import IPermissionRepository
 from orionis.auth.contracts.session_guard import ISessionGuard
 from orionis.auth.contracts.token_repository import IAccessTokenRepository
+from orionis.auth.contracts.jwt_tokens import IJwtTokenService
 from orionis.auth.guards.session_guard import SessionGuard
 from orionis.auth.guards.token_guard import TokenGuard
+from orionis.auth.guards.jwt_guard import JwtGuard
+from orionis.auth.jwt.codec import JwtCodec
+from orionis.auth.jwt.service import JwtTokenService
 from orionis.auth.identity.provider import ModelIdentityProvider
 from orionis.auth.manager import AuthManager
 from orionis.auth.tokens.repository import AccessTokenRepository
@@ -22,28 +26,23 @@ from orionis.support.facades.auth import Auth as AuthFacade
 
 class AuthProvider(ServiceProvider):
     """
-    Service provider wiring the authentication module.
+    Register authentication collaborators and initialize the Auth facade eagerly.
 
-    The provider is deliberately eager: ``Auth.user()``, ``Auth.check()``
-    and ``Auth.guest()`` are synchronous and are called from templates and
-    controllers without ``await``. A deferred provider would leave the
-    facade unpinned, and the first access would return a dispatcher
-    instead of the manager.
+    Pinning the facade during boot makes synchronous identity lookups available
+    to controllers and templates.
     """
 
     def register(self) -> None:
         """
-        Bind stateless services and the request-scoped authentication context.
+        Bind shared authentication services and the request-scoped identity context.
 
-        Guards, repositories and the authorizer hold no per request
-        state, so a single shared instance is safe. Everything that
-        belongs to a request lives in the authentication context, which
-        the HTTP kernel scopes with ``contextvars``.
+        Register the JWT services for lazy resolution alongside the session and
+        personal token guards. Only an enabled profile loads JWT verification keys.
 
         Returns
         -------
         None
-            No return value.
+            Register service factories with the application container.
         """
         # Identity resolution and password verification.
         self.app.scoped(IAuthenticationContext, AuthenticationContext)
@@ -58,17 +57,30 @@ class AuthProvider(ServiceProvider):
         self.app.singleton(IAccessTokenRepository, AccessTokenRepository)
         self.app.singleton(ISessionGuard, SessionGuard)
         self.app.singleton(TokenGuard, TokenGuard)
+        self.app.singleton(JwtCodec, JwtCodec)
+        self.app.singleton(JwtGuard, JwtGuard)
+        self.app.singleton(IJwtTokenService, JwtTokenService)
 
         # Public entry point backing the ``Auth`` facade.
         self.app.singleton(IAuthManager, AuthManager)
 
     async def boot(self) -> None:
         """
-        Pin the Auth facade once every service is registered.
+        Register the enabled JWT guard with the native manager and pin the Auth facade.
 
         Returns
         -------
         None
-            No return value.
+            Make the configured authentication manager available to the facade.
+
+        Raises
+        ------
+        orionis.auth.AuthConfigurationException
+            If JWT key material is invalid or another guard already owns its name.
         """
+        if self.app.config("auth.jwt.enabled"):
+            jwt_guard = await self.app.make(JwtGuard)
+            manager = await self.app.make(IAuthManager)
+            if isinstance(manager, AuthManager):
+                manager.registerGuard(jwt_guard)
         await AuthFacade.pin()

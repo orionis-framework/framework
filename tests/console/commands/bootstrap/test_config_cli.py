@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Use explicit process arguments or locally constructed execution fixtures.
+"""Exercise bootstrap config CLI."""
+
 import base64
 import hashlib
 import json
@@ -21,7 +23,7 @@ import sys
 from io import BytesIO
 from unittest.mock import patch
 
-entry, reactor, fixtures, *arguments = sys.argv[1:]
+entry, fixtures, *arguments = sys.argv[1:]
 responses = json.loads(fixtures)
 
 class Response(BytesIO):
@@ -31,12 +33,11 @@ def request(resource, *, timeout):
     return Response(base64.b64decode(responses[resource.full_url]))
 
 with patch("orionis.console.commands.bootstrap._config.urlopen", request):
+    sys.argv = ["orionis", *arguments]
     if entry == "console":
-        sys.argv = ["orionis", *arguments]
         from orionis.console.cli import main
         raise SystemExit(main())
-    sys.argv = [reactor, *arguments]
-    runpy.run_path(reactor, run_name="__main__")
+    runpy.run_module("orionis.console.cli", run_name="__main__")
 """
 
 
@@ -64,8 +65,6 @@ class TestBootstrapConfigCli(unittest.TestCase):
             "app.create()\n",
             encoding="utf-8",
         )
-        self.reactor = self.root / "reactor"
-        self.reactor.write_bytes((_ROOT / "reactor").read_bytes())
 
     def _run(
         self,
@@ -79,7 +78,7 @@ class TestBootstrapConfigCli(unittest.TestCase):
         Parameters
         ----------
         entry : str
-            Either the installed console-script entry point or the Reactor file.
+            Select the console script or the Python module entry point.
         files : dict[str, bytes]
             Remote configuration paths and their exact advertised contents.
         *arguments : str
@@ -117,7 +116,6 @@ class TestBootstrapConfigCli(unittest.TestCase):
                 "-c",
                 _DRIVER,
                 entry,
-                str(self.reactor),
                 json.dumps(responses),
                 *arguments,
             ],
@@ -145,7 +143,7 @@ class TestBootstrapConfigCli(unittest.TestCase):
         None
             Assert help succeeds and leaves configuration resources absent.
         """
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result = self._run(entry, {}, "bootstrap:config", "--help")
 
@@ -179,7 +177,7 @@ class TestBootstrapConfigCli(unittest.TestCase):
         destination.write_bytes(b"# Local configuration customizations\n")
         original = destination.read_bytes(), destination.stat().st_mtime_ns
 
-        repeated = self._run("reactor", files, "bootstrap:config", "future")
+        repeated = self._run("module", files, "bootstrap:config", "future")
 
         self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
         self.assertIn("EXISTS", repeated.stdout)
@@ -200,7 +198,7 @@ class TestBootstrapConfigCli(unittest.TestCase):
             "config/app.py": b"# Application configuration\n",
             "config/future.py": b"# Future configuration\n",
         }
-        for entry in ("console", "reactor"):
+        for entry in ("console", "module"):
             with self.subTest(entry=entry):
                 result = self._run(entry, files, "bootstrap:config", "missing")
 

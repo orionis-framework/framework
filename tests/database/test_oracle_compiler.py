@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 
 
 class TestOracleCompiler(TestCase):
+    """Test oracle compiler."""
+
     def definition(
         self,
         value: ColumnDefinition | None = None,

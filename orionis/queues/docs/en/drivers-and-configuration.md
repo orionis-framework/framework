@@ -76,7 +76,7 @@ If concurrent schema creation or failed-job insertion fails, recovery checks whe
 Create queue storage before dispatching jobs or starting workers:
 
 ```shell
-python reactor queue:migrate
+orionis queue:migrate
 ```
 
 The command creates missing jobs tables for **every** configured `database` queue connection and the central failed-job table, even when the default queue connection is `sync` or `redis`. It respects configured SQL connections, table names, and database prefixes, without connecting to Redis.

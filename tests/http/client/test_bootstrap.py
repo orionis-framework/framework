@@ -292,7 +292,12 @@ class LocalHttp(HttpClientConfig):
                 self.assertNotIn("SECRET_EXAMPLE", str(error.exception))
 
     def testHttpOriginsAndProfilePathsSurviveConfigurationDiscovery(self) -> None:
-        """Normalize default ports and preserve the service path of a named client."""
+        """Normalize default ports and preserve the service path of a named client.
+
+        Returns
+        -------
+        None
+        """
         for policy in (HttpClientConfig, BootstrapHttpClient):
             with self.subTest(policy=policy.__name__):
                 service = "http://192.0.2.10/swm-api-net2"

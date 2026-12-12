@@ -1,0 +1,1485 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.auth.jwt.service.html" class="internal-link" title="This module">service</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1423"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId1423">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.service._Family.html" class="internal-link" title="orionis.auth.jwt.service._Family">_<wbr></wbr>Family</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#expires_at" class="internal-link" title="orionis.auth.jwt.service._Family.expires_at">expires<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#id" class="internal-link" title="orionis.auth.jwt.service._Family.id">id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#idle_expires_at" class="internal-link" title="orionis.auth.jwt.service._Family.idle_expires_at">idle<wbr></wbr>_expires<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#owner_id" class="internal-link" title="orionis.auth.jwt.service._Family.owner_id">owner<wbr></wbr>_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#owner_type" class="internal-link" title="orionis.auth.jwt.service._Family.owner_type">owner<wbr></wbr>_type</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#password_fingerprint" class="internal-link" title="orionis.auth.jwt.service._Family.password_fingerprint">password<wbr></wbr>_fingerprint</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#revoked_at" class="internal-link" title="orionis.auth.jwt.service._Family.revoked_at">revoked<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#scope" class="internal-link" title="orionis.auth.jwt.service._Family.scope">scope</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html#subject" class="internal-link" title="orionis.auth.jwt.service._Family.subject">subject</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1424"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId1424">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.service._Refresh.html" class="internal-link" title="orionis.auth.jwt.service._Refresh">_<wbr></wbr>Refresh</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html#expires_at" class="internal-link" title="orionis.auth.jwt.service._Refresh.expires_at">expires<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html#family_id" class="internal-link" title="orionis.auth.jwt.service._Refresh.family_id">family<wbr></wbr>_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html#generation" class="internal-link" title="orionis.auth.jwt.service._Refresh.generation">generation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html#id" class="internal-link" title="orionis.auth.jwt.service._Refresh.id">id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html#used_at" class="internal-link" title="orionis.auth.jwt.service._Refresh.used_at">used<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1425"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId1425">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.service.JwtTokenService.html" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService"><wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__init__" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_credentialTransaction" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._credentialTransaction">_credential<wbr></wbr>Transaction</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_enabled" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._enabled">_enabled</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_families" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._families">_families</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_findRefresh" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._findRefresh">_find<wbr></wbr>Refresh</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_identity" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._identity">_identity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_rotate" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._rotate">_rotate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#_tokens" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService._tokens">_tokens</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#issue" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.issue">issue</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#purgeExpired" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.purgeExpired">purge<wbr></wbr>Expired</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#refresh" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.refresh">refresh</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#revokeAllFor" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.revokeAllFor">revoke<wbr></wbr>All<wbr></wbr>For</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#revokeFamily" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.revokeFamily">revoke<wbr></wbr>Family</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__authorizer" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__authorizer">__authorizer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__codec" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__codec">__codec</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__connection_name" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__connection_name">__connection<wbr></wbr>_name</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__db" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__db">__db</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__family_table" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__family_table">__family<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__identities" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__identities">__identities</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__manager" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__manager">__manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__profile" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__profile">__profile</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__settings" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__settings">__settings</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html#__token_table" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService.__token_table">__token<wbr></wbr>_table</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_identity" class="internal-link" title="orionis.auth.jwt.service._matches_identity">_matches<wbr></wbr>_identity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_read_record" class="internal-link" title="orionis.auth.jwt.service._read_record">_read<wbr></wbr>_record</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_CLEANUP_BATCH" class="internal-link" title="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">_MAX<wbr></wbr>_CLEANUP<wbr></wbr>_BATCH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_UNAUTHENTICATED" class="internal-link" title="orionis.auth.jwt.service._UNAUTHENTICATED">_UNAUTHENTICATED</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.auth.jwt.html" class="internal-link" title="The parent of this module">jwt</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1426"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId1426">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.codec.html" class="internal-link" title="orionis.auth.jwt.codec">codec</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.JwtClaims.html" class="internal-link" title="orionis.auth.jwt.codec.JwtClaims"><wbr></wbr>Jwt<wbr></wbr>Claims</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.JwtCodec.html" class="internal-link" title="orionis.auth.jwt.codec.JwtCodec"><wbr></wbr>Jwt<wbr></wbr>Codec</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_base64url" class="internal-link" title="orionis.auth.jwt.codec._base64url">_base64url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_decode_header" class="internal-link" title="orionis.auth.jwt.codec._decode_header">_decode<wbr></wbr>_header</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_integer" class="internal-link" title="orionis.auth.jwt.codec._integer">_integer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_parse_object" class="internal-link" title="orionis.auth.jwt.codec._parse_object">_parse<wbr></wbr>_object</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_reject_constant" class="internal-link" title="orionis.auth.jwt.codec._reject_constant">_reject<wbr></wbr>_constant</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_string" class="internal-link" title="orionis.auth.jwt.codec._string">_string</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_unique_object" class="internal-link" title="orionis.auth.jwt.codec._unique_object">_unique<wbr></wbr>_object</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#random_identifier" class="internal-link" title="orionis.auth.jwt.codec.random_identifier">random<wbr></wbr>_identifier</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#timestamp" class="internal-link" title="orionis.auth.jwt.codec.timestamp">timestamp</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#validate_identifier" class="internal-link" title="orionis.auth.jwt.codec.validate_identifier">validate<wbr></wbr>_identifier</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_CLAIMS" class="internal-link" title="orionis.auth.jwt.codec._CLAIMS">_CLAIMS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MAX_HEADER_BYTES" class="internal-link" title="orionis.auth.jwt.codec._MAX_HEADER_BYTES">_MAX<wbr></wbr>_HEADER<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MAX_PAYLOAD_BYTES" class="internal-link" title="orionis.auth.jwt.codec._MAX_PAYLOAD_BYTES">_MAX<wbr></wbr>_PAYLOAD<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MAX_SCOPES" class="internal-link" title="orionis.auth.jwt.codec._MAX_SCOPES">_MAX<wbr></wbr>_SCOPES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MAX_STRING_LENGTH" class="internal-link" title="orionis.auth.jwt.codec._MAX_STRING_LENGTH">_MAX<wbr></wbr>_STRING<wbr></wbr>_LENGTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MAX_TOKEN_LENGTH" class="internal-link" title="orionis.auth.jwt.codec._MAX_TOKEN_LENGTH">_MAX<wbr></wbr>_TOKEN<wbr></wbr>_LENGTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.codec.html#_MIN_RSA_BITS" class="internal-link" title="orionis.auth.jwt.codec._MIN_RSA_BITS">_MIN<wbr></wbr>_RSA<wbr></wbr>_BITS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1427"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.service.html" class="internal-link" title="orionis.auth.jwt.service">service</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Family.html" class="internal-link" title="orionis.auth.jwt.service._Family">_<wbr></wbr>Family</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service._Refresh.html" class="internal-link" title="orionis.auth.jwt.service._Refresh">_<wbr></wbr>Refresh</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.service.JwtTokenService.html" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService"><wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_identity" class="internal-link" title="orionis.auth.jwt.service._matches_identity">_matches<wbr></wbr>_identity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_read_record" class="internal-link" title="orionis.auth.jwt.service._read_record">_read<wbr></wbr>_record</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_CLEANUP_BATCH" class="internal-link" title="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">_MAX<wbr></wbr>_CLEANUP<wbr></wbr>_BATCH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_UNAUTHENTICATED" class="internal-link" title="orionis.auth.jwt.service._UNAUTHENTICATED">_UNAUTHENTICATED</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId1428"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId1428">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.auth.jwt.storage.html" class="internal-link" title="orionis.auth.jwt.storage">storage</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.storage.html#binding_digest" class="internal-link" title="orionis.auth.jwt.storage.binding_digest">binding<wbr></wbr>_digest</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.storage.html#build_jwt_tables" class="internal-link" title="orionis.auth.jwt.storage.build_jwt_tables">build<wbr></wbr>_jwt<wbr></wbr>_tables</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.storage.html#revoke_refresh_families" class="internal-link" title="orionis.auth.jwt.storage.revoke_refresh_families">revoke<wbr></wbr>_refresh<wbr></wbr>_families</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.storage.html#storage_errors" class="internal-link" title="orionis.auth.jwt.storage.storage_errors">storage<wbr></wbr>_errors</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.auth.jwt.storage.html#_IDENTIFIER_STORAGE_LENGTH" class="internal-link" title="orionis.auth.jwt.storage._IDENTIFIER_STORAGE_LENGTH">_IDENTIFIER<wbr></wbr>_STORAGE<wbr></wbr>_LENGTH</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.auth.html" class="internal-link" title="orionis.auth">auth</a></code><wbr></wbr>.<code><a href="orionis.auth.jwt.html" class="internal-link" title="orionis.auth.jwt">jwt</a></code><wbr></wbr>.<code><a href="orionis.auth.jwt.service.html" class="internal-link" title="orionis.auth.jwt.service">service</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/jwt/service.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Manage revocable refresh families without storing or looking up access JWTs.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id68">
+  
+  
+  <tr class="class">
+    
+    <td>Class</td>
+    <td><code><a href="orionis.auth.jwt.service._Family.html" class="internal-link" title="orionis.auth.jwt.service._Family">_<wbr></wbr>Family</a></code></td>
+    <td>Validate the persisted grant before using it to mint another token.</td>
+  </tr><tr class="class">
+    
+    <td>Class</td>
+    <td><code><a href="orionis.auth.jwt.service._Refresh.html" class="internal-link" title="orionis.auth.jwt.service._Refresh">_<wbr></wbr>Refresh</a></code></td>
+    <td>Validate the persisted single-use refresh record.</td>
+  </tr><tr class="class">
+    
+    <td>Class</td>
+    <td><code><a href="orionis.auth.jwt.service.JwtTokenService.html" class="internal-link" title="orionis.auth.jwt.service.JwtTokenService"><wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service</a></code></td>
+    <td>Coordinate issuance, rotation and replay invalidation on one SQL connection.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_identity" class="internal-link" title="orionis.auth.jwt.service._matches_identity">_matches<wbr></wbr>_identity</a></code></td>
+    <td>Check current eligibility and both identity bindings for a grant.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_read_record" class="internal-link" title="orionis.auth.jwt.service._read_record">_read<wbr></wbr>_record</a></code></td>
+    <td>Read required, typed columns from one refresh storage row.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_MAX_CLEANUP_BATCH" class="internal-link" title="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">_MAX<wbr></wbr>_CLEANUP<wbr></wbr>_BATCH</a></code></td>
+    <td>Limit the number of families deleted in a maintenance transaction.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_UNAUTHENTICATED" class="internal-link" title="orionis.auth.jwt.service._UNAUTHENTICATED">_UNAUTHENTICATED</a></code></td>
+    <td>Describe the absence of a current authenticated identity.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+  
+  
+  <a name="orionis.auth.jwt.service._matches_identity">
+    
+  </a>
+  <a name="_matches_identity">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_identity</span><span class="function-signature long-signature">(<span class="rst-sig-param">identity: <code>IAuthenticatable | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">subject: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-param">fingerprint: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/jwt/service.py#L119">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_identity" title="orionis.auth.jwt.service._matches_identity">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check current eligibility and both identity bindings for a grant.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">identity:</span><code><a href="orionis.auth.contracts.IAuthenticatable.html" class="internal-link">orionis.auth.contracts.IAuthenticatable</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Result of the provider lookup, including any active model scopes.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">subject:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Exact authentication identifier persisted in the credential.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">owner:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Authorization type and identifier attached to the family.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fingerprint:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Digest of the password hash at the time the grant was established.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the current identity may use this grant.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.auth.jwt.service._read_record">
+    
+  </a>
+  <a name="_read_record">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_read_record</span><span class="function-signature">(<span class="rst-sig-param">row: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">record: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>T]</code></span>) -&gt; <code>T</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/jwt/service.py#L89">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_read_record" title="orionis.auth.jwt.service._read_record">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Read required, typed columns from one refresh storage row.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">row:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Raw family or token row from the configured database.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Projection declaring the columns needed by this operation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Instance of the requested record type with its stored fields validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.auth.JwtStorageException.html" class="internal-link">orionis.auth.JwtStorageException</a></code></td><td>If a required column is missing or contains an invalid value.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">
+    
+  </a>
+  <a name="_MAX_CLEANUP_BATCH">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_MAX_CLEANUP_BATCH</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/jwt/service.py#L47">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_CLEANUP_BATCH" title="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Limit the number of families deleted in a maintenance transaction.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>1000</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.auth.jwt.service._UNAUTHENTICATED">
+    
+  </a>
+  <a name="_UNAUTHENTICATED">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_UNAUTHENTICATED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/jwt/service.py#L44">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_UNAUTHENTICATED" title="orionis.auth.jwt.service._UNAUTHENTICATED">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Describe the absence of a current authenticated identity.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">Unauthenticated.</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

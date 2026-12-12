@@ -15,7 +15,7 @@ from orionis.test import TestCase
 
 
 class _StubApp:
-    """Application double capturing every binding it receives."""
+    """Provide an application double capturing every binding it receives."""
 
     __slots__ = ("singletons",)
 
@@ -48,7 +48,7 @@ class _StubApp:
 
 
 class _StubCryptFacade:
-    """Facade double counting how many times it was pinned."""
+    """Provide a facade double counting how many times it was pinned."""
 
     __slots__ = ("pinned",)
 

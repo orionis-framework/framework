@@ -1,6 +1,8 @@
 # ruff: noqa: PLC0415, PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep runtime reflection annotations and intentionally deferred imports.
+"""Exercise ``orionis.http.sse``."""
+
 import asyncio
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
@@ -121,6 +123,11 @@ class _ClosingEvents(_AsyncEvents):
     async def aclose(self) -> None:
         """Hold cleanup open until the test releases it.
 
+        Returns
+        -------
+        None
+
+
         Raises
         ------
         Exception
@@ -135,6 +142,8 @@ class _ClosingEvents(_AsyncEvents):
 
 
 class TestServerSentEvent(TestCase):
+    """Test ``ServerSentEvent``."""
+
     def testEncodesIndividualFields(self) -> None:
         """Encode each field with exact LF framing and no implicit payload.
 
@@ -321,6 +330,8 @@ class TestServerSentEvent(TestCase):
 
 
 class TestEventStreamResponse(TestCase):
+    """Test ``EventStreamResponse``."""
+
     async def asyncSetUp(self) -> None:
         """Capture unexpected event-loop errors during stream lifecycle tests.
 
@@ -620,6 +631,8 @@ class TestEventStreamResponse(TestCase):
         source = _AsyncEvents()
 
         class Events:
+            """Return a separate iterator from the SSE event source."""
+
             __slots__ = ()
 
             def __aiter__(self) -> _AsyncEvents:
@@ -753,6 +766,8 @@ class TestEventStreamResponse(TestCase):
 
 
 class TestEventStreamFactory(TestCase):
+    """Test event stream factory."""
+
     async def testFactoryForwardsArgumentsAndDefersBackground(self) -> None:
         """Use the public factory with the existing response options.
 

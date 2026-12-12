@@ -28,7 +28,12 @@ class TestArtifactRegressions(TestCase):
     """Validate artifact behavior using only disposable directories."""
 
     def testRejectsMalformedEnvelopeAndRebuilds(self) -> None:
-        """Treat valid JSON with invalid artifact structure as a cache miss."""
+        """Treat valid JSON with invalid artifact structure as a cache miss.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             cache = FileBasedCache(root, "artifact")
@@ -45,7 +50,12 @@ class TestArtifactRegressions(TestCase):
             self.assertIsNone(cache.get())
 
     def testRejectsNamesOutsideCacheDirectory(self) -> None:
-        """Reject traversal and path components before creating any directory."""
+        """Reject traversal and path components before creating any directory.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory) / "cache"
             for name in (
@@ -63,7 +73,12 @@ class TestArtifactRegressions(TestCase):
                     self.assertFalse(root.exists())
 
     def testRelativeDirectoryRetainsItsConstructionLocation(self) -> None:
-        """Keep the selected cache directory stable after a cwd change."""
+        """Keep the selected cache directory stable after a cwd change.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "first").mkdir()
@@ -77,7 +92,12 @@ class TestArtifactRegressions(TestCase):
             self.assertFalse((root / "second" / "cache").exists())
 
     def testFingerprintsSourceBeforeUnixEpoch(self) -> None:
-        """Hash a real source file whose modification time predates 1970."""
+        """Hash a real source file whose modification time predates 1970.
+
+        Returns
+        -------
+        None
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source.py"
@@ -89,7 +109,12 @@ class TestArtifactRegressions(TestCase):
             self.assertEqual(cache.get(), {"value": 1})
 
     def testRoundTripsNestedTypesAndTypedEnumValues(self) -> None:
-        """Resolve nested classes and recursively decode enum values."""
+        """Resolve nested classes and recursively decode enum values.
+
+        Returns
+        -------
+        None
+        """
         for value in (_ArtifactTypes.Payload, _ArtifactTypes.Kind.BINARY):
             with self.subTest(value=value):
                 self.assertIs(Serializer.loads(Serializer.dumps(value)), value)

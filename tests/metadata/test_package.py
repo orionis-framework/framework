@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.metadata``."""
+
 from orionis import metadata
 from orionis.metadata import framework
 from orionis.test import TestCase

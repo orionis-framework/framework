@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise hashing config."""
+
 from orionis.foundation.config.hashing.entities.argon2 import Argon2
 from orionis.foundation.config.hashing.entities.bcrypt import Bcrypt
 from orionis.foundation.config.hashing.entities.hashing import Hashing
@@ -15,6 +17,8 @@ from orionis.test import TestCase
 
 
 class TestHashingDrivers(TestCase):
+    """Test hashing drivers."""
+
     def testOnlyPasswordHashingAlgorithmsAreSupported(self) -> None:
         """Offer password hashing algorithms exclusively.
 
@@ -33,6 +37,8 @@ class TestHashingDrivers(TestCase):
 
 
 class TestHashingEntity(TestCase):
+    """Test hashing entity."""
+
     def testDefaultDriverIsArgon2(self) -> None:
         """Select Argon2id for new installations.
 
@@ -116,6 +122,8 @@ class TestHashingEntity(TestCase):
 
 
 class TestArgon2Entity(TestCase):
+    """Test argon2 entity."""
+
     def testDefaultsFollowRecommendedCosts(self) -> None:
         """Declare the cost parameters recommended for interactive logins.
 
@@ -175,6 +183,8 @@ class TestArgon2Entity(TestCase):
 
 
 class TestBcryptEntity(TestCase):
+    """Test bcrypt entity."""
+
     def testDefaultRoundsMatchTheDriverConstant(self) -> None:
         """Declare twelve rounds as the default cost factor.
 

@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run fixed import probes with the active interpreter, without a shell.
+"""Exercise ``orionis.mail.types``."""
+
 import subprocess
 import sys
 import typing
@@ -24,6 +26,8 @@ from orionis.test import TestCase
 
 
 class TestMailTypes(TestCase):
+    """Test ``mail_types``."""
+
     def testPublishesEveryDocumentedAlias(self) -> None:
         """Expose the four aliases used across the public mail surface.
 

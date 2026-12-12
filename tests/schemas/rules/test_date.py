@@ -1,5 +1,7 @@
 # ruff: noqa: DTZ001, PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``date``."""
+
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -186,6 +188,8 @@ class TestAfter(TestCase):
 
 
 class TestAfterOrEqual(TestCase):
+    """Test ``AfterOrEqual``."""
+
     async def testEqualMomentPasses(self) -> None:
         """Return True when the value equals the referenced moment.
 
@@ -236,6 +240,8 @@ class TestAfterOrEqual(TestCase):
 
 
 class TestBefore(TestCase):
+    """Test ``Before``."""
+
     async def testEarlierMomentPasses(self) -> None:
         """Return True when the value comes before the referenced moment.
 
@@ -305,6 +311,8 @@ class TestBefore(TestCase):
 
 
 class TestBeforeOrEqual(TestCase):
+    """Test ``BeforeOrEqual``."""
+
     async def testEqualMomentPasses(self) -> None:
         """Return True when the value equals the referenced moment.
 
@@ -357,6 +365,8 @@ class TestBeforeOrEqual(TestCase):
 
 
 class TestDateFormat(TestCase):
+    """Test ``DateFormat``."""
+
     async def testMatchingFormatPasses(self) -> None:
         """Return True when the value matches the configured format.
 

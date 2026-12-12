@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, S603
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Run a controlled Python child process with the inherited isolation guard.
+"""Exercise PostgreSQL optional dependency."""
+
 import subprocess
 import sys
 from pathlib import Path

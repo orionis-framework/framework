@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.entities.attachment``."""
+
 from dataclasses import FrozenInstanceError
 from orionis.mail.entities.attachment import Attachment
 from orionis.mail.exceptions import MailAttachmentException
@@ -7,6 +9,8 @@ from orionis.test import TestCase
 
 
 class TestAttachment(TestCase):
+    """Verify calls to ``Attachment.fromStorage()``."""
+
     def testDeclarationNormalizesPathAndMimeType(self) -> None:
         """Normalize the logical path and lowercase an explicit MIME type.
 

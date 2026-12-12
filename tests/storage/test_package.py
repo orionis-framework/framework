@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the public exports of ``orionis.storage``."""
+
 import io
 from datetime import datetime
 from typing import get_type_hints
@@ -72,8 +74,15 @@ _SLOTTED_CLASSES: tuple[type, ...] = (
 
 
 class TestStoragePackage(TestCase):
+    """Check the package's exported names and object identities."""
+
     def testMetadataAndDriverAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve file metadata and the public driver signatures at runtime."""
+        """Resolve file metadata and the public driver signatures at runtime.
+
+        Returns
+        -------
+        None
+        """
         with self.subTest(target="FileInfo"):
             self.assertIs(get_type_hints(FileInfo)["lastModified"], datetime)
         for name, method in vars(IStorageDriver).items():
@@ -112,6 +121,8 @@ class TestStoragePackage(TestCase):
 
 
 class TestStorageSlots(TestCase):
+    """Test storage slots."""
+
     def testContractsDeclareEmptySlots(self) -> None:
         """Declare an empty ``__slots__`` on every storage contract.
 
@@ -131,6 +142,10 @@ class TestStorageSlots(TestCase):
 
         Inspect the resulting layout without constructing cloud clients or
         requiring each ancestor to repeat a particular slots declaration.
+
+        Returns
+        -------
+        None
         """
         for klass in _SLOTTED_CLASSES:
             with self.subTest(klass=klass.__name__):

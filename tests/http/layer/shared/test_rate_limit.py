@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.http.layer.shared.rate_limit``."""
+
 from redis.exceptions import ConnectionError as RedisConnectionError
 from orionis.foundation.config.http import HTTP
 from orionis.foundation.enums.lifespan import Lifespan

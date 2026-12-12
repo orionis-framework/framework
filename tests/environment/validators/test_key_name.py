@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.environment.validators.key_name``."""
+
 from orionis.environment.validators import ValidateKeyName as PackageValidateKeyName
 from orionis.environment.validators.key_name import ValidateKeyName
 from orionis.test import TestCase
@@ -10,6 +12,8 @@ from orionis.test import TestCase
 
 
 class TestValidateKeyNameAcceptedNames(TestCase):
+    """Test validate key name accepted names."""
+
     def testAcceptsEveryValidNamingShape(self) -> None:
         """Accept every documented shape of a valid variable name.
 
@@ -67,6 +71,8 @@ class TestValidateKeyNameAcceptedNames(TestCase):
 
 
 class TestValidateKeyNameRejectedTypes(TestCase):
+    """Test validate key name rejected types."""
+
     def testRejectsEveryNonStringInput(self) -> None:
         """Raise TypeError for every non-string input.
 
@@ -104,6 +110,8 @@ class TestValidateKeyNameRejectedTypes(TestCase):
 
 
 class TestValidateKeyNameRejectedNames(TestCase):
+    """Test validate key name rejected names."""
+
     def testRejectsEveryNameOutsideThePattern(self) -> None:
         """Raise ValueError for every name outside the allowed pattern.
 
@@ -155,6 +163,8 @@ class TestValidateKeyNameRejectedNames(TestCase):
 
 
 class TestValidateKeyNameCaching(TestCase):
+    """Test validate key name caching."""
+
     def testReusesTheCachedResultForRepeatedNames(self) -> None:
         """Serve repeated validations from the memoisation cache.
 

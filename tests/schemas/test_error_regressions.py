@@ -58,7 +58,12 @@ class _AmbiguousParent(Schema):
 
 
 def _cached_nested_types() -> tuple:
-    """Return weak references after populating real parser caches for local types."""
+    """Return weak references after populating real parser caches for local types.
+
+    Returns
+    -------
+    tuple
+    """
     leaf = msgspec.defstruct("_TransientLeaf", [("value", int)])
     leaf.__orionis_constraints__ = {}
     parent = msgspec.defstruct("_TransientParent", [("child", leaf)])
@@ -67,7 +72,12 @@ def _cached_nested_types() -> tuple:
 
 
 def _cached_recursive_type() -> tuple:
-    """Return a weak reference after caching a field that refers to its own type."""
+    """Return a weak reference after caching a field that refers to its own type.
+
+    Returns
+    -------
+    tuple
+    """
 
     class Recursive(msgspec.Struct):
         """Retain a legitimate self-referential field annotation."""
@@ -82,7 +92,12 @@ class TestErrorRegressions(TestCase):
     """Exercise real failure construction and msgspec conversion diagnostics."""
 
     def testFailureCollectionAcceptsTheDeclaredSequenceContract(self) -> None:
-        """Collect an arbitrary sequence while preserving failure identity and order."""
+        """Collect an arbitrary sequence while preserving failure identity and order.
+
+        Returns
+        -------
+        None
+        """
         first = ValidationFailure("name", "type", "Invalid name.")
         second = ValidationFailure("name", "custom", "Rejected name.")
         exception = ValidationException(UserList([first, second]))
@@ -97,7 +112,12 @@ class TestErrorRegressions(TestCase):
         )
 
     def testExplicitEmptySummaryDoesNotReplaceFieldErrors(self) -> None:
-        """Keep an explicitly empty summary independently of its field details."""
+        """Keep an explicitly empty summary independently of its field details.
+
+        Returns
+        -------
+        None
+        """
         failure = ValidationFailure("name", "type", "Invalid name.")
         exception = ValidationException(failure, message="")
         self.assertEqual(str(exception), "")
@@ -110,13 +130,23 @@ class TestErrorRegressions(TestCase):
         )
 
     def testExceptionConstructorAnnotationsResolve(self) -> None:
-        """Resolve the declared failure collection without caller namespaces."""
+        """Resolve the declared failure collection without caller namespaces.
+
+        Returns
+        -------
+        None
+        """
         annotations = get_type_hints(ValidationException.__init__)
         self.assertIn("failures", annotations)
         self.assertIs(annotations["return"], type(None))
 
     def testNativeNestedMissingFieldKeepsItsLeafAndRule(self) -> None:
-        """Append the missing leaf to the actual native parent path."""
+        """Append the missing leaf to the actual native parent path.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert({"child": {}}, type=_RequiredBranch)
         failure = ValidationErrorParser.parse(raised.exception, _RequiredBranch)
@@ -124,7 +154,12 @@ class TestErrorRegressions(TestCase):
         self.assertEqual(failure.rule, "missing")
 
     def testQuotedTextDoesNotChangeTheNativeFailureKind(self) -> None:
-        """Classify the native constraint instead of phrases inside its pattern."""
+        """Classify the native constraint instead of phrases inside its pattern.
+
+        Returns
+        -------
+        None
+        """
         for pattern in ("missing required field `code`", "of length >="):
             with self.subTest(pattern=pattern):
                 annotation = Annotated[str, msgspec.Meta(pattern=pattern)]
@@ -146,7 +181,12 @@ class TestErrorRegressions(TestCase):
         self.assertEqual(failure.message, str(raised.exception))
 
     def testEncodedPunctuationFieldKeepsItsOriginalName(self) -> None:
-        """Parse a native error for a valid encoded field without losing its name."""
+        """Parse a native error for a valid encoded field without losing its name.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert({"...": "invalid"}, type=_PunctuationField)
         failure = ValidationErrorParser.parse(raised.exception, _PunctuationField)
@@ -154,7 +194,12 @@ class TestErrorRegressions(TestCase):
         self.assertEqual(failure.rule, "type")
 
     async def testAmbiguousUnionPathDoesNotBorrowAnotherBranchesMessage(self) -> None:
-        """Preserve the native diagnostic when its path cannot identify a union tag."""
+        """Preserve the native diagnostic when its path cannot identify a union tag.
+
+        Returns
+        -------
+        None
+        """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert(
                 {"child": {"type": "second", "value": "invalid"}},
@@ -177,7 +222,12 @@ class TestErrorRegressions(TestCase):
         )
 
     def testParserCachesReleaseNestedAndRecursiveTypes(self) -> None:
-        """Release dynamic classes even when cached field types refer to themselves."""
+        """Release dynamic classes even when cached field types refer to themselves.
+
+        Returns
+        -------
+        None
+        """
         for factory in (_cached_nested_types, _cached_recursive_type):
             with self.subTest(factory=factory.__name__):
                 references = factory()
@@ -186,7 +236,12 @@ class TestErrorRegressions(TestCase):
                     self.assertIsNone(reference())
 
     def testCollectorPlansDoNotRetainEvictedSchemaClasses(self) -> None:
-        """Release collector metadata after the bounded rule cache evicts its owner."""
+        """Release collector metadata after the bounded rule cache evicts its owner.
+
+        Returns
+        -------
+        None
+        """
         with (
             patch.dict(rules_executor._PLAN_CACHE, clear=True),
             patch.object(rules_executor, "_PLAN_CACHE_MAX", 8),

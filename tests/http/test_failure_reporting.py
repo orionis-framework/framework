@@ -6,6 +6,12 @@ from __future__ import annotations
 import asyncio
 from threading import Event
 from types import SimpleNamespace
+from orionis.auth.exceptions import (
+    JwtAuthenticationException,
+    JwtRefreshException,
+    JwtRequestException,
+    JwtStorageException,
+)
 from orionis.failure.runtime import capture, operation
 from orionis.http.adapters.response.files import complete_file_read, open_file
 from orionis.http.adapters.response.asgi import ASGIResponseAdapter
@@ -48,19 +54,50 @@ class _ReportingApp:
     """Share one runtime between the application and a controlled kernel."""
 
     def __init__(self, original: object, app: Application) -> None:
-        """Retain controlled services and the active reporting runtime."""
+        """Retain controlled services and the active reporting runtime.
+
+        Parameters
+        ----------
+        original : object
+        app : Application
+            Application that owns the test services.
+
+        Returns
+        -------
+        None
+        """
         self.original = original
         self._failure_runtime = app._failure_runtime
 
     def __getattr__(self, name: str) -> object:
-        """Forward ordinary kernel service access to its fixture."""
+        """Forward ordinary kernel service access to its fixture.
+
+        Parameters
+        ----------
+        name : str
+            Name used to identify the requested resource.
+
+        Returns
+        -------
+        object
+        """
         return getattr(self.original, name)
 
 
 async def reporting_kernel(
     **kwargs: object,
 ) -> tuple[Application, KernelHTTP, RecordingHandler, object, object]:
-    """Wire the real application boundary around the existing kernel fixture."""
+    """Wire the real application boundary around the existing kernel fixture.
+
+    Parameters
+    ----------
+    **kwargs : object
+        Additional keyword arguments accepted by the fixture.
+
+    Returns
+    -------
+    tuple[Application, KernelHTTP, RecordingHandler, object, object]
+    """
     kernel, original, responses, catcher = await boot_kernel(**kwargs)
     app, handler = reporting_application()
     app._failure_runtime.activate(object())
@@ -71,6 +108,35 @@ async def reporting_kernel(
 
 
 class TestHttpFailureReporting(TestCase):
+    """Verify HTTP failure classification, reporting and response delivery."""
+
+    async def testJwtRejectionsAreExpectedAndStorageFailuresAreReported(self) -> None:
+        """Keep ordinary credential rejections distinct from an unavailable store.
+
+        Returns
+        -------
+        None
+            Check failure events and the set of exceptions sent to reporters.
+        """
+        for exception, expected in (
+            (JwtAuthenticationException("invalid"), True),
+            (JwtRefreshException("expired"), True),
+            (JwtRequestException("ambiguous"), True),
+            (JwtStorageException("unavailable"), False),
+        ):
+            with self.subTest(error=type(exception)):
+                app, kernel, handler, _, _ = await reporting_kernel()
+                with replace_attribute(
+                    type(kernel),
+                    "_KernelHTTP__requestLayer",
+                    _AsyncCall(side_effect=exception),
+                ):
+                    await app(make_asgi_scope("/api"), receive_empty, send_noop)
+                self.assertEqual(len(handler.events), 1)
+                self.assertIs(handler.events[0][0], exception)
+                self.assertEqual(handler.events[0][1].expected, expected)
+                self.assertEqual(handler.reports, [] if expected else [exception])
+
     async def testHandledOuterExceptionCannotHideLocalCleanupFailures(self) -> None:
         """Propagate owned cleanup errors even inside another caller's except block.
 
@@ -94,10 +160,9 @@ class TestHttpFailureReporting(TestCase):
                     error : Exception
                         Failure to propagate.
 
-                    Returns
-                    -------
-                    None
-                        No return value.
+                    Raises
+                    ------
+                    Exception
                     """
                     raise error
 
@@ -141,7 +206,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual([error for error, _ in handler.events], [failure])
 
     async def testBufferedSendFailureRetainsResponseStartedState(self) -> None:
-        """Observe transport failures without attempting a second response."""
+        """Observe transport failures without attempting a second response.
+
+        Returns
+        -------
+        None
+        """
         for fail_type, started in (
             ("http.response.start", False),
             ("http.response.body", True),
@@ -158,7 +228,19 @@ class TestHttpFailureReporting(TestCase):
                     fail_type: str = fail_type,
                     failure: OSError = failure,
                 ) -> None:
-                    """Fail at the selected transport event."""
+                    """Fail at the selected transport event.
+
+                    Parameters
+                    ----------
+                    event : dict
+                    events : list
+                    fail_type : str
+                    failure : OSError
+
+                    Returns
+                    -------
+                    None
+                    """
                     events.append(event)
                     if event["type"] == fail_type:
                         raise failure
@@ -181,7 +263,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual(len(events), 2 if started else 1)
 
     async def testWebSocketTranslationPreservesOriginalTransportFailure(self) -> None:
-        """Deliver originals once while preserving the disconnect control type."""
+        """Deliver originals once while preserving the disconnect control type.
+
+        Returns
+        -------
+        None
+        """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
                 app, handler = reporting_application()
@@ -207,7 +294,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual(handler.events[0][1].metadata["transport"], interface)
 
     async def testLocalValidationPreservesHttpResponseAndArrivesOnce(self) -> None:
-        """Observe local validation without changing redirect or API responses."""
+        """Observe local validation without changing redirect or API responses.
+
+        Returns
+        -------
+        None
+        """
         for path, status in (("/web-invalid", 302), ("/api-invalid", 422)):
             with self.subTest(path=path):
                 app, _, handler, _, _ = await reporting_kernel()
@@ -227,7 +319,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual(handler.reports, [])
 
     async def testPendingWebSocketCleanupPreservesFailureAndCancellation(self) -> None:
-        """Retain a pending handshake's primary failure when its rejection fails."""
+        """Retain a pending handshake's primary failure when its rejection fails.
+
+        Returns
+        -------
+        None
+        """
         for primary in (ValueError("handshake"), asyncio.CancelledError("caller")):
             with self.subTest(primary=type(primary)):
                 app, kernel, handler, _, _ = await reporting_kernel()
@@ -260,12 +357,27 @@ class TestHttpFailureReporting(TestCase):
     async def testPolicyBeforeFailureIsReportedWithoutAnActiveRequestScope(
         self,
     ) -> None:
-        """Report a pre-scope policy failure through the application boundary."""
+        """Report a pre-scope policy failure through the application boundary.
+
+        Returns
+        -------
+        None
+        """
         app, kernel, handler, _, _ = await reporting_kernel()
         failure = RuntimeError("before failed")
 
         def before(_adapter: object) -> None:
-            """Fail before the kernel opens its request scope."""
+            """Fail before the kernel opens its request scope.
+
+            Parameters
+            ----------
+            _adapter : object
+                Unused adapter required by the caller.
+
+            Raises
+            ------
+            BaseException
+            """
             raise failure
 
         kernel._KernelHTTP__endpoint_policies["/api"] = SimpleNamespace(before=before)
@@ -275,12 +387,26 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(handler.reports, [failure])
 
     async def testEndpointPolicyKeepsItsResponseAndOriginalFailure(self) -> None:
-        """Retain policy translation while delivering the original error once."""
+        """Retain policy translation while delivering the original error once.
+
+        Returns
+        -------
+        None
+        """
         app, kernel, handler, _, catcher = await reporting_kernel()
         expected = Response(content="policy", status_code=409)
 
         async def response_policy(response: Response) -> Response:
-            """Keep the response selected by the endpoint exception policy."""
+            """Keep the response selected by the endpoint exception policy.
+
+            Parameters
+            ----------
+            response : Response
+
+            Returns
+            -------
+            Response
+            """
             return response
 
         policy = SimpleNamespace(
@@ -299,7 +425,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(catcher.handled, [])
 
     async def testSendAndCleanupFailuresAreBothObservedWithoutResending(self) -> None:
-        """Preserve both incidents while attempting transport delivery once."""
+        """Preserve both incidents while attempting transport delivery once.
+
+        Returns
+        -------
+        None
+        """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
                 app, kernel, handler, _, _ = await reporting_kernel()
@@ -313,7 +444,18 @@ class TestHttpFailureReporting(TestCase):
                 )
 
                 def close(_request: Request, secondary: Exception = secondary) -> None:
-                    """Fail while releasing the request resources."""
+                    """Fail while releasing the request resources.
+
+                    Parameters
+                    ----------
+                    _request : Request
+                        Unused request required by the caller.
+                    secondary : Exception
+
+                    Raises
+                    ------
+                    Exception
+                    """
                     raise secondary
 
                 with (
@@ -339,7 +481,12 @@ class TestHttpFailureReporting(TestCase):
                 )
 
     async def testRequestCleanupAttemptsEveryUploadedFile(self) -> None:
-        """Observe a complete cleanup group after attempting all retained uploads."""
+        """Observe a complete cleanup group after attempting all retained uploads.
+
+        Returns
+        -------
+        None
+        """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
                 app, kernel, handler, _, _ = await reporting_kernel()
@@ -351,10 +498,27 @@ class TestHttpFailureReporting(TestCase):
                     error: Exception | None = None,
                     closed: list = closed,
                 ) -> object:
-                    """Create one upload whose closure can fail independently."""
+                    """Create one upload whose closure can fail independently.
+
+                    Parameters
+                    ----------
+                    label : str
+                    error : Exception | None
+                        Error selected for this operation.
+                    closed : list
+
+                    Returns
+                    -------
+                    object
+                    """
 
                     def close() -> None:
-                        """Record the attempt before raising its exact error."""
+                        """Record the attempt before raising its exact error.
+
+                        Returns
+                        -------
+                        None
+                        """
                         closed.append(label)
                         if error is not None:
                             raise error
@@ -376,7 +540,18 @@ class TestHttpFailureReporting(TestCase):
                 )
 
                 def close_request(_request: Request, form: FormData = form) -> None:
-                    """Release parsed request uploads at the real kernel boundary."""
+                    """Release parsed request uploads at the real kernel boundary.
+
+                    Parameters
+                    ----------
+                    _request : Request
+                        Unused request required by the caller.
+                    form : FormData
+
+                    Returns
+                    -------
+                    None
+                    """
                     form.close()
 
                 with (
@@ -399,7 +574,12 @@ class TestHttpFailureReporting(TestCase):
                 )
 
     async def testRequestCleanupFailurePreservesCallerCancellation(self) -> None:
-        """Keep cancellation public after reporting an independent close failure."""
+        """Keep cancellation public after reporting an independent close failure.
+
+        Returns
+        -------
+        None
+        """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
                 app, kernel, handler, _, _ = await reporting_kernel()
@@ -413,7 +593,19 @@ class TestHttpFailureReporting(TestCase):
                 )
 
                 def close(_request: Request, error: Exception = secondary) -> None:
-                    """Fail while releasing an already cancelled request."""
+                    """Fail while releasing an already cancelled request.
+
+                    Parameters
+                    ----------
+                    _request : Request
+                        Unused request required by the caller.
+                    error : Exception
+                        Error selected for this operation.
+
+                    Raises
+                    ------
+                    Exception
+                    """
                     raise error
 
                 with (
@@ -432,7 +624,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual(sender.awaitCount, 1)
 
     async def testFallbackReceivesRouteErrorWithoutChangingResponse(self) -> None:
-        """Observe an unmatched route before its custom fallback returns."""
+        """Observe an unmatched route before its custom fallback returns.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler, _, _ = await reporting_kernel(
             fallback=(None, fallback_function),
         )
@@ -443,7 +640,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(handler.reports, [])
 
     async def testCapacityFailureIsAResultAndRetains503(self) -> None:
-        """Notify a failed admission without manufacturing an exception."""
+        """Notify a failed admission without manufacturing an exception.
+
+        Returns
+        -------
+        None
+        """
         app, kernel, handler, _, _ = await reporting_kernel()
         kernel._KernelHTTP__request_slots = 0
         response = await app(make_asgi_scope("/api"), receive_empty, send_noop)
@@ -452,7 +654,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(handler.events, [])
 
     async def testPolicyRejectionIsAResultAndPreservesItsStatus(self) -> None:
-        """Deliver protocol admission results without rendering a new response."""
+        """Deliver protocol admission results without rendering a new response.
+
+        Returns
+        -------
+        None
+        """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
                 app, kernel, handler, _, _ = await reporting_kernel()
@@ -477,7 +684,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual(handler.events, [])
 
     async def testStreamPrimaryAndCleanupFailuresReachTheSameHandler(self) -> None:
-        """Keep delivery and cleanup exceptions available to one handler."""
+        """Keep delivery and cleanup exceptions available to one handler.
+
+        Returns
+        -------
+        None
+        """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
         primary = ValueError("stream failed")
@@ -492,7 +704,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual([error for error, _ in handler.events], [primary, secondary])
 
     async def testCancelledCleanupRetainsExistingCausalPolicy(self) -> None:
-        """Preserve explicit, implicit and suppressed causes of owned cleanup."""
+        """Preserve explicit, implicit and suppressed causes of owned cleanup.
+
+        Returns
+        -------
+        None
+        """
         for chaining in ("explicit", "implicit", "suppressed"):
             with self.subTest(chaining=chaining):
                 app, handler = reporting_application()
@@ -516,7 +733,18 @@ class TestHttpFailureReporting(TestCase):
                     started: asyncio.Event = started,
                     release: asyncio.Event = release,
                 ) -> None:
-                    """Fail only after the owner has requested cancellation."""
+                    """Fail only after the owner has requested cancellation.
+
+                    Parameters
+                    ----------
+                    primary : OSError
+                    started : asyncio.Event
+                    release : asyncio.Event
+
+                    Raises
+                    ------
+                    OSError
+                    """
                     started.set()
                     await release.wait()
                     raise primary
@@ -542,7 +770,12 @@ class TestHttpFailureReporting(TestCase):
                 self.assertEqual([error for error, _ in handler.events], [primary])
 
     async def testCancelledFileReadStillReportsItsLateFailure(self) -> None:
-        """Observe the worker failure while retaining caller cancellation."""
+        """Observe the worker failure while retaining caller cancellation.
+
+        Returns
+        -------
+        None
+        """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
         loop = asyncio.get_running_loop()
@@ -569,7 +802,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(notifications, [])
 
     async def testMultipartCleanupContinuesAfterAnUploadCloseFails(self) -> None:
-        """Close every failed parse upload and report distinct cleanup errors."""
+        """Close every failed parse upload and report distinct cleanup errors.
+
+        Returns
+        -------
+        None
+        """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
         primary = ValueError("incomplete body")
@@ -578,10 +816,25 @@ class TestHttpFailureReporting(TestCase):
         closures = []
 
         def upload(error: Exception | None = None) -> SimpleNamespace:
-            """Record file closure before optionally raising its cleanup error."""
+            """Record file closure before optionally raising its cleanup error.
+
+            Parameters
+            ----------
+            error : Exception | None
+                Error selected for this operation.
+
+            Returns
+            -------
+            SimpleNamespace
+            """
 
             def close() -> None:
-                """Attempt this file's closure exactly once."""
+                """Attempt this file's closure exactly once.
+
+                Returns
+                -------
+                None
+                """
                 closures.append(error)
                 if error is not None:
                     raise error
@@ -596,7 +849,17 @@ class TestHttpFailureReporting(TestCase):
             parser: MultipartStreamParser,
             form_items: list[tuple[str, object]],
         ) -> None:
-            """Fail after owning both a partial upload and completed fields."""
+            """Fail after owning both a partial upload and completed fields.
+
+            Parameters
+            ----------
+            parser : MultipartStreamParser
+            form_items : list[tuple[str, object]]
+
+            Raises
+            ------
+            BaseException
+            """
             parser._currentPart = SimpleNamespace(is_file=True, data=current)
             form_items.extend(
                 [
@@ -623,7 +886,12 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual(closures, [first, second, None])
 
     async def testFileSeekAndCloseFailuresBothReachTheHandler(self) -> None:
-        """Preserve the seek error or caller cancellation and observe cleanup."""
+        """Preserve the seek error or caller cancellation and observe cleanup.
+
+        Returns
+        -------
+        None
+        """
         for cancelled in (False, True):
             with self.subTest(cancelled=cancelled):
                 app, handler = reporting_application()
@@ -640,13 +908,35 @@ class TestHttpFailureReporting(TestCase):
                     started: Event = started,
                     release: Event = release,
                 ) -> None:
-                    """Keep the worker alive until cancellation can be requested."""
+                    """Keep the worker alive until cancellation can be requested.
+
+                    Parameters
+                    ----------
+                    _offset : int
+                        Unused offset required by the caller.
+                    primary : OSError
+                    started : Event
+                    release : Event
+
+                    Raises
+                    ------
+                    OSError
+                    """
                     started.set()
                     release.wait(5)
                     raise primary
 
                 def close(secondary: OSError = secondary) -> None:
-                    """Fail independently while closing the partially opened file."""
+                    """Fail independently while closing the partially opened file.
+
+                    Parameters
+                    ----------
+                    secondary : OSError
+
+                    Raises
+                    ------
+                    OSError
+                    """
                     raise secondary
 
                 file = SimpleNamespace(seek=seek, close=close)
@@ -673,7 +963,16 @@ class TestHttpFailureReporting(TestCase):
                 )
 
     async def _assertMultipartCancellationClosesUploads(self, phase: str) -> None:
-        """Cancel a paused failure hook after every owned upload has been closed."""
+        """Cancel a paused failure hook after every owned upload has been closed.
+
+        Parameters
+        ----------
+        phase : str
+
+        Returns
+        -------
+        None
+        """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
         primary = ValueError("parse failed")
@@ -683,7 +982,19 @@ class TestHttpFailureReporting(TestCase):
         original_handler = handler.handleFailure
 
         async def handle_failure(exception: BaseException, context: object) -> object:
-            """Pause the selected delivery after recording its original exception."""
+            """Pause the selected delivery after recording its original exception.
+
+            Parameters
+            ----------
+            exception : BaseException
+                Exception supplied to the handler.
+            context : object
+                Context supplied by the caller.
+
+            Returns
+            -------
+            object
+            """
             handling = await original_handler(exception, context)
             if context.phase == phase:
                 entered.set()
@@ -693,10 +1004,27 @@ class TestHttpFailureReporting(TestCase):
         app._failure_runtime.handler = SimpleNamespace(handleFailure=handle_failure)
 
         def upload(name: str, error: Exception | None = None) -> SimpleNamespace:
-            """Create an owned upload whose closure may fail independently."""
+            """Create an owned upload whose closure may fail independently.
+
+            Parameters
+            ----------
+            name : str
+                Name used to identify the requested resource.
+            error : Exception | None
+                Error selected for this operation.
+
+            Returns
+            -------
+            SimpleNamespace
+            """
 
             def close() -> None:
-                """Record resource closure before raising any cleanup failure."""
+                """Record resource closure before raising any cleanup failure.
+
+                Returns
+                -------
+                None
+                """
                 closures.append(name)
                 if error is not None:
                     raise error
@@ -711,7 +1039,17 @@ class TestHttpFailureReporting(TestCase):
             parser: MultipartStreamParser,
             form_items: list[tuple[str, object]],
         ) -> None:
-            """Leave one current upload and two completed uploads to clean up."""
+            """Leave one current upload and two completed uploads to clean up.
+
+            Parameters
+            ----------
+            parser : MultipartStreamParser
+            form_items : list[tuple[str, object]]
+
+            Raises
+            ------
+            BaseException
+            """
             parser._currentPart = SimpleNamespace(is_file=True, data=current)
             form_items.extend([("first", first), ("second", second)])
             raise primary
@@ -734,9 +1072,19 @@ class TestHttpFailureReporting(TestCase):
         self.assertEqual([error for error, _ in handler.events], [primary, secondary])
 
     async def testCancellingParseFailureHookLeavesEveryUploadClosed(self) -> None:
-        """Close all uploads before awaiting the original parse failure hook."""
+        """Close all uploads before awaiting the original parse failure hook.
+
+        Returns
+        -------
+        None
+        """
         await self._assertMultipartCancellationClosesUploads("payload.parse")
 
     async def testCancellingCleanupFailureHookLeavesEveryUploadClosed(self) -> None:
-        """Finish remaining closures before awaiting a failed upload's hook."""
+        """Finish remaining closures before awaiting a failed upload's hook.
+
+        Returns
+        -------
+        None
+        """
         await self._assertMultipartCancellationClosesUploads("payload.cleanup")

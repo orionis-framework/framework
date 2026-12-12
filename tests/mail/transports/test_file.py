@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.transports.file``."""
+
 import asyncio
 import os
 import threading
@@ -35,12 +37,11 @@ class PublicationBoundary:
     __slots__ = ("failure", "name", "observed", "release", "started", "synced")
 
     def __init__(self) -> None:
-        """Initialize the test helper.
+        """Initialize ``failure`` and ``name``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.failure: str | None = None
         self.name = "safe-unique-name"
@@ -56,12 +57,10 @@ class PublicationBoundary:
         Parameters
         ----------
         _size : int
-            Value supplied for ``_size``.
 
         Returns
         -------
         str
-            Value produced by the helper.
         """
         return self.name
 
@@ -74,12 +73,10 @@ class PublicationBoundary:
         Parameters
         ----------
         descriptor : int
-            Value supplied for ``descriptor``.
 
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -98,14 +95,11 @@ class PublicationBoundary:
         Parameters
         ----------
         temporary : Path
-            Value supplied for ``temporary``.
         final : Path
-            Value supplied for ``final``.
 
         Returns
         -------
         None
-            Completes the operation described above.
 
         Raises
         ------
@@ -131,17 +125,15 @@ class ObservedFileTransport(FileTransport):
     __slots__ = ("finished",)
 
     def __init__(self, path: Path) -> None:
-        """Initialize the test helper.
+        """Initialize ``finished``.
 
         Parameters
         ----------
         path : Path
-            Value supplied for ``path``.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         super().__init__(path)
         self.finished = threading.Event()
@@ -152,12 +144,10 @@ class ObservedFileTransport(FileTransport):
         Parameters
         ----------
         payload : bytes
-            Value supplied for ``payload``.
 
         Returns
         -------
         Path
-            Value produced by the helper.
         """
         try:
             return super()._store(payload)
@@ -166,13 +156,14 @@ class ObservedFileTransport(FileTransport):
 
 
 class TestFileTransport(TestCase):
+    """Test ``FileTransport``."""
+
     def setUp(self) -> None:
         """Isolate the output and cwd, replacing publication primitives.
 
         Returns
         -------
         None
-            Completes the operation described above.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -200,7 +191,6 @@ class TestFileTransport(TestCase):
         Returns
         -------
         None
-            Completes the operation described above.
         """
         self.boundary.release.set()
         file_module.os = self.original_os

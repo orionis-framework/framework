@@ -195,7 +195,7 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Group the auth components and public imports.</div>
+            <div class="summary">Expose authentication contracts, guards, credentials and exceptions.</div>
           </li><li id="orionis.auth.authorization">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.authorization</div>
@@ -291,7 +291,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide auth concerns operations.</div>
+            <div class="summary">Normalize authentication and authorization keys for identity lookups.</div>
           </li><li id="orionis.auth.concerns.must_verify_email">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.concerns<wbr></wbr>.must<wbr></wbr>_verify<wbr></wbr>_email</div>
@@ -331,7 +331,7 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Resolve authentication contracts without creating entity import cycles.</div>
+            <div class="summary">Resolve authentication contracts lazily for providers and guards.</div>
           </li><li id="orionis.auth.contracts.authenticatable">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.authenticatable</div>
@@ -380,6 +380,14 @@
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Define how a persisted identity becomes an application object.</div>
+          </li><li id="orionis.auth.contracts.jwt_tokens">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.jwt<wbr></wbr>_tokens</div>
+            <div class="url">orionis.auth.contracts.jwt_tokens.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Define the first-party JWT issuance and refresh boundary.</div>
           </li><li id="orionis.auth.contracts.manager">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.manager</div>
@@ -435,7 +443,7 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Group the auth entities components and public imports.</div>
+            <div class="summary">Expose guard results and issued credentials for JWTs and personal tokens.</div>
           </li><li id="orionis.auth.entities.access_token">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.access<wbr></wbr>_token</div>
@@ -451,7 +459,15 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Carry what a guard learned about the incoming request.</div>
+            <div class="summary">Describe the identity and credential restrictions resolved by a guard.</div>
+          </li><li id="orionis.auth.entities.jwt_token_pair">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt<wbr></wbr>_token<wbr></wbr>_pair</div>
+            <div class="url">orionis.auth.entities.jwt_token_pair.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Expose issued JWT credentials and their public expiration metadata.</div>
           </li><li id="orionis.auth.entities.new_access_token">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.new<wbr></wbr>_access<wbr></wbr>_token</div>
@@ -467,7 +483,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide auth operations.</div>
+            <div class="summary">Define authentication, authorization and credential lifecycle errors.</div>
           </li><li id="orionis.auth.guards">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards</div>
@@ -475,7 +491,15 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Group the auth guards components and public imports.</div>
+            <div class="summary">Expose the session, personal access token and JWT guards.</div>
+          </li><li id="orionis.auth.guards.jwt_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.jwt<wbr></wbr>_guard</div>
+            <div class="url">orionis.auth.guards.jwt_guard.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Authenticate access JWTs without reading refresh tables.</div>
           </li><li id="orionis.auth.guards.session_guard">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.session<wbr></wbr>_guard</div>
@@ -508,6 +532,38 @@
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Resolve identities from an Orionis model declared in configuration.</div>
+          </li><li id="orionis.auth.jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt</div>
+            <div class="url">orionis.auth.jwt.html</div>
+            <div class="type">Package</div>
+            <div class="kind">Package</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Implement signed access credentials with stateful refresh rotation.</div>
+          </li><li id="orionis.auth.jwt.codec">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec</div>
+            <div class="url">orionis.auth.jwt.codec.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate a bounded access-token profile without consulting token storage.</div>
+          </li><li id="orionis.auth.jwt.service">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service</div>
+            <div class="url">orionis.auth.jwt.service.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Manage revocable refresh families without storing or looking up access JWTs.</div>
+          </li><li id="orionis.auth.jwt.storage">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage</div>
+            <div class="url">orionis.auth.jwt.storage.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Define refresh-only SQL storage and shared account-recovery invalidation.</div>
           </li><li id="orionis.auth.manager">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager</div>
@@ -523,7 +579,7 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Group the auth middleware components and public imports.</div>
+            <div class="summary">Expose middleware for resolving identities and enforcing authorization.</div>
           </li><li id="orionis.auth.middleware.authenticate">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.authenticate</div>
@@ -531,7 +587,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide auth middleware operations.</div>
+            <div class="summary">Require authentication with the current, session, personal token or JWT guard.</div>
           </li><li id="orionis.auth.middleware.authorize">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.authorize</div>
@@ -563,7 +619,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide auth middleware operations.</div>
+            <div class="summary">Bind a guard-specific identity or guest context to the current request.</div>
           </li><li id="orionis.auth.passwords">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords</div>
@@ -579,7 +635,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Issue hashed credentials and consume them with the password atomically.</div>
+            <div class="summary">Issue single-use password reset credentials and replace passwords atomically.</div>
           </li><li id="orionis.auth.passwords.schema">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.schema</div>
@@ -595,7 +651,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Service provider wiring the authentication module.</div>
+            <div class="summary">Register authentication services and bind the Auth facade.</div>
           </li><li id="orionis.auth.remember">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.remember</div>
@@ -971,7 +1027,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide console operations through <tt class="rst-docutils rst-literal">main</tt>.</div>
+            <div class="summary">Dispatch Orionis commands from the project's working directory.</div>
           </li><li id="orionis.console.commands">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands</div>
@@ -2419,7 +2475,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Named database connection encapsulating the SQL engine.</div>
+            <div class="summary">Execute query plans and manage transactions on named database connections.</div>
           </li><li id="orionis.database.connection_manager">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.connection<wbr></wbr>_manager</div>
@@ -2483,7 +2539,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Contract for a database transaction usable as an async context manager.</div>
+            <div class="summary">Define the asynchronous database transaction context contract.</div>
           </li><li id="orionis.database.dialect">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.dialect</div>
@@ -2795,7 +2851,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Async context manager driving a connection-level transaction.</div>
+            <div class="summary">Manage database transactions through an asynchronous context manager.</div>
           </li><li id="orionis.encrypter">
             
             <div class="fullName">orionis<wbr></wbr>.encrypter</div>
@@ -3171,7 +3227,7 @@
             <div class="type">Package</div>
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Group the foundation config auth components and public imports.</div>
+            <div class="summary">Expose authentication configuration entities and the supported guard names.</div>
           </li><li id="orionis.foundation.config.auth.entities">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities</div>
@@ -3196,6 +3252,14 @@
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Represent how the application identity is located and verified.</div>
+          </li><li id="orionis.foundation.config.auth.entities.jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt</div>
+            <div class="url">orionis.foundation.config.auth.entities.jwt.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Configure opt-in JWT access credentials and rotating refresh tokens.</div>
           </li><li id="orionis.foundation.config.auth.entities.password_reset">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.password<wbr></wbr>_reset</div>
@@ -4019,7 +4083,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Keyword options for application bootstrap and the routing-path snapshot.</div>
+            <div class="summary">Declare keyword options for application bootstrap and the routing-path snapshot.</div>
           </li><li id="orionis.foundation.config.queue">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.queue</div>
@@ -5707,7 +5771,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Define types for http routes.</div>
+            <div class="summary">Define declarations and export types for HTTP and WebSocket routes.</div>
           </li><li id="orionis.http.sse">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.sse</div>
@@ -6787,7 +6851,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide mcp transport operations.</div>
+            <div class="summary">Apply origin, authentication, and protocol error policies to MCP over HTTP.</div>
           </li><li id="orionis.mcp.transport.standard_io">
             
             <div class="fullName">orionis<wbr></wbr>.mcp<wbr></wbr>.transport<wbr></wbr>.standard<wbr></wbr>_io</div>
@@ -11780,6 +11844,38 @@
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List loaded attributes and declared public exports.</div>
+          </li><li id="orionis.foundation.config.auth.entities.jwt._OptionalText">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt<wbr></wbr>._<wbr></wbr>Optional<wbr></wbr>Text</div>
+            <div class="url">orionis.foundation.config.auth.entities.jwt.html#_OptionalText</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Type Alias</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe a nullable text setting read from the environment.</div>
+          </li><li id="orionis.foundation.config.auth.entities.jwt._MAX_IDENTIFIER_LENGTH">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt<wbr></wbr>._MAX<wbr></wbr>_IDENTIFIER<wbr></wbr>_LENGTH</div>
+            <div class="url">orionis.foundation.config.auth.entities.jwt.html#_MAX_IDENTIFIER_LENGTH</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the length of each configured trust identifier.</div>
+          </li><li id="orionis.foundation.config.auth.entities.jwt._MAX_SCOPES">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt<wbr></wbr>._MAX<wbr></wbr>_SCOPES</div>
+            <div class="url">orionis.foundation.config.auth.entities.jwt.html#_MAX_SCOPES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the number of distinct scopes in a profile.</div>
+          </li><li id="orionis.foundation.config.auth.entities.jwt._absolute_pem_path">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.jwt<wbr></wbr>._absolute<wbr></wbr>_pem<wbr></wbr>_path</div>
+            <div class="url">orionis.foundation.config.auth.entities.jwt.html#_absolute_pem_path</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check the configured key reference before loading any key material.</div>
           </li><li id="orionis.foundation.config.auth.entities.tokens._MIN_SECRET_BYTES">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.tokens<wbr></wbr>._MIN<wbr></wbr>_SECRET<wbr></wbr>_BYTES</div>
@@ -11860,6 +11956,22 @@
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Optional persistent login cookie name, lifetime and HTTPS requirement.</div>
+          </li><li id="orionis.foundation.config.auth.Auth.api_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>.api<wbr></wbr>_guard</div>
+            <div class="url">orionis.foundation.config.auth.Auth.html#api_guard</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Default API resolver, independent of the web session guard.</div>
+          </li><li id="orionis.foundation.config.auth.Auth.jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>.jwt</div>
+            <div class="url">orionis.foundation.config.auth.Auth.html#jwt</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Opt-in signed access and rotating refresh settings.</div>
           </li><li id="orionis.foundation.config.auth.Auth.__post_init__">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>.__post<wbr></wbr>_init__</div>
@@ -11908,6 +12020,182 @@
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Validate the identity configuration after initialization.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Declare one trusted issuer, audience and first-party client.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.enabled">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.enabled</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#enabled</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Enable the JWT services without changing the API guard implicitly.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.issuer">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.issuer</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#issuer</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the trusted issuer in the <tt class="rst-docutils rst-literal">iss</tt> claim.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.audience">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.audience</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#audience</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the resource audience accepted in the <tt class="rst-docutils rst-literal">aud</tt> claim.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.client_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.client<wbr></wbr>_id</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#client_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the first-party client in the <tt class="rst-docutils rst-literal">client_id</tt> claim.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.algorithm">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.algorithm</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#algorithm</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select PS256 or RS256 for both signing and verification.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.public_keys">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.public<wbr></wbr>_keys</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#public_keys</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Map trusted key IDs to absolute public PEM file paths.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.private_key">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.private<wbr></wbr>_key</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#private_key</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set the absolute signing-key path for an issuer.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.active_kid">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.active<wbr></wbr>_kid</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#active_kid</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the trusted key ID used to sign new access tokens.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.access_ttl">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.access<wbr></wbr>_ttl</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#access_ttl</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit access-token lifetime to at most 300 seconds.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.leeway">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.leeway</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#leeway</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Allow the configured clock skew in seconds during verification.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.refresh_ttl">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.refresh<wbr></wbr>_ttl</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#refresh_ttl</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set the absolute refresh-family lifetime in seconds.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.refresh_idle_ttl">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.refresh<wbr></wbr>_idle<wbr></wbr>_ttl</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#refresh_idle_ttl</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set the maximum interval in seconds between renewals.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.allowed_scopes">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.allowed<wbr></wbr>_scopes</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#allowed_scopes</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List the scopes that may restrict issued credentials.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.connection">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.connection</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#connection</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the SQL connection for refresh state, or use the default.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.families_table">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.families<wbr></wbr>_table</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#families_table</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Name the table that stores revocable refresh families.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.refresh_table">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.refresh<wbr></wbr>_table</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#refresh_table</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Name the table that retains refresh digests and consumption history.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.fromConfig">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.from<wbr></wbr>Config</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#fromConfig</div>
+            <div class="type">Function</div>
+            <div class="kind">Class Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Restore the JWT profile from an application's authentication section.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt.__post_init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>.__post<wbr></wbr>_init__</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#__post_init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject invalid security settings before any credential is accepted.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt._validateKeys">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>._validate<wbr></wbr>Keys</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#_validateKeys</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate references without reading private material into configuration.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt._validateStorage">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>._validate<wbr></wbr>Storage</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#_validateStorage</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate refresh connection and logical table identifiers.</div>
+          </li><li id="orionis.foundation.config.auth.Jwt._validateScopes">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>._validate<wbr></wbr>Scopes</div>
+            <div class="url">orionis.foundation.config.auth.Jwt.html#_validateScopes</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Normalize the explicit scope catalog after checking its syntax.</div>
           </li><li id="orionis.foundation.config.auth.PasswordReset">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Password<wbr></wbr>Reset</div>
@@ -18827,7 +19115,7 @@
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Built-in keyword overrides for the auth configuration section.</div>
+            <div class="summary">Define bootstrap overrides for the authentication configuration.</div>
           </li><li id="orionis.foundation.config.options.AuthOptions.default">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Options<wbr></wbr>.default</div>
@@ -18860,6 +19148,22 @@
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Personal access token guard settings.</div>
+          </li><li id="orionis.foundation.config.options.AuthOptions.api_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Options<wbr></wbr>.api<wbr></wbr>_guard</div>
+            <div class="url">orionis.foundation.config.options.AuthOptions.html#api_guard</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the default personal access token or JWT guard for API routes.</div>
+          </li><li id="orionis.foundation.config.options.AuthOptions.jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Options<wbr></wbr>.jwt</div>
+            <div class="url">orionis.foundation.config.options.AuthOptions.html#jwt</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Configure signed JWT access tokens and rotating refresh credentials.</div>
           </li><li id="orionis.foundation.config.options.AuthOptions.passwords">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Options<wbr></wbr>.passwords</div>
@@ -34990,7 +35294,7 @@ AbstractSet[type[BaseMiddleware | WebSocketMiddleware]]</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">HTTP or WebSocket route declaration, including its handler and middleware.</div>
+            <div class="summary">Describe an HTTP or WebSocket route and its optional API guard override.</div>
           </li><li id="orionis.http.routes.types.RouterExport">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Router<wbr></wbr>Export</div>
@@ -35047,6 +35351,14 @@ AbstractSet[type[BaseMiddleware | WebSocketMiddleware]]</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Set the name for the route.</div>
+          </li><li id="orionis.http.routes.contracts.fluent.IFluentRoute.authGuard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.contracts<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>IFluent<wbr></wbr>Route<wbr></wbr>.auth<wbr></wbr>Guard</div>
+            <div class="url">orionis.http.routes.contracts.fluent.IFluentRoute.html#authGuard</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the bearer guard used to resolve identities on an API route.</div>
           </li><li id="orionis.http.routes.contracts.fluent.IFluentRoute.public">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.contracts<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>IFluent<wbr></wbr>Route<wbr></wbr>.public</div>
@@ -35295,6 +35607,14 @@ AbstractSet[type[BaseMiddleware | WebSocketMiddleware]]</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Whether the route is marked for public access.</div>
+          </li><li id="orionis.http.routes.fluent.FluentRoute.__auth_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Fluent<wbr></wbr>Route<wbr></wbr>.__auth<wbr></wbr>_guard</div>
+            <div class="url">orionis.http.routes.fluent.FluentRoute.html#__auth_guard</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select an explicit API bearer guard or inherit the configured default.</div>
           </li><li id="orionis.http.routes.fluent.FluentRoute.__view">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Fluent<wbr></wbr>Route<wbr></wbr>.__view</div>
@@ -35375,6 +35695,14 @@ AbstractSet[type[BaseMiddleware | WebSocketMiddleware]]</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Set the name for the route.</div>
+          </li><li id="orionis.http.routes.fluent.FluentRoute.authGuard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Fluent<wbr></wbr>Route<wbr></wbr>.auth<wbr></wbr>Guard</div>
+            <div class="url">orionis.http.routes.fluent.FluentRoute.html#authGuard</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the bearer guard used to resolve identities on an API route.</div>
           </li><li id="orionis.http.routes.fluent.FluentRoute.public">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.fluent<wbr></wbr>.<wbr></wbr>Fluent<wbr></wbr>Route<wbr></wbr>.public</div>
@@ -40066,6 +40394,14 @@ Awaitable[str]]</tt>.</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Define the contract for testing engine implementations.</div>
+          </li><li id="orionis.test.contracts.engine.ITestingEngine.setDiscoveryRoot">
+            
+            <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.contracts<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>ITesting<wbr></wbr>Engine<wbr></wbr>.set<wbr></wbr>Discovery<wbr></wbr>Root</div>
+            <div class="url">orionis.test.contracts.engine.ITestingEngine.html#setDiscoveryRoot</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set a test import root independently of the running application.</div>
           </li><li id="orionis.test.contracts.engine.ITestingEngine.setVerbosity">
             
             <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.contracts<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>ITesting<wbr></wbr>Engine<wbr></wbr>.set<wbr></wbr>Verbosity</div>
@@ -46667,6 +47003,22 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Max key length value used by <tt class="rst-docutils rst-literal">functions</tt>.</div>
+          </li><li id="orionis.auth.concerns.functions._scalar_key">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.concerns<wbr></wbr>.functions<wbr></wbr>._scalar<wbr></wbr>_key</div>
+            <div class="url">orionis.auth.concerns.functions.html#_scalar_key</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Normalize a persisted integer, string or UUID to bounded text.</div>
+          </li><li id="orionis.auth.concerns.functions.authentication_identifier">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.concerns<wbr></wbr>.functions<wbr></wbr>.authentication<wbr></wbr>_identifier</div>
+            <div class="url">orionis.auth.concerns.functions.html#authentication_identifier</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Normalize the provider lookup key for a JWT subject.</div>
           </li><li id="orionis.auth.concerns.functions.authorizable_key">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.concerns<wbr></wbr>.functions<wbr></wbr>.authorizable<wbr></wbr>_key</div>
@@ -46739,6 +47091,38 @@ Please call create() first.</tt>.</div>
             <div class="kind">Exception</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Raise when a personal access token cannot be issued or verified.</div>
+          </li><li id="orionis.auth.JwtAuthenticationException">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Authentication<wbr></wbr>Exception</div>
+            <div class="url">orionis.auth.JwtAuthenticationException.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Exception</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject an access JWT without exposing token contents or validation details.</div>
+          </li><li id="orionis.auth.JwtRequestException">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Request<wbr></wbr>Exception</div>
+            <div class="url">orionis.auth.JwtRequestException.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Exception</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject an ambiguous bearer transport before resolving identity.</div>
+          </li><li id="orionis.auth.JwtRefreshException">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Refresh<wbr></wbr>Exception</div>
+            <div class="url">orionis.auth.JwtRefreshException.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Exception</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject an invalid, expired, revoked or reused refresh credential.</div>
+          </li><li id="orionis.auth.JwtStorageException">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Storage<wbr></wbr>Exception</div>
+            <div class="url">orionis.auth.JwtStorageException.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Exception</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Report unavailable JWT state without treating the caller as a guest.</div>
           </li><li id="orionis.auth._EXCEPTIONS_MODULE">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>._EXCEPTIONS<wbr></wbr>_MODULE</div>
@@ -46754,7 +47138,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Public export names mapped to their defining modules and attributes.</div>
+            <div class="summary">Map public names to their defining modules and attributes.</div>
           </li><li id="orionis.auth.__getattr__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.__getattr__</div>
@@ -47674,7 +48058,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Property</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Return the identifier of the credential that authenticated.</div>
+            <div class="summary">Return the credential identifier recorded by the active guard.</div>
           </li><li id="orionis.auth.context.AuthenticationContext.isAuthenticated">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.context<wbr></wbr>.<wbr></wbr>Authentication<wbr></wbr>Context<wbr></wbr>.is<wbr></wbr>Authenticated</div>
@@ -47938,7 +48322,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Property</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Return the identifier of the credential that authenticated.</div>
+            <div class="summary">Return the credential identifier recorded by the active guard.</div>
           </li><li id="orionis.auth.contracts.IAuthenticationContext.isAuthenticated">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IAuthentication<wbr></wbr>Context<wbr></wbr>.is<wbr></wbr>Authenticated</div>
@@ -48242,7 +48626,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Revoke the presented token and clear this request's identity.</div>
+            <div class="summary">Revoke the presented personal access token and clear the request identity.</div>
           </li><li id="orionis.auth.contracts.IPermissionRepository">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IPermission<wbr></wbr>Repository</div>
@@ -48451,6 +48835,62 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Delete tokens that expired or were revoked.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Issue short-lived JWT access tokens and manage persistent refresh grants.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep the service contract free of instance state.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.issue">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.issue</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#issue</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Issue a token pair for a session with the <tt class="rst-docutils rst-literal">tokens.create</tt> permission.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.refresh">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.refresh</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#refresh</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Rotate a refresh secret, revoking its family on recognized reuse.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.revokeFamily">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.revoke<wbr></wbr>Family</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#revokeFamily</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Revoke renewal for the family identified by a refresh secret.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.revokeAllFor">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.revoke<wbr></wbr>All<wbr></wbr>For</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#revokeAllFor</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Revoke an owner's families within the configured issuer profile.</div>
+          </li><li id="orionis.auth.contracts.IJwtTokenService.purgeExpired">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>IJwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.purge<wbr></wbr>Expired</div>
+            <div class="url">orionis.auth.contracts.IJwtTokenService.html#purgeExpired</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Remove a bounded batch of expired families and their refresh history.</div>
           </li><li id="orionis.auth.contracts._EXPORTS">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>._EXPORTS</div>
@@ -48458,7 +48898,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Public contract names mapped to their defining modules and attributes.</div>
+            <div class="summary">Map public contract names to their defining modules and attributes.</div>
           </li><li id="orionis.auth.contracts.__getattr__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.contracts<wbr></wbr>.__getattr__</div>
@@ -48570,7 +49010,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Carry what a guard learned about the incoming request.</div>
+            <div class="summary">Carry the verified identity, guard name and credential restrictions.</div>
           </li><li id="orionis.auth.entities.GuardResult.identity">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Guard<wbr></wbr>Result<wbr></wbr>.identity</div>
@@ -48602,7 +49042,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Identifier of the credential used, when the guard works with revocable credentials such as personal access tokens.</div>
+            <div class="summary">Guard-specific credential identifier, such as a PAT row ID or JWT <tt class="rst-docutils rst-literal">jti</tt>.</div>
           </li><li id="orionis.auth.entities.NewAccessToken">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>New<wbr></wbr>Access<wbr></wbr>Token</div>
@@ -48635,6 +49075,102 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Serialize only public metadata; access plain_text explicitly to issue it.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Hold a signed access token and its single-use refresh secret.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep issued credentials and deadlines in fixed, read-only attributes.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.access_token">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.access<wbr></wbr>_token</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#access_token</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Carry the signed access credential for explicit delivery.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.refresh_token">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.refresh<wbr></wbr>_token</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#refresh_token</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Carry the single-use refresh secret for explicit delivery.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the access expiration as Unix seconds before clock leeway.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.refresh_expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.refresh<wbr></wbr>_expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#refresh_expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the earlier absolute or idle deadline for this refresh secret.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.scope">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.scope</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#scope</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List the granted abilities as space-delimited scope names.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.__init__</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Capture a committed access and refresh grant.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.__setattr__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.__setattr__</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#__setattr__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Initialize each attribute once.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.__delattr__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.__delattr__</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#__delattr__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Prevent removal of an issued grant attribute.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.__repr__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.__repr__</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#__repr__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Represent the grant using only its public deadlines and scope.</div>
+          </li><li id="orionis.auth.entities.JwtTokenPair.toDict">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.entities<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Pair<wbr></wbr>.to<wbr></wbr>Dict</div>
+            <div class="url">orionis.auth.entities.JwtTokenPair.html#toDict</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return metadata without either bearer secret.</div>
           </li><li id="orionis.auth.remember._MAX_COOKIE_LENGTH">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.remember<wbr></wbr>._MAX<wbr></wbr>_COOKIE<wbr></wbr>_LENGTH</div>
@@ -48955,6 +49491,390 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Resolve the identity owning the presented access token.</div>
+          </li><li id="orionis.auth.jwt.codec._CLAIMS">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._CLAIMS</div>
+            <div class="url">orionis.auth.jwt.codec.html#_CLAIMS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List the exact claim names accepted by the access profile.</div>
+          </li><li id="orionis.auth.jwt.codec._MAX_STRING_LENGTH">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MAX<wbr></wbr>_STRING<wbr></wbr>_LENGTH</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MAX_STRING_LENGTH</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit scalar identity claims to this many Unicode characters.</div>
+          </li><li id="orionis.auth.jwt.codec._MIN_RSA_BITS">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MIN<wbr></wbr>_RSA<wbr></wbr>_BITS</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MIN_RSA_BITS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set the minimum accepted RSA modulus size in bits.</div>
+          </li><li id="orionis.auth.jwt.codec._MAX_SCOPES">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MAX<wbr></wbr>_SCOPES</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MAX_SCOPES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the number of abilities accepted in one request.</div>
+          </li><li id="orionis.auth.jwt.codec._MAX_TOKEN_LENGTH">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MAX<wbr></wbr>_TOKEN<wbr></wbr>_LENGTH</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MAX_TOKEN_LENGTH</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bound the compact access token length before verification.</div>
+          </li><li id="orionis.auth.jwt.codec._MAX_HEADER_BYTES">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MAX<wbr></wbr>_HEADER<wbr></wbr>_BYTES</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MAX_HEADER_BYTES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the number of bytes in the decoded JOSE header.</div>
+          </li><li id="orionis.auth.jwt.codec._MAX_PAYLOAD_BYTES">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._MAX<wbr></wbr>_PAYLOAD<wbr></wbr>_BYTES</div>
+            <div class="url">orionis.auth.jwt.codec.html#_MAX_PAYLOAD_BYTES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the number of bytes in the UTF-8 claims object.</div>
+          </li><li id="orionis.auth.jwt.codec.timestamp">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.timestamp</div>
+            <div class="url">orionis.auth.jwt.codec.html#timestamp</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read integer Unix seconds from the application clock.</div>
+          </li><li id="orionis.auth.jwt.codec.random_identifier">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.random<wbr></wbr>_identifier</div>
+            <div class="url">orionis.auth.jwt.codec.html#random_identifier</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Generate a canonical 256-bit identifier or opaque refresh secret.</div>
+          </li><li id="orionis.auth.jwt.codec.validate_identifier">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.validate<wbr></wbr>_identifier</div>
+            <div class="url">orionis.auth.jwt.codec.html#validate_identifier</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check canonical encoding of a 256-bit value without interpreting it.</div>
+          </li><li id="orionis.auth.jwt.codec._base64url">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._base64url</div>
+            <div class="url">orionis.auth.jwt.codec.html#_base64url</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return the canonical unpadded base64url representation of a segment.</div>
+          </li><li id="orionis.auth.jwt.codec._unique_object">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._unique<wbr></wbr>_object</div>
+            <div class="url">orionis.auth.jwt.codec.html#_unique_object</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject duplicate JSON members, including equivalent escaped names.</div>
+          </li><li id="orionis.auth.jwt.codec._reject_constant">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._reject<wbr></wbr>_constant</div>
+            <div class="url">orionis.auth.jwt.codec.html#_reject_constant</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject non-JSON numeric constants.</div>
+          </li><li id="orionis.auth.jwt.codec._string">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._string</div>
+            <div class="url">orionis.auth.jwt.codec.html#_string</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Require a bounded claim string without coercion.</div>
+          </li><li id="orionis.auth.jwt.codec._integer">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._integer</div>
+            <div class="url">orionis.auth.jwt.codec.html#_integer</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate the integer type of a NumericDate claim.</div>
+          </li><li id="orionis.auth.jwt.codec._decode_header">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._decode<wbr></wbr>_header</div>
+            <div class="url">orionis.auth.jwt.codec.html#_decode_header</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Decode a bounded protected header before looking up a local key.</div>
+          </li><li id="orionis.auth.jwt.codec._parse_object">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>._parse<wbr></wbr>_object</div>
+            <div class="url">orionis.auth.jwt.codec.html#_parse_object</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read a UTF-8 JSON object with unambiguous member names.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Expose only claims that passed signature and profile validation.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.subject">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.subject</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#subject</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the authenticated subject by its canonical provider key.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.owner_type">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.owner<wbr></wbr>_type</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#owner_type</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the authorization type expected from the identity provider.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.credential_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.credential<wbr></wbr>_id</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#credential_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify this signed access token within the issuer profile.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.family_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.family<wbr></wbr>_id</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#family_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the refresh family associated with this access token.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.abilities">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.abilities</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#abilities</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List the scope restrictions verified for this credential.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtClaims.expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Claims<wbr></wbr>.expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.codec.JwtClaims.html#expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the access expiration in Unix seconds.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate access JWTs using configured RSA keys and no request state.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.__init__</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Load trusted keys only when JWT is enabled.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.settings">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.settings</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#settings</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Store the validated access profile and references to provisioned keys.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.__library">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.__library</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#__library</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Hold the JOSE implementation when JWT verification is enabled.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.__public">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.__public</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#__public</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Map configured key identifiers to trusted RSA public keys.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.__private">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.__private</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#__private</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Hold the private signing key on an explicitly configured issuer.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec._loadKeys">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>._load<wbr></wbr>Keys</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#_loadKeys</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Load and cross-check the provisioned RSA keys.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.scopes">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.scopes</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#scopes</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate an explicit, bounded subset of the configured scope catalog.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.encode">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.encode</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#encode</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Sign a short-lived access token with server-controlled claims.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec.decode">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>.decode</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#decode</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Verify signature, structure, types, exact trust identifiers and time.</div>
+          </li><li id="orionis.auth.jwt.codec.JwtCodec._validateClaims">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.codec<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Codec<wbr></wbr>._validate<wbr></wbr>Claims</div>
+            <div class="url">orionis.auth.jwt.codec.JwtCodec.html#_validateClaims</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Apply typed claim and time rules using the application clock.</div>
+          </li><li id="orionis.auth.jwt.storage._IDENTIFIER_STORAGE_LENGTH">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage<wbr></wbr>._IDENTIFIER<wbr></wbr>_STORAGE<wbr></wbr>_LENGTH</div>
+            <div class="url">orionis.auth.jwt.storage.html#_IDENTIFIER_STORAGE_LENGTH</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reserve enough UTF-16 units for 255 supplementary Unicode characters.</div>
+          </li><li id="orionis.auth.jwt.storage.binding_digest">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage<wbr></wbr>.binding<wbr></wbr>_digest</div>
+            <div class="url">orionis.auth.jwt.storage.html#binding_digest</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind exact security identifiers independently of the SQL collation.</div>
+          </li><li id="orionis.auth.jwt.storage.storage_errors">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage<wbr></wbr>.storage<wbr></wbr>_errors</div>
+            <div class="url">orionis.auth.jwt.storage.html#storage_errors</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Translate only database failures at a public JWT operation boundary.</div>
+          </li><li id="orionis.auth.jwt.storage.build_jwt_tables">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage<wbr></wbr>.build<wbr></wbr>_jwt<wbr></wbr>_tables</div>
+            <div class="url">orionis.auth.jwt.storage.html#build_jwt_tables</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build the refresh family and single-use token history schemas.</div>
+          </li><li id="orionis.auth.jwt.storage.revoke_refresh_families">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.storage<wbr></wbr>.revoke<wbr></wbr>_refresh<wbr></wbr>_families</div>
+            <div class="url">orionis.auth.jwt.storage.html#revoke_refresh_families</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Revoke grants on the caller's existing connection and transaction.</div>
+          </li><li id="orionis.auth.guards.jwt_guard._INVALID_BEARER_MESSAGE">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.jwt<wbr></wbr>_guard<wbr></wbr>._INVALID<wbr></wbr>_BEARER<wbr></wbr>_MESSAGE</div>
+            <div class="url">orionis.auth.guards.jwt_guard.html#_INVALID_BEARER_MESSAGE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe invalid bearer credentials and ineligible identities uniformly.</div>
+          </li><li id="orionis.auth.guards.JwtGuard">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve signed bearer credentials and the current persisted identity.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reserve slots for the JWT verifier and identity provider.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.__init__</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind shared collaborators without storing request state.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.__codec">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.__codec</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#__codec</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Verify access tokens against the configured profile and trusted keys.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.__identities">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.__identities</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#__identities</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reload the persisted identity identified by the signed subject.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.name">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.name</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#name</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Property</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return the JWT guard identifier.</div>
+          </li><li id="orionis.auth.guards.JwtGuard.resolve">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Guard<wbr></wbr>.resolve</div>
+            <div class="url">orionis.auth.guards.JwtGuard.html#resolve</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate one bearer credential, then resolve its exact owner.</div>
           </li><li id="orionis.auth.guards._EXPORTS">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>._EXPORTS</div>
@@ -48962,7 +49882,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Public export names mapped to their defining modules and attributes.</div>
+            <div class="summary">Map public names to their defining modules and attributes.</div>
           </li><li id="orionis.auth.guards.__getattr__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.guards<wbr></wbr>.__getattr__</div>
@@ -49098,7 +50018,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retrieve an identity by its primary key.</div>
+            <div class="summary">Retrieve a model by its primary key on the selected connection.</div>
           </li><li id="orionis.auth.identity.ModelIdentityProvider.__normalizeIdentifier">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.identity<wbr></wbr>.<wbr></wbr>Model<wbr></wbr>Identity<wbr></wbr>Provider<wbr></wbr>.__normalize<wbr></wbr>Identifier</div>
@@ -49155,6 +50075,494 @@ Please call create() first.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List loaded attributes and declared public exports.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Entry point of the model-less query API, backing the <tt class="rst-docutils rst-literal">DB</tt> facade.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Declare the instance attribute slots reserved by this class.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.__init__</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Initialize the gateway with the connection manager to delegate to.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder._db_manager">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._db<wbr></wbr>_manager</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_db_manager</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Manager resolving named database connections.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder._connection_name">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._connection<wbr></wbr>_name</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_connection_name</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Connection every query defaults to, or <tt class="rst-docutils rst-literal">None</tt> for the configured default connection.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.connection">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.connection</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#connection</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return a gateway scoped to the connection with the given name.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.table">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.table</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#table</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build a fluent, model-less query over a plain table name.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.getDefaultName">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.get<wbr></wbr>Default<wbr></wbr>Name</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#getDefaultName</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return the name of the default connection.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.setDefaultName">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.set<wbr></wbr>Default<wbr></wbr>Name</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#setDefaultName</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Change the connection used when none is specified.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.select">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.select</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#select</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run a raw SELECT statement and return its rows.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.execute">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.execute</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#execute</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run a raw data-modifying statement and return the affected rows.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.statement">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.statement</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#statement</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run a raw statement without inspecting its result.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.beginTransaction">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.begin<wbr></wbr>Transaction</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#beginTransaction</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Begin a transaction, or a savepoint when one is already active.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.commit">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.commit</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#commit</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Commit the innermost active transaction or savepoint.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.rollback">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.rollback</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#rollback</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Roll back the innermost active transaction or savepoint.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder.transaction">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.transaction</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#transaction</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return a transaction usable as an async context manager.</div>
+          </li><li id="orionis.orm.query_builder.QueryBuilder._resolve">
+            
+            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._resolve</div>
+            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_resolve</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the connection a call targets.</div>
+          </li><li id="orionis.auth.jwt.service._UNAUTHENTICATED">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._UNAUTHENTICATED</div>
+            <div class="url">orionis.auth.jwt.service.html#_UNAUTHENTICATED</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe the absence of a current authenticated identity.</div>
+          </li><li id="orionis.auth.jwt.service._MAX_CLEANUP_BATCH">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._MAX<wbr></wbr>_CLEANUP<wbr></wbr>_BATCH</div>
+            <div class="url">orionis.auth.jwt.service.html#_MAX_CLEANUP_BATCH</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit the number of families deleted in a maintenance transaction.</div>
+          </li><li id="orionis.auth.jwt.service._Family">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family</div>
+            <div class="url">orionis.auth.jwt.service._Family.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate the persisted grant before using it to mint another token.</div>
+          </li><li id="orionis.auth.jwt.service._Family.id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.id</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the refresh family independently of its rotating records.</div>
+          </li><li id="orionis.auth.jwt.service._Family.subject">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.subject</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#subject</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the subject by its canonical provider lookup key.</div>
+          </li><li id="orionis.auth.jwt.service._Family.owner_type">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.owner<wbr></wbr>_type</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#owner_type</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the persisted authorization type of the owner.</div>
+          </li><li id="orionis.auth.jwt.service._Family.owner_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.owner<wbr></wbr>_id</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#owner_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the owner's canonical authorization identifier.</div>
+          </li><li id="orionis.auth.jwt.service._Family.password_fingerprint">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.password<wbr></wbr>_fingerprint</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#password_fingerprint</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind renewal to the password hash present at issuance.</div>
+          </li><li id="orionis.auth.jwt.service._Family.scope">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.scope</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#scope</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">List the renewable scope names, using <tt class="rst-docutils rst-literal">None</tt> for an empty grant.</div>
+          </li><li id="orionis.auth.jwt.service._Family.expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the immutable absolute expiration in Unix seconds.</div>
+          </li><li id="orionis.auth.jwt.service._Family.idle_expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.idle<wbr></wbr>_expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#idle_expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the current idle expiration in Unix seconds.</div>
+          </li><li id="orionis.auth.jwt.service._Family.revoked_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Family<wbr></wbr>.revoked<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.service._Family.html#revoked_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the revocation time in Unix seconds, or <tt class="rst-docutils rst-literal">None</tt> while active.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate the persisted single-use refresh record.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh.id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh<wbr></wbr>.id</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html#id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify this generation's single-use record.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh.family_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh<wbr></wbr>.family<wbr></wbr>_id</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html#family_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the family that owns this generation.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh.generation">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh<wbr></wbr>.generation</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html#generation</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the rotation sequence number within the family.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh.expires_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh<wbr></wbr>.expires<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html#expires_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record the last valid time boundary for this secret in Unix seconds.</div>
+          </li><li id="orionis.auth.jwt.service._Refresh.used_at">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._<wbr></wbr>Refresh<wbr></wbr>.used<wbr></wbr>_at</div>
+            <div class="url">orionis.auth.jwt.service._Refresh.html#used_at</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Record first consumption in Unix seconds for replay detection.</div>
+          </li><li id="orionis.auth.jwt.service._read_record">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._read<wbr></wbr>_record</div>
+            <div class="url">orionis.auth.jwt.service.html#_read_record</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read required, typed columns from one refresh storage row.</div>
+          </li><li id="orionis.auth.jwt.service._matches_identity">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>._matches<wbr></wbr>_identity</div>
+            <div class="url">orionis.auth.jwt.service.html#_matches_identity</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check current eligibility and both identity bindings for a grant.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Coordinate issuance, rotation and replay invalidation on one SQL connection.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__init__</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind shared collaborators without retaining request identities.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__codec">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__codec</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__codec</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Sign access tokens with the configured issuer key.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__settings">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__settings</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__settings</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Retain the issuer profile and configured refresh lifetimes.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__manager">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__manager</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__manager</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the SQL connection used by the refresh store.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__connection_name">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__connection<wbr></wbr>_name</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__connection_name</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the connection shared by native identity and refresh queries.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__db">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__db</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__db</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build queries on the selected refresh connection.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__identities">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__identities</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__identities</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reload the identity before issuance and renewal.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__authorizer">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__authorizer</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__authorizer</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Evaluate token issuance and grant management permissions.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__profile">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__profile</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__profile</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bind family queries to the exact issuer, audience and client.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__family_table">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__family<wbr></wbr>_table</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__family_table</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe the columns used for family state and ownership.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.__token_table">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.__token<wbr></wbr>_table</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#__token_table</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe the columns used for refresh digests and rotation history.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._enabled">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._enabled</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_enabled</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Require an enabled signing profile and enforced unique constraints.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._credentialTransaction">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._credential<wbr></wbr>Transaction</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_credentialTransaction</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Open a root transaction for issuance or rotation.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._identity">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._identity</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_identity</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reload an identity on the refresh connection for the native provider.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._families">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._families</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_families</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build a fresh query constrained to this exact trust profile.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._tokens">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._tokens</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_tokens</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Build a fresh query against refresh digest/history storage.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._findRefresh">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._find<wbr></wbr>Refresh</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_findRefresh</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Look up a well-shaped secret without retaining its plaintext.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.issue">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.issue</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#issue</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Issue credentials for a session with the <tt class="rst-docutils rst-literal">tokens.create</tt> permission.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.refresh">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.refresh</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#refresh</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Rotate a refresh secret and revoke the family on recognized replay.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService._rotate">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>._rotate</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#_rotate</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Finish a claimed rotation in the caller's transaction.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.revokeFamily">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.revoke<wbr></wbr>Family</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#revokeFamily</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Revoke a refresh family using a current or previously consumed secret.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.revokeAllFor">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.revoke<wbr></wbr>All<wbr></wbr>For</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#revokeAllFor</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Revoke current stored grants of an owner after session authorization.</div>
+          </li><li id="orionis.auth.jwt.service.JwtTokenService.purgeExpired">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.jwt<wbr></wbr>.service<wbr></wbr>.<wbr></wbr>Jwt<wbr></wbr>Token<wbr></wbr>Service<wbr></wbr>.purge<wbr></wbr>Expired</div>
+            <div class="url">orionis.auth.jwt.service.JwtTokenService.html#purgeExpired</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Delete expired families and their history in family-first lock order.</div>
           </li><li id="orionis.auth.manager._UNAUTHENTICATED">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>._UNAUTHENTICATED</div>
@@ -49170,7 +50578,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Expose authentication and authorization to application code.</div>
+            <div class="summary">Resolve authentication guards and delegate authorization for the request.</div>
           </li><li id="orionis.auth.manager.AuthManager.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.__slots__</div>
@@ -49186,7 +50594,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Initialise the manager with the configured collaborators.</div>
+            <div class="summary">Register the session and personal token guards with their shared services.</div>
           </li><li id="orionis.auth.manager.AuthManager.__authorizer">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.__authorizer</div>
@@ -49219,6 +50627,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Guard backing web authentication.</div>
+          </li><li id="orionis.auth.manager.AuthManager.__token_guard_name">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.__token<wbr></wbr>_guard<wbr></wbr>_name</div>
+            <div class="url">orionis.auth.manager.AuthManager.html#__token_guard_name</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the guard whose credentials belong to the personal token store.</div>
           </li><li id="orionis.auth.manager.AuthManager.__guards">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.__guards</div>
@@ -49234,7 +50650,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Name of the authentication guard selected when none is specified.</div>
+            <div class="summary">Name the guard selected when the caller supplies no override.</div>
           </li><li id="orionis.auth.manager.AuthManager.context">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.context</div>
@@ -49283,6 +50699,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Return a configured guard by name.</div>
+          </li><li id="orionis.auth.manager.AuthManager.registerGuard">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.register<wbr></wbr>Guard</div>
+            <div class="url">orionis.auth.manager.AuthManager.html#registerGuard</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Register a guard by name and allow repeat registration of the same instance.</div>
           </li><li id="orionis.auth.manager.AuthManager.attempt">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.attempt</div>
@@ -49410,7 +50834,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Revoke the token that authenticated the current request.</div>
+            <div class="summary">Revoke the personal access token that authenticated the current request.</div>
           </li><li id="orionis.auth.manager.AuthManager.__rebind">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Manager<wbr></wbr>.__rebind</div>
@@ -49435,6 +50859,22 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Status used when a browser is sent to the login page instead of receiving the plain 401 error document.</div>
+          </li><li id="orionis.auth.middleware.AuthenticateJwtMiddleware">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Authenticate<wbr></wbr>Jwt<wbr></wbr>Middleware</div>
+            <div class="url">orionis.auth.middleware.AuthenticateJwtMiddleware.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Require the request to authenticate with a signed JWT access token.</div>
+          </li><li id="orionis.auth.middleware.AuthenticateJwtMiddleware.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Authenticate<wbr></wbr>Jwt<wbr></wbr>Middleware<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.auth.middleware.AuthenticateJwtMiddleware.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Declare that this class introduces no additional instance slots.</div>
           </li><li id="orionis.auth.middleware.AuthenticateMiddleware">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Authenticate<wbr></wbr>Middleware</div>
@@ -49762,7 +51202,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Establish authentication while allowing anonymous requests to continue.</div>
+            <div class="summary">Resolve the selected guard while allowing anonymous requests to continue.</div>
           </li><li id="orionis.auth.middleware.ResolveIdentityMiddleware.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Resolve<wbr></wbr>Identity<wbr></wbr>Middleware<wbr></wbr>.__slots__</div>
@@ -49818,7 +51258,23 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Resolve the identity and bind the resulting context.</div>
+            <div class="summary">Resolve the selected guard and bind its identity to the request scope.</div>
+          </li><li id="orionis.auth.middleware.ResolveJwtIdentityMiddleware">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Resolve<wbr></wbr>Jwt<wbr></wbr>Identity<wbr></wbr>Middleware</div>
+            <div class="url">orionis.auth.middleware.ResolveJwtIdentityMiddleware.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve an access JWT while permitting requests without credentials.</div>
+          </li><li id="orionis.auth.middleware.ResolveJwtIdentityMiddleware.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Resolve<wbr></wbr>Jwt<wbr></wbr>Identity<wbr></wbr>Middleware<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.auth.middleware.ResolveJwtIdentityMiddleware.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Declare that this class introduces no additional instance slots.</div>
           </li><li id="orionis.auth.middleware.ResolveSessionIdentityMiddleware">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.<wbr></wbr>Resolve<wbr></wbr>Session<wbr></wbr>Identity<wbr></wbr>Middleware</div>
@@ -49882,7 +51338,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Public export names mapped to their defining modules and attributes.</div>
+            <div class="summary">Map public names to their defining modules and attributes.</div>
           </li><li id="orionis.auth.middleware.__getattr__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.middleware<wbr></wbr>.__getattr__</div>
@@ -49907,142 +51363,6 @@ Please call create() first.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Build the framework schema consumed by the personal access token repository.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html</div>
-            <div class="type">Class</div>
-            <div class="kind">Class</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Entry point of the model-less query API, backing the <tt class="rst-docutils rst-literal">DB</tt> facade.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.__slots__">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.__slots__</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#__slots__</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Class Variable</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Declare the instance attribute slots reserved by this class.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.__init__">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.__init__</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#__init__</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Initialize the gateway with the connection manager to delegate to.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder._db_manager">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._db<wbr></wbr>_manager</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_db_manager</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Instance Variable</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Manager resolving named database connections.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder._connection_name">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._connection<wbr></wbr>_name</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_connection_name</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Instance Variable</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Connection every query defaults to, or <tt class="rst-docutils rst-literal">None</tt> for the configured default connection.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.connection">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.connection</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#connection</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Return a gateway scoped to the connection with the given name.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.table">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.table</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#table</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Build a fluent, model-less query over a plain table name.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.getDefaultName">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.get<wbr></wbr>Default<wbr></wbr>Name</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#getDefaultName</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Return the name of the default connection.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.setDefaultName">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.set<wbr></wbr>Default<wbr></wbr>Name</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#setDefaultName</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Change the connection used when none is specified.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.select">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.select</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#select</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Run a raw SELECT statement and return its rows.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.execute">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.execute</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#execute</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Run a raw data-modifying statement and return the affected rows.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.statement">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.statement</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#statement</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Run a raw statement without inspecting its result.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.beginTransaction">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.begin<wbr></wbr>Transaction</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#beginTransaction</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Begin a transaction, or a savepoint when one is already active.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.commit">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.commit</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#commit</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Commit the innermost active transaction or savepoint.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.rollback">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.rollback</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#rollback</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Roll back the innermost active transaction or savepoint.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder.transaction">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>.transaction</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#transaction</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Return a transaction usable as an async context manager.</div>
-          </li><li id="orionis.orm.query_builder.QueryBuilder._resolve">
-            
-            <div class="fullName">orionis<wbr></wbr>.orm<wbr></wbr>.query<wbr></wbr>_builder<wbr></wbr>.<wbr></wbr>Query<wbr></wbr>Builder<wbr></wbr>._resolve</div>
-            <div class="url">orionis.orm.query_builder.QueryBuilder.html#_resolve</div>
-            <div class="type">Function</div>
-            <div class="kind">Method</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Resolve the connection a call targets.</div>
           </li><li id="orionis.auth.tokens.repository._DEFAULT_TABLE">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.tokens<wbr></wbr>.repository<wbr></wbr>._DEFAULT<wbr></wbr>_TABLE</div>
@@ -50162,7 +51482,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Issue hashed credentials and consume them with the password atomically.</div>
+            <div class="summary">Reset passwords and invalidate the affected account's persistent credentials.</div>
           </li><li id="orionis.auth.passwords.broker.PasswordBroker.__init__">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.broker<wbr></wbr>.<wbr></wbr>Password<wbr></wbr>Broker<wbr></wbr>.__init__</div>
@@ -50170,7 +51490,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Initialize the broker with the configured identity and services.</div>
+            <div class="summary">Bind password reset and credential revocation to the identity store.</div>
           </li><li id="orionis.auth.passwords.broker.PasswordBroker.settings">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.broker<wbr></wbr>.<wbr></wbr>Password<wbr></wbr>Broker<wbr></wbr>.settings</div>
@@ -50211,6 +51531,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Tokens produced by <tt class="rst-docutils rst-literal">AccessTokenRepository</tt>.</div>
+          </li><li id="orionis.auth.passwords.broker.PasswordBroker.jwt">
+            
+            <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.broker<wbr></wbr>.<wbr></wbr>Password<wbr></wbr>Broker<wbr></wbr>.jwt</div>
+            <div class="url">orionis.auth.passwords.broker.PasswordBroker.html#jwt</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Configure refresh-family revocation during password reset.</div>
           </li><li id="orionis.auth.passwords.broker.PasswordBroker._records">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.broker<wbr></wbr>.<wbr></wbr>Password<wbr></wbr>Broker<wbr></wbr>._records</div>
@@ -50266,7 +51594,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Consume a reset token and atomically replace the password.</div>
+            <div class="summary">Replace the password and revoke credentials in the reset transaction.</div>
           </li><li id="orionis.auth.passwords.schema.build_password_reset_table">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.passwords<wbr></wbr>.schema<wbr></wbr>.build<wbr></wbr>_password<wbr></wbr>_reset<wbr></wbr>_table</div>
@@ -50282,7 +51610,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Service provider wiring the authentication module.</div>
+            <div class="summary">Register authentication collaborators and initialize the Auth facade eagerly.</div>
           </li><li id="orionis.auth.provider.AuthProvider.register">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.provider<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Provider<wbr></wbr>.register</div>
@@ -50290,7 +51618,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Bind stateless services and the request-scoped authentication context.</div>
+            <div class="summary">Bind shared authentication services and the request-scoped identity context.</div>
           </li><li id="orionis.auth.provider.AuthProvider.boot">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.provider<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Provider<wbr></wbr>.boot</div>
@@ -50298,7 +51626,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Pin the Auth facade once every service is registered.</div>
+            <div class="summary">Register the enabled JWT guard with the native manager and pin the Auth facade.</div>
           </li><li id="orionis.auth.tokens.generate_token_secret">
             
             <div class="fullName">orionis<wbr></wbr>.auth<wbr></wbr>.tokens<wbr></wbr>.generate<wbr></wbr>_token<wbr></wbr>_secret</div>
@@ -55012,6 +56340,22 @@ Please call create() first.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Show transient feedback during interactive CLI startup.</div>
+          </li><li id="orionis.console.cli._escape_redirected_test_output">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>._escape<wbr></wbr>_redirected<wbr></wbr>_test<wbr></wbr>_output</div>
+            <div class="url">orionis.console.cli.html#_escape_redirected_test_output</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep test reports writable on pipes with a limited character set.</div>
+          </li><li id="orionis.console.cli._declares_framework_project">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>._declares<wbr></wbr>_framework<wbr></wbr>_project</div>
+            <div class="url">orionis.console.cli.html#_declares_framework_project</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify a source checkout whose CLI comes from another installation.</div>
           </li><li id="orionis.console.cli.main">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>.main</div>
@@ -55019,7 +56363,15 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Boot the local application and run CLI commands in the current process.</div>
+            <div class="summary">Run framework checkout tests or dispatch a local application command.</div>
+          </li><li id="orionis.console.commands.auth.migrate._validate_tables">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>._validate<wbr></wbr>_tables</div>
+            <div class="url">orionis.console.commands.auth.migrate.html#_validate_tables</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject names that can refer to the same physical authentication table.</div>
           </li><li id="orionis.console.commands.auth.migrate.AuthMigrateCommand">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Migrate<wbr></wbr>Command</div>
@@ -55043,7 +56395,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Timestamps flag used by <tt class="rst-docutils rst-literal">AuthMigrateCommand</tt>.</div>
+            <div class="summary">Print migration messages without timestamps.</div>
           </li><li id="orionis.console.commands.auth.migrate.AuthMigrateCommand.signature">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Migrate<wbr></wbr>Command<wbr></wbr>.signature</div>
@@ -55051,7 +56403,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary"><tt class="rst-docutils rst-literal">auth:migrate</tt>.</div>
+            <div class="summary">Register the command as <tt class="rst-docutils rst-literal">auth:migrate</tt>.</div>
           </li><li id="orionis.console.commands.auth.migrate.AuthMigrateCommand.description">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Migrate<wbr></wbr>Command<wbr></wbr>.description</div>
@@ -55059,7 +56411,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Description of the authentication storage preparation command.</div>
+            <div class="summary">Describe the tables created by the command.</div>
           </li><li id="orionis.console.commands.auth.migrate.AuthMigrateCommand.handle">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>.<wbr></wbr>Auth<wbr></wbr>Migrate<wbr></wbr>Command<wbr></wbr>.handle</div>
@@ -55067,7 +56419,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Create authorization and credentials on the default SQL connection.</div>
+            <div class="summary">Create the authentication tables and any enabled issuer's refresh tables.</div>
           </li><li id="orionis.console.commands.bootstrap._editor._REPLACE_ATTEMPTS">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.bootstrap<wbr></wbr>._editor<wbr></wbr>._REPLACE<wbr></wbr>_ATTEMPTS</div>
@@ -60328,6 +61680,14 @@ shutdown.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Whether automatic session, CSRF, and identity context are omitted.</div>
+          </li><li id="orionis.http.routes.entities.compiled_route.CompiledRoute.auth_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.entities<wbr></wbr>.compiled<wbr></wbr>_route<wbr></wbr>.<wbr></wbr>Compiled<wbr></wbr>Route<wbr></wbr>.auth<wbr></wbr>_guard</div>
+            <div class="url">orionis.http.routes.entities.compiled_route.CompiledRoute.html#auth_guard</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the bearer guard for a non-public API route or inherit the default.</div>
           </li><li id="orionis.http.routes.entities.compiled_route.CompiledRoute.converters">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.entities<wbr></wbr>.compiled<wbr></wbr>_route<wbr></wbr>.<wbr></wbr>Compiled<wbr></wbr>Route<wbr></wbr>.converters</div>
@@ -60360,6 +61720,14 @@ shutdown.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Tuple of resolved middleware classes for efficient dispatch.</div>
+          </li><li id="orionis.http.routes.entities.compiled_route.CompiledRoute.__post_init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.entities<wbr></wbr>.compiled<wbr></wbr>_route<wbr></wbr>.<wbr></wbr>Compiled<wbr></wbr>Route<wbr></wbr>.__post<wbr></wbr>_init__</div>
+            <div class="url">orionis.http.routes.entities.compiled_route.CompiledRoute.html#__post_init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate explicit bearer selection for compiled and cached routes.</div>
           </li><li id="orionis.http.routes.contracts.loader.IRouteLoader">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.contracts<wbr></wbr>.loader<wbr></wbr>.<wbr></wbr>IRoute<wbr></wbr>Loader</div>
@@ -60695,7 +62063,7 @@ shutdown.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Version value used by <tt class="rst-docutils rst-literal">RouteCache</tt>.</div>
+            <div class="summary">Identify the cache format that stores the per-route bearer guard.</div>
           </li><li id="orionis.http.routes.route_cache.RouteCache.toCache">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.routes<wbr></wbr>.route<wbr></wbr>_cache<wbr></wbr>.<wbr></wbr>Route<wbr></wbr>Cache<wbr></wbr>.to<wbr></wbr>Cache</div>
@@ -67582,7 +68950,7 @@ been started.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Named database connection encapsulating the SQL engine.</div>
+            <div class="summary">Execute queries and manage transactions on a named connection.</div>
           </li><li id="orionis.database.Connection.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>.__slots__</div>
@@ -67694,7 +69062,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Execute an UPDATE plan and return the driver's affected row count.</div>
+            <div class="summary">Execute an UPDATE plan and return the number of affected rows.</div>
           </li><li id="orionis.database.Connection.delete">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>.delete</div>
@@ -67702,7 +69070,15 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Execute a DELETE plan and return the driver's affected row count.</div>
+            <div class="summary">Execute a DELETE plan and return the number of deleted rows.</div>
+          </li><li id="orionis.database.Connection._affectedRows">
+            
+            <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>._affected<wbr></wbr>Rows</div>
+            <div class="url">orionis.database.Connection.html#_affectedRows</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read the affected row count for a planned update or delete.</div>
           </li><li id="orionis.database.Connection.scalar">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>.scalar</div>
@@ -68086,7 +69462,7 @@ been started.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Async context manager driving a connection-level transaction.</div>
+            <div class="summary">Manage a transaction on its owning connection.</div>
           </li><li id="orionis.database.Transaction.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Transaction<wbr></wbr>.__slots__</div>
@@ -68398,7 +69774,7 @@ been started.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Contract for a database transaction usable as an async context manager.</div>
+            <div class="summary">Define entry and exit operations for a database transaction.</div>
           </li><li id="orionis.database.contracts.ITransaction.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.database<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>ITransaction<wbr></wbr>.__slots__</div>
@@ -71687,6 +73063,14 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Map handled exception types to their public HTTP status and message.</div>
+          </li><li id="orionis.failure.base.handler._bearer_challenge">
+            
+            <div class="fullName">orionis<wbr></wbr>.failure<wbr></wbr>.base<wbr></wbr>.handler<wbr></wbr>._bearer<wbr></wbr>_challenge</div>
+            <div class="url">orionis.failure.base.handler.html#_bearer_challenge</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the HTTP authentication challenge for a bearer failure.</div>
           </li><li id="orionis.failure.base.BaseExceptionHandler">
             
             <div class="fullName">orionis<wbr></wbr>.failure<wbr></wbr>.base<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Exception<wbr></wbr>Handler</div>
@@ -72247,6 +73631,14 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Guard resolving the identity from a personal access token.</div>
+          </li><li id="orionis.foundation.config.auth.enums.Guards.JWT">
+            
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.auth<wbr></wbr>.enums<wbr></wbr>.<wbr></wbr>Guards<wbr></wbr>.JWT</div>
+            <div class="url">orionis.foundation.config.auth.enums.Guards.html#JWT</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Guard validating a signed, short-lived JWT access credential.</div>
           </li><li id="orionis.foundation.config.filesystems.enums.DiskName">
             
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.filesystems<wbr></wbr>.enums<wbr></wbr>.<wbr></wbr>Disk<wbr></wbr>Name</div>
@@ -83191,6 +84583,38 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Expose compiled endpoint opt-ins to the application transport wrapper.</div>
+          </li><li id="orionis.http.kernel.KernelHTTP.__configureApiGuards">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__configure<wbr></wbr>Api<wbr></wbr>Guards</div>
+            <div class="url">orionis.http.kernel.KernelHTTP.html#__configureApiGuards</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate API guard selection and build the optional JWT pipeline.</div>
+          </li><li id="orionis.http.kernel.KernelHTTP.__api_guard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__api<wbr></wbr>_guard</div>
+            <div class="url">orionis.http.kernel.KernelHTTP.html#__api_guard</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the bearer guard for API routes that inherit the default.</div>
+          </li><li id="orionis.http.kernel.KernelHTTP.__jwt_middleware">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__jwt<wbr></wbr>_middleware</div>
+            <div class="url">orionis.http.kernel.KernelHTTP.html#__jwt_middleware</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Hold the identity middleware for routes that select JWT.</div>
+          </li><li id="orionis.http.kernel.KernelHTTP.__validateRouteGuard">
+            
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__validate<wbr></wbr>Route<wbr></wbr>Guard</div>
+            <div class="url">orionis.http.kernel.KernelHTTP.html#__validateRouteGuard</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check that each HTTP identity resolver agrees with the route's guard.</div>
           </li><li id="orionis.http.kernel.KernelHTTP.boot">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.boot</div>
@@ -83198,7 +84622,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Boot the HTTP kernel by initializing all core components.</div>
+            <div class="summary">Prepare route dispatch, identity resolution, and transport adapters.</div>
           </li><li id="orionis.http.kernel.KernelHTTP.__default_responses">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__default<wbr></wbr>_responses</div>
@@ -83230,7 +84654,7 @@ been started.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">API identity resolution uses Bearer credentials without starting a session.</div>
+            <div class="summary">Resolve a personal access token for API routes using the token guard.</div>
           </li><li id="orionis.http.kernel.KernelHTTP.__rsgi_adapter">
             
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>HTTP<wbr></wbr>.__rsgi<wbr></wbr>_adapter</div>
@@ -93110,7 +94534,15 @@ been started.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Exception status definitions used by <tt class="rst-docutils rst-literal">policy</tt>.</div>
+            <div class="summary">Map recognized framework failures to HTTP statuses for MCP clients.</div>
+          </li><li id="orionis.mcp.transport.policy._exception_status">
+            
+            <div class="fullName">orionis<wbr></wbr>.mcp<wbr></wbr>.transport<wbr></wbr>.policy<wbr></wbr>._exception<wbr></wbr>_status</div>
+            <div class="url">orionis.mcp.transport.policy.html#_exception_status</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select the most specific HTTP status known to the endpoint policy.</div>
           </li><li id="orionis.mcp.transport.policy.McpProtocolResponse">
             
             <div class="fullName">orionis<wbr></wbr>.mcp<wbr></wbr>.transport<wbr></wbr>.policy<wbr></wbr>.<wbr></wbr>Mcp<wbr></wbr>Protocol<wbr></wbr>Response</div>
@@ -93230,7 +94662,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Report failures without calling the native HTML/debug presenter.</div>
+            <div class="summary">Report an HTTP failure and render its MCP response.</div>
           </li><li id="orionis.mcp.transport.http._JSON_MEDIA_TYPE">
             
             <div class="fullName">orionis<wbr></wbr>.mcp<wbr></wbr>.transport<wbr></wbr>.http<wbr></wbr>._JSON<wbr></wbr>_MEDIA<wbr></wbr>_TYPE</div>
@@ -109663,7 +111095,15 @@ byte.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retrieve configuration values from the application instance.</div>
+            <div class="summary">Resolve test module names relative to this directory.</div>
+          </li><li id="orionis.test.core.engine.TestingEngine.__exclude_dirs">
+            
+            <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.core<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>Testing<wbr></wbr>Engine<wbr></wbr>.__exclude<wbr></wbr>_dirs</div>
+            <div class="url">orionis.test.core.engine.TestingEngine.html#__exclude_dirs</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Prune these directories from recursive discovery.</div>
           </li><li id="orionis.test.core.engine.TestingEngine.__verbosity">
             
             <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.core<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>Testing<wbr></wbr>Engine<wbr></wbr>.__verbosity</div>
@@ -109728,6 +111168,14 @@ byte.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">With panel flag used by <tt class="rst-docutils rst-literal">TestingEngine</tt>.</div>
+          </li><li id="orionis.test.core.engine.TestingEngine.setDiscoveryRoot">
+            
+            <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.core<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>Testing<wbr></wbr>Engine<wbr></wbr>.set<wbr></wbr>Discovery<wbr></wbr>Root</div>
+            <div class="url">orionis.test.core.engine.TestingEngine.html#setDiscoveryRoot</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select a source tree for discovery independently of application storage.</div>
           </li><li id="orionis.test.core.engine.TestingEngine.setVerbosity">
             
             <div class="fullName">orionis<wbr></wbr>.test<wbr></wbr>.core<wbr></wbr>.engine<wbr></wbr>.<wbr></wbr>Testing<wbr></wbr>Engine<wbr></wbr>.set<wbr></wbr>Verbosity</div>

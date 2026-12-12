@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.schemas.rules.unique``."""
+
 import asyncio
 from typing import TYPE_CHECKING, Annotated
 from orionis.container.container import Container
@@ -34,6 +36,8 @@ class _NestedPayload(Schema):
 
 
 class _CollectionPayload(Schema):
+    """Declare ``values``, ``mapping`` and ``quantity`` as schema fields."""
+
     values: list[_UniquePayload]
     mapping: dict[str, _UniquePayload]
     quantity: int = 1

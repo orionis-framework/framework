@@ -1,6 +1,8 @@
 # ruff: noqa: DTZ001, FBT003, PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Keep established public and external protocol names and signatures.
+"""Exercise support."""
+
 from datetime import date, datetime
 from decimal import Decimal
 from threading import get_ident
@@ -36,6 +38,8 @@ def _upload(test: TestCase, data: bytes) -> UploadedFile:
 
 
 class TestIsFile(TestCase):
+    """Test ``is_file``."""
+
     def testUploadedFileIsDetected(self) -> None:
         """Return True for an object implementing the upload protocol.
 
@@ -64,6 +68,8 @@ class TestIsFile(TestCase):
 
 
 class TestReadContent(TestCase):
+    """Test ``read_content``."""
+
     async def testFileReadsDoNotBlockTheEventLoopThread(self) -> None:
         """
         Offload the synchronous upload protocol, including disk-backed files.
@@ -119,6 +125,8 @@ class TestReadContent(TestCase):
 
 
 class TestMeasure(TestCase):
+    """Test ``measure``."""
+
     def testNumbersReturnTheirMagnitude(self) -> None:
         """Return the number itself for every numeric type.
 
@@ -177,8 +185,15 @@ class TestMeasure(TestCase):
 
 
 class TestToDatetime(TestCase):
+    """Test ``to_datetime``."""
+
     def testTemporalAnnotationsResolveAtRuntime(self) -> None:
-        """Resolve the public temporal helper types for runtime inspection."""
+        """Resolve the public temporal helper types for runtime inspection.
+
+        Returns
+        -------
+        None
+        """
         for helper in (to_datetime, parse_moment, resolve_moment):
             with self.subTest(helper=helper.__name__):
                 self.assertIn("return", get_type_hints(helper))
@@ -243,6 +258,8 @@ class TestToDatetime(TestCase):
 
 
 class TestParseMoment(TestCase):
+    """Test ``parse_moment``."""
+
     def testRelativeKeywordsAreResolved(self) -> None:
         """Resolve every supported relative keyword into a concrete moment.
 
@@ -290,6 +307,8 @@ class TestParseMoment(TestCase):
 
 
 class TestResolveMoment(TestCase):
+    """Test ``resolve_moment``."""
+
     def testNoneResolvesToTheCurrentMoment(self) -> None:
         """Resolve a missing reference into the current moment.
 

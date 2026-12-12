@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Verify the representation of reflected arguments."""
+
 from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from orionis.introspection.dependencies.entities.argument import Argument
@@ -37,6 +39,8 @@ def _make_argument(**overrides: object) -> Argument:
 
 
 class TestArgument(TestCase):
+    """Verify the representation of an individual dependency."""
+
     def testCanBeInstantiatedWithRequiredFields(self) -> None:
         """
         Assert that Argument can be created with all required fields.

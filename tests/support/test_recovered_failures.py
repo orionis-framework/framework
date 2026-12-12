@@ -31,7 +31,12 @@ class TestRecoveredServiceFailures(TestCase):
     """Keep existing fallbacks and cancellation while notifying the app hook."""
 
     async def testS3AclFallbackRetainsMetadata(self) -> None:
-        """Observe denied ACL access without losing object metadata."""
+        """Observe denied ACL access without losing object metadata.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         driver = S3StorageDriver(S3(bucket="media", region="us-east-1"))
         error = OSError("acl denied")
@@ -56,7 +61,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testGoogleAclFallbackReportsOriginalError(self) -> None:
-        """Observe failed ACL lookup while retaining private visibility."""
+        """Observe failed ACL lookup while retaining private visibility.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         driver = object.__new__(GoogleStorageDriver)
         driver._cloud_error = OSError
@@ -73,7 +83,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testSerializerReadDistinguishesAbsenceAndAccessError(self) -> None:
-        """Preserve cache misses while observing denied file reads."""
+        """Preserve cache misses while observing denied file reads.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         error = PermissionError("denied")
         for failure in (FileNotFoundError(), error):
@@ -83,7 +98,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testCorruptDatabaseCacheAndSessionsRemainMisses(self) -> None:
-        """Observe malformed persisted payloads without changing fallback values."""
+        """Observe malformed persisted payloads without changing fallback values.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         cache = object.__new__(DatabaseCacheBackend)
         file_session = object.__new__(FileSessionStore)
@@ -102,7 +122,12 @@ class TestRecoveredServiceFailures(TestCase):
         )
 
     async def testMailCleanupFailureDoesNotReplaceReadError(self) -> None:
-        """Observe suppressed cleanup while propagating the original read failure."""
+        """Observe suppressed cleanup while propagating the original read failure.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         original, cleanup = OSError("read"), OSError("close")
         stream = SimpleNamespace(
@@ -121,13 +146,28 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [cleanup])
 
     async def testCancelledMailAttachmentObservesLateReadFailure(self) -> None:
-        """Drain owned attachment reads and keep the caller cancellation."""
+        """Drain owned attachment reads and keep the caller cancellation.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         started, release = asyncio.Event(), asyncio.Event()
         error = OSError("late storage failure")
 
         async def read(*_args: object) -> None:
-            """Raise the original read error after explicit release."""
+            """Raise the original read error after explicit release.
+
+            Parameters
+            ----------
+            *_args : object
+                Unused positional arguments.
+
+            Raises
+            ------
+            BaseException
+            """
             started.set()
             await release.wait()
             raise error
@@ -147,7 +187,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testSessionRetryIsObservableWithoutDefaultReport(self) -> None:
-        """Notify expected sharing retries without reporting an operational fault."""
+        """Notify expected sharing retries without reporting an operational fault.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         store = object.__new__(FileSessionStore)
         store._rename_lock = threading.Lock()
@@ -164,7 +209,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [])
 
     async def testSessionWriteCleanupPreservesOriginalFailure(self) -> None:
-        """Record cleanup errors while keeping the failed publication exception."""
+        """Record cleanup errors while keeping the failed publication exception.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         store = object.__new__(FileSessionStore)
         original, cleanup = OSError("write"), PermissionError("cleanup")
@@ -180,7 +230,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [cleanup])
 
     async def testFileMailPublicationSurvivesCleanupFailure(self) -> None:
-        """Preserve the published message while reporting temporary-file cleanup."""
+        """Preserve the published message while reporting temporary-file cleanup.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         error = PermissionError("cleanup")
         with TemporaryDirectory() as directory:
@@ -192,7 +247,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [error])
 
     async def testSessionSweepContinuesAfterIndependentCleanupFailures(self) -> None:
-        """Observe each failed cleanup while continuing the session sweep."""
+        """Observe each failed cleanup while continuing the session sweep.
+
+        Returns
+        -------
+        None
+        """
         app, runtime, handler = activate_runtime()
         temporary_error = PermissionError("temporary cleanup")
         session_error = PermissionError("session cleanup")
@@ -220,7 +280,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertCountEqual(handler.reports, [temporary_error, session_error])
 
     async def testCacheLeaseCleanupPreservesAcquisitionFailure(self) -> None:
-        """Observe a failed lease cleanup while retaining the acquisition error."""
+        """Observe a failed lease cleanup while retaining the acquisition error.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         original, cleanup = OSError("acquire"), OSError("release")
         lease = RedisResolverLease(MagicMock(), "key", 10, 1)
@@ -243,7 +308,12 @@ class TestRecoveredServiceFailures(TestCase):
         self.assertEqual(handler.reports, [cleanup])
 
     async def testRecoveredDatabaseConflictCallsHookWithoutDefaultReport(self) -> None:
-        """Keep a successful update fallback observable as an expected recovery."""
+        """Keep a successful update fallback observable as an expected recovery.
+
+        Returns
+        -------
+        None
+        """
         app, _, handler = activate_runtime()
         error = QueryException("concurrent insert")
         connection = MagicMock()

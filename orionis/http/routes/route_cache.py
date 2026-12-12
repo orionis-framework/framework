@@ -14,8 +14,8 @@ from orionis.http.routes.route_compiler import RouteCompiler
 class RouteCache(IRouteCache):
     """Read and write compiled routing metadata for application startup."""
 
-    VERSION = 3
-    """Version value used by ``RouteCache``."""
+    VERSION = 4
+    """Identify the cache format that stores the per-route bearer guard."""
 
     def toCache(
         self,
@@ -115,7 +115,8 @@ class RouteCache(IRouteCache):
 
         ``regex`` and ``converters`` are omitted — they are fully
         deterministic from ``path`` and recomputed on deserialisation.
-        Middleware class references are stored as dotted import paths.
+        Store middleware classes by dotted import path and keep the explicit
+        bearer guard with the route.
 
         Parameters
         ----------
@@ -139,6 +140,7 @@ class RouteCache(IRouteCache):
             "priority_score": cr.priority_score,
             "kind": cr.kind,
             "public": cr.public,
+            "auth_guard": cr.auth_guard,
             "middleware": [f"{m.__module__}.{m.__qualname__}" for m in cr.middleware],
             "without_middleware": [
                 f"{m.__module__}.{m.__qualname__}" for m in cr.without_middleware
@@ -184,7 +186,7 @@ class RouteCache(IRouteCache):
         Raises
         ------
         ValueError
-            If transport, path or bucket metadata contradicts the cached route.
+            If the route has inconsistent transport, path, bucket, or guard metadata.
         """
         if route_data["method"] != method:
             error_msg = "Cached route method does not match its dispatch bucket"
@@ -221,6 +223,7 @@ class RouteCache(IRouteCache):
             priority_score=route_data["priority_score"],
             kind=route_data["kind"],
             public=route_data["public"],
+            auth_guard=route_data["auth_guard"],
             converters=converters,
             middleware=[
                 RouteCache.__resolveClass(s, resolved_classes)

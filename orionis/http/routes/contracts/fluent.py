@@ -57,6 +57,28 @@ class IFluentRoute(ABC):
             This instance for method chaining.
         """
 
+    def authGuard(self, guard: str) -> Self:
+        """
+        Select the bearer guard used to resolve identities on an API route.
+
+        Parameters
+        ----------
+        guard : str
+            Guard name, either ``token`` or ``jwt``.
+
+        Returns
+        -------
+        typing.Self
+            This route with an explicit identity-resolution mechanism.
+
+        Raises
+        ------
+        NotImplementedError
+            If a custom route builder does not support explicit API guards.
+        """
+        error_msg = "This route builder does not support explicit API guards."
+        raise NotImplementedError(error_msg)
+
     @abstractmethod
     def public(self, *, enabled: bool = True) -> Self:
         """
@@ -148,10 +170,9 @@ class IFluentRoute(ABC):
 
         Returns
         -------
-        dict
-            Dictionary with keys: id, method, path, class, handler,
-            callable_handler, view, name, middleware, without_middleware,
-            kind, and public.
+        orionis.http.routes.types.ExportedRoute
+            Route metadata for dispatch, middleware, and identity resolution.
+            Builders may omit the guard to inherit the configured API default.
 
         Raises
         ------

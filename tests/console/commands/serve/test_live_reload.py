@@ -1,7 +1,7 @@
 # ruff: noqa: PT009, S603
-# Launch and terminate only the local Reactor process created by this fixture.
+# Launch and terminate only the local server process created by this fixture.
 """
-Exercise the real Granian supervisor through Reactor on the current platform.
+Exercise the Granian supervisor through the packaged CLI.
 
 Read values cached by the worker at import time so a response proves a restart.
 """
@@ -11,7 +11,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import shutil
 import signal
 import socket
 import subprocess
@@ -28,8 +27,7 @@ _REPO = Path(__file__).resolve().parents[4]
 
 
 def write_project(root: Path, directory: Path, single_file: Path) -> None:
-    """
-    Write a minimal application with independent directory and file watch targets.
+    """Write a minimal application with independent directory and file watch targets.
 
     Parameters
     ----------
@@ -39,6 +37,10 @@ def write_project(root: Path, directory: Path, single_file: Path) -> None:
         External directory containing a watched value.
     single_file : Path
         External file watched independently of its parent directory.
+
+    Returns
+    -------
+    None
     """
     (root / "bootstrap").mkdir(parents=True)
     (root / "routes").mkdir()
@@ -47,7 +49,6 @@ def write_project(root: Path, directory: Path, single_file: Path) -> None:
     (root / "routes/__init__.py").touch()
     (root / ".env").touch()
     (root / "public assets/hello world.txt").write_text("served", encoding="utf-8")
-    shutil.copyfile(_REPO / "reactor", root / "reactor")
     directory.mkdir()
     (directory / "version.txt").write_text("initial", encoding="utf-8")
     single_file.write_text("single-initial", encoding="utf-8")
@@ -141,13 +142,16 @@ def read_worker(
 
 
 def stop_tree(process: subprocess.Popen) -> None:
-    """
-    Terminate the process tree created by this test and wait for its exit.
+    """Terminate the process tree created by this test and wait for its exit.
 
     Parameters
     ----------
     process : subprocess.Popen
         Fixture process owning the local Granian supervisor.
+
+    Returns
+    -------
+    None
     """
     if process.poll() is not None:
         return
@@ -214,13 +218,14 @@ class TestLiveReload(TestCase):
                     [
                         sys.executable,
                         "-B",
-                        str(root / "reactor"),
+                        "-m",
+                        "orionis.console.cli",
                         "serve",
                         "--port",
                         str(port),
                         "--log",
                     ],
-                    cwd=base,
+                    cwd=root,
                     env=env,
                     stdout=output,
                     stderr=subprocess.STDOUT,

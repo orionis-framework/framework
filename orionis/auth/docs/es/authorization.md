@@ -8,7 +8,7 @@ recurso.
 
 ## Preparar y poblar el almacenamiento de autorización
 
-Ejecuta `python -B reactor auth:migrate` en la aplicación para preparar el
+Ejecuta `orionis auth:migrate` en la aplicación para preparar el
 almacenamiento de Auth. El comando usa la conexión SQL predeterminada y
 requiere que la base de datos aplique restricciones de unicidad. Crea o
 reutiliza cinco tablas de autorización, además de las tablas configuradas
@@ -23,11 +23,10 @@ administrativa de confianza. [Migraciones y seeders](../../../database/docs/es/m
 | `model_has_permissions`, `model_has_roles` | Permisos directos y membresías, asociados al tipo e identificador del titular. |
 | `role_has_permissions` | Permisos concedidos a los roles. |
 
-El seeder de administrador del repositorio contiene datos de ejemplo de la
-aplicación. Define tu propio seeder y reglas de aprovisionamiento para los
+Las pruebas del framework incluyen un ejemplo de seeder de administrador. Define tu propio seeder y reglas de aprovisionamiento para los
 administradores en un despliegue. Los nombres `admin` y `full_access` tienen
 el significado que les asignan las comprobaciones y políticas de la aplicación.
-[Seeder de ejemplo](../../../../database/seeders/s0000000001_create_admin_authorization.py)
+[Seeder de ejemplo](../../../../tests/database/fixtures/seeders/s0000000001_create_admin_authorization.py)
 
 ### `PermissionRegistrar`
 

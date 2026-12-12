@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.contracts.schedule``."""
+
 from __future__ import annotations
 import inspect
 from unittest.mock import AsyncMock, MagicMock
@@ -9,6 +11,8 @@ from orionis.test import TestCase
 
 
 class TestIScheduleContract(TestCase):
+    """Test i schedule contract."""
+
     @staticmethod
     def _makeStores() -> MagicMock:
         """

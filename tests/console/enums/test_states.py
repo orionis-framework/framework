@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.console.enums.states``."""
+
 from __future__ import annotations
 from enum import Enum
 from orionis.console.enums.states import ScheduleStates
@@ -10,6 +12,7 @@ class TestScheduleStates(TestCase):
     # ------------------------------------------------------------------ #
     #  Type & membership                                                 #
     # ------------------------------------------------------------------ #
+    """Test ``ScheduleStates``."""
 
     def testIsEnumSubclass(self) -> None:
         """Verify that ScheduleStates is a subclass of Enum.

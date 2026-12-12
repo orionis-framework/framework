@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise cookie configuration."""
+
 from orionis.foundation.config.http import HTTPCsrf
 from orionis.foundation.config.session import Session
 from orionis.http.responses import Response
@@ -7,6 +9,8 @@ from tests.foundation.config.test_environment import ConfigurationTestCase
 
 
 class TestCookieConfiguration(ConfigurationTestCase):
+    """Test cookie configuration."""
+
     def testInvalidNamesAreRejectedBeforeResponseSerialization(self) -> None:
         """Reject cookie names that would otherwise fail on the first response.
 

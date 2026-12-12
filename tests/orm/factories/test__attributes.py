@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.orm.factories._attributes``."""
+
 import asyncio
 from inspect import CORO_CLOSED, getcoroutinestate
 import tests.orm.factories.test_factory as factory_fixtures
@@ -78,6 +80,8 @@ class TestAttributeCopyProtocols(TestCase):
         """
 
         class _Mapping(dict):
+            """Derive ``_Mapping`` from ``dict``."""
+
             __slots__ = ()
 
         for invalid in (None, [], (), "values", {1: "value"}, _Mapping({1: "value"})):

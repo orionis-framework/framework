@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise handler plan warmup."""
+
 from types import SimpleNamespace
 from typing import ClassVar
 from orionis.container.container import Container
@@ -162,11 +164,6 @@ class _DynamicConstructor:
             Instance receiving the descriptor access.
         owner : type | None, optional
             Class receiving the descriptor access.
-
-        Returns
-        -------
-        object
-            Value produced by the helper.
 
         Raises
         ------

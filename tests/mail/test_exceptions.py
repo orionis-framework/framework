@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.mail.exceptions``."""
+
 from orionis.mail.exceptions import (
     MailAttachmentException,
     MailCompositionException,
@@ -11,6 +13,8 @@ from orionis.test import TestCase
 
 
 class TestMailExceptions(TestCase):
+    """Test mail exceptions."""
+
     def testEveryFailureSharesOneBaseClass(self) -> None:
         """Derive every mail failure from a single catchable base.
 

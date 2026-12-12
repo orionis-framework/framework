@@ -1,5 +1,7 @@
 # ruff: noqa: PT009
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise singleton meta."""
+
 from __future__ import annotations
 import asyncio
 import gc
@@ -16,7 +18,7 @@ from orionis.test import TestCase
 
 
 class _SimpleSingleton(metaclass=Singleton):
-    """Minimal singleton for basic identity tests."""
+    """Provide a minimal singleton for basic identity tests."""
 
     def __init__(self) -> None:
         """Initialize the support test double.
@@ -30,7 +32,7 @@ class _SimpleSingleton(metaclass=Singleton):
 
 
 class _ArgedSingleton(metaclass=Singleton):
-    """Singleton whose constructor accepts arguments."""
+    """Provide a singleton whose constructor accepts arguments."""
 
     def __init__(self, name: str = "default") -> None:
         """Initialize the support test double.
@@ -38,7 +40,6 @@ class _ArgedSingleton(metaclass=Singleton):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
 
         Returns
         -------
@@ -55,6 +56,7 @@ class _ArgedSingleton(metaclass=Singleton):
 
 class TestSingletonMeta(TestCase):
     # ------------------------------------------------ basic identity (sync)
+    """Test singleton meta."""
 
     def testCallReturnsSameInstance(self) -> None:
         """Return the identical instance on repeated calls.
@@ -140,12 +142,18 @@ class TestSingletonMeta(TestCase):
         """
 
         class _ThreadedSingleton(metaclass=Singleton):
-            pass
+            """Create singleton instances from competing threads."""
+
 
         start = threading.Barrier(8, timeout=5)
 
         def create() -> object:
-            """Start construction together and propagate worker errors."""
+            """Start construction together and propagate worker errors.
+
+            Returns
+            -------
+            object
+            """
             start.wait()
             return _ThreadedSingleton()
 
@@ -170,7 +178,8 @@ class TestSingletonMeta(TestCase):
         """
 
         class _AsyncSingleton(metaclass=Singleton):
-            pass
+            """Identify the singleton resolved through repeated asynchronous calls."""
+
 
         a = await _AsyncSingleton.__acall__()
         b = await _AsyncSingleton.__acall__()
@@ -189,7 +198,8 @@ class TestSingletonMeta(TestCase):
         """
 
         class _MixedSingleton(metaclass=Singleton):
-            pass
+            """Resolve one singleton through synchronous and asynchronous calls."""
+
 
         sync_instance = _MixedSingleton()
         async_instance = await _MixedSingleton.__acall__()
@@ -208,7 +218,8 @@ class TestSingletonMeta(TestCase):
         """
 
         class _AsyncFirstSingleton(metaclass=Singleton):
-            pass
+            """Create a singleton through its asynchronous entry point."""
+
 
         async_instance = await _AsyncFirstSingleton.__acall__()
         sync_instance = _AsyncFirstSingleton()
@@ -227,7 +238,8 @@ class TestSingletonMeta(TestCase):
         """
 
         class _ConcurrentSingleton(metaclass=Singleton):
-            pass
+            """Exercise concurrent asynchronous singleton construction."""
+
 
         async def _create() -> object:
             """Create and record one singleton instance.
@@ -235,7 +247,6 @@ class TestSingletonMeta(TestCase):
             Returns
             -------
             object
-                Value produced by the helper.
             """
             return await _ConcurrentSingleton.__acall__()
 
@@ -261,7 +272,12 @@ class TestSingletonMeta(TestCase):
             """Hold first construction while another entry point requests it."""
 
             def __init__(self) -> None:
-                """Count construction and wait for explicit release."""
+                """Count construction and wait for explicit release.
+
+                Returns
+                -------
+                None
+                """
                 nonlocal construction_count
                 construction_count += 1
                 entered.set()
@@ -270,10 +286,20 @@ class TestSingletonMeta(TestCase):
                     raise TimeoutError(message)
 
         def create_async() -> object:
-            """Request the shared singleton from a worker-owned event loop."""
+            """Request the shared singleton from a worker-owned event loop.
+
+            Returns
+            -------
+            object
+            """
 
             async def resolve() -> object:
-                """Signal the second request before entering construction."""
+                """Signal the second request before entering construction.
+
+                Returns
+                -------
+                object
+                """
                 second_started.set()
                 return await MixedConcurrentSingleton.__acall__()
 
@@ -306,10 +332,12 @@ class TestSingletonMeta(TestCase):
         """
 
         class _SingletonX(metaclass=Singleton):
-            pass
+            """Declare the first of two independent singleton types."""
+
 
         class _SingletonY(metaclass=Singleton):
-            pass
+            """Declare the second independent singleton type."""
+
 
         x = _SingletonX()
         y = _SingletonY()
@@ -377,10 +405,12 @@ class TestSingletonMeta(TestCase):
         """
 
         class _Parent(metaclass=Singleton):
-            pass
+            """Provide the parent type in a singleton inheritance hierarchy."""
+
 
         class _Child(_Parent):
-            pass
+            """Derive ``_Child`` from ``_Parent``."""
+
 
         parent = _Parent()
         child = _Child()

@@ -1,6 +1,8 @@
 # ruff: noqa: PT009, PT027, TC001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 # Schema metadata is evaluated at runtime.
+"""Exercise instance validation."""
+
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -13,10 +15,14 @@ from orionis.test import TestCase
 
 
 class _Output(Schema, rename="camel"):
+    """Declare ``item_count`` as a schema field."""
+
     item_count: Field[int, GreaterThanOrEqual(1)]
 
 
 class TestInstanceValidation(TestCase):
+    """Test instance validation."""
+
     async def testMutatedNestedInstancesAreRevalidated(self) -> None:
         """
         Revalidate child instances mutated after construction.
@@ -28,6 +34,8 @@ class TestInstanceValidation(TestCase):
         """
 
         class Batch(Schema):
+            """Declare ``children`` as a schema field."""
+
             children: dict[str, list[_Output]]
 
         child = _Output(2)
@@ -47,6 +55,8 @@ class TestInstanceValidation(TestCase):
         """
 
         class InvalidDefault(Schema, omit_defaults=True):
+            """Declare ``count`` as a schema field."""
+
             count: Field[int, GreaterThanOrEqual(1)] = 0
 
         with self.assertRaises(ValidationException):
@@ -63,6 +73,8 @@ class TestInstanceValidation(TestCase):
         """
 
         class Native(Schema):
+            """Declare ``timestamp``, ``amount`` and ``identifier`` as schema fields."""
+
             timestamp: datetime
             amount: Decimal
             identifier: UUID
@@ -83,6 +95,8 @@ class TestInstanceValidation(TestCase):
         """
 
         class Text(Schema):
+            """Declare ``value`` as a schema field."""
+
             value: str
 
         for value in (datetime.now(UTC), UUID(int=1), b"raw"):
@@ -100,6 +114,8 @@ class TestInstanceValidation(TestCase):
         """
 
         class Row(Schema, array_like=True, tag="row"):
+            """Declare ``count`` as a schema field."""
+
             count: Field[int, GreaterThanOrEqual(1)]
 
         self.assertEqual(await Validator.validate(Row(3), Row), Row(3))
@@ -117,10 +133,14 @@ class TestInstanceValidation(TestCase):
         """
 
         class Row(Schema, array_like=True, tag="row"):
+            """Declare ``count`` and ``other`` as schema fields."""
+
             count: Field[int, GreaterThanOrEqual(2), MultipleOf(2)]
             other: int
 
         class Envelope(Schema):
+            """Declare ``row`` as a schema field."""
+
             row: Row
 
         for payload, target, prefix in (

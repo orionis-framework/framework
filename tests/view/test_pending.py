@@ -1,5 +1,7 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
+"""Exercise ``orionis.view.pending``."""
+
 from typing import Any
 from orionis.http.responses import HTMLResponse
 from orionis.test import TestCase
@@ -22,7 +24,7 @@ _QUALNAME_FAILURE: str = "_global_csrf_field.<locals>.csrf_field is broken"
 
 
 class _StubEngine:
-    """View engine double recording calls and returning canned output."""
+    """Provide a view engine double recording calls and returning canned output."""
 
     __slots__ = ("calls", "error", "html")
 
@@ -77,7 +79,7 @@ class _StubEngine:
 
 
 class _StubSession:
-    """Session double capturing every flash write it receives."""
+    """Provide a session double capturing every flash write it receives."""
 
     __slots__ = ("errors", "inputs", "messages")
 
@@ -146,7 +148,7 @@ class _StubSession:
 
 
 class _StubSessionFacade:
-    """Session facade double returning a session or failing resolution."""
+    """Provide a session facade double returning a session or failing resolution."""
 
     __slots__ = ("failure", "resolved", "session")
 
@@ -194,7 +196,7 @@ class _StubSessionFacade:
 
 
 class _StubValidationError(Exception):
-    """Validation error exposing an ``errors`` mapping like the real one."""
+    """Expose validation errors through an ``errors`` mapping."""
 
     def __init__(self, errors: dict[str, list[str]]) -> None:
         """Store the validation errors exposed by the exception double.
@@ -214,6 +216,8 @@ class _StubValidationError(Exception):
 
 
 class TestPendingViewConstruction(TestCase):
+    """Test pending view construction."""
+
     def testConstructionDoesNotRenderEagerly(self) -> None:
         """
         Defer all rendering work until the view is awaited.
@@ -267,6 +271,8 @@ class TestPendingViewConstruction(TestCase):
 
 
 class TestPendingViewFlashMutators(TestCase):
+    """Test pending view flash mutators."""
+
     def _make(self) -> PendingView:
         """
         Build a pending view backed by a stub engine.
@@ -479,6 +485,8 @@ class TestPendingViewFlashMutators(TestCase):
 
 
 class TestPendingViewAttributeQueue(TestCase):
+    """Test pending view attribute queue."""
+
     def _make(self) -> PendingView:
         """
         Build a pending view backed by a stub engine.
@@ -572,6 +580,8 @@ class TestPendingViewAttributeQueue(TestCase):
 
 
 class TestPendingViewRender(TestCase):
+    """Test pending view render."""
+
     def _make(
         self,
         html: str = "<p>ok</p>",
@@ -763,6 +773,8 @@ class TestPendingViewRender(TestCase):
 
 
 class TestPendingViewSessionFlashing(TestCase):
+    """Test pending view session flashing."""
+
     def setUp(self) -> None:
         """
         Replace the session facade with a controllable double.

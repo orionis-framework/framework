@@ -1,4 +1,5 @@
 # ruff: noqa: S603, T201
+"""Run the public test suites with the installed Orionis command."""
 
 import argparse
 import ctypes
@@ -6,6 +7,7 @@ import fnmatch
 import os
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -199,11 +201,11 @@ def run_suites(
     Parameters
     ----------
     repo_root : Path
-        Working directory containing the reactor entry point.
+        Framework checkout containing the public test suites.
     suites : Sequence[TestSuite]
         Suites to execute in the supplied order.
     verbosity : int, optional
-        Reactor output detail, by default 1.
+        Test command output detail, by default 1.
     continue_on_error : bool, optional
         Run remaining tests and suites after a failure, by default False.
     temporary_directory : pathlib.Path or None, optional
@@ -215,7 +217,14 @@ def run_suites(
         Zero on success, otherwise the first failing code or 1 for a signal.
     """
     # Give child interpreters consistent encoding and preserve the caller's setup.
-    environment = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    environment = {
+        **os.environ,
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONIOENCODING": "utf-8",
+    }
+    executable = Path(sysconfig.get_path("scripts")) / (
+        "orionis.exe" if sys.platform == "win32" else "orionis"
+    )
     if temporary_directory is not None:
         environment.update({
             "TMPDIR": str(temporary_directory),
@@ -234,17 +243,15 @@ def run_suites(
             else suite.directory
         )
         command = [
-            sys.executable,
-            "-B",
-            "reactor",
-            "test",
+            str(executable),
+            "tests",
             f"--start-dir={start_path}",
             f"--file-pattern={suite.pattern}",
             f"--verbosity={verbosity}",
             f"--fail-fast={int(not continue_on_error)}",
         ]
         try:
-            # Launch the active interpreter with separate command arguments.
+            # Keep each argument separate when calling the environment's console script.
             result = subprocess.run(
                 command,
                 cwd=repo_root,

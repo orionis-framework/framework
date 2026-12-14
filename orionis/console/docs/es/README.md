@@ -10,8 +10,9 @@
 
 Usa Python 3.14 o posterior con las dependencias Rich 15 y APScheduler 3
 del proyecto. Ejecuta `uv run orionis list` desde la raíz de la aplicación
-para cargar `bootstrap.app` y consultar sus comandos. Las aplicaciones
-anteriores que conserven el archivo `reactor` pueden seguir usándolo.
+para cargar el `bootstrap.app` de ese proyecto y consultar sus comandos.
+Si Python resuelve ese módulo en otro proyecto, la CLI informa que falta el
+bootstrap local. Las aplicaciones que incluyen `reactor` pueden seguir usándolo.
 
 Usa el scheduler para ejecutar comandos a horas específicas. Para jobs
 serializados con reservas y reintentos, consulta [Colas](../../../queues/docs/es/README.md).

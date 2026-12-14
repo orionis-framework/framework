@@ -176,7 +176,10 @@ class TestServerCommand(TestCase):
         None
             Preserve spaces, quotes and shell metacharacters in arguments.
         """
-        values = ["space and ' quote", "$profile & (value);", "folder [one]"]
+        values = [
+            "space and ' quote", "$profile & (value);", "folder [one]",
+            "L\u2019Atelier", "\u2018one\u2019 \u201atwo\u201b", "@assets",
+        ]
         script = "import json,sys; print(json.dumps(sys.argv[1:]))"
         command = shell_command(
             [sys.executable, "-c", script, *values], windows=os.name == "nt",

@@ -6,6 +6,7 @@ import sys
 from _thread import allocate_lock
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
+from orionis.console._arguments import command_name
 from orionis.console.bootstrap import bootstrap_recovery
 
 if TYPE_CHECKING:
@@ -247,20 +248,12 @@ def _interactive_frame(arguments: Sequence[str] | None) -> str | None:  # NOSONA
 
     Returns
     -------
-    None
-        Finish feedback and restore the prior recovery context on completion.
-
-    Returns
-    -------
     str | None
         Unicode or ASCII message that fits without wrapping. Return ``None``
         for CI, MCP, redirected streams, nested feedback, dumb terminals,
         or insufficient terminal width.
     """
-    arguments = arguments or ()
-    executable = arguments[0].replace("\\", "/").rsplit("/", 1)[-1] if arguments else ""
-    offset = int(executable.rsplit(".", 1)[0] == "reactor")
-    if len(arguments) > offset and arguments[offset] == "mcp:start":
+    if command_name(arguments) == "mcp:start":
         return None
     if "CI" in os.environ or os.environ.get("TERM", "").lower() == "dumb":
         return None

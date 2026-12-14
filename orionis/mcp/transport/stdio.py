@@ -8,7 +8,7 @@ Includes ``LineReader``, ``LineWriter``, ``McpStdioTransport``.
 from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from functools import partial
 import sys
 from typing import Protocol
@@ -485,21 +485,26 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Wait for the transport to finish and release its stream adapters.
+
+        Raises
+        ------
+        RuntimeError
+            If the protocol has no binary stdout separate from diagnostics.
         """
+        output = protocol_stdout(getattr(sys.stdout, "buffer", None))
+        if output is None or output is getattr(sys.stderr, "buffer", None):
+            message = "MCP STDIO requires a binary stdout separate from stderr."
+            raise RuntimeError(message)
         runtime = get_runtime(self._app)
-        reader = StandardReader(
-            sys.stdin.buffer,
-            self._config.max_request_size,
-            runtime=runtime,
-        )
-        writer = StandardWriter(
-            protocol_stdout() or sys.stdout.buffer,
-            runtime=runtime,
-        )
-        try:
-            with redirect_stdout(sys.stderr):
-                await self.run(reader, writer)
-        finally:
-            reader.close()
-            writer.close()
+        with ExitStack() as streams:
+            writer = StandardWriter(output, runtime=runtime)
+            streams.callback(writer.close)
+            reader = StandardReader(
+                sys.stdin.buffer,
+                self._config.max_request_size,
+                runtime=runtime,
+            )
+            streams.callback(reader.close)
+            streams.enter_context(redirect_stdout(sys.stderr))
+            await self.run(reader, writer)

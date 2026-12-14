@@ -327,6 +327,8 @@ class TestBootstrapRecovery(unittest.TestCase):
             ["bootstrap:unknown"],
             ["bootstrap:api:extra"],
             ["reactor", "bootstrap:api", "--help"],
+            ["reactor", "-B", "bootstrap:api", "--help"],
+            ["reactor", "-B", "list", "bootstrap:api"],
             ["bootstrap:api", "-h"],
         ):
             with self.subTest(arguments=arguments), bootstrap_recovery(arguments):
@@ -338,6 +340,7 @@ class TestBootstrapRecovery(unittest.TestCase):
             ["bootstrap:api"],
             ["reactor", "bootstrap:api"],
             ["C:\\project\\reactor.py", "bootstrap:api"],
+            ["C:\\project\\reactor.py", "-B", "-q", "bootstrap:api"],
         ):
             with self.subTest(arguments=arguments), bootstrap_recovery(arguments):
                 self.assertTrue(bootstrap_recovery_active())

@@ -19,6 +19,11 @@ from orionis.metadata.framework import PYTHON_REQUIRES, VERSION
 if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
 
+_POWERSHELL_QUOTES = str.maketrans({
+    mark: mark * 2 for mark in "'\u2018\u2019\u201a\u201b"
+})
+"""Double PowerShell's single-quote delimiters inside literal arguments."""
+
 
 def watch_paths(app: IApplication, root: Path) -> tuple[Path, ...]:
     """
@@ -321,7 +326,7 @@ def shell_command(argv: list[str], *, windows: bool) -> str:
         return shlex.join(argv)
     return "& " + " ".join(
         arg
-        if re.fullmatch(r"[\w@+=:,./\\-]+", arg)
-        else "'" + arg.replace("'", "''") + "'"
+        if re.fullmatch(r"[\w:./\\-]+", arg)
+        else "'" + arg.translate(_POWERSHELL_QUOTES) + "'"
         for arg in argv
     )

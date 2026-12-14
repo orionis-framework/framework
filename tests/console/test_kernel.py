@@ -359,7 +359,7 @@ class TestKernelCliDispatch(TestCase):
         None
             No return value.
         """
-        for signature in ("reactorstatus", "app:reactor-status"):
+        for signature in ("reactorstatus", "app:reactor-status", "a:reactor"):
             with self.subTest(signature=signature):
                 kernel, reactor = await boot_kernel(exit_code=7)
                 self.assertEqual(await kernel.handle([signature, "--check"]), 7)

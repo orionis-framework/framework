@@ -9,14 +9,20 @@ Use an isolated console or session so other processes never receive the interrup
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import signal
 import socket
 import subprocess
 import sys
+from contextlib import closing
+from http import HTTPStatus
+from http.client import HTTPConnection
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from textwrap import dedent
+from orionis.console.commands.serve.launch import ServeOptions, child_environment
+from orionis.foundation.contracts.application import IApplication  # noqa: TC001
 from orionis.test import TestCase
 from tests.console.commands.serve.test_live_reload import (
     read_worker,
@@ -95,6 +101,108 @@ class TestServeShutdown(TestCase):
             Verify worker and launcher callback order after Ctrl+C.
         """
         await asyncio.to_thread(self._exerciseShutdown, "asgi", ["--no-reload"])
+
+    async def testWindowsControlPipeLeavesStdinAvailable(
+        self, app: IApplication,
+    ) -> None:
+        """
+        Keep the CRT stdin descriptor available until the supervisor stops the worker.
+
+        Parameters
+        ----------
+        app : IApplication
+            Application supplying metadata for the normal worker environment.
+
+        Returns
+        -------
+        None
+            Check HTTP progress with the pipe open and shutdown on a byte or EOF.
+        """
+        if os.name != "nt":
+            self.skipTest("The embedded worker uses its control pipe on Windows.")
+        for signal_byte in (b"x", b""):
+            with self.subTest(signal_byte=signal_byte):
+                await asyncio.to_thread(self._exerciseControlPipe, app, signal_byte)
+
+    def _exerciseControlPipe(self, app: IApplication, signal_byte: bytes) -> None:
+        """
+        Drive the embedded worker over HTTP while keeping its control pipe open.
+
+        Parameters
+        ----------
+        app : IApplication
+            Application supplying worker launch metadata.
+        signal_byte : bytes
+            Byte to stop the worker, or empty bytes to close the writer instead.
+
+        Returns
+        -------
+        None
+            Check the response, worker exit status and HTTP shutdown callback.
+        """
+        with TemporaryDirectory(prefix="orionis control pipe ") as temporary:
+            base = Path(temporary)
+            root = base / "project"
+            write_project(root, base / "watch", base / "value")
+            with (root / "routes/api.py").open("a", encoding="utf-8") as routes:
+                routes.write(dedent("""
+                    class DescriptorController(BaseController):
+                        async def get(self) -> JSONResponse:
+                            with os.fdopen(os.dup(0), "rb", buffering=0) as stdin:
+                                return JSONResponse(stdin.seekable())
+
+                    Route.get("/descriptor", [DescriptorController, "get"])
+                    """))
+            with (root / "bootstrap/app.py").open("a", encoding="utf-8") as bootstrap:
+                bootstrap.write(dedent("""
+                    from orionis.foundation.enums.lifespan import Lifespan
+                    from orionis.foundation.enums.runtimes import Runtime
+
+                    async def record_shutdown():
+                        (root / "stopped").touch()
+
+                    app.on(Lifespan.SHUTDOWN, record_shutdown, runtime=Runtime.HTTP)
+                    """))
+            with socket.socket() as binding:
+                binding.bind(("127.0.0.1", 0))
+                port = binding.getsockname()[1]
+            options = ServeOptions(
+                root=root, host="127.0.0.1", port=port, interface="rsgi",
+                log_level=None, mount=None, route="/static", production=False,
+            )
+            env = {**child_environment(app, options, ()), "PYTHONPATH": str(_REPO)}
+            log = base / "worker.log"
+            with log.open("wb") as output, subprocess.Popen(
+                [
+                    sys.executable, "-B", "-m", "orionis.console.commands.serve.worker",
+                    "bootstrap.app:app",
+                ],
+                cwd=root,
+                env=env,
+                stdin=subprocess.PIPE,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+            ) as process:
+                try:
+                    # The worker starts its control thread before it can serve HTTP.
+                    read_worker(process, port, ["initial", "single-initial"], log)
+                    with closing(HTTPConnection("127.0.0.1", port, timeout=5)) as http:
+                        http.request("GET", "/descriptor")
+                        response = http.getresponse()
+                        self.assertEqual(response.status, HTTPStatus.OK)
+                        self.assertIsInstance(json.loads(response.read()), bool)
+                    if signal_byte:
+                        process.stdin.write(signal_byte)
+                        process.stdin.flush()
+                    else:
+                        process.stdin.close()
+                    self.assertEqual(process.wait(timeout=15), 0)
+                    self.assertTrue((root / "stopped").is_file())
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.wait(timeout=10)
+            self.assertNotIn("Traceback", log.read_text(encoding="utf-8"))
 
     def _exerciseShutdown(self, interface: str, options: list[str]) -> None:
         """Interrupt a serving application and inspect its completed async callbacks.

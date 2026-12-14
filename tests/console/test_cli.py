@@ -93,6 +93,7 @@ class TestCliEntryPoint(TestCase):
         self,
         *arguments: str,
         startup_environment: bool = False,
+        extra_import_path: Path | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Invoke the entry point from the temporary project's root.
 
@@ -102,6 +103,8 @@ class TestCliEntryPoint(TestCase):
             Command tokens forwarded to the local application's console handler.
         startup_environment : bool, optional
             Protect interpreter startup through the environment instead of -B.
+        extra_import_path : pathlib.Path or None, optional
+            Prepend another project to the subprocess import path.
 
         Returns
         -------
@@ -110,6 +113,10 @@ class TestCliEntryPoint(TestCase):
         """
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(_PROJECT_ROOT)
+        if extra_import_path is not None:
+            environment["PYTHONPATH"] = os.pathsep.join(
+                (str(extra_import_path), str(_PROJECT_ROOT)),
+            )
         environment.pop("PYTHONDONTWRITEBYTECODE", None)
         environment.pop("PYTHONPYCACHEPREFIX", None)
         command = [sys.executable]
@@ -293,14 +300,19 @@ class TestCliEntryPoint(TestCase):
         None
             Assertions verify diagnostic redirection before importing bootstrap.
         """
-        result = self._run("mcp:start", "status")
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["stdin"], "protocol input\n")
-        self.assertEqual(
-            result.stderr,
-            "bootstrap diagnostic\ncommand diagnostic\napplication stderr\n",
-        )
+        for prefix in ((), ("-B", "-q")):
+            with self.subTest(prefix=prefix):
+                result = self._run(*prefix, "mcp:start", "status")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                payload = json.loads(result.stdout)
+                self.assertEqual(payload["stdin"], "protocol input\n")
+                self.assertEqual(
+                    payload["argv"], ["reactor", *prefix, "mcp:start", "status"],
+                )
+                self.assertEqual(
+                    result.stderr,
+                    "bootstrap diagnostic\ncommand diagnostic\napplication stderr\n",
+                )
 
     def testIgnoresExistingReactorScript(self) -> None:
         """Ignore the root Reactor script even when executing it would fail.
@@ -339,6 +351,59 @@ class TestCliEntryPoint(TestCase):
         self.assertIn("ModuleNotFoundError", result.stderr)
         self.assertIn("bootstrap.app", result.stderr)
         self.assertEqual(result.stdout, "")
+
+    def testMissingBootstrapIgnoresOtherProjectsOnPythonPath(self) -> None:
+        """Reject a missing local bootstrap before importing another application.
+
+        Returns
+        -------
+        None
+            Verify the failure and the absence of a foreign import marker.
+        """
+        foreign_root = self._root / "other project"
+        foreign_bootstrap = foreign_root / "bootstrap"
+        foreign_bootstrap.mkdir(parents=True)
+        (foreign_bootstrap / "__init__.py").write_text(
+            "from pathlib import Path\n"
+            "Path(__file__).with_name('package-imported').touch()\n",
+            encoding="utf-8",
+        )
+        (foreign_bootstrap / "app.py").write_text(
+            "from pathlib import Path\n"
+            "Path(__file__).with_name('imported').touch()\n"
+            + _BOOTSTRAP_SOURCE,
+            encoding="utf-8",
+        )
+        (self._root / "bootstrap" / "app.py").unlink()
+
+        result = self._run("list", extra_import_path=foreign_root)
+
+        self.assertFalse((foreign_bootstrap / "package-imported").exists())
+        self.assertFalse((foreign_bootstrap / "imported").exists())
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("ModuleNotFoundError", result.stderr)
+        self.assertIn("bootstrap.app", result.stderr)
+
+    def testLocalBootstrapPreservesMissingDependencyError(self) -> None:
+        """Report the original import error raised inside a local bootstrap.
+
+        Returns
+        -------
+        None
+            Verify that the diagnostic identifies the missing dependency.
+        """
+        dependency = "orionis_missing_cli_test_dependency"
+        (self._root / "bootstrap" / "app.py").write_text(
+            f"import {dependency}\n", encoding="utf-8",
+        )
+
+        result = self._run("list")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(
+            result.stderr.splitlines()[-1],
+            f"ModuleNotFoundError: No module named '{dependency}'",
+        )
 
     def testProjectRegistersEntryPoint(self) -> None:
         """Register the installable command against the package's launcher.
@@ -424,14 +489,15 @@ class TestInstalledCli(TestCase):
             "        Path(__file__).with_name('selected').touch()\n",
             encoding="utf-8",
         )
-        for encoding, marker in (
-            ("cp1252:strict", b"consumer \\U0001f680"),
-            ("cp1252:surrogateescape", b"consumer \\U0001f680"),
-            ("utf-8:strict", "consumer \U0001f680".encode()),
+        for prefix, encoding, marker in (
+            ((), "cp1252:strict", b"consumer \\U0001f680"),
+            (("-B",), "cp1252:surrogateescape", b"consumer \\U0001f680"),
+            ((), "utf-8:strict", "consumer \U0001f680".encode()),
         ):
             with self.subTest(encoding=encoding):
                 result = self._runInstalled(
-                    "tests", "--start-dir=tests", "--file-pattern=test_probe.py",
+                    *prefix, "tests", "--start-dir=tests",
+                    "--file-pattern=test_probe.py",
                     "--method-pattern=testSelected", "--no-panel", encoding=encoding,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -467,6 +533,29 @@ class TestInstalledCli(TestCase):
         result = self._runInstalled("tests")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(b"application tests command", result.stdout)
+
+    def testUseApplicationTestsWithUnreadableCheckoutMetadata(self) -> None:
+        """Dispatch application tests when checkout metadata cannot be read.
+
+        Returns
+        -------
+        None
+            Verify the application's test help for each invalid manifest.
+        """
+        for relative in ("tests/framework_cli.py", "orionis/console/cli.py"):
+            target = self.root / relative
+            target.parent.mkdir(parents=True)
+            target.write_text("raise AssertionError('unexpected entry')\n", "utf-8")
+        manifest = self.root / "pyproject.toml"
+        manifest.mkdir()
+        for kind in ("directory", "invalid encoding"):
+            with self.subTest(kind=kind):
+                if kind == "invalid encoding":
+                    manifest.rmdir()
+                    manifest.write_bytes(b"\xff\xfe[")
+                result = self._runInstalled("tests", "--help")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(b"--no-panel", result.stdout)
 
     def testRejectOtherFrameworkInstallation(self) -> None:
         """Report the repair command when the active CLI comes from another tree.

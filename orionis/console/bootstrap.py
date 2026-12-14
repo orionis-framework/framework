@@ -1,16 +1,16 @@
-"""Provide console operations.
+"""Load the project's console application and scope bootstrap recovery."""
 
-Includes ``bootstrap_recovery``, ``recovering_route``,
-``bootstrap_recovery_active``.
-"""
-
+from __future__ import annotations
+from collections.abc import Generator, Sequence  # noqa: TC003 - runtime annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import TYPE_CHECKING
+from importlib import import_module
+from importlib.util import find_spec
+from pathlib import Path
+from orionis.console._arguments import command_name
 
-if TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
-
+_APP_MODULE = "bootstrap.app"
+"""Name the console entry point supplied by the current application."""
 _CONTEXTS = frozenset({"api", "ai", "console", "web", "websocket"})
 """Contexts used by ``bootstrap``."""
 _COMMANDS = _CONTEXTS | {"config", "lifespan"}
@@ -20,6 +20,44 @@ _RECOVERING: ContextVar[str | None] = ContextVar(
     default=None,
 )
 """Context-local recovering isolated between asynchronous tasks."""
+
+
+def run_application(root: Path, arguments: list[str]) -> int:
+    """
+    Dispatch a command to the application in the selected project.
+
+    Parameters
+    ----------
+    root : pathlib.Path
+        Application directory at the front of the module search path.
+    arguments : list of str
+        Reactor program name followed by the original command arguments.
+
+    Returns
+    -------
+    int
+        Exit status from the application's console handler.
+
+    Raises
+    ------
+    ModuleNotFoundError
+        If the entry point cannot be resolved inside the project's bootstrap.
+    """
+    project = root / "bootstrap"
+    package = find_spec("bootstrap")
+    if package and str(project) in (package.submodule_search_locations or ()):
+        entry = find_spec(_APP_MODULE)
+        if entry and entry.origin and Path(entry.origin).is_relative_to(project):
+            from orionis.aio import Loop  # noqa: PLC0415 - defer until dispatch
+
+            application = import_module(_APP_MODULE).app
+            return Loop.run(application.handleCommand(arguments))
+
+    message = (
+        "Could not load bootstrap.app from this project. Run from the application "
+        "root or use orionis tests in the framework checkout."
+    )
+    raise ModuleNotFoundError(message, name=_APP_MODULE)
 
 
 @contextmanager
@@ -32,11 +70,6 @@ def bootstrap_recovery(arguments: Sequence[str] | None) -> Generator[None]:
     arguments : collections.abc.Sequence[str] | None
         CLI arguments, optionally preceded by the Reactor executable.
 
-    Returns
-    -------
-    None
-        Restore the previous recovery context when the generator completes.
-
     Yields
     ------
     None
@@ -44,14 +77,13 @@ def bootstrap_recovery(arguments: Sequence[str] | None) -> Generator[None]:
     """
     # Recognize only supported commands and exclude help invocations.
     arguments = arguments or ()
-    executable = arguments[0].replace("\\", "/").rsplit("/", 1)[-1] if arguments else ""
-    offset = int(executable.rsplit(".", 1)[0] == "reactor")
     context = None
-    if len(arguments) > offset and not {"--help", "-h"}.intersection(arguments):
-        command = arguments[offset]
-        prefix, separator, candidate = command.partition(":")
-        if prefix == "bootstrap" and separator and candidate in _COMMANDS:
-            context = candidate
+    prefix, _, candidate = command_name(arguments).partition(":")
+    if (
+        prefix == "bootstrap" and candidate in _COMMANDS
+        and not {"--help", "-h"}.intersection(arguments)
+    ):
+        context = candidate
     # Restore nested contexts even when application initialization fails.
     token = _RECOVERING.set(context)
     try:

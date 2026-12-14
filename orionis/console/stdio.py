@@ -1,31 +1,57 @@
-"""Provide console operations through ``protocol_stdout``, ``protocol_stdio``."""
+"""Manage console streams for protocol traffic and redirected test output."""
 
+from __future__ import annotations
 import sys
-from contextlib import contextmanager, redirect_stdout
+from collections.abc import Generator, Sequence  # noqa: TC003 - runtime annotations
+from contextlib import ExitStack, contextmanager, redirect_stdout
 from contextvars import ContextVar
-from pathlib import Path
-from typing import TYPE_CHECKING, BinaryIO
-
-if TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+from io import TextIOWrapper
+from typing import BinaryIO
+from orionis.console._arguments import command_name
 
 _PROTOCOL_STDOUT: ContextVar[BinaryIO | None] = ContextVar(
     "orionis_protocol_stdout",
-    default=None,
 )
 """Context-local protocol stdout isolated between asynchronous tasks."""
 
 
-def protocol_stdout() -> BinaryIO | None:
+@contextmanager
+def redirected_test_output() -> Generator[None]:
     """
-    Return the original protocol writer while diagnostic stdout is redirected.
+    Escape test output that a redirected text stream cannot encode.
+
+    Yields
+    ------
+    None
+        Run the test command, then restore each stream's original error handler.
+    """
+    with ExitStack() as restore:
+        for stream in (sys.stdout, sys.stderr):
+            if (
+                isinstance(stream, TextIOWrapper)
+                and not stream.isatty()
+                and stream.errors in {"strict", "surrogateescape"}
+            ):
+                restore.callback(stream.reconfigure, errors=stream.errors)
+                stream.reconfigure(errors="backslashreplace")
+        yield
+
+
+def protocol_stdout(default: BinaryIO | None = None) -> BinaryIO | None:
+    """
+    Return the original protocol writer captured by the outermost command.
+
+    Parameters
+    ----------
+    default : typing.BinaryIO or None, optional
+        Writer to use when the caller is outside a protocol command.
 
     Returns
     -------
     typing.BinaryIO | None
-        The original protocol writer while diagnostic stdout is redirected.
+        Captured binary output, or None when the captured stdout is text-only.
     """
-    return _PROTOCOL_STDOUT.get()
+    return _PROTOCOL_STDOUT.get(default)
 
 
 @contextmanager
@@ -46,16 +72,9 @@ def protocol_stdio(arguments: Sequence[str] | None) -> Generator[None]:
     None
         Yield control to the caller with the appropriate stdout routing.
     """
-    arguments = arguments or ()
-    offset = int(bool(arguments and Path(arguments[0]).stem == "reactor"))
-    selected = len(arguments) > offset and arguments[offset] == "mcp:start"
-    if not selected or _PROTOCOL_STDOUT.get() is not None:
+    if command_name(arguments) != "mcp:start":
         yield
         return
-    stream = getattr(sys.stdout, "buffer", None)
-    token = _PROTOCOL_STDOUT.set(stream)
-    try:
-        with redirect_stdout(sys.stderr):
-            yield
-    finally:
-        _PROTOCOL_STDOUT.reset(token)
+    stream = protocol_stdout(getattr(sys.stdout, "buffer", None))
+    with _PROTOCOL_STDOUT.set(stream), redirect_stdout(sys.stderr):
+        yield

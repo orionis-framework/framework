@@ -15,6 +15,9 @@ the running process.
 
 The kernel recognizes a leading `reactor` token by its path stem, including
 `reactor.py`. Names such as `app:reactor-status` remain command signatures.
+Startup and dispatch skip the same leading interpreter flags. For example,
+`orionis -B mcp:start example` reserves stdout for the protocol from bootstrap
+through shutdown. Tokens after the command are passed to its handler.
 When selecting a specific Python interpreter, use `python -B -m orionis.console.cli <signature>` from the application root.
 [CLI entry point](../../cli.py) · [CLI kernel](../../kernel.py) · [Dependency injection](../../../container/docs/en/README.md)
 

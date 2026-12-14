@@ -230,6 +230,46 @@ async def serve_embedded(
             await watcher
 
 
+def _watch_supervisor(stop: asyncio.Event) -> None:
+    """
+    Reserve the inherited control pipe and give the application an empty stdin.
+
+    A pending read on the Windows standard input handle can block native
+    extensions that inspect stdin. Detach it before importing the application.
+
+    Parameters
+    ----------
+    stop : asyncio.Event
+        Signal to set on a control byte or when the supervisor closes its end.
+
+    Returns
+    -------
+    None
+        Leave the control reader owned by a daemon thread for this worker.
+    """
+    loop = asyncio.get_running_loop()
+    stdin_fd = sys.stdin.fileno()
+    control = os.fdopen(os.dup(stdin_fd), "rb", buffering=0)
+
+    def watch_parent() -> None:
+        """Notify the serving loop and release the private pipe after the read."""
+        try:
+            with control:
+                control.read(1)
+        finally:
+            with suppress(RuntimeError):
+                loop.call_soon_threadsafe(stop.set)
+
+    try:
+        os.set_inheritable(control.fileno(), False)  # noqa: FBT003 - positional-only
+        with Path(os.devnull).open("rb") as empty:
+            os.dup2(empty.fileno(), stdin_fd)
+        Thread(target=watch_parent, name="orionis-serve-control", daemon=True).start()
+    except BaseException:
+        control.close()
+        raise
+
+
 async def _main(entry_point: str) -> None:
     """
     Load the project and stop its worker when the parent closes the pipe.
@@ -244,6 +284,8 @@ async def _main(entry_point: str) -> None:
     None
         Return control to the worker process after the embedded server stops.
     """
+    stop = asyncio.Event()
+    _watch_supervisor(stop)
     module, attribute = entry_point.split(":", 1)
     app = getattr(import_module(module), attribute)
     mount = os.environ["GRANIAN_STATIC_PATH_MOUNT"]
@@ -260,23 +302,6 @@ async def _main(entry_point: str) -> None:
         route=os.environ["GRANIAN_STATIC_PATH_ROUTE"],
         production=app.isProduction(),
     )
-    loop = asyncio.get_running_loop()
-    stop = asyncio.Event()
-    pipe = sys.stdin.fileno()
-
-    def watch_parent() -> None:
-        """
-        Wake the worker when its parent closes the inherited control pipe.
-
-        A raw descriptor read leaves standard I/O unlocked at interpreter exit.
-        """
-        try:
-            os.read(pipe, 1)
-        finally:
-            with suppress(RuntimeError):
-                loop.call_soon_threadsafe(stop.set)
-
-    Thread(target=watch_parent, name="orionis-serve-control", daemon=True).start()
     await serve_embedded(app, options, stop)
 
 

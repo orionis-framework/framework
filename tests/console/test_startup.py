@@ -376,6 +376,7 @@ class TestStartupFeedback(unittest.TestCase):
             ["mcp:start"],
             ["reactor", "mcp:start"],
             ["C:\\project\\reactor.py", "mcp:start"],
+            ["C:\\project\\reactor.py", "-B", "-q", "mcp:start"],
         ):
             with self.subTest(arguments=arguments), startup_feedback(arguments):
                 self.assertIs(sys.stdout, self.stdout)

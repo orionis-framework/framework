@@ -489,6 +489,68 @@ class TestMcpCli(TestCase):
             sys.stdout.write("ordinary command")
         self.assertEqual(output.getvalue(), "ordinary command")
 
+    async def testTextOnlyProtocolOutputKeepsDiagnosticsAndSkipsReader(self) -> None:
+        """Reject a missing binary protocol writer before starting a reader.
+
+        Returns
+        -------
+        None
+            Verify nested commands retain diagnostic output and restore stdout.
+        """
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        app, _ = _application(root)
+        manager = await app.make(IMcpManager)
+        manager.local("example", ExampleServer)
+        diagnostics = self.enterContext(TextIOWrapper(BytesIO(), encoding="utf-8"))
+        output = StringIO()
+        with (
+            patch.object(sys, "stdout", output),
+            patch.object(sys, "stderr", diagnostics),
+            patch("orionis.mcp.transport.stdio.StandardReader") as reader,
+        ):
+            with (
+                protocol_stdio(["reactor", "mcp:start", "--help"]),
+                protocol_stdio(["mcp:start", "--help"]),
+            ):
+                sys.stdout.write("command help\n")
+                self.assertIsNone(protocol_stdout())
+                with self.assertRaisesRegex(RuntimeError, "requires a binary stdout"):
+                    await manager.startLocal("example")
+            self.assertIs(sys.stdout, output)
+            with (
+                redirect_stdout(diagnostics),
+                self.assertRaisesRegex(RuntimeError, "requires a binary stdout"),
+            ):
+                await manager.startLocal("example")
+            reader.assert_not_called()
+        diagnostics.flush()
+        self.assertEqual(diagnostics.buffer.getvalue().splitlines(), [b"command help"])
+        self.assertEqual(output.getvalue(), "")
+
+    async def testDirectLocalTransportWritesToBinaryStdout(self) -> None:
+        """Use the caller's binary stdout when starting a local server directly.
+
+        Returns
+        -------
+        None
+            Check that only stdout receives the response to an invalid request.
+        """
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        app, _ = _application(root)
+        manager = await app.make(IMcpManager)
+        manager.local("example", ExampleServer)
+        source = self.enterContext(TextIOWrapper(BytesIO(b"{}\n"), encoding="utf-8"))
+        output = self.enterContext(TextIOWrapper(BytesIO(), encoding="utf-8"))
+        diagnostics = StringIO()
+        with (
+            patch.object(sys, "stdin", source),
+            patch.object(sys, "stdout", output),
+            patch.object(sys, "stderr", diagnostics),
+        ):
+            await manager.startLocal("example")
+        self.assertIn(b'"jsonrpc":"2.0"', output.buffer.getvalue())
+        self.assertNotIn('"jsonrpc"', diagnostics.getvalue())
+
     def testUnknownLocalHandleNeverWritesProtocolStdout(self):
         """Reject an invalid handle from the actual CLI without corrupting stdout.
 

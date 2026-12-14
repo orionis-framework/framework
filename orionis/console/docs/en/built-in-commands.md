@@ -145,6 +145,11 @@ serving when a debugger is attached. `--export` prints the resolved command
 for PowerShell on Windows or a POSIX shell elsewhere, without starting the
 server. [HTTP lifecycle](../../../http/docs/en/README.md)
 
+On Windows the launcher normally starts a separate worker. Application code can
+load native extensions such as NumPy during startup or on the first request that
+uses them. The launcher closes its control pipe to request a graceful worker
+shutdown on reload or exit.
+
 `test` returns `1` when discovery selects zero tests or a collected result fails
 or errors. Use the test output to confirm the actual selection.
 [Writing and running tests](../../../test/docs/en/writing-and-running-tests.md)

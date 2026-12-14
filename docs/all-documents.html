@@ -924,6 +924,14 @@
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Group the console components and public imports.</div>
+          </li><li id="orionis.console._arguments">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._arguments</div>
+            <div class="url">orionis.console._arguments.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the command in a console invocation.</div>
           </li><li id="orionis.console._signature">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._signature</div>
@@ -932,6 +940,14 @@
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Command naming grammar for discovery and scaffolding.</div>
+          </li><li id="orionis.console._test_cli">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._test<wbr></wbr>_cli</div>
+            <div class="url">orionis.console._test_cli.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Dispatch CLI test commands for applications and framework checkouts.</div>
           </li><li id="orionis.console.args">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.args</div>
@@ -1019,7 +1035,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide console operations.</div>
+            <div class="summary">Load the project's console application and scope bootstrap recovery.</div>
           </li><li id="orionis.console.cli">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli</div>
@@ -2219,7 +2235,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide console operations through <tt class="rst-docutils rst-literal">protocol_stdout</tt>, <tt class="rst-docutils rst-literal">protocol_stdio</tt>.</div>
+            <div class="summary">Manage console streams for protocol traffic and redirected test output.</div>
           </li><li id="orionis.console.tasks">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.tasks</div>
@@ -41658,6 +41674,30 @@ Awaitable[str]]</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Process and dispatch command line arguments to the appropriate handler.</div>
+          </li><li id="orionis.console._arguments.LAUNCHER_TOKENS">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._arguments<wbr></wbr>.LAUNCHER<wbr></wbr>_TOKENS</div>
+            <div class="url">orionis.console._arguments.html#LAUNCHER_TOKENS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify leading launcher tokens accepted by the console kernel.</div>
+          </li><li id="orionis.console._arguments.command_index">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._arguments<wbr></wbr>.command<wbr></wbr>_index</div>
+            <div class="url">orionis.console._arguments.html#command_index</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Locate the command after the optional Reactor script and interpreter flags.</div>
+          </li><li id="orionis.console._arguments.command_name">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._arguments<wbr></wbr>.command<wbr></wbr>_name</div>
+            <div class="url">orionis.console._arguments.html#command_name</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read the selected command without consuming the caller's arguments.</div>
           </li><li id="orionis.console.stdio._PROTOCOL_STDOUT">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.stdio<wbr></wbr>._PROTOCOL<wbr></wbr>_STDOUT</div>
@@ -41666,6 +41706,14 @@ Awaitable[str]]</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Context-local protocol stdout isolated between asynchronous tasks.</div>
+          </li><li id="orionis.console.stdio.redirected_test_output">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.stdio<wbr></wbr>.redirected<wbr></wbr>_test<wbr></wbr>_output</div>
+            <div class="url">orionis.console.stdio.html#redirected_test_output</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Escape test output that a redirected text stream cannot encode.</div>
           </li><li id="orionis.console.stdio.protocol_stdout">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.stdio<wbr></wbr>.protocol<wbr></wbr>_stdout</div>
@@ -41673,7 +41721,7 @@ Awaitable[str]]</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Return the original protocol writer while diagnostic stdout is redirected.</div>
+            <div class="summary">Return the original protocol writer captured by the outermost command.</div>
           </li><li id="orionis.console.stdio.protocol_stdio">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.stdio<wbr></wbr>.protocol<wbr></wbr>_stdio</div>
@@ -55764,6 +55812,86 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Optional alphanumeric namespace followed by a lowercase command name.</div>
+          </li><li id="orionis.console.bootstrap._APP_MODULE">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._APP<wbr></wbr>_MODULE</div>
+            <div class="url">orionis.console.bootstrap.html#_APP_MODULE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Name the console entry point supplied by the current application.</div>
+          </li><li id="orionis.console.bootstrap._CONTEXTS">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._CONTEXTS</div>
+            <div class="url">orionis.console.bootstrap.html#_CONTEXTS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Contexts used by <tt class="rst-docutils rst-literal">bootstrap</tt>.</div>
+          </li><li id="orionis.console.bootstrap._COMMANDS">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._COMMANDS</div>
+            <div class="url">orionis.console.bootstrap.html#_COMMANDS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Commands used by <tt class="rst-docutils rst-literal">bootstrap</tt>.</div>
+          </li><li id="orionis.console.bootstrap._RECOVERING">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._RECOVERING</div>
+            <div class="url">orionis.console.bootstrap.html#_RECOVERING</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Context-local recovering isolated between asynchronous tasks.</div>
+          </li><li id="orionis.console.bootstrap.run_application">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.run<wbr></wbr>_application</div>
+            <div class="url">orionis.console.bootstrap.html#run_application</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Dispatch a command to the application in the selected project.</div>
+          </li><li id="orionis.console.bootstrap.bootstrap_recovery">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.bootstrap<wbr></wbr>_recovery</div>
+            <div class="url">orionis.console.bootstrap.html#bootstrap_recovery</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Enable missing route recovery only for an exact bootstrap invocation.</div>
+          </li><li id="orionis.console.bootstrap.recovering_route">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.recovering<wbr></wbr>_route</div>
+            <div class="url">orionis.console.bootstrap.html#recovering_route</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return whether this particular context is being explicitly repaired.</div>
+          </li><li id="orionis.console.bootstrap.bootstrap_recovery_active">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.bootstrap<wbr></wbr>_recovery<wbr></wbr>_active</div>
+            <div class="url">orionis.console.bootstrap.html#bootstrap_recovery_active</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Return whether transient recovery configuration must bypass caches.</div>
+          </li><li id="orionis.console._test_cli._is_framework_checkout">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._test<wbr></wbr>_cli<wbr></wbr>._is<wbr></wbr>_framework<wbr></wbr>_checkout</div>
+            <div class="url">orionis.console._test_cli.html#_is_framework_checkout</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify the framework source tree by its CLI and project metadata.</div>
+          </li><li id="orionis.console._test_cli.run_test_command">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>._test<wbr></wbr>_cli<wbr></wbr>.run<wbr></wbr>_test<wbr></wbr>_command</div>
+            <div class="url">orionis.console._test_cli.html#run_test_command</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Run the project's test command with redirected output safe for legacy pipes.</div>
           </li><li id="orionis.console.base.contracts.command.IBaseCommand">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.base<wbr></wbr>.contracts<wbr></wbr>.command<wbr></wbr>.<wbr></wbr>IBase<wbr></wbr>Command</div>
@@ -56068,54 +56196,6 @@ Please call create() first.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">List loaded attributes and declared public exports.</div>
-          </li><li id="orionis.console.bootstrap._CONTEXTS">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._CONTEXTS</div>
-            <div class="url">orionis.console.bootstrap.html#_CONTEXTS</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Constant</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Contexts used by <tt class="rst-docutils rst-literal">bootstrap</tt>.</div>
-          </li><li id="orionis.console.bootstrap._COMMANDS">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._COMMANDS</div>
-            <div class="url">orionis.console.bootstrap.html#_COMMANDS</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Constant</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Commands used by <tt class="rst-docutils rst-literal">bootstrap</tt>.</div>
-          </li><li id="orionis.console.bootstrap._RECOVERING">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>._RECOVERING</div>
-            <div class="url">orionis.console.bootstrap.html#_RECOVERING</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Constant</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Context-local recovering isolated between asynchronous tasks.</div>
-          </li><li id="orionis.console.bootstrap.bootstrap_recovery">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.bootstrap<wbr></wbr>_recovery</div>
-            <div class="url">orionis.console.bootstrap.html#bootstrap_recovery</div>
-            <div class="type">Function</div>
-            <div class="kind">Function</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Enable missing route recovery only for an exact bootstrap invocation.</div>
-          </li><li id="orionis.console.bootstrap.recovering_route">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.recovering<wbr></wbr>_route</div>
-            <div class="url">orionis.console.bootstrap.html#recovering_route</div>
-            <div class="type">Function</div>
-            <div class="kind">Function</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Return whether this particular context is being explicitly repaired.</div>
-          </li><li id="orionis.console.bootstrap.bootstrap_recovery_active">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.bootstrap<wbr></wbr>.bootstrap<wbr></wbr>_recovery<wbr></wbr>_active</div>
-            <div class="url">orionis.console.bootstrap.html#bootstrap_recovery_active</div>
-            <div class="type">Function</div>
-            <div class="kind">Function</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Return whether transient recovery configuration must bypass caches.</div>
           </li><li id="orionis.console.startup._FRAME">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.startup<wbr></wbr>._FRAME</div>
@@ -56340,22 +56420,6 @@ Please call create() first.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Show transient feedback during interactive CLI startup.</div>
-          </li><li id="orionis.console.cli._escape_redirected_test_output">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>._escape<wbr></wbr>_redirected<wbr></wbr>_test<wbr></wbr>_output</div>
-            <div class="url">orionis.console.cli.html#_escape_redirected_test_output</div>
-            <div class="type">Function</div>
-            <div class="kind">Function</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Keep test reports writable on pipes with a limited character set.</div>
-          </li><li id="orionis.console.cli._declares_framework_project">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>._declares<wbr></wbr>_framework<wbr></wbr>_project</div>
-            <div class="url">orionis.console.cli.html#_declares_framework_project</div>
-            <div class="type">Function</div>
-            <div class="kind">Function</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Identify a source checkout whose CLI comes from another installation.</div>
           </li><li id="orionis.console.cli.main">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.cli<wbr></wbr>.main</div>
@@ -56363,7 +56427,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Run framework checkout tests or dispatch a local application command.</div>
+            <div class="summary">Run the project's console command in the current interpreter.</div>
           </li><li id="orionis.console.commands.auth.migrate._validate_tables">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.auth<wbr></wbr>.migrate<wbr></wbr>._validate<wbr></wbr>_tables</div>
@@ -62561,6 +62625,14 @@ table.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Run the application's scheduled tasks worker.</div>
+          </li><li id="orionis.console.commands.serve.launch._POWERSHELL_QUOTES">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>._POWERSHELL<wbr></wbr>_QUOTES</div>
+            <div class="url">orionis.console.commands.serve.launch.html#_POWERSHELL_QUOTES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Double PowerShell's single-quote delimiters inside literal arguments.</div>
           </li><li id="orionis.console.commands.serve.launch.watch_paths">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.launch<wbr></wbr>.watch<wbr></wbr>_paths</div>
@@ -62873,6 +62945,14 @@ table.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Serve until requested to stop and await the worker's shutdown hooks.</div>
+          </li><li id="orionis.console.commands.serve.worker._watch_supervisor">
+            
+            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._watch<wbr></wbr>_supervisor</div>
+            <div class="url">orionis.console.commands.serve.worker.html#_watch_supervisor</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reserve the inherited control pipe and give the application an empty stdin.</div>
           </li><li id="orionis.console.commands.serve.worker._main">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.commands<wbr></wbr>.serve<wbr></wbr>.worker<wbr></wbr>._main</div>
@@ -67038,14 +67118,6 @@ integer.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Declare the instance attribute slots reserved by this class.</div>
-          </li><li id="orionis.console.kernel.KernelCLI.IGNORE_FLAGS">
-            
-            <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>CLI<wbr></wbr>.IGNORE<wbr></wbr>_FLAGS</div>
-            <div class="url">orionis.console.kernel.KernelCLI.html#IGNORE_FLAGS</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Constant</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Ignore flags used by <tt class="rst-docutils rst-literal">KernelCLI</tt>.</div>
           </li><li id="orionis.console.kernel.KernelCLI._HELP_FLAGS">
             
             <div class="fullName">orionis<wbr></wbr>.console<wbr></wbr>.kernel<wbr></wbr>.<wbr></wbr>Kernel<wbr></wbr>CLI<wbr></wbr>._HELP<wbr></wbr>_FLAGS</div>

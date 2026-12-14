@@ -1,8 +1,8 @@
 """Bootstrap the console runtime and dispatch command invocations."""
 
 from __future__ import annotations
-from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
+from orionis.console._arguments import LAUNCHER_TOKENS, command_index
 from orionis.console.contracts.kernel import IKernelCLI
 from orionis.console.core.contracts.reactor import IReactor
 
@@ -16,29 +16,7 @@ class KernelCLI(IKernelCLI):
     __slots__ = ("__reactor",)
     """Declare the instance attribute slots reserved by this class."""
 
-    IGNORE_FLAGS: ClassVar[frozenset[str]] = frozenset(
-        {
-            "reactor",
-            "-c",
-            "-m",
-            "-",
-            "-i",
-            "-q",
-            "-B",
-            "-O",
-            "-OO",
-            "-v",
-            "-vv",
-            "-d",
-            "-x",
-            "-E",
-            "-s",
-            "-S",
-            "-u",
-            "-I",
-            "-W",
-        },
-    )
+    IGNORE_FLAGS: ClassVar[frozenset[str]] = LAUNCHER_TOKENS
     """Ignore flags used by ``KernelCLI``."""
 
     _HELP_FLAGS: ClassVar[frozenset[str]] = frozenset({"help", "--help", "-h"})
@@ -84,22 +62,8 @@ class KernelCLI(IKernelCLI):
             error_msg = "Arguments must be provided as a list."
             raise TypeError(error_msg)
 
-        # Fallback depuration: drop leading "reactor" prefix
-        if args and Path(args[0]).stem == "reactor":
-            del args[0]
-
-        # If no arguments are provided, show help
-        if not args:
-            return await self.__reactor.call("list")
-
-        # Strip interpreter flags from the front in O(n) — single C-level del
-        ignore = self.IGNORE_FLAGS  # cache as local: LOAD_FAST vs LOAD_ATTR
-        i = 0
-        n = len(args)
-        while i < n and args[i] in ignore:
-            i += 1
-        if i:
-            del args[:i]
+        if args:
+            del args[:command_index(args, self.IGNORE_FLAGS)]
 
         # If no command remains after stripping flags, show help
         if not args or args[0] in self._HELP_FLAGS:

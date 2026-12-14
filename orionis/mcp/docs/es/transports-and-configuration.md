@@ -108,7 +108,9 @@ El cliente escribe un mensaje JSON-RPC UTF-8 por línea en stdin. Por ejemplo, e
 {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 ```
 
-Reserva stdout para los mensajes del protocolo y envía los diagnósticos a stderr. STDIO admite notificaciones de cancelación para peticiones activas y comparte el dispatcher con HTTP. La respuesta se escribe y se vacía como una línea completa, incluso cuando el flujo de salida solo admite escrituras parciales. El transporte informa de un fallo si la salida deja de aceptar bytes.
+Reserva stdout para los mensajes del protocolo y envía los diagnósticos a stderr. Mantén ambos flujos separados al lanzar el proceso. Al invocar el CLI desde Python, proporciona un stdout con un búfer binario. El transporte informa de un error de arranque si stdout solo admite texto o comparte su objeto de búfer con stderr.
+
+STDIO admite notificaciones de cancelación para peticiones activas y comparte el dispatcher con HTTP. La respuesta se escribe y se vacía como una línea completa, incluso cuando el flujo de salida solo admite escrituras parciales. El transporte informa de un fallo si la salida deja de aceptar bytes.
 
 ## Configurar los límites de trabajo
 

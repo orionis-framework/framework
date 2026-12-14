@@ -160,11 +160,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4095"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4163"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId4095">
+                <label class="lbl-toggle" for="expandableItemId4163">
                     
                     
                 </label>
@@ -309,6 +309,16 @@
         
 
         
+            <div class="itemName"><code><a href="#_watch_supervisor" class="internal-link" title="orionis.console.commands.serve.worker._watch_supervisor">_watch<wbr></wbr>_supervisor</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#serve_embedded" class="internal-link" title="orionis.console.commands.serve.worker.serve_embedded">serve<wbr></wbr>_embedded</a></code>
             </div>
         
@@ -344,11 +354,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4096"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4164"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId4096">
+                <label class="lbl-toggle" for="expandableItemId4164">
                     
                     
                 </label>
@@ -447,8 +457,21 @@
         
          
 
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
         
-         
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.console.commands.serve.launch.html#_POWERSHELL_QUOTES" class="internal-link" title="orionis.console.commands.serve.launch._POWERSHELL_QUOTES">_POWERSHELL<wbr></wbr>_QUOTES</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
 
         
          
@@ -466,11 +489,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4097"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4165"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId4097">
+                <label class="lbl-toggle" for="expandableItemId4165">
                     
                     
                 </label>
@@ -525,11 +548,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4098"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4166"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId4098">
+                <label class="lbl-toggle" for="expandableItemId4166">
                     
                     
                 </label>
@@ -624,7 +647,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4099"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId4167"> 
                     
                 </input>
 
@@ -678,6 +701,16 @@
 
         
             <div class="itemName"><code><a href="#_serve" class="internal-link" title="orionis.console.commands.serve.worker._serve">_serve</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_watch_supervisor" class="internal-link" title="orionis.console.commands.serve.worker._watch_supervisor">_watch<wbr></wbr>_supervisor</a></code>
             </div>
         
 
@@ -792,7 +825,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id368">
+          <table class="children sortable" id="id370">
   
   
   <tr class="class">
@@ -810,6 +843,11 @@
     <td>Async Function</td>
     <td><code><a href="#_serve" class="internal-link" title="orionis.console.commands.serve.worker._serve">_serve</a></code></td>
     <td>Run the worker through its protocol's complete application lifecycle.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_watch_supervisor" class="internal-link" title="orionis.console.commands.serve.worker._watch_supervisor">_watch<wbr></wbr>_supervisor</a></code></td>
+    <td>Reserve the inherited control pipe and give the application an empty stdin.</td>
   </tr><tr class="function">
     
     <td>Async Function</td>
@@ -836,7 +874,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_main</span><span class="function-signature">(<span class="rst-sig-param">entry_point: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/serve/worker.py#L233">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/serve/worker.py#L273">
       
       (source)
     </a>
@@ -880,6 +918,36 @@
 </div><div class="basefunction">
   
   
+  <a name="orionis.console.commands.serve.worker._watch_supervisor">
+    
+  </a>
+  <a name="_watch_supervisor">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_watch_supervisor</span><span class="function-signature">(<span class="rst-sig-param">stop: <code><a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Event" class="intersphinx-link">asyncio.Event</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/commands/serve/worker.py#L233">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_watch_supervisor" title="orionis.console.commands.serve.worker._watch_supervisor">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Reserve the inherited control pipe and give the application an empty stdin.</p>
+<p>A pending read on the Windows standard input handle can block native
+extensions that inspect stdin. Detach it before importing the application.</p>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">stop:</span><code><a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Event" class="intersphinx-link">asyncio.Event</a></code></td><td class="fieldArgDesc">Signal to set on a control byte or when the supervisor closes its end.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Leave the control reader owned by a daemon thread for this worker.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
   <a name="orionis.console.commands.serve.worker.serve_embedded">
     
   </a>
@@ -915,7 +983,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-12 01:12:52.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-14 10:33:48.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

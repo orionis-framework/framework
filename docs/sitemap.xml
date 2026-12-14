@@ -583,7 +583,13 @@
     <loc>https://api.orionis-framework.com/orionis.console.ProgressBar.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.console._arguments.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.console._signature.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console._test_cli.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.console.args.argument.html</loc>

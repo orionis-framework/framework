@@ -10,8 +10,9 @@
 
 Use Python 3.14 or later with the project's Rich 15 and APScheduler 3
 dependencies. Run `uv run orionis list` from the application root to load
-`bootstrap.app` and inspect its commands. Older applications that still ship
-a `reactor` file can continue using their local launcher.
+that project's `bootstrap.app` and inspect its commands. The CLI reports
+a missing local bootstrap if Python resolves it to a different project.
+Applications that ship a `reactor` file can continue using their local launcher.
 
 Use the scheduler to dispatch commands at specific times. For serialized
 jobs with reservations and retries, see [Queues](../../../queues/docs/en/README.md).

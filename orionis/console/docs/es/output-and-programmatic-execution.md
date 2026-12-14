@@ -15,7 +15,10 @@ despacha un comando registrado en el proceso activo.
 
 El kernel reconoce un token inicial `reactor` por el nombre del archivo,
 incluso con extensión como `reactor.py`. `app:reactor-status` sigue siendo
-una firma de comando. Para seleccionar un intérprete concreto, ejecuta `python -B -m orionis.console.cli <firma>` desde la raíz de la aplicación.
+una firma de comando. El arranque y el kernel omiten las mismas opciones iniciales
+del intérprete. Por ejemplo, `orionis -B mcp:start example` reserva stdout para el
+protocolo desde el arranque hasta el cierre. Los argumentos posteriores a la firma
+llegan al comando. Para seleccionar un intérprete concreto, ejecuta `python -B -m orionis.console.cli <firma>` desde la raíz de la aplicación.
 [Punto de entrada CLI](../../cli.py) · [Kernel CLI](../../kernel.py) · [Inyección de dependencias](../../../container/docs/es/README.md)
 
 Con la aplicación inicializada y `app:greet` registrado, invócalo con los

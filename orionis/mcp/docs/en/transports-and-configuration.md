@@ -108,7 +108,9 @@ A client writes one UTF-8 JSON-RPC message per line to stdin. For example, send 
 {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 ```
 
-Use stdout exclusively for protocol frames and stderr for diagnostics. STDIO supports cancellation notifications for active requests and shares the dispatcher with HTTP. A response is written and flushed as a complete line, including when the output stream writes only part of a line at a time. The transport reports an output that stops accepting bytes.
+Use stdout exclusively for protocol frames and stderr for diagnostics. Keep the two streams separate when launching the process. When calling the CLI inside Python, supply a stdout with a binary buffer. The transport reports a startup error if stdout is text-only or shares its buffer object with stderr.
+
+STDIO supports cancellation notifications for active requests and shares the dispatcher with HTTP. A response is written and flushed as a complete line, including when the output stream writes only part of a line at a time. The transport reports an output that stops accepting bytes.
 
 ## Configure admission and limits
 

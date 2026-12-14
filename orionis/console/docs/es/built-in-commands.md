@@ -153,6 +153,11 @@ dentro del proceso con un depurador conectado. `--export` imprime el comando
 resuelto para PowerShell en Windows o un shell POSIX en los demás sistemas,
 sin iniciar el servidor. [Ciclo de vida HTTP](../../../http/docs/es/README.md)
 
+En Windows el lanzador normalmente inicia un worker separado. La aplicación
+puede cargar extensiones nativas como NumPy durante el arranque o en la primera
+petición que las usa. Al recargar o salir, el lanzador cierra su canal de control
+para que el worker complete el apagado.
+
 `test` devuelve `1` cuando el descubrimiento selecciona cero pruebas o algún
 resultado falla o produce un error. Revisa la salida para confirmar la
 selección efectiva. [Cómo escribir y ejecutar pruebas](../../../test/docs/es/writing-and-running-tests.md)

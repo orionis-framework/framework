@@ -4,6 +4,7 @@
 
 import asyncio
 from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock
 from orionis.queues.exceptions import QueueConfigurationError, QueueDispatchError
 from orionis.queues.pending import PendingDispatch
 from orionis.test import TestCase
@@ -100,6 +101,34 @@ class TestPendingDispatch(TestCase):
         self.assertEqual(await pending, "job-id")
         with self.assertRaises(QueueDispatchError):
             pending.onQueue("changed")
+        with self.assertRaises(QueueDispatchError):
+            pending.timeout(10)
+        with self.assertRaises(QueueDispatchError):
+            pending.retryAfter(30)
+        with self.assertRaises(QueueDispatchError):
+            pending.backoff(5)
+
+    async def testCallbackReceivesOnlyExplicitTimingOptions(self) -> None:
+        """Pass normalized keywords without replacing the callback's defaults.
+
+        Returns
+        -------
+        None
+            Verify that the initial delay stays independent of retry timing.
+        """
+        submit = AsyncMock(return_value="job-id")
+        job = StateJob(1, None)
+        pending = PendingDispatch(submit, job).delay(2).backoff(5).retryAfter(90)
+        submit.assert_not_awaited()
+        self.assertEqual(await pending, "job-id")
+        submit.assert_awaited_once_with(
+            job,
+            None,
+            None,
+            2.0,
+            backoff=(5.0,),
+            retry_after=90.0,
+        )
 
     async def testCancelledFollowerDoesNotDuplicateSubmission(self) -> None:
         """Preserve submission when a following awaiting caller is cancelled.
@@ -157,3 +186,25 @@ class TestPendingDispatch(TestCase):
         for delay in (-1, True, float("nan"), float("inf")):
             with self.subTest(delay=delay), self.assertRaises(QueueConfigurationError):
                 pending.delay(delay)
+        for setter in (pending.timeout, pending.retryAfter):
+            for value in (0, -1, True, "5", float("nan"), float("inf")):
+                with (
+                    self.subTest(option=setter.__name__, value=value),
+                    self.assertRaises(QueueConfigurationError),
+                ):
+                    setter(value)
+        for value in (
+            [],
+            (),
+            -1,
+            True,
+            "5",
+            (1, False),
+            [float("inf")],
+            (float("nan"),),
+        ):
+            with (
+                self.subTest(backoff=value),
+                self.assertRaises(QueueConfigurationError),
+            ):
+                pending.backoff(value)

@@ -3,6 +3,7 @@
 """Persist queued jobs using atomic conditional updates and expiring leases."""
 
 import asyncio
+import math
 from typing import Self
 from uuid import uuid4
 import msgspec
@@ -30,6 +31,42 @@ _ENCODER = msgspec.json.Encoder()
 """Encoder used by ``database``."""
 _CLAIM_ROUNDS = 100
 """Claim rounds value used by ``database``."""
+
+
+class _LeaseOptions(msgspec.Struct):
+    """Read only the lease override without decoding the job's binary state."""
+
+    retry_after: float | None = None
+    """Reservation lifetime in seconds when supplied by the producer."""
+
+
+_LEASE_DECODER = msgspec.json.Decoder(_LeaseOptions)
+"""Read lease options from a candidate before the conditional update."""
+
+
+def _lease_duration(payload: bytes, default: float) -> float:
+    """
+    Pick the job's lease, keeping malformed envelopes claimable for failure handling.
+
+    Parameters
+    ----------
+    payload : bytes
+        Stored JSON envelope.
+    default : float
+        Connection lease duration in seconds.
+
+    Returns
+    -------
+    float
+        Positive duration for this reservation.
+    """
+    try:
+        duration = _LEASE_DECODER.decode(payload).retry_after
+    except msgspec.DecodeError, RecursionError:
+        return default
+    if duration is None or not math.isfinite(duration) or duration <= 0:
+        return default
+    return duration
 
 
 def eligible_clauses(queue: str, now: float) -> list[WhereClause]:
@@ -155,7 +192,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         queues : tuple of str
             Logical queues ordered from highest to lowest priority.
         retry_after : float
-            Lease duration in seconds.
+            Default lease duration in seconds for jobs without an override.
 
         Returns
         -------
@@ -196,8 +233,10 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
                 row = rows[0]
                 attempts = row["attempts"] + 1
                 token = uuid4().hex
+                payload = bytes(row["payload"])
+                duration = _lease_duration(payload, retry_after)
                 now = current_time()
-                reserved_until = now + retry_after
+                reserved_until = now + duration
                 # Acquire only if the observed row remains eligible and unchanged.
                 claimed = await self._connection.update(
                     UpdatePlan(
@@ -217,7 +256,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
                 if claimed == 1:
                     return ReservedJob(
                         id=row["id"],
-                        payload=bytes(row["payload"]),
+                        payload=payload,
                         queue=queue,
                         attempts=attempts,
                         token=token,

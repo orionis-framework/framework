@@ -41,7 +41,7 @@ class WorkerOptions:
     concurrency: int = 1
     """Concurrency value used by ``WorkerOptions``."""
     retry_after: float = 90.0
-    """Retry after value used by ``WorkerOptions``."""
+    """Default lease duration for jobs without their own ``retry_after``."""
     sleep: float = 1.0
     """Sleep value used by ``WorkerOptions``."""
 
@@ -357,7 +357,7 @@ class Worker(IWorker):
         orionis.queues.exceptions.QueuePayloadError
             If identifiers or routing differ, or the attempt count is invalid.
         orionis.queues.exceptions.QueueConfigurationError
-            If the timeout is missing or not strictly below worker ``retry_after``.
+            If the timeout is missing or not strictly below the effective lease.
         orionis.queues.exceptions.QueueRetryError
             If attempts exceed ``max_tries`` or ``retry_until`` has been reached.
         """
@@ -371,7 +371,8 @@ class Worker(IWorker):
         ):
             message = "The reserved job does not match its envelope routing."
             raise QueuePayloadError(message)
-        if envelope.timeout is None or envelope.timeout >= self._retry_after:
+        retry_after = envelope.retry_after or self._retry_after
+        if envelope.timeout is None or envelope.timeout >= retry_after:
             message = "Job timeout must be finite and shorter than retry_after."
             raise QueueConfigurationError(message)
         if reserved.attempts > envelope.max_tries:

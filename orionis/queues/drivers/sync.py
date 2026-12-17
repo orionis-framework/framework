@@ -88,13 +88,14 @@ class SyncQueueDriver(IQueueDriver):
         if delay != 0:
             message = "The sync connection does not support delayed jobs."
             raise QueueDispatchError(message)
+        retry_after = envelope.retry_after or self._retry_after
         reserved = ReservedJob(
             id=envelope.id,
             payload=self._serializer.encodeEnvelope(envelope),
             queue=envelope.queue,
             attempts=1,
             token=uuid4().hex,
-            reserved_until=DateTime.now().timestamp() + self._retry_after,
+            reserved_until=DateTime.now().timestamp() + retry_after,
         )
         await self._worker.execute(reserved, raise_errors=True)
         return envelope.id

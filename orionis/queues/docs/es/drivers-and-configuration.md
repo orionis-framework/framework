@@ -32,9 +32,14 @@ Las duraciones son segundos finitos, no booleanos. `worker.sleep`,
 `worker.timeout` y `retry_after` deben ser positivos en la configuración.
 Backoff admite una lista o tupla no vacía de demoras no negativas; `tries`
 y concurrencia son enteros positivos. `tries` incluye el primer intento.
-El timeout predeterminado del worker y el efectivo del job deben ser
-**estrictamente menores** que la reserva correspondiente. Los nombres de
-colas y conexiones cumplen `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`. Las tablas
+
+Mantén `worker.timeout` **estrictamente por debajo** del `retry_after` de
+cada conexión configurada. El timeout efectivo de cada job también debe ser
+menor que su propia reserva. El [envío o la clase del job](jobs-and-dispatch.md)
+pueden definir `retry_after` en segundos positivos y finitos para sustituir
+el valor de la conexión. El valor del envío tiene prioridad.
+
+Los nombres de colas y conexiones cumplen `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`. Las tablas
 SQL usan identificadores ASCII sin calificar, con letra o guion bajo inicial.
 
 Por ejemplo, antes de `app.create()` se puede seleccionar una tabla

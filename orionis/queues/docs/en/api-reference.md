@@ -11,7 +11,7 @@ dispatcher. See the [facade signatures](../../../support/facades/queue.pyi).
 
 | Call in a booted application | Return and behavior |
 | --- | --- |
-| `Queue.dispatch(job)` | Synchronous. Takes a `BaseJob` instance, returns `PendingDispatch`, no push yet. `.onConnection(name)`, `.onQueue(name)` and `.delay(seconds)` return that pending object. `await pending` returns the dispatched UUID string. |
+| `Queue.dispatch(job, *, timeout=None, retry_after=None, backoff=None)` | Synchronous. Takes a `BaseJob` instance and returns a new `PendingDispatch`. `await pending` submits once and returns the dispatched UUID string. |
 | `await Queue.resolve()` / `await Queue.boot()` | Resolve the `IQueueManager` singleton / discover and register application jobs (`None`). The provider normally handles boot. |
 | `await Queue.connection(name=None)` | Cached `IQueueDriver` for the named or default queue connection. Resolving a Redis driver is not a connectivity check. |
 | `await Queue.worker(connection=None, queues=None, concurrency=None)` | New `IWorker` for a durable connection. `None` selects the configured connection, its default channel and the worker's concurrency, respectively. Otherwise pass a nonempty tuple of channel names in priority order. |
@@ -20,7 +20,12 @@ dispatcher. See the [facade signatures](../../../support/facades/queue.pyi).
 | `await Queue.retryFailed(failed_id)` | Push the stored envelope with its original job ID and routing, then forget that failure. Returns the dispatch ID. Missing record or expired deadline raises `QueueRetryError`. |
 | `await Queue.migrate()` / `await Queue.close()` | `None`. Prepare SQL tables / close queue-owned resources. Neither operation starts a worker. |
 
-Use the [job guide](jobs-and-dispatch.md) for field and handler declarations
+`.onConnection(name)`, `.onQueue(name)`, `.delay(seconds)`, `.timeout(seconds)`,
+`.retryAfter(seconds)` and `.backoff(seconds)` return the same `PendingDispatch`.
+The last value set for each option before `await` wins. Omitting a dispatch
+keyword or passing `None` inherits the class value or configuration default.
+
+Use the [job guide](jobs-and-dispatch.md) for per-dispatch examples and handler declarations
 and [workers and failures](workers-and-failures.md) for context decisions.
 
 ## Contracts and message types
@@ -30,6 +35,7 @@ root. Application jobs normally need only `BaseJob` and injected services.
 Use these interfaces for container injection, adapters or test doubles:
 
 - [IQueueManager](../../contracts/manager.py): service behind the facade.
+  Its `dispatch` method has the same signature and behavior as `Queue.dispatch`.
 - [IJobSerializer](../../contracts/serializer.py): sync `register(job_type)`,
   `encode(job) -> (identity, bytes)`, `decode(identity, payload) -> BaseJob`,
   `encodeEnvelope(envelope) -> bytes` and `decodeEnvelope(payload) -> JobEnvelope`.
@@ -38,6 +44,8 @@ Use these interfaces for container injection, adapters or test doubles:
   `reserve(queues, retry_after) -> ReservedJob | None`,
   `release(reserved, delay=0) -> bool`, `delete(reserved) -> bool`,
   `size(queue) -> int`, `clear(queue) -> int`, `close() -> None`.
+  The `retry_after` argument to `reserve` supplies the lease duration when
+  the envelope omits it.
   `size` and `clear` include reserved and delayed jobs. A durable driver's
   `False` on release/delete means it did not own a valid lease.
 - [IWorker](../../contracts/worker.py): in addition to `run` and `stop`,
@@ -50,12 +58,17 @@ Use these interfaces for container injection, adapters or test doubles:
 
 | Record | Contents |
 | --- | --- |
-| [JobEnvelope](../../entities/envelope.py) | Immutable keyword-only `id`, `job` (`module:qualname`), `payload` (state bytes), `connection`, `queue`, `max_tries`, `timeout`, `backoff`, `retry_until=None`, `version=1`. Manager dispatch always supplies a positive timeout. |
+| [JobEnvelope](../../entities/envelope.py) | Immutable keyword-only `id`, `job` (`module:qualname`), `payload` (state bytes), `connection`, `queue`, `max_tries`, `timeout`, `backoff`, optional `retry_after`, `retry_until=None`, `version=1`. Manager dispatch always supplies a positive timeout. |
 | [ReservedJob](../../entities/reserved_job.py) | `id`, `payload` (encoded **envelope**, not just state), `queue`, `attempts`, `token`, `reserved_until`. A new reservation changes the token and increments attempts. |
 | [FailedJob](../../entities/failed_job.py) | Failure `id`, original `job_id`, `connection`, `queue`, envelope `payload`, `attempts`, `exception_type`, `exception_message`, `traceback`, epoch `failed_at`. |
 
 The last two types are in `orionis.queues.entities.reserved_job` and
 `orionis.queues.entities.failed_job`; they are not top-level queue exports.
+
+`BaseJob.retry_after: ClassVar[float | None] = None` sets the class default
+for the reservation duration. When neither dispatch nor the class sets it,
+`JobEnvelope.retry_after` defaults to `msgspec.UNSET` and is omitted from
+JSON. Otherwise, the envelope stores the positive, finite duration as a float.
 
 ## Errors
 

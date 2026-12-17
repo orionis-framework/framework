@@ -14,6 +14,9 @@ class BaseJob(IJob):
         Maximum reservations, or the configured worker default.
     timeout : float | None
         Cooperative execution timeout, or the configured worker default.
+    retry_after : float | None
+        Reservation lifetime in seconds, or the connection default. Must exceed
+        the execution timeout so a worker can finish the attempt safely.
     backoff : tuple[float, ``...``] | None
         Delay after each failed attempt, or the configured worker default.
     """
@@ -23,6 +26,7 @@ class BaseJob(IJob):
 
     tries: ClassVar[int | None] = None
     timeout: ClassVar[float | None] = None
+    retry_after: ClassVar[float | None] = None
     backoff: ClassVar[tuple[float, ...] | None] = None
 
     def retryUntil(self) -> float | None:

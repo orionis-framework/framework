@@ -54,6 +54,24 @@ if TYPE_CHECKING:
 _CREDENTIAL = "test:@/credential"
 
 
+class SlowRetryJob(FailJob):
+    """Allow a long execution and wait four minutes after a failure."""
+
+    __slots__ = ()
+    timeout = 180.0
+    retry_after = 210.0
+    backoff = (240.0,)
+
+
+class FastRetryJob(FailJob):
+    """Retry a short operation after five seconds."""
+
+    __slots__ = ()
+    timeout = 10.0
+    retry_after = 30.0
+    backoff = (5.0,)
+
+
 class FastFailureDriver(MemoryDriver):
     """Execute a requeued job before administrative retry finishes."""
 
@@ -305,6 +323,158 @@ class TestQueueManager(TestCase):
         self.assertEqual(worker._concurrency, 3)
         self.assertEqual(worker._queues, ("high", "default"))
 
+    async def testJobTimingIsIndependentOnOneQueue(self) -> None:
+        """Apply each job's timeout and backoff on a shared worker.
+
+        Returns
+        -------
+        None
+            Verify that both failures release their own reservation for retry.
+        """
+        driver = MemoryDriver(self.serializer)
+        self.manager._drivers["database"] = driver
+        for job in (SlowRetryJob(1), FastRetryJob(2)):
+            await self.manager.dispatch(job).onConnection("database")
+        worker = await self.manager.worker("database")
+        with (
+            patch.object(asyncio, "timeout", wraps=asyncio.timeout) as timer,
+            self.assertLogs("orionis.queues.worker", level="ERROR"),
+        ):
+            self.assertEqual(await worker.run(stop_when_empty=True), 2)
+        self.assertEqual([call.args[0] for call in timer.call_args_list], [180.0, 10.0])
+        self.assertEqual(driver.releases, [240.0, 5.0])
+        self.assertEqual(await self.failed.all(), ())
+
+    async def testConcurrentDispatchesOfOneInstanceKeepSeparateTiming(self) -> None:
+        """Submit the same job twice with independent timing on one queue.
+
+        Returns
+        -------
+        None
+            Check the two stored policies, unchanged job defaults and retries.
+        """
+        driver = MemoryDriver(self.serializer)
+        self.manager._drivers["database"] = driver
+        job = FailJob(7)
+        with (
+            patch.object(Queue, "_application", self.app),
+            patch.object(Queue, "_pinned_instance", self.manager),
+        ):
+            slow = (
+                Queue.dispatch(job, timeout=180, retry_after=210, backoff=240)
+                .onConnection("database")
+                .onQueue("reports")
+            )
+            quick = (
+                Queue.dispatch(job)
+                .onConnection("database")
+                .onQueue("reports")
+                .timeout(10)
+                .retryAfter(30)
+                .backoff(5)
+            )
+            self.assertEqual(driver.entries, {})
+            slow_id, quick_id = await asyncio.gather(slow, quick)
+        self.assertNotEqual(slow_id, quick_id)
+        self.assertEqual(await slow, slow_id)
+        self.assertEqual(
+            (job.timeout, job.retry_after, job.backoff),
+            (None, None, None),
+        )
+        for key, policy in (
+            (slow_id, (180.0, 210.0, (240.0,))),
+            (quick_id, (10.0, 30.0, (5.0,))),
+        ):
+            queued = driver.entries[key].envelope
+            self.assertEqual(
+                (queued.timeout, queued.retry_after, queued.backoff),
+                policy,
+            )
+        worker = await self.manager.worker("database", queues=("reports",))
+        with self.assertLogs("orionis.queues.worker", level="ERROR"):
+            self.assertEqual(await worker.run(stop_when_empty=True), 2)
+        self.assertCountEqual(driver.releases, [240.0, 5.0])
+        self.assertEqual(await self.failed.all(), ())
+
+    async def testDispatchOverridesOnlySelectedOptions(self) -> None:
+        """Snapshot delays and inherit unset timing from the job.
+
+        Returns
+        -------
+        None
+            Verify precedence and the absence of cross-dispatch mutations.
+        """
+        driver = MemoryDriver(self.serializer)
+        self.manager._drivers["database"] = driver
+        job = SlowRetryJob(1)
+        delays = [0, 5, 30]
+        pending = self.manager.dispatch(job, timeout=60, backoff=delays)
+        delays.clear()
+        key = await pending.onConnection("database").timeout(90)
+        queued = driver.entries[key].envelope
+        self.assertEqual(queued.timeout, 90.0)
+        self.assertEqual(queued.retry_after, 210.0)
+        self.assertEqual(queued.backoff, (0.0, 5.0, 30.0))
+        key = await self.manager.dispatch(job, backoff=0).onConnection("database")
+        self.assertEqual(driver.entries[key].envelope.backoff, (0.0,))
+        key = await self.manager.dispatch(job).onConnection("database")
+        inherited = driver.entries[key].envelope
+        self.assertEqual(inherited.timeout, 180.0)
+        self.assertEqual(inherited.backoff, (240.0,))
+
+    async def testDispatchValidatesTheFinalTimingBeforePush(self) -> None:
+        """Combine job, connection and dispatch options before comparing durations.
+
+        Returns
+        -------
+        None
+            Ensure each invalid combination fails before storage is opened.
+        """
+        job = FastRetryJob(1)
+        for pending in (
+            self.manager.dispatch(job, retry_after=10),
+            self.manager.dispatch(job).timeout(31),
+            self.manager.dispatch(RecordJob(1), timeout=90),
+            self.manager.dispatch(RecordJob(1)).retryAfter(60),
+        ):
+            with self.assertRaisesRegex(QueueConfigurationError, "retry_after"):
+                await pending
+        self.assertEqual(self.manager._drivers, {})
+
+    async def testInvalidJobLeaseFailsBeforePush(self) -> None:
+        """Reject unsafe job timing before opening a connection.
+
+        Returns
+        -------
+        None
+            Check both explicit overrides and the connection fallback.
+        """
+        for timeout, lease in ((90, None), (5, 5), (6, 5), (1, 0), (1, True)):
+            with (
+                self.subTest(timeout=timeout, lease=lease),
+                patch.object(RecordJob, "timeout", timeout),
+                patch.object(RecordJob, "retry_after", lease),
+                self.assertRaisesRegex(QueueConfigurationError, "retry_after"),
+            ):
+                await self.manager.dispatch(RecordJob(1))
+        self.assertEqual(self.manager._drivers, {})
+
+    async def testSyncUsesJobLeaseForExecution(self) -> None:
+        """Allow an immediate execution longer than the default lease.
+
+        Returns
+        -------
+        None
+            Verify that sync applies the full job timeout.
+        """
+        with (
+            patch.object(RecordJob, "timeout", 180.0),
+            patch.object(RecordJob, "retry_after", 210.0),
+            patch.object(asyncio, "timeout", wraps=asyncio.timeout) as timer,
+        ):
+            await self.manager.dispatch(RecordJob(1))
+        timer.assert_called_once_with(180.0)
+
     async def testManualRetryRestoresAttemptsAndForgetsFailure(self) -> None:
         """
         Preserve envelope identity while resetting backend attempt state.
@@ -316,13 +486,19 @@ class TestQueueManager(TestCase):
         """
         driver = MemoryDriver(self.serializer)
         self.manager._drivers["database"] = driver
-        queued = envelope(self.serializer, RecordJob(1))
-        await driver.push(queued)
+        key = await self.manager.dispatch(
+            RecordJob(1),
+            timeout=180,
+            retry_after=210,
+            backoff=(240, 300),
+        ).onConnection("database")
+        queued = driver.entries[key].envelope
         reserved = await driver.reserve(("default",), 90)
         failure = await self.failed.record(reserved, "database", ValueError("Failed"))
         await driver.delete(reserved)
         self.assertEqual(await self.manager.retryFailed(failure.id), queued.id)
-        self.assertEqual(next(iter(driver.entries.values())).attempts, 0)
+        self.assertEqual(driver.entries[key].attempts, 0)
+        self.assertEqual(driver.entries[key].envelope, queued)
         self.assertEqual(await self.failed.all(), ())
         with self.assertRaises(QueueRetryError):
             await self.manager.retryFailed("missing")

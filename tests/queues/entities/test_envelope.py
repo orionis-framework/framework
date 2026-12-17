@@ -46,6 +46,11 @@ class TestJobEnvelope(TestCase):
         payload = serializer.encodeEnvelope(envelope)
         self.assertEqual(serializer.decodeEnvelope(payload), envelope)
         self.assertNotIn("attempts", msgspec.json.decode(payload))
+        self.assertNotIn("retry_after", msgspec.json.decode(payload))
+        self.assertIs(envelope.retry_after, msgspec.UNSET)
+        custom = JobEnvelope(**envelope_options(), retry_after=5.25)
+        encoded = serializer.encodeEnvelope(custom)
+        self.assertEqual(serializer.decodeEnvelope(encoded), custom)
         with self.assertRaises(AttributeError):
             envelope.queue = "changed"
 
@@ -68,6 +73,11 @@ class TestJobEnvelope(TestCase):
             ("max_tries", True),
             ("timeout", -1),
             ("timeout", float("nan")),
+            ("retry_after", 0),
+            ("retry_after", 2.0),
+            ("retry_after", True),
+            ("retry_after", float("inf")),
+            ("retry_after", float("nan")),
             ("backoff", ()),
             ("backoff", (-1,)),
             ("retry_until", float("inf")),
@@ -95,6 +105,8 @@ class TestJobEnvelope(TestCase):
             b"[]",
             msgspec.json.encode({**envelope_options(), "attempts": 1}),
             msgspec.json.encode({**envelope_options(), "timeout": "60"}),
+            msgspec.json.encode({**envelope_options(), "retry_after": 1.0}),
+            msgspec.json.encode({**envelope_options(), "retry_after": "60"}),
         ):
             with self.subTest(payload=payload), self.assertRaises(QueuePayloadError):
                 serializer.decodeEnvelope(payload)
@@ -110,6 +122,7 @@ class TestJobEnvelope(TestCase):
         huge = 10**400
         for key, value, error_type in (
             ("timeout", huge, QueueConfigurationError),
+            ("retry_after", huge, QueueConfigurationError),
             ("backoff", (huge,), QueueConfigurationError),
             ("retry_until", huge, QueuePayloadError),
             ("retry_until", -huge, QueuePayloadError),

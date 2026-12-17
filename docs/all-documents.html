@@ -39881,6 +39881,38 @@ ResourceLink</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Execute the job with services resolved by the application.</div>
+          </li><li id="orionis.queues.types.DispatchTiming">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Carry only the normalized options explicitly set on one dispatch.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.timeout">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.timeout</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#timeout</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Maximum execution time in seconds for each attempt.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.retry_after">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.retry<wbr></wbr>_after</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#retry_after</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Seconds before another worker can reclaim an unacknowledged reservation.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.backoff">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.backoff</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#backoff</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Delays in seconds before retries after failed attempts.</div>
           </li><li id="orionis.queues.types.DispatchCallback">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Callback</div>
@@ -39888,8 +39920,23 @@ ResourceLink</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Type Alias</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Type alias for <tt class="rst-docutils rst-literal"><span class="pre">Callable[[BaseJob,</span> str | None, str | None, float],
-Awaitable[str]]</tt>.</div>
+            <div class="summary">Accept the original four arguments when no timing overrides are requested.</div>
+          </li><li id="orionis.queues.types.TimedDispatchCallback">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Timed<wbr></wbr>Dispatch<wbr></wbr>Callback</div>
+            <div class="url">orionis.queues.types.TimedDispatchCallback.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Accept additional timing keywords on a customized submission.</div>
+          </li><li id="orionis.queues.types.TimedDispatchCallback.__call__">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Timed<wbr></wbr>Dispatch<wbr></wbr>Callback<wbr></wbr>.__call__</div>
+            <div class="url">orionis.queues.types.TimedDispatchCallback.html#__call__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Submit one job with its routing and explicit timing options.</div>
           </li><li id="orionis.queues.contracts.manager.IQueueManager">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.contracts<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>IQueue<wbr></wbr>Manager</div>
@@ -98119,6 +98166,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Reject invalid immutable execution options.</div>
+          </li><li id="orionis.queues.JobEnvelope._validatePolicy">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Job<wbr></wbr>Envelope<wbr></wbr>._validate<wbr></wbr>Policy</div>
+            <div class="url">orionis.queues.JobEnvelope.html#_validatePolicy</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check the attempt budget and all durations carried by the message.</div>
           </li><li id="orionis.queues.BaseJob">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job</div>
@@ -98143,6 +98198,14 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Cooperative execution timeout, or the configured worker default.</div>
+          </li><li id="orionis.queues.BaseJob.retry_after">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.retry<wbr></wbr>_after</div>
+            <div class="url">orionis.queues.BaseJob.html#retry_after</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reservation lifetime in seconds, or the connection default. Must exceed the execution timeout so a worker can finish the attempt safely.</div>
           </li><li id="orionis.queues.BaseJob.backoff">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.backoff</div>
@@ -98231,6 +98294,14 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Delay value used by <tt class="rst-docutils rst-literal">PendingDispatch</tt>.</div>
+          </li><li id="orionis.queues.PendingDispatch._timing">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>._timing</div>
+            <div class="url">orionis.queues.PendingDispatch.html#_timing</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Execution policy overrides owned by this submission.</div>
           </li><li id="orionis.queues.PendingDispatch._completion">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>._completion</div>
@@ -98263,6 +98334,30 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Schedule availability relative to submission time.</div>
+          </li><li id="orionis.queues.PendingDispatch.timeout">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.timeout</div>
+            <div class="url">orionis.queues.PendingDispatch.html#timeout</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit each execution attempt for this dispatch.</div>
+          </li><li id="orionis.queues.PendingDispatch.retryAfter">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.retry<wbr></wbr>After</div>
+            <div class="url">orionis.queues.PendingDispatch.html#retryAfter</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set the lifetime of each reservation for this dispatch.</div>
+          </li><li id="orionis.queues.PendingDispatch.backoff">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.backoff</div>
+            <div class="url">orionis.queues.PendingDispatch.html#backoff</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Set a fixed retry delay or a sequence of delays after failures.</div>
           </li><li id="orionis.queues.PendingDispatch._checkMutable">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>._check<wbr></wbr>Mutable</div>
@@ -98471,6 +98566,38 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Claim rounds value used by <tt class="rst-docutils rst-literal">database</tt>.</div>
+          </li><li id="orionis.queues.drivers.database._LeaseOptions">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._<wbr></wbr>Lease<wbr></wbr>Options</div>
+            <div class="url">orionis.queues.drivers.database._LeaseOptions.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read only the lease override without decoding the job's binary state.</div>
+          </li><li id="orionis.queues.drivers.database._LeaseOptions.retry_after">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._<wbr></wbr>Lease<wbr></wbr>Options<wbr></wbr>.retry<wbr></wbr>_after</div>
+            <div class="url">orionis.queues.drivers.database._LeaseOptions.html#retry_after</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reservation lifetime in seconds when supplied by the producer.</div>
+          </li><li id="orionis.queues.drivers.database._LEASE_DECODER">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._LEASE<wbr></wbr>_DECODER</div>
+            <div class="url">orionis.queues.drivers.database.html#_LEASE_DECODER</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read lease options from a candidate before the conditional update.</div>
+          </li><li id="orionis.queues.drivers.database._lease_duration">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._lease<wbr></wbr>_duration</div>
+            <div class="url">orionis.queues.drivers.database.html#_lease_duration</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Pick the job's lease, keeping malformed envelopes claimable for failure handling.</div>
           </li><li id="orionis.queues.drivers.database.eligible_clauses">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>.eligible<wbr></wbr>_clauses</div>
@@ -98846,7 +98973,7 @@ been started.</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Retry after value used by <tt class="rst-docutils rst-literal">WorkerOptions</tt>.</div>
+            <div class="summary">Default lease duration for jobs without their own <tt class="rst-docutils rst-literal">retry_after</tt>.</div>
           </li><li id="orionis.queues.worker.WorkerOptions.sleep">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.worker<wbr></wbr>.<wbr></wbr>Worker<wbr></wbr>Options<wbr></wbr>.sleep</div>

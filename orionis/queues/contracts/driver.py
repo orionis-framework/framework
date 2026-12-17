@@ -45,7 +45,8 @@ class IQueueDriver(ABC):
         queues : tuple[str, ``...``]
             Logical queues ordered from highest to lowest priority.
         retry_after : float
-            Duration of the reservation lease.
+            Default lease duration in seconds. An explicit envelope
+            ``retry_after`` takes precedence when acquiring the reservation.
 
         Returns
         -------

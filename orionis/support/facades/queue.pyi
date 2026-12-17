@@ -23,8 +23,15 @@ class Queue(Facade):
         """Register jobs from the application's configured jobs path."""
 
     @classmethod
-    def dispatch(cls, job: BaseJob) -> PendingDispatch:
-        """Create one awaitable dispatch without serializing or persisting data."""
+    def dispatch(
+        cls,
+        job: BaseJob,
+        *,
+        timeout: float | None = None,
+        retry_after: float | None = None,
+        backoff: float | tuple[float, ...] | list[float] | None = None,
+    ) -> PendingDispatch:
+        """Create one awaitable dispatch with optional per-message timing."""
 
     @classmethod
     async def connection(cls, name: str | None = None) -> IQueueDriver:

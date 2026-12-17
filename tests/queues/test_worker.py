@@ -450,7 +450,8 @@ class MemoryDriver(IQueueDriver):
                 ):
                     entry.attempts += 1
                     entry.token = uuid4().hex
-                    entry.reserved_until = now + retry_after
+                    duration = entry.envelope.retry_after or retry_after
+                    entry.reserved_until = now + duration
                     return ReservedJob(
                         id=entry.envelope.id,
                         queue=queue,

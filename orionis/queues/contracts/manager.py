@@ -28,7 +28,14 @@ class IQueueManager(ABC):
         return # NOSONAR
 
     @abstractmethod
-    def dispatch(self, job: BaseJob) -> PendingDispatch:
+    def dispatch(
+        self,
+        job: BaseJob,
+        *,
+        timeout: float | None = None,
+        retry_after: float | None = None,
+        backoff: float | tuple[float, ...] | list[float] | None = None,
+    ) -> PendingDispatch:
         """
         Create an awaitable operation without performing I/O.
 
@@ -36,11 +43,17 @@ class IQueueManager(ABC):
         ----------
         job : orionis.queues.BaseJob
             Serializable application job.
+        timeout : float | None, optional
+            Override the execution limit in seconds for this dispatch.
+        retry_after : float | None, optional
+            Override the reservation lifetime in seconds for this dispatch.
+        backoff : float | tuple[float, ``...``] | list[float] | None, optional
+            Override the delay after a failure with fixed or successive seconds.
 
         Returns
         -------
         orionis.queues.PendingDispatch
-            Deferred operation with fluent selection and delay.
+            Deferred operation with fluent routing, delay and timing options.
         """
 
     @abstractmethod

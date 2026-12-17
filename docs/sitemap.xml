@@ -5641,6 +5641,9 @@
     <loc>https://api.orionis-framework.com/orionis.queues.drivers.database.DatabaseQueueDriver.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.queues.drivers.database._LeaseOptions.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.queues.drivers.database.html</loc>
   </url>
   <url>
@@ -5747,6 +5750,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.queues.serializer.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.queues.types.DispatchTiming.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.queues.types.TimedDispatchCallback.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.queues.types.html</loc>

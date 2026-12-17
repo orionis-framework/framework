@@ -152,7 +152,7 @@ class TestRedisQueueDriverTransport(TestCase):
             Reservation reconstructed from a Redis response.
         """
         envelope = make_envelope("high")
-        self._transport.replies.append([envelope.id.encode(), b"envelope", 2])
+        self._transport.replies.append([envelope.id.encode(), b"envelope", 2, b"4e9"])
         return await self._driver.reserve(("high",), 60.0)
 
     async def testMissingScriptFallsBackWithoutRepeatingTheTransition(
@@ -203,12 +203,15 @@ class TestRedisQueueDriverTransport(TestCase):
             Assert first nonempty queue and returned attempt state.
         """
         envelope = make_envelope()
-        self._transport.replies.extend([[], [envelope.id.encode(), b"wire", 4]])
+        self._transport.replies.extend(
+            [[], [envelope.id.encode(), b"wire", 4, b"4000000000.25"]],
+        )
         reserved = await self._driver.reserve(("high", "default"), 60.0)
         self.assertEqual(reserved.id, envelope.id)
         self.assertEqual(reserved.queue, "default")
         self.assertEqual(reserved.payload, b"wire")
         self.assertEqual(reserved.attempts, 4)
+        self.assertEqual(reserved.reserved_until, 4000000000.25)
         self.assertEqual(len(reserved.token), 32)
         self.assertEqual(len(self._transport.calls), 2)
         self.assertIn("{high}", self._transport.calls[0][2][0])
@@ -236,10 +239,15 @@ class TestRedisQueueDriverTransport(TestCase):
         for reply in (
             None,
             [b"id"],
-            [b"id", "payload", 1],
-            [b"id", b"wire", 0],
-            [b"id", b"wire", "1"],
-            [b"\xff", b"wire", 1],
+            [b"id", "payload", 1, b"4e9"],
+            [b"id", b"wire", 0, b"4e9"],
+            [b"id", b"wire", "1", b"4e9"],
+            [b"\xff", b"wire", 1, b"4e9"],
+            [b"id", b"wire", 1],
+            [b"id", b"wire", 1, None],
+            [b"id", b"wire", 1, b"nan"],
+            [b"id", b"wire", 1, b"invalid"],
+            [b"id", b"wire", 1, b"0"],
         ):
             self._transport.replies.append(reply)
             with self.assertRaises(QueueStorageError):

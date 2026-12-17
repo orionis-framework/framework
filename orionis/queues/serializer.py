@@ -21,7 +21,7 @@ _MAX_STATE_DEPTH = 32
 """Max state depth value used by ``serializer``."""
 _TUPLE_EXTENSION = 1
 """Tuple extension value used by ``serializer``."""
-_OPTIONS = frozenset({"tries", "timeout", "backoff"})
+_OPTIONS = frozenset({"tries", "timeout", "retry_after", "backoff"})
 """Options used by ``serializer``."""
 _SCALAR_TYPES = frozenset({str, bytes, int, float, bool, type(None)})
 """Scalar types used by ``serializer``."""

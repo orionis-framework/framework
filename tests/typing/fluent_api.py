@@ -21,11 +21,12 @@ if TYPE_CHECKING:
     from orionis.introspection.reflection import Reflection
     from orionis.orm import Model, String
     from orionis.orm.factories.factory import Factory
+    from orionis.queues import BaseJob, PendingDispatch
     from orionis.realtime.hub import HubContext
     from orionis.schemas import Schema
     from orionis.schemas.validator import Schema as Validator
     from orionis.support.facades import (
-        Application, Cache, Hash, Reactor, Route, Schedule, View,
+        Application, Cache, Hash, Queue, Reactor, Route, Schedule, View,
     )
     from orionis.support.types.collection import Collection
     from orionis.support.types.stringable import Stringable
@@ -74,6 +75,28 @@ if TYPE_CHECKING:
         assert_type(customers.get(0), Customer | None)
         assert_type(next(factory.iterMake()), Customer)
         assert_type(factory.count(2).make(), Customer | Collection[Customer])
+
+    async def check_dispatch(job: BaseJob) -> None:
+        """
+        Preserve the awaitable type through per-dispatch timing setters.
+
+        Parameters
+        ----------
+        job : BaseJob
+            Serializable application job.
+
+        Returns
+        -------
+        None
+            Assert the types of both timing forms and the dispatch result.
+        """
+        pending = Queue.dispatch(job, timeout=180, retry_after=210, backoff=240)
+        assert_type(pending, PendingDispatch)
+        assert_type(
+            pending.timeout(10).retryAfter(30).backoff((5, 10)),
+            PendingDispatch,
+        )
+        assert_type(await pending.onQueue("reports"), str)
 
     async def check_services(app: IApplication, request: Request) -> None:
         """

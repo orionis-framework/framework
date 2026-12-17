@@ -4,10 +4,11 @@
 
 import asyncio
 from collections.abc import Generator
-from orionis.queues.exceptions import QueueDispatchError
+from typing import cast
+from orionis.queues.exceptions import QueueConfigurationError, QueueDispatchError
 from orionis.queues.functions import validate_name, validate_seconds
 from orionis.queues.job import BaseJob
-from orionis.queues.types import DispatchCallback
+from orionis.queues.types import DispatchCallback, DispatchTiming, TimedDispatchCallback
 
 
 class PendingDispatch:
@@ -20,6 +21,7 @@ class PendingDispatch:
         "_job",
         "_queue",
         "_submit",
+        "_timing",
     )
     """Declare the instance attribute slots reserved by this class."""
 
@@ -30,7 +32,8 @@ class PendingDispatch:
         Parameters
         ----------
         submit : orionis.queues.types.DispatchCallback
-            Manager entry point invoked only when awaited.
+            Manager entry point invoked only when awaited. A custom callback
+            must accept the timing keywords explicitly set on this operation.
         job : orionis.queues.BaseJob
             Instance whose declared data will be serialized on submission.
 
@@ -49,6 +52,8 @@ class PendingDispatch:
         """Name of the queue receiving or storing the job."""
         self._delay = 0.0
         """Delay value used by ``PendingDispatch``."""
+        self._timing: DispatchTiming = {}
+        """Execution policy overrides owned by this submission."""
         self._completion: asyncio.Future[str] | None = None
         """Completion provider or result associated with the primitive."""
 
@@ -106,6 +111,78 @@ class PendingDispatch:
         self._delay = validate_seconds(seconds, "Dispatch delay")
         return self
 
+    def timeout(self, seconds: float) -> PendingDispatch:
+        """
+        Limit each execution attempt for this dispatch.
+
+        Parameters
+        ----------
+        seconds : float
+            Positive, finite execution limit below the effective reservation.
+
+        Returns
+        -------
+        orionis.queues.PendingDispatch
+            This pending operation.
+        """
+        self._checkMutable()
+        self._timing["timeout"] = validate_seconds(
+            seconds,
+            "Job timeout",
+            positive=True,
+        )
+        return self
+
+    def retryAfter(self, seconds: float) -> PendingDispatch:
+        """
+        Set the lifetime of each reservation for this dispatch.
+
+        Parameters
+        ----------
+        seconds : float
+            Positive, finite duration that must exceed the effective timeout.
+
+        Returns
+        -------
+        orionis.queues.PendingDispatch
+            This pending operation.
+        """
+        self._checkMutable()
+        self._timing["retry_after"] = validate_seconds(
+            seconds,
+            "Job retry_after",
+            positive=True,
+        )
+        return self
+
+    def backoff(
+        self,
+        seconds: float | tuple[float, ...] | list[float],
+    ) -> PendingDispatch:
+        """
+        Set a fixed retry delay or a sequence of delays after failures.
+
+        Parameters
+        ----------
+        seconds : float | tuple[float, ``...``] | list[float]
+            One nonnegative duration or a nonempty schedule. Later failures
+            reuse the last delay.
+
+        Returns
+        -------
+        orionis.queues.PendingDispatch
+            This pending operation with an immutable copy of the schedule.
+        """
+        self._checkMutable()
+        delays = seconds if isinstance(seconds, (tuple, list)) else (seconds,)
+        if not delays:
+            message = "Job backoff must contain at least one delay."
+            raise QueueConfigurationError(message)
+        self._timing["backoff"] = tuple(
+            validate_seconds(delay, "Job backoff") for delay in delays
+        )
+        return self
+
     def _checkMutable(self) -> None:
         """
         Reject changes after the submission task has started.
@@ -137,11 +214,14 @@ class PendingDispatch:
         completion = self._completion = asyncio.get_running_loop().create_future()
         self._job = None
         try:
-            result = await self._submit(
+            # An empty mapping preserves the original four-argument call.
+            submit = cast("TimedDispatchCallback", self._submit)
+            result = await submit(
                 job,
                 self._connection,
                 self._queue,
                 self._delay,
+                **self._timing,
             )
         except asyncio.CancelledError:
             completion.cancel()

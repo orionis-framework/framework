@@ -31,8 +31,14 @@ The database driver creates its schema lazily. The `jobs` table contains `id`, `
 Durations are finite seconds, not booleans. Configured `worker.sleep`,
 `worker.timeout` and `retry_after` must be positive. Backoff is a nonempty
 list or tuple of nonnegative delays; `tries` and concurrency are positive
-integers. `tries` includes the first attempt. Both the worker default and
-the job's effective timeout must be **strictly below** the applicable lease.
+integers. `tries` includes the first attempt.
+
+Keep `worker.timeout` **strictly below** the `retry_after` of every configured
+connection. Each job's effective timeout must also be shorter than its own
+reservation. A [dispatch or job class](jobs-and-dispatch.md) can set
+`retry_after` to a positive, finite number of seconds to override the
+connection default. The dispatch value takes precedence.
+
 Queue and connection names match `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`.
 SQL table names are unqualified ASCII identifiers starting with a letter
 or underscore.

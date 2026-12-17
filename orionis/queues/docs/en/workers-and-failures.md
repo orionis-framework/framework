@@ -39,9 +39,19 @@ ordinary handler failures are recovered per attempt so other jobs can run.
 
 Drivers reserve atomically for `retry_after` and supply a fencing token. Completion requires the reservation still to belong to that attempt. After worker failure and lease expiration, another consumer may reserve the job again. This prevents stale-token acknowledgement, but does not prevent an external provider from having already received the action.
 
-`timeout` is cooperative through `asyncio.timeout`, bounded by the remaining lease. It must be below `retry_after`; leave time for acknowledgement and failure handling. It does not stop blocking Python/SDK code that never yields to the event loop. Split long operations and use async APIs; increasing concurrency does not fix blocking work.
+`timeout` must be strictly below the job's effective `retry_after`. The worker
+caps execution at 95% of the remaining lease to leave time for acknowledgement
+and failure handling. The limit uses `asyncio.timeout` and relies on the
+handler yielding to the event loop. Split long operations and use async APIs.
 
-Envelopes retain timeout, maximum attempts, backoff, and deadline selected during dispatch. Changing worker defaults later does not rewrite stored messages. Jobs may override `tries`, `timeout`, `backoff`, and `retryUntil()`; the latter returns absolute epoch seconds or `None`.
+The envelope stores `timeout`, maximum attempts, `backoff`, and the deadline
+returned by `retryUntil()` (absolute epoch seconds or `None`) at dispatch.
+An explicit `retry_after` set at dispatch or on the class also travels
+with the message. For messages without that field, including existing jobs,
+the driver uses the connection's current `retry_after` on each reservation.
+
+Upgrade all workers before producers start sending a per-job `retry_after`.
+Older workers reject unknown envelope fields. No schema migration is needed.
 
 ## Retries and explicit decisions
 

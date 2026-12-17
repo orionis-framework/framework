@@ -129,6 +129,24 @@ class TestRedisQueueIntegration(DurableDriverContract, TestCase):
         self.assertEqual(reserved.attempts, 1)
         self.assertTrue(await self._driver.delete(reserved))
 
+    async def testDamagedLeaseDoesNotBlockFailureHandling(self: Self) -> None:
+        """Keep damaged JSON claimable when Lua reads the lease duration.
+
+        Returns
+        -------
+        None
+            Verify the fallback lease and preservation of the original bytes.
+        """
+        envelope = make_envelope()
+        await self._driver.push(envelope)
+        damaged = b'{"retry_after":'
+        key = self._driver._keys("default")[2]
+        await self._driver._client.hset(key, envelope.id, damaged)
+        reserved = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(reserved.reserved_until, self._clock.now + 60.0)
+        self.assertEqual(reserved.payload, damaged)
+        self.assertTrue(await self._driver.delete(reserved))
+
     async def testMissingPayloadNeverRemovesReadyJob(self: Self) -> None:
         """Preserve ready state when a stored envelope has been corrupted.
 

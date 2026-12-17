@@ -3,22 +3,37 @@ from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
 
 class {{class_name}}(BaseJob):
-    """Log processing of the stored record identifier."""
+    """
+    Log processing of the stored record identifier.
+
+    Override timeout, retry_after and backoff per message with Queue.dispatch().
+    Override retryUntil() to set an absolute retry deadline in Unix seconds.
+    """
 
     __slots__ = ("record_id",)
 
-    record_id: int
+    record_id: int | None
+
+    # Total attempts, including the first execution.
     tries: ClassVar[int] = 3
+
+    # Execution limit in seconds per attempt.
     timeout: ClassVar[float] = 30.0
+
+    # Reservation duration in seconds. Use None for the connection default
+    # or set a value greater than timeout, such as 90.0.
+    retry_after: ClassVar[float | None] = None
+
+    # Seconds to wait after each failure before retrying.
     backoff: ClassVar[tuple[float, ...]] = (1.0, 5.0)
 
-    def __init__(self, record_id: int) -> None:
+    def __init__(self, record_id: int | None = None) -> None:
         """
         Store the persistent record identifier.
 
         Parameters
         ----------
-        record_id : int
+        record_id : int or None, optional
             Record identifier restored when the job is executed.
         """
         self.record_id = record_id

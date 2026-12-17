@@ -7,7 +7,9 @@ import asyncio
 import inspect
 from importlib import import_module
 from pathlib import Path
+from typing import Unpack, cast
 from uuid import uuid4
+import msgspec
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.foundation.config.queue import Queue as QueueConfig, Redis as RedisConfig
 from orionis.foundation.contracts.application import IApplication
@@ -26,6 +28,7 @@ from orionis.queues.functions import current_time, validate_name, validate_secon
 from orionis.queues.job import BaseJob
 from orionis.queues.pending import PendingDispatch
 from orionis.queues.schema import build_failed_jobs_table, build_jobs_table
+from orionis.queues.types import DispatchTiming
 from orionis.queues.worker import Worker, WorkerOptions
 from orionis.support.concurrency import complete_on_cancel
 
@@ -117,7 +120,7 @@ class QueueManager(IQueueManager):
         """Existing application container."""
         self._serializer = serializer
         """Singleton registered-job serializer."""
-        configuration = app.config("queue")
+        configuration = cast("dict[str, object]", app.config("queue"))
         self._config = QueueConfig(**configuration).toDict()
         """Validated configuration used to construct and operate the service."""
         self._drivers: dict[str, IQueueDriver] = {}
@@ -155,7 +158,14 @@ class QueueManager(IQueueManager):
         for job_type in jobs:
             self._serializer.register(job_type)
 
-    def dispatch(self, job: BaseJob) -> PendingDispatch:
+    def dispatch(
+        self,
+        job: BaseJob,
+        *,
+        timeout: float | None = None,
+        retry_after: float | None = None,
+        backoff: float | tuple[float, ...] | list[float] | None = None,
+    ) -> PendingDispatch:
         """
         Create one awaitable dispatch without serializing or persisting data.
 
@@ -163,6 +173,13 @@ class QueueManager(IQueueManager):
         ----------
         job : orionis.queues.BaseJob
             Application job containing persistent constructor state.
+        timeout : float | None, optional
+            Positive execution limit in seconds for each attempt of this message.
+        retry_after : float | None, optional
+            Reservation lifetime in seconds, strictly longer than the timeout.
+        backoff : float | tuple[float, ``...``] | list[float] | None, optional
+            Fixed retry delay or sequence of nonnegative delays in seconds.
+            Omitted timing options inherit the job and configuration defaults.
 
         Returns
         -------
@@ -172,7 +189,14 @@ class QueueManager(IQueueManager):
         if not isinstance(job, BaseJob):
             message = "Queue.dispatch() requires a BaseJob instance."
             raise QueueConfigurationError(message)
-        return PendingDispatch(self._submit, job)
+        pending = PendingDispatch(self._submit, job)
+        if timeout is not None:
+            pending.timeout(timeout)
+        if retry_after is not None:
+            pending.retryAfter(retry_after)
+        if backoff is not None:
+            pending.backoff(backoff)
+        return pending
 
     def _connectionName(self, name: str | None) -> str:
         """
@@ -201,6 +225,7 @@ class QueueManager(IQueueManager):
         connection: str | None,
         queue: str | None,
         delay: float,
+        **timing: Unpack[DispatchTiming],
     ) -> str:
         """
         Serialize validated job options and submit to the selected backend.
@@ -215,6 +240,8 @@ class QueueManager(IQueueManager):
             Explicit channel selection.
         delay : float
             Delay in seconds before availability.
+        **timing : orionis.queues.types.DispatchTiming
+            Validated per-dispatch overrides for the job's execution policy.
 
         Returns
         -------
@@ -228,9 +255,13 @@ class QueueManager(IQueueManager):
         self._serializer.register(type(job))
         identity, payload = self._serializer.encode(job)
         defaults = self._config["worker"]
-        timeout = defaults["timeout"] if job.timeout is None else job.timeout
+        timeout = timing.get("timeout", job.timeout)
+        if timeout is None:
+            timeout = defaults["timeout"]
         timeout = validate_seconds(timeout, "Job timeout", positive=True)
-        if timeout >= options["retry_after"]:
+        retry_after = timing.get("retry_after", job.retry_after)
+        backoff = timing.get("backoff", job.backoff)
+        if retry_after is None and timeout >= options["retry_after"]:
             message = "Job timeout must be shorter than connection retry_after."
             raise QueueConfigurationError(message)
         envelope = JobEnvelope(
@@ -241,7 +272,8 @@ class QueueManager(IQueueManager):
             queue=channel,
             max_tries=defaults["tries"] if job.tries is None else job.tries,
             timeout=timeout,
-            backoff=defaults["backoff"] if job.backoff is None else job.backoff,
+            retry_after=msgspec.UNSET if retry_after is None else retry_after,
+            backoff=defaults["backoff"] if backoff is None else backoff,
             retry_until=job.retryUntil(),
         )
         driver = await self.connection(selected)

@@ -40,7 +40,7 @@ available at runtime. Store IDs instead of clients, requests or live models.
 
 ## Persistent state and security
 
-The serializer collects public slots and non-`ClassVar` annotations across the hierarchy. `tries`, `timeout`, and `backoff` are class policy, rather than state. Supported values are strings, bytes, integers, finite floats, booleans, `None`, and nested lists/tuples/dictionaries with string keys. Arbitrary objects, private fields, and undeclared instance state are rejected.
+The serializer collects public slots and non-`ClassVar` annotations across the hierarchy. Reserve `tries`, `timeout`, `retry_after`, and `backoff` for class policy. Supported values are strings, bytes, integers, finite floats, booleans, `None`, and nested lists/tuples/dictionaries with string keys. Arbitrary objects, private fields, and undeclared instance state are rejected.
 
 Postponed annotations, including `from __future__ import annotations`, are evaluated in the registered class's defining module. `ClassVar` declarations remain class policy rather than payload fields, and resolved persistent annotations retain strict type validation. This evaluates trusted application declarations, not type names supplied by a message.
 
@@ -91,7 +91,10 @@ async def enqueue_report() -> str:
 
 The connection selects a backend/storage namespace; the queue is a logical channel within it; delay is measured in seconds. Defaults apply without explicit selection. Zero delay means immediately available, rather than inline execution except on `sync`. That driver rejects nonzero delay.
 
-`PendingDispatch` does not dispatch from a destructor: dropping it without `await` submits nothing. Repeated awaiters share the result of one submission; options are mutable only before the first await. Do not reuse it as a second message or mutate the job while another consumer awaits submission.
+Each call to `dispatch` creates a new `PendingDispatch`. Dropping it without
+`await` submits nothing. Awaiting the same pending object twice shares one
+submission. Set options before the first await and keep the job unchanged
+while its submission is in progress.
 
 This example verifies the protocol without a backend:
 
@@ -118,6 +121,11 @@ async def prove_dispatch() -> None:
 asyncio.run(prove_dispatch())
 ```
 
+If you construct `PendingDispatch` directly, the callback receives the four
+positional arguments shown above. It must also accept any options you set
+on that submission as keyword arguments (`timeout`, `retry_after`, `backoff`).
+Only explicitly set options are passed.
+
 `dispatch()` rejects non-job instances immediately. The fluent setters
 validate name syntax and delay immediately; whether the connection exists,
 whether the payload can be encoded, and the effective policy are checked
@@ -126,3 +134,82 @@ a follower awaiting the same pending result does not cancel submission.
 Cancelling the initiating await leaves that pending object cancelled; awaiting
 it again does not resubmit. This does not undo a backend write already made.
 See the [exception reference](api-reference.md#errors).
+
+## Different retry delays on one queue
+
+### Send the same instance twice
+
+Call `dispatch` twice with the same job. The two messages get separate IDs
+and policies. The first becomes eligible for retry after 240 seconds and
+the second after 5 seconds. Both use `tries = 3` from `GenerateReport`.
+
+```python
+from orionis.support.facades import Queue
+
+
+async def enqueue_twice() -> tuple[str, str]:
+    job = GenerateReport("report-42")
+    first = await (
+        Queue.dispatch(job)
+        .onConnection("database")
+        .onQueue("reports")
+        .timeout(180)
+        .retryAfter(210)
+        .backoff(240)
+    )
+    second = await (
+        Queue.dispatch(job, timeout=10, retry_after=30, backoff=5)
+        .onConnection("database")
+        .onQueue("reports")
+    )
+    return first, second
+```
+
+Keyword arguments and fluent methods set the same options. The last value
+set for each option wins. Each option uses the dispatch value first, then
+the job class, then configuration. Omitting a keyword or passing `None`
+inherits its value. Neither submission changes the job or its class.
+
+`timeout` and `retry_after` take positive, finite seconds. For `backoff`,
+pass a finite nonnegative delay or a nonempty list or tuple of such delays.
+The pending dispatch copies the schedule into a tuple. Each value is checked
+immediately. At `await`, the manager checks that the effective `timeout` is
+strictly below `retry_after`.
+
+### Set defaults by job class
+
+Use `backoff` to set the delay after a retryable failure. Both jobs below
+inherit `tries = 3` and the handler from `GenerateReport` above. They share
+the `reports` queue on the `database` connection.
+
+```python
+from orionis.support.facades import Queue
+
+
+class AnnualReport(GenerateReport):
+    timeout = 180.0
+    retry_after = 210.0
+    backoff = (240.0,)
+
+
+class DailyReport(GenerateReport):
+    timeout = 10.0
+    retry_after = 30.0
+    backoff = (5.0,)
+
+
+async def enqueue_reports() -> None:
+    for report in (AnnualReport("annual-42"), DailyReport("daily-42")):
+        await Queue.dispatch(report).onConnection("database").onQueue("reports")
+```
+
+After a retryable error or timeout, the annual report becomes eligible
+again in 240 seconds and the daily report in 5 seconds. A single entry in
+`backoff` applies to both retries. The worker releases the reservation
+when it schedules the retry, so the delay can exceed `retry_after`.
+
+`timeout` limits execution of each attempt. `retry_after` determines when
+another worker can reclaim an unacknowledged reservation if the first
+worker stops. The connection's reservation duration applies when neither
+the submission nor the class sets `retry_after`.
+[Upgrade all workers](workers-and-failures.md) before sending this new field.

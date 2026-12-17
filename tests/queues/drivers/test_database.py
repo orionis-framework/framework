@@ -144,6 +144,34 @@ class DurableDriverContract:
         self.assertFalse(await self._driver.release(expired))
         self.assertTrue(await self._driver.delete(reserved))
 
+    async def testPerJobLeaseExpiryAndRecovery(self) -> None:
+        """Reclaim only the shorter lease when two jobs share a queue.
+
+        Returns
+        -------
+        None
+            Check the stored deadlines, subsequent reservations and stale tokens.
+        """
+        slow = msgspec.structs.replace(make_envelope(), retry_after=240.0)
+        fast = msgspec.structs.replace(make_envelope(), retry_after=5.25)
+        await self._driver.push(slow)
+        first = await self._driver.reserve(("default",), 60.0)
+        await self._driver.push(fast)
+        second = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(first.reserved_until, self._clock.now + 240.0)
+        self.assertEqual(second.reserved_until, self._clock.now + 5.25)
+        await self._advanceTime(5.0)
+        self.assertIsNone(await self._driver.reserve(("default",), 60.0))
+        await self._advanceTime(0.25)
+        retry = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(retry.id, fast.id)
+        self.assertEqual(retry.reserved_until, self._clock.now + 5.25)
+        self.assertFalse(await self._driver.delete(second))
+        self.assertTrue(await self._driver.delete(retry))
+        await self._advanceTime(60.0)
+        self.assertIsNone(await self._driver.reserve(("default",), 60.0))
+        self.assertTrue(await self._driver.delete(first))
+
     async def testQueueIsolationAndPriority(self) -> None:
         """Consume multiple logical queues in explicit priority order.
 
@@ -375,6 +403,26 @@ class TestDatabaseQueueDriver(DurableDriverContract, TestCase):
         next_reservation = await self._driver.reserve(("default",), 60.0)
         self.assertEqual(next_reservation.id, envelope.id)
         self.assertEqual(next_reservation.attempts, 2)
+
+    async def testDamagedLeaseDoesNotBlockFailureHandling(self) -> None:
+        """Claim malformed JSON for normal worker failure handling.
+
+        Returns
+        -------
+        None
+            Verify the fallback lease and preservation of the original bytes.
+        """
+        envelope = make_envelope()
+        await self._driver.push(envelope)
+        damaged = b'{"retry_after":'
+        await self._connection.execute(
+            "UPDATE q_jobs SET payload=:payload WHERE id=:id",
+            {"payload": damaged, "id": envelope.id},
+        )
+        reserved = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(reserved.reserved_until, self._clock.now + 60.0)
+        self.assertEqual(reserved.payload, damaged)
+        self.assertTrue(await self._driver.delete(reserved))
 
     async def testClosePreservesSharedConnection(self) -> None:
         """Preserve framework connection ownership when closing the driver.

@@ -40,9 +40,21 @@ intento para permitir procesar otros jobs.
 
 El driver reserva atómicamente durante `retry_after` y entrega un token de fencing. La finalización exige que la reserva siga perteneciendo a ese intento. Tras caída del worker y vencimiento del lease, otro consumidor puede reservar de nuevo. Ese mecanismo evita confirmar con un token obsoleto, pero no impide que un proveedor externo haya recibido ya la acción.
 
-`timeout` es un límite cooperativo con `asyncio.timeout`, recortado por el tiempo restante del lease. Debe quedar por debajo de `retry_after`; deja margen para ACK y manejo de fallos. No detiene código Python/SDK bloqueante que no cede al event loop. Divide operaciones extensas y usa APIs async; aumentar concurrencia no arregla trabajo bloqueante.
+`timeout` debe ser estrictamente menor que el `retry_after` efectivo del job.
+El worker limita la ejecución al 95 % del tiempo restante de la reserva para
+dejar margen para la confirmación y el manejo de fallos. El límite usa
+`asyncio.timeout` y requiere que el handler ceda el control al bucle de
+eventos. Divide operaciones extensas y usa APIs asíncronas.
 
-El envelope conserva el `timeout`, número máximo de intentos, backoff y deadline seleccionados al enviar. Cambiar defaults del worker después no reescribe mensajes ya persistidos. Un job puede sobrescribir `tries`, `timeout`, `backoff` y `retryUntil()`; este último devuelve segundos epoch absolutos o `None`.
+Al enviar, el envelope guarda `timeout`, el máximo de intentos, `backoff`
+y el plazo que devuelve `retryUntil()` (segundos epoch absolutos o `None`).
+Si el envío o la clase definen `retry_after`, el mensaje también lo conserva.
+Para mensajes sin ese campo, incluidos los ya encolados, el driver usa el
+`retry_after` vigente de la conexión en cada reserva.
+
+Actualiza todos los workers antes de que los productores empiecen a enviar
+`retry_after` por job. Los workers anteriores rechazan campos desconocidos
+en el envelope. No se requiere una migración del esquema.
 
 ## Reintentos y decisiones explícitas
 

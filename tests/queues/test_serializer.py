@@ -62,6 +62,7 @@ class InheritedStateJob(StateJob):
 
     label: str
     category: ClassVar[str] = "inherited"
+    retry_after: float = 210.0
 
 
 class UndeclaredJob(BaseJob):

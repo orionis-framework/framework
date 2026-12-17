@@ -2,6 +2,7 @@
 # Keep driver annotations available for runtime inspection.
 """Persist delayed jobs and fenced reservations through atomic Lua scripts."""
 
+import math
 from functools import lru_cache
 from hashlib import sha1
 from typing import Self
@@ -18,7 +19,7 @@ from orionis.queues.functions import current_time, validate_name, validate_secon
 
 _ENCODER = msgspec.json.Encoder()
 """Encoder used by ``redis``."""
-_RESERVATION_FIELDS = 3
+_RESERVATION_FIELDS = 4
 """Reservation fields value used by ``redis``."""
 
 
@@ -76,6 +77,16 @@ local id = due[1] or expired[1]
 if not id then return {} end
 local payload = redis.call('HGET', KEYS[3], id)
 if not payload then return redis.error_reply('Queue payload is missing') end
+-- Keep malformed messages claimable so the worker can record the failure.
+local deadline = ARGV[2]
+if string.find(payload, '"retry_after"', 1, true) then
+    local ok, envelope = pcall(cjson.decode, payload)
+    local duration = ok and type(envelope) == 'table' and envelope.retry_after
+    if type(duration) == 'number' and duration > 0 and duration < math.huge then
+        -- Return the same precise timestamp stored in the sorted set.
+        deadline = string.format('%.17g', tonumber(ARGV[1]) + duration)
+    end
+end
 if not redis.call('HGET', KEYS[4], id) then
     return redis.error_reply('Queue attempt counter is missing')
 end
@@ -87,8 +98,8 @@ for _, expired_id in ipairs(expired) do
 end
 redis.call('ZREM', KEYS[1], id)
 redis.call('HSET', KEYS[5], id, ARGV[3])
-redis.call('ZADD', KEYS[2], ARGV[2], id)
-return {id, payload, attempts}
+redis.call('ZADD', KEYS[2], deadline, id)
+return {id, payload, attempts, deadline}
 """
 )
 """Reclaim expired leases and move one due job into an owned reservation."""
@@ -304,7 +315,7 @@ class RedisQueueDriver(IQueueDriver):
         queues : tuple of str
             Logical queues ordered from highest to lowest priority.
         retry_after : float
-            Lease duration in seconds.
+            Default lease duration in seconds for jobs without an override.
 
         Returns
         -------
@@ -319,12 +330,11 @@ class RedisQueueDriver(IQueueDriver):
         retry_after = validate_seconds(retry_after, "retry_after", positive=True)
         for queue in queues:
             now = current_time()
-            reserved_until = now + retry_after
             token = uuid4().hex
             result = await self._executeScript(
                 _RESERVE,
                 self._keys(queue),
-                (now, reserved_until, token),
+                (now, now + retry_after, token),
             )
             if result == []:
                 continue
@@ -335,14 +345,19 @@ class RedisQueueDriver(IQueueDriver):
                 or not isinstance(result[1], bytes)
                 or not isinstance(result[2], int)
                 or result[2] < 1
+                or not isinstance(result[3], bytes)
             ):
                 error_msg = "Redis returned an invalid queue reservation."
                 raise QueueStorageError(error_msg)
             try:
                 job_id = result[0].decode("utf-8")
-            except UnicodeDecodeError as exception:
-                error_msg = "Redis returned an invalid job identifier."
+                reserved_until = float(result[3])
+            except ValueError as exception:
+                error_msg = "Redis returned an invalid job identifier or lease."
                 raise QueueStorageError(error_msg) from exception
+            if not math.isfinite(reserved_until) or reserved_until <= now:
+                error_msg = "Redis returned an invalid reservation deadline."
+                raise QueueStorageError(error_msg)
             return ReservedJob(
                 id=job_id,
                 payload=result[1],

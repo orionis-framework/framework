@@ -2,7 +2,7 @@
 
 from uuid import UUID
 import msgspec
-from orionis.queues.exceptions import QueuePayloadError
+from orionis.queues.exceptions import QueueConfigurationError, QueuePayloadError
 from orionis.queues.functions import (
     _is_finite_number,
     validate_name,
@@ -38,6 +38,8 @@ class JobEnvelope(
     """Deadline after which the job must no longer be retried."""
     version: int = 1
     """Version value used by ``JobEnvelope``."""
+    retry_after: float | msgspec.UnsetType = msgspec.UNSET
+    """Optional lease duration. Omit it on the wire for connection defaults."""
 
     def __post_init__(self) -> None:
         """
@@ -64,6 +66,17 @@ class JobEnvelope(
             raise QueuePayloadError(message)
         validate_name(self.connection, "Connection")
         validate_name(self.queue, "Queue")
+        self._validatePolicy()
+
+    def _validatePolicy(self) -> None:
+        """
+        Check the attempt budget and all durations carried by the message.
+
+        Returns
+        -------
+        None
+            Leave the connection's default lease for dispatch and worker validation.
+        """
         if (
             isinstance(self.max_tries, bool)
             or not isinstance(self.max_tries, int)
@@ -73,6 +86,11 @@ class JobEnvelope(
             raise QueuePayloadError(message)
         if self.timeout is not None:
             validate_seconds(self.timeout, "Job timeout", positive=True)
+        if self.retry_after is not msgspec.UNSET:
+            validate_seconds(self.retry_after, "Job retry_after", positive=True)
+            if self.timeout is not None and self.timeout >= self.retry_after:
+                message = "Job timeout must be shorter than job retry_after."
+                raise QueueConfigurationError(message)
         if not isinstance(self.backoff, tuple) or not self.backoff:
             message = "Queue envelope backoff must be a nonempty tuple."
             raise QueuePayloadError(message)

@@ -14,6 +14,7 @@ from orionis.queues.exceptions import (
     UnknownJobError,
 )
 from orionis.queues.job import BaseJob
+from orionis.queues.pending import resolve_uniqueness
 from orionis.queues.serializer import JobSerializer
 from orionis.test import TestCase
 
@@ -63,6 +64,14 @@ class InheritedStateJob(StateJob):
     label: str
     category: ClassVar[str] = "inherited"
     retry_after: float = 210.0
+    unique: ClassVar[bool] = True
+    unique_until_processing: ClassVar[bool] = False
+
+
+class ExistingFieldJob(StateJob):
+    """Keep existing payload columns independent of new job options."""
+
+    __slots__ = ("unique", "unique_id", "unique_until_processing")
 
 
 class UndeclaredJob(BaseJob):
@@ -191,6 +200,30 @@ class PostponedStateJob(StateJob):
         self.assertEqual(restored.label, original.label)
         self.assertEqual(restored.user_id, original.user_id)
         self.assertIsNone(restored.data)
+        self.assertEqual(resolve_uniqueness(restored, {}), (True, None, False))
+
+    def testExistingFieldNamesDoNotEnableUniqueness(self) -> None:
+        """Preserve declared instance fields called unique or unique_id.
+
+        Returns
+        -------
+        None
+            Verify round trips do not convert data into policy.
+        """
+        serializer = JobSerializer()
+        original = ExistingFieldJob(7, None)
+        original.unique = True
+        original.unique_id = "record:7"
+        original.unique_until_processing = True
+        identity, payload = serializer.encode(original)
+        restored = serializer.decode(identity, payload)
+        self.assertTrue(restored.unique)
+        self.assertEqual(restored.unique_id, "record:7")
+        self.assertTrue(restored.unique_until_processing)
+        self.assertEqual(resolve_uniqueness(restored, {}), (False, None, False))
+        self.assertEqual(
+            resolve_uniqueness(restored, {"unique_id": 7}), (True, 7, False),
+        )
 
     def testRejectContainerSubclasses(self) -> None:
         """Reject subclasses while accepting only plain primitive containers.

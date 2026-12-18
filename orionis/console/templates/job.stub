@@ -12,7 +12,13 @@ class {{class_name}}(BaseJob):
 
     __slots__ = ("record_id",)
 
-    record_id: int | None
+    record_id: int | str | None
+
+    # Set unique to True to coalesce pending and running jobs by uniqueId().
+    unique: ClassVar[bool] = False
+
+    # Set to True to allow a new dispatch once a worker reserves the job.
+    unique_until_processing: ClassVar[bool] = False
 
     # Total attempts, including the first execution.
     tries: ClassVar[int] = 3
@@ -27,16 +33,27 @@ class {{class_name}}(BaseJob):
     # Seconds to wait after each failure before retrying.
     backoff: ClassVar[tuple[float, ...]] = (1.0, 5.0)
 
-    def __init__(self, record_id: int | None = None) -> None:
+    def __init__(self, record_id: int | str | None = None) -> None:
         """
         Store the persistent record identifier.
 
         Parameters
         ----------
-        record_id : int or None, optional
+        record_id : int, str or None, optional
             Record identifier restored when the job is executed.
         """
         self.record_id = record_id
+
+    def uniqueId(self) -> int | str | None:
+        """
+        Select the record used to identify duplicate submissions.
+
+        Returns
+        -------
+        int, str or None
+            A record identifier or None for one job per class and queue.
+        """
+        return self.record_id
 
     async def handle(self, logger: ILogger) -> None:
         """

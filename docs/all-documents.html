@@ -7748,6 +7748,14 @@
             <div class="kind">Package</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Group the queues drivers components and public imports.</div>
+          </li><li id="orionis.queues.drivers._unique">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique</div>
+            <div class="url">orionis.queues.drivers._unique.html</div>
+            <div class="type">Module</div>
+            <div class="kind">Module</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Coordinate SQL uniqueness claims with queue writes in one transaction.</div>
           </li><li id="orionis.queues.drivers.database">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database</div>
@@ -7875,7 +7883,7 @@
             <div class="type">Module</div>
             <div class="kind">Module</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Provide queues operations.</div>
+            <div class="summary">Build portable SQL definitions for jobs, unique claims and failure records.</div>
           </li><li id="orionis.queues.serializer">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.serializer</div>
@@ -39913,6 +39921,30 @@ ResourceLink</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Delays in seconds before retries after failed attempts.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.unique">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.unique</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#unique</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Enable uniqueness or bypass the job's inherited policy.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.unique_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.unique<wbr></wbr>_id</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#unique_id</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Override the logical identifier and enable uniqueness.</div>
+          </li><li id="orionis.queues.types.DispatchTiming.unique_until_processing">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Timing<wbr></wbr>.unique<wbr></wbr>_until<wbr></wbr>_processing</div>
+            <div class="url">orionis.queues.types.DispatchTiming.html#unique_until_processing</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Release uniqueness when the first reservation starts.</div>
           </li><li id="orionis.queues.types.DispatchCallback">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Dispatch<wbr></wbr>Callback</div>
@@ -39920,7 +39952,7 @@ ResourceLink</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Type Alias</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Accept the original four arguments when no timing overrides are requested.</div>
+            <div class="summary">Accept the original four arguments when no overrides are requested.</div>
           </li><li id="orionis.queues.types.TimedDispatchCallback">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Timed<wbr></wbr>Dispatch<wbr></wbr>Callback</div>
@@ -39928,7 +39960,7 @@ ResourceLink</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Accept additional timing keywords on a customized submission.</div>
+            <div class="summary">Accept additional policy keywords on a customized submission.</div>
           </li><li id="orionis.queues.types.TimedDispatchCallback.__call__">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Timed<wbr></wbr>Dispatch<wbr></wbr>Callback<wbr></wbr>.__call__</div>
@@ -39936,7 +39968,39 @@ ResourceLink</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Submit one job with its routing and explicit timing options.</div>
+            <div class="summary">Submit one job with its routing and explicit policy options.</div>
+          </li><li id="orionis.queues.pending._flag">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.pending<wbr></wbr>._flag</div>
+            <div class="url">orionis.queues.pending.html#_flag</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Require a boolean policy flag.</div>
+          </li><li id="orionis.queues.pending._unique_id">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.pending<wbr></wbr>._unique<wbr></wbr>_id</div>
+            <div class="url">orionis.queues.pending.html#_unique_id</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Validate an identifier without changing its type or spelling.</div>
+          </li><li id="orionis.queues.pending._class_flag">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.pending<wbr></wbr>._class<wbr></wbr>_flag</div>
+            <div class="url">orionis.queues.pending.html#_class_flag</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Read class policy while preserving existing jobs with instance fields.</div>
+          </li><li id="orionis.queues.pending.resolve_uniqueness">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.pending<wbr></wbr>.resolve<wbr></wbr>_uniqueness</div>
+            <div class="url">orionis.queues.pending.html#resolve_uniqueness</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve uniqueness for one submission, calling the job only when needed.</div>
           </li><li id="orionis.queues.contracts.manager.IQueueManager">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.contracts<wbr></wbr>.manager<wbr></wbr>.<wbr></wbr>IQueue<wbr></wbr>Manager</div>
@@ -98214,6 +98278,22 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Delay after each failed attempt, or the configured worker default.</div>
+          </li><li id="orionis.queues.BaseJob.unique">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.unique</div>
+            <div class="url">orionis.queues.BaseJob.html#unique</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep a single active job per connection, queue, class and identifier.</div>
+          </li><li id="orionis.queues.BaseJob.unique_until_processing">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.unique<wbr></wbr>_until<wbr></wbr>_processing</div>
+            <div class="url">orionis.queues.BaseJob.html#unique_until_processing</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Enable uniqueness only until the first reservation.</div>
           </li><li id="orionis.queues.BaseJob.__slots__">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.__slots__</div>
@@ -98222,6 +98302,14 @@ been started.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Declare that this class introduces no additional instance slots.</div>
+          </li><li id="orionis.queues.BaseJob.uniqueId">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.unique<wbr></wbr>Id</div>
+            <div class="url">orionis.queues.BaseJob.html#uniqueId</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify related submissions when uniqueness is enabled.</div>
           </li><li id="orionis.queues.BaseJob.retryUntil">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Base<wbr></wbr>Job<wbr></wbr>.retry<wbr></wbr>Until</div>
@@ -98294,10 +98382,10 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Delay value used by <tt class="rst-docutils rst-literal">PendingDispatch</tt>.</div>
-          </li><li id="orionis.queues.PendingDispatch._timing">
+          </li><li id="orionis.queues.PendingDispatch._options">
             
-            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>._timing</div>
-            <div class="url">orionis.queues.PendingDispatch.html#_timing</div>
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>._options</div>
+            <div class="url">orionis.queues.PendingDispatch.html#_options</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
@@ -98310,6 +98398,22 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Completion provider or result associated with the primitive.</div>
+          </li><li id="orionis.queues.PendingDispatch.unique">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.unique</div>
+            <div class="url">orionis.queues.PendingDispatch.html#unique</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep a single active job through retries and completion.</div>
+          </li><li id="orionis.queues.PendingDispatch.uniqueUntilProcessing">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.unique<wbr></wbr>Until<wbr></wbr>Processing</div>
+            <div class="url">orionis.queues.PendingDispatch.html#uniqueUntilProcessing</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Allow another matching job after the first reservation starts.</div>
           </li><li id="orionis.queues.PendingDispatch.onConnection">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.<wbr></wbr>Pending<wbr></wbr>Dispatch<wbr></wbr>.on<wbr></wbr>Connection</div>
@@ -98542,6 +98646,14 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Build the portable queue storage schema.</div>
+          </li><li id="orionis.queues.schema.build_unique_jobs_table">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.schema<wbr></wbr>.build<wbr></wbr>_unique<wbr></wbr>_jobs<wbr></wbr>_table</div>
+            <div class="url">orionis.queues.schema.html#build_unique_jobs_table</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Store active uniqueness claims separately from existing queue tables.</div>
           </li><li id="orionis.queues.schema.build_failed_jobs_table">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.schema<wbr></wbr>.build<wbr></wbr>_failed<wbr></wbr>_jobs<wbr></wbr>_table</div>
@@ -98550,6 +98662,110 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Build the portable failed-job storage schema.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Arbitrate cross-process dispatches without changing the existing jobs table.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.__slots__">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.__slots__</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#__slots__</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep claim storage bound to the driver's managed connection.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.__init__">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.__init__</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#__init__</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Share the owning queue's connection, prefix and transaction context.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs._connection">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>._connection</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#_connection</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Configured connection used to store or dispatch the operation.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs._definition">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>._definition</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#_definition</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Original declaration from which runtime metadata was compiled.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs._ready_lock">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>._ready<wbr></wbr>_lock</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#_ready_lock</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Lock coordinating one-time initialization of the backend.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs._ready">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>._ready</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#_ready</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Whether backend initialization has completed.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.publish">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.publish</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#publish</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Commit the message and its claim together or return the existing ID.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs._owner">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>._owner</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#_owner</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Verify a duplicate against both indexed records after rollback.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.reserve">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.reserve</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#reserve</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Drop a pending-only claim in the same transaction as the first lease.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.delete">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.delete</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#delete</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Remove the matching claim only after successfully fencing the ACK.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.clear">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.clear</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#clear</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Remove claims for cleared jobs while preserving concurrent submissions.</div>
+          </li><li id="orionis.queues.drivers._unique._UniqueJobs.close">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>._unique<wbr></wbr>._<wbr></wbr>Unique<wbr></wbr>Jobs<wbr></wbr>.close</div>
+            <div class="url">orionis.queues.drivers._unique._UniqueJobs.html#close</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Forget schema readiness when closing the owning driver.</div>
           </li><li id="orionis.queues.drivers.database._ENCODER">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._ENCODER</div>
@@ -98566,6 +98782,30 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Claim rounds value used by <tt class="rst-docutils rst-literal">database</tt>.</div>
+          </li><li id="orionis.queues.drivers.database._PLAIN_PREFIX">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._PLAIN<wbr></wbr>_PREFIX</div>
+            <div class="url">orionis.queues.drivers.database.html#_PLAIN_PREFIX</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Non-hex marker bound to the lease for messages without a unique claim.</div>
+          </li><li id="orionis.queues.drivers.database._UNIQUE_PREFIX">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._UNIQUE<wbr></wbr>_PREFIX</div>
+            <div class="url">orionis.queues.drivers.database.html#_UNIQUE_PREFIX</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Pending marker and lease prefix for claims held through acknowledgement.</div>
+          </li><li id="orionis.queues.drivers.database._PENDING_ONLY">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._PENDING<wbr></wbr>_ONLY</div>
+            <div class="url">orionis.queues.drivers.database.html#_PENDING_ONLY</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Unreserved marker for a claim consumed by the first successful reservation.</div>
           </li><li id="orionis.queues.drivers.database._LeaseOptions">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._<wbr></wbr>Lease<wbr></wbr>Options</div>
@@ -98573,7 +98813,7 @@ been started.</tt>.</div>
             <div class="type">Class</div>
             <div class="kind">Class</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Read only the lease override without decoding the job's binary state.</div>
+            <div class="summary">Read reservation policy without decoding the job's binary state.</div>
           </li><li id="orionis.queues.drivers.database._LeaseOptions.retry_after">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>._<wbr></wbr>Lease<wbr></wbr>Options<wbr></wbr>.retry<wbr></wbr>_after</div>
@@ -98646,6 +98886,14 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Original declaration from which runtime metadata was compiled.</div>
+          </li><li id="orionis.queues.drivers.database.DatabaseQueueDriver._unique">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Queue<wbr></wbr>Driver<wbr></wbr>._unique</div>
+            <div class="url">orionis.queues.drivers.database.DatabaseQueueDriver.html#_unique</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">SQL uniqueness claims stored alongside the queue's message table.</div>
           </li><li id="orionis.queues.drivers.database.DatabaseQueueDriver._ready">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Queue<wbr></wbr>Driver<wbr></wbr>._ready</div>
@@ -98758,6 +99006,14 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Validate key types before any transition can remove persisted queue state.</div>
+          </li><li id="orionis.queues.drivers.redis._RELEASE_UNIQUE">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.redis<wbr></wbr>._RELEASE<wbr></wbr>_UNIQUE</div>
+            <div class="url">orionis.queues.drivers.redis.html#_RELEASE_UNIQUE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Drop only the claim held by this job for the given lifecycle event.</div>
           </li><li id="orionis.queues.drivers.redis._PUSH">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.redis<wbr></wbr>._PUSH</div>
@@ -99238,6 +99494,22 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Prepare immediate execution without a durable backend.</div>
+          </li><li id="orionis.queues.drivers.sync.SyncQueueDriver._active">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.sync<wbr></wbr>.<wbr></wbr>Sync<wbr></wbr>Queue<wbr></wbr>Driver<wbr></wbr>._active</div>
+            <div class="url">orionis.queues.drivers.sync.SyncQueueDriver.html#_active</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Active unique job identifiers on this immediate connection.</div>
+          </li><li id="orionis.queues.drivers.sync.SyncQueueDriver._lock">
+            
+            <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.sync<wbr></wbr>.<wbr></wbr>Sync<wbr></wbr>Queue<wbr></wbr>Driver<wbr></wbr>._lock</div>
+            <div class="url">orionis.queues.drivers.sync.SyncQueueDriver.html#_lock</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Protect only the in-memory claim, never the handler execution.</div>
           </li><li id="orionis.queues.drivers.sync.SyncQueueDriver._serializer">
             
             <div class="fullName">orionis<wbr></wbr>.queues<wbr></wbr>.drivers<wbr></wbr>.sync<wbr></wbr>.<wbr></wbr>Sync<wbr></wbr>Queue<wbr></wbr>Driver<wbr></wbr>._serializer</div>

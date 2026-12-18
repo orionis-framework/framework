@@ -25,14 +25,14 @@ async def submit() -> str:
     return await Queue.dispatch(LogAttempt())
 ```
 
-`Queue.dispatch(job, *, timeout=None, retry_after=None, backoff=None)` and
+`Queue.dispatch(job, *, timeout=None, retry_after=None, backoff=None, unique=None, unique_id=None, unique_until_processing=None)` and
 `IQueueManager.dispatch` synchronously return a new one-shot `PendingDispatch`.
 Chain `.onConnection(name)`, `.onQueue(name)` and `.delay(seconds)` **before**
 awaiting. Await returns the job ID, not a handler result. No await means no
 push. The default `sync` runs during dispatch and cannot delay or release
 for retry. Use `database` or `redis` for deferred work.
 
-To send the same instance twice, call `dispatch` twice, once per message.
+With uniqueness disabled, call `dispatch` twice to send the same instance twice.
 Use `Queue.dispatch(job, timeout=180, retry_after=210, backoff=240)` or
 `Queue.dispatch(job).timeout(180).retryAfter(210).backoff(240)`. The last
 value set per option wins. Each dispatch option overrides its class value,
@@ -40,6 +40,24 @@ then configuration supplies any missing values. Omitted keywords and `None`
 inherit. Positive finite `timeout` and `retry_after` and nonnegative finite
 `backoff` are checked immediately. Dispatch also accepts a nonempty list or
 tuple of such delays and stores a tuple. Await checks `timeout < retry_after`.
+
+## Unique jobs
+
+- Off by default. Declare `unique = True` on a `BaseJob` class and optionally
+  override synchronous `uniqueId() -> str | int | None`. The default `None`
+  groups all instances of a class on one connection and queue.
+- `Queue.dispatch(job, unique_id="sales")` and `Queue.dispatch(job).unique("sales")`
+  set an explicit key. A nonblank UTF-8 string and an integer are valid and
+  distinct, including `"0"` and `0`. A duplicate returns the active UUID and
+  preserves its payload, delay and policy. Full uniqueness lasts through
+  retries until the job is removed. Use `unique=False` to bypass once.
+- `unique_until_processing=True` or `.uniqueUntilProcessing(42)` enables
+  uniqueness through the first reservation only. On `sync` there is no wait,
+  and full uniqueness covers only overlapping calls on one driver instance.
+- Run `orionis queue:migrate` for SQL companion tables (`<table>_unique`).
+  Redis uses a colocated `:unique` hash. Upgrade and restart all workers before
+  enabling producers. Older workers reject new envelope fields and can leave
+  stale keys. Existing jobs without a key remain independent.
 
 ## Runtime and constraints
 
@@ -66,8 +84,9 @@ tuple of such delays and stores a tuple. Await checks `timeout < retry_after`.
   Use idempotent handlers. A SQL dispatch can join a transaction in its owning
   task on the same connection; reserving there is rejected.
 - `await Queue.failed()` gives the SQL repository. For `retryFailed(failed_id)`
-  use the failure event ID, not `job_id`. Replay preserves the job ID, starts
-  attempts over and only then forgets the event. Observe job and storage
+  use the failure event ID. Replay preserves the job ID and uniqueness policy,
+  resets attempts and only then forgets the event. If another job owns the key,
+  `QueueRetryError` leaves the failure intact. Observe job and storage
   errors separately. Stop workers before closing queue-owned resources.
 - Prefer the public facade and contracts below. Do not invent decorators,
   status polling, batches, `afterCommit`, custom driver registration, or APIs

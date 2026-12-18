@@ -78,7 +78,7 @@ if TYPE_CHECKING:
 
     async def check_dispatch(job: BaseJob) -> None:
         """
-        Preserve the awaitable type through per-dispatch timing setters.
+        Preserve the awaitable type through timing and uniqueness setters.
 
         Parameters
         ----------
@@ -88,7 +88,7 @@ if TYPE_CHECKING:
         Returns
         -------
         None
-            Assert the types of both timing forms and the dispatch result.
+            Assert the types of timing options, uniqueness and the result.
         """
         pending = Queue.dispatch(job, timeout=180, retry_after=210, backoff=240)
         assert_type(pending, PendingDispatch)
@@ -97,6 +97,17 @@ if TYPE_CHECKING:
             PendingDispatch,
         )
         assert_type(await pending.onQueue("reports"), str)
+        assert_type(job.uniqueId(), str | int | None)
+        assert_type(Queue.dispatch(job, unique_id="report:42"), PendingDispatch)
+        assert_type(
+            Queue.dispatch(
+                job, unique=True, unique_id=42, unique_until_processing=True,
+            ),
+            PendingDispatch,
+        )
+        assert_type(Queue.dispatch(job).unique("abc").onQueue("high"), PendingDispatch)
+        assert_type(await Queue.dispatch(job).uniqueUntilProcessing(0), str)
+        assert_type(await Queue.dispatch(job).unique(enabled=False), str)
 
     async def check_services(app: IApplication, request: Request) -> None:
         """

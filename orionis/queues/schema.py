@@ -1,12 +1,9 @@
-"""Provide queues operations.
-
-Includes ``validate_table_name``, ``build_jobs_table``, ``build_failed_jobs_table``.
-"""
+"""Build portable SQL definitions for jobs, unique claims and failure records."""
 
 import re
 from orionis.orm.schema.constraints import TableIndex
 from orionis.orm.schema.table import TableDefinition
-from orionis.orm.schema.types import Double, Integer, LargeBinary, String, Text
+from orionis.orm.schema.types import Boolean, Double, Integer, LargeBinary, String, Text
 from orionis.queues.exceptions import QueueConfigurationError
 
 _TABLE_NAME = re.compile(r"[A-Za-z_]\w*", re.ASCII)
@@ -66,6 +63,33 @@ def build_jobs_table(table: str) -> TableDefinition:
         },
         primary_key="id",
         indexes=(TableIndex(columns=("queue", "available_at", "reserved_until")),),
+    )
+
+
+def build_unique_jobs_table(table: str) -> TableDefinition:
+    """
+    Store active uniqueness claims separately from existing queue tables.
+
+    Parameters
+    ----------
+    table : str
+        Logical name of the associated jobs table, without its SQL prefix.
+
+    Returns
+    -------
+    orionis.orm.schema.TableDefinition
+        One row per scoped key with indexes for acknowledgement and clearing.
+    """
+    return TableDefinition(
+        name=f"{validate_table_name(table)}_unique",
+        columns={
+            "unique_key": String(64).primary(),
+            "job_id": String(36),
+            "queue": String(255),
+            "until_processing": Boolean(),
+        },
+        primary_key="unique_key",
+        indexes=(TableIndex(columns=("job_id",)), TableIndex(columns=("queue",))),
     )
 
 

@@ -6,7 +6,7 @@ import math
 from functools import lru_cache
 from hashlib import sha1
 from typing import Self
-from uuid import uuid4
+from uuid import UUID, uuid4
 import msgspec
 from redis.asyncio import Redis
 from redis.exceptions import NoScriptError, RedisError
@@ -43,7 +43,7 @@ def _script_digest(script: str) -> str:
 
 # Validate key types before any transition can remove persisted queue state.
 _CHECK_TYPES = """
-local expected = {'zset', 'zset', 'hash', 'hash', 'hash'}
+local expected = {'zset', 'zset', 'hash', 'hash', 'hash', 'hash'}
 for index, key in ipairs(KEYS) do
     local actual = redis.call('TYPE', key)['ok']
     if actual ~= 'none' and actual ~= expected[index] then
@@ -53,11 +53,37 @@ end
 """
 """Validate key types before any transition can remove persisted queue state."""
 
+# The reverse index includes the transition that owns cleanup. It works even
+# when the worker has to discard a corrupt envelope and cannot read its digest.
+_RELEASE_UNIQUE = """
+local function release_unique(id, event)
+    local field = event .. id
+    local digest = redis.call('HGET', KEYS[6], field)
+    if not digest then return end
+    if redis.call('HGET', KEYS[6], digest) == id then
+        redis.call('HDEL', KEYS[6], digest, field)
+    else
+        redis.call('HDEL', KEYS[6], field)
+    end
+end
+"""
+"""Drop only the claim held by this job for the given lifecycle event."""
+
 # Store the envelope and availability together without exposing partial state.
 _PUSH = (
     _CHECK_TYPES
     + """
 if redis.call('HEXISTS', KEYS[3], ARGV[1]) == 1 then return 0 end
+if ARGV[4] then
+    local owner = redis.call('HGET', KEYS[6], ARGV[4])
+    if owner then
+        if redis.call('HEXISTS', KEYS[3], owner) == 0 then
+            return redis.error_reply('Unique queue payload is missing')
+        end
+        return owner
+    end
+    redis.call('HSET', KEYS[6], ARGV[4], ARGV[1], ARGV[5] .. ARGV[1], ARGV[4])
+end
 redis.call('HSET', KEYS[3], ARGV[1], ARGV[2])
 redis.call('HSET', KEYS[4], ARGV[1], 0)
 redis.call('ZADD', KEYS[1], ARGV[3], ARGV[1])
@@ -69,6 +95,7 @@ return 1
 # Reclaim expired leases and move one due job into an owned reservation.
 _RESERVE = (
     _CHECK_TYPES
+    + _RELEASE_UNIQUE
     + """
 local expired = redis.call('ZRANGEBYSCORE', KEYS[2], '-inf', ARGV[1],
                            'LIMIT', 0, 100)
@@ -99,6 +126,7 @@ end
 redis.call('ZREM', KEYS[1], id)
 redis.call('HSET', KEYS[5], id, ARGV[3])
 redis.call('ZADD', KEYS[2], deadline, id)
+if attempts == 1 then release_unique(id, 'reserve:') end
 return {id, payload, attempts, deadline}
 """
 )
@@ -122,6 +150,7 @@ return 1
 # Remove only a token that still owns an unexpired lease.
 _DELETE = (
     _CHECK_TYPES
+    + _RELEASE_UNIQUE
     + """
 local lease = redis.call('ZSCORE', KEYS[2], ARGV[1])
 if redis.call('HGET', KEYS[5], ARGV[1]) ~= ARGV[2]
@@ -130,6 +159,7 @@ redis.call('ZREM', KEYS[2], ARGV[1])
 redis.call('HDEL', KEYS[3], ARGV[1])
 redis.call('HDEL', KEYS[4], ARGV[1])
 redis.call('HDEL', KEYS[5], ARGV[1])
+release_unique(ARGV[1], 'delete:')
 return 1
 """
 )
@@ -218,13 +248,15 @@ class RedisQueueDriver(IQueueDriver):
         Returns
         -------
         tuple of str
-            Ready, reserved, envelope, attempts, and token keys.
+            Ready, reserved, envelope, attempts, token and unique claim keys.
         """
         validate_name(queue, "queue")
         base = f"{self._prefix}:{{{queue}}}"
         return tuple(
             f"{base}:{suffix}"
-            for suffix in ("ready", "reserved", "payloads", "attempts", "tokens")
+            for suffix in (
+                "ready", "reserved", "payloads", "attempts", "tokens", "unique",
+            )
         )
 
     async def _executeScript(
@@ -284,23 +316,43 @@ class RedisQueueDriver(IQueueDriver):
         Returns
         -------
         str
-            Persisted job identifier.
+            Persisted identifier, including the existing owner's ID on a
+            duplicate unique dispatch.
 
         Raises
         ------
         orionis.queues.exceptions.QueueStorageError
-            If the identifier already exists or persistence fails.
+            If the job ID already exists, a claim is invalid or persistence fails.
         """
         delay = validate_seconds(delay, "delay")
+        arguments: tuple[str | bytes | float, ...] = (
+            envelope.id, _ENCODER.encode(envelope), current_time() + delay,
+        )
+        if envelope.unique_key is not msgspec.UNSET:
+            arguments += (
+                envelope.unique_key,
+                "reserve:" if envelope.unique_until_processing is True else "delete:",
+            )
         result = await self._executeScript(
             _PUSH,
             self._keys(envelope.queue),
-            (envelope.id, _ENCODER.encode(envelope), current_time() + delay),
+            arguments,
         )
-        if result != 1:
+        if result == 1:
+            return envelope.id
+        if result == 0:
             error_msg = f"Queued job {envelope.id!r} already exists."
             raise QueueStorageError(error_msg)
-        return envelope.id
+        if isinstance(result, bytes) and envelope.unique_key is not msgspec.UNSET:
+            try:
+                owner = result.decode("ascii")
+                UUID(owner)
+            except ValueError as exception:
+                error_msg = "Redis returned an invalid unique job identifier."
+                raise QueueStorageError(error_msg) from exception
+            return owner
+        error_msg = "Redis returned an invalid queue push result."
+        raise QueueStorageError(error_msg)
 
     async def reserve(
         self: Self,

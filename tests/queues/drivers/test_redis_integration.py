@@ -107,6 +107,87 @@ class TestRedisQueueIntegration(DurableDriverContract, TestCase):
         self.assertEqual(next_reservation.id, envelope.id)
         self.assertEqual(next_reservation.attempts, 2)
 
+    async def testUniqueClaimSurvivesConcurrentClientsAndCorruptPayload(
+        self: Self,
+    ) -> None:
+        """Arbitrate competing pushes on Redis even across separate clients.
+
+        Returns
+        -------
+        None
+            Keep a single owner and allow cleanup even with damaged JSON.
+        """
+        first, second = (
+            msgspec.structs.replace(make_envelope(), unique_key="a" * 64)
+            for _ in range(2)
+        )
+        peer = RedisQueueDriver(self._settings)
+        try:
+            owners = await asyncio.gather(self._driver.push(first), peer.push(second))
+        finally:
+            await peer.close()
+        owner = first if owners[0] == first.id else second
+        other = second if owner is first else first
+        self.assertEqual(owners, [owner.id, owner.id])
+        self.assertEqual(await self._driver.size("default"), 1)
+        with self.assertRaises(QueueStorageError):
+            await self._driver.push(owner)
+
+        payloads = self._driver._keys("default")[2]
+        await self._driver._client.hset(payloads, owner.id, b"{")
+        reserved = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(reserved.payload, b"{")
+        self.assertEqual(await self._driver.push(other), owner.id)
+        self.assertTrue(await self._driver.delete(reserved))
+        self.assertEqual(await self._driver.push(other), other.id)
+
+    async def testFailedReservationPreservesUniqueClaim(self: Self) -> None:
+        """Drop the early claim only when the first reservation succeeds.
+
+        Returns
+        -------
+        None
+            Keep an invalid counter from unlocking the waiting job.
+        """
+        first = msgspec.structs.replace(
+            make_envelope(),
+            unique_key="b" * 64,
+            unique_until_processing=True,
+        )
+        second = msgspec.structs.replace(make_envelope(), unique_key=first.unique_key)
+        await self._driver.push(first)
+        counters = self._driver._keys("default")[3]
+        await self._driver._client.hset(counters, first.id, b"corrupt")
+        with self.assertRaises(QueueStorageError):
+            await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(await self._driver.push(second), first.id)
+        await self._driver._client.hset(counters, first.id, 0)
+        reserved = await self._driver.reserve(("default",), 60.0)
+        self.assertEqual(await self._driver.push(second), second.id)
+        self.assertTrue(await self._driver.delete(reserved))
+        self.assertEqual(await self._driver.push(first), second.id)
+
+    async def testInvalidIndexTypeAndMissingOwnerFailBeforePush(self: Self) -> None:
+        """Reject damaged uniqueness state before changing the ready queue.
+
+        Returns
+        -------
+        None
+            Leave the pending dispatch unpersisted when the index is invalid.
+        """
+        job = msgspec.structs.replace(make_envelope(), unique_key="c" * 64)
+        keys = self._driver._keys("default")
+        index = keys[-1]
+        await self._driver._client.set(index, b"corrupt")
+        with self.assertRaises(QueueStorageError):
+            await self._driver.push(job)
+        await self._driver._client.delete(index)
+        await self._driver._client.hset(index, job.unique_key, make_envelope().id)
+        with self.assertRaises(QueueStorageError):
+            await self._driver.push(job)
+        self.assertEqual(await self._driver.size("default"), 0)
+        self.assertEqual(await self._driver._client.zcard(keys[0]), 0)
+
     async def testCorruptAttemptsNeverRemoveReadyJob(self: Self) -> None:
         """Reject corrupt counters before removing any ready queue state.
 

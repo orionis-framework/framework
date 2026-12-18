@@ -48,6 +48,13 @@ class TestJobEnvelope(TestCase):
         self.assertNotIn("attempts", msgspec.json.decode(payload))
         self.assertNotIn("retry_after", msgspec.json.decode(payload))
         self.assertIs(envelope.retry_after, msgspec.UNSET)
+        self.assertNotIn(b"unique", payload)
+        unique = JobEnvelope(
+            **envelope_options(), unique_key="c" * 64, unique_until_processing=True,
+        )
+        self.assertEqual(
+            serializer.decodeEnvelope(serializer.encodeEnvelope(unique)), unique,
+        )
         custom = JobEnvelope(**envelope_options(), retry_after=5.25)
         encoded = serializer.encodeEnvelope(custom)
         self.assertEqual(serializer.decodeEnvelope(encoded), custom)
@@ -64,6 +71,10 @@ class TestJobEnvelope(TestCase):
         """
         for key, value in (
             ("version", 2),
+            ("unique_key", "not-a-digest"),
+            ("unique_key", "z" * 64),
+            ("unique_key", 1),
+            ("unique_until_processing", True),
             ("id", "broken"),
             ("job", "broken"),
             ("payload", "not bytes"),

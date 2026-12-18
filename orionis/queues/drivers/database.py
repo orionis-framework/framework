@@ -4,8 +4,8 @@
 
 import asyncio
 import math
+from secrets import token_hex
 from typing import Self
-from uuid import uuid4
 import msgspec
 from orionis.database.contracts.connection import IConnection
 from orionis.orm.query.expressions import (
@@ -21,6 +21,7 @@ from orionis.orm.query.expressions import (
 )
 from orionis.queues._database import _DatabaseStorage
 from orionis.queues.contracts.driver import IQueueDriver
+from orionis.queues.drivers._unique import _UniqueJobs
 from orionis.queues.entities.envelope import JobEnvelope
 from orionis.queues.entities.reserved_job import ReservedJob
 from orionis.queues.exceptions import QueueStorageError
@@ -31,10 +32,16 @@ _ENCODER = msgspec.json.Encoder()
 """Encoder used by ``database``."""
 _CLAIM_ROUNDS = 100
 """Claim rounds value used by ``database``."""
+_PLAIN_PREFIX = "n"
+"""Non-hex marker bound to the lease for messages without a unique claim."""
+_UNIQUE_PREFIX = "u"
+"""Pending marker and lease prefix for claims held through acknowledgement."""
+_PENDING_ONLY = "p"
+"""Unreserved marker for a claim consumed by the first successful reservation."""
 
 
 class _LeaseOptions(msgspec.Struct):
-    """Read only the lease override without decoding the job's binary state."""
+    """Read reservation policy without decoding the job's binary state."""
 
     retry_after: float | None = None
     """Reservation lifetime in seconds when supplied by the producer."""
@@ -107,7 +114,7 @@ def eligible_clauses(queue: str, now: float) -> list[WhereClause]:
 class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
     """Persist queued jobs using atomic conditional updates and expiring leases."""
 
-    __slots__ = ("_connection", "_definition", "_ready", "_ready_lock")
+    __slots__ = ("_connection", "_definition", "_ready", "_ready_lock", "_unique")
     """Declare the instance attribute slots reserved by this class."""
 
     def __init__(self: Self, connection: IConnection, table: str = "jobs") -> None:
@@ -136,6 +143,8 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         """Shared framework connection used for queue persistence."""
         self._definition = build_jobs_table(table)
         """Original declaration from which runtime metadata was compiled."""
+        self._unique = _UniqueJobs(connection, table)
+        """SQL uniqueness claims stored alongside the queue's message table."""
         self._ready = False
         """Ready flag used by ``DatabaseQueueDriver``."""
         self._ready_lock = asyncio.Lock()
@@ -155,28 +164,38 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         Returns
         -------
         str
-            Persisted job identifier.
+            Persisted job identifier, including the owner on a duplicate submission.
         """
         delay = validate_seconds(delay, "delay")
         await self._ensureSchema()
+        # An unreserved row has no deadline and cannot satisfy an ownership
+        # check. Preserve its mode independently of the fallible payload.
+        marker = None
+        if envelope.unique_key is not msgspec.UNSET:
+            marker = (
+                _PENDING_ONLY
+                if envelope.unique_until_processing is True
+                else _UNIQUE_PREFIX
+            )
         now = current_time()
-        await self._connection.insert(
-            InsertPlan(
-                table=self._definition,
-                values=[
-                    {
-                        "id": envelope.id,
-                        "queue": envelope.queue,
-                        "payload": _ENCODER.encode(envelope),
-                        "attempts": 0,
-                        "available_at": now + delay,
-                        "reserved_until": None,
-                        "reservation_token": None,
-                        "created_at": now,
-                    },
-                ],
-            ),
+        plan = InsertPlan(
+            table=self._definition,
+            values=[
+                {
+                    "id": envelope.id,
+                    "queue": envelope.queue,
+                    "payload": _ENCODER.encode(envelope),
+                    "attempts": 0,
+                    "available_at": now + delay,
+                    "reserved_until": None,
+                    "reservation_token": marker,
+                    "created_at": now,
+                },
+            ],
         )
+        if marker is not None:
+            return await self._unique.publish(envelope, plan)
+        await self._connection.insert(plan)
         return envelope.id
 
     async def reserve(
@@ -232,26 +251,33 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
                     break
                 row = rows[0]
                 attempts = row["attempts"] + 1
-                token = uuid4().hex
                 payload = bytes(row["payload"])
                 duration = _lease_duration(payload, retry_after)
+                # Preserve the 32-character fence and at least 124 random bits.
+                # Even a caller replacing ReservedJob.payload cannot skip cleanup.
+                marker = row["reservation_token"] or ""
+                held = marker.startswith(_UNIQUE_PREFIX)
+                token = (_UNIQUE_PREFIX if held else _PLAIN_PREFIX) + token_hex(16)[1:]
                 now = current_time()
                 reserved_until = now + duration
                 # Acquire only if the observed row remains eligible and unchanged.
-                claimed = await self._connection.update(
-                    UpdatePlan(
-                        table=self._definition,
-                        values={
-                            "attempts": attempts,
-                            "reservation_token": token,
-                            "reserved_until": reserved_until,
-                        },
-                        wheres=[
-                            WhereClause("id", value=row["id"]),
-                            WhereClause("attempts", value=row["attempts"]),
-                            *eligible_clauses(queue, now),
-                        ],
-                    ),
+                plan = UpdatePlan(
+                    table=self._definition,
+                    values={
+                        "attempts": attempts,
+                        "reservation_token": token,
+                        "reserved_until": reserved_until,
+                    },
+                    wheres=[
+                        WhereClause("id", value=row["id"]),
+                        WhereClause("attempts", value=row["attempts"]),
+                        *eligible_clauses(queue, now),
+                    ],
+                )
+                claimed = (
+                    await self._unique.reserve(plan, row["id"])
+                    if marker == _PENDING_ONLY
+                    else await self._connection.update(plan)
                 )
                 if claimed == 1:
                     return ReservedJob(
@@ -301,6 +327,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
             Whether a current reservation was released.
         """
         delay = validate_seconds(delay, "delay")
+        marker = None if reserved.token.startswith(_PLAIN_PREFIX) else _UNIQUE_PREFIX
         return (
             await self._connection.update(
                 UpdatePlan(
@@ -308,7 +335,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
                     values={
                         "available_at": current_time() + delay,
                         "reserved_until": None,
-                        "reservation_token": None,
+                        "reservation_token": marker,
                     },
                     wheres=self._ownershipClauses(reserved),
                 ),
@@ -330,15 +357,13 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         bool
             Whether a current reservation was removed.
         """
-        return (
-            await self._connection.delete(
-                DeletePlan(
-                    table=self._definition,
-                    wheres=self._ownershipClauses(reserved),
-                ),
-            )
-            == 1
+        plan = DeletePlan(
+            table=self._definition,
+            wheres=self._ownershipClauses(reserved),
         )
+        if reserved.token.startswith(_PLAIN_PREFIX):
+            return await self._connection.delete(plan) == 1
+        return await self._unique.delete(plan, reserved.id)
 
     async def size(self: Self, queue: str) -> int:
         """
@@ -382,7 +407,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         """
         validate_name(queue, "queue")
         await self._ensureSchema()
-        return await self._connection.delete(
+        return await self._unique.clear(
             DeletePlan(
                 table=self._definition,
                 wheres=[WhereClause("queue", value=queue)],
@@ -399,3 +424,4 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
             Preserve the framework-managed connection lifecycle.
         """
         self._ready = False
+        self._unique.close()

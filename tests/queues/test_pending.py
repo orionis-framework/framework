@@ -4,9 +4,9 @@
 
 import asyncio
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from orionis.queues.exceptions import QueueConfigurationError, QueueDispatchError
-from orionis.queues.pending import PendingDispatch
+from orionis.queues.pending import PendingDispatch, resolve_uniqueness
 from orionis.test import TestCase
 from tests.queues.test_serializer import StateJob
 
@@ -107,6 +107,127 @@ class TestPendingDispatch(TestCase):
             pending.retryAfter(30)
         with self.assertRaises(QueueDispatchError):
             pending.backoff(5)
+        with self.assertRaises(QueueDispatchError):
+            pending.unique("changed")
+        with self.assertRaises(QueueDispatchError):
+            pending.uniqueUntilProcessing(enabled=False)
+
+    async def testUniqueOptionsAreScopedToOnePendingDispatch(self) -> None:
+        """Apply the last mode and key without mutating shared job state.
+
+        Returns
+        -------
+        None
+            Preserve integer zero, non-ASCII keys and all timing options.
+        """
+        submit = AsyncMock(return_value="job-id")
+        job = StateJob(1, None)
+        first = PendingDispatch(submit, job, unique_id=42, unique_until_processing=True)
+        second = PendingDispatch(submit, job, unique=False)
+        first.unique("café:42").backoff(5)
+        second.unique(0).uniqueUntilProcessing()
+        submit.assert_not_awaited()
+        self.assertEqual(await first, "job-id")
+        submit.assert_awaited_once_with(
+            job, None, None, 0.0,
+            unique=True, unique_id="café:42", unique_until_processing=False,
+            backoff=(5.0,),
+        )
+        self.assertEqual(await second, "job-id")
+        submit.assert_awaited_with(
+            job, None, None, 0.0,
+            unique=True, unique_id=0, unique_until_processing=True,
+        )
+        self.assertFalse(job.unique)
+        self.assertFalse(job.unique_until_processing)
+
+    async def testDisablingUniquenessClearsThePreviousIdentifier(self) -> None:
+        """Stop forwarding an explicit identifier after disabling uniqueness.
+
+        Returns
+        -------
+        None
+            Re-enabling the policy can use the job's default identifier.
+        """
+        submit = AsyncMock(return_value="job-id")
+        job = StateJob(1, None)
+        pending = PendingDispatch(submit, job).uniqueUntilProcessing("old")
+        pending.unique(enabled=False)
+        await pending
+        submit.assert_awaited_once_with(
+            job, None, None, 0.0, unique=False, unique_until_processing=False,
+        )
+
+    def testUniquenessResolvesClassAndDispatchPolicies(self) -> None:
+        """Resolve only the job settings needed for a given submission.
+
+        Returns
+        -------
+        None
+            Check class-wide, keyed, disabled and first-reservation behavior.
+        """
+        job = StateJob(1, None)
+        self.assertEqual(resolve_uniqueness(job, {}), (False, None, False))
+        self.assertEqual(resolve_uniqueness(job, {"unique": True}), (True, None, False))
+        self.assertEqual(resolve_uniqueness(job, {"unique_id": 0}), (True, 0, False))
+        self.assertEqual(
+            resolve_uniqueness(job, {"unique_until_processing": True}),
+            (True, None, True),
+        )
+        with (
+            patch.object(StateJob, "unique_until_processing", new=True),
+            patch.object(StateJob, "uniqueId", return_value="record:1") as identify,
+        ):
+            self.assertEqual(
+                resolve_uniqueness(job, {"unique": False}), (False, None, False),
+            )
+            self.assertEqual(
+                resolve_uniqueness(job, {"unique_id": "0"}), (True, "0", True),
+            )
+            identify.assert_not_called()
+            self.assertEqual(resolve_uniqueness(job, {}), (True, "record:1", True))
+            identify.assert_called_once_with()
+
+    def testInvalidUniquenessSettingsFailBeforeSubmission(self) -> None:
+        """Reject ambiguous keys and flags without changing the pending options.
+
+        Returns
+        -------
+        None
+            Verify constructor, fluent and job-level validation.
+        """
+        submit = AsyncMock()
+        job = StateJob(1, None)
+        pending = PendingDispatch(submit, job)
+        for value in ("", " \t", "\ud800", True, False, 1.5, [], b"bytes"):
+            with self.subTest(value=value):
+                with self.assertRaises(QueueConfigurationError):
+                    PendingDispatch(submit, job, unique_id=value)
+                with self.assertRaises(QueueConfigurationError):
+                    pending.unique(value)
+                with (
+                    patch.object(StateJob, "uniqueId", return_value=value),
+                    self.assertRaises(QueueConfigurationError),
+                ):
+                    resolve_uniqueness(job, {"unique": True})
+        for flag in ("unique", "unique_until_processing"):
+            with self.subTest(flag=flag):
+                with self.assertRaises(QueueConfigurationError):
+                    PendingDispatch(submit, job, **{flag: 1})
+                with (
+                    patch.object(StateJob, flag, "yes"),
+                    self.assertRaises(QueueConfigurationError),
+                ):
+                    resolve_uniqueness(job, {})
+        with self.assertRaises(QueueConfigurationError):
+            pending.uniqueUntilProcessing(enabled=1)
+        with self.assertRaises(QueueConfigurationError):
+            pending.unique("x", enabled=False)
+        with self.assertRaises(QueueConfigurationError):
+            PendingDispatch(submit, job, unique=False, unique_id=0)
+        with self.assertRaises(QueueConfigurationError):
+            PendingDispatch(submit, job, unique=False, unique_until_processing=True)
+        submit.assert_not_awaited()
 
     async def testCallbackReceivesOnlyExplicitTimingOptions(self) -> None:
         """Pass normalized keywords without replacing the callback's defaults.

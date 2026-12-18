@@ -14,6 +14,12 @@ class DispatchTiming(TypedDict, total=False):
     """Seconds before another worker can reclaim an unacknowledged reservation."""
     backoff: tuple[float, ...]
     """Delays in seconds before retries after failed attempts."""
+    unique: bool
+    """Enable uniqueness or bypass the job's inherited policy."""
+    unique_id: str | int
+    """Override the logical identifier and enable uniqueness."""
+    unique_until_processing: bool
+    """Release uniqueness when the first reservation starts."""
 
 
 type DispatchCallback = Callable[
@@ -21,12 +27,12 @@ type DispatchCallback = Callable[
     Awaitable[str],
 ]
 """
-Accept the original four arguments when no timing overrides are requested.
+Accept the original four arguments when no overrides are requested.
 """
 
 
 class TimedDispatchCallback(Protocol):
-    """Accept additional timing keywords on a customized submission."""
+    """Accept additional policy keywords on a customized submission."""
 
     def __call__(
         self,
@@ -38,7 +44,7 @@ class TimedDispatchCallback(Protocol):
         **timing: Unpack[DispatchTiming],
     ) -> Awaitable[str]:
         """
-        Submit one job with its routing and explicit timing options.
+        Submit one job with its routing and explicit policy options.
 
         Parameters
         ----------

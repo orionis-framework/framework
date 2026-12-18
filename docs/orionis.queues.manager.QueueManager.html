@@ -425,7 +425,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27160"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27170"> 
                     
                 </input>
 
@@ -783,7 +783,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">QueueManager</span>(<a href="orionis.queues.contracts.manager.IQueueManager.html" class="internal-link" title="orionis.queues.contracts.manager.IQueueManager">IQueueManager</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L80" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.manager.QueueManager.__init__">QueueManager(app, serializer)</a></code></p><p><a href="classIndex.html#orionis.queues.manager.QueueManager">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">QueueManager</span>(<a href="orionis.queues.contracts.manager.IQueueManager.html" class="internal-link" title="orionis.queues.contracts.manager.IQueueManager">IQueueManager</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L85" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.manager.QueueManager.__init__">QueueManager(app, serializer)</a></code></p><p><a href="classIndex.html#orionis.queues.manager.QueueManager">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -791,7 +791,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1935">
+          <table class="children sortable" id="id1938">
   
   
   <tr class="method">
@@ -930,7 +930,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">serializer: <code><a href="orionis.queues.contracts.serializer.IJobSerializer.html" class="internal-link" title="orionis.queues.contracts.serializer.IJobSerializer">IJobSerializer</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L96">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L101">
       
       (source)
     </a>
@@ -957,7 +957,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_closeOwned</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L518">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L554">
       
       (source)
     </a>
@@ -984,7 +984,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_connectionName</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L201">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L218">
       
       (source)
     </a>
@@ -1011,7 +1011,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_createDriver</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L311">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L338">
       
       (source)
     </a>
@@ -1038,7 +1038,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_submit</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">job: <code>BaseJob</code>, </span><span class="rst-sig-param">connection: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code>, </span><span class="rst-sig-param">**timing: <code><a href="https://docs.python.org/3/library/typing.html#typing.Unpack" class="intersphinx-link">Unpack</a>[<wbr></wbr><a href="orionis.queues.types.DispatchTiming.html" class="internal-link" title="orionis.queues.types.DispatchTiming">DispatchTiming</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L222">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L239">
       
       (source)
     </a>
@@ -1050,7 +1050,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Serialize validated job options and submit to the selected backend.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">job:</span><code><a href="orionis.queues.BaseJob.html" class="internal-link">orionis.queues.BaseJob</a></code></td><td class="fieldArgDesc">Job containing only declared serializable state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code>str | None</code></td><td class="fieldArgDesc">Explicit backend selection.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code>str | None</code></td><td class="fieldArgDesc">Explicit channel selection.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></td><td class="fieldArgDesc">Delay in seconds before availability.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**timing:</span><code><a href="orionis.queues.types.DispatchTiming.html" class="internal-link">orionis.queues.types.DispatchTiming</a></code></td><td class="fieldArgDesc">Validated per-dispatch overrides for the job's execution policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dispatch identifier.</td></tr></table></div>
+    <div><p>Serialize validated job options and submit to the selected backend.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">job:</span><code><a href="orionis.queues.BaseJob.html" class="internal-link">orionis.queues.BaseJob</a></code></td><td class="fieldArgDesc">Job containing only declared serializable state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code>str | None</code></td><td class="fieldArgDesc">Explicit backend selection.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code>str | None</code></td><td class="fieldArgDesc">Explicit channel selection.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></td><td class="fieldArgDesc">Delay in seconds before availability.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**timing:</span><code><a href="orionis.queues.types.DispatchTiming.html" class="internal-link">orionis.queues.types.DispatchTiming</a></code></td><td class="fieldArgDesc">Validated per-dispatch timing and uniqueness options.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dispatch identifier.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -1065,7 +1065,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">boot</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L139">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L144">
       
       (source)
     </a>
@@ -1092,7 +1092,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">close</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L494">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L530">
       
       (source)
     </a>
@@ -1119,7 +1119,7 @@
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">connection</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L282">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L309">
       
       (source)
     </a>
@@ -1145,8 +1145,8 @@
   <div class="functionHeader">
     
     
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">dispatch</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">job: <code>BaseJob</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">timeout: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">retry_after: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">backoff: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>PendingDispatch</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L161">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">dispatch</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">job: <code>BaseJob</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">timeout: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">retry_after: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">backoff: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">unique: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">unique_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">unique_until_processing: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>PendingDispatch</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L166">
       
       (source)
     </a>
@@ -1159,7 +1159,7 @@
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.queues.contracts.manager.IQueueManager.html#dispatch" class="internal-link">orionis.queues.contracts.manager.IQueueManager.dispatch</a></code></div>
     <div><p>Create one awaitable dispatch without serializing or persisting data.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">job:</span><code><a href="orionis.queues.BaseJob.html" class="internal-link">orionis.queues.BaseJob</a></code></td><td class="fieldArgDesc">Application job containing persistent constructor state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">timeout:</span><code>float | None, <em>optional</em></code></td><td class="fieldArgDesc">Positive execution limit in seconds for each attempt of this message.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">retry<wbr></wbr>_after:</span><code>float | None, <em>optional</em></code></td><td class="fieldArgDesc">Reservation lifetime in seconds, strictly longer than the timeout.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">backoff:</span><code>float | tuple[<a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <tt class="rst-docutils rst-literal">...</tt>] | list[<a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>] | None, <em>optional</em></code></td><td class="fieldArgDesc">Fixed retry delay or sequence of nonnegative delays in seconds.
-Omitted timing options inherit the job and configuration defaults.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.queues.PendingDispatch.html" class="internal-link">orionis.queues.PendingDispatch</a></code></td><td class="fieldArgDesc">Fluent operation submitted only when awaited.</td></tr></table></div>
+Omitted timing options inherit the job and configuration defaults.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">unique:</span><code>bool | None, <em>optional</em></code></td><td class="fieldArgDesc">Coalesce active jobs, or explicitly bypass an inherited policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">unique<wbr></wbr>_id:</span><code>str | int | None, <em>optional</em></code></td><td class="fieldArgDesc">Enable uniqueness for this identifier instead of the job's uniqueId.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">unique<wbr></wbr>_until<wbr></wbr>_processing:</span><code>bool | None, <em>optional</em></code></td><td class="fieldArgDesc">Release the claim at the first reservation when true.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.queues.PendingDispatch.html" class="internal-link">orionis.queues.PendingDispatch</a></code></td><td class="fieldArgDesc">Await to receive the accepted or already active job identifier.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -1174,7 +1174,7 @@ Omitted timing options inherit the job and configuration defaults.</td></tr></ta
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">failed</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.queues.contracts.failed_repository.IFailedJobRepository.html" class="internal-link" title="orionis.queues.contracts.failed_repository.IFailedJobRepository">IFailedJobRepository</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L397">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L424">
       
       (source)
     </a>
@@ -1201,7 +1201,7 @@ Omitted timing options inherit the job and configuration defaults.</td></tr></ta
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">migrate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L426">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L453">
       
       (source)
     </a>
@@ -1229,7 +1229,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">retryFailed</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">failed_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L466">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L494">
       
       (source)
     </a>
@@ -1241,7 +1241,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.queues.contracts.manager.IQueueManager.html#retryFailed" class="internal-link">orionis.queues.contracts.manager.IQueueManager.retryFailed</a></code></div>
-    <div><p>Requeue preserved job data with attempts reset by a fresh push.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">failed<wbr></wbr>_id:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Failure record identifier.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Restored job identifier.</td></tr></table></div>
+    <div><p>Requeue preserved job data with attempts reset by a fresh push.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">failed<wbr></wbr>_id:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Failure record identifier.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Restored job identifier.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.queues.exceptions.QueueRetryError.html" class="internal-link">orionis.queues.exceptions.QueueRetryError</a></code></td><td>If the failure is absent, expired or blocked by an active unique job.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -1256,7 +1256,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">worker</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">connection: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">queues: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">concurrency: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.queues.worker.Worker.html" class="internal-link" title="orionis.queues.worker.Worker">Worker</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L350">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L377">
       
       (source)
     </a>
@@ -1282,7 +1282,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L83">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L88">
       
       (source)
     </a>
@@ -1309,7 +1309,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_app</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L119">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L124">
       
       (source)
     </a>
@@ -1336,7 +1336,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_config</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L124">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L129">
       
       (source)
     </a>
@@ -1363,7 +1363,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_driver_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L128">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L133">
       
       (source)
     </a>
@@ -1390,7 +1390,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_driver_owner</span>: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L130">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L135">
       
       (source)
     </a>
@@ -1417,7 +1417,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_drivers</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L131">
       
       (source)
     </a>
@@ -1444,7 +1444,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_failed</span>: <code><a href="orionis.queues.contracts.failed_repository.IFailedJobRepository.html" class="internal-link" title="orionis.queues.contracts.failed_repository.IFailedJobRepository">IFailedJobRepository</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L132">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L137">
       
       (source)
     </a>
@@ -1471,7 +1471,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_failed_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L134">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L139">
       
       (source)
     </a>
@@ -1498,7 +1498,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_failed_owner</span>: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L136">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L141">
       
       (source)
     </a>
@@ -1525,7 +1525,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="functionHeader">
     
     <span class="py-defname">_serializer</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L121">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/manager.py#L126">
       
       (source)
     </a>
@@ -1551,7 +1551,7 @@ prefixes, preserving existing data and lazy backend initialization.</td></tr></t
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 18:15:47.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 21:43:43.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -28,13 +28,16 @@ class IQueueManager(ABC):
         return # NOSONAR
 
     @abstractmethod
-    def dispatch(
+    def dispatch(  # noqa: PLR0913 - explicit per-submission options
         self,
         job: BaseJob,
         *,
         timeout: float | None = None,
         retry_after: float | None = None,
         backoff: float | tuple[float, ...] | list[float] | None = None,
+        unique: bool | None = None,
+        unique_id: str | int | None = None,
+        unique_until_processing: bool | None = None,
     ) -> PendingDispatch:
         """
         Create an awaitable operation without performing I/O.
@@ -49,11 +52,17 @@ class IQueueManager(ABC):
             Override the reservation lifetime in seconds for this dispatch.
         backoff : float | tuple[float, ``...``] | list[float] | None, optional
             Override the delay after a failure with fixed or successive seconds.
+        unique : bool | None, optional
+            Require a single active job or disable inherited uniqueness.
+        unique_id : str | int | None, optional
+            Enable uniqueness with this identifier instead of ``job.uniqueId()``.
+        unique_until_processing : bool | None, optional
+            Enable uniqueness until the first reservation when true.
 
         Returns
         -------
         orionis.queues.PendingDispatch
-            Deferred operation with fluent routing, delay and timing options.
+            Deferred operation yielding the new or already active job ID.
         """
 
     @abstractmethod
@@ -134,6 +143,12 @@ class IQueueManager(ABC):
         -------
         str
             Identifier returned by persistent dispatch.
+
+        Raises
+        ------
+        orionis.queues.exceptions.QueueRetryError
+            If the failure is absent, expired or a different job owns the key.
+            A blocked replay keeps its failure record.
         """
 
     @abstractmethod

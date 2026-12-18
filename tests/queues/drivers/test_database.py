@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 import msgspec
 from orionis.database.connection import Connection
+from orionis.database.exceptions import QueryException
 from orionis.queues.drivers import database as database_module
 from orionis.queues.drivers.database import DatabaseQueueDriver
 from orionis.queues.entities.envelope import JobEnvelope
@@ -44,6 +45,64 @@ class DurableDriverContract:
     """Exercise identical persistence and lease behavior for durable drivers."""
 
     __slots__ = ()
+
+    async def testUniqueJobSurvivesDelayRetryAndLeaseRecovery(self) -> None:
+        """Retain one owner until an acknowledged terminal removal or clear.
+
+        Returns
+        -------
+        None
+            Verify ownership over every nonterminal driver transition.
+        """
+        first = msgspec.structs.replace(make_envelope(), unique_key="a" * 64)
+        second = msgspec.structs.replace(make_envelope(), unique_key=first.unique_key)
+        driver = self._driver
+        queues = (first.queue,)
+        self.assertEqual(await driver.push(first, 10), first.id)
+        self.assertEqual(await driver.push(second), first.id)
+        self.assertIsNone(await driver.reserve(queues, 60))
+        await self._advanceTime(11)
+        expired = await driver.reserve(queues, 60)
+        self.assertEqual(expired.id, first.id)
+        self.assertEqual(await driver.push(second), first.id)
+        await self._advanceTime(61)
+        reclaimed = await driver.reserve(queues, 60)
+        self.assertFalse(await driver.delete(expired))
+        self.assertTrue(await driver.release(reclaimed, 10))
+        self.assertEqual(await driver.push(second), first.id)
+        await self._advanceTime(11)
+        current = await driver.reserve(queues, 60)
+        self.assertEqual(current.attempts, 3)
+        self.assertTrue(await driver.delete(current))
+        self.assertEqual(await driver.push(second), second.id)
+        self.assertEqual(await driver.clear(first.queue), 1)
+        self.assertEqual(await driver.push(first), first.id)
+
+    async def testUntilProcessingCannotEraseItsSuccessor(self) -> None:
+        """Drop an early claim once and fence all later retries and cleanup.
+
+        Returns
+        -------
+        None
+            Keep the waiting successor after the original job finishes.
+        """
+        driver = self._driver
+        first = msgspec.structs.replace(
+            make_envelope(), unique_key="b" * 64, unique_until_processing=True,
+        )
+        second = msgspec.structs.replace(first, id=str(uuid4()))
+        third = msgspec.structs.replace(first, id=str(uuid4()))
+        self.assertEqual(await driver.push(first), first.id)
+        self.assertEqual(await driver.push(second), first.id)
+        claim = await driver.reserve((first.queue,), 60)
+        self.assertEqual(await driver.push(second, 30), second.id)
+        self.assertTrue(await driver.release(claim))
+        retry = await driver.reserve((first.queue,), 60)
+        self.assertEqual(retry.id, first.id)
+        self.assertEqual(await driver.push(third), second.id)
+        self.assertTrue(await driver.delete(retry))
+        self.assertEqual(await driver.push(third), second.id)
+        self.assertEqual(await driver.size(first.queue), 1)
 
     async def _advanceTime(self, seconds: float) -> None:
         """Wait for a real backend deadline unless a controlled clock is used.
@@ -374,6 +433,212 @@ class TestDatabaseQueueDriver(DurableDriverContract, TestCase):
         """
         self._clock.now += seconds
         await asyncio.sleep(0)
+
+    async def testConcurrentUniqueProducers(self) -> None:
+        """Arbitrate identical work across independent engines and pooled connections.
+
+        Returns
+        -------
+        None
+            All producers observe one original message and its unmodified payload.
+        """
+        connections = [
+            Connection(
+                f"producer_{index}",
+                {
+                    "driver": "sqlite",
+                    "database": self._path,
+                    "prefix": "q_",
+                    "journal_mode": "WAL",
+                    "busy_timeout": 30000,
+                },
+            )
+            for index in range(4)
+        ]
+        drivers = [
+            DatabaseQueueDriver(connection, "invoices") for connection in connections
+        ]
+        messages = [
+            msgspec.structs.replace(
+                make_envelope(), unique_key="a" * 64, payload=str(index).encode(),
+            )
+            for index in range(24)
+        ]
+        try:
+            results = await asyncio.gather(*(
+                drivers[i % len(drivers)].push(job) for i, job in enumerate(messages)
+            ))
+            self.assertEqual(len(set(results)), 1)
+            self.assertEqual(await drivers[0].size("default"), 1)
+            original = next(job for job in messages if job.id == results[0])
+            reserved = await drivers[1].reserve(("default",), 60)
+            self.assertEqual(reserved.payload, msgspec.json.encode(original))
+            self.assertTrue(await drivers[2].delete(reserved))
+            self.assertEqual(
+                await self._connection.select("SELECT * FROM q_invoices_unique"),
+                [],
+            )
+        finally:
+            await asyncio.gather(*(db.disconnect() for db in connections))
+
+    async def testUniqueDispatchSavepointAndCallerRollback(self) -> None:
+        """Keep duplicate handling and successful claims inside the caller transaction.
+
+        Returns
+        -------
+        None
+            A rollback undoes both inserts, including cold schema initialization.
+        """
+        job = msgspec.structs.replace(make_envelope(), unique_key="b" * 64)
+        duplicate = msgspec.structs.replace(job, id=str(uuid4()))
+        with self.assertRaisesRegex(RuntimeError, "rollback"):
+            async with self._connection.transaction():
+                self.assertEqual(await self._driver.push(job), job.id)
+                self.assertEqual(await self._driver.push(duplicate), job.id)
+                self.assertEqual(await self._driver.size("default"), 1)
+                message = "rollback"
+                raise RuntimeError(message)
+        self.assertEqual(await self._driver.size("default"), 0)
+        self.assertEqual(await self._driver.push(duplicate), duplicate.id)
+        async with self._connection.transaction():
+            self.assertEqual(await self._driver.push(job), duplicate.id)
+            self.assertEqual(await self._driver.size("default"), 1)
+        with self.assertRaises(QueryException):
+            await self._driver.push(duplicate)
+        self.assertEqual(await self._driver.size("default"), 1)
+
+    async def testUniqueClaimWriteFailureRollsBackMessage(self) -> None:
+        """Reject failed SQL writes even when the message itself was inserted.
+
+        Returns
+        -------
+        None
+            The transaction leaves no unprotected work behind.
+        """
+        await self._driver.clear("default")
+        await self._connection.execute(
+            "CREATE TRIGGER reject_insert BEFORE INSERT ON q_jobs_unique "
+            "BEGIN SELECT RAISE(ABORT, 'blocked'); END",
+        )
+        with self.assertRaises(QueryException):
+            await self._driver.push(
+                msgspec.structs.replace(make_envelope(), unique_key="c" * 64),
+            )
+        self.assertEqual(await self._driver.size("default"), 0)
+
+    async def testOrphanedClaimCannotReportSuccess(self) -> None:
+        """Refuse to return the ID of a job removed outside the queue driver.
+
+        Returns
+        -------
+        None
+            Inconsistent storage is surfaced until the queue is cleared.
+        """
+        job = msgspec.structs.replace(make_envelope(), unique_key="a" * 64)
+        await self._driver.push(job)
+        await self._connection.execute(
+            "DELETE FROM q_jobs WHERE id=:id", {"id": job.id},
+        )
+        fresh = msgspec.structs.replace(job, id=str(uuid4()))
+        with self.assertRaises(QueryException):
+            await self._driver.push(fresh)
+        self.assertEqual(await self._driver.clear("default"), 0)
+        self.assertEqual(await self._driver.push(fresh), fresh.id)
+
+    async def testKeyRemovalIsAtomicWithLeaseAndAcknowledgement(self) -> None:
+        """Force SQL cleanup failures to roll back the associated queue transition.
+
+        Returns
+        -------
+        None
+            A failed claim release never loses a message or its ownership token.
+        """
+        for early in (False, True):
+            with self.subTest(until_processing=early):
+                job = msgspec.structs.replace(
+                    make_envelope(),
+                    unique_key="d" * 64,
+                    unique_until_processing=early,
+                )
+                await self._driver.push(job)
+                await self._connection.execute(
+                    "CREATE TRIGGER reject_release BEFORE DELETE ON q_jobs_unique "
+                    "BEGIN SELECT RAISE(ABORT, 'blocked'); END",
+                )
+                if early:
+                    with self.assertRaises(QueryException):
+                        await self._driver.reserve(("default",), 60)
+                else:
+                    reserved = await self._driver.reserve(("default",), 60)
+                    with self.assertRaises(QueryException):
+                        await self._driver.delete(reserved)
+                with self.assertRaises(QueryException):
+                    await self._driver.clear("default")
+                self.assertEqual(await self._driver.size("default"), 1)
+                await self._connection.execute("DROP TRIGGER reject_release")
+                if early:
+                    reserved = await self._driver.reserve(("default",), 60)
+                    self.assertEqual(reserved.attempts, 1)
+                self.assertTrue(await self._driver.delete(reserved))
+
+    async def testPlainDispatchKeepsLegacySchema(self) -> None:
+        """Require no additional schema for ordinary pushes and acknowledgements.
+
+        Returns
+        -------
+        None
+            A job can run on an existing table without creating a claim table.
+        """
+        await self._driver.push(make_envelope())
+        reserved = await self._driver.reserve(("default",), 60)
+        self.assertTrue(await self._driver.release(reserved))
+        retry = await self._driver.reserve(("default",), 60)
+        self.assertTrue(await self._driver.delete(retry))
+        self.assertEqual(
+            await self._connection.select(
+                "SELECT name FROM sqlite_master WHERE name='q_jobs_unique'",
+            ),
+            [],
+        )
+
+    async def testTamperingWithReservedPayloadCannotBypassCleanup(self) -> None:
+        """Bind cleanup to durable ownership instead of caller-provided metadata.
+
+        Returns
+        -------
+        None
+            A fabricated ordinary payload cannot leave a unique claim stranded.
+        """
+        job = msgspec.structs.replace(make_envelope(), unique_key="f" * 64)
+        await self._driver.push(job)
+        reserved = await self._driver.reserve(("default",), 60)
+        forged = msgspec.structs.replace(
+            reserved, payload=msgspec.json.encode(make_envelope()),
+        )
+        self.assertTrue(await self._driver.delete(forged))
+        self.assertEqual(
+            await self._connection.select("SELECT * FROM q_jobs_unique"),
+            [],
+        )
+
+    async def testCorruptPayloadStillReleasesSqlClaim(self) -> None:
+        """Use durable job identity when cleaning up a damaged envelope.
+
+        Returns
+        -------
+        None
+            The worker can remove a corrupt job and a new dispatch can own its key.
+        """
+        job = msgspec.structs.replace(make_envelope(), unique_key="e" * 64)
+        await self._driver.push(job)
+        await self._connection.execute(
+            "UPDATE q_jobs SET payload=:payload WHERE id=:id",
+            {"payload": b"broken", "id": job.id},
+        )
+        reserved = await self._driver.reserve(("default",), 60)
+        self.assertTrue(await self._driver.delete(reserved))
+        fresh = msgspec.structs.replace(job, id=str(uuid4()))
+        self.assertEqual(await self._driver.push(fresh), fresh.id)
 
     async def testPersistenceAcrossConnectionRecreation(self) -> None:
         """Retain queued state after rebuilding the driver and connection.

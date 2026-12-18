@@ -1,5 +1,6 @@
 """Carry immutable, versioned job data independently of backend state."""
 
+import re
 from uuid import UUID
 import msgspec
 from orionis.queues.exceptions import QueueConfigurationError, QueuePayloadError
@@ -40,6 +41,10 @@ class JobEnvelope(
     """Version value used by ``JobEnvelope``."""
     retry_after: float | msgspec.UnsetType = msgspec.UNSET
     """Optional lease duration. Omit it on the wire for connection defaults."""
+    unique_key: str | msgspec.UnsetType = msgspec.UNSET
+    """SHA-256 digest of the scoped job identity for an opt-in unique dispatch."""
+    unique_until_processing: bool | msgspec.UnsetType = msgspec.UNSET
+    """Release the uniqueness claim at reservation instead of terminal removal."""
 
     def __post_init__(self) -> None:
         """
@@ -66,6 +71,18 @@ class JobEnvelope(
             raise QueuePayloadError(message)
         validate_name(self.connection, "Connection")
         validate_name(self.queue, "Queue")
+        if self.unique_key is not msgspec.UNSET and (
+            not isinstance(self.unique_key, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", self.unique_key)
+        ):
+            message = "Queue envelope unique_key must be a SHA-256 hex digest."
+            raise QueuePayloadError(message)
+        if self.unique_until_processing is not msgspec.UNSET and (
+            type(self.unique_until_processing) is not bool
+            or self.unique_key is msgspec.UNSET
+        ):
+            message = "Queue envelope uniqueness mode requires a key and a boolean."
+            raise QueuePayloadError(message)
         self._validatePolicy()
 
     def _validatePolicy(self) -> None:

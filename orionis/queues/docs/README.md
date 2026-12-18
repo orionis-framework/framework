@@ -14,6 +14,7 @@ does not guarantee exactly-once business effects.
 | Task | Guide |
 | --- | --- |
 | Define a job, inject services, choose routing and delay | [Jobs and dispatch](en/jobs-and-dispatch.md) |
+| Keep one active job per class or record | [Prevent duplicate jobs](en/jobs-and-dispatch.md#prevent-duplicate-jobs) |
 | Choose storage, set timeouts or prepare tables | [Drivers and configuration](en/drivers-and-configuration.md) |
 | Run workers, diagnose retries or recover a failure | [Workers and failures](en/workers-and-failures.md) |
 | Look up public imports, signatures and return values | [API reference](en/api-reference.md) |

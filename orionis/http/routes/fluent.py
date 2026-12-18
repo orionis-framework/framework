@@ -3,7 +3,8 @@
 """Build route definitions through chainable routing options."""
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Self
+from copy import deepcopy
+from typing import TYPE_CHECKING, Literal, Self
 from orionis.http.routes.contracts.fluent import IFluentRoute
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.routes.functions import (
@@ -14,7 +15,8 @@ from orionis.http.routes.functions import (
 from orionis.http.routes.route_id import RouteID
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping, Sequence
+    from orionis.http.openapi import BodySpec, ParameterSpec, ResponseSpec
     from orionis.http.middleware import BaseMiddleware
     from orionis.http.websocket_middleware import WebSocketMiddleware
     from orionis.http.routes.types import ExportedRoute, MiddlewareInput, RouteAction
@@ -51,6 +53,8 @@ class FluentRoute(IFluentRoute):
         Whether the route is marked for public access.
     __auth_guard : str | None
         Select an explicit API bearer guard or inherit the configured default.
+    __documentation : dict or None
+        Optional description for offline exports.
     __view
         Template name rendered directly by the kernel. When given, the route carries no
         Python handler and *action* is not parsed.
@@ -140,6 +144,7 @@ class FluentRoute(IFluentRoute):
         self.__kind: str = "web"
         self.__public: bool | None = None
         self.__auth_guard: str | None = None
+        self.__documentation: dict[str, object] | None = None
         self.__view: str | None = view
         self.__hub: type[Hub] | None = None
         self.__hub_protocol: str | None = None
@@ -273,6 +278,78 @@ class FluentRoute(IFluentRoute):
             error_msg = "Route name must not be empty"
             raise ValueError(error_msg)
         self.__name = name.strip()
+        return self
+
+    def document(  # noqa: PLR0913
+        self,
+        *,
+        summary: str | None = None,
+        description: str | None = None,
+        tags: Sequence[str] = (),
+        deprecated: bool | None = None,
+        operation_id: str | None = None,
+        visibility: Literal["internal", "public", "hidden"] | None = None,
+        parameters: Sequence[ParameterSpec] = (),
+        body: BodySpec | None = None,
+        responses: Mapping[int | Literal["default"], ResponseSpec] | None = None,
+        security: Sequence[Mapping[str, Sequence[str]]] | None = None,
+    ) -> Self:
+        """
+        Describe this operation without changing request or response handling.
+
+        Parameters
+        ----------
+        summary : str or None
+            Short public summary.
+        description : str or None
+            Public details about the operation.
+        tags : collections.abc.Sequence[str]
+            Ordered labels. Repeated labels are retained once.
+        deprecated : bool or None
+            Mark the operation as deprecated.
+        operation_id : str or None
+            Stable explicit identifier for clients.
+        visibility : str or None
+            Select internal, public or hidden documentation independently
+            of the route's middleware.
+        parameters : collections.abc.Sequence
+            Parameter descriptions for existing request fields.
+        body : orionis.http.openapi.BodySpec or None
+            Representations accepted by the operation.
+        responses : collections.abc.Mapping or None
+            Status codes or the default response mapped to descriptions.
+        security : collections.abc.Sequence or None
+            Explicit alternatives. An empty sequence declares anonymous access.
+
+        Returns
+        -------
+        typing.Self
+            The same route for chaining.
+
+        Raises
+        ------
+        ValueError
+            If the declaration is repeated or contains invalid metadata.
+        TypeError
+            If a specification or model type is unsupported.
+        """
+        from orionis.http.openapi.descriptors import describe
+
+        if self.__documentation is not None:
+            message = "A route can only be documented once."
+            raise ValueError(message)
+        self.__documentation = describe(
+            summary=summary,
+            description=description,
+            tags=tags,
+            deprecated=deprecated,
+            operation_id=operation_id,
+            visibility=visibility,
+            parameters=parameters,
+            body=body,
+            responses=responses,
+            security=security,
+        )
         return self
 
     def authGuard(self, guard: str) -> Self:
@@ -479,7 +556,7 @@ class FluentRoute(IFluentRoute):
                 "Call .action(controller, handler) before exporting routes."
             )
             raise ValueError(error_msg)
-        return {
+        exported: ExportedRoute = {
             "id": self.__id,
             "method": self.__method,
             "protocol": (
@@ -501,3 +578,6 @@ class FluentRoute(IFluentRoute):
             "public": bool(self.__public),
             "auth_guard": self.__auth_guard,
         }
+        if self.__documentation is not None:
+            exported["documentation"] = deepcopy(self.__documentation)
+        return exported

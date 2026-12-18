@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import re
+from inspect import getattr_static
 from operator import attrgetter
 from typing import TYPE_CHECKING
 from orionis.http.routes.contracts.route_compiler import IRouteCompiler
@@ -9,7 +10,7 @@ from orionis.http.routes.entities.compiled_route import CompiledRoute
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.functions import parse_action
-from orionis.http.routes.params_types import PARAM_TYPES
+from orionis.http.routes.params_types import PARAM_TYPES, path_tokens
 from orionis.http.websocket_middleware import WebSocketMiddleware
 
 if TYPE_CHECKING:
@@ -17,10 +18,6 @@ if TYPE_CHECKING:
     from orionis.http.routes.types import ExportedRoute
     from collections.abc import Callable
     from orionis.http.middleware import BaseMiddleware
-
-# Precompiled pattern for path parameter placeholders like {name} or {name:type}.
-_PARAM_RE: re.Pattern = re.compile(r"\{(\w+)(?::(\w+))?\}")
-"""Match path parameter placeholders, including optional converter names."""
 
 # Precompiled pattern to normalise named capture groups for collision detection.
 _NAMED_GROUP_RE: re.Pattern = re.compile(r"\(\?P<\w+>")
@@ -108,6 +105,28 @@ def _register_name(names: dict[str, str], route: ExportedRoute | dict) -> None:
             raise ValueError(error_msg)
 
 
+def _has_policy(controller: type, policies: dict[int, tuple[type, bool]]) -> bool:
+    """Check each controller once without calling descriptors or a custom hash.
+
+    Parameters
+    ----------
+    controller : type
+        Registered controller class.
+    policies : dict
+        Strong references and markers local to a single compilation.
+
+    Returns
+    -------
+    bool
+        Whether a static HTTP path has a controller-defined policy.
+    """
+    key = id(controller)
+    if key not in policies:
+        policy = getattr_static(controller, "http_protocol_policy", None)
+        policies[key] = (controller, policy is not None)
+    return policies[key][1]
+
+
 class RouteCompiler(IRouteCompiler):
     """Compile declared routes into runtime dispatch metadata."""
 
@@ -151,6 +170,7 @@ class RouteCompiler(IRouteCompiler):
         compiled_routes: dict[str, dict] = {}
         seen_signatures: dict[str, str] = {}
         names: dict[str, str] = {}
+        policies: dict[int, tuple[type, bool]] = {}
 
         for route in routes:
             _register_name(names, route)
@@ -158,6 +178,7 @@ class RouteCompiler(IRouteCompiler):
             path = route["path"]
             is_static, compiled = self.__compileRoute(
                 route,
+                policies,
                 app_middleware,
             )
 
@@ -241,6 +262,7 @@ class RouteCompiler(IRouteCompiler):
     def __compileRoute(  # NOSONAR
         self,
         route: ExportedRoute | dict,
+        policies: dict[int, tuple[type, bool]],
         app_middleware: list[type] | None = None,
     ) -> tuple[bool, CompiledRoute]:
         """
@@ -250,6 +272,8 @@ class RouteCompiler(IRouteCompiler):
         ----------
         route : orionis.http.routes.types.ExportedRoute or dict
             Exported handler, transport, middleware, and optional API guard.
+        policies : dict
+            Controller policy markers shared within this compilation only.
         app_middleware : list[type] or None, optional
             Global middleware applied before route-specific HTTP middleware.
 
@@ -310,6 +334,18 @@ class RouteCompiler(IRouteCompiler):
         is_static, regex, converters = self.compilePath(path)
         segment_count, priority_score = self.__routeMetrics(path)
 
+        # A policy can govern all verbs at the same path. Retain only its
+        # presence so an export never needs to import a hidden controller.
+        has_policy = False
+        if is_static and protocol is RouteProtocol.HTTP and route_type in (
+            RouteType.CONTROLLER, RouteType.INVOKABLE,
+        ):
+            controller = (
+                route["class"] if route_type is RouteType.CONTROLLER
+                else route["callable_handler"]
+            )
+            has_policy = _has_policy(controller, policies)
+
         # Build the CompiledRoute with all the resolved information.
         compiled = CompiledRoute(
             path=path,
@@ -323,6 +359,8 @@ class RouteCompiler(IRouteCompiler):
             kind=route.get("kind", "web"),
             public=route.get("public", False),
             auth_guard=route.get("auth_guard"),
+            documentation=route.get("documentation"),
+            has_endpoint_policy=has_policy,
             converters=converters,
             middleware=middleware,
             without_middleware=without_middleware,
@@ -420,7 +458,7 @@ class RouteCompiler(IRouteCompiler):
 
         # Iterate over placeholders and build the regex incrementally.
         # Static segments are escaped so characters like '.' are literals.
-        for match in _PARAM_RE.finditer(path):
+        for match in path_tokens(path):
             fragment = path[last_end : match.start()]
             _validate_literal(fragment, path)
             parts.append(re.escape(fragment))

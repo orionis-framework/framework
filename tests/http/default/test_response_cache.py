@@ -481,6 +481,24 @@ class TestDefaultResponseCache(TestCase):
             )
             self.assertEqual(result.getHeader("cache-control"), ["custom"])
 
+    async def testApplicationFaviconFormatsUseTheSameEndpoint(self) -> None:
+        """Serve the site's icon with its original format for the documentation logo."""
+        for extension, mime in (
+            ("ico", "image/x-icon"),
+            ("svg", "image/svg+xml"),
+            ("png", "image/png"),
+        ):
+            with self.subTest(extension=extension), TemporaryDirectory() as directory:
+                public = Path(directory)
+                content = f"application icon {extension}".encode()
+                (public / f"favicon.{extension}").write_bytes(content)
+                result = await _defaults(public).favicon()
+                self.assertEqual(result.getStatusCode(), 200)
+                self.assertEqual(result.getHeader("content-type"), [mime])
+                self.assertEqual(
+                    b"".join([part async for part in result.getStream()]), content,
+                )
+
     async def testCachedAssetsRemainIndependentAcrossConcurrentRequests(self) -> None:
         """Serve each cached asset through a fresh stream and header mapping.
 

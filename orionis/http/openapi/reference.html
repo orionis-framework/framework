@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="{{lang}}" data-audience="{{audience}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · OpenAPI</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/_orionis/assets/default.css">
+<style>
+/* The shell, type, buttons, badges and responsive spacing come from default.css. */
+.page-docs {
+    --state-color: var(--orionis-primary-hover);
+    --state-background: var(--orionis-soft);
+    background: var(--orionis-canvas);
+}
+
+.header-bar { align-items: center; gap: 1rem; }
+.page-eyebrow { margin-bottom: .25rem; }
+h1 { font-size: 1.75rem; }
+h2 { margin-bottom: 1rem; font-size: 1.125rem; }
+h3 { margin: 1.25rem 0 .625rem; font-size: 1rem; font-weight: 600; }
+section + section, #models details + h2 { margin-top: 2rem; }
+.bar, summary, .line { display: flex; align-items: center; gap: .75rem; }
+.bar { margin-bottom: 1.5rem; }
+.search { position: relative; flex: 1; min-width: 0; }
+.search svg { position: absolute; top: .75rem; left: .875rem; color: var(--orionis-muted); }
+input, select {
+    height: 2.75rem;
+    padding: 0 .875rem;
+    border: 1px solid var(--orionis-border);
+    border-radius: var(--orionis-radius);
+    color: inherit;
+    background: var(--orionis-surface);
+    font: inherit;
+}
+input { width: 100%; padding-left: 2.75rem; }
+select, summary { cursor: pointer; }
+:is(input, select, summary):focus-visible {
+    outline: 2px solid var(--orionis-primary);
+    outline-offset: 2px;
+}
+details {
+    margin-bottom: .75rem;
+    border: 1px solid var(--orionis-border);
+    border-radius: var(--orionis-radius);
+    background: var(--orionis-surface);
+    box-shadow: var(--orionis-shadow);
+}
+details[open] { border-color: var(--orionis-primary); }
+summary { padding: 1rem 1.25rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--orionis-soft); }
+summary::after {
+    content: "";
+    flex: none;
+    width: .5rem;
+    height: .5rem;
+    margin: 0 .25rem .25rem auto;
+    border: solid var(--orionis-muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+details[open] > summary::after { transform: rotate(225deg); margin-bottom: -.25rem; }
+summary small, .muted { font-size: .9375rem; color: var(--orionis-muted); }
+code.muted { font-size: .8125rem; }
+.method-badge { min-width: 4.25rem; text-align: center; }
+.content { padding: 1rem 1.25rem 1.5rem; border-top: 1px solid var(--orionis-border); }
+.content p { white-space: pre-line; }
+.content details { margin: .375rem 0 .625rem; box-shadow: none; }
+.content summary { padding: .625rem .875rem; }
+.line { flex-wrap: wrap; gap: .25rem .75rem; padding: .5rem 0; border-top: 1px solid var(--orionis-border); }
+.line code { color: var(--orionis-primary-hover); font-size: .8125rem; }
+.line small { color: var(--orionis-danger); }
+pre {
+    padding: 1rem 1.25rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--orionis-soft);
+    font-size: .8125rem;
+}
+@media (max-width: 640px) {
+    .bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+    summary { flex-wrap: wrap; gap: .625rem; padding: .875rem .75rem; }
+    summary small { order: 4; width: 100%; }
+    .method-badge { min-width: 3.5rem; }
+    .request-path { flex: 1; }
+    .content { padding: .875rem; }
+}
+</style>
+</head>
+<body class="page-docs">
+<header class="orionis-header">
+    <div class="orionis-header-inner">
+        <a class="orionis-brand" href="/">
+            <img class="orionis-brand-icon" src="/favicon.ico" width="44" height="44" alt="">
+            <span class="orionis-brand-copy">
+                <span class="orionis-wordmark">ORIONIS</span>
+                <span class="orionis-brand-caption">Framework</span>
+            </span>
+        </a>
+        <span class="application-name">{{title}}</span>
+        <div class="topbar-status">
+            <span class="topbar-dot" aria-hidden="true"></span>
+            <span id="audience"></span>
+        </div>
+    </div>
+</header>
+<main class="main-container" aria-labelledby="label">
+<div class="content-wrapper">
+<div class="header-bar">
+    <div>
+        <p id="info" class="page-eyebrow"></p>
+        <h1 id="label"></h1>
+    </div>
+    <button id="download" class="btn btn-primary" type="button">
+        <svg class="orionis-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2v10m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>
+        OpenAPI JSON
+    </button>
+</div>
+<div class="bar">
+<div class="search">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="search" type="search" autocomplete="off">
+</div>
+<select id="method"></select>
+</div>
+<section><h2 id="count" aria-live="polite"></h2>
+<div id="routes"></div>
+<p class="empty-state" id="empty" hidden></p></section>
+<section id="models" hidden></section>
+<noscript>OpenAPI JSON · Accept: application/json</noscript>
+</div>
+</main>
+<script id="contract" type="application/json">{{document}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const raw = byId("contract").textContent;
+const api = JSON.parse(raw);
+const es = document.documentElement.lang === "es";
+const t = (en, spanish) => es ? spanish : en;
+const schemas = api.components?.schemas || {};
+const internal = document.documentElement.dataset.audience === "internal";
+
+// All contract values are plain text, including descriptions, paths and examples.
+function add(parent, tag, text, css) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (css) node.className = css;
+    parent.append(node);
+    return node;
+}
+
+function rawDetails(parent, label, data) {
+    const box = add(parent, "details");
+    add(box, "summary", label);
+    box.addEventListener("toggle", () => add(box, "pre", JSON.stringify(data, null, 2)),
+        { once: true });
+}
+
+function type(schema) {
+    if (schema.$ref) return schema.$ref.split("/").pop();
+    if (schema.anyOf) return schema.anyOf.map(type).join(" | ");
+    if (schema.items) return type(schema.items) + "[]";
+    return schema.format || schema.type || schema.title || "JSON";
+}
+
+function field(parent, name, schema, required, label) {
+    const row = add(parent, "div", undefined, "line");
+    add(row, "code", name);
+    add(row, "span", type(schema));
+    if (label) add(row, "span", label, "muted");
+    if (required) add(row, "small", t("required", "obligatorio"));
+    if (schema.description) add(parent, "p", schema.description, "muted");
+}
+
+function media(parent, value) {
+    if (value.description) add(parent, "p", value.description);
+    for (const [name, header] of Object.entries(value.headers || {})) {
+        field(parent, name, header.schema || {}, false, "header");
+    }
+    for (const [mime, data] of Object.entries(value.content || {})) {
+        const schema = data.schema;
+        const row = add(parent, "div", undefined, "line");
+        add(row, "code", mime);
+        if (schema) {
+            add(row, "span", type(schema));
+            const resolved = schema.$ref ? schemas[type(schema)] : schema;
+            if (resolved) rawDetails(parent, t("Schema", "Esquema"), resolved);
+        }
+        if (data.examples) rawDetails(parent, t("Examples", "Ejemplos"), data.examples);
+    }
+}
+
+function describe(parent, op) {
+    const area = add(parent, "div", undefined, "content");
+    if (op.description) add(area, "p", op.description);
+    if (op.tags) add(area, "p", op.tags.join(" · "), "muted");
+    if (op.operationId) add(area, "code", op.operationId, "muted");
+    add(area, "h3", t("Access", "Acceso"));
+    const free = t("Anonymous", "Anónimo");
+    const access = op.security?.map(rule => Object.keys(rule).join(" + ") || free);
+    add(area, "p", access ? access.join(t(" or ", " o ")) || free :
+        t("Unspecified", "Sin especificar"));
+    if (op.parameters?.length) {
+        add(area, "h3", t("Parameters", "Parámetros"));
+        for (const param of op.parameters) {
+            field(area, param.name, param.schema, param.required, param.in);
+            if (param.description) add(area, "p", param.description, "muted");
+        }
+    }
+    if (op.requestBody) {
+        add(area, "h3", t("Request body", "Cuerpo de la petición") +
+            (op.requestBody.required ? t(" · required", " · obligatorio") : ""));
+        media(area, op.requestBody);
+    }
+    add(area, "h3", t("Responses", "Respuestas"));
+    for (const [status, response] of Object.entries(op.responses)) {
+        const row = add(area, "div", undefined, "line");
+        add(row, "code", status);
+        add(row, "span", response.description);
+        media(area, { content: response.content, headers: response.headers });
+    }
+    rawDetails(area, "OpenAPI JSON", op);
+}
+
+byId("label").textContent = t("API reference", "Referencia de la API");
+byId("info").textContent = "OpenAPI " + api.openapi + t(" · Version ", " · Versión ") + api.info.version;
+byId("audience").textContent = internal ? t("Internal", "Interna") : t("Public", "Pública");
+const search = byId("search");
+const method = byId("method");
+search.placeholder = t("Search routes or tags", "Buscar rutas o etiquetas");
+search.setAttribute("aria-label", search.placeholder);
+method.setAttribute("aria-label", t("HTTP method", "Método HTTP"));
+add(method, "option", t("All methods", "Todos los métodos")).value = "";
+const rows = [];
+const methods = new Set();
+for (const [path, pathItem] of Object.entries(api.paths)) {
+    for (const [verb, op] of Object.entries(pathItem)) {
+        const name = verb.toUpperCase();
+        methods.add(name);
+        const box = add(byId("routes"), "details");
+        const heading = add(box, "summary");
+        add(heading, "span", name, "method-badge method-" + verb);
+        const route = add(heading, "code", undefined, "request-path");
+        for (const segment of path.split(/(?=\/)/)) {
+            if (route.hasChildNodes()) add(route, "wbr");
+            route.append(segment);
+        }
+        if (op.summary) add(heading, "small", op.summary);
+        if (op.deprecated) add(heading, "small", t("Deprecated", "Obsoleto"));
+        box.addEventListener("toggle", () => describe(box, op), { once: true });
+        const text = [path, name, op.summary, op.operationId, ...(op.tags || [])].join(" ");
+        rows.push({ box, name, text: text.toLowerCase() });
+    }
+}
+for (const verb of [...methods].sort()) add(method, "option", verb);
+function filter() {
+    let count = 0;
+    const query = search.value.toLowerCase().trim();
+    for (const row of rows) {
+        row.box.hidden = Boolean(method.value && row.name !== method.value) ||
+            !row.text.includes(query);
+        if (!row.box.hidden) count++;
+    }
+    byId("count").textContent = t("Operations", "Operaciones") + " (" + count + ")";
+    byId("empty").hidden = count > 0;
+    byId("empty").textContent = rows.length ? t("No matches.", "Sin coincidencias.") :
+        t("No operations available.", "No hay operaciones disponibles.");
+}
+filter();
+method.addEventListener("change", filter);
+search.addEventListener("input", filter);
+const models = byId("models");
+for (const [heading, entries] of [
+    [t("Schemas", "Esquemas"), schemas],
+    [t("Authentication", "Autenticación"), api.components?.securitySchemes || {}]
+]) {
+    if (!Object.keys(entries).length) continue;
+    models.hidden = false;
+    add(models, "h2", heading);
+    for (const [name, data] of Object.entries(entries)) rawDetails(models, name, data);
+}
+byId("download").addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+    link.download = "openapi.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+</script>
+</body>
+</html>

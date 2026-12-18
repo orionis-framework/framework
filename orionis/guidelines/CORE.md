@@ -108,6 +108,17 @@ the local `orionis.sh` wrapper can run its `--docs` option to invoke the same
 builder. The GitHub Pages workflow validates the checked-in site before
 deploying it from the `1.x` branch. See `.github/workflows/pages.yml`.
 
+The [HTTP reference](../http/docs/en/openapi.md) is optional. Verify that
+omitting `docs` or setting `docs=None` registers no documentation route.
+For `docs="/docs"` or a custom path, check audience selection in both
+formats, maintenance, application overrides, and cold and warm route caches.
+Keep private CLI reports separate from HTTP responses. Changes to route metadata or HTTP behavior should run
+`uv run orionis tests --start-dir=tests/http/openapi` and
+`uv run orionis tests --start-dir=tests/console/commands/openapi`.
+Review `tests/http/openapi/preview.json` alongside intentional changes
+to the fixture. The independent validator uses pinned local schemas
+and the development dependency group.
+
 When a public API, command or convention changes, update the affected
 component's English and Spanish topics and any affected instructions in its
 `llms.txt`. Use these guides for reading order and cross-component decisions.

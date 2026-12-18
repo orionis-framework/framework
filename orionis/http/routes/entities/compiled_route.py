@@ -60,6 +60,10 @@ class CompiledRoute:
         Middleware classes explicitly excluded from this route.
     compiled_middlewares : tuple
         Tuple of resolved middleware classes for efficient dispatch.
+    documentation : dict or None
+        Independent JSON metadata for offline export, never used in dispatch.
+    has_endpoint_policy : bool
+        Presence of a path-level controller policy, including on excluded routes.
     """
 
     path: str
@@ -79,10 +83,12 @@ class CompiledRoute:
     protocol: RouteProtocol = RouteProtocol.HTTP
     hub_protocol: str | None = None
     auth_guard: str | None = None
+    documentation: dict[str, object] | None = field(default=None, repr=False)
+    has_endpoint_policy: bool = False
 
     def __post_init__(self) -> None:
         """
-        Validate explicit bearer selection for compiled and cached routes.
+        Validate guard and policy metadata and snapshot optional documentation.
 
         Returns
         -------
@@ -92,7 +98,7 @@ class CompiledRoute:
         Raises
         ------
         ValueError
-            If a guard is unsupported or the route skips API identity resolution.
+            If the guard or policy marker contradicts the route profile.
         """
         if self.auth_guard is not None and (
             self.auth_guard not in ("token", "jwt")
@@ -102,3 +108,19 @@ class CompiledRoute:
         ):
             error_msg = "An explicit bearer guard requires a non-public HTTP API route."
             raise ValueError(error_msg)
+        if type(self.has_endpoint_policy) is not bool or (
+            self.has_endpoint_policy
+            and (
+                self.protocol is not RouteProtocol.HTTP
+                or self.regex is not None
+                or self.type not in ("controller", "invokable")
+            )
+        ):
+            error_msg = "An endpoint policy marker requires a static HTTP controller."
+            raise ValueError(error_msg)
+        if self.documentation is not None:
+            from orionis.http.openapi.descriptors import copy_documentation  # noqa: PLC0415
+
+            object.__setattr__(
+                self, "documentation", copy_documentation(self.documentation),
+            )

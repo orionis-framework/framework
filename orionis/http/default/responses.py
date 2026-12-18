@@ -108,6 +108,8 @@ class DefaultResponses(IDefaultResponses):
         "__engine",
         "__memory_cache",
         "__page_settings",
+        "__reference",
+        "__routes",
     )
     """Declare the instance attribute slots reserved by this class."""
 
@@ -268,6 +270,10 @@ class DefaultResponses(IDefaultResponses):
         """Initialize storage for asset paths and rendered page bodies."""
         self.__asset_paths: dict[str, Path] = {}
         """Resolved paths of assets used by the default response templates."""
+        self.__routes: dict = {}
+        """Table served by this worker, bound after the router boots."""
+        self.__reference = None
+        """Lazy API reference isolated from other applications and workers."""
 
     def __getitem__(self, key: str) -> object | None:
         """
@@ -489,6 +495,41 @@ class DefaultResponses(IDefaultResponses):
                 ),
             )
             return None
+
+    def bindRoutes(self, table: dict) -> None:
+        """Share the kernel's compiled table without loading the documentation tools.
+
+        Parameters
+        ----------
+        table : dict
+            Exact route table used by this application for HTTP dispatch.
+
+        Returns
+        -------
+        None
+            Reset previously generated representations on a new boot.
+        """
+        self.__routes = table
+        self.__reference = None
+
+    async def docs(self, request: Request) -> Response:
+        """Display the current application's HTTP route reference.
+
+        Parameters
+        ----------
+        request : orionis.http.Request
+            Select the JSON contract or a read-only HTML view by Accept.
+
+        Returns
+        -------
+        orionis.http.Response
+            Fresh response backed by the worker's cached representation.
+        """
+        if self.__reference is None:
+            from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415
+
+            self.__reference = RouteReference(self.__app, self.__routes)
+        return await self.__reference.response(wants_json=request.wantsJson())
 
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:
         """

@@ -663,3 +663,106 @@ class TestApplicationConfiguration(TestCase):
         app.routingPaths()["api"].append(Path("routes/other.py"))
         self.assertEqual(app.routingPaths("api"), [route])
         self.assertIsNone(app.routingPaths("health"))
+
+    def testDocumentationRouteHasIndependentKeywordOnlyConfiguration(self) -> None:
+        """
+        Preserve positional route arguments and expose a canonical docs path.
+
+        Returns
+        -------
+        None
+            Check defaults, explicit paths and the routing snapshot.
+        """
+        app = make_application()
+        self.assertIsNone(app.routeDocs)
+        self.assertEqual(app.routeHealthCheck, "/up")
+        self.assertIs(app.withRouting(), app)
+        self.assertIsNone(app.routeDocs)
+        self.assertEqual(app.routeHealthCheck, "/up")
+        app.withRouting(None, None, None, "/ready", None, docs="api//reference/")
+        self.assertEqual(app.routeHealthCheck, "/ready")
+        self.assertEqual(app.routeDocs, "/api/reference")
+        with self.assertRaises(TypeError):
+            app.withRouting(None, None, None, None, None, "/docs")
+        app._Application__commitConfig()
+        self.assertEqual(app.routingPaths()["docs"], "/api/reference")
+        self.assertIsNone(app.routingPaths("docs"))
+
+    def testDocumentationRouteRejectsInvalidConfiguration(self) -> None:
+        """
+        Reject dynamic or ambiguous paths before replacing prior options.
+
+        Returns
+        -------
+        None
+            A failed configuration change preserves explicit opt-out.
+        """
+        app = make_application().withRouting(docs=None)
+        with self.assertRaisesRegex(TypeError, "docs"):
+            app.withRouting(docs=False)
+        for path in ("", "   ", "/{slug}", "/docs?q=1", "/a/../b", "/a#b", "/a\nb"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "docs"):
+                app.withRouting(docs=path)
+        self.assertIsNone(app.routeDocs)
+        self.assertEqual(app.routeHealthCheck, "/up")
+
+    def testCompiledRoutingKeepsMissingOrNullDocsDisabled(self) -> None:
+        """
+        Keep an absent documentation route disabled after restoring bootstrap.
+
+        Returns
+        -------
+        None
+            Legacy snapshots receive the same default as a new application.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            cold = make_application()
+            cold.compile(path=directory)
+            cold.withRouting(docs=None)
+            complete_bootstrap(cold)
+            cold._Application__persistCompiledState()
+            warm = make_application()
+            warm.compile(path=directory)
+            self.assertTrue(warm._Application__is_compiled)
+            self.assertIsNone(warm.routeDocs)
+            self.assertIsNone(warm.routingPaths()["docs"])
+
+            del cold._Application__bootstrap["routing"]["docs"]
+            del cold._Application__bootstrap["docs_opt_in"]
+            cold._Application__persistCompiledState()
+            legacy = make_application()
+            legacy.compile(path=directory)
+            self.assertTrue(legacy._Application__is_compiled)
+            self.assertIsNone(legacy.routeDocs)
+
+    def testCompiledRoutingRequiresExplicitDocumentationOptIn(self) -> None:
+        """
+        Rebuild old snapshots whose documentation path might have been implicit.
+
+        Returns
+        -------
+        None
+            Only a known explicit path survives a warm bootstrap.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            cold = make_application()
+            cold.compile(path=directory)
+            cold.withRouting(docs="/docs")
+            complete_bootstrap(cold)
+            cold._Application__persistCompiledState()
+            warm = make_application()
+            warm.compile(path=directory)
+            self.assertTrue(warm._Application__is_compiled)
+            self.assertEqual(warm.routeDocs, "/docs")
+            self.assertEqual(warm.routingPaths()["docs"], "/docs")
+            self.assertNotIn("docs_opt_in", warm.routingPaths())
+
+            del cold._Application__bootstrap["docs_opt_in"]
+            cold._Application__persistCompiledState()
+            legacy = make_application()
+            legacy.compile(path=directory)
+            self.assertFalse(legacy._Application__is_compiled)
+            self.assertIsNone(legacy.routeDocs)
+            legacy.withRouting(health="/ready")
+            self.assertEqual(legacy.routeHealthCheck, "/ready")
+            self.assertIsNone(legacy.routeDocs)

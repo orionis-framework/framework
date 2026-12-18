@@ -52,7 +52,7 @@ from orionis.foundation.enums.runtimes import Runtime
 from orionis.http.client.runtime import HttpRuntime
 from orionis.http.contracts.kernel import IKernelHTTP
 from orionis.http.layer.contracts.middleware import IBaseMiddleware
-from orionis.http.routes.functions import normalize_request_path
+from orionis.http.routes.functions import normalize_path, normalize_request_path
 from orionis.introspection.modules.inspector import ModuleInspector
 from orionis.metadata.framework import PYTHON_REQUIRES
 from orionis.support.structures.freezer import FreezeThaw
@@ -105,6 +105,42 @@ Please call create() first.``.
 """
 
 
+def _normalize_docs_path(path: str | None) -> str | None:
+    """
+    Validate a static route for the built-in API documentation.
+
+    Parameters
+    ----------
+    path : str | None
+        Configured documentation path or ``None`` to disable the route.
+
+    Returns
+    -------
+    str | None
+        Canonical route path or ``None`` when disabled.
+
+    Raises
+    ------
+    TypeError
+        If the path is neither a string nor ``None``.
+    ValueError
+        If the path is empty or contains unsafe or dynamic path segments.
+    """
+    if path is None:
+        return None
+    if not isinstance(path, str):
+        error_msg = f"Expected str for 'docs' routing, got {type(path).__name__}."
+        raise TypeError(error_msg)
+    if (
+        not path
+        or any(not (char.isalnum() or char in "/-._~") for char in path)
+        or {".", ".."}.intersection(path.split("/"))
+    ):
+        error_msg = "Expected a nonempty static path for 'docs' routing."
+        raise ValueError(error_msg)
+    return normalize_path(path)
+
+
 def _has_core_bootstrap(snapshot: dict[str, Any]) -> bool:
     """
     Check whether compiled state covers the installed framework registries.
@@ -119,6 +155,12 @@ def _has_core_bootstrap(snapshot: dict[str, Any]) -> bool:
     bool
         Whether the built-in sections and provider descriptors are available.
     """
+    # Older snapshots stored "/docs" even when no path was requested.
+    routing = snapshot.get("routing", {})
+    if not isinstance(routing, dict) or (
+        routing.get("docs") is not None and snapshot.get("docs_opt_in") is not True
+    ):
+        return False
     sections = snapshot.get("config")
     providers = snapshot.get("providers")
     if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
@@ -1314,6 +1356,18 @@ class Application(Container, IApplication):
         # Get health check route from routing config, default to "/up"
         routing_config: dict = self.__bootstrap.get("routing", {})
         return routing_config.get("health") or "/up"
+
+    @property
+    def routeDocs(self: Self) -> str | None:
+        """
+        Return the configured public API documentation path.
+
+        Returns
+        -------
+        str | None
+            The explicitly configured path or ``None`` when disabled.
+        """
+        return self.__bootstrap.get("routing", {}).get("docs")
 
     @property
     def entryPoint(self: Self) -> str | None:
@@ -2573,9 +2627,10 @@ class Application(Container, IApplication):
         ai: str | list[str] | None = None,
         *,
         websocket: str | list[str] | None = None,
+        docs: str | None = None,
     ) -> Self:
         """
-        Configure route files and the health-check path for each protocol.
+        Configure route files and the built-in HTTP endpoints.
 
         Parameters
         ----------
@@ -2591,6 +2646,9 @@ class Application(Container, IApplication):
             MCP registration files loaded before HTTP or CLI startup.
         websocket : str | list[str] | None, optional
             WebSocket and Hub route files using the web middleware profile.
+        docs : str | None, optional
+            Static path for public API documentation, such as ``"/docs"``.
+            Omit this option or pass ``None`` to keep the route disabled.
 
         Returns
         -------
@@ -2601,6 +2659,8 @@ class Application(Container, IApplication):
         ------
         TypeError
             If an argument has an invalid type or a route file lacks valid imports.
+        ValueError
+            If the documentation path is empty or is not a static route.
         FileNotFoundError
             If a route file is missing outside an active recovery context.
         RuntimeError
@@ -2659,7 +2719,9 @@ class Application(Container, IApplication):
             "ai": ai_routers,
             "websocket": websocket_routers,
             "health": health,
+            "docs": _normalize_docs_path(docs),
         }
+        self.__bootstrap["docs_opt_in"] = docs is not None
 
         # Return self for method chaining
         return self
@@ -4060,7 +4122,7 @@ class Application(Container, IApplication):
         list[pathlib.Path] | dict | None
             Copied route list, full mutable routing dictionary, or ``None`` for
             an unsupported or unconfigured type. The full dictionary may also
-            contain the health-check setting.
+            contain the health-check and documentation settings.
 
         Raises
         ------

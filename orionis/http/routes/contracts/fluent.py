@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from orionis.http.openapi import BodySpec, ParameterSpec, ResponseSpec
     from orionis.http.routes.types import ExportedRoute, MiddlewareInput
 
 
@@ -56,6 +58,60 @@ class IFluentRoute(ABC):
         typing.Self
             This instance for method chaining.
         """
+
+    def document(  # noqa: PLR0913
+        self,
+        *,
+        summary: str | None = None,
+        description: str | None = None,
+        tags: Sequence[str] = (),
+        deprecated: bool | None = None,
+        operation_id: str | None = None,
+        visibility: Literal["internal", "public", "hidden"] | None = None,
+        parameters: Sequence[ParameterSpec] = (),
+        body: BodySpec | None = None,
+        responses: Mapping[int | Literal["default"], ResponseSpec] | None = None,
+        security: Sequence[Mapping[str, Sequence[str]]] | None = None,
+    ) -> Self:
+        """
+        Describe this operation without changing request or response handling.
+
+        Parameters
+        ----------
+        summary : str or None
+            Short public summary.
+        description : str or None
+            Public details about the operation.
+        tags : collections.abc.Sequence[str]
+            Ordered labels. Repeated labels are retained once.
+        deprecated : bool or None
+            Mark the operation as deprecated.
+        operation_id : str or None
+            Stable explicit identifier for clients.
+        visibility : str or None
+            Select internal, public or hidden documentation independently
+            of the route's middleware.
+        parameters : collections.abc.Sequence
+            Parameter descriptions for existing request fields.
+        body : orionis.http.openapi.BodySpec or None
+            Representations accepted by the operation.
+        responses : collections.abc.Mapping or None
+            Status codes or the default response mapped to descriptions.
+        security : collections.abc.Sequence or None
+            Explicit alternatives. An empty sequence declares anonymous access.
+
+        Returns
+        -------
+        typing.Self
+            The same route for chaining.
+
+        Raises
+        ------
+        NotImplementedError
+            If a custom builder does not implement documentation.
+        """
+        message = "This route builder does not support documentation."
+        raise NotImplementedError(message)
 
     def authGuard(self, guard: str) -> Self:
         """

@@ -17,6 +17,7 @@ from orionis.http.websocket_middleware import WebSocketMiddleware
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from orionis.foundation.contracts.application import IApplication
     from orionis.http.routes.types import MiddlewareInput
 
 # Expected number of elements in a [Controller, method_name] action list.
@@ -56,6 +57,29 @@ def normalize_path(path: str) -> str:
     if path != "/":
         path = path.rstrip("/")
     return path
+
+
+def system_route_paths(app: IApplication) -> tuple[str, str | None]:
+    """
+    Resolve built-in GET paths for registration and cache validation.
+
+    Parameters
+    ----------
+    app : orionis.IApplication
+        Application supplying the built-in route settings.
+
+    Returns
+    -------
+    tuple[str, str | None]
+        Canonical health and documentation paths. Applications without a
+        documentation setting retain their previous set of system routes.
+    """
+    health = getattr(app, "routeHealthCheck", None)
+    docs = getattr(app, "routeDocs", None)
+    return (
+        normalize_path(health) if isinstance(health, str) else "/up",
+        normalize_path(docs) if isinstance(docs, str) else None,
+    )
 
 
 def normalize_request_path(path: str) -> str:

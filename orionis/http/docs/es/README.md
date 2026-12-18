@@ -8,6 +8,7 @@ Orionis ofrece una API de aplicación común sobre ASGI y RSGI. El kernel resuel
 | --- | --- |
 | Seguir una petición por el kernel, el contenedor y el controlador | [Ciclo de petición](request-lifecycle.md) |
 | Registrar rutas HTTP o WebSocket, parámetros y grupos | [Enrutamiento](routing.md) |
+| Activar `/docs`, revisar la visibilidad y exportar un contrato HTTP | [OpenAPI](openapi.md) |
 | Leer metadatos y formatos de cuerpo o validar la entrada | [Peticiones y validación](requests-and-validation.md) |
 | Procesar formularios, campos repetidos y cargas temporales | [Formularios y archivos](forms-and-uploads.md) |
 | Construir respuestas, redirecciones, archivos, cabeceras y cookies | [Respuestas](responses.md) |

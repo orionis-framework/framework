@@ -8,6 +8,7 @@ from orionis.cache.file_based_cache import FileBasedCache
 from orionis.foundation.contracts.application import IApplication
 from orionis.http.routes.contracts.loader import IRouteLoader
 from orionis.http.routes.contracts.router import IRouter
+from orionis.http.routes.functions import system_route_paths
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
 
@@ -171,12 +172,16 @@ class RouteLoader(IRouteLoader):
             return
 
         # ── Cache hit ────────────────────────────────────────────────────────
+        health, docs = system_route_paths(self.__app)
         if self.__use_cache and self.__persistence:
             cached = self.__persistence.get()
             if (
                 cached
                 and type(cached.get("version")) is int
                 and cached["version"] == RouteCache.VERSION
+                and cached.get("health") == health
+                and "docs" in cached
+                and cached["docs"] == docs
             ):
                 self.__routes, self.__fallback = self.__cache.fromCache(cached)
                 self.__loaded = True
@@ -202,7 +207,7 @@ class RouteLoader(IRouteLoader):
                 self.__fallback = None
 
         if self.__use_cache and self.__persistence:
-            self.__persistence.save(
-                self.__cache.toCache(self.__routes, self.__fallback),
-            )
+            snapshot = self.__cache.toCache(self.__routes, self.__fallback)
+            snapshot.update(health=health, docs=docs)
+            self.__persistence.save(snapshot)
         self.__loaded = True

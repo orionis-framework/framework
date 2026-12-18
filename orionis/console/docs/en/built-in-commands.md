@@ -132,6 +132,7 @@ starting workers or using application migrations in `database/`.
 | --- | --- |
 | `serve` | Launch Granian for development. Options are `--interface` / `-i` (`asgi` or `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` and `--export`. |
 | `route:list` | Show registered HTTP and WebSocket routes, including route names, actions and middleware. Exit status `1` means no routes were found. |
+| `openapi:export` | Generate a local OpenAPI 3.2.1 contract from compiled HTTP routes. Use `--check` to compare against an approved file. |
 | `test` (alias `tests`) | Run the Orionis test engine. An application command registered as `tests` takes precedence over the alias. Select tests with `--start-dir` / `-s`, `--file-pattern` and `--method-pattern`. Control output with `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` or `--no-panel`. Use `--fail-fast` / `-f` with `1` to stop on a failure or `0` to continue. |
 
 `serve` uses application settings for host and port unless explicitly
@@ -153,6 +154,38 @@ shutdown on reload or exit.
 `test` returns `1` when discovery selects zero tests or a collected result fails
 or errors. Use the test output to confirm the actual selection.
 [Writing and running tests](../../../test/docs/en/writing-and-running-tests.md)
+
+## Export an HTTP contract
+
+Use trusted application code and build-time settings. Startup imports
+application modules. The exporter inspects the compiled routes without
+calling handlers. Exports work independently of the optional HTTP reference.
+The reference is disabled by default. To enable it, set `docs="/docs"` or a
+custom path in the existing `withRouting()` call.
+
+```shell
+uv run orionis openapi:export --report
+uv run orionis openapi:export --audience public --title Empresas --api-version 1.0.0 --output contracts/openapi.json
+uv run orionis openapi:export --audience public --title Empresas --api-version 1.0.0 --output contracts/openapi.json --check
+```
+
+The first command writes `openapi.json` and `report.json` under
+`storage_app_private/openapi/internal/`. The report contains private
+diagnostics. Keep it out of the published directory even when using a custom
+`--output`. Relative paths start at the application root. `--server` accepts
+an HTTP(S) base URL or an origin-relative prefix such as `/v1`.
+
+Public exports require `.document(visibility="public", ...)` and an explicit
+API version. They always enable `--strict`, which rejects empty selections
+and incomplete contracts. `--check` compares the bytes without replacing
+the contract. Exit codes are `0` for success, `1` for contract errors or
+differences, `2` for invalid options and `3` for loading or filesystem errors.
+
+For a local viewer, use `--ui-assets node_modules/swagger-ui-dist` with the
+verified files from `swagger-ui-dist@5.36.0` in a separate build step without
+`--check`. The example output path produces `contracts/openapi-site/` alongside
+the JSON. The command never uploads these files. See
+[OpenAPI generation and publication](../../../http/docs/en/openapi.md).
 
 ## Operate scheduled jobs, queues and MCP
 

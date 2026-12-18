@@ -1,0 +1,147 @@
+{
+  "components": {
+    "schemas": {
+      "OrionisValidationError": {
+        "properties": {
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "rule": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rule",
+                  "message"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "PreviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "description": "Nombre visible",
+            "examples": [
+              "Ana"
+            ],
+            "minLength": 3,
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "displayName",
+          "note"
+        ],
+        "title": "PreviewIn",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "properties": {
+          "companyId": {
+            "type": "integer"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId",
+          "displayName"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Empresas",
+    "version": "1.0.0"
+  },
+  "openapi": "3.2.1",
+  "paths": {
+    "/v1/companies/{company_id}/preview": {
+      "post": {
+        "operationId": "post_companies_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Respuesta correcta"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrionisValidationError"
+                }
+              }
+            },
+            "description": "Datos de entrada inválidos"
+          }
+        },
+        "security": [],
+        "summary": "Previsualizar un usuario",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    }
+  }
+}

@@ -49,6 +49,7 @@ Consulta [Ciclo de vida](application-lifecycle.md) para conocer los estados de a
 | `entryPoint` | `str \| None` | Archivo del llamador registrado al crear la aplicación. |
 | `startAt` | `int` | Instante de inicialización del singleton en nanosegundos Unix. |
 | `routeHealthCheck` | `str` | Ruta de verificación de salud, con `/up` por defecto. |
+| `routeDocs` | `str` o `None` | Ruta de la [referencia HTTP](../../../http/docs/es/openapi.md), con `None` por defecto. Si omites `docs`, no se registra la ruta de documentación integrada. |
 | `compiled` | `bool` | La caché de arranque está habilitada. |
 | `compiledPath` | `Path \| None` | Directorio resuelto de la caché cuando está configurada. |
 | `compiledInvalidationPathsDirs` | `list[Path]` | Directorios configurados para invalidar la caché. |
@@ -64,7 +65,7 @@ on(lifespan: Lifespan, *callbacks: Callable[..., Any] | Callable[..., Awaitable[
 withProviders(*providers: type[IServiceProvider]) -> Self
 withMiddleware(*middleware: type[IBaseMiddleware]) -> Self
 getMiddleware() -> list[type[IBaseMiddleware]]
-withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None) -> Self
+withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None, docs: str | None = None) -> Self
 withExceptionHandler(handler: type[IBaseExceptionHandler]) -> Self
 async getExceptionHandler() -> IBaseExceptionHandler
 withScheduler(scheduler: type[IBaseScheduler]) -> Self
@@ -73,7 +74,7 @@ async getScheduler() -> IBaseScheduler
 
 Usa los métodos de configuración antes de crear la aplicación. `compile()` configura la caché y puede restaurar una instantánea válida. Llámalo en una sentencia separada. La instantánea restaurada aporta los registros y ajustes de arranque almacenados. Consulta [Rutas y caché](paths-and-caching.md).
 
-`withRouting()` acepta archivos para `api`, `web`, `console`, `ai` y `websocket`, además de la ruta de verificación de salud. El archivo debe cumplir la validación del runtime para su protocolo. `withExceptionHandler()` y `withScheduler()` seleccionan clases. Sus getters resuelven las instancias configuradas bajo demanda mediante el contenedor.
+`withRouting()` acepta archivos para `api`, `web`, `console`, `ai` y `websocket`, además de las rutas de salud y documentación. `health=None` selecciona `/up`. El visor y el JSON están desactivados por defecto (`docs=None`). Para activar ambos, asigna al argumento por nombre `docs` una ruta fija no vacía como `"/docs"`. Tras cambiar cualquiera de estas rutas, reconstruye las cachés de arranque y de rutas y reinicia los procesos HTTP. El archivo debe cumplir la validación del runtime para su protocolo. `withExceptionHandler()` y `withScheduler()` seleccionan clases. Sus getters resuelven las instancias configuradas bajo demanda mediante el contenedor.
 
 `on()` registra callbacks para `Lifespan.STARTUP` o `Lifespan.SHUTDOWN`. Pasa `Runtime.HTTP` o `Runtime.CLI` para un runtime específico, o deja `runtime=None` para callbacks compartidos. Los enums usan `"lifespan.startup"`, `"lifespan.shutdown"`, `"http"` y `"cli"`. Registra los hooks en cada proceso porque se guardan por separado de la instantánea compilada.
 

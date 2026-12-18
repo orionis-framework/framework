@@ -1,5 +1,7 @@
 # Reading requests and validating input
 
+The [OpenAPI contract](openapi.md) infers injected schemas. Declare manually read parameters with `ParameterSpec`.
+
 Use `Request` as a type annotation to receive the current request in a route handler. Properties such as `method`, `path`, `scheme`, `url`, `baseUrl`, `headers`, `queryParams`, `cookies`, `ip`, `port` and `state` are synchronous. Use `routeParam(name)` to read a matched path parameter. Header names are case-insensitive, and `headers.getAll(name)` and `queryParams.getAll(name)` retain repeated values in order. An authorization header or a value in `bearerToken` still needs to be verified by the application's guard. [Authentication](../../../auth/docs/en/README.md)
 
 ## Choosing a body reader

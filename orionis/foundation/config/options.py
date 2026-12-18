@@ -467,7 +467,7 @@ class PathsOptions(TypedDict, total=False):
 
 
 class RoutingPaths(TypedDict, total=False):
-    """Copies of configured route files and the optional health endpoint."""
+    """Copies of configured route files and built-in HTTP endpoint settings."""
 
     api: list[Path]
     """Files that declare HTTP API routes."""
@@ -481,3 +481,5 @@ class RoutingPaths(TypedDict, total=False):
     """Files that declare WebSocket routes."""
     health: str | None
     """Configured path of the HTTP health-check endpoint."""
+    docs: str | None
+    """Explicit documentation path. The built-in route is disabled by default."""

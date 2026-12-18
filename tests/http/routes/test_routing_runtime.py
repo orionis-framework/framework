@@ -472,6 +472,8 @@ class TestRoutingCache(TestCase):
                 persistence = RoutePersistenceDouble(
                     {
                         "version": version,
+                        "health": "/up",
+                        "docs": None,
                         "routes": {},
                         "fallback": None,
                     },

@@ -49,6 +49,7 @@ See [Application lifecycle](application-lifecycle.md) for readiness, retry, and 
 | `entryPoint` | `str \| None` | Caller file recorded when `create()` initializes the application. |
 | `startAt` | `int` | Singleton initialization time in Unix nanoseconds. |
 | `routeHealthCheck` | `str` | Configured health-check path, defaulting to `/up`. |
+| `routeDocs` | `str` or `None` | Configured path of the [HTTP reference](../../../http/docs/en/openapi.md), defaulting to `None`. Omitting `docs` registers no built-in documentation route. |
 | `compiled` | `bool` | Bootstrap caching has been enabled. |
 | `compiledPath` | `Path \| None` | Resolved cache directory if configured. |
 | `compiledInvalidationPathsDirs` | `list[Path]` | Configured directories monitored for invalidation. |
@@ -64,7 +65,7 @@ on(lifespan: Lifespan, *callbacks: Callable[..., Any] | Callable[..., Awaitable[
 withProviders(*providers: type[IServiceProvider]) -> Self
 withMiddleware(*middleware: type[IBaseMiddleware]) -> Self
 getMiddleware() -> list[type[IBaseMiddleware]]
-withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None) -> Self
+withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None, docs: str | None = None) -> Self
 withExceptionHandler(handler: type[IBaseExceptionHandler]) -> Self
 async getExceptionHandler() -> IBaseExceptionHandler
 withScheduler(scheduler: type[IBaseScheduler]) -> Self
@@ -73,7 +74,7 @@ async getScheduler() -> IBaseScheduler
 
 Call the setters before creation. `compile()` configures the cache and may restore a valid snapshot. Run it as a separate statement. A restored snapshot supplies cached bootstrap registrations and settings. See [Paths and caching](paths-and-caching.md).
 
-`withRouting()` accepts route files for `api`, `web`, `console`, `ai`, and `websocket`, plus a health-check path. A route file is registered only if it meets the runtime's validation for that protocol. `withExceptionHandler()` and `withScheduler()` select classes. Their getters resolve the configured instances lazily through the container.
+`withRouting()` accepts route files for `api`, `web`, `console`, `ai`, and `websocket`, plus the health and documentation paths. `health=None` selects `/up`. The viewer and JSON are disabled by default (`docs=None`). Set the keyword-only `docs` to a nonempty static path such as `"/docs"` to enable both. Rebuild bootstrap and route caches and restart HTTP processes after changing either path. A route file is registered only if it meets the runtime's validation for that protocol. `withExceptionHandler()` and `withScheduler()` select classes. Their getters resolve the configured instances lazily through the container.
 
 `on()` registers callbacks for `Lifespan.STARTUP` or `Lifespan.SHUTDOWN`. Pass `Runtime.HTTP` or `Runtime.CLI` for one runtime, or keep `runtime=None` for shared callbacks. The enums use `"lifespan.startup"`, `"lifespan.shutdown"`, `"http"`, and `"cli"`. Register hooks in each process because they are stored outside the compiled bootstrap snapshot.
 

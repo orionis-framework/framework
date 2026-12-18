@@ -430,7 +430,7 @@ class KernelHTTP(IKernelHTTP):
             return
 
         # Build the route resolver from the loaded route definitions.
-        self.__routeResolve(
+        table = self.__routeResolve(
             route_loader=await self.__app.build(RouteLoader),
         )
         await self.__configureApiGuards()
@@ -446,6 +446,8 @@ class KernelHTTP(IKernelHTTP):
             DefaultResponses,
         )
         """Build the default response factory for common HTTP error responses."""
+        if isinstance(self.__default_responses, DefaultResponses):
+            self.__default_responses.bindRoutes(table)
 
         # Instantiate global middleware from the application HTTP configuration.
         self.__defaultMiddleware(
@@ -506,7 +508,7 @@ class KernelHTTP(IKernelHTTP):
     def __routeResolve(
         self,
         route_loader: IRouteLoader,
-    ) -> None:
+    ) -> dict:
         """
         Initialize route resolver with loaded routes.
 
@@ -520,16 +522,18 @@ class KernelHTTP(IKernelHTTP):
 
         Returns
         -------
-        None
-            Initialize route resolver with loaded routes.
+        dict
+            Same compiled table for dispatch and the built-in API reference.
         """
         # Build the resolver with compiled routes and a fixed hot-cache budget.
+        table = route_loader.load()
         self.__routes = RouteResolver(
-            routes=route_loader.load(),
+            routes=table,
             fallback=route_loader.fallback,
             hot_cache_size=512,
         )
         """Build the resolver with compiled routes and a fixed hot-cache budget."""
+        return table
 
     async def __preloadHandlers(self) -> None:
         """

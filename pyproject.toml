@@ -159,6 +159,7 @@ benchmark = [
 ]
 dev = [
     "coverage>=7.17.3",
+    "jsonschema>=4.25,<5",
     "ruff>=0.17.5",
     "setuptools>=84.2.1",
 ]

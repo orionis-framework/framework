@@ -44,10 +44,17 @@ Usa la fachada `Route` en los archivos de rutas de la aplicación. Una acción d
 ```text
 action(controller: type, handler: str) -> Self
 name(name: str) -> Self
+document(*, summary=None, description=None, tags=(), deprecated=None,
+         operation_id=None, visibility=None, parameters=(), body=None,
+         responses=None, security=None) -> Self
 public(*, enabled: bool = True) -> Self
 middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
+
+Si omites `docs` o usas `docs=None`, la [referencia integrada](openapi.md) queda desactivada. Con `app.withRouting(..., docs="/docs")`, `GET /docs` sirve HTML u OpenAPI 3.2.1 con `Accept: application/json`. La referencia lee los mismos metadatos de rutas que `openapi:export`.
+
+Para describir una operación, importa `BodySpec`, `MediaSpec`, `ParameterSpec` y `ResponseSpec` desde `orionis.http.openapi`.
 
 Los modificadores fluidos se aplican a una declaración de ruta. `public()` controla las capas de navegador o token que agrega el framework. Las políticas globales y el middleware agregado explícitamente siguen vigentes. Consulta [Middleware y seguridad](middleware-and-security.md).
 

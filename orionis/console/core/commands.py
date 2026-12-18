@@ -48,6 +48,7 @@ from orionis.console.commands.migrate.refresh import MigrateRefreshCommand
 from orionis.console.commands.migrate.reset import MigrateResetCommand
 from orionis.console.commands.migrate.rollback import MigrateRollbackCommand
 from orionis.console.commands.migrate.status import MigrateStatusCommand
+from orionis.console.commands.openapi.export import OpenApiExportCommand
 from orionis.console.commands.queue.clear import QueueClearCommand
 from orionis.console.commands.queue.failed import QueueFailedCommand
 from orionis.console.commands.queue.forget import QueueForgetCommand
@@ -145,6 +146,7 @@ def get_core_commands_mapping() -> tuple[type, ...]:
         MigrateResetCommand,
         MigrateRollbackCommand,
         MigrateStatusCommand,
+        OpenApiExportCommand,
         SeedCommand,
         ScheduleListCommand,
         ScheduleMigrateCommand,

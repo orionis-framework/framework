@@ -16,6 +16,7 @@ from orionis.http.routes.functions import (
     flatten_middleware,
     normalize_path,
     parse_action,
+    system_route_paths,
 )
 from orionis.http.routes.group import RouteGroup
 from orionis.http.routes.types import RouterExport, MiddlewareInput, RouteAction
@@ -65,16 +66,17 @@ class Router(IRouter):
         """Route definitions registered in this routing context."""
         self.__replaceable_routes: dict[str, FluentRoute] = {}
         """Previously registered routes eligible for replacement."""
+        self.__docs_route: FluentRoute | None = None
+        """Built-in documentation GET, subject to final application paths."""
         self.__current_kind: str = "web"
         """Current kind identifier: ``web``."""
         self.__defaultRoutes()
 
     def __defaultRoutes(self) -> None:
         """
-        Register default routes for common static paths.
+        Register default routes for built-in HTTP responses.
 
-        Registers GET handlers for favicon, robots.txt, and sitemap.xml
-        using the DefaultResponses class.
+        Existing system endpoints take precedence over documentation.
 
         Returns
         -------
@@ -85,7 +87,15 @@ class Router(IRouter):
         self.get("/favicon.ico", [DefaultResponses, "favicon"])
         self.get("/robots.txt", [DefaultResponses, "robotsTxt"])
         self.get("/sitemap.xml", [DefaultResponses, "sitemapXml"])
-        self.get(self.__app.routeHealthCheck, [DefaultResponses, "health"])
+        health, docs = system_route_paths(self.__app)
+        self.get(health, [DefaultResponses, "health"])
+        if (
+            docs is not None
+            and docs != health
+            and docs not in self._DEFAULT_PATHS
+            and not docs.startswith(DefaultResponses.ASSET_PREFIX)
+        ):
+            self.__docs_route = self.get(docs, [DefaultResponses, "docs"])
 
     def __addSingleRoute(
         self,
@@ -634,6 +644,15 @@ class Router(IRouter):
             If a registered route still has no action or view.
         """
         routes = [r.export() for r in self.__routes.values()]
+        # Group prefixes can move a user GET onto or away from the docs path.
+        docs = self.__docs_route
+        if docs is not None and any(
+            route["method"] == "GET"
+            and route["path"] == docs.path
+            and route["id"] != docs.id
+            for route in routes
+        ):
+            routes = [route for route in routes if route["id"] != docs.id]
         return {
             "routes": routes,
             "fallback": self.__fallback,

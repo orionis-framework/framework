@@ -6,6 +6,7 @@
 2. [Look up constraints and metadata](constraints-and-reference.md): public entry points, signatures, error codes and implementation map.
 3. [Apply rules](application-rules.md): the 39 bundled rules, custom predicates, file ownership, DNS and SQL checks.
 4. [Validate and handle errors](validation-and-errors.md): nested failures, response validation and an executable order example.
+5. [Document HTTP models](../../../http/docs/en/openapi.md) using encoded field names and reviewed examples.
 
 Python 3.14+ and `msgspec` are required. Pure validation needs no application
 bootstrap or separate schema configuration. Choose I/O rules deliberately:

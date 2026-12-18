@@ -65,6 +65,21 @@ class IDefaultResponses(ABC):
             FileResponse with sitemap.xml if found, otherwise Response with status 404.
         """
 
+    async def docs(self, request: Request) -> Response:
+        """Render the route reference for the current application.
+
+        Parameters
+        ----------
+        request : orionis.http.Request
+            Incoming request and its preferred representation.
+
+        Returns
+        -------
+        orionis.http.Response
+            Read-only HTML reference or the corresponding OpenAPI document.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:
         """

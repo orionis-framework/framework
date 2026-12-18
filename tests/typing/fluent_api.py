@@ -131,6 +131,10 @@ if TYPE_CHECKING:
         assert_type((await request.form()).files["photo"][0], UploadedFile)
         assert_type(Route.export()["routes"][0]["path"], str)
         assert_type(Route.get("/reports").authGuard("jwt"), FluentRoute)
+        assert_type(
+            Route.get("/reports").document(visibility="public", security=()),
+            FluentRoute,
+        )
         tokens = await app.make(IJwtTokenService)
         assert_type(await tokens.issue(abilities=("reports.read",)), JwtTokenPair)
         assert_type((await Reactor.info())[0]["signature"], str)

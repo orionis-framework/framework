@@ -1,5 +1,7 @@
 # Leer peticiones y validar entradas
 
+El [contrato OpenAPI](openapi.md) detecta esquemas inyectados. Declara los parámetros leídos manualmente con `ParameterSpec`.
+
 Anota un parámetro con `Request` para recibir la petición actual en un manejador de ruta. Propiedades como `method`, `path`, `scheme`, `url`, `baseUrl`, `headers`, `queryParams`, `cookies`, `ip`, `port` y `state` son síncronas. Usa `routeParam(name)` para consultar un parámetro de la ruta que coincidió. Los nombres de las cabeceras se comparan sin distinguir mayúsculas. `headers.getAll(name)` y `queryParams.getAll(name)` conservan los valores repetidos en orden. El guard de la aplicación debe verificar la cabecera de autorización o el valor de `bearerToken`. [Autenticación](../../../auth/docs/es/README.md)
 
 ## Elegir cómo leer el cuerpo

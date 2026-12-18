@@ -6,6 +6,7 @@
 2. [Consultar restricciones y metadatos](constraints-and-reference.md): puntos de entrada, firmas, códigos de error y mapa de implementación.
 3. [Aplicar reglas](application-rules.md): las 39 reglas incluidas, predicados propios, propiedad de archivos y consultas DNS o SQL.
 4. [Validar y manejar errores](validation-and-errors.md): fallos anidados, validación de respuestas y un ejemplo ejecutable de pedido.
+5. [Documentar modelos HTTP](../../../http/docs/es/openapi.md) con nombres codificados y ejemplos revisados.
 
 Se requieren Python 3.14+ y `msgspec`. La validación pura no necesita iniciar
 una aplicación ni configurar el módulo. Elige deliberadamente las reglas

@@ -108,6 +108,7 @@ class DefaultResponses(IDefaultResponses):
         "__engine",
         "__memory_cache",
         "__page_settings",
+        "__reference",
     )
     """Declare the instance attribute slots reserved by this class."""
 
@@ -126,7 +127,8 @@ class DefaultResponses(IDefaultResponses):
     }
     """No cache headers definitions used by ``DefaultResponses``."""
 
-    # Only these package-owned files can be served through the reserved URL.
+    OPENAPI_PATH: str = "/openapi.json"
+    """Fixed schema endpoint reserved when the documentation routes are enabled."""
     ASSET_PREFIX: str = "/_orionis/assets/"
     """Only these package-owned files can be served through the reserved URL."""
     _ASSET_BASE: str = ASSET_PREFIX.rstrip("/")
@@ -142,6 +144,10 @@ class DefaultResponses(IDefaultResponses):
         for name, content_type in (
             ("default.css", "text/css; charset=utf-8"),
             ("default.js", "text/javascript; charset=utf-8"),
+            ("openapi.css", "text/css; charset=utf-8"),
+            ("openapi.js", "text/javascript; charset=utf-8"),
+            ("swagger-ui/swagger-ui.css", "text/css; charset=utf-8"),
+            ("swagger-ui/swagger-ui-bundle.js", "text/javascript; charset=utf-8"),
             (_FAVICON_NAME, "image/x-icon"),
             ("fonts/orbitron.ttf", _FONT_CONTENT_TYPE),
             ("fonts/share-tech-mono.ttf", _FONT_CONTENT_TYPE),
@@ -268,6 +274,8 @@ class DefaultResponses(IDefaultResponses):
         """Initialize storage for asset paths and rendered page bodies."""
         self.__asset_paths: dict[str, Path] = {}
         """Resolved paths of assets used by the default response templates."""
+        self.__reference = None
+        """Lazy API reference isolated from other applications and workers."""
 
     def __getitem__(self, key: str) -> object | None:
         """
@@ -489,6 +497,54 @@ class DefaultResponses(IDefaultResponses):
                 ),
             )
             return None
+
+    def bindRoutes(self, table: dict) -> None:
+        """Bind the active schema endpoint without generating its document.
+
+        Parameters
+        ----------
+        table : dict
+            Exact route table used by this application for HTTP dispatch.
+
+        Returns
+        -------
+        None
+            Reset previously generated representations on a new boot.
+        """
+        self.__reference = None
+        route = table.get("GET", {}).get("static", {}).get(self.OPENAPI_PATH)
+        if route is None or route.action.get("module") != __name__ or (
+            route.action.get("class") != DefaultResponses.__name__
+            or route.action.get("method") != "openapi"
+        ):
+            return
+        from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415
+
+        self.__reference = RouteReference(self.__app, table)
+
+    async def docs(self) -> HTMLResponse:
+        """Load the bundled Swagger UI without serializing the contract.
+
+        Returns
+        -------
+        orionis.http.HTMLResponse
+            Interactive API documentation for the current application.
+        """
+        from orionis.http.openapi.reference import swagger_ui  # noqa: PLC0415
+
+        return swagger_ui(self.__app)
+
+    async def openapi(self) -> Response:
+        """Serve the OpenAPI document for the active HTTP route inventory.
+
+        Returns
+        -------
+        orionis.http.Response
+            The selected contract as JSON or a sanitized error response.
+        """
+        if self.__reference is None:
+            return Response(content=b"", status_code=404)
+        return await self.__reference.response()
 
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:
         """

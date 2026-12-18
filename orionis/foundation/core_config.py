@@ -65,6 +65,11 @@ _CONFIG_ENTITIES: tuple[tuple[str, str, str], ...] = (
         "McpConfig",
     ),
     (
+        "openapi",
+        "orionis.foundation.config.openapi.entities.openapi",
+        "OpenAPIConfig",
+    ),
+    (
         "queue",
         "orionis.foundation.config.queue.entities.queue",
         "Queue",

@@ -57,6 +57,7 @@ Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registr
 | `withRouting(console=…)` | Archivos de rutas de consola. |
 | `withRouting(ai=…)` | Declaraciones MCP que carga su proveedor de arranque inmediato. |
 | `withRouting(health=…)` | Ruta de comprobación de salud. El valor predeterminado es `/up`. |
+| `withRouting(docs=…)` | Ruta de la [referencia HTTP](../../../http/docs/es/openapi.md). Desactivada por defecto (`docs=None`). Usa `docs="/docs"` o una ruta personalizada para activarla. |
 
 Cada argumento de archivos acepta una ruta, una lista de rutas o `None`. Escribe las rutas relativas desde la raíz de la aplicación. Los archivos con contenido deben importar desde `orionis.support.facades`. Los archivos deben existir para el arranque ordinario. Un nuevo registro de rutas reemplaza la configuración guardada de todos los contextos. Mantén la selección de archivos relacionados en una sola llamada. Consulta el [enrutamiento HTTP](../../../http/docs/es/routing.md), la [consola](../../../console/docs/es/README.md) y los [transportes MCP](../../../mcp/docs/es/transports-and-configuration.md).
 

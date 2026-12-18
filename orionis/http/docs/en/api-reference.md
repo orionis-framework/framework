@@ -44,10 +44,17 @@ Use the `Route` facade in the application's route files. A controller action can
 ```text
 action(controller: type, handler: str) -> Self
 name(name: str) -> Self
+document(*, summary=None, description=None, tags=(), deprecated=None,
+         operation_id=None, visibility=None, parameters=(), body=None,
+         responses=None, security=None) -> Self
 public(*, enabled: bool = True) -> Self
 middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
+
+With `app.withRouting(..., docs="/docs")`, `GET /docs` opens Swagger UI and `GET /openapi.json` returns the OpenAPI contract (3.2.1 by default or 3.1.0 via `config/openapi.py`). Omitting `docs` or setting it to `None` disables both routes. See [interactive API documentation](openapi.md).
+
+To describe an operation, import `BodySpec`, `MediaSpec`, `ParameterSpec` and `ResponseSpec` from `orionis.http.openapi`.
 
 Fluent modifiers apply to a route declaration. `public()` controls the framework's default browser or token layers. Global policies and explicitly attached middleware still apply. See [Middleware and security](middleware-and-security.md).
 

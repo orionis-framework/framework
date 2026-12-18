@@ -16,6 +16,7 @@ from orionis.foundation.config import (
     http_client,
     logging,
     mail,
+    openapi,
     queue,
     session,
     testing,
@@ -27,6 +28,8 @@ class AppOptions(TypedDict, total=False, extra_items=object):
 
     name: str
     """The name of the application."""
+    version: str
+    """Public application version used in the OpenAPI contract."""
     env: str | app.Environments
     """Deployment environment reported by the application."""
     debug: bool
@@ -152,6 +155,15 @@ class FilesystemsOptions(TypedDict, total=False, extra_items=object):
     """Name of the filesystem disk used by default."""
     disks: filesystems.Disks | dict[str, Any]
     """A collection of available filesystem disks."""
+
+
+class OpenAPIOptions(TypedDict, total=False):
+    """Describe OpenAPI configuration accepted before application creation."""
+
+    spec_version: Literal["3.1.0", "3.2.1"]
+    """Specification revision used to publish the contract."""
+    info: openapi.Info | dict[str, object]
+    """Public metadata accompanying the application name and version."""
 
 
 class HttpClientOptions(TypedDict, total=False):
@@ -467,7 +479,7 @@ class PathsOptions(TypedDict, total=False):
 
 
 class RoutingPaths(TypedDict, total=False):
-    """Copies of configured route files and the optional health endpoint."""
+    """Copies of configured route files and built-in HTTP endpoint settings."""
 
     api: list[Path]
     """Files that declare HTTP API routes."""
@@ -481,3 +493,5 @@ class RoutingPaths(TypedDict, total=False):
     """Files that declare WebSocket routes."""
     health: str | None
     """Configured path of the HTTP health-check endpoint."""
+    docs: str | None
+    """Explicit documentation path. The built-in route is disabled by default."""

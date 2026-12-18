@@ -2,6 +2,12 @@
 
 The router registers GET handlers for `/favicon.ico`, `/robots.txt`, `/sitemap.xml` and the application's health path. `DefaultResponses` renders pages through `IViewEngine` and serves an allowlist of packaged page assets.
 
+## Browsing the HTTP reference
+
+With `app.withRouting(..., docs="/docs")`, `GET /docs` opens Swagger UI and `GET /openapi.json` returns the OpenAPI contract (3.2.1 by default or 3.1.0 via `config/openapi.py`). Omitting `docs` or setting it to `None` disables both routes. See [interactive API documentation](openapi.md). Middleware and maintenance mode apply to both routes.
+
+The viewer shares the default response styles and font. It loads your site's favicon from `/favicon.ico` (ICO, SVG or PNG). To serve the reference at another path, use `docs="/reference"` in your existing `withRouting()` call. A GET registered by your application at that path takes precedence. Refresh the bootstrap and route caches and restart HTTP processes after changes.
+
 ## Checking application state
 
 The health path defaults to `/up` and can be changed with `app.withRouting(health=...)`. The maintenance check lets this route continue through the HTTP pipeline. It returns 200 during normal operation and 503 during maintenance. `Accept: application/json` selects a JSON object with a `message` field, obtained from the current maintenance state. Otherwise the service renders HTML. To include dependency checks, supply an application endpoint that checks those dependencies. [Application routing](../../../foundation/docs/en/README.md)

@@ -4,6 +4,7 @@
 
 import base64
 from dataclasses import dataclass, field
+from typing import ClassVar
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from orionis.environment import Env
 from orionis.foundation.config.app.enums import Cipher, Environments
@@ -25,6 +26,8 @@ class App(BaseEntity):
     ----------
     name : str, optional
         The name of the application. Default is 'Orionis Application'.
+    version : str, optional
+        Public application version used in the OpenAPI contract. Default is '1.0.0'.
     env : str | orionis.foundation.config.app.Environments, optional
         The environment in which the application is running. Default is
         'DEVELOPMENT'.
@@ -47,12 +50,23 @@ class App(BaseEntity):
         Whether maintenance mode is enabled. Default is False.
     """
 
+    DEFAULT_VERSION: ClassVar[str] = "1.0.0"
+    """Initial application version, independent of the framework release."""
+
     name: str = field(
         default_factory=lambda: Env.get("APP_NAME", "Orionis Application"),
         metadata={
             "description": "The name of the application. Defaults to "
             "'Orionis Application'.",
             "default": "Orionis Application",
+        },
+    )
+
+    version: str = field(
+        default_factory=lambda: Env.get("APP_VERSION", App.DEFAULT_VERSION),
+        metadata={
+            "description": "Public version of the application.",
+            "default": DEFAULT_VERSION,
         },
     )
 
@@ -148,7 +162,9 @@ class App(BaseEntity):
         super().__post_init__()
 
         # Validate scalar options before normalizing enum-backed values.
-        for name in ("name", "timezone", "locale", "fallback_locale", "language_path"):
+        for name in (
+            "name", "version", "timezone", "locale", "fallback_locale", "language_path",
+        ):
             validate_string(getattr(self, name), name)
         validate_boolean(self.debug, "debug")
         validate_boolean(self.maintenance, "maintenance")

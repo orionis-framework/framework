@@ -1,5 +1,7 @@
 # Routes, parameters and groups
 
+The [HTTP reference](openapi.md) is disabled by default. Enable it with `docs="/docs"` or a custom static path in `withRouting()`. Use `.document()` to complete an operation's contract or set its visibility. Contract visibility is independent of `.public()`.
+
 Declare routes in the files registered by `Application.withRouting(web=..., api=..., websocket=...)`. Each argument accepts one path or a list of paths relative to the application root. The router provider binds the application router and pins the `Route` facade at boot. The route loader imports web files first, then API files, then the files configured for WebSockets. The selected file category establishes the middleware profile. A WebSocket file uses the web profile for its connection routes.
 
 ## A small API
@@ -62,7 +64,7 @@ Route.get("/private/products/{product_id:int}", show_product).middleware(
 
 ## Dispatch, fallback and caching
 
-The compiler rejects duplicate static routes for a method, conflicting names and dynamic patterns with the same structure for a method. Static paths use direct lookup. Dynamic patterns are ordered by specificity. The default GET registrations for `/favicon.ico`, `/robots.txt` and `/sitemap.xml` are replaceable at the same paths.
+The compiler rejects duplicate static routes for a method, conflicting names and dynamic patterns with the same structure for a method. Static paths use direct lookup. Dynamic patterns are ordered by specificity. The default GET registrations for `/favicon.ico`, `/robots.txt` and `/sitemap.xml` are replaceable at the same paths. An application GET at `app.routeDocs` or `/openapi.json` disables both built-in documentation routes.
 
 GET supplies HEAD automatically. Ordinary OPTIONS returns HTTP `200` and lists available methods in `Allow`, including HEAD for GET and OPTIONS for a recognized path. Introspection requires path converters to succeed. When QUERY is available, the response includes `Accept-Query: application/json, application/x-www-form-urlencoded`. For an unmatched path, `Allow` is empty or lists `GET, HEAD, OPTIONS` if a fallback exists. CORS preflight follows the separate policy described in [middleware and security](middleware-and-security.md).
 

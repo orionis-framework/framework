@@ -105,6 +105,18 @@ class IApplication(IContainer, ABC):
         """
 
     @property
+    def routeDocs(self: Self) -> str | None:
+        """
+        Return the configured public API documentation path.
+
+        Returns
+        -------
+        str | None
+            The explicitly configured path or ``None`` when disabled.
+        """
+        return None
+
+    @property
     @abstractmethod
     def entryPoint(self: Self) -> str | None:
         """
@@ -315,9 +327,10 @@ class IApplication(IContainer, ABC):
         ai: str | list[str] | None = None,
         *,
         websocket: str | list[str] | None = None,
+        docs: str | None = None,
     ) -> Self:
         """
-        Configure route files and the health-check path for each protocol.
+        Configure route files and the built-in HTTP endpoints.
 
         Parameters
         ----------
@@ -333,6 +346,9 @@ class IApplication(IContainer, ABC):
             MCP registration files loaded before HTTP or CLI startup.
         websocket : str | list[str] | None, optional
             WebSocket and Hub route files using the web middleware profile.
+        docs : str | None, optional
+            Static path for public API documentation, such as ``"/docs"``.
+            Omit this option or pass ``None`` to keep the route disabled.
 
         Returns
         -------
@@ -343,6 +359,8 @@ class IApplication(IContainer, ABC):
         ------
         TypeError
             If an argument has an invalid type or a route file lacks valid imports.
+        ValueError
+            If the documentation path is empty or is not a static route.
         FileNotFoundError
             If a route file is missing outside an active recovery context.
         RuntimeError
@@ -568,6 +586,31 @@ class IApplication(IContainer, ABC):
         ----------
         **http_client_config : object
             Field values for the outbound HTTP client configuration section.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+
+    @abstractmethod
+    def withConfigOpenAPI(
+        self: Self,
+        **openapi_config: Unpack[options.OpenAPIOptions],
+    ) -> Self:
+        """
+        Set OpenAPI defaults before configuration discovery.
+
+        Parameters
+        ----------
+        **openapi_config : object
+            Specification version and optional public information. The application
+            supplies the title and version. Enable the routes with ``withRouting``.
 
         Returns
         -------
@@ -969,7 +1012,7 @@ class IApplication(IContainer, ABC):
         list[pathlib.Path] | dict | None
             Copied route list, full mutable routing dictionary, or ``None`` for
             an unsupported or unconfigured type. The full dictionary may also
-            contain the health-check setting.
+            contain the health-check and documentation settings.
 
         Raises
         ------

@@ -49,6 +49,7 @@ ExportedRoute = TypedDict(
         "kind": str,
         "public": bool,
         "auth_guard": NotRequired[str | None],
+        "documentation": NotRequired[dict[str, object] | None],
     },
 )
 """Describe an HTTP or WebSocket route and its optional API guard override."""

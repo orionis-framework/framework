@@ -3,9 +3,14 @@
 """Provide mcp server operations through ``compile_schema``, ``convert_payload``."""
 
 from collections.abc import Mapping
-from typing import Annotated, cast, get_args, get_origin
+from typing import cast
 import msgspec
 from orionis.schemas.coercion import _coerce_value, _requires_preparation
+from orionis.schemas.json_schema import (
+    schema_additions,
+    validate_schema_additions,
+    walk_annotations,
+)
 from orionis.schemas.rules_executor import (
     _SchemaPlan,
     _schema_plans,
@@ -32,22 +37,6 @@ def compile_conversion(annotation: object) -> _ConversionPlan:
     return _requires_preparation(annotation), _schema_plans(annotation)
 
 
-_META_FIELDS = (
-    "gt",
-    "ge",
-    "lt",
-    "le",
-    "multiple_of",
-    "pattern",
-    "min_length",
-    "max_length",
-    "tz",
-    "title",
-    "description",
-    "examples",
-    "extra",
-)
-"""Meta fields definitions used by ``schemas``."""
 _ANNOTATION_KEYS = frozenset(
     {
         "title",
@@ -88,108 +77,6 @@ def _schema_hook(annotation: type) -> dict[str, object]:
     raise TypeError(message)
 
 
-def _check_metadata(annotation: object) -> None:
-    """
-    Reject extra schema validation rules the native validator cannot enforce.
-
-    Parameters
-    ----------
-    annotation : object
-        Native type annotation to inspect or validate.
-
-    Returns
-    -------
-    None
-        Complete the documented operation without returning a value.
-    """
-    args = get_args(annotation)
-    if get_origin(annotation) is not Annotated:
-        return
-    clean: list[object] = [args[0]]
-    additions: list[dict[str, object]] = []
-    for item in args[1:]:
-        if not isinstance(item, msgspec.Meta):
-            clean.append(item)
-            continue
-        fields = {
-            name: value
-            for name in _META_FIELDS
-            if (value := getattr(item, name, None)) is not None
-        }
-        clean.append(msgspec.Meta(**fields))
-        if item.extra_json_schema:
-            additions.append(item.extra_json_schema)
-    native = msgspec.json.schema(Annotated[tuple(clean)], schema_hook=_schema_hook)
-    _validate_schema_additions(native, additions)
-
-
-def _validate_schema_additions(
-    native: dict[str, object],
-    additions: list[dict[str, object]],
-) -> None:
-    """
-    Require additional schema keywords to match native validation behavior.
-
-    Parameters
-    ----------
-    native : dict[str, object]
-        JSON Schema generated from native type constraints.
-    additions : list[dict[str, object]]
-        Additional keywords declared by the application.
-
-    Returns
-    -------
-    None
-        Every validation keyword matches a native constraint.
-
-    Raises
-    ------
-    ValueError
-        If an additional keyword advertises an unenforced constraint.
-    """
-    for extra in additions:
-        for key, value in extra.items():
-            if key in _ANNOTATION_KEYS:
-                continue
-            if key == "$schema" and value == _DIALECT:
-                continue
-            if key not in native or native[key] != value:
-                message = (
-                    f"ExtraJsonSchema keyword {key!r} is not enforced "
-                    "by the declared native type."
-                )
-                raise ValueError(message)
-
-
-def _check_type(annotation: object, visited: set[object]) -> None:
-    """
-    Inspect metadata across nested fields and recursive type declarations.
-
-    Parameters
-    ----------
-    annotation : object
-        Native type annotation to inspect or validate.
-    visited : set[object]
-        Value supplied for ``visited``.
-
-    Returns
-    -------
-    None
-        Complete the documented operation without returning a value.
-    """
-    _check_metadata(annotation)
-    if isinstance(annotation, type) and issubclass(annotation, msgspec.Struct):
-        if annotation in visited:
-            return
-        visited.add(annotation)
-        for item in msgspec.structs.fields(annotation):
-            _check_type(item.type, visited)
-    else:
-        for item in get_args(annotation):
-            if not isinstance(item, msgspec.Meta):
-                _check_type(item, visited)
-
-
 def compile_schema(
     annotation: object,
     *,
@@ -210,7 +97,13 @@ def compile_schema(
     dict[str, object]
         Result of the operation described above.
     """
-    _check_type(annotation, set())
+    for item in walk_annotations((annotation,)):
+        clean, additions = schema_additions(item)
+        if additions:
+            native = msgspec.json.schema(clean, schema_hook=_schema_hook)
+            validate_schema_additions(
+                native, additions, _ANNOTATION_KEYS, dialect=_DIALECT,
+            )
     schema = msgspec.json.schema(annotation, schema_hook=_schema_hook)
     if input_schema:
         if not isinstance(annotation, type) or not issubclass(

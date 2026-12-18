@@ -1,5 +1,7 @@
 # Respuestas, cookies y descargas
 
+Describe el estado, el medio y las cabeceras de respuestas construidas con [ResponseSpec](openapi.md).
+
 Importa `response` desde `orionis.http`. La fábrica compartida crea una respuesta independiente en cada llamada. Devuélvela desde un controlador y deja que el adaptador ASGI o RSGI se encargue de la entrega.
 
 ## Elegir una respuesta

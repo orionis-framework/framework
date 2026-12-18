@@ -108,6 +108,13 @@ the local `orionis.sh` wrapper can run its `--docs` option to invoke the same
 builder. The GitHub Pages workflow validates the checked-in site before
 deploying it from the `1.x` branch. See `.github/workflows/pages.yml`.
 
+The [HTTP reference](../http/docs/en/openapi.md) is optional. Check
+`docs=None`, the configured Swagger UI path and `/openapi.json` together.
+Test visibility, middleware, maintenance, application overrides and warm
+route caches. Run `uv run orionis tests --start-dir=tests/http/openapi`.
+Check rendered operations and requests in a browser. The contract tests
+use pinned OpenAPI schemas from the development test fixtures.
+
 When a public API, command or convention changes, update the affected
 component's English and Spanish topics and any affected instructions in its
 `llms.txt`. Use these guides for reading order and cross-component decisions.

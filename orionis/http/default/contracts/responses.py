@@ -65,6 +65,26 @@ class IDefaultResponses(ABC):
             FileResponse with sitemap.xml if found, otherwise Response with status 404.
         """
 
+    async def docs(self) -> HTMLResponse:
+        """Load the bundled Swagger UI without serializing the contract.
+
+        Returns
+        -------
+        orionis.http.HTMLResponse
+            Interactive API documentation for the current application.
+        """
+        raise NotImplementedError
+
+    async def openapi(self) -> Response:
+        """Serve the OpenAPI document for the active HTTP route inventory.
+
+        Returns
+        -------
+        orionis.http.Response
+            The selected contract as JSON or a sanitized error response.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:
         """

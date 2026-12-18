@@ -87,6 +87,12 @@ scope and keep them out of process-wide singletons. See
   [Jobs and dispatch](../queues/docs/en/jobs-and-dispatch.md) and the core
   generator stub `orionis/console/templates/job.stub`.
 
+Enable [Swagger UI](../http/docs/en/openapi.md) by adding `docs="/docs"`
+to the existing `withRouting()` call. The page requests `/openapi.json`
+from the application. Omit `docs` to disable both endpoints. Review
+visibility and protect access to both routes. Interactive submissions use
+the application's actual middleware and may change data.
+
 ## Verify in the consuming project
 
 Run the affected checks in the project's own environment. Run application-aware

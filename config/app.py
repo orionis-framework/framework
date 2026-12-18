@@ -8,11 +8,20 @@ class BootstrapApp(App):
 
     # ----------------------------------------------------------------------------------
     # name : str, optional
-    # --- The name of the application. Defaults to the value of the 'APP_NAME'
-    # --- environment variable or 'Orionis Application'.
+    # --- Application name and OpenAPI info.title. Defaults to the value of the
+    # --- 'APP_NAME' environment variable or 'Orionis Application'.
     # ----------------------------------------------------------------------------------
     name: str = field(
         default_factory=lambda: Env.get("APP_NAME", "Orionis Application"),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # version : str, optional
+    # --- Application version and OpenAPI info.version. Defaults to the value of the
+    # --- 'APP_VERSION' environment variable or '1.0.0'.
+    # ----------------------------------------------------------------------------------
+    version: str = field(
+        default_factory=lambda: Env.get("APP_VERSION", App.DEFAULT_VERSION),
     )
 
     # ----------------------------------------------------------------------------------

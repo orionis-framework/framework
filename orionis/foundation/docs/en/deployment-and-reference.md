@@ -34,6 +34,8 @@ The HTTP server owns startup and shutdown. Give it time to stop accepting work a
 
 The built-in health path defaults to `/up` and can be set with `withRouting(health=...)`. The built-in response reports 200 outside maintenance and 503 in maintenance. Use a probe that matches the configured path and add a dedicated check if readiness depends on a downstream service. `orionis down` and `orionis up` change the framework maintenance marker. A corrupt or unreadable marker is treated as maintenance. [Default health response](../../../http/default/responses.py) · [Maintenance commands](../../../console/docs/en/built-in-commands.md)
 
+The [HTTP reference](../../../http/docs/en/openapi.md) is disabled by default. If you enable it with `docs="/docs"` or another path in `withRouting()`, review access before exposing a server. Development with debug enabled shows an internal inventory. Other configurations show only explicitly public operations. Restrict access to both HTML and JSON or set `docs=None` in `withRouting()` to disable the built-in route. After enabling, moving or disabling it, refresh bootstrap and route caches and restart every HTTP process.
+
 Run long-lived queue and scheduler commands as separate supervised processes when the application uses them. `orionis queue:work` consumes jobs from the selected queue connection and `orionis schedule:work` runs scheduled tasks. Configure their stores before starting them. MCP servers over STDIO use `orionis mcp:start NAME`. Protocol messages go to stdout. [Queue workers](../../../queues/docs/en/workers-and-failures.md) · [Task scheduling](../../../console/docs/en/task-scheduling.md) · [MCP transports](../../../mcp/docs/en/transports-and-configuration.md)
 
 ## Diagnose runtime problems

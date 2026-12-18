@@ -1,5 +1,7 @@
 # Rutas, parámetros y grupos
 
+La [referencia HTTP](openapi.md) está desactivada por defecto. Actívala con `docs="/docs"` o una ruta fija personalizada en `withRouting()`. Usa `.document()` para completar el contrato de una operación o fijar su visibilidad. La visibilidad del contrato es independiente de `.public()`.
+
 Declara las rutas en los archivos registrados por `Application.withRouting(web=..., api=..., websocket=...)`. Cada argumento acepta un path o una lista de paths relativos a la raíz de la aplicación. El proveedor vincula el router de la aplicación y fija la fachada `Route` durante el arranque. El cargador importa primero los archivos web, después los de API y por último los configurados para WebSockets. La categoría del archivo determina el perfil de middleware. Los archivos de WebSockets usan el perfil web para sus rutas de conexión.
 
 ## Una pequeña API
@@ -62,7 +64,7 @@ Route.get("/private/products/{product_id:int}", show_product).middleware(
 
 ## Despacho, fallback y caché
 
-El compilador rechaza rutas estáticas duplicadas para un método, nombres en conflicto y patrones dinámicos con la misma estructura para un método. Las rutas estáticas usan búsqueda directa. Los patrones dinámicos se ordenan por especificidad. Los GET predeterminados de `/favicon.ico`, `/robots.txt` y `/sitemap.xml` se pueden reemplazar en los mismos paths.
+El compilador rechaza rutas estáticas duplicadas para un método, nombres en conflicto y patrones dinámicos con la misma estructura para un método. Las rutas estáticas usan búsqueda directa. Los patrones dinámicos se ordenan por especificidad. Los GET predeterminados de `/favicon.ico`, `/robots.txt` y `/sitemap.xml` se pueden reemplazar en los mismos paths. Un GET de la aplicación en `app.routeDocs` o `/openapi.json` desactiva las dos rutas de documentación integradas.
 
 GET habilita HEAD automáticamente. Un OPTIONS ordinario devuelve HTTP `200` y enumera los métodos disponibles en `Allow`, incluidos HEAD para GET y OPTIONS para un path reconocido. La introspección requiere que los convertidores del path tengan éxito. Si QUERY está disponible, la respuesta incluye `Accept-Query: application/json, application/x-www-form-urlencoded`. Si el path no coincide con una ruta, `Allow` queda vacío o muestra `GET, HEAD, OPTIONS` cuando existe un fallback. Las solicitudes previas CORS siguen la política de [middleware y seguridad](middleware-and-security.md).
 

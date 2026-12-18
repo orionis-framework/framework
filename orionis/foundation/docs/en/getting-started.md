@@ -57,6 +57,7 @@ From the project's root, read `bootstrap/app.py` before changing its registratio
 | `withRouting(console=…)` | Console route files. |
 | `withRouting(ai=…)` | MCP declarations loaded by the eager MCP provider. |
 | `withRouting(health=…)` | Health-check path, with `/up` as the default. |
+| `withRouting(docs=…)` | Path of the [HTTP reference](../../../http/docs/en/openapi.md). Disabled by default (`docs=None`). Set `docs="/docs"` or a custom path to enable it. |
 
 Each route-file argument accepts one path, a list of paths, or `None`. Put relative paths under the application root. Nonempty files must import from `orionis.support.facades`. Files intended for an ordinary startup must exist. Replacing a routing registration replaces the stored configuration for all contexts. Keep related file choices in one call. See [HTTP routing](../../../http/docs/en/routing.md), [console](../../../console/docs/en/README.md), and [MCP transports](../../../mcp/docs/en/transports-and-configuration.md).
 

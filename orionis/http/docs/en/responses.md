@@ -1,5 +1,7 @@
 # Responses, cookies and downloads
 
+Describe the status, media and headers of constructed responses with [ResponseSpec](openapi.md).
+
 Import `response` from `orionis.http`. The shared factory creates a separate response on each call. Return it from a controller and let the ASGI or RSGI adapter handle delivery.
 
 ## Choosing a response

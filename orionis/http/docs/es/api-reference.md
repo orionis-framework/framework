@@ -44,10 +44,17 @@ Usa la fachada `Route` en los archivos de rutas de la aplicación. Una acción d
 ```text
 action(controller: type, handler: str) -> Self
 name(name: str) -> Self
+document(*, summary=None, description=None, tags=(), deprecated=None,
+         operation_id=None, visibility=None, parameters=(), body=None,
+         responses=None, security=None) -> Self
 public(*, enabled: bool = True) -> Self
 middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
+
+Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI (3.2.1 por defecto o 3.1.0 según `config/openapi.py`). Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md).
+
+Para describir una operación, importa `BodySpec`, `MediaSpec`, `ParameterSpec` y `ResponseSpec` desde `orionis.http.openapi`.
 
 Los modificadores fluidos se aplican a una declaración de ruta. `public()` controla las capas de navegador o token que agrega el framework. Las políticas globales y el middleware agregado explícitamente siguen vigentes. Consulta [Middleware y seguridad](middleware-and-security.md).
 

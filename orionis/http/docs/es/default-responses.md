@@ -2,6 +2,12 @@
 
 El enrutador registra manejadores GET para `/favicon.ico`, `/robots.txt`, `/sitemap.xml` y la ruta de salud de la aplicación. `DefaultResponses` renderiza las páginas mediante `IViewEngine` y sirve una lista cerrada de recursos incluidos para esas páginas.
 
+## Consultar la referencia HTTP
+
+Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI (3.2.1 por defecto o 3.1.0 según `config/openapi.py`). Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md). Ambas rutas pasan por el middleware y respetan el modo de mantenimiento.
+
+El visor comparte los estilos y la fuente de las respuestas predeterminadas. Carga el favicon del sitio desde `/favicon.ico` (ICO, SVG o PNG). Para servir la referencia en otra ruta, usa `docs="/reference"` en la llamada existente a `withRouting()`. Un GET registrado por tu aplicación en esa ruta tiene prioridad. Después de los cambios, renueva las cachés de arranque y de rutas y reinicia los procesos HTTP.
+
 ## Consultar el estado de la aplicación
 
 La ruta de salud usa `/up` de forma predeterminada y se puede cambiar con `app.withRouting(health=...)`. La comprobación de mantenimiento permite que esta ruta continúe por el flujo HTTP. Devuelve 200 durante el funcionamiento normal y 503 durante el mantenimiento. `Accept: application/json` selecciona un objeto JSON con un campo `message` derivado del estado actual de mantenimiento. Para el resto de peticiones, el servicio renderiza HTML. Para incluir verificaciones de dependencias, proporciona un endpoint de aplicación que las compruebe. [Enrutamiento de la aplicación](../../../foundation/docs/es/README.md)

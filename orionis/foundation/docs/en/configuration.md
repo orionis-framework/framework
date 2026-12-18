@@ -17,6 +17,7 @@ Use the [core configuration registry](../../core_config.py) for the complete lis
 | Sections | Responsibility |
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identity, environment, keys, guards, sessions, and password hashing. |
+| `openapi` | Contract version and public API information. See [`withConfigOpenAPI()`](../../../http/docs/en/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Inbound HTTP policy, outbound clients, protocol settings, and realtime limits. |
 | `database`, `cache`, `queue`, `scheduler` | Persistence, cache stores, workers, and scheduled state. |
 | `filesystems`, `mail`, `logging`, `view`, `testing` | Storage, delivery, logs, templates, and test execution. |
@@ -62,6 +63,7 @@ assert app.config("payments.receipt_limit") == 100
 ## Application environment, time, and credentials
 
 - `APP_ENV` normalizes to `development`, `testing`, or `production` through the native `App` entity. `APP_DEBUG` supplies a separate boolean, which defaults to `True`. See the stock [application configuration](../../../../config/app.py) and [App entity](../../config/app/entities/app.py).
+- `APP_VERSION` sets the public application version and defaults to `"1.0.0"`. Use a nonempty string such as `APP_VERSION="2.1.0-rc.1"`. To keep a numeric-looking version as text, use `APP_VERSION="str:2.1"`. OpenAPI always uses `app.name` and `app.version` for its title and version. `OPENAPI_SPEC_VERSION` selects the specification version (default `3.2.1`).
 - `app.timezone` accepts a valid IANA zone and defaults to `UTC`. Foundation applies it to `DateTime` and the process before initial provider registration. At startup, `app.locale` configures the date locale, `LC_ALL`, and `LANG`. A keyed timezone update takes effect immediately and an invalid value raises `ValueError` before storing it. When a caller edits the live mapping directly, `DateTime` picks up the zone on its next access. Reset reapplies the bootstrap timezone.
 - The native application entity accepts `AES-256-GCM` by default and `AES-128-GCM` as an alternative. The normalized key is exactly 32 or 16 bytes respectively. A missing key generates and persists a new `APP_KEY`. CBC is rejected before key generation. Coordinate key or cipher changes with migration of existing ciphertext. See [encryption configuration](../../../encrypter/docs/en/README.md).
 - Argon2 configuration bounds memory and time costs at `2**32 - 1`, parallelism at `2**24 - 1`, and requires at least 8 KiB per lane. These checks validate inputs only. See [hashing](../../../hashing/docs/en/README.md).

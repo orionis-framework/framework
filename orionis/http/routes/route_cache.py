@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+from copy import deepcopy
 from pkgutil import resolve_name
 from orionis.http.routes.contracts.route_cache import IRouteCache
 from orionis.http.routes.entities.compiled_route import CompiledRoute
@@ -14,8 +15,8 @@ from orionis.http.routes.route_compiler import RouteCompiler
 class RouteCache(IRouteCache):
     """Read and write compiled routing metadata for application startup."""
 
-    VERSION = 4
-    """Identify the cache format that stores the per-route bearer guard."""
+    VERSION = 6
+    """Recompile older tables that lack the dedicated OpenAPI endpoint."""
 
     def toCache(
         self,
@@ -141,6 +142,10 @@ class RouteCache(IRouteCache):
             "kind": cr.kind,
             "public": cr.public,
             "auth_guard": cr.auth_guard,
+            "has_endpoint_policy": cr.has_endpoint_policy,
+            "documentation": (
+                deepcopy(cr.documentation) if cr.documentation is not None else None
+            ),
             "middleware": [f"{m.__module__}.{m.__qualname__}" for m in cr.middleware],
             "without_middleware": [
                 f"{m.__module__}.{m.__qualname__}" for m in cr.without_middleware
@@ -191,6 +196,9 @@ class RouteCache(IRouteCache):
         if route_data["method"] != method:
             error_msg = "Cached route method does not match its dispatch bucket"
             raise ValueError(error_msg)
+        if "documentation" not in route_data or "has_endpoint_policy" not in route_data:
+            error_msg = "Cached route is missing documentation or policy metadata"
+            raise ValueError(error_msg)
         protocol = RouteProtocol(route_data["protocol"])
         is_socket = route_data["method"] == "WEBSOCKET"
         if (protocol is RouteProtocol.WEBSOCKET) != is_socket:
@@ -224,6 +232,8 @@ class RouteCache(IRouteCache):
             kind=route_data["kind"],
             public=route_data["public"],
             auth_guard=route_data["auth_guard"],
+            has_endpoint_policy=route_data["has_endpoint_policy"],
+            documentation=route_data["documentation"],
             converters=converters,
             middleware=[
                 RouteCache.__resolveClass(s, resolved_classes)

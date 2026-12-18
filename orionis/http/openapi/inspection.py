@@ -5,7 +5,6 @@ import inspect
 from annotationlib import Format, ForwardRef
 from dataclasses import dataclass
 from importlib import import_module
-from types import FunctionType
 from typing import TYPE_CHECKING, Annotated, Any, get_args, get_origin, get_type_hints
 from orionis.http.request import Request
 from orionis.http.routes.params_types import PARAM_TYPES
@@ -28,8 +27,6 @@ class Action:
     """The container's own argument classification."""
     returns: object
     """Annotated return type, or the empty annotation sentinel."""
-    policy: bool
-    """Whether this controller declares a path-level policy."""
 
 
 def _lookup(parent: object, name: str) -> object:
@@ -48,7 +45,7 @@ def _lookup(parent: object, name: str) -> object:
     return parent
 
 
-def _unwrap(annotation: object) -> object:
+def unwrap_annotation(annotation: object) -> object:
     """Remove descriptive extras when classifying a transport type.
 
     Returns
@@ -71,32 +68,28 @@ def inspect_action(route: CompiledRoute) -> Action:
     """
     descriptor = route.action
     module = import_module(descriptor["module"])
-    bound = policy = False
+    owner = None
     if "class" in descriptor:
         owner = _lookup(module, descriptor["class"])
-        method = descriptor["method"]
-        raw = inspect.getattr_static(owner, method)
-        if not isinstance(owner, type) or not isinstance(
-            raw,
-            (staticmethod, classmethod, FunctionType),
-        ):
+        if not isinstance(owner, type):
             msg = "Unsupported action descriptor."
             raise TypeError(msg)
-        func = raw.__func__ if isinstance(raw, (classmethod, staticmethod)) else raw
-        if not inspect.isfunction(func):
-            msg = "Expected a Python method."
-            raise TypeError(msg)
-        policy = inspect.getattr_static(owner, "http_protocol_policy", None) is not None
-        bound = not isinstance(raw, staticmethod)
-        dependencies = ReflectDependencies(owner).methodSignature(method)
+        raw = inspect.getattr_static(owner, descriptor["method"])
     else:
-        func = _lookup(module, descriptor["function"])
-        if not inspect.isfunction(func):
-            msg = "Expected a Python function."
-            raise TypeError(msg)
-        dependencies = ReflectDependencies(func).callableSignature()
+        raw = _lookup(module, descriptor["function"])
+    # Registering Controller.static_method directly produces a function descriptor.
+    static = isinstance(raw, staticmethod)
+    wrapped = static or (owner is not None and isinstance(raw, classmethod))
+    func = raw.__func__ if wrapped else raw
+    if not inspect.isfunction(func):
+        msg = "Expected a Python function or method."
+        raise TypeError(msg)
+    dependencies = (
+        ReflectDependencies(owner).methodSignature(descriptor["method"])
+        if owner is not None else ReflectDependencies(func).callableSignature()
+    )
     signature = inspect.signature(func, annotation_format=Format.FORWARDREF)
-    if bound:
+    if owner is not None and not static:
         signature = signature.replace(
             parameters=list(signature.parameters.values())[1:],
         )
@@ -114,7 +107,7 @@ def inspect_action(route: CompiledRoute) -> Action:
             p.replace(annotation=hints.get(p.name, p.annotation))
             for p in signature.parameters.values()
         ])
-    return Action(signature, dependencies, returns, policy)
+    return Action(signature, dependencies, returns)
 
 
 def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> None:
@@ -135,7 +128,7 @@ def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> No
             continue
         if param.kind == param.POSITIONAL_ONLY:
             diagnostics.add(item.route, "OAS002", "Path argument is positional-only.")
-        annotation = _unwrap(param.annotation)
+        annotation = unwrap_annotation(param.annotation)
         if isinstance(annotation, (str, ForwardRef)):
             diagnostics.add(
                 item.route, "OAS005", "Unresolved path annotation.",

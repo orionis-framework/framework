@@ -4,7 +4,7 @@ El enrutador registra manejadores GET para `/favicon.ico`, `/robots.txt`, `/site
 
 ## Consultar la referencia HTTP
 
-Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI 3.2.1. Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md). Ambas rutas pasan por el middleware y respetan el modo de mantenimiento.
+Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI (3.2.1 por defecto o 3.1.0 según `config/openapi.py`). Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md). Ambas rutas pasan por el middleware y respetan el modo de mantenimiento.
 
 El visor comparte los estilos y la fuente de las respuestas predeterminadas. Carga el favicon del sitio desde `/favicon.ico` (ICO, SVG o PNG). Para servir la referencia en otra ruta, usa `docs="/reference"` en la llamada existente a `withRouting()`. Un GET registrado por tu aplicación en esa ruta tiene prioridad. Después de los cambios, renueva las cachés de arranque y de rutas y reinicia los procesos HTTP.
 

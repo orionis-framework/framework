@@ -52,7 +52,7 @@ middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
 
-Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI 3.2.1. Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md).
+Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI (3.2.1 por defecto o 3.1.0 según `config/openapi.py`). Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md).
 
 Para describir una operación, importa `BodySpec`, `MediaSpec`, `ParameterSpec` y `ResponseSpec` desde `orionis.http.openapi`.
 

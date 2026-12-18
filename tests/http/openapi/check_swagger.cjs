@@ -37,6 +37,19 @@ const { chromium } = require(process.env.ORIONIS_PLAYWRIGHT_CORE);
         await page.goto(origin + "/docs?url=https://example.invalid/ignored");
         const operation = page.locator(".opblock-get").filter({ hasText: "/api/open" });
         await operation.waitFor();
+        const title = await page.locator(".swagger-ui .info .title").innerText();
+        assert.ok(title.includes("API de Gestión Documental"));
+        assert.ok(title.includes("1.0.0"));
+        const info = page.locator(".swagger-ui .info").first();
+        const details = await info.innerText();
+        for (const text of ["OAS 3.1", "Servicios de gestión documental.",
+                            "de documentos electrónicos.", "Equipo de Desarrollo", "MIT"]) {
+            assert.ok(details.includes(text), text);
+        }
+        for (const href of ["https://ejemplo.com/terminos", "https://ejemplo.com/soporte",
+                            "mailto:soporte@ejemplo.com"]) {
+            assert.equal(await info.locator('a[href="' + href + '"]').count(), 1);
+        }
         assert.equal(requests.filter(path => path === "/openapi.json").length, 1);
         assert.equal(requests.includes("/api/open"), false);
         assert.equal(await page.locator(".errors-wrapper .error").count(), 0);

@@ -17,11 +17,53 @@ uv run orionis serve --host 127.0.0.1 --port 8000
 ```
 
 - [GET /docs](http://127.0.0.1:8000/docs) abre **Swagger UI 5.36.0**, la interfaz interactiva. Sus recursos se incluyen en Orionis.
-- [GET /openapi.json](http://127.0.0.1:8000/openapi.json) entrega el contrato **[OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html)** que carga la interfaz. El worker lo construye bajo demanda desde las rutas compiladas que usa para atender solicitudes. No hace falta generar archivos.
+- [GET /openapi.json](http://127.0.0.1:8000/openapi.json) entrega el contrato OpenAPI que carga la interfaz. El worker lo construye bajo demanda desde las rutas compiladas que usa para atender solicitudes. No hace falta generar archivos.
 
 Para cambiar la URL de la interfaz, usa por ejemplo `docs="/referencia"`. El contrato sigue en `/openapi.json`. Si omites `docs` o usas `None`, ambas rutas quedan desactivadas. Reserva las dos rutas GET para Orionis. Si una de ellas entra en conflicto con una ruta propia, el par integrado se desactiva. La salud sigue disponible en su ruta habitual.
 
-El contrato usa `info.version="unversioned"` porque el framework no conoce la versión de tu API. El campo `openapi` identifica la versión del estándar.
+## Configurar la versión y los datos de la API
+
+[`config/app.py`](../../../../config/app.py) define el título y la versión que muestra Swagger UI. `info.title` usa `app.name` (`APP_NAME`, por defecto `Orionis Application`) e `info.version` usa `app.version` (`APP_VERSION`, por defecto `1.0.0`). Ambos valores se configuran una sola vez.
+
+[`config/openapi.py`](../../../../config/openapi.py) lee `OPENAPI_SPEC_VERSION` para seleccionar el formato del contrato. Admite [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) y [OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html), que es el valor predeterminado. Los demás campos de esta sección son opcionales y su valor predeterminado es `None`.
+
+En `.env`, actualiza las variables existentes y añade las que necesites. Usa información de contacto destinada al público.
+
+```dotenv
+APP_NAME="API de Gestión Documental"
+APP_VERSION="1.0.0"
+OPENAPI_SPEC_VERSION="3.1.0"
+OPENAPI_SUMMARY="Servicios de gestión documental."
+OPENAPI_DESCRIPTION="API REST para la administración y consulta\nde documentos electrónicos.\n"
+OPENAPI_TERMS_OF_SERVICE="https://ejemplo.com/terminos"
+OPENAPI_CONTACT_NAME="Equipo de Desarrollo"
+OPENAPI_CONTACT_URL="https://ejemplo.com/soporte"
+OPENAPI_CONTACT_EMAIL="soporte@ejemplo.com"
+OPENAPI_LICENSE_NAME="MIT"
+OPENAPI_LICENSE_IDENTIFIER="MIT"
+```
+
+Reinicia la aplicación y revisa `openapi` e `info` en `/openapi.json`. Si usas caché de arranque, incluye `config` y `.env` entre las rutas de invalidación. Los campos opcionales sin valor se omiten. `terms_of_service` se publica como `termsOfService`. Usa enlaces HTTP(S) absolutos sin credenciales y reserva `contact.email` para un buzón público. Una licencia exige `OPENAPI_LICENSE_NAME` y admite una expresión SPDX en `OPENAPI_LICENSE_IDENTIFIER` o un enlace en `OPENAPI_LICENSE_URL`. Los dos campos se excluyen entre sí.
+
+En 3.1.0 las rutas `QUERY` se conservan bajo la extensión `x-query` del contrato. Swagger UI no las ofrece como operaciones ejecutables en ese formato. Usa 3.2.1 para documentar `query` como método estándar.
+
+## Configurar OpenAPI desde el arranque
+
+Si tu aplicación define la configuración en código, llama a `withConfigOpenAPI()` antes de `create()`. La activación de las rutas se controla por separado en `withRouting()`. Añade `docs` a tu registro existente.
+
+```python
+from orionis.foundation.config.openapi import Info
+
+app.withConfigOpenAPI(
+    spec_version="3.1.0",
+    info=Info(summary="Servicios de gestión documental."),
+)
+app.withRouting(api="routes/api.py", docs="/docs")
+```
+
+El método acepta `info` como `Info` o diccionario. Cada llamada reemplaza las opciones pendientes de la sección. Los campos declarados en `config/openapi.py` tienen prioridad, incluido el objeto `info` completo. Si usas la plantilla estándar, cambia las variables de entorno o edita el archivo. La aplicación aporta siempre el título y la versión.
+
+Al restaurar una caché de arranque válida se reutiliza la configuración guardada. Invalídala tras modificar el arranque. El contrato usa los ajustes de autenticación y cookies que el servidor cargó al iniciar. Reinicia los procesos HTTP cuando cambies esos ajustes.
 
 ## Probar una operación
 

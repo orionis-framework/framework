@@ -17,6 +17,7 @@ Consulta el [registro de configuración integrada](../../core_config.py) para ve
 | Secciones | Responsabilidad |
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identidad, entorno, claves, mecanismos de autenticación, sesiones y hash de contraseñas. |
+| `openapi` | Versión del contrato y datos públicos de la API. Consulta [`withConfigOpenAPI()`](../../../http/docs/es/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Política HTTP de entrada, clientes salientes, opciones de protocolo y límites de tiempo real. |
 | `database`, `cache`, `queue`, `scheduler` | Persistencia, almacenes de caché, workers y estado programado. |
 | `filesystems`, `mail`, `logging`, `view`, `testing` | Almacenamiento, entrega, registros, plantillas y ejecución de pruebas. |
@@ -62,6 +63,7 @@ assert app.config("payments.receipt_limit") == 100
 ## Entorno de aplicación, tiempo y credenciales
 
 - La entidad nativa `App` normaliza `APP_ENV` a `development`, `testing` o `production`. `APP_DEBUG` proporciona un indicador booleano independiente, con valor predeterminado `True`. Consulta la [configuración de aplicación](../../../../config/app.py) y la [entidad App](../../config/app/entities/app.py).
+- `APP_VERSION` define la versión pública de la aplicación. Su valor predeterminado es `"1.0.0"`. Usa una cadena no vacía, por ejemplo `APP_VERSION="2.1.0-rc.1"`. Para conservar como texto una versión que parece un número, usa `APP_VERSION="str:2.1"`. OpenAPI toma siempre el título y la versión de `app.name` y `app.version`. `OPENAPI_SPEC_VERSION` selecciona la versión del estándar (por defecto `3.2.1`).
 - `app.timezone` admite una zona IANA válida y vale `UTC` por defecto. Foundation la aplica a `DateTime` y al proceso antes de registrar los primeros providers. En el arranque, `app.locale` configura la localización de fechas, `LC_ALL` y `LANG`. Un cambio de zona por clave surte efecto de inmediato y un valor inválido lanza `ValueError` antes de guardarse. Si se cambia el mapa activo directamente, `DateTime` toma la zona en su siguiente acceso. El restablecimiento reaplica la zona de arranque.
 - La entidad de aplicación admite `AES-256-GCM` por defecto y `AES-128-GCM` como alternativa. La clave normalizada mide exactamente 32 o 16 bytes, respectivamente. Si falta la clave, se genera y persiste un nuevo `APP_KEY`. CBC se rechaza antes de generar la clave. Coordina los cambios de clave o algoritmo con la migración de los datos cifrados. Consulta la [configuración de cifrado](../../../encrypter/docs/es/README.md).
 - La configuración de Argon2 limita la memoria y el coste temporal a `2**32 - 1`, el paralelismo a `2**24 - 1` y exige al menos 8 KiB por carril. Estas comprobaciones validan los valores de entrada. Consulta [hashing](../../../hashing/docs/es/README.md).

@@ -16,6 +16,7 @@ from orionis.foundation.config import (
     http_client,
     logging,
     mail,
+    openapi,
     queue,
     session,
     testing,
@@ -27,6 +28,8 @@ class AppOptions(TypedDict, total=False, extra_items=object):
 
     name: str
     """The name of the application."""
+    version: str
+    """Public application version used in the OpenAPI contract."""
     env: str | app.Environments
     """Deployment environment reported by the application."""
     debug: bool
@@ -152,6 +155,15 @@ class FilesystemsOptions(TypedDict, total=False, extra_items=object):
     """Name of the filesystem disk used by default."""
     disks: filesystems.Disks | dict[str, Any]
     """A collection of available filesystem disks."""
+
+
+class OpenAPIOptions(TypedDict, total=False):
+    """Describe OpenAPI configuration accepted before application creation."""
+
+    spec_version: Literal["3.1.0", "3.2.1"]
+    """Specification revision used to publish the contract."""
+    info: openapi.Info | dict[str, object]
+    """Public metadata accompanying the application name and version."""
 
 
 class HttpClientOptions(TypedDict, total=False):

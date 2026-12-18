@@ -7,12 +7,14 @@ import pkgutil
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
+from config.app import BootstrapApp
 from config.database import BootstrapDatabase
 from config.http import BootstrapHTTP
 from config.logging import BootstrapLogging
 from config.mcp import BootstrapMcp
 from config.realtime import BootstrapRealtime
 from config.view import BootstrapView
+from orionis.foundation.config.app import App
 from orionis.foundation.config.database import ConnectionName, Database
 from orionis.foundation.config.http import (
     HTTP,
@@ -160,6 +162,21 @@ class ConfigurationTestCase(TestCase):
 
 class TestConfigurationEnvironment(ConfigurationTestCase):
     """Test configuration environment."""
+
+    def testAppVersionUsesTheSameDefaultAndValidationInBothLayers(self) -> None:
+        """Resolve a nonempty public version in standalone and stock configuration."""
+        for entity in (App, BootstrapApp):
+            with self.subTest(entity=entity.__name__):
+                self.environment.values.pop("APP_VERSION", None)
+                self.assertEqual(entity(key=b"x" * 32).version, "1.0.0")
+                self.environment.values["APP_VERSION"] = "2.5.0-rc.1"
+                self.assertEqual(entity(key=b"x" * 32).version, "2.5.0-rc.1")
+                self.environment.values["APP_VERSION"] = "   "
+                with self.assertRaisesRegex(ValueError, "version"):
+                    entity(key=b"x" * 32)
+                self.environment.values["APP_VERSION"] = 42
+                with self.assertRaisesRegex(TypeError, "version"):
+                    entity(key=b"x" * 32)
 
     def testSelectedDatabaseCharsetDoesNotInvalidateOtherConnections(self) -> None:
         """Keep backend-specific encodings out of inactive connection defaults.

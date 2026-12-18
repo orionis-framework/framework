@@ -13,6 +13,7 @@ from orionis.foundation.config.http_client.entities.http_client import HttpClien
 from orionis.foundation.config.logging.entities.logging import Logging
 from orionis.foundation.config.mail.entities.mail import Mail
 from orionis.foundation.config.mcp.entities.mcp import McpConfig
+from orionis.foundation.config.openapi.entities.openapi import OpenAPIConfig
 from orionis.foundation.config.queue.entities.queue import Queue
 from orionis.foundation.config.realtime.entities.realtime import RealtimeConfig
 from orionis.foundation.config.scheduler.entities.scheduler import Scheduler
@@ -33,6 +34,7 @@ _SECTION_MAP: tuple[tuple[str, type], ...] = (
     ("logging", Logging),
     ("mail", Mail),
     ("mcp", McpConfig),
+    ("openapi", OpenAPIConfig),
     ("queue", Queue),
     ("realtime", RealtimeConfig),
     ("session", Session),
@@ -75,6 +77,8 @@ class Configuration(BaseEntity):
         HTTP configuration settings.
     http_client : HttpClientConfig | dict, optional
         Outbound HTTP destination policy, connection pools and operation limits.
+    openapi : orionis.foundation.config.openapi.OpenAPIConfig | dict, optional
+        OpenAPI specification revision and public API information.
     queue : orionis.foundation.config.queue.Queue | dict, optional
         Queue configuration settings.
     realtime : orionis.realtime.config.RealtimeConfig | dict, optional
@@ -174,6 +178,14 @@ class Configuration(BaseEntity):
         metadata={
             "description": "Mail configuration settings.",
             "default": lambda: Mail().toDict(),
+        },
+    )
+
+    openapi: OpenAPIConfig | dict = field(
+        default_factory=OpenAPIConfig,
+        metadata={
+            "description": "OpenAPI specification and public API information.",
+            "default": lambda: OpenAPIConfig().toDict(),
         },
     )
 

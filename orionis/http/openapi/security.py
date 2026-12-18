@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import re
+from dataclasses import dataclass
 from inspect import getattr_static
 from typing import TYPE_CHECKING
 from orionis.auth.middleware import (
@@ -101,27 +102,56 @@ def _read(app: IApplication | None, key: str) -> object:
         return None
 
 
+@dataclass(frozen=True, slots=True)
+class SecuritySettings:
+    """Keep only the guard choices and cookie name used by the booted HTTP worker."""
+
+    api: str
+    """Default bearer guard for API routes."""
+    default: str | None
+    """Initial identity guard for unpinned resolvers."""
+    jwt: bool
+    """Whether the JWT guard is available."""
+    cookie: str | None
+    """Public name of the session cookie."""
+
+    @classmethod
+    def capture(cls, app: IApplication | None) -> SecuritySettings:
+        """Read only nonsecret settings without resolving any guards.
+
+        Returns
+        -------
+        SecuritySettings
+            Guard configuration shared across builds in the same worker.
+        """
+        api = _read(app, "auth.api_guard")
+        if api is None:
+            api = "token"
+        default = _read(app, "auth.default")
+        cookie = _read(app, "session.cookie")
+        return cls(
+            api=api if isinstance(api, str) else "",
+            default=default if isinstance(default, str) else None,
+            jwt=_read(app, "auth.jwt.enabled") is True,
+            cookie=cookie if isinstance(cookie, str) else None,
+        )
+
+
 class Security:
     """Evaluate compiled middleware using a fixed configuration snapshot."""
 
-    def __init__(self, app: IApplication | None, diagnostics: Diagnostics) -> None:
-        """Read only the names and switches needed for security schemes.
+    def __init__(
+        self, settings: SecuritySettings, diagnostics: Diagnostics,
+    ) -> None:
+        """Initialize security analysis for the selected operations.
 
         Returns
         -------
         None
-            Retain no application credentials.
+            Collect schemes for this build only.
         """
-        self._api = _read(app, "auth.api_guard")
-        """Default API bearer guard."""
-        if self._api is None:
-            self._api = "token"
-        self._default = _read(app, "auth.default")
-        """Initial guard for an explicit unpinned resolver on a public route."""
-        self._jwt = _read(app, "auth.jwt.enabled") is True
-        """Whether JWT is enabled."""
-        self._cookie = _read(app, "session.cookie")
-        """Session cookie name."""
+        self._settings = settings
+        """Nonsecret settings captured when the router was bound."""
         self._diagnostics = diagnostics
         """Private findings."""
         self.schemes: dict[str, dict] = {}
@@ -138,7 +168,7 @@ class Security:
         if route.public:
             return None
         if route.kind == "api":
-            return route.auth_guard or self._api
+            return route.auth_guard or self._settings.api
         return "session"
 
     def _resolverGuard(
@@ -155,7 +185,7 @@ class Security:
         if guard is not None and not isinstance(guard, str):
             self._diagnostics.add(route, "OAS006", "Cannot inspect a dynamic guard.")
             return None
-        return guard or current or self._default
+        return guard or current or self._settings.default
 
     def _native(self, route: CompiledRoute) -> tuple[set[str], bool, bool]:
         """Follow identity changes in effective middleware order.
@@ -167,8 +197,8 @@ class Security:
         """
         guard = self._initialGuard(route)
         jwt_route = guard == "jwt"
-        if self._api not in ("token", "jwt") or (
-            (jwt_route or self._api == "jwt") and not self._jwt
+        if self._settings.api not in ("token", "jwt") or (
+            (jwt_route or self._settings.api == "jwt") and not self._settings.jwt
         ):
             self._diagnostics.add(route, "OAS006", "Invalid or disabled API guard.")
         custom = guest = False
@@ -212,20 +242,20 @@ class Security:
             Record unsupported or disabled schemes as contract errors.
         """
         if name == "session":
-            if not isinstance(self._cookie, str) or not re.fullmatch(
+            if not isinstance(self._settings.cookie, str) or not re.fullmatch(
                 r"[!#$%&'*+.^_`|~0-9A-Za-z-]+",
-                self._cookie,
+                self._settings.cookie,
             ):
                 self._diagnostics.add(route, "OAS006", "Invalid session cookie name.")
                 return
             self.schemes[name] = {
                 "type": "apiKey",
                 "in": "cookie",
-                "name": self._cookie,
+                "name": self._settings.cookie,
             }
         elif name == "token":
             self.schemes[name] = {"type": "http", "scheme": "bearer"}
-        elif name == "jwt" and self._jwt:
+        elif name == "jwt" and self._settings.jwt:
             self.schemes[name] = {
                 "type": "http",
                 "scheme": "bearer",

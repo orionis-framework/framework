@@ -3,9 +3,9 @@
 from __future__ import annotations
 from annotationlib import ForwardRef
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Annotated, get_args, get_origin, is_typeddict
+from typing import TYPE_CHECKING, get_origin, is_typeddict
 import msgspec
-from orionis.http.openapi.inspection import input_models
+from orionis.http.openapi.inspection import input_models, unwrap_annotation
 from orionis.http.routes.params_types import PARAM_TYPES
 
 if TYPE_CHECKING:
@@ -423,9 +423,7 @@ class OperationBuilder:
         models = input_models(self.item, self.action, self.diagnostics)
         if body := self._body(models):
             result["requestBody"] = body
-        model = self.action.returns
-        if get_origin(model) is Annotated:
-            model = get_args(model)[0]
+        model = unwrap_annotation(self.action.returns)
         responses = {
             code: self._explicit(code, spec)
             for code, spec in self.docs.get("responses", {}).items()

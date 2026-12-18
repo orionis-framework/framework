@@ -21,21 +21,6 @@ class BuildResult:
     """Whether any finding blocks HTTP publication."""
 
 
-def origin(route: CompiledRoute) -> str:
-    """Identify a handler to inspect its signature only once per build.
-
-    Returns
-    -------
-    str
-        Qualified action name without a filesystem path.
-    """
-    return ".".join(
-        route.action[key]
-        for key in ("module", "class", "function", "method")
-        if route.action.get(key)
-    )
-
-
 class Diagnostics:
     """Collect errors, uncertainties and information for one build."""
 

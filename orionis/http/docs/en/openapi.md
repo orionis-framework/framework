@@ -17,11 +17,53 @@ uv run orionis serve --host 127.0.0.1 --port 8000
 ```
 
 - [GET /docs](http://127.0.0.1:8000/docs) serves **Swagger UI 5.36.0**, the interactive interface. Orionis includes the browser assets.
-- [GET /openapi.json](http://127.0.0.1:8000/openapi.json) serves the **[OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html)** contract loaded by the interface. The worker builds it on demand from the same compiled routes used for requests. No file generation is needed.
+- [GET /openapi.json](http://127.0.0.1:8000/openapi.json) serves the OpenAPI contract loaded by the interface. The worker builds it on demand from the same compiled routes used for requests. No file generation is needed.
 
 To move the interface, set a custom path such as `docs="/reference"`. The contract stays at `/openapi.json`. Omitting `docs` or setting it to `None` disables both routes. Reserve both GET paths for Orionis. If an application route conflicts with either one, the built-in pair is disabled. The health endpoint keeps its usual path.
 
-The document uses `info.version="unversioned"` because the framework does not know your API version. The `openapi` field identifies the specification version.
+## Configure the specification and API metadata
+
+[`config/app.py`](../../../../config/app.py) defines the title and version displayed in Swagger UI. `info.title` uses `app.name` (`APP_NAME`, default `Orionis Application`) and `info.version` uses `app.version` (`APP_VERSION`, default `1.0.0`). Set each value once.
+
+[`config/openapi.py`](../../../../config/openapi.py) reads `OPENAPI_SPEC_VERSION` to select the contract format. Choose [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) or the default [OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html). All other options in this section are optional and default to `None`.
+
+Update existing keys in `.env` and add the ones you need. Use only public contact details.
+
+```dotenv
+APP_NAME="API de Gestión Documental"
+APP_VERSION="1.0.0"
+OPENAPI_SPEC_VERSION="3.1.0"
+OPENAPI_SUMMARY="Servicios de gestión documental."
+OPENAPI_DESCRIPTION="API REST para la administración y consulta\nde documentos electrónicos.\n"
+OPENAPI_TERMS_OF_SERVICE="https://ejemplo.com/terminos"
+OPENAPI_CONTACT_NAME="Equipo de Desarrollo"
+OPENAPI_CONTACT_URL="https://ejemplo.com/soporte"
+OPENAPI_CONTACT_EMAIL="soporte@ejemplo.com"
+OPENAPI_LICENSE_NAME="MIT"
+OPENAPI_LICENSE_IDENTIFIER="MIT"
+```
+
+Restart the application and check `openapi` and `info` at `/openapi.json`. When caching bootstrap settings, monitor `config` and `.env` for invalidation. Unset optional fields are omitted. `terms_of_service` becomes `termsOfService` in JSON. Use absolute HTTP(S) links without credentials and only publish a public mailbox in `contact.email`. A license requires `OPENAPI_LICENSE_NAME` and accepts an SPDX expression in `OPENAPI_LICENSE_IDENTIFIER` or a link in `OPENAPI_LICENSE_URL`. The two fields are mutually exclusive.
+
+In 3.1.0 the contract preserves `QUERY` routes under the `x-query` extension. Swagger UI cannot execute these operations in that format. Choose 3.2.1 for the standard `query` method.
+
+## Configure OpenAPI during bootstrap
+
+If your application defines settings in code, call `withConfigOpenAPI()` before `create()`. Enable the routes separately in `withRouting()`. Add `docs` to your existing registration.
+
+```python
+from orionis.foundation.config.openapi import Info
+
+app.withConfigOpenAPI(
+    spec_version="3.1.0",
+    info=Info(summary="Servicios de gestión documental."),
+)
+app.withRouting(api="routes/api.py", docs="/docs")
+```
+
+The method takes `info` as an `Info` instance or dictionary. Each call replaces the section’s pending options. Fields declared in `config/openapi.py` take precedence, including the entire `info` object. With the stock template, configure the environment variables or edit the file. The application always supplies the title and version.
+
+A valid bootstrap cache restores its saved settings. Invalidate the cache after editing bootstrap code. The contract uses the authentication and cookie settings bound at HTTP startup. Restart the workers after changing those settings.
 
 ## Try an operation
 

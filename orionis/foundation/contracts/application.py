@@ -599,6 +599,31 @@ class IApplication(IContainer, ABC):
         """
 
     @abstractmethod
+    def withConfigOpenAPI(
+        self: Self,
+        **openapi_config: Unpack[options.OpenAPIOptions],
+    ) -> Self:
+        """
+        Set OpenAPI defaults before configuration discovery.
+
+        Parameters
+        ----------
+        **openapi_config : object
+            Specification version and optional public information. The application
+            supplies the title and version. Enable the routes with ``withRouting``.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+
+    @abstractmethod
     def withConfigDatabase(
         self: Self,
         **database_config: Unpack[options.DatabaseOptions],

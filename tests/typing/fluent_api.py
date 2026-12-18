@@ -125,6 +125,11 @@ if TYPE_CHECKING:
         None
             Assert the inferred types of service and request operations.
         """
+        assert_type(app.withConfigOpenAPI(spec_version="3.1.0"), IApplication)
+        assert_type(
+            await Application.withConfigOpenAPI(info={"summary": "Reports"}),
+            IApplication,
+        )
         assert_type(await app.make(DotEnv), DotEnv)
         assert_type(await app.build(DotEnv), DotEnv)
         assert_type(await Application.make(DotEnv), DotEnv)

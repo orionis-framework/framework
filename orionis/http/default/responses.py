@@ -109,7 +109,6 @@ class DefaultResponses(IDefaultResponses):
         "__memory_cache",
         "__page_settings",
         "__reference",
-        "__routes",
     )
     """Declare the instance attribute slots reserved by this class."""
 
@@ -128,7 +127,8 @@ class DefaultResponses(IDefaultResponses):
     }
     """No cache headers definitions used by ``DefaultResponses``."""
 
-    # Only these package-owned files can be served through the reserved URL.
+    OPENAPI_PATH: str = "/openapi.json"
+    """Fixed schema endpoint reserved when the documentation routes are enabled."""
     ASSET_PREFIX: str = "/_orionis/assets/"
     """Only these package-owned files can be served through the reserved URL."""
     _ASSET_BASE: str = ASSET_PREFIX.rstrip("/")
@@ -274,8 +274,6 @@ class DefaultResponses(IDefaultResponses):
         """Initialize storage for asset paths and rendered page bodies."""
         self.__asset_paths: dict[str, Path] = {}
         """Resolved paths of assets used by the default response templates."""
-        self.__routes: dict = {}
-        """Table served by this worker, bound after the router boots."""
         self.__reference = None
         """Lazy API reference isolated from other applications and workers."""
 
@@ -501,7 +499,7 @@ class DefaultResponses(IDefaultResponses):
             return None
 
     def bindRoutes(self, table: dict) -> None:
-        """Share the kernel's compiled table without loading the documentation tools.
+        """Bind the active schema endpoint without generating its document.
 
         Parameters
         ----------
@@ -513,8 +511,16 @@ class DefaultResponses(IDefaultResponses):
         None
             Reset previously generated representations on a new boot.
         """
-        self.__routes = table
         self.__reference = None
+        route = table.get("GET", {}).get("static", {}).get(self.OPENAPI_PATH)
+        if route is None or route.action.get("module") != __name__ or (
+            route.action.get("class") != DefaultResponses.__name__
+            or route.action.get("method") != "openapi"
+        ):
+            return
+        from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415
+
+        self.__reference = RouteReference(self.__app, table)
 
     async def docs(self) -> HTMLResponse:
         """Load the bundled Swagger UI without serializing the contract.
@@ -537,9 +543,7 @@ class DefaultResponses(IDefaultResponses):
             The selected contract as JSON or a sanitized error response.
         """
         if self.__reference is None:
-            from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415
-
-            self.__reference = RouteReference(self.__app, self.__routes)
+            return Response(content=b"", status_code=404)
         return await self.__reference.response()
 
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:

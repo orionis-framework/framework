@@ -1,7 +1,6 @@
-"""Batch reachable schemas and check credentials before publishing a contract."""
+"""Batch reachable schemas and validate linked request and response examples."""
 
 from __future__ import annotations
-import re
 from typing import TYPE_CHECKING
 from orionis.http.payload.uploaded_file import UploadedFile
 from orionis.schemas.json_schema import (
@@ -14,87 +13,6 @@ from orionis.schemas.json_schema import (
 if TYPE_CHECKING:
     from orionis.http.openapi.diagnostics import Diagnostics
     from orionis.http.routes.entities.compiled_route import CompiledRoute
-
-
-_SECRET = re.compile(
-    r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9+/._=-]{6,}"
-    r"|-----BEGIN [^\n]*PRIVATE KEY-----|\b(?:AKIA[A-Z0-9]{16}|gh[pousr]_[\w]{20,})"
-    r"|\beyJ[\w-]+\.[\w-]+\.[\w-]+|\bsk-[A-Za-z0-9_-]{16,}"
-    r"|https?://[^/\s]+@|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b"
-    r"|(?:api[_-]?key|(?:access[_-]?|refresh[_-]?)?token|password|secret"
-    r"|x-amz-signature|signature|client[_-]?secret)\s*[:=]\s*\S+"
-    r"|\b(?:set-cookie|cookie|authorization):\s*\S+",
-)
-"""Detect common credentials and personal identifiers in published strings."""
-_SENSITIVE = re.compile(
-    r"(?i)^(?:password|passphrase|secret|authorization|cookie|set-cookie|token|"
-    r"(?:client|(?:x-)?api|private)[_-]?(?:key|secret)|(?:refresh|access)[_-]?token"
-    r"|x-amz-signature|signature)$",
-)
-"""Names whose sample values must remain private."""
-
-
-def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
-    """Detect examples under optional branches and recursive local references.
-
-    Returns
-    -------
-    bool
-        Whether a protected field could display a sample value.
-    """
-    if isinstance(node, list):
-        return any(_has_sample(part, components, visited) for part in node)
-    if not isinstance(node, dict):
-        return False
-    if node.get("examples") or node.get("enum") or "const" in node:
-        return True
-    reference = node.get("$ref")
-    if isinstance(reference, str) and reference not in visited:
-        visited.add(reference)
-        model = reference.removeprefix("#/components/schemas/")
-        if _has_sample(components.get(model), components, visited):
-            return True
-    return any(_has_sample(part, components, visited) for part in node.values())
-
-
-def sensitive(
-    data: object, *, example: bool = False, components: dict | None = None,
-) -> bool:
-    """Inspect contract data and distinguish schema names from sample values.
-
-    Returns
-    -------
-    bool
-        Whether credentials or other protected examples were detected.
-    """
-    if isinstance(data, str):
-        return bool(_SECRET.search(data))
-    if isinstance(data, dict):
-        if components is None:
-            components = data.get("components", {}).get("schemas", {})
-        if (
-            isinstance(data.get("name"), str)
-            and _SENSITIVE.fullmatch(data["name"])
-            and _has_sample(data.get("schema"), components, set())
-        ):
-            return True
-        for key, value in data.items():
-            if _SECRET.search(key) or (
-                _SENSITIVE.fullmatch(key) and (
-                    (example and value is not None)
-                    or _has_sample(value, components, set())
-                )
-            ):
-                return True
-            if sensitive(
-                value, example=example or key == "examples", components=components,
-            ):
-                return True
-    if isinstance(data, (tuple, list)):
-        return any(
-            sensitive(item, example=example, components=components) for item in data
-        )
-    return False
 
 
 class Schemas:

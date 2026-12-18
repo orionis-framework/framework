@@ -167,6 +167,12 @@ class Application(Facade):
     ) -> Awaitable[IApplication]: ...
 
     @classmethod
+    def withConfigOpenAPI(
+        cls,
+        **openapi_config: Unpack[options.OpenAPIOptions],
+    ) -> Awaitable[IApplication]: ...
+
+    @classmethod
     def withConfigDatabase(
         cls,
         **database_config: Unpack[options.DatabaseOptions],

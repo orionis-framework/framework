@@ -38,9 +38,6 @@ class Router(IRouter):
     )
     """Default paths used by ``Router``."""
 
-    _OPENAPI_PATH = "/openapi.json"
-    """Fixed HTTP location of the contract used by Swagger UI."""
-
     def __init__(
         self,
         app: IApplication,
@@ -95,14 +92,14 @@ class Router(IRouter):
         if (
             docs is not None
             and docs != health
-            and self._OPENAPI_PATH not in (docs, health)
+            and DefaultResponses.OPENAPI_PATH not in (docs, health)
             and docs not in self._DEFAULT_PATHS
             and not docs.startswith(DefaultResponses.ASSET_PREFIX)
         ):
             self.__docs_routes = {
                 docs: self.get(docs, [DefaultResponses, "docs"]).id,
-                self._OPENAPI_PATH: self.get(
-                    self._OPENAPI_PATH, [DefaultResponses, "openapi"],
+                DefaultResponses.OPENAPI_PATH: self.get(
+                    DefaultResponses.OPENAPI_PATH, [DefaultResponses, "openapi"],
                 ).id,
             }
 

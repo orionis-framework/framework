@@ -24,6 +24,35 @@ Route.get("/api/open", example).document(visibility="public", security=())
 """
 """Register default, internal, hidden and explicitly public API operations."""
 
+_METADATA = r"""
+APP_NAME="API de Gestión Documental"
+APP_VERSION="1.0.0"
+OPENAPI_SPEC_VERSION="3.1.0"
+OPENAPI_SUMMARY="Servicios de gestión documental."
+OPENAPI_DESCRIPTION="API REST para la administración y consulta
+de documentos electrónicos.
+"
+OPENAPI_TERMS_OF_SERVICE="https://ejemplo.com/terminos"
+OPENAPI_CONTACT_NAME="Equipo de Desarrollo"
+OPENAPI_CONTACT_URL="https://ejemplo.com/soporte"
+OPENAPI_CONTACT_EMAIL="soporte@ejemplo.com"
+OPENAPI_LICENSE_NAME="MIT"
+OPENAPI_LICENSE_IDENTIFIER="MIT"
+"""
+"""Configure the real application and OpenAPI templates through a dotenv file."""
+
+
+def write_config(root: Path) -> None:
+    """Install the stock templates for discovery in isolated HTTP workers."""
+    folder = root / "config"
+    folder.mkdir()
+    (folder / "__init__.py").touch()
+    source = Path(__file__).resolve().parents[3] / "config"
+    for filename in ("app.py", "openapi.py"):
+        shutil.copyfile(source / filename, folder / filename)
+    (root / ".env").write_text(_METADATA, encoding="utf-8")
+
+
 _HANDLER = """
 from pathlib import Path
 
@@ -74,12 +103,32 @@ async def get(app, path, accept, status=200):
 
 async def main():
     app = Application(base_path=Path.cwd())
-    app.compile(path="cache", invalidation_paths=["live_routes.py", "handlers.py"])
+    sources = ["live_routes.py", "handlers.py"]
+    if Path("config").exists():
+        sources.extend(["config", ".env"])
+    app.compile(path="cache", invalidation_paths=sources)
+    if sys.argv[2] == "disabled" or Path("config").exists():
+        app.withConfigOpenAPI(
+            spec_version="3.2.1", info={"summary": "Before discovery"},
+        )
+    if Path("programmatic").exists():
+        from orionis.foundation.config.openapi import Info
+        assert app.withConfigOpenAPI(
+            spec_version="3.1.0", info=Info(summary="Programmatic"),
+        ) is app
+        app.withConfigApp(name="Reports", version="4.5.0")
     if sys.argv[2] == "disabled":
         app.withRouting(api="live_routes.py")
     else:
         app.withRouting(api="live_routes.py", docs="/docs")
     app.create()
+    if sys.argv[2] == "cold":
+        try:
+            app.withConfigOpenAPI(spec_version="3.2.1")
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("OpenAPI settings should be locked after creation")
     events = []
     async def receive():
         if not events:
@@ -87,6 +136,7 @@ async def main():
         await get(app, "/up", b"application/json")
         assert "orionis.http.openapi.builder" not in sys.modules
         if sys.argv[2] == "disabled":
+            assert "orionis.http.openapi.reference" not in sys.modules
             await get(app, "/docs", b"application/json", 404)
             await get(app, "/openapi.json", b"application/json", 404)
             assert "orionis.http.openapi.builder" not in sys.modules
@@ -141,9 +191,13 @@ class TestLiveDocs(TestCase):
     def _worker(self, root: Path, env: dict, boot: str) -> None:
         """Issue real ASGI requests from an independent process."""
         framework = Path(__file__).resolve().parents[3]
+        environment = {
+            key: value for key, value in os.environ.items()
+            if not key.startswith("OPENAPI_")
+        }
         result = subprocess.run(  # noqa: S603 - trusted local test worker
             [sys.executable, "-B", "-c", _WORKER, str(framework), boot],
-            cwd=root, env={**os.environ, "PYTHONUTF8": "1", **env},
+            cwd=root, env={**environment, "PYTHONUTF8": "1", **env},
             capture_output=True, encoding="utf-8", timeout=90, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -156,6 +210,22 @@ class TestLiveDocs(TestCase):
             (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
             (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
             self._worker(root, {}, "disabled")
+
+    def testProgrammaticMetadataAndApplicationIdentity(self) -> None:
+        """Apply typed settings without a project template and restore on warm boot."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "programmatic").touch()
+            (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
+            (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
+            for boot in ("cold", "warm"):
+                self._worker(root, {"APP_ENV": "production"}, boot)
+                document = json.loads((root / f"{boot}.json").read_bytes())
+                validator("3.1.0").validate(document)
+                self.assertEqual(document["openapi"], "3.1.0")
+                self.assertEqual(document["info"], {
+                    "title": "Reports", "version": "4.5.0", "summary": "Programmatic",
+                })
 
     def testConfiguredDocsAfterStartupAndCacheRestore(self) -> None:
         """Expose internal endpoints only with explicit development debugging.
@@ -176,12 +246,17 @@ class TestLiveDocs(TestCase):
                 root = Path(tmp)
                 (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
                 (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
-                env = {"APP_ENV": environment, "APP_DEBUG": str(debug)}
+                env = {
+                    "APP_ENV": environment,
+                    "APP_DEBUG": str(debug),
+                    "APP_VERSION": "3.4.0-rc.1",
+                }
                 for boot in (("cold", "warm") if internal else ("cold",)):
                     self._worker(root, env, boot)
                     document = json.loads((root / f"{boot}.json").read_bytes())
                     validator().validate(document)
                     self.assertEqual(document["openapi"], "3.2.1")
+                    self.assertEqual(document["info"]["version"], "3.4.0-rc.1")
                     self.assertEqual(set(document["paths"]), expected)
                     operation = document["paths"]["/api/open"]["get"]
                     self.assertEqual(operation["security"], [])
@@ -198,6 +273,41 @@ class TestLiveDocs(TestCase):
                         cold = json.loads((root / "cold.json").read_bytes())
                         self.assertEqual(document, cold)
 
+    def testOpenAPI31MetadataFromConfigAndCache(self) -> None:
+        """Load a complete 3.1.0 Info Object in cold and warm workers."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_config(root)
+            (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
+            (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
+            env = {"APP_ENV": "production"}
+            for boot in ("cold", "warm"):
+                self._worker(root, env, boot)
+                document = json.loads((root / f"{boot}.json").read_bytes())
+                html = (root / f"{boot}.html").read_text(encoding="utf-8")
+                self.assertIn(
+                    "<title>API de Gestión Documental · Swagger UI</title>", html,
+                )
+                validator("3.1.0").validate(document)
+                self.assertEqual(document["openapi"], "3.1.0")
+                self.assertEqual(set(document["paths"]), {"/api/open"})
+                self.assertEqual(document["info"], {
+                    "title": "API de Gestión Documental",
+                    "version": "1.0.0",
+                    "summary": "Servicios de gestión documental.",
+                    "description": (
+                        "API REST para la administración y consulta\n"
+                        "de documentos electrónicos.\n"
+                    ),
+                    "termsOfService": "https://ejemplo.com/terminos",
+                    "contact": {
+                        "name": "Equipo de Desarrollo",
+                        "url": "https://ejemplo.com/soporte",
+                        "email": "soporte@ejemplo.com",
+                    },
+                    "license": {"name": "MIT", "identifier": "MIT"},
+                })
+
     def testSwaggerBrowser(self) -> None:
         """Verify Swagger UI loads the served contract and submits a local request."""
         if not os.environ.get("ORIONIS_PLAYWRIGHT_CORE"):
@@ -209,6 +319,7 @@ class TestLiveDocs(TestCase):
             root = Path(tmp)
             (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
             (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
+            write_config(root)
             self._worker(root, {"APP_ENV": "production"}, "browser")
             result = subprocess.run(  # noqa: S603 - trusted browser fixture
                 [node, str(script)],

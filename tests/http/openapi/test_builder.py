@@ -23,10 +23,18 @@ from orionis.auth.middleware import (
 from orionis.container.container import Container
 from orionis.http import JSONResponse, Request
 from orionis.http.base import BaseController
-from orionis.http.openapi import BodySpec, MediaSpec, ParameterSpec, ResponseSpec
+from orionis.http.openapi import (
+    BodySpec,
+    MediaSpec,
+    ParameterSpec,
+    ResponseSpec,
+    builder,
+)
 from orionis.http.openapi.builder import build_document
 from orionis.http.openapi.diagnostics import BuildResult
+from orionis.http.openapi.inspection import Action
 from orionis.http.payload.uploaded_file import UploadedFile
+from orionis.http.routes.entities.compiled_route import CompiledRoute
 from orionis.http.routes.fluent import FluentRoute
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
@@ -37,6 +45,7 @@ from orionis.schemas.fields import Field
 from orionis.schemas.metadata import Description, Examples
 from orionis.test import TestCase
 from tests.http.openapi.official_schema import validator
+from tests.http.test_support import replace_attribute
 
 
 class PreviewIn(Schema, rename="camel", forbid_unknown_fields=True):
@@ -489,6 +498,39 @@ class TestContract(TestCase):
         self.assertEqual(params[0]["schema"]["pattern"], "^[^/]+$")
         self.assertEqual(params[1]["schema"]["format"], "uuid")
         self.assertNotIn("private", json.dumps(one.document))
+
+    def testBoundAndUnboundActionsKeepDistinctSignatures(self) -> None:
+        """Require an unbound receiver even after inspecting the bound method."""
+        bound = api(
+            "POST", "/bound/{company_id:int}", [PreviewController, "preview"],
+        ).document(visibility="public", security=())
+        unbound = api(
+            "POST", "/unbound/{company_id:int}", PreviewController.preview,
+        ).document(visibility="public", security=())
+        self.assertFalse(contract(bound, public=True).has_errors)
+        result = contract(bound, unbound, public=True)
+        self.assertTrue(result.has_errors)
+        self.assertEqual([entry["code"] for entry in result.report], ["OAS003"])
+
+    def testSharedStaticFunctionIsInspectedOnce(self) -> None:
+        """Resolve a directly registered static function once across HTTP methods."""
+        calls = []
+        inspect = builder.inspect_action
+
+        def record(route: CompiledRoute) -> Action:
+            """Count uncached signature resolutions."""
+            calls.append(route)
+            return inspect(route)
+
+        routes = [
+            api(method, "/file/{item:slug}", Actions.Nested.bySlug)
+            for method in ("GET", "POST")
+        ]
+        with replace_attribute(builder, "inspect_action", record):
+            result = contract(*routes)
+        self.assertFalse(result.has_errors, result.report)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(set(result.document["paths"]["/file/{item}"]), {"get", "post"})
 
     def testNoAutomaticWebOrHiddenImports(self) -> None:
         """Do not load private actions or traverse their types in a public contract."""

@@ -141,6 +141,27 @@ def _normalize_docs_path(path: str | None) -> str | None:
     return normalize_path(path)
 
 
+def _has_core_config(sections: object) -> bool:
+    """Check whether a cached configuration uses the current built-in sections.
+
+    Returns
+    -------
+    bool
+        True when the application owns the identity used by OpenAPI.
+    """
+    if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
+        return False
+    app = sections["app"]
+    openapi = sections["openapi"]
+    if not isinstance(app, dict) or not isinstance(openapi, dict):
+        return False
+    info = openapi.get("info")
+    return (
+        "version" in app and isinstance(info, dict)
+        and "title" not in info and "version" not in info
+    )
+
+
 def _has_core_bootstrap(snapshot: dict[str, Any]) -> bool:
     """
     Check whether compiled state covers the installed framework registries.
@@ -163,7 +184,7 @@ def _has_core_bootstrap(snapshot: dict[str, Any]) -> bool:
         return False
     sections = snapshot.get("config")
     providers = snapshot.get("providers")
-    if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
+    if not _has_core_config(sections):
         return False
     if not isinstance(providers, dict):
         return False
@@ -3170,6 +3191,35 @@ class Application(Container, IApplication):
             return self
         self.__assertConfigMutable()
         self.__bootstrap["config"]["http_client"] = http_client_config
+        return self
+
+    def withConfigOpenAPI(
+        self: Self,
+        **openapi_config: Unpack[options.OpenAPIOptions],
+    ) -> Self:
+        """
+        Set OpenAPI defaults before configuration discovery.
+
+        Parameters
+        ----------
+        **openapi_config : object
+            Specification version and optional public information. The application
+            supplies the title and version. Enable the routes with ``withRouting``.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+        if self.__is_compiled:
+            return self
+        self.__assertConfigMutable()
+        self.__bootstrap["config"]["openapi"] = openapi_config
         return self
 
     def withConfigDatabase(

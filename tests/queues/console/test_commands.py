@@ -6,6 +6,7 @@ import argparse
 import ast
 import asyncio
 import sys
+from runpy import run_path
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
@@ -680,6 +681,11 @@ class TestQueueCommands(TestCase):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
             }
             self.assertEqual(job.name, "SendWelcomeJob")
+            generated_job = run_path(str(generated))["SendWelcomeJob"]
+            self.assertFalse(generated_job.unique)
+            self.assertFalse(generated_job.unique_until_processing)
+            for record_id in (None, 0, 42, "orden:42"):
+                self.assertEqual(generated_job(record_id).uniqueId(), record_id)
             self.assertEqual(
                 [arg.arg for arg in methods["__init__"].args.args],
                 ["self", "record_id"],

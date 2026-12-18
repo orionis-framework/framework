@@ -2,7 +2,9 @@
 # Keep constructor and driver annotations available for runtime inspection.
 """Execute one immediate attempt through the shared worker pipeline."""
 
+from threading import Lock
 from uuid import uuid4
+import msgspec
 from orionis.foundation.contracts.application import IApplication
 from orionis.queues.contracts.driver import IQueueDriver
 from orionis.queues.contracts.serializer import IJobSerializer
@@ -16,7 +18,7 @@ from orionis.support.facades.datetime import DateTime
 class SyncQueueDriver(IQueueDriver):
     """Execute one immediate attempt through the shared worker pipeline."""
 
-    __slots__ = ("_retry_after", "_serializer", "_worker")
+    __slots__ = ("_active", "_lock", "_retry_after", "_serializer", "_worker")
     """Declare the instance attribute slots reserved by this class."""
 
     def __init__(
@@ -48,6 +50,10 @@ class SyncQueueDriver(IQueueDriver):
         None
             Complete the documented operation without returning a value.
         """
+        self._active: dict[str, str] = {}
+        """Active unique job identifiers on this immediate connection."""
+        self._lock = Lock()
+        """Protect only the in-memory claim, never the handler execution."""
         self._serializer = serializer
         """Registered job serializer."""
         self._retry_after = retry_after
@@ -78,7 +84,7 @@ class SyncQueueDriver(IQueueDriver):
         Returns
         -------
         str
-            Completed dispatch identifier.
+            Completed dispatch identifier or the identifier already executing.
 
         Raises
         ------
@@ -97,7 +103,23 @@ class SyncQueueDriver(IQueueDriver):
             token=uuid4().hex,
             reserved_until=DateTime.now().timestamp() + retry_after,
         )
-        await self._worker.execute(reserved, raise_errors=True)
+        key = envelope.unique_key
+        # There is no waiting phase for synchronous jobs.
+        if key is msgspec.UNSET or envelope.unique_until_processing is True:
+            await self._worker.execute(reserved, raise_errors=True)
+            return envelope.id
+        with self._lock:
+            if owner := self._active.get(key):
+                if owner == envelope.id:
+                    message = "This job is already executing."
+                    raise QueueDispatchError(message)
+                return owner
+            self._active[key] = envelope.id
+        try:
+            await self._worker.execute(reserved, raise_errors=True)
+        finally:
+            with self._lock:
+                del self._active[key]
         return envelope.id
 
     async def reserve(

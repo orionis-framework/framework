@@ -3,6 +3,7 @@
 """Exercise ``orionis.queues.drivers.redis``."""
 
 from typing import TYPE_CHECKING, Self
+import msgspec
 from redis.exceptions import NoScriptError, RedisError
 from orionis.foundation.config.queue import Redis as RedisConfig
 from orionis.queues.drivers.redis import (
@@ -186,13 +187,51 @@ class TestRedisQueueDriverTransport(TestCase):
         self._transport.replies.append(1)
         self.assertEqual(await self._driver.push(envelope, delay=5), envelope.id)
         script, key_count, values = self._transport.calls[0]
-        self.assertEqual(key_count, 5)
+        self.assertEqual(key_count, 6)
         self.assertTrue(all("{high}" in key for key in values[:key_count]))
         self.assertEqual(values[0], "test:queues:{high}:ready")
+        self.assertEqual(values[key_count - 1], "test:queues:{high}:unique")
+        self.assertEqual(len(values), key_count + 3)
         self.assertEqual(values[key_count], envelope.id)
         self.assertIsInstance(values[key_count + 1], bytes)
         self.assertIn("HEXISTS", script)
         self.assertEqual(len(self._transport.calls), 1)
+
+    async def testUniquePushReturnsOwnerInOneRoundTrip(self: Self) -> None:
+        """Bind the digest and release event to the same script as the payload.
+
+        Returns
+        -------
+        None
+            Return the active owner's UUID without a second Redis operation.
+        """
+        owner = make_envelope().id
+        for until, event in ((False, "delete:"), (True, "reserve:")):
+            envelope = msgspec.structs.replace(
+                make_envelope(),
+                unique_key="a" * 64,
+                unique_until_processing=until,
+            )
+            self._transport.replies.append(owner.encode())
+            self.assertEqual(await self._driver.push(envelope), owner)
+            script, _, values = self._transport.calls[-1]
+            self.assertEqual(script, _PUSH)
+            self.assertEqual(values[-2:], (envelope.unique_key, event))
+        self.assertEqual(len(self._transport.calls), 2)
+
+    async def testUniquePushRejectsInvalidOwner(self: Self) -> None:
+        """Reject malformed ownership replies instead of reporting a duplicate.
+
+        Returns
+        -------
+        None
+            Prevent an invalid job ID from reaching the caller.
+        """
+        envelope = msgspec.structs.replace(make_envelope(), unique_key="a" * 64)
+        for result in (b"bad", b"\xff", None, 0, 3):
+            self._transport.replies.append(result)
+            with self.assertRaises(QueueStorageError):
+                await self._driver.push(envelope)
 
     async def testReserveRespectsPriorityAndReconstructsClaim(self: Self) -> None:
         """Try queues in priority order and preserve claim metadata.

@@ -19,6 +19,10 @@ class BaseJob(IJob):
         the execution timeout so a worker can finish the attempt safely.
     backoff : tuple[float, ``...``] | None
         Delay after each failed attempt, or the configured worker default.
+    unique : bool
+        Keep a single active job per connection, queue, class and identifier.
+    unique_until_processing : bool
+        Enable uniqueness only until the first reservation.
     """
 
     __slots__ = ()
@@ -28,6 +32,20 @@ class BaseJob(IJob):
     timeout: ClassVar[float | None] = None
     retry_after: ClassVar[float | None] = None
     backoff: ClassVar[tuple[float, ...] | None] = None
+    unique: ClassVar[bool] = False
+    unique_until_processing: ClassVar[bool] = False
+
+    def uniqueId(self) -> str | int | None:
+        """
+        Identify related submissions when uniqueness is enabled.
+
+        Returns
+        -------
+        str | int | None
+            A nonblank string or integer distinguishing a logical job. The
+            default groups all instances of this class on the same queue.
+        """
+        return None
 
     def retryUntil(self) -> float | None:
         """

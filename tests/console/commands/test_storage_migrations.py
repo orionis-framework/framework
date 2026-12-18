@@ -30,7 +30,11 @@ from orionis.orm.resolver import ConnectionResolver
 from orionis.orm.schema.table import TableDefinition
 from orionis.queues.contracts.manager import IQueueManager
 from orionis.queues.manager import QueueManager
-from orionis.queues.schema import build_failed_jobs_table, build_jobs_table
+from orionis.queues.schema import (
+    build_failed_jobs_table,
+    build_jobs_table,
+    build_unique_jobs_table,
+)
 from orionis.queues.serializer import JobSerializer
 from orionis.test import TestCase
 from tests.auth.test_tokens import _Identity
@@ -248,7 +252,7 @@ class TestStorageMigrations(TestCase):
         Returns
         -------
         None
-            Verify SQL routing and both framework-owned queue definitions.
+            Verify SQL routing and all framework-owned queue definitions.
         """
         manager = QueueManager(self.app, JobSerializer())
         command = _record(QueueMigrateCommand)
@@ -257,6 +261,7 @@ class TestStorageMigrations(TestCase):
         connection = self.app.manager.connection("storage")
         for table, definition in (
             ("app_pending_jobs", build_jobs_table("pending_jobs")),
+            ("app_pending_jobs_unique", build_unique_jobs_table("pending_jobs")),
             ("app_failed_jobs", build_failed_jobs_table("failed_jobs")),
         ):
             columns = await connection.select(
@@ -636,6 +641,7 @@ class TestStorageMigrations(TestCase):
                 "app_http_sessions",
                 "cron_tasks",
                 "app_pending_jobs",
+                "app_pending_jobs_unique",
                 "app_failed_jobs",
             },
         )

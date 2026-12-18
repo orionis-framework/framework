@@ -52,9 +52,12 @@ Si el envío o la clase definen `retry_after`, el mensaje también lo conserva.
 Para mensajes sin ese campo, incluidos los ya encolados, el driver usa el
 `retry_after` vigente de la conexión en cada reserva.
 
-Actualiza todos los workers antes de que los productores empiecen a enviar
-`retry_after` por job. Los workers anteriores rechazan campos desconocidos
-en el envelope. No se requiere una migración del esquema.
+**Actualiza y reinicia todos los workers antes de habilitar jobs únicos en los
+productores.** Para colas SQL, ejecuta `orionis queue:migrate` para preparar la
+tabla auxiliar. Los workers anteriores rechazan los campos desconocidos del
+mensaje, incluidos `retry_after` por job y los datos de unicidad. Al retirar
+mensajes pueden dejar claves sin liberar. Los mensajes existentes sin clave
+siguen siendo independientes. Activar la política no los agrupa retroactivamente.
 
 ## Reintentos y decisiones explícitas
 
@@ -85,7 +88,15 @@ orionis queue:forget failure-id
 
 Se guarda el payload original con detalles de excepción y traceback. Protege ese almacenamiento: puede contener datos de negocio sensibles. `await Queue.failed()` devuelve el repositorio, con `all()`, `find(id)` y `forget(id)` async. `await Queue.retryFailed(id)` reenvía el envelope por su conexión original y elimina el registro de fallo **después** de un push correcto; conserva la identidad del job y reinicia intentos en el backend. Un deadline original vencido impide retry; un push fallido conserva el registro.
 
-`queue:forget` elimina evidencia del fallo sin ejecutar trabajo. `queue:clear [connection] --queue reports` elimina estados listos, retrasados **y reservados**; no es limpieza de jobs completados. Puede invalidar trabajo que aún se ejecuta.
+Al reenviar un [job único](jobs-and-dispatch.md#evitar-jobs-duplicados) se usan
+la clave y el modo de liberación almacenados. Si otro job ocupa la clave,
+`retryFailed()` lanza `QueueRetryError` y conserva el fallo para reintentarlo
+después. Espera a que el job activo libere la clave antes de volver a intentar.
+
+`queue:forget` elimina la evidencia del fallo sin ejecutar trabajo.
+`queue:clear [connection] --queue reports` elimina los jobs listos, retrasados
+**y reservados** junto con sus claves de unicidad. Puede invalidar trabajo en
+curso y permitir de inmediato otro envío con la misma clave.
 
 Usa el **ID del fallo** que muestra `queue:failed`, no el `job_id` original,
 para `retry` y `forget`. Registrar dos veces la misma reserva identifica el

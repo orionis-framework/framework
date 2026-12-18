@@ -32,7 +32,8 @@ cuando existen.
 | `make:database-migration`, `make:database-seeder`, `make:database-schema` | Migración con marca de tiempo, seeder con marca de tiempo o esquema de tabla reutilizable. |
 | `make:http-controller` | Controlador de recursos por defecto. `--invoke` genera una acción invocable y `--api` selecciona anotaciones de respuesta JSON. |
 | `make:http-middleware`, `make:http-schema`, `make:http-schema-rule` | Middleware HTTP, esquema de validación o regla de validación. |
-| `make:job`, `make:mail` | Job asíncrono de cola o notificación por correo. |
+| `make:job` | Genera un job con `record_id` de tipo `int`, `str` o `None`. Para evitar duplicados por registro, activa `unique` en la [clase generada](../../../queues/docs/es/jobs-and-dispatch.md). |
+| `make:mail` | Genera una notificación por correo. |
 | `make:realtime-socket`, `make:realtime-hub` | Handler WebSocket invocable o hub Realtime. |
 | `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource`, `make:mcp-prompt` | Declaraciones MCP. |
 | `make:test` | Caso de prueba de la aplicación. |
@@ -124,7 +125,7 @@ orionis db:table --help
 | --- | --- |
 | `auth:migrate` | Tablas de autorización, PAT y contraseñas en la conexión predeterminada; los emisores JWT habilitados preparan además dos tablas refresh en su conexión configurada. Exige unicidad efectiva. |
 | `cache:migrate` | Tablas de entradas y bloqueos del almacén de caché en base de datos configurado, incluso si el almacén predeterminado es otro. |
-| `queue:migrate` | Tablas de todas las conexiones SQL de colas configuradas y el repositorio de jobs fallidos. |
+| `queue:migrate` | Prepara las tablas de mensajes y de unicidad (`<tabla>_unique`) de cada cola SQL y el repositorio de jobs fallidos. |
 | `schedule:migrate` | Tabla de tareas del almacén del scheduler en base de datos configurado. |
 | `session:migrate` | Tabla de sesiones configurada en la conexión de sesiones. |
 

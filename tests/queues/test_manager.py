@@ -72,6 +72,23 @@ class FastRetryJob(FailJob):
     backoff = (5.0,)
 
 
+class UniqueRecordJob(RecordJob):
+    """Keep at most one active submission per report in a named queue."""
+
+    __slots__ = ()
+    unique = True
+
+    def uniqueId(self) -> str:
+        """Derive a UTF-8 key from a persistent record value.
+
+        Returns
+        -------
+        str
+            A deterministic, application-defined business key.
+        """
+        return f"informe:ñ:{self.value}"
+
+
 class FastFailureDriver(MemoryDriver):
     """Execute a requeued job before administrative retry finishes."""
 
@@ -164,6 +181,47 @@ class TestQueueManager(TestCase):
         self.assertEqual(self.state.events[0][:3], (8, "emails", 1))
         self.assertNotIn(JobContext, self.app.getCurrentScope() or {})
         self.assertIsInstance(await self.manager.connection(), SyncQueueDriver)
+
+    async def testSyncUniqueOwnsOnlyTheCurrentExecution(self) -> None:
+        """Coalesce overlapping submissions without caching completed results.
+
+        Returns
+        -------
+        None
+            A concurrent submission returns the active dispatch identifier.
+        """
+        first = asyncio.ensure_future(
+            self.manager.dispatch(GateJob(1)).unique("informe:1"),
+        )
+        try:
+            await asyncio.wait_for(self.state.entered.wait(), timeout=3)
+            duplicate = await asyncio.wait_for(
+                self.manager.dispatch(GateJob(2), unique_id="informe:1"), timeout=3,
+            )
+        finally:
+            self.state.gate.set()
+            accepted = await first
+        self.assertEqual(duplicate, accepted)
+        self.assertEqual(len(self.state.events), 1)
+        again = await self.manager.dispatch(GateJob(1)).unique("informe:1")
+        self.assertNotEqual(again, accepted)
+        self.assertEqual(len(self.state.events), 2)
+
+    async def testSyncFailureReleasesTheUniqueClaim(self) -> None:
+        """Permit another immediate submission after a failed handler.
+
+        Returns
+        -------
+        None
+            Both attempts run and propagate the original exception.
+        """
+        for _ in range(2):
+            with (
+                self.assertLogs("orionis.queues.worker", level="ERROR"),
+                self.assertRaisesRegex(ValueError, "Application job failure"),
+            ):
+                await self.manager.dispatch(FailJob(1), unique=True)
+        self.assertEqual(len(await self.failed.all()), 2)
 
     async def testSyncFailurePreservesAndPropagatesOriginalException(self) -> None:
         """
@@ -865,7 +923,10 @@ class TestQueueMigrations(TestCase):
                 tables = await connection.select(
                     "SELECT name FROM sqlite_master WHERE type = 'table'",
                 )
-                self.assertEqual({row["name"] for row in tables}, {table})
+                names = {table}
+                if name != "failures":
+                    names.add(f"{table}_unique")
+                self.assertEqual({row["name"] for row in tables}, names)
                 columns = await connection.select(
                     "SELECT name FROM pragma_table_info(:table)",
                     {"table": table},
@@ -889,6 +950,76 @@ class TestQueueMigrations(TestCase):
                 )
         self.assertEqual(self.manager._drivers, {})
         self.assertIsNone(self.manager._failed)
+
+    async def testUniqueDispatchUsesTypedIdentifiersAndStableScope(self) -> None:
+        """Resolve keys at dispatch without rewriting an existing message.
+
+        Returns
+        -------
+        None
+            Isolate types, classes, connections and queues across real SQL pushes.
+        """
+        manager = self.manager
+        driver = await manager.connection("database")
+        job = UniqueRecordJob(8)
+        first = await manager.dispatch(job, backoff=5).onConnection("database")
+        duplicate = await manager.dispatch(
+            UniqueRecordJob(12), unique_id="informe:ñ:8", backoff=240,
+        ).onConnection("database")
+        self.assertEqual(duplicate, first)
+        self.assertEqual(await driver.size("default"), 1)
+        reserved = await driver.reserve(("default",), 90)
+        self.assertNotIn("informe:ñ:8".encode(), reserved.payload)
+        stored = JobSerializer().decodeEnvelope(reserved.payload)
+        self.assertEqual(stored.backoff, (5.0,))
+        self.assertEqual(
+            await manager.dispatch(job).onConnection("database"), first,
+        )
+        distinct = [
+            await manager.dispatch(job, unique=False).onConnection("database"),
+            await manager.dispatch(job).onConnection("reports"),
+            await manager.dispatch(job).onConnection("database").onQueue("high"),
+            await manager.dispatch(UniqueRecordJob(9)).onConnection("database"),
+            await manager.dispatch(job).onConnection("database").unique(0),
+            await manager.dispatch(job).onConnection("database").unique("0"),
+            await manager.dispatch(RecordJob(8))
+            .onConnection("database")
+            .unique("informe:ñ:8"),
+        ]
+        self.assertEqual(len({first, *distinct}), len(distinct) + 1)
+        self.assertTrue(await driver.delete(reserved))
+        self.assertNotEqual(
+            await manager.dispatch(job).onConnection("database"), first,
+        )
+
+    async def testUniqueRetryDoesNotForgetABlockedFailure(self) -> None:
+        """Avoid losing failed work when another job already owns its key.
+
+        Returns
+        -------
+        None
+            Restore the original UUID once the newer dispatch finishes.
+        """
+        manager = self.manager
+        driver = await manager.connection("database")
+        job = UniqueRecordJob(2)
+        first = await manager.dispatch(job).onConnection("database")
+        original = await driver.reserve(("default",), 90)
+        failed = await manager.failed()
+        failure = await failed.record(original, "database", ValueError("Failed"))
+        self.assertTrue(await driver.delete(original))
+        newer = await manager.dispatch(job).onConnection("database")
+        self.assertNotEqual(newer, first)
+        with self.assertRaises(QueueRetryError):
+            await manager.retryFailed(failure.id)
+        self.assertIsNotNone(await failed.find(failure.id))
+        self.assertEqual(await driver.size("default"), 1)
+        self.assertTrue(await driver.delete(await driver.reserve(("default",), 90)))
+        self.assertEqual(await manager.retryFailed(failure.id), first)
+        self.assertIsNone(await failed.find(failure.id))
+        self.assertEqual(
+            await manager.dispatch(job).onConnection("database"), first,
+        )
 
     async def testRepeatedMigrationsPreserveJobsAndFailures(self) -> None:
         """

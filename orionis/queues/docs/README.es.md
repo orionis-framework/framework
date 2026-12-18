@@ -15,6 +15,7 @@ exactamente una vez.
 | Tarea | Guía |
 | --- | --- |
 | Declarar un job, inyectar servicios y elegir destino o demora | [Jobs y envío](es/jobs-and-dispatch.md) |
+| Mantener un solo job activo por clase o registro | [Evitar jobs duplicados](es/jobs-and-dispatch.md#evitar-jobs-duplicados) |
 | Elegir almacenamiento, configurar tiempos o preparar tablas | [Drivers y configuración](es/drivers-and-configuration.md) |
 | Ejecutar workers, diagnosticar reintentos o recuperar fallos | [Workers y fallos](es/workers-and-failures.md) |
 | Consultar importaciones, firmas y valores devueltos | [Referencia de API](es/api-reference.md) |

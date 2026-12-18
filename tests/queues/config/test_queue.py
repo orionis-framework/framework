@@ -458,6 +458,20 @@ class TestQueueConfiguration(ConfigurationTestCase):
         config = Queue(failed={"connection": "audit", "table": "jobs"})
         self.assertEqual(config.failed.connection, "audit")
 
+    def testRejectsCollisionsWithUniqueClaims(self) -> None:
+        """Keep jobs and failed records out of a connection's claim table."""
+        with self.assertRaises(ValueError):
+            Queue(failed={"table": "jobs_unique"})
+        for first, second in (("a", "a_unique"), ("a_unique", "a")):
+            with self.subTest(first=first), self.assertRaises(ValueError):
+                Queue(
+                    default="one",
+                    connections={
+                        "one": {"driver": "database", "table": first},
+                        "two": {"driver": "database", "table": second},
+                    },
+                )
+
     def testBootstrapExposesEveryCustomizableField(self) -> None:
         """
         Keep all queue settings explicitly editable in application config.

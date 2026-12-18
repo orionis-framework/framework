@@ -2,7 +2,7 @@
 
 [Resumen del módulo](../README.es.md) · [English](../en/README.md) · [Índice para agentes](../llms.txt)
 
-1. [Escribir y enviar jobs](jobs-and-dispatch.md): estado permitido, DI, identidad de clases y envío de una sola vez.
+1. [Escribir y enviar jobs](jobs-and-dispatch.md) explica el estado permitido, la DI, la identidad de clases y [cómo evitar duplicados](jobs-and-dispatch.md#evitar-jobs-duplicados).
 2. [Elegir y configurar un backend](drivers-and-configuration.md): persistencia, conexiones, tablas, Redis y transacciones.
 3. [Workers, reintentos y fallos](workers-and-failures.md): leases, concurrencia, timeout, backoff y recuperación.
 4. [Referencia de API](api-reference.md): puntos de entrada, retornos, contratos de almacenamiento y excepciones.

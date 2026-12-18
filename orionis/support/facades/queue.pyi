@@ -30,8 +30,11 @@ class Queue(Facade):
         timeout: float | None = None,
         retry_after: float | None = None,
         backoff: float | tuple[float, ...] | list[float] | None = None,
+        unique: bool | None = None,
+        unique_id: str | int | None = None,
+        unique_until_processing: bool | None = None,
     ) -> PendingDispatch:
-        """Create one awaitable dispatch with optional per-message timing."""
+        """Create one awaitable dispatch with timing and uniqueness overrides."""
 
     @classmethod
     async def connection(cls, name: str | None = None) -> IQueueDriver:

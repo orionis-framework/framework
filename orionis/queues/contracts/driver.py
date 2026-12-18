@@ -28,7 +28,8 @@ class IQueueDriver(ABC):
         Returns
         -------
         str
-            The persisted job identifier.
+            The persisted job identifier, or the current owner's identifier
+            when an active uniqueness claim prevented a new submission.
         """
 
     @abstractmethod

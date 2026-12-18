@@ -335,7 +335,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId26941"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId26950"> 
                     
                 </input>
 
@@ -613,6 +613,16 @@
         
 
         
+            <div class="itemName"><code><a href="orionis.queues.drivers.redis.html#_RELEASE_UNIQUE" class="internal-link" title="orionis.queues.drivers.redis._RELEASE_UNIQUE">_RELEASE<wbr></wbr>_UNIQUE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="orionis.queues.drivers.redis.html#_RESERVATION_FIELDS" class="internal-link" title="orionis.queues.drivers.redis._RESERVATION_FIELDS">_RESERVATION<wbr></wbr>_FIELDS</a></code>
             </div>
         
@@ -686,7 +696,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">RedisQueueDriver</span>(<a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L147" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.drivers.redis.RedisQueueDriver.__init__">RedisQueueDriver(config, client)</a></code></p><p><a href="classIndex.html#orionis.queues.drivers.redis.RedisQueueDriver">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">RedisQueueDriver</span>(<a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L177" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.drivers.redis.RedisQueueDriver.__init__">RedisQueueDriver(config, client)</a></code></p><p><a href="classIndex.html#orionis.queues.drivers.redis.RedisQueueDriver">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -694,7 +704,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1912">
+          <table class="children sortable" id="id1915">
   
   
   <tr class="method">
@@ -788,7 +798,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">config: <code><a href="orionis.foundation.config.queue.Redis.html" class="internal-link" title="orionis.foundation.config.queue.Redis">RedisConfig</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">client: <code>Redis | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L153">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L183">
       
       (source)
     </a>
@@ -816,7 +826,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_executeScript</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">script: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a> | <a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L230">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L262">
       
       (source)
     </a>
@@ -843,7 +853,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_keys</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L209">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L239">
       
       (source)
     </a>
@@ -855,7 +865,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Return colocated keys for one logical queue.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical queue name used as a Redis hash tag.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Ready, reserved, envelope, attempts, and token keys.</td></tr></table></div>
+    <div><p>Return colocated keys for one logical queue.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical queue name used as a Redis hash tag.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Ready, reserved, envelope, attempts, token and unique claim keys.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -870,7 +880,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">clear</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L441">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L493">
       
       (source)
     </a>
@@ -897,7 +907,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">close</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L461">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L513">
       
       (source)
     </a>
@@ -924,7 +934,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">reserved: <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L398">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L450">
       
       (source)
     </a>
@@ -951,7 +961,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">push</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">envelope: <code>JobEnvelope</code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> = 0</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L273">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L305">
       
       (source)
     </a>
@@ -963,7 +973,8 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.queues.contracts.driver.IQueueDriver.html#push" class="internal-link">orionis.queues.contracts.driver.IQueueDriver.push</a></code></div>
-    <div><p>Store an envelope and its availability atomically.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">envelope:</span><code><a href="orionis.queues.JobEnvelope.html" class="internal-link">orionis.queues.JobEnvelope</a></code></td><td class="fieldArgDesc">Immutable serialized job configuration and state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <em>optional</em></code></td><td class="fieldArgDesc">Seconds before the job becomes available.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Persisted job identifier.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.queues.exceptions.QueueStorageError.html" class="internal-link">orionis.queues.exceptions.QueueStorageError</a></code></td><td>If the identifier already exists or persistence fails.</td></tr></table></div>
+    <div><p>Store an envelope and its availability atomically.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">envelope:</span><code><a href="orionis.queues.JobEnvelope.html" class="internal-link">orionis.queues.JobEnvelope</a></code></td><td class="fieldArgDesc">Immutable serialized job configuration and state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <em>optional</em></code></td><td class="fieldArgDesc">Seconds before the job becomes available.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Persisted identifier, including the existing owner's ID on a
+duplicate unique dispatch.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.queues.exceptions.QueueStorageError.html" class="internal-link">orionis.queues.exceptions.QueueStorageError</a></code></td><td>If the job ID already exists, a claim is invalid or persistence fails.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
   
@@ -978,7 +989,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">release</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">reserved: <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a></code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> = 0</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L371">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L423">
       
       (source)
     </a>
@@ -1005,7 +1016,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">reserve</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">queues: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">retry_after: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></span>) -&gt; <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L305">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L357">
       
       (source)
     </a>
@@ -1032,7 +1043,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">size</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L421">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L473">
       
       (source)
     </a>
@@ -1058,7 +1069,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L150">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L180">
       
       (source)
     </a>
@@ -1085,7 +1096,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   <div class="functionHeader">
     
     <span class="py-defname">_client</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L196">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L226">
       
       (source)
     </a>
@@ -1112,7 +1123,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   <div class="functionHeader">
     
     <span class="py-defname">_owns_client</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L194">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L224">
       
       (source)
     </a>
@@ -1139,7 +1150,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   <div class="functionHeader">
     
     <span class="py-defname">_prefix</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L192">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/redis.py#L222">
       
       (source)
     </a>
@@ -1165,7 +1176,7 @@ Use the configuration entity's environment defaults when omitted.</td></tr><tr><
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 18:15:47.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 22:22:37.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

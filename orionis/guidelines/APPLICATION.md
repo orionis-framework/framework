@@ -77,7 +77,13 @@ scope and keep them out of process-wide singletons. See
   `BaseJob` and accept services as parameters of `async def handle(...)`.
   Await `Queue.dispatch(job)` to submit it. The configured driver determines
   whether it runs inline or in a worker. Use a persistent queue connection
-  for work that must survive a process restart. See
+  for work that must survive a process restart. To keep one active job per
+  record, use `await Queue.dispatch(job, unique_id=record_id)`. A duplicate
+  returns the active ID. Strings and integers are distinct and the scope
+  includes the connection, queue and job class. Use
+  `.uniqueUntilProcessing(record_id)` to release on first reservation.
+  Upgrade consumers before sending unique jobs and prepare SQL tables with
+  `orionis queue:migrate`. Keep job effects idempotent. See
   [Jobs and dispatch](../queues/docs/en/jobs-and-dispatch.md) and the core
   generator stub `orionis/console/templates/job.stub`.
 

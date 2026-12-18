@@ -5638,6 +5638,12 @@
     <loc>https://api.orionis-framework.com/orionis.queues.contracts.worker.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.queues.drivers._unique._UniqueJobs.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.queues.drivers._unique.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.queues.drivers.database.DatabaseQueueDriver.html</loc>
   </url>
   <url>

@@ -16,6 +16,18 @@ El default es `sync`. Cambia `QUEUE_CONNECTION=database` o `redis` antes de espe
 
 El driver database crea su esquema perezosamente. La tabla `jobs` contiene `id`, `queue`, `payload`, `attempts`, `available_at`, `reserved_until`, `reservation_token` y `created_at`. Redis utiliza transiciones atómicas y tokens de reserva. En ambos casos se puede recuperar trabajo después de vencer una reserva; no existe garantía de efectos externos exactamente una vez.
 
+### Dónde se registran los jobs únicos
+
+| Driver | Alcance de la [unicidad](jobs-and-dispatch.md#evitar-jobs-duplicados) |
+| --- | --- |
+| `database` | El driver inserta el mensaje y su clave en la misma transacción. Un rollback en esa conexión revierte ambas inserciones. Una restricción única sobre la clave resuelve los envíos concurrentes. |
+| `redis` | El driver modifica la cola y su hash `:unique` en la misma operación Lua. El hash comparte el slot de clúster con las demás claves de la cola. |
+| `sync` | La clave en memoria solo cubre ejecuciones simultáneas en la misma instancia del driver. Si envías dos jobs consecutivos, ambos se ejecutan. Como no hay espera, `unique_until_processing=True` permite ejecuciones simultáneas. |
+
+La clave sigue el ciclo del mensaje sin un TTL independiente. Usa las
+operaciones de la cola para eliminar trabajo. Borrar directamente filas SQL o
+claves Redis puede dejar claves huérfanas o permitir envíos duplicados.
+
 ## Variables y defaults
 
 | Área | Variables | Defaults |
@@ -57,7 +69,10 @@ def configure_reports(app):
     )
 ```
 
-Conexiones durables con nombre deben usar tablas o prefijos Redis distintos. La tabla de fallos no puede reutilizar la tabla jobs de la misma conexión SQL. La validación previene colisiones conocidas; no sustituye permisos, namespaces por entorno ni separación entre aplicaciones.
+Usa tablas SQL o prefijos Redis distintos para las conexiones durables con
+nombre. Reserva `<tabla>` y `<tabla>_unique` en la misma conexión SQL. Separa
+ambos nombres de la tabla de fallos y de otras colas. Comprueba que los
+nombres con prefijo respeten el límite de identificadores de tu motor.
 
 Redis recibe `endpoint`, `port` (1–65535), `db` (no negativo), `password`
 y `prefix`, no una URL de conexión. El prefijo no debe contener llaves:
@@ -85,18 +100,26 @@ Crea el almacenamiento antes de enviar jobs o iniciar workers:
 orionis queue:migrate
 ```
 
-El comando crea las tablas de jobs faltantes de **todas** las conexiones de colas `database` configuradas y la tabla central de fallos, incluso si la conexión de colas predeterminada es `sync` o `redis`. Respeta las conexiones SQL, nombres de tabla y prefijos configurados, sin conectarse a Redis.
+El comando crea la tabla de jobs y la tabla auxiliar `<tabla>_unique` de
+**todas** las conexiones de colas `database` configuradas, además de la
+tabla central de fallos. Con los nombres predeterminados son `jobs`,
+`jobs_unique` y `failed_jobs`. Respeta los prefijos SQL y se ejecuta incluso
+si la conexión predeterminada de cola es `sync` o `redis`. No se conecta a Redis.
 
 Puedes repetirlo: conserva las tablas existentes y sus datos. No modifica esquemas existentes ni ejecuta migraciones de la aplicación. La creación automática y perezosa de tablas sigue disponible. La operación de servicio equivalente es `await Queue.migrate()`.
 
 Puedes comprobar los esquemas sin acceder a una base:
 
 ```python
-from orionis.queues.schema import build_failed_jobs_table, build_jobs_table
+from orionis.queues.schema import (
+    build_failed_jobs_table, build_jobs_table, build_unique_jobs_table,
+)
 
 jobs = build_jobs_table("jobs")
+claims = build_unique_jobs_table("jobs")
 failed = build_failed_jobs_table("failed_jobs")
 assert jobs.hasColumn("reservation_token")
+assert claims.hasColumn("unique_key")
 assert failed.hasColumn("traceback")
 ```
 

@@ -202,11 +202,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27273"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27283"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId27273">
+                <label class="lbl-toggle" for="expandableItemId27283">
                     
                     
                 </label>
@@ -262,6 +262,36 @@
             </div>
         
 
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.queues.types.DispatchTiming.html#unique" class="internal-link" title="orionis.queues.types.DispatchTiming.unique">unique</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.queues.types.DispatchTiming.html#unique_id" class="internal-link" title="orionis.queues.types.DispatchTiming.unique_id">unique<wbr></wbr>_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.queues.types.DispatchTiming.html#unique_until_processing" class="internal-link" title="orionis.queues.types.DispatchTiming.unique_until_processing">unique<wbr></wbr>_until<wbr></wbr>_processing</a></code>
+            </div>
+        
+
     </li>
 </ul> 
 
@@ -281,7 +311,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27274"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId27284"> 
                     
                 </input>
 
@@ -416,22 +446,22 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">TimedDispatchCallback</span>(<a href="https://docs.python.org/3/library/typing.html#typing.Protocol" class="intersphinx-link">Protocol</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/types.py#L28" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.queues.types.TimedDispatchCallback">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">TimedDispatchCallback</span>(<a href="https://docs.python.org/3/library/typing.html#typing.Protocol" class="intersphinx-link">Protocol</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/types.py#L34" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.queues.types.TimedDispatchCallback">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Accept additional timing keywords on a customized submission.</p></div>
+          <div><p>Accept additional policy keywords on a customized submission.</p></div>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1944">
+          <table class="children sortable" id="id1948">
   
   
   <tr class="method">
     
     <td>Method</td>
     <td><code><a href="#__call__" class="internal-link" title="orionis.queues.types.TimedDispatchCallback.__call__">__call__</a></code></td>
-    <td>Submit one job with its routing and explicit timing options.</td>
+    <td>Submit one job with its routing and explicit policy options.</td>
   </tr>
 </table>
           
@@ -453,7 +483,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__call__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">job: <code>BaseJob</code>, </span><span class="rst-sig-param">connection: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code>, </span><span class="rst-sig-symbol">/, </span><span class="rst-sig-param">**timing: <code><a href="https://docs.python.org/3/library/typing.html#typing.Unpack" class="intersphinx-link">Unpack</a>[<wbr></wbr><a href="orionis.queues.types.DispatchTiming.html" class="internal-link" title="orionis.queues.types.DispatchTiming">DispatchTiming</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/types.py#L31">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/types.py#L37">
       
       (source)
     </a>
@@ -465,7 +495,7 @@
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Submit one job with its routing and explicit timing options.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">job:</span><code><a href="orionis.queues.BaseJob.html" class="internal-link">orionis.queues.BaseJob</a></code></td><td class="fieldArgDesc">Original job instance.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code>str | None</code></td><td class="fieldArgDesc">Selected backend.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code>str | None</code></td><td class="fieldArgDesc">Selected channel.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></td><td class="fieldArgDesc">Seconds before initial availability.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**timing:</span><code><a href="orionis.queues.types.DispatchTiming.html" class="internal-link">orionis.queues.types.DispatchTiming</a></code></td><td class="fieldArgDesc">Options that take precedence over job defaults.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">collections.abc.Awaitable</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Awaitable that yields the job identifier.</td></tr></table></div>
+    <div><p>Submit one job with its routing and explicit policy options.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">job:</span><code><a href="orionis.queues.BaseJob.html" class="internal-link">orionis.queues.BaseJob</a></code></td><td class="fieldArgDesc">Original job instance.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code>str | None</code></td><td class="fieldArgDesc">Selected backend.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">queue:</span><code>str | None</code></td><td class="fieldArgDesc">Selected channel.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">delay:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></td><td class="fieldArgDesc">Seconds before initial availability.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**timing:</span><code><a href="orionis.queues.types.DispatchTiming.html" class="internal-link">orionis.queues.types.DispatchTiming</a></code></td><td class="fieldArgDesc">Options that take precedence over job defaults.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">collections.abc.Awaitable</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Awaitable that yields the job identifier.</td></tr></table></div>
   </div>
 </div>
         </div>
@@ -478,7 +508,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 18:15:47.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-17 22:22:37.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

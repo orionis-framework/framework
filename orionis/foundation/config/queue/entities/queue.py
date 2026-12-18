@@ -1,6 +1,7 @@
 """Configure named queue connections, failure storage, and workers."""
 
 from dataclasses import dataclass, field, fields
+from typing import cast
 from orionis.environment import Env
 from orionis.foundation.config.queue.entities.connections import Connections
 from orionis.foundation.config.queue.entities.database import Database
@@ -38,7 +39,7 @@ class Queue(BaseEntity):
     """
 
     default: str = field(
-        default_factory=lambda: Env.get("QUEUE_CONNECTION", "sync"),
+        default_factory=lambda: cast("str", Env.get("QUEUE_CONNECTION", "sync")),
         metadata={
             "description": "Default queue connection name.",
             "default": "sync",
@@ -228,7 +229,7 @@ class Queue(BaseEntity):
             if (
                 isinstance(settings, Database)
                 and settings.connection == failed.connection
-                and settings.table == failed.table
+                and failed.table in {settings.table, f"{settings.table}_unique"}
             ):
                 message = "Failed-job storage must use a table distinct from jobs."
                 raise ValueError(message)
@@ -261,19 +262,22 @@ class Queue(BaseEntity):
             if isinstance(settings, Sync):
                 continue
             if isinstance(settings, Database):
-                namespace = ("database", settings.connection, settings.table)
+                storage = (
+                    ("database", settings.connection, settings.table),
+                    ("database", settings.connection, f"{settings.table}_unique"),
+                )
             else:
-                namespace = (
-                    "redis",
-                    settings.endpoint,
-                    settings.port,
-                    settings.db,
-                    settings.prefix,
+                storage = (
+                    (
+                        "redis", settings.endpoint, settings.port, settings.db,
+                        settings.prefix,
+                    ),
                 )
-            if namespace in namespaces:
-                message = (
-                    f"Queue connections '{namespaces[namespace]}' and '{name}' "
-                    "must use distinct tables or Redis prefixes."
-                )
-                raise ValueError(message)
-            namespaces[namespace] = name
+            for namespace in storage:
+                if namespace in namespaces:
+                    message = (
+                        f"Queue connections '{namespaces[namespace]}' and '{name}' "
+                        "must use distinct tables or Redis prefixes."
+                    )
+                    raise ValueError(message)
+                namespaces[namespace] = name

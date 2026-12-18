@@ -50,8 +50,12 @@ An explicit `retry_after` set at dispatch or on the class also travels
 with the message. For messages without that field, including existing jobs,
 the driver uses the connection's current `retry_after` on each reservation.
 
-Upgrade all workers before producers start sending a per-job `retry_after`.
-Older workers reject unknown envelope fields. No schema migration is needed.
+**Upgrade and restart every worker before enabling unique jobs on producers.**
+For SQL queues run `orionis queue:migrate` to prepare the companion table.
+Older workers reject unknown envelope fields, including per-job `retry_after`
+and uniqueness metadata. They can leave keys behind when removing messages.
+Existing messages without uniqueness metadata remain independent. Enabling
+the policy does not retroactively merge them.
 
 ## Retries and explicit decisions
 
@@ -81,7 +85,15 @@ orionis queue:forget failure-id
 
 Original payloads are stored with exception details and tracebacks. Protect this storage: it can contain sensitive business data. `await Queue.failed()` returns a repository providing async `all()`, `find(id)`, and `forget(id)`. `await Queue.retryFailed(id)` pushes the envelope through its original connection and removes the failure record **after** successful push; it preserves job identity and resets backend attempts. Expired original deadlines prevent retry; failed pushes retain the failure record.
 
-`queue:forget` removes failure evidence without executing work. `queue:clear [connection] --queue reports` removes ready, delayed, **and reserved** states; it does not clean completed jobs and can invalidate active work.
+Replaying a [unique job](jobs-and-dispatch.md#prevent-duplicate-jobs) uses its
+stored key and release mode. If another job owns the key, `retryFailed()`
+raises `QueueRetryError` and keeps the failure for a later retry. Wait for the
+active job to release its key before trying again.
+
+`queue:forget` removes failure evidence without executing work.
+`queue:clear [connection] --queue reports` removes ready, delayed **and
+reserved** jobs along with their uniqueness keys. It can invalidate work
+still executing and permit another matching submission immediately.
 
 Use the **failure ID** displayed by `queue:failed`, not the original
 `job_id`, for retry and forget. Recording the same reservation twice resolves

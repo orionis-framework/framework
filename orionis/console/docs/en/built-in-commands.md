@@ -30,7 +30,8 @@ application paths. The table lists extra options where available.
 | `make:database-migration`, `make:database-seeder`, `make:database-schema` | Timestamped migration, timestamped seeder, or reusable table schema. |
 | `make:http-controller` | Resource controller by default. `--invoke` produces an invokable action, and `--api` selects JSON response annotations. |
 | `make:http-middleware`, `make:http-schema`, `make:http-schema-rule` | HTTP middleware, validation schema, or validation rule. |
-| `make:job`, `make:mail` | Asynchronous queue job or mail notification. |
+| `make:job` | Generates a job with an `int`, `str` or `None` record ID. Enable `unique` in the [generated class](../../../queues/docs/en/jobs-and-dispatch.md) to coalesce submissions per record. |
+| `make:mail` | Generates a mail notification. |
 | `make:realtime-socket`, `make:realtime-hub` | Invokable WebSocket handler or Realtime hub. |
 | `make:mcp-server`, `make:mcp-tool`, `make:mcp-resource`, `make:mcp-prompt` | MCP declarations. |
 | `make:test` | Application test case. |
@@ -117,7 +118,7 @@ orionis db:table --help
 | --- | --- |
 | `auth:migrate` | Authorization, PAT and password reset tables on the default connection; enabled JWT issuers also prepare two refresh tables on their configured connection. Requires enforced uniqueness. |
 | `cache:migrate` | Entry and lock tables for the configured database cache store, including when another store is the default. |
-| `queue:migrate` | Tables for every configured SQL queue connection and the failed-job repository. |
+| `queue:migrate` | Creates job and uniqueness tables (`<table>_unique`) for each configured SQL queue connection and prepares failed-job storage. |
 | `schedule:migrate` | Task table for the configured database scheduler store. |
 | `session:migrate` | The configured session table on the session connection. |
 

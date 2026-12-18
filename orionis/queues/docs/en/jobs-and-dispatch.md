@@ -122,9 +122,8 @@ asyncio.run(prove_dispatch())
 ```
 
 If you construct `PendingDispatch` directly, the callback receives the four
-positional arguments shown above. It must also accept any options you set
-on that submission as keyword arguments (`timeout`, `retry_after`, `backoff`).
-Only explicitly set options are passed.
+positional arguments shown above. It must also accept any timing or uniqueness
+options you set as keywords. Only explicitly selected options are passed.
 
 `dispatch()` rejects non-job instances immediately. The fluent setters
 validate name syntax and delay immediately; whether the connection exists,
@@ -135,11 +134,79 @@ Cancelling the initiating await leaves that pending object cancelled; awaiting
 it again does not resubmit. This does not undo a backend write already made.
 See the [exception reference](api-reference.md#errors).
 
+## Prevent duplicate jobs
+
+Uniqueness is off by default. To keep one active job per report, extend
+`GenerateReport` above in a discoverable job module. The `make:job` template
+also includes both flags and a `uniqueId()` method that returns `record_id`.
+
+```python
+from typing import ClassVar
+from orionis.support.facades import Queue
+
+
+class RefreshReport(GenerateReport):
+    unique: ClassVar[bool] = True
+
+    def uniqueId(self) -> str:
+        return self.report_id
+
+
+async def refresh() -> str:
+    first = await Queue.dispatch(RefreshReport("sales")).onConnection("database")
+    second = await Queue.dispatch(RefreshReport("sales")).onConnection("database")
+    assert first == second
+    return first
+```
+
+Run this example with the worker stopped so the first job stays queued.
+A duplicate returns the active job's UUID immediately. It leaves the original
+payload, availability, retry schedule and release mode unchanged. Once the
+driver releases that key, the next dispatch creates a new job.
+
+The key combines the **connection, queue, job class and typed identifier**.
+The default `BaseJob.uniqueId()` returns `None` for one job per class on that
+queue. A synchronous override can return a nonblank UTF-8 string or an integer,
+including zero. `42` and `"42"` are different keys. Booleans are invalid IDs.
+Set policy on the class using `ClassVar` or a simple assignment. Existing
+instance fields do not enable uniqueness.
+
+You can also select the policy per dispatch with the original `GenerateReport`.
+This example assumes a durable default connection.
+
+```python
+async def submit_reports() -> None:
+    await Queue.dispatch(GenerateReport("sales"), unique_id="sales")
+    await Queue.dispatch(GenerateReport("sales")).unique("sales")
+    await Queue.dispatch(
+        GenerateReport("daily"), unique_until_processing=True, unique_id=42,
+    )
+    await Queue.dispatch(GenerateReport("daily")).uniqueUntilProcessing(42)
+    await Queue.dispatch(RefreshReport("sales"), unique=False)
+```
+
+| Mode | When can another matching submission enter the queue? |
+| --- | --- |
+| `unique=True` or `.unique()` | After removal on completion, deletion, terminal failure or queue clearing. Delays, reservations, expired leases, `release()` and automatic retries keep the key. |
+| `unique_until_processing=True` or `.uniqueUntilProcessing()` | At the first successful reservation, even before `handle()` runs. Further attempts of the original job do not reclaim the key. |
+
+An explicit `unique_id` enables uniqueness and overrides `uniqueId()`. Omitted
+keywords and `None` inherit class settings. When both flags are true, the first
+reservation releases the key. Use `unique=True, unique_until_processing=False`
+for the full lifecycle regardless of class defaults. The last fluent mode wins
+and keeps the chosen ID unless replaced. Passing `unique=False` or calling
+`.unique(enabled=False)` bypasses the policy for that dispatch only. Combining
+`unique=False` with an explicit ID or `unique_until_processing=True` is invalid.
+
+Use [database or Redis](drivers-and-configuration.md) for coordination across
+processes. [Upgrade workers first](workers-and-failures.md). Handlers still
+need idempotent business operations because a worker can retry the same job.
+
 ## Different retry delays on one queue
 
 ### Send the same instance twice
 
-Call `dispatch` twice with the same job. The two messages get separate IDs
+With uniqueness disabled, call `dispatch` twice. The messages get separate IDs
 and policies. The first becomes eligible for retry after 240 seconds and
 the second after 5 seconds. Both use `tries = 3` from `GenerateReport`.
 

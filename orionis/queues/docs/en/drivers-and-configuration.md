@@ -16,6 +16,18 @@ The default is `sync`. Select `QUEUE_CONNECTION=database` or `redis` before expe
 
 The database driver creates its schema lazily. The `jobs` table contains `id`, `queue`, `payload`, `attempts`, `available_at`, `reserved_until`, `reservation_token`, and `created_at`. Redis uses atomic transitions and reservation tokens. Both can recover work after reservations expire; neither guarantees external effects exactly once.
 
+### Where unique jobs are tracked
+
+| Driver | Scope of [uniqueness](jobs-and-dispatch.md#prevent-duplicate-jobs) |
+| --- | --- |
+| `database` | The driver inserts the message and its key in one transaction. A rollback on the same connection undoes both. A unique constraint on the key arbitrates concurrent submissions. |
+| `redis` | The driver updates the queue and its `:unique` hash in the same Lua operation. The hash shares the other queue keys' cluster slot. |
+| `sync` | Only overlapping executions on the same driver instance share an in-memory key. Sequential dispatches both run. There is no waiting phase, so `unique_until_processing=True` allows concurrent execution. |
+
+The key follows the message lifecycle without a separate TTL. Use queue
+operations to remove work. Deleting individual SQL rows or Redis keys can
+leave stale keys or allow duplicate submissions.
+
 ## Variables and defaults
 
 | Area | Variables | Defaults |
@@ -57,7 +69,10 @@ def configure_reports(app):
     )
 ```
 
-Named durable connections must use distinct tables or Redis prefixes. Failed storage must not reuse the jobs table on the same SQL connection. Validation prevents known collisions; it does not replace permissions, environment namespaces, or application separation.
+Use distinct SQL tables or Redis prefixes for named durable connections.
+Reserve both `<table>` and `<table>_unique` on the same SQL connection.
+Keep both names separate from failed-job storage and other queues. Ensure
+the prefixed names fit your database's identifier limits.
 
 Redis takes `endpoint`, `port` (1–65535), `db` (nonnegative), `password`
 and `prefix`, not a connection URL. Do not put braces in the prefix:
@@ -85,18 +100,26 @@ Create queue storage before dispatching jobs or starting workers:
 orionis queue:migrate
 ```
 
-The command creates missing jobs tables for **every** configured `database` queue connection and the central failed-job table, even when the default queue connection is `sync` or `redis`. It respects configured SQL connections, table names, and database prefixes, without connecting to Redis.
+The command creates the jobs table and the companion `<table>_unique` table
+for **every** configured `database` queue connection, plus the central
+failed-job table. With the default names these are `jobs`, `jobs_unique`
+and `failed_jobs`. It respects database prefixes and runs even if the queue
+defaults to `sync` or `redis`. It never connects to Redis.
 
 It is safe to repeat: existing tables and their data are preserved. It does not alter existing schemas or run application migrations. Automatic lazy table creation remains available. The equivalent service operation is `await Queue.migrate()`.
 
 Inspect schemas without database access:
 
 ```python
-from orionis.queues.schema import build_failed_jobs_table, build_jobs_table
+from orionis.queues.schema import (
+    build_failed_jobs_table, build_jobs_table, build_unique_jobs_table,
+)
 
 jobs = build_jobs_table("jobs")
+claims = build_unique_jobs_table("jobs")
 failed = build_failed_jobs_table("failed_jobs")
 assert jobs.hasColumn("reservation_token")
+assert claims.hasColumn("unique_key")
 assert failed.hasColumn("traceback")
 ```
 

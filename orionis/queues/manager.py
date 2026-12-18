@@ -5,6 +5,7 @@
 
 import asyncio
 import inspect
+from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 from typing import Unpack, cast
@@ -26,8 +27,12 @@ from orionis.queues.exceptions import (
 )
 from orionis.queues.functions import current_time, validate_name, validate_seconds
 from orionis.queues.job import BaseJob
-from orionis.queues.pending import PendingDispatch
-from orionis.queues.schema import build_failed_jobs_table, build_jobs_table
+from orionis.queues.pending import PendingDispatch, resolve_uniqueness
+from orionis.queues.schema import (
+    build_failed_jobs_table,
+    build_jobs_table,
+    build_unique_jobs_table,
+)
 from orionis.queues.types import DispatchTiming
 from orionis.queues.worker import Worker, WorkerOptions
 from orionis.support.concurrency import complete_on_cancel
@@ -158,13 +163,16 @@ class QueueManager(IQueueManager):
         for job_type in jobs:
             self._serializer.register(job_type)
 
-    def dispatch(
+    def dispatch(  # noqa: PLR0913 - independent dispatch options are keyword-only
         self,
         job: BaseJob,
         *,
         timeout: float | None = None,
         retry_after: float | None = None,
         backoff: float | tuple[float, ...] | list[float] | None = None,
+        unique: bool | None = None,
+        unique_id: str | int | None = None,
+        unique_until_processing: bool | None = None,
     ) -> PendingDispatch:
         """
         Create one awaitable dispatch without serializing or persisting data.
@@ -180,16 +188,25 @@ class QueueManager(IQueueManager):
         backoff : float | tuple[float, ``...``] | list[float] | None, optional
             Fixed retry delay or sequence of nonnegative delays in seconds.
             Omitted timing options inherit the job and configuration defaults.
+        unique : bool | None, optional
+            Coalesce active jobs, or explicitly bypass an inherited policy.
+        unique_id : str | int | None, optional
+            Enable uniqueness for this identifier instead of the job's uniqueId.
+        unique_until_processing : bool | None, optional
+            Release the claim at the first reservation when true.
 
         Returns
         -------
         orionis.queues.PendingDispatch
-            Fluent operation submitted only when awaited.
+            Await to receive the accepted or already active job identifier.
         """
         if not isinstance(job, BaseJob):
             message = "Queue.dispatch() requires a BaseJob instance."
             raise QueueConfigurationError(message)
-        pending = PendingDispatch(self._submit, job)
+        pending = PendingDispatch(
+            self._submit, job, unique=unique, unique_id=unique_id,
+            unique_until_processing=unique_until_processing,
+        )
         if timeout is not None:
             pending.timeout(timeout)
         if retry_after is not None:
@@ -241,7 +258,7 @@ class QueueManager(IQueueManager):
         delay : float
             Delay in seconds before availability.
         **timing : orionis.queues.types.DispatchTiming
-            Validated per-dispatch overrides for the job's execution policy.
+            Validated per-dispatch timing and uniqueness options.
 
         Returns
         -------
@@ -264,6 +281,14 @@ class QueueManager(IQueueManager):
         if retry_after is None and timeout >= options["retry_after"]:
             message = "Job timeout must be shorter than connection retry_after."
             raise QueueConfigurationError(message)
+        enabled, identifier, until_processing = resolve_uniqueness(job, timing)
+        key: str | msgspec.UnsetType = msgspec.UNSET
+        if enabled:
+            # An integer is encoded as a one-element array to distinguish it
+            # from text and avoid the decimal conversion limit on large IDs.
+            value = (hex(identifier),) if isinstance(identifier, int) else identifier
+            scope = msgspec.json.encode((selected, channel, identity, value))
+            key = sha256(scope).hexdigest()
         envelope = JobEnvelope(
             id=str(uuid4()),
             job=identity,
@@ -275,6 +300,8 @@ class QueueManager(IQueueManager):
             retry_after=msgspec.UNSET if retry_after is None else retry_after,
             backoff=defaults["backoff"] if backoff is None else backoff,
             retry_until=job.retryUntil(),
+            unique_key=key,
+            unique_until_processing=True if until_processing else msgspec.UNSET,
         )
         driver = await self.connection(selected)
         return await driver.push(envelope, delay)
@@ -442,9 +469,10 @@ class QueueManager(IQueueManager):
         """
         manager = await self._app.make(IConnectionManager)
         definitions = [
-            (options["connection"], build_jobs_table(options["table"]))
+            (options["connection"], build(options["table"]))
             for options in self._config["connections"].values()
             if options["driver"] == "database"
+            for build in (build_jobs_table, build_unique_jobs_table)
         ]
         failed = self._config["failed"]
         definitions.append(
@@ -476,6 +504,11 @@ class QueueManager(IQueueManager):
         -------
         str
             Restored job identifier.
+
+        Raises
+        ------
+        orionis.queues.exceptions.QueueRetryError
+            If the failure is absent, expired or blocked by an active unique job.
         """
         repository = await self.failed()
         failed = await repository.find(failed_id)
@@ -488,6 +521,9 @@ class QueueManager(IQueueManager):
             raise QueueRetryError(message)
         driver = await self.connection(envelope.connection)
         dispatched = await driver.push(envelope)
+        if dispatched != envelope.id:
+            message = "A matching job is active. The failed job was kept for retry."
+            raise QueueRetryError(message)
         await repository.forget(failed_id)
         return dispatched
 

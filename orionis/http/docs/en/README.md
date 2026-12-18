@@ -8,7 +8,7 @@ Orionis exposes one application-facing HTTP API over ASGI and RSGI. The kernel r
 | --- | --- |
 | Follow a request through the kernel, container, and controller | [Request lifecycle](request-lifecycle.md) |
 | Register HTTP or WebSocket routes, parameters, and groups | [Routing](routing.md) |
-| Enable `/docs`, review visibility and export an HTTP contract | [OpenAPI](openapi.md) |
+| Try your API in Swagger UI and inspect `/openapi.json` | [OpenAPI](openapi.md) |
 | Read metadata and body formats or validate incoming input | [Requests and validation](requests-and-validation.md) |
 | Process forms, repeated fields, and temporary uploads | [Forms and uploads](forms-and-uploads.md) |
 | Build responses, redirects, files, headers, and cookies | [Responses](responses.md) |

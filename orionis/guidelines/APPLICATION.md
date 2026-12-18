@@ -87,18 +87,11 @@ scope and keep them out of process-wide singletons. See
   [Jobs and dispatch](../queues/docs/en/jobs-and-dispatch.md) and the core
   generator stub `orionis/console/templates/job.stub`.
 
-The [HTTP reference](../http/docs/en/openapi.md) is disabled by default.
-Enable it with `docs="/docs"` or a custom static path in `withRouting()`.
-Check access to HTML and JSON. Development with debug enabled shows an internal
-inventory. Other configurations show only explicitly public operations.
-Omit `docs` or use `docs=None` to disable it. Rebuild bootstrap and route
-caches and restart HTTP processes after changing this setting.
-
-For a private contract review, run
-`uv run orionis openapi:export --report` against trusted application code.
-Review actions, transport tests and access before marking any operation
-public. Rebuild route and command caches after changing the application.
-Keep the private report out of the published artifact.
+Enable [Swagger UI](../http/docs/en/openapi.md) by adding `docs="/docs"`
+to the existing `withRouting()` call. The page requests `/openapi.json`
+from the application. Omit `docs` to disable both endpoints. Review
+visibility and protect access to both routes. Interactive submissions use
+the application's actual middleware and may change data.
 
 ## Verify in the consuming project
 

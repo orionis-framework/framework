@@ -4,7 +4,7 @@ The router registers GET handlers for `/favicon.ico`, `/robots.txt`, `/sitemap.x
 
 ## Browsing the HTTP reference
 
-Omitting `docs` from `app.withRouting(...)` leaves the reference disabled (`docs=None`). Set `docs="/docs"` to register `GET /docs`. Open the path in a browser or send `Accept: application/json` to the same path for OpenAPI 3.2.1. Middleware and maintenance mode apply. The [HTTP reference](openapi.md) shows the internal inventory only in development with debug enabled. Other configurations restrict it to explicitly public operations.
+With `app.withRouting(..., docs="/docs")`, `GET /docs` opens Swagger UI and `GET /openapi.json` returns the OpenAPI 3.2.1 contract. Omitting `docs` or setting it to `None` disables both routes. See [interactive API documentation](openapi.md). Middleware and maintenance mode apply to both routes.
 
 The viewer shares the default response styles and font. It loads your site's favicon from `/favicon.ico` (ICO, SVG or PNG). To serve the reference at another path, use `docs="/reference"` in your existing `withRouting()` call. A GET registered by your application at that path takes precedence. Refresh the bootstrap and route caches and restart HTTP processes after changes.
 

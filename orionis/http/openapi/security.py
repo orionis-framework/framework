@@ -22,6 +22,69 @@ if TYPE_CHECKING:
     from orionis.http.routes.entities.compiled_route import CompiledRoute
 
 
+_GATES = (RequirePermissionMiddleware, RequireRoleMiddleware, RequirePolicyMiddleware)
+"""Native authorization layers that may reject an authenticated identity."""
+
+
+def _native_gate(layer: type) -> bool:
+    """Recognize authorization middleware that retains the framework handler.
+
+    Returns
+    -------
+    bool
+        Whether the inherited handler enforces a permission, role or policy.
+    """
+    return any(
+        issubclass(layer, base) and getattr_static(layer, "handle") is base.handle
+        for base in _GATES
+    )
+
+
+def _configured_gate(layer: type) -> bool:
+    """Check whether the native gate has a static requirement to enforce.
+
+    Returns
+    -------
+    bool
+        True when the gate can check a declared requirement.
+    """
+    if issubclass(layer, RequirePolicyMiddleware):
+        ability = getattr_static(layer, "ability")
+        return (
+            isinstance(ability, str)
+            and bool(ability)
+            and isinstance(getattr_static(layer, "resource"), type)
+        )
+    key = "roles" if issubclass(layer, RequireRoleMiddleware) else "permissions"
+    values = getattr_static(layer, key)
+    return isinstance(values, tuple) and bool(values)
+
+
+def _bearer_errors(route: CompiledRoute) -> dict[str, str]:
+    """Describe standard denials without disclosing access rules or payloads.
+
+    Returns
+    -------
+    dict
+        Standard bearer errors for native middleware. Session redirects and
+        custom denial handlers require the application's own declarations.
+    """
+    errors = {}
+    for layer in route.compiled_middlewares:
+        if issubclass(layer, AuthenticateMiddleware):
+            if getattr_static(layer, "_unauthenticated") is not getattr_static(
+                AuthenticateMiddleware, "_unauthenticated",
+            ):
+                return {}
+            errors["401"] = "Unauthenticated"
+        elif issubclass(layer, _GATES):
+            if not _configured_gate(layer):
+                return {}
+            errors["401"] = "Unauthenticated"
+            errors["403"] = "This action is unauthorized"
+    return errors
+
+
 def _read(app: IApplication | None, key: str) -> object:
     """Read effective settings without building an authentication manager.
 
@@ -115,7 +178,10 @@ class Security:
                 guard = self._resolverGuard(layer, route, guard)
                 if (guard == "jwt") != jwt_route:
                     self._diagnostics.add(route, "OAS006", "Conflicting JWT resolver.")
-                if issubclass(layer, AuthenticateMiddleware):
+                if (
+                    issubclass(layer, AuthenticateMiddleware)
+                    and getattr_static(layer, "handle") is AuthenticateMiddleware.handle
+                ):
                     required.add(guard)
                 elif issubclass(layer, GuestMiddleware):
                     guest = True
@@ -126,14 +192,7 @@ class Security:
                     ResolveJwtIdentityMiddleware,
                 ):
                     custom = True
-            elif issubclass(
-                layer,
-                (
-                    RequirePermissionMiddleware,
-                    RequireRoleMiddleware,
-                    RequirePolicyMiddleware,
-                ),
-            ):
+            elif _native_gate(layer):
                 required.add(guard)
             else:
                 custom = True
@@ -179,13 +238,13 @@ class Security:
         self,
         route: CompiledRoute,
         explicit: list[dict] | None,
-    ) -> list[dict] | None:
+    ) -> tuple[list[dict] | None, dict[str, str]]:
         """Reconcile every declared alternative with required native middleware.
 
         Returns
         -------
-        list or None
-            Effective OpenAPI security, omitted when still uncertain.
+        tuple
+            Effective OpenAPI security and inferred status descriptions.
         """
         required, custom, guest = self._native(route)
         if explicit is None:
@@ -197,15 +256,22 @@ class Security:
                     severity="uncertain",
                 )
             if not required:
-                return None
+                return None, {}
             explicit = [{name: [] for name in sorted(required)}]
         for alternative in explicit or [{}]:
             if not required.issubset(alternative) or (guest and alternative):
                 self._diagnostics.add(route, "OAS006", "Access contradicts middleware.")
+            if "jwt" in alternative and "token" in alternative:
+                self._diagnostics.add(
+                    route, "OAS006", "Bearer schemes share one Authorization header.",
+                )
             for name, scopes in alternative.items():
                 if scopes:
                     self._diagnostics.add(
                         route, "OAS006", "Native schemes have no scopes.",
                     )
                 self._define(route, name)
-        return explicit
+        errors = {}
+        if not custom and required.intersection(("token", "jwt")):
+            errors = _bearer_errors(route)
+        return explicit, errors

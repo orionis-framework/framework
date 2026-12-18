@@ -131,14 +131,14 @@ def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> No
         param = params.get(name)
         if param is None or param.kind in {param.VAR_KEYWORD, param.VAR_POSITIONAL}:
             if not variadic:
-                diagnostics.add(item.route, "OAS002", f"Missing path argument {name}.")
+                diagnostics.add(item.route, "OAS002", "Missing path argument.")
             continue
         if param.kind == param.POSITIONAL_ONLY:
             diagnostics.add(item.route, "OAS002", "Path argument is positional-only.")
         annotation = _unwrap(param.annotation)
         if isinstance(annotation, (str, ForwardRef)):
             diagnostics.add(
-                item.route, "OAS005", f"Unresolved annotation for {name}.",
+                item.route, "OAS005", "Unresolved path annotation.",
                 severity="uncertain",
             )
         if isinstance(annotation, type) and annotation not in (
@@ -147,7 +147,7 @@ def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> No
             param.empty,
             PARAM_TYPES[kind]["converter"],
         ):
-            diagnostics.add(item.route, "OAS002", f"Incompatible converter for {name}.")
+            diagnostics.add(item.route, "OAS002", "Incompatible path converter.")
 
 
 def input_models(
@@ -188,7 +188,7 @@ def input_models(
             diagnostics.add(
                 item.route,
                 "OAS003",
-                f"Unknown source for required argument {name}.",
+                "Unknown source for a required argument.",
                 severity="uncertain",
             )
     return models

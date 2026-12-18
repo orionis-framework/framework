@@ -1,4 +1,4 @@
-"""Keep actionable export diagnostics separate from published contracts."""
+"""Separate schema diagnostics from live HTTP responses."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -14,27 +14,15 @@ class BuildResult:
 
     document: dict
     """OpenAPI document, suitable for publication only when validation passed."""
-    report: dict
-    """Inventory, operation decisions and diagnostics for the application owner."""
+    report: tuple[dict[str, str], ...]
+    """Static diagnostics with no action names, examples or request data."""
+
     has_errors: bool
-    """Whether a blocking diagnostic prevents writing the document."""
-
-
-_HINTS = {
-    "OAS001": "Use distinct paths and unique operation IDs or hide a variant.",
-    "OAS002": "Align the route converter, parameter and keyword argument.",
-    "OAS003": "Check argument sources and explicitly describe the request body.",
-    "OAS004": "Declare responses with the actual status, media and body.",
-    "OAS005": "Use an importable action and a supported, uniquely named model.",
-    "OAS006": "Review middleware, guard configuration and explicit security.",
-    "OAS007": "Remove sensitive data, invalid examples or conflicting metadata.",
-    "OAS008": "Check the route files, audience and approved contract.",
-}
-"""Remediation guidance, independent of any application values."""
+    """Whether any finding blocks HTTP publication."""
 
 
 def origin(route: CompiledRoute) -> str:
-    """Identify an action in the private report.
+    """Identify a handler to inspect its signature only once per build.
 
     Returns
     -------
@@ -49,7 +37,7 @@ def origin(route: CompiledRoute) -> str:
 
 
 class Diagnostics:
-    """Collect errors, uncertainties and information for one export."""
+    """Collect errors, uncertainties and information for one build."""
 
     def __init__(self, *, strict: bool) -> None:
         """Select the severity of unresolved facts.
@@ -77,7 +65,7 @@ class Diagnostics:
         Returns
         -------
         None
-            Append the finding with its source and suggested fix.
+            Append the issue without reporting URLs or action identities.
         """
         if severity == "uncertain":
             severity = "error" if self.strict else "warning"
@@ -87,8 +75,5 @@ class Diagnostics:
                 "severity": severity,
                 "message": message,
                 "method": route.method if route else "",
-                "path": route.path if route else "",
-                "origin": origin(route) if route else "openapi:export",
-                "hint": _HINTS[code],
             },
         )

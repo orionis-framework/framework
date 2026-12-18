@@ -1,53 +1,33 @@
-# Documentar las rutas HTTP con OpenAPI
+# Documentar y probar la API con Swagger UI
 
 [HTTP](README.md) · [English](../en/openapi.md)
 
-## Activar la referencia HTTP integrada
+## Abrir la documentación
 
-**Orionis no registra ninguna ruta de documentación por defecto.** Omitir `docs` en `withRouting()` equivale a usar `docs=None`. La ruta de salud sigue siendo `/up` por defecto. Puedes exportar el contrato desde la CLI con la documentación HTTP desactivada.
-
-Para activar el visor y el JSON en `/docs`, añade `docs="/docs"` a la llamada existente a `withRouting()` antes de `create()`. Conserva los demás archivos y opciones de tu aplicación.
+En `bootstrap/app.py`, añade `docs="/docs"` a la llamada existente a `withRouting()` antes de `create()`. Conserva las demás rutas y opciones de tu proyecto.
 
 ```python
 app.withRouting(api="routes/api.py", health="/up", docs="/docs")
 ```
 
-Si prefieres otra URL, usa por ejemplo `docs="/reference"`. Elige una ruta fija no vacía, sin parámetros ni cadena de consulta. Usa una ruta distinta de la de salud, `/favicon.ico`, `/robots.txt` y `/sitemap.xml`. Si registras tu propio GET en esa ruta, tiene prioridad.
+Inicia la aplicación con su CLI habitual desde la raíz.
 
-Tras activar, mover o desactivar la referencia, invalida o reconstruye las cachés de arranque y de rutas y reinicia todos los procesos HTTP. Repite estos pasos cuando edites las declaraciones de rutas. Cada proceso guarda su propia referencia en memoria.
-
-Abre la ruta configurada en el navegador. El visor de solo lectura comparte los estilos y la fuente de las respuestas predeterminadas y solicita el favicon de tu sitio en `/favicon.ico` (ICO, SVG o PNG). Funciona sin CDN, sin instalar Swagger UI y sin generar archivos.
-
-Para obtener el documento OpenAPI 3.2.1, solicita JSON en **la misma URL**. Este ejemplo usa `docs="/docs"`.
-
-```http
-GET /docs HTTP/1.1
-Host: localhost
-Accept: application/json
+```shell
+uv run orionis serve --host 127.0.0.1 --port 8000
 ```
 
-Orionis usa las rutas HTTP que cargó el proceso que atiende la petición. Excluye la propia referencia integrada y las rutas del sistema. No se registra una ruta independiente `/openapi.json`. Si el contrato falla la validación, el servidor responde con un 503 genérico en ambos formatos. Para consultar los diagnósticos, usa `openapi:export --report` con la audiencia correspondiente en un entorno de confianza. El informe permanece privado.
+- [GET /docs](http://127.0.0.1:8000/docs) abre **Swagger UI 5.36.0**, la interfaz interactiva. Sus recursos se incluyen en Orionis.
+- [GET /openapi.json](http://127.0.0.1:8000/openapi.json) entrega el contrato **[OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html)** que carga la interfaz. El worker lo construye bajo demanda desde las rutas compiladas que usa para atender solicitudes. No hace falta generar archivos.
 
-| Configuración de la aplicación | Contenido del visor y del JSON |
-| --- | --- |
-| `app.env` es `development` **y** `app.debug` es `True` | Inventario interno. Incluye acciones API incluso sin `.document()`. Las acciones web requieren visibilidad interna o pública explícita. |
-| Cualquier otra combinación, incluidas las pruebas y el desarrollo sin depuración | Solo operaciones con `.document(visibility="public")`, con validación estricta. Sin selección pública, la referencia queda vacía. |
+Para cambiar la URL de la interfaz, usa por ejemplo `docs="/referencia"`. El contrato sigue en `/openapi.json`. Si omites `docs` o usas `None`, ambas rutas quedan desactivadas. Reserva las dos rutas GET para Orionis. Si una de ellas entra en conflicto con una ruta propia, el par integrado se desactiva. La salud sigue disponible en su ruta habitual.
 
-Las operaciones con `visibility="hidden"` nunca aparecen. El cliente HTTP no puede cambiar la audiencia. Antes de hacer pública una operación, revisa sus requisitos de acceso, descripciones, ejemplos y campos anidados. La visibilidad en la documentación no concede acceso a la API.
+El contrato usa `info.version="unversioned"` porque el framework no conoce la versión de tu API. El campo `openapi` identifica la versión del estándar.
 
-Mantén el servidor de desarrollo en una red de confianza. El middleware y el modo de mantenimiento se aplican a la referencia integrada. Si la referencia es privada, restringe tanto el HTML como el JSON en la misma ruta o desactívala. Evita las cachés compartidas para respuestas de desarrollo.
+## Probar una operación
 
-## Exportar un inventario privado
+Abre un método y revisa los parámetros, el tipo de contenido y la respuesta esperada. Pulsa **Try it out**, completa los valores y pulsa **Execute**. La petición llega a la aplicación y puede modificar datos. Usa un entorno de prueba con permisos adecuados.
 
-En la raíz de una aplicación de confianza, ejecuta el comando con la misma configuración y archivos de rutas que usa el servidor.
-
-```sh
-uv run orionis openapi:export --report
-```
-
-El comando escribe `openapi.json` y, con `--report`, un `report.json` privado en `app.path("storage_app_private") / "openapi" / "internal"`. El inventario usa OpenAPI 3.2.1. Utiliza `app.name` o `API` como título, `0.0.0` como versión local y omite `servers`. El visor integrado funciona de forma independiente de estos archivos.
-
-La carga importa módulos y puede ejecutar proveedores, callbacks y código de anotaciones. Usa un entorno de construcción sin acceso a datos de producción. El exportador inspecciona la tabla compilada y las firmas sin llamar a las acciones, resolver servicios de una petición ni validar datos de negocio. Contrasta el resultado con `route:list` y el arranque HTTP si hay registros condicionales.
+Con `app.env="development"` y `app.debug=True` verás las rutas API internas. En cualquier otra configuración solo aparecen las operaciones marcadas con `visibility="public"`. Una lista vacía puede ser correcta. Protege tanto la página como el JSON mediante las políticas de acceso de tu aplicación. El parámetro de consulta no permite cambiar la visibilidad.
 
 ## Inferir un cuerpo y una respuesta
 
@@ -77,9 +57,9 @@ Route.post("/companies/{company_id:int}/preview", preview).name("companies.previ
 
 El contrato contiene `POST /companies/{company_id}/preview`, el parámetro entero obligatorio, un objeto JSON con `displayName` y `note`, el éxito JSON 200 y el error de validación API 422. `note` debe estar presente y admite `null`. Los campos usan los nombres de la representación HTTP. Se omiten valores predeterminados y docstrings del modelo. Las descripciones y ejemplos explícitos sí se publican. Revisa todos los campos anidados del modelo público.
 
-Si usas el mismo modelo para la petición y la respuesta, el exportador compara los campos obligatorios en cada dirección. Por ejemplo, un cliente puede omitir un campo con valor predeterminado. Al responder, el serializador suele incluirlo, salvo que uses `omit_defaults=True` o le asignes `msgspec.UNSET` en un campo que lo admita. Cuando los requisitos difieren, el contrato genera dos esquemas y ajusta también las referencias anidadas.
+Si usas el mismo modelo para la petición y la respuesta, el generador compara los campos obligatorios en cada dirección. Por ejemplo, un cliente puede omitir un campo con valor predeterminado. Al responder, el serializador suele incluirlo, salvo que uses `omit_defaults=True` o le asignes `msgspec.UNSET` en un campo que lo admita. Cuando los requisitos difieren, el contrato genera dos esquemas y ajusta también las referencias anidadas.
 
-La entrada se infiere solo para esquemas que inyecta el contenedor. Si hay varios esquemas, declara un único struct que cubra todos los campos codificados, tipos y requisitos de cada lector en todos los medios. Prueba la petición con ambos modelos. Una combinación sin cobertura demostrable produce OAS003. Un escalar con valor predeterminado no crea un parámetro de consulta. `QUERY` identifica un verbo independiente y puede llevar cuerpo. En GET y DELETE confirma el cuerpo mediante `body` y prueba el cliente. La firma de retorno orienta la inferencia. Un diccionario o struct directo se convierte en JSON 200. Solo un `Schema` directo activa revalidación de salida. No se infieren estados de `JSONResponse`, redirecciones web ni errores de una política personalizada.
+La entrada se infiere solo para esquemas que inyecta el contenedor. Si hay varios esquemas, declara un único struct que cubra todos los campos codificados, tipos y requisitos de cada lector en todos los medios. Prueba la petición con ambos modelos. El contrato público se rechaza si los modelos son incompatibles. Un escalar con valor predeterminado no crea un parámetro de consulta. `QUERY` identifica un verbo independiente y puede llevar cuerpo. En GET y DELETE confirma el cuerpo mediante `body` y prueba el cliente. La firma de retorno orienta la inferencia. Un diccionario o struct directo se convierte en JSON 200. Solo un `Schema` directo activa revalidación de salida. No se infieren estados de `JSONResponse`, redirecciones web ni errores de una política personalizada.
 
 ## Completar lo que lee la acción
 
@@ -124,32 +104,38 @@ Prueba `/search?tag=python&tag=api`. La operación documenta la lista con `style
 | JSON nulo | `ResponseSpec("Vacío", content={"application/json": MediaSpec(type(None))})`. |
 | Redirección o stream | `ResponseSpec("Destino", content={}, headers={"Location": str})` o `ResponseSpec("Eventos", content={"text/event-stream": MediaSpec()})`. |
 
-Un error con cuerpo negociado puede omitir `content`. Un éxito en modo estricto debe declarar la representación o su ausencia. Las rutas web y las políticas personalizadas deben precisar las variantes reales de validación. El exportador no abre streams ni comprueba automáticamente que un controlador devuelva los estados declarados. Cubre esas respuestas con pruebas HTTP.
+Un error con cuerpo negociado puede omitir `content`. En el contrato público, un éxito debe declarar la representación o su ausencia. Las rutas web y las políticas personalizadas deben precisar las variantes reales de validación. El generador no abre streams ni comprueba automáticamente que un controlador devuelva los estados declarados. Cubre esas respuestas con pruebas HTTP.
 
-## Revisar acceso y publicar el contrato
+Para mostrar un selector de archivo, declara los campos que la acción lee con `await request.form()`. Pasa `body=attachment_body` a `.document()`. Este ejemplo requiere `attachment` y acepta varias etiquetas opcionales.
+
+```python
+from typing import NotRequired, TypedDict
+from orionis.http.openapi import BodySpec, MediaSpec
+from orionis.http.payload.uploaded_file import UploadedFile
+
+
+class AttachmentForm(TypedDict):
+    attachment: UploadedFile
+    label: NotRequired[list[str]]
+
+
+attachment_body = BodySpec(
+    content={"multipart/form-data": MediaSpec(AttachmentForm)},
+)
+```
+
+## Autenticación y visibilidad
 
 El inventario interno incluye las acciones API, salvo `visibility="hidden"`. Las acciones web requieren `visibility="internal"` o `"public"`. La salida pública solo incluye la selección pública y sus modelos. Se excluyen vistas, autenticación web incorporada, salud, recursos del sistema, MCP, WebSocket y hubs. No se añaden operaciones sintéticas de fallback, HEAD, OPTIONS ni CORS.
 
-`.public()` controla las capas automáticas del servidor. La visibilidad documental se decide por separado. Un guard puede resolver invitados. Para exigir identidad usa el middleware de [autenticación](../../../auth/docs/es/README.md). Revisa `security=()` solo para acceso anónimo. Para una alternativa usa `security=({"token": ()},)`. Los nombres admitidos son `token`, `jwt` habilitado y `session` con el nombre real de la cookie. Los mapas distintos son alternativas y las claves de un mapa deben cumplirse juntas. Los permisos, roles y requisitos CSRF se comprueban en la aplicación. La declaración no modifica esos controles.
+`.public()` controla las capas automáticas del servidor. La visibilidad documental se decide por separado. Un guard puede resolver invitados. Para exigir identidad usa el middleware de [autenticación](../../../auth/docs/es/README.md). Revisa `security=()` solo para acceso anónimo. Para una alternativa usa `security=({"token": ()},)`. Los nombres admitidos son `token`, `jwt` habilitado y `session` con el nombre real de la cookie. Los mapas distintos son alternativas y las claves de un mapa deben cumplirse juntas. Elige entre `token` y `jwt` como alternativas porque ambos requieren la cabecera `Authorization`. Los permisos, roles y requisitos CSRF se comprueban en la aplicación. La declaración no modifica esos controles.
 
-```sh
-uv run orionis openapi:export --audience public --title Catalog --api-version 1.0.0 --output contracts/openapi.json
-uv run orionis openapi:export --audience public --title Catalog --api-version 1.0.0 --output contracts/openapi.json --check
-```
+Para probar autenticación Bearer, pulsa **Authorize** e introduce un token de prueba válido para la aplicación. Swagger UI no conserva la autorización al recargar la página. Para sesiones, inicia sesión en el mismo origen desde el navegador. El navegador gestiona las cookies. Una acción protegida por CSRF sigue necesitando el valor que la aplicación espera. No incluyas credenciales, claves ni datos reales en ejemplos o descripciones.
 
-La exportación pública desde la CLI exige versión explícita de la API y activa `--strict`. Puedes añadir `--strict` al inventario interno. Con `--server /v1` o una URL HTTP(S) sin credenciales ni consulta declara únicamente el prefijo externo. `--output` admite una ruta relativa a la raíz o una absoluta. Separa los destinos por audiencia y escribe fuera de los directorios de los sitios generados. `--check` compara bytes sin reemplazar el contrato ni el sitio. Revisa cambios semánticos por separado antes de aprobar el archivo.
+La interfaz restringe las peticiones al mismo origen y desactiva el validador remoto. Las operaciones conservan el middleware, los permisos y las políticas de la aplicación. Los navegadores limitan algunos métodos, las cabeceras restringidas, las cookies y los cuerpos de GET. Para estos casos comprueba el contrato con un cliente HTTP adecuado.
 
-| Código | Qué revisar |
-| --- | --- |
-| OAS001, OAS002 | Colisiones de plantillas o identificadores, convertidores, argumentos y parámetros repetidos. |
-| OAS003, OAS004 | Fuente del cuerpo y estados, medios o modelos de éxito desconocidos. |
-| OAS005, OAS006 | Tipos no importables, nombres duplicados de modelos o acceso ambiguo. |
-| OAS007, OAS008 | Datos sensibles, referencias o ejemplos inválidos, selección vacía o archivo desactualizado. |
+## Comprobar el resultado
 
-La salida del proceso es 0 si tiene éxito, 1 para errores del contrato o diferencias, 2 para opciones inválidas y 3 para errores controlados de carga o escritura. Un inventario vacío da aviso y falla en modo estricto. Conserva el informe y las cachés en privado. El análisis automático de credenciales no sustituye la revisión humana.
+Con el ejemplo anterior, envía a `/companies/7/preview` el JSON `{"displayName":"Ana","note":null}`. Comprueba el estado 200 y el identificador de empresa. Omite `note` para comprobar el 422 del perfil API predeterminado. Usa **Schemas** para inspeccionar las referencias a modelos.
 
-## Servir un sitio estático independiente con Swagger UI y revertir cambios
-
-Añade `--ui-assets node_modules/swagger-ui-dist` con una copia local de `swagger-ui-dist@5.36.0`. El comando verifica las huellas y prepara `openapi-site/` junto a `openapi.json`. Es incompatible con `--check`. Sirve el directorio completo por HTTP desde un alojamiento estático, con idéntico control de acceso para el HTML, el JSON y los recursos. No se publica automáticamente ni se habilita el envío de solicitudes. Si usas rutas propias, protege cada GET, limita los archivos a una lista cerrada, marca cada ruta como `hidden` y evita `/_orionis/assets/`.
-
-Actualiza todos los procesos de Orionis antes de introducir `.document()`. Reconstruye las cachés de arranque, comandos y rutas en un directorio por versión. Compara una exportación limpia con otra en caliente. Para volver atrás restaura el sitio aprobado y revierte las declaraciones junto con el framework, reconstruye las cachés compatibles y reinicia los procesos.
+Si el contrato devuelve 503, revisa IDs de operación repetidos, rutas equivalentes, modelos que no se puedan importar, metadatos incompatibles, ejemplos sensibles y requisitos de seguridad ambiguos. El JSON de error omite los detalles privados. Reinicia los workers después de cambiar rutas o metadatos y actualiza las cachés compiladas si tu despliegue las utiliza.

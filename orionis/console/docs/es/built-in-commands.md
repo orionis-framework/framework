@@ -140,7 +140,6 @@ iniciar workers ni usar las migraciones de aplicación en `database/`.
 | --- | --- |
 | `serve` | Inicia Granian para desarrollo. Opciones `--interface` / `-i` (`asgi` o `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` y `--export`. |
 | `route:list` | Muestra las rutas HTTP y WebSocket registradas con sus nombres, acciones y middleware. Devuelve `1` cuando no encuentra rutas. |
-| `openapi:export` | Genera un contrato local OpenAPI 3.2.1 de las rutas HTTP compiladas. Usa `--check` para compararlo con un archivo aprobado. |
 | `test` (alias `tests`) | Ejecuta el motor de pruebas de Orionis. Un comando `tests` registrado por la aplicación tiene prioridad sobre el alias. Selecciona pruebas con `--start-dir` / `-s`, `--file-pattern` y `--method-pattern`. Controla la salida con `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` o `--no-panel`. Usa `--fail-fast` / `-f` con `1` para detenerse al fallar o `0` para continuar. |
 
 `serve` usa el host y el puerto de la configuración de aplicación salvo
@@ -163,40 +162,6 @@ para que el worker complete el apagado.
 `test` devuelve `1` cuando el descubrimiento selecciona cero pruebas o algún
 resultado falla o produce un error. Revisa la salida para confirmar la
 selección efectiva. [Cómo escribir y ejecutar pruebas](../../../test/docs/es/writing-and-running-tests.md)
-
-## Exportar el contrato HTTP
-
-Usa una aplicación de confianza con configuración de construcción. El
-arranque importa código de la aplicación. El exportador inspecciona las
-rutas compiladas sin invocar sus acciones. La exportación funciona de forma
-independiente de la referencia HTTP opcional, desactivada por defecto.
-Para activarla, usa `docs="/docs"` o una ruta personalizada en la llamada
-existente a `withRouting()`.
-
-```shell
-uv run orionis openapi:export --report
-uv run orionis openapi:export --audience public --title Empresas --api-version 1.0.0 --output contracts/openapi.json
-uv run orionis openapi:export --audience public --title Empresas --api-version 1.0.0 --output contracts/openapi.json --check
-```
-
-El primer comando escribe `openapi.json` y `report.json` en
-`storage_app_private/openapi/internal/`. El informe contiene diagnósticos
-privados. Déjalo fuera del directorio publicado incluso al elegir otro archivo
-con `--output`. Las rutas relativas parten de la raíz de la aplicación.
-`--server` admite una URL base HTTP(S) o un prefijo como `/v1`.
-
-Las exportaciones públicas requieren `.document(visibility="public", ...)`
-y una versión explícita de la API. Siempre activan `--strict`, que rechaza
-selecciones vacías y contratos incompletos. `--check` compara los bytes sin
-reemplazar el contrato. El código de salida es `0` al completar la operación,
-`1` por errores de contrato o diferencias, `2` por opciones inválidas y `3`
-por fallos de carga o de acceso a archivos.
-
-Para generar un visor local usa `--ui-assets node_modules/swagger-ui-dist` con
-los archivos verificados de `swagger-ui-dist@5.36.0` en un paso separado sin
-`--check`. Con la ruta de ejemplo se crea `contracts/openapi-site/` junto al
-JSON. El comando deja los archivos en el equipo. Consulta
-[Generación y publicación de OpenAPI](../../../http/docs/es/openapi.md).
 
 ## Operar tareas programadas, colas y MCP
 

@@ -1,1 +1,1 @@
-"""Exercise the offline application contract exporter."""
+"""Exercise the interactive HTTP documentation and OpenAPI contract."""

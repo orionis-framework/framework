@@ -61,7 +61,7 @@ class CompiledRoute:
     compiled_middlewares : tuple
         Tuple of resolved middleware classes for efficient dispatch.
     documentation : dict or None
-        Independent JSON metadata for offline export, never used in dispatch.
+        Independent OpenAPI metadata, never used in request dispatch.
     has_endpoint_policy : bool
         Presence of a path-level controller policy, including on excluded routes.
     """

@@ -8,7 +8,7 @@ import json
 import socket
 import sqlite3
 from pathlib import Path
-from typing import Annotated, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 import msgspec
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
@@ -26,6 +26,7 @@ from orionis.http.base import BaseController
 from orionis.http.openapi import BodySpec, MediaSpec, ParameterSpec, ResponseSpec
 from orionis.http.openapi.builder import build_document
 from orionis.http.openapi.diagnostics import BuildResult
+from orionis.http.payload.uploaded_file import UploadedFile
 from orionis.http.routes.fluent import FluentRoute
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
@@ -61,6 +62,13 @@ class TagsResult(TypedDict):
     tags: list[str]
 
 
+class UploadForm(TypedDict):
+    """Describe a multipart file and a repeated optional text field."""
+
+    attachment: UploadedFile
+    label: NotRequired[list[str]]
+
+
 class Wire(msgspec.Struct):
     """Accept a required name and allow its removal during serialization."""
 
@@ -74,7 +82,7 @@ def echo(payload: Wire) -> Wire:
 
 
 class PreviewController(BaseController):
-    """Fail the test if the exporter attempts to instantiate a controller."""
+    """Fail the test if the schema builder attempts to instantiate a controller."""
 
     def __init__(self) -> None:
         """Guard the boundary between reflection and action execution."""
@@ -174,7 +182,7 @@ class PolicyController:
 
 
 def forbidden(*args: object, **kwargs: object) -> None:
-    """Fail on any attempt to use an application service during export."""
+    """Fail on any attempt to use an application service during schema generation."""
     raise AssertionError
 
 
@@ -307,14 +315,14 @@ class TestContract(TestCase):
         ):
             result = contract(route)
             self.assertTrue(result.has_errors)
-            self.assertIn("OAS007", result.report["by_code"])
+            self.assertIn("OAS007", {issue["code"] for issue in result.report})
             self.assertNotIn("secret_canary", json.dumps(result.report).lower())
             self.assertNotIn("secret_canary", json.dumps(result.document).lower())
 
     def testRetainReturnMetadataAndRefineUnstructuredJson(self) -> None:
         """Reject injected schema keywords and allow documented dictionary fields."""
         unsafe = contract(api("GET", "/unsafe", flagged))
-        self.assertIn("OAS007", unsafe.report["by_code"])
+        self.assertIn("OAS007", {issue["code"] for issue in unsafe.report})
         route = api("GET", "/tags", loose).document(
             security=(),
             visibility="public",
@@ -361,8 +369,6 @@ class TestContract(TestCase):
                 api_version="1.0.0",
             )
             self.assertFalse(result.has_errors, result.report)
-            self.assertEqual(result.report["selected"], 1)
-            self.assertEqual(result.report["excluded"], {"system": 4})
             self.assertEqual(
                 json.dumps(
                     result.document, sort_keys=True, ensure_ascii=False, indent=2,
@@ -426,11 +432,45 @@ class TestContract(TestCase):
         )
         self.assertNotIn("content", op["responses"]["204"])
 
+    def testMultipartFileAndOptionalRepeatedFields(self) -> None:
+        """Project uploads only for multipart input and preserve required names."""
+        mime = "multipart/form-data"
+        route = api("POST", "/attachments", manual).document(
+            body=BodySpec(content={mime: MediaSpec(UploadForm)}),
+            responses={201: ResponseSpec("Created", content={})},
+            visibility="public",
+            security=(),
+        )
+        result = contract(route, public=True)
+        self.assertFalse(result.has_errors, result.report)
+        validator().validate(result.document)
+        op = result.document["paths"]["/attachments"]["post"]
+        schema = op["requestBody"]["content"][mime]["schema"]
+        self.assertTrue(op["requestBody"]["required"])
+        self.assertEqual(schema, {"$ref": "#/components/schemas/UploadForm"})
+        model = result.document["components"]["schemas"]["UploadForm"]
+        self.assertEqual(model["required"], ["attachment"])
+        self.assertEqual(
+            model["properties"]["attachment"],
+            {"contentMediaType": "application/octet-stream"},
+        )
+        self.assertEqual(
+            model["properties"]["label"],
+            {"type": "array", "items": {"type": "string"}},
+        )
+        json_input = api("POST", "/plain", manual).document(
+            body=BodySpec(content={"application/json": MediaSpec(UploadForm)}),
+        )
+        self.assertTrue(contract(json_input).has_errors)
+        self.assertTrue(contract(route, json_input).has_errors)
+
     def testConvertersAndStableIdentity(self) -> None:
         """Document all path tokens and preserve every distinct HTTP method."""
         get = api("GET", "/file/{item:int}", [Actions.Nested, "byId"]).name("file.get")
         post = api("POST", "/file/{item:slug}", [Actions.Nested, "bySlug"])
-        compound = api("PATCH", "/file/{id:uuid}.{ext}", Actions)
+        compound = api("PATCH", "/file/{id:uuid}.{ext}", Actions).document(
+            operation_id="patchFile",
+        )
         one = contract(get, post, compound)
         two = contract(compound, post, get)
         self.assertEqual(one.document, two.document)
@@ -443,13 +483,15 @@ class TestContract(TestCase):
             paths["/file/{item}"]["post"]["operationId"],
             r"^post_file_item_[a-f0-9]{10}$",
         )
-        params = paths["/file/{id}.{ext}"]["patch"]["parameters"]
+        patch = paths["/file/{id}.{ext}"]["patch"]
+        self.assertEqual(patch["operationId"], "patchFile")
+        params = patch["parameters"]
         self.assertEqual(params[0]["schema"]["pattern"], "^[^/]+$")
         self.assertEqual(params[1]["schema"]["format"], "uuid")
         self.assertNotIn("private", json.dumps(one.document))
 
     def testNoAutomaticWebOrHiddenImports(self) -> None:
-        """Do not load private actions or traverse their types in a public export."""
+        """Do not load private actions or traverse their types in a public contract."""
         selected = api("GET", "/robots.txt").document(visibility="public", security=())
         hidden = api("POST", "/secret", typed).document(
             visibility="hidden",
@@ -475,7 +517,6 @@ class TestContract(TestCase):
         self.assertFalse(result.has_errors, result.report)
         self.assertEqual(list(result.document["paths"]), ["/robots.txt"])
         self.assertNotIn("components", result.document)
-        self.assertEqual(sum(result.report["excluded"].values()), 5)
         self.assertNotIn("secret", json.dumps(result.document))
 
     def testHardErrorsAndStrictGaps(self) -> None:
@@ -491,6 +532,13 @@ class TestContract(TestCase):
             (
                 "OAS001",
                 [api("GET", "/x").name("case.one"), api("GET", "/y").name("case_one")],
+            ),
+            (
+                "OAS001",
+                [
+                    api("GET", "/x").document(operation_id="same"),
+                    api("POST", "/x").document(operation_id="same"),
+                ],
             ),
             ("OAS001", [api("GET", "/x/{a}", Actions), api("POST", "/x/{b}", Actions)]),
             ("OAS002", [api("GET", "/x/{id}", mapping)]),
@@ -573,7 +621,7 @@ class TestContract(TestCase):
                 result = contract(*routes)
                 self.assertTrue(result.has_errors, result.report)
                 self.assertIn(
-                    expected, {d["code"] for d in result.report["diagnostics"]},
+                    expected, {d["code"] for d in result.report},
                 )
         for action, code in (
             (manual, "OAS004"),
@@ -584,11 +632,14 @@ class TestContract(TestCase):
             inventory = contract(route)
             self.assertFalse(inventory.has_errors)
             self.assertTrue(contract(route, public=True).has_errors)
-            self.assertIn(code, {d["code"] for d in inventory.report["diagnostics"]})
+            self.assertIn(code, {d["code"] for d in inventory.report})
         self.assertEqual(contract().document["paths"], {})
-        self.assertTrue(contract(public=True).has_errors)
+        empty = contract(public=True)
+        self.assertFalse(empty.has_errors, empty.report)
+        validator().validate(empty.document)
+        self.assertEqual(empty.document["paths"], {})
 
-    def testExportNeverExecutesServicesOrGuardDescriptors(self) -> None:
+    def testBuildingNeverExecutesServicesOrGuardDescriptors(self) -> None:
         """Block application I/O and dependency resolution during inspection."""
         route = api("POST", "/preview/{company_id:int}", [PreviewController, "preview"])
         dynamic = api("GET", "/private").middleware(CustomAuthentication)
@@ -605,7 +656,7 @@ class TestContract(TestCase):
             setattr(owner, name, forbidden)
         result = contract(route, dynamic)
         self.assertTrue(result.has_errors, result.report)
-        self.assertIn("OAS006", result.report["by_code"])
+        self.assertIn("OAS006", {issue["code"] for issue in result.report})
 
     def testEffectiveAuthentication(self) -> None:
         """Separate guest identity resolution from required access and JWT selection."""
@@ -679,7 +730,7 @@ class TestContract(TestCase):
                 self.assertNotIn("do_not_publish", json.dumps(result.report))
         unknown = contract(api("GET", "/unknown", unresolved))
         self.assertFalse(unknown.has_errors)
-        self.assertIn("OAS005", {d["code"] for d in unknown.report["diagnostics"]})
+        self.assertIn("OAS005", {d["code"] for d in unknown.report})
 
     def testExplicitSharedBodyMustSatisfyBothReaders(self) -> None:
         """Permit one object only when both readers accept its structural fields."""
@@ -732,7 +783,7 @@ class TestContract(TestCase):
             "OrionisValidationError", result.document["components"]["schemas"],
         )
 
-    def testSamePathExcludedControllerDoesNotAffectWarmExport(self) -> None:
+    def testSamePathExcludedControllerDoesNotAffectCachedSchema(self) -> None:
         """Use a policy marker without resolving another hidden action on cache hits."""
         for owner, method, blocked in (
             (PreviewController, "preview", False),

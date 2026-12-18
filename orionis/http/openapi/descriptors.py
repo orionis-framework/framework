@@ -1,4 +1,4 @@
-"""Snapshot route documentation and resolve nominal types only during export."""
+"""Snapshot route documentation and resolve nominal types when building a contract."""
 
 import re
 from collections.abc import Mapping, Sequence
@@ -158,7 +158,7 @@ def _resolve_model(module: str, name: str) -> type:
     Parameters
     ----------
     module : str
-        Trusted application module to import at export time.
+        Trusted application module to import for the selected operation.
     name : str
         Qualified name of a model defined in that module.
 
@@ -187,7 +187,7 @@ def _decode_type(data: object, *, resolve: bool, depth: int = 0) -> object:
     data : object
         JSON type reference from the route table.
     resolve : bool
-        Enable application imports only for the offline export.
+        Enable application imports only when building the live schema.
     depth : int
         Current type expression depth.
 
@@ -367,7 +367,7 @@ def copy_documentation(data: dict) -> dict:
 
 
 def resolve_documentation(data: dict | None) -> dict:
-    """Resolve selected descriptions only in a trusted export process.
+    """Resolve selected descriptions from trusted application modules.
 
     Parameters
     ----------

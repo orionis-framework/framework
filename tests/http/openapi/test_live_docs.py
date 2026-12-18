@@ -4,11 +4,13 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from orionis.test import TestCase
+from tests.http.openapi.official_schema import validator
 
 
 _ROUTES = """
@@ -33,10 +35,13 @@ async def example() -> dict[str, int]:
 
 _WORKER = """
 import asyncio
+import json
 import sys
 from pathlib import Path
 sys.path.insert(1, sys.argv[1])
 from orionis import Application
+
+responses = {}
 
 async def get(app, path, accept, status=200):
     messages = []
@@ -54,7 +59,18 @@ async def get(app, path, accept, status=200):
     assert start["type"] == "http.response.start" and start["status"] == status, start
     headers = {k.lower(): v for k, v in start["headers"]}
     assert headers[b"content-type"].startswith(accept), headers
-    return b"".join(chunk["body"] for chunk in chunks)
+    body = b"".join(chunk["body"] for chunk in chunks)
+    if sys.argv[2] == "browser":
+        filename = "asset-" + str(len(responses))
+        Path(filename).write_bytes(body)
+        responses[path] = {
+            "file": filename,
+            "headers": {
+                k.decode(): v.decode() for k,v in headers.items()
+                if k in (b"content-type", b"content-security-policy")
+            },
+        }
+    return body
 
 async def main():
     app = Application(base_path=Path.cwd())
@@ -72,12 +88,36 @@ async def main():
         assert "orionis.http.openapi.builder" not in sys.modules
         if sys.argv[2] == "disabled":
             await get(app, "/docs", b"application/json", 404)
+            await get(app, "/openapi.json", b"application/json", 404)
             assert "orionis.http.openapi.builder" not in sys.modules
             return {"type": "lifespan.shutdown"}
         html = await get(app, "/docs", b"text/html")
         assert b"<html" in html.lower()
-        document = await get(app, "/docs", b"application/json")
-        assert ("live_routes" in sys.modules) == (sys.argv[2] == "cold")
+        ui = await get(app, "/_orionis/assets/openapi.js", b"text/javascript")
+        assert b"SwaggerUIBundle(" in ui and b'url: "/openapi.json"' in ui
+        for setting in (b"persistAuthorization: false", b"queryConfigEnabled: false",
+                        b'validatorUrl: "none"', b"window.location.origin"):
+            assert setting in ui, setting
+        assert b"supportedSubmitMethods: []" not in ui
+        base = "/_orionis/assets/swagger-ui/"
+        bundle = await get(app, base + "swagger-ui-bundle.js", b"text/javascript")
+        assert b"SwaggerUIBundle" in bundle
+        assert b".swagger-ui" in await get(app, base + "swagger-ui.css", b"text/css")
+        assert "orionis.http.openapi.builder" not in sys.modules
+        document = await get(app, "/openapi.json", b"application/json")
+        if sys.argv[2] == "browser":
+            await get(app, "/favicon.ico", b"image/")
+            base = "/_orionis/assets/"
+            for sheet in ("default.css", "openapi.css"):
+                await get(app, base + sheet, b"text/css")
+            for name in ("titillium-web-400-latin.woff2",
+                         "titillium-web-600-latin.woff2",
+                         "titillium-web-700-latin.woff2",
+                         "fira-code.ttf"):
+                await get(app, base + "fonts/" + name, b"font/")
+            Path("responses.json").write_text(json.dumps(responses), encoding="utf-8")
+        else:
+            assert ("live_routes" in sys.modules) == (sys.argv[2] == "cold")
         Path(sys.argv[2] + ".json").write_bytes(document)
         Path(sys.argv[2] + ".html").write_bytes(html)
         return {"type": "lifespan.shutdown"}
@@ -100,7 +140,7 @@ class TestLiveDocs(TestCase):
 
     def _worker(self, root: Path, env: dict, boot: str) -> None:
         """Issue real ASGI requests from an independent process."""
-        framework = Path(__file__).resolve().parents[4]
+        framework = Path(__file__).resolve().parents[3]
         result = subprocess.run(  # noqa: S603 - trusted local test worker
             [sys.executable, "-B", "-c", _WORKER, str(framework), boot],
             cwd=root, env={**os.environ, "PYTHONUTF8": "1", **env},
@@ -123,7 +163,7 @@ class TestLiveDocs(TestCase):
         Returns
         -------
         None
-            Verify the negotiated responses in separate HTTP workers.
+            Verify the HTML and JSON responses in separate HTTP workers.
         """
         for environment, debug in (
             ("development", True), ("development", False), ("production", True),
@@ -140,17 +180,39 @@ class TestLiveDocs(TestCase):
                 for boot in (("cold", "warm") if internal else ("cold",)):
                     self._worker(root, env, boot)
                     document = json.loads((root / f"{boot}.json").read_bytes())
+                    validator().validate(document)
                     self.assertEqual(document["openapi"], "3.2.1")
                     self.assertEqual(set(document["paths"]), expected)
                     operation = document["paths"]["/api/open"]["get"]
                     self.assertEqual(operation["security"], [])
                     html = (root / f"{boot}.html").read_text(encoding="utf-8")
                     self.assertIn('src="/favicon.ico"', html)
+                    self.assertIn("swagger-ui-bundle.js", html)
+                    self.assertIn('href="/openapi.json"', html)
                     self.assertIn('href="/_orionis/assets/default.css"', html)
                     for path in (
                         "/api/hidden", "/api/open", "/api/example", "/api/staff",
                     ):
-                        self.assertEqual(path in html, path in expected, path)
+                        self.assertNotIn(path, html)
                     if boot == "warm":
                         cold = json.loads((root / "cold.json").read_bytes())
                         self.assertEqual(document, cold)
+
+    def testSwaggerBrowser(self) -> None:
+        """Verify Swagger UI loads the served contract and submits a local request."""
+        if not os.environ.get("ORIONIS_PLAYWRIGHT_CORE"):
+            self.skipTest("Set ORIONIS_PLAYWRIGHT_CORE to run Chromium.")
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        script = Path(__file__).with_name("check_swagger.cjs")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
+            (root / "handlers.py").write_text(_HANDLER, encoding="utf-8")
+            self._worker(root, {"APP_ENV": "production"}, "browser")
+            result = subprocess.run(  # noqa: S603 - trusted browser fixture
+                [node, str(script)],
+                cwd=root, capture_output=True, encoding="utf-8",
+                timeout=60, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

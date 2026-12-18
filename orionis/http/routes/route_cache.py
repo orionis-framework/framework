@@ -15,8 +15,8 @@ from orionis.http.routes.route_compiler import RouteCompiler
 class RouteCache(IRouteCache):
     """Read and write compiled routing metadata for application startup."""
 
-    VERSION = 5
-    """Require a documentation descriptor or explicit null for every route."""
+    VERSION = 6
+    """Recompile older tables that lack the dedicated OpenAPI endpoint."""
 
     def toCache(
         self,

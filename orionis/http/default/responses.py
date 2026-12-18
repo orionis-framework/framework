@@ -144,6 +144,10 @@ class DefaultResponses(IDefaultResponses):
         for name, content_type in (
             ("default.css", "text/css; charset=utf-8"),
             ("default.js", "text/javascript; charset=utf-8"),
+            ("openapi.css", "text/css; charset=utf-8"),
+            ("openapi.js", "text/javascript; charset=utf-8"),
+            ("swagger-ui/swagger-ui.css", "text/css; charset=utf-8"),
+            ("swagger-ui/swagger-ui-bundle.js", "text/javascript; charset=utf-8"),
             (_FAVICON_NAME, "image/x-icon"),
             ("fonts/orbitron.ttf", _FONT_CONTENT_TYPE),
             ("fonts/share-tech-mono.ttf", _FONT_CONTENT_TYPE),
@@ -512,24 +516,31 @@ class DefaultResponses(IDefaultResponses):
         self.__routes = table
         self.__reference = None
 
-    async def docs(self, request: Request) -> Response:
-        """Display the current application's HTTP route reference.
+    async def docs(self) -> HTMLResponse:
+        """Load the bundled Swagger UI without serializing the contract.
 
-        Parameters
-        ----------
-        request : orionis.http.Request
-            Select the JSON contract or a read-only HTML view by Accept.
+        Returns
+        -------
+        orionis.http.HTMLResponse
+            Interactive API documentation for the current application.
+        """
+        from orionis.http.openapi.reference import swagger_ui  # noqa: PLC0415
+
+        return swagger_ui(self.__app)
+
+    async def openapi(self) -> Response:
+        """Serve the OpenAPI document for the active HTTP route inventory.
 
         Returns
         -------
         orionis.http.Response
-            Fresh response backed by the worker's cached representation.
+            The selected contract as JSON or a sanitized error response.
         """
         if self.__reference is None:
             from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415
 
             self.__reference = RouteReference(self.__app, self.__routes)
-        return await self.__reference.response(wants_json=request.wantsJson())
+        return await self.__reference.response()
 
     async def health(self, request: Request) -> HTMLResponse | JSONResponse:
         """

@@ -1,0 +1,79 @@
+/* Keep Swagger UI's controls and operation colors inside the Orionis page. */
+body {
+    background: var(--orionis-canvas);
+}
+
+.api-header {
+    background: var(--orionis-surface);
+    border-bottom: 1px solid var(--orionis-border);
+}
+
+.api-header > div {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    max-width: 1460px;
+    margin: auto;
+    padding: .9rem 20px;
+}
+
+.api-header strong {
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+.api-header a {
+    margin-left: auto;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+#swagger-ui :where(div, span, a, button, label, p, input, select, h1, h2, h3, h4, h5, h6, th, td) {
+    font-family: var(--orionis-font);
+}
+
+#swagger-ui :where(pre, code, textarea, .opblock-summary-path, .opblock-summary-path a, .highlight-code *) {
+    font-family: var(--orionis-mono);
+}
+
+#swagger-ui .info {
+    margin-block: 2rem 1.25rem;
+}
+
+#swagger-ui .info .title {
+    color: var(--orionis-navy);
+}
+
+#swagger-ui .scheme-container {
+    box-shadow: var(--orionis-shadow);
+    border-block: 1px solid var(--orionis-border);
+}
+
+#swagger-ui .opblock {
+    box-shadow: none;
+    border-radius: var(--orionis-radius);
+}
+
+#swagger-ui .btn.execute {
+    background: var(--orionis-primary);
+    border-color: var(--orionis-primary);
+}
+
+#swagger-ui .opblock-summary-path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    #swagger-ui .opblock-summary-description {
+        display: none;
+    }
+
+    #swagger-ui .wrapper {
+        padding-inline: .75rem;
+    }
+
+    #swagger-ui .opblock-body {
+        overflow-x: auto;
+    }
+}

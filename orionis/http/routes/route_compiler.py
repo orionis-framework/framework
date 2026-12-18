@@ -335,7 +335,7 @@ class RouteCompiler(IRouteCompiler):
         segment_count, priority_score = self.__routeMetrics(path)
 
         # A policy can govern all verbs at the same path. Retain only its
-        # presence so an export never needs to import a hidden controller.
+        # presence so OpenAPI generation need not import a hidden controller.
         has_policy = False
         if is_static and protocol is RouteProtocol.HTTP and route_type in (
             RouteType.CONTROLLER, RouteType.INVOKABLE,

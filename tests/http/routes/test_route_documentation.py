@@ -59,7 +59,7 @@ class _PolicyController(UserController):
 
 
 def _unexpected_import(module: str) -> None:
-    """Detect model resolution during a non-export operation.
+    """Detect model resolution outside OpenAPI document generation.
 
     Parameters
     ----------
@@ -69,7 +69,7 @@ def _unexpected_import(module: str) -> None:
     Raises
     ------
     AssertionError
-        Model modules may only be resolved during export.
+        Model modules may only be resolved during document generation.
     """
     message = f"Unexpected documentation import of {module}"
     raise AssertionError(message)
@@ -255,7 +255,7 @@ class TestRouteDocumentation(TestCase):
             router.get("/plain", route_handler)
             cold = RouteLoader(app, router, RouteCompiler(), RouteCache()).load()
             saved = persistence.get()
-            self.assertEqual(saved["version"], 5)
+            self.assertEqual(saved["version"], RouteCache.VERSION)
             self.assertIsNone(
                 saved["routes"]["GET"]["static"]["/plain"]["documentation"],
             )

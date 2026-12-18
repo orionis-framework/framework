@@ -552,28 +552,31 @@ class TestDocumentationTransports(TestCase):
         )
         kernel = await self._boot(compile_router(router))
         for transport in ("asgi", "rsgi"):
-            for mime in ("text/html", _JSON):
+            for path, mime in (("/docs", "text/html"), ("/openapi.json", _JSON)):
                 status, headers, data = await _exchange(
-                    kernel, transport, "GET", "/docs?audience=internal",
-                    extra_headers={"accept": mime},
+                    kernel, transport, "GET", path + "?audience=internal",
+                    extra_headers={
+                        "accept": _JSON if mime == "text/html" else "text/html",
+                    },
                 )
                 self.assertEqual(status, 200, data)
                 self.assertTrue(headers["content-type"].startswith(mime))
                 self.assertIn("no-store", headers["cache-control"])
-                self.assertIn("accept", headers["vary"].lower())
                 self.assertNotIn(b"/private", data)
-                self.assertIn(b"/preview/{company_id}", data)
                 if mime == _JSON:
                     self.assertEqual(
                         list(json.loads(data)["paths"]), ["/preview/{company_id}"],
                     )
                 else:
-                    self.assertIn(b"<!doctype html>", data)
-                    self.assertIn(
-                        "script-src 'sha256-", headers["content-security-policy"],
-                    )
-            status, _, body = await _exchange(kernel, transport, "HEAD", "/docs")
-            self.assertEqual((status, body), (200, b""))
+                    self.assertIn(b"swagger-ui-bundle.js", data)
+                    self.assertIn(b"/openapi.json", data)
+                    self.assertNotIn(b"/preview/{company_id}", data)
+                    policy = headers["content-security-policy"]
+                    self.assertIn("script-src 'self'", policy)
+                    self.assertIn("connect-src 'self'", policy)
+                    self.assertNotIn("unsafe-inline", policy)
+                status, _, body = await _exchange(kernel, transport, "HEAD", path)
+                self.assertEqual((status, body), (200, b""))
         self.assertEqual(PreviewController.calls, [])
 
     async def testPreviewMatchesBothTransportsAndCacheStates(self) -> None:

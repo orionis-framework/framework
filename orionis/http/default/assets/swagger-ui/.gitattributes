@@ -1,0 +1,3 @@
+# Preserve upstream distribution bytes, including the bundled notices.
+* -text -diff
+.gitattributes text diff

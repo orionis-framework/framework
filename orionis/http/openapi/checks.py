@@ -3,10 +3,12 @@
 from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
+from orionis.http.payload.uploaded_file import UploadedFile
 from orionis.schemas.json_schema import (
     SchemaMetadataError,
     schema_components,
     validate_example,
+    walk_annotations,
 )
 
 if TYPE_CHECKING:
@@ -29,7 +31,7 @@ _SENSITIVE = re.compile(
     r"(?:client|(?:x-)?api|private)[_-]?(?:key|secret)|(?:refresh|access)[_-]?token"
     r"|x-amz-signature|signature)$",
 )
-"""Names whose sample values must not be exported."""
+"""Names whose sample values must remain private."""
 
 
 def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
@@ -58,7 +60,7 @@ def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
 def sensitive(
     data: object, *, example: bool = False, components: dict | None = None,
 ) -> bool:
-    """Inspect only exported data and distinguish schema names from sample values.
+    """Inspect contract data and distinguish schema names from sample values.
 
     Returns
     -------
@@ -106,15 +108,18 @@ class Schemas:
         None
             Start without any application types.
         """
-        self._roots: dict[tuple[int, bool], tuple[object, dict, CompiledRoute]] = {}
-        """Strong references prevent identity reuse during this export."""
+        self._roots: dict[
+            tuple[int, bool, bool], tuple[object, dict, CompiledRoute],
+        ] = {}
+        """Strong references prevent identity reuse during this build."""
         self._samples: list[tuple[object, dict, CompiledRoute]] = []
         """Named examples and their deferred schema roots."""
         self._diagnostics = diagnostics
         """Private findings."""
 
     def root(
-        self, model: object, route: CompiledRoute, *, output: bool = False,
+        self, model: object, route: CompiledRoute, *,
+        output: bool = False, multipart: bool = False,
     ) -> dict:
         """Reserve a schema to be populated by the document-wide batch.
 
@@ -123,10 +128,12 @@ class Schemas:
         dict
             Shared root for this type and direction.
         """
-        return self._roots.setdefault((id(model), output), (model, {}, route))[1]
+        key = id(model), output, multipart
+        return self._roots.setdefault(key, (model, {}, route))[1]
 
     def media(
-        self, spec: dict, route: CompiledRoute, *, output: bool = False,
+        self, spec: dict, route: CompiledRoute, *,
+        output: bool = False, multipart: bool = False,
     ) -> dict:
         """Transform a media declaration, preserving an explicitly opaque MIME type.
 
@@ -137,7 +144,9 @@ class Schemas:
         """
         content = {}
         if spec.get("schema") is not None:
-            content["schema"] = self.root(spec["schema"], route, output=output)
+            content["schema"] = self.root(
+                spec["schema"], route, output=output, multipart=multipart,
+            )
         if samples := spec.get("examples"):
             if "schema" not in content:
                 self._diagnostics.add(route, "OAS007", "Examples require a schema.")
@@ -158,11 +167,24 @@ class Schemas:
             Only the definitions reached by included operations.
         """
         sources = list(self._roots.values())
-        outputs = frozenset(i for i, (_, output) in enumerate(self._roots) if output)
+        outputs = frozenset(
+            i for i, (_, output, _) in enumerate(self._roots) if output
+        )
+        models = [item[0] for item in sources]
+        multipart = {i for i, (_, _, form) in enumerate(self._roots) if form}
         try:
             roots, components = schema_components(
-                [item[0] for item in sources], output_indices=outputs,
+                models,
+                output_indices=outputs,
+                binary_type=UploadedFile if multipart else None,
             )
+            # The native schema hook is shared by every root in this batch.
+            # Do not let an upload become a JSON parameter, body or result.
+            if multipart:
+                ordinary = (m for i, m in enumerate(models) if i not in multipart)
+                if any(t is UploadedFile for t in walk_annotations(ordinary)):
+                    message = "Uploads require multipart/form-data."
+                    raise ValueError(message)
         except ValueError as exc:
             code = "OAS007" if isinstance(exc, SchemaMetadataError) else "OAS005"
             for _, _, route in sources:

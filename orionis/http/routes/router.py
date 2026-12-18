@@ -38,6 +38,9 @@ class Router(IRouter):
     )
     """Default paths used by ``Router``."""
 
+    _OPENAPI_PATH = "/openapi.json"
+    """Fixed HTTP location of the contract used by Swagger UI."""
+
     def __init__(
         self,
         app: IApplication,
@@ -66,8 +69,8 @@ class Router(IRouter):
         """Route definitions registered in this routing context."""
         self.__replaceable_routes: dict[str, FluentRoute] = {}
         """Previously registered routes eligible for replacement."""
-        self.__docs_route: FluentRoute | None = None
-        """Built-in documentation GET, subject to final application paths."""
+        self.__docs_routes: dict[str, str] = {}
+        """Built-in documentation paths and route IDs, registered as a pair."""
         self.__current_kind: str = "web"
         """Current kind identifier: ``web``."""
         self.__defaultRoutes()
@@ -92,10 +95,16 @@ class Router(IRouter):
         if (
             docs is not None
             and docs != health
+            and self._OPENAPI_PATH not in (docs, health)
             and docs not in self._DEFAULT_PATHS
             and not docs.startswith(DefaultResponses.ASSET_PREFIX)
         ):
-            self.__docs_route = self.get(docs, [DefaultResponses, "docs"])
+            self.__docs_routes = {
+                docs: self.get(docs, [DefaultResponses, "docs"]).id,
+                self._OPENAPI_PATH: self.get(
+                    self._OPENAPI_PATH, [DefaultResponses, "openapi"],
+                ).id,
+            }
 
     def __addSingleRoute(
         self,
@@ -644,15 +653,16 @@ class Router(IRouter):
             If a registered route still has no action or view.
         """
         routes = [r.export() for r in self.__routes.values()]
-        # Group prefixes can move a user GET onto or away from the docs path.
-        docs = self.__docs_route
-        if docs is not None and any(
+        # Check final paths after grouping. An application GET at either path
+        # must neither expose an orphan contract nor feed Swagger a foreign one.
+        docs = self.__docs_routes
+        if docs and any(
             route["method"] == "GET"
-            and route["path"] == docs.path
-            and route["id"] != docs.id
+            and route["path"] in docs
+            and route["id"] != docs[route["path"]]
             for route in routes
         ):
-            routes = [route for route in routes if route["id"] != docs.id]
+            routes = [route for route in routes if route["id"] not in docs.values()]
         return {
             "routes": routes,
             "fallback": self.__fallback,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 import hashlib
 import re
-from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from orionis.http.routes.enums.protocols import RouteProtocol
@@ -29,50 +28,37 @@ class Operation:
     """Converter names in path order."""
 
 
-def _exclusion(route: CompiledRoute, audience: str) -> str | None:
+def _eligible(route: CompiledRoute, audience: str) -> bool:
     """Filter using cached primitives, without loading handlers.
 
     Returns
     -------
-    str or None
-        The first exclusion reason, or None for an eligible route.
+    bool
+        Whether the operation is visible to this audience.
     """
     if route.protocol != RouteProtocol.HTTP or route.type == RouteType.HUB:
-        return "websocket"
+        return False
     if route.type == RouteType.VIEW:
-        return "view"
+        return False
     action = route.action
     if (action.get("module"), action.get("class"), action.get("method")) == (
         "orionis.mcp.routing",
         "McpController",
         "handle",
     ):
-        return "mcp"
+        return False
     module = action.get("module", "")
     if module.startswith("orionis.http.default.controllers.") or (
         module == "orionis.http.default.responses"
         and action.get("class") == "DefaultResponses"
     ):
-        return "system"
-    return _visibility(route, audience)
-
-
-def _visibility(route: CompiledRoute, audience: str) -> str | None:
-    """Require explicit opt-in for web routes and public contracts.
-
-    Returns
-    -------
-    str or None
-        Reason for omitting an application action, if any.
-    """
+        return False
     visibility = (route.documentation or {}).get("visibility")
-    if visibility == "hidden":
-        return "hidden"
-    if route.kind != "api" and visibility not in {"internal", "public"}:
-        return "web"
-    if audience == "public" and visibility != "public":
-        return "internal"
-    return None
+    if audience == "public":
+        return visibility == "public"
+    return visibility != "hidden" and (
+        route.kind == "api" or visibility in {"internal", "public"}
+    )
 
 
 def _normalize(value: str) -> str:
@@ -121,25 +107,20 @@ def inventory(
     routes: tuple[CompiledRoute, ...],
     audience: str,
     diagnostics: Diagnostics,
-    *,
-    allow_empty: bool = False,
-) -> tuple[list[Operation], dict[str, int]]:
+) -> list[Operation]:
     """Reject ambiguous paths across verbs and duplicate operation identities.
 
     Returns
     -------
-    tuple
-        Ordered candidates and exclusion counts. Conflicts identify both sources.
+    list
+        Ordered candidates for this audience, possibly empty.
     """
-    excluded = Counter()
     shapes = {}
     methods = {}
     identifiers = {}
     selected = []
     for route in routes:
-        reason = _exclusion(route, audience)
-        if reason:
-            excluded[reason] += 1
+        if not _eligible(route, audience):
             continue
         item, shape = _operation(route)
         if not item.path.startswith("/") or re.search(
@@ -163,6 +144,4 @@ def inventory(
         elif not re.fullmatch(r"[A-Za-z0-9_.-]+", item.identifier):
             diagnostics.add(route, "OAS001", "Invalid operationId.")
         selected.append(item)
-    if not selected and not allow_empty:
-        diagnostics.add(None, "OAS008", "No selected operations.", severity="uncertain")
-    return selected, dict(excluded)
+    return selected

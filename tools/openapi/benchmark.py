@@ -4,6 +4,7 @@ import json
 import tracemalloc
 from statistics import median
 from timeit import repeat
+from orionis.http.openapi.builder import build_document
 from orionis.http.routes.fluent import FluentRoute
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
@@ -11,13 +12,13 @@ from orionis.http.routes.route_resolver import RouteResolver
 
 
 def product(item: int) -> dict[str, int]:
-    """Declare a signature without allowing the exporter to run the handler."""
+    """Declare a signature without allowing the schema generator to run the handler."""
     message = f"Unexpected action invocation for item {item}"
     raise AssertionError(message)
 
 
 def measure(size: int) -> dict:
-    """Time an independent table, then inspect its hot path and export.
+    """Time an independent table, then inspect its hot path and schema generation.
 
     Parameters
     ----------
@@ -31,7 +32,7 @@ def measure(size: int) -> dict:
     """
     routes = [
         {
-            **FluentRoute("GET", "/items/" + str(i) + "/{item:int}", product).export(),
+            **FluentRoute("GET", f"/items/{i}/{{item:int}}", product).export(),
             "kind": "api",
         }
         for i in range(size)
@@ -56,27 +57,21 @@ def measure(size: int) -> dict:
             )) / lookups, 3,
         ),
     }
-    if RouteCache.VERSION < 5:  # noqa: PLR2004 - pre-documentation baseline
-        return timings
-
-    # The baseline checkout does not provide an exporter.
-    from orionis.http.openapi.builder import build_document  # noqa: PLC0415
-
-    def export() -> dict:
+    def generate() -> dict:
         """Generate a private inventory without a server or network traffic."""
         result = build_document(table, app=None)
-        if result.has_errors or result.report["selected"] != size:
+        if result.has_errors or len(result.document["paths"]) != size:
             message = "Inventory failed"
             raise ValueError(message)
         return result.document
 
-    if export() != build_document(restored, app=None).document:
+    if generate() != build_document(restored, app=None).document:
         message = "Restored and fresh inventories differ"
         raise ValueError(message)
-    timings["export_ms"] = round(1_000 * median(repeat(export, number=1)), 3)
+    timings["generate_ms"] = round(1_000 * median(repeat(generate, number=1)), 3)
     tracemalloc.start()
     try:
-        export()
+        generate()
         timings["peak_kib"] = tracemalloc.get_traced_memory()[1] // 1024
     finally:
         tracemalloc.stop()

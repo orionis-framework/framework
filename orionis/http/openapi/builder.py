@@ -1,7 +1,6 @@
 """Build an OpenAPI document from an immutable view of a compiled route table."""
 
 from __future__ import annotations
-from collections import Counter
 from typing import TYPE_CHECKING
 from orionis.http.openapi.checks import Schemas, sensitive, validation_error
 from orionis.http.openapi.descriptors import resolve_documentation
@@ -67,13 +66,13 @@ def _assemble(
     items: list[Operation],
     security: Security,
     diagnostics: Diagnostics,
-) -> tuple[dict, dict, list]:
+) -> tuple[dict, dict]:
     """Assemble operations and reachable definitions after audience selection.
 
     Returns
     -------
     tuple
-        Path items, components and private decisions.
+        Path items and their reachable components.
     """
     actions = _inspect(items, diagnostics)
     policies = {route.path for route in routes if route.has_endpoint_policy}
@@ -84,7 +83,6 @@ def _assemble(
     )
     schemas = Schemas(diagnostics)
     paths = {}
-    decisions = []
     validation = False
     for item in items:
         route = item.route
@@ -104,9 +102,8 @@ def _assemble(
             schemas,
             policy=route.path in policies,
         )
-        value, decision = operation.build(security)
+        value = operation.build(security)
         paths.setdefault(item.path, {}).setdefault(route.method.lower(), value)
-        decisions.append({**decision, "origin": origin(route)})
         validation |= operation.validation
     definitions = schemas.finalize()
     if validation:
@@ -118,37 +115,16 @@ def _assemble(
         components["schemas"] = definitions
     if security.schemes:
         components["securitySchemes"] = security.schemes
-    return paths, components, decisions
+    return paths, components
 
 
-def _sanitize_report(rows: list[dict]) -> None:
-    """Keep credential-bearing paths and derived IDs out of private reports too.
-
-    Returns
-    -------
-    None
-        Redact affected strings before console or file output.
-    """
-    for row in rows:
-        if sensitive(row.get("path", "")):
-            row["path"] = "[redacted]"
-            if "operationId" in row:
-                row["operationId"] = "[redacted]"
-        for key in ("origin", "message", "operationId"):
-            if key in row and sensitive(row[key]):
-                row[key] = "[redacted]"
-
-
-def build_document(  # noqa: PLR0913 - explicit keyword-only export settings
+def build_document(
     table: dict,
     *,
     app: IApplication | None,
     audience: str = "internal",
-    strict: bool = False,
     title: str = "API",
-    api_version: str = "0.0.0",
-    server: str | None = None,
-    allow_empty: bool = False,
+    api_version: str = "unversioned",
 ) -> BuildResult:
     """Generate an application contract without dispatching a request.
 
@@ -160,31 +136,24 @@ def build_document(  # noqa: PLR0913 - explicit keyword-only export settings
         Source of effective authentication and cookie settings.
     audience : str
         Internal inventory or explicitly approved public operations.
-    strict : bool
-        Treat unresolved facts as errors. Public exports are always strict.
     title : str
         Public name of the application API.
     api_version : str
         Application contract version, independent of framework releases.
-    server : str or None
-        Optional validated deployment base URL.
-    allow_empty : bool
-        Allow the live reference to display an empty selection. File exports
-        keep the empty-inventory diagnostic to protect approved contracts.
 
     Returns
     -------
     orionis.http.openapi.diagnostics.BuildResult
         Contract candidate, diagnostic report and publication status.
     """
-    diagnostics = Diagnostics(strict=strict or audience == "public")
+    diagnostics = Diagnostics(strict=audience == "public")
     if audience not in {"internal", "public"}:
         diagnostics.add(None, "OAS008", "Unknown audience.")
         table = {}
     routes = _snapshot(table)
-    items, excluded = inventory(routes, audience, diagnostics, allow_empty=allow_empty)
+    items = inventory(routes, audience, diagnostics)
     security = Security(app, diagnostics)
-    paths, components, decisions = _assemble(routes, items, security, diagnostics)
+    paths, components = _assemble(routes, items, security, diagnostics)
     document = {
         "openapi": "3.2.1",
         "info": {"title": title, "version": api_version},
@@ -192,27 +161,10 @@ def build_document(  # noqa: PLR0913 - explicit keyword-only export settings
     }
     if components:
         document["components"] = components
-    if server:
-        document["servers"] = [{"url": server}]
     if sensitive(document):
         diagnostics.add(None, "OAS007", "Potentially sensitive contract data.")
         document = {}
-    blocked = {
-        (issue["method"], issue["path"])
-        for issue in diagnostics.items
-        if issue["severity"] == "error"
-    }
-    report = {
-        "audience": audience,
-        "selected": len(items),
-        "excluded": excluded,
-        "blocked": sum((it.route.method, it.route.path) in blocked for it in items),
-        "success": dict(Counter(d["success"] for d in decisions)),
-        "by_code": dict(Counter(d["code"] for d in diagnostics.items)),
-        "operations": decisions,
-        "diagnostics": diagnostics.items,
-    }
-    if blocked:
-        _sanitize_report(decisions)
-        _sanitize_report(diagnostics.items)
-    return BuildResult(document, report, bool(blocked))
+    return BuildResult(
+        document, tuple(diagnostics.items),
+        any(issue["severity"] == "error" for issue in diagnostics.items),
+    )

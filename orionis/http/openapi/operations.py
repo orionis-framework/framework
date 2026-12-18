@@ -251,7 +251,9 @@ class OperationBuilder:
                 if spec.get("schema") is not None and spec["schema"] != model:
                     self.diagnostics.add(route, "OAS003", "Incompatible body schema.")
                 spec = {**spec, "schema": model}
-            result["content"][mime] = self.schemas.media(spec, route)
+            result["content"][mime] = self.schemas.media(
+                spec, route, multipart=mime == "multipart/form-data",
+            )
         return result
 
     def _explicit(self, code: str, spec: dict) -> dict:
@@ -306,13 +308,13 @@ class OperationBuilder:
             self.diagnostics.add(route, "OAS004", "Direct JSON has a different shape.")
         media["schema"] = self.schemas.root(self.action.returns, route, output=True)
 
-    def _success(self, responses: dict, model: object, *, web_redirect: bool) -> str:
+    def _success(self, responses: dict, model: object, *, web_redirect: bool) -> None:
         """Reconcile explicit successes with kernel JSON wrapping.
 
         Returns
         -------
-        str
-            Success provenance for the private report.
+        None
+            Populate direct responses and flag uncertain representations.
         """
         route = self.item.route
         declared = self.docs.get("responses", {})
@@ -329,7 +331,7 @@ class OperationBuilder:
             )
             content = declared.get("200", {}).get("content")
             self._directSchema(response, content, model)
-            return "kernel"
+            return
         if model in (list, str, bytes, float, int, bool, None, type(None)) or (
             get_origin(model) is list
         ):
@@ -354,7 +356,7 @@ class OperationBuilder:
                     "Specify success content or an empty map.",
                     severity="uncertain",
                 )
-            return "declared"
+            return
         self.diagnostics.add(
             route,
             "OAS004",
@@ -362,7 +364,6 @@ class OperationBuilder:
             severity="uncertain",
         )
         responses.setdefault("default", {"description": "Respuesta sin especificar"})
-        return "unknown"
 
     def _errors(self, responses: dict) -> None:
         """Add the native rejection only when the API error policy applies.
@@ -404,13 +405,13 @@ class OperationBuilder:
         }
         self.validation = True
 
-    def build(self, security: Security) -> tuple[dict, dict]:
-        """Build one operation and a separate record of its evidence.
+    def build(self, security: Security) -> dict:
+        """Build one operation with the effective native security requirements.
 
         Returns
         -------
-        tuple
-            Public operation and private decisions.
+        dict
+            One OpenAPI operation.
         """
         route = self.item.route
         result = {"operationId": self.item.identifier}
@@ -429,23 +430,17 @@ class OperationBuilder:
             code: self._explicit(code, spec)
             for code, spec in self.docs.get("responses", {}).items()
         }
-        success = self._success(
+        self._success(
             responses, model,
             web_redirect=bool(models) and route.kind == "web" and not route.public,
         )
         if models:
             self._errors(responses)
+        access, failures = security.requirements(route, self.docs.get("security"))
+        if not self.policy:
+            for code, description in failures.items():
+                responses.setdefault(code, {"description": description})
         result["responses"] = responses
-        access = security.requirements(route, self.docs.get("security"))
         if access is not None:
             result["security"] = access
-        return result, {
-            "method": route.method,
-            "path": self.item.path,
-            "operationId": self.item.identifier,
-            "body": "injected" if models else ("declared" if body else "none"),
-            "success": success,
-            "security": "declared"
-            if self.docs.get("security") is not None
-            else ("middleware" if access else "unknown"),
-        }
+        return result

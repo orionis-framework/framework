@@ -13,7 +13,7 @@
 
 - Import `Application` and `IApplication` from `orionis`. The concrete constructor is intended for bootstrap. The facade from `orionis.support.facades` uses awaitable dispatch unless pinned. Resolve it with `await ApplicationFacade.resolve()` for direct instance access.
 - Use `withRouting(..., websocket=...)`, `withProviders(...)`, `withMiddleware(...)`, `withExceptionHandler(...)`, `withScheduler(...)`, `withConfigPaths(...)`, and the typed `withConfig*()` methods before creation. Consult exact signatures in the reference.
-- `app.routeDocs` defaults to `None`. Omitting `docs` from `withRouting()` registers no built-in documentation route. Set `docs="/docs"` or a custom static path to enable both viewer and JSON. `health=None` still selects `/up`. Rebuild bootstrap and route caches and restart serving processes after changes. Review [HTTP reference visibility](../../http/docs/en/openapi.md) before deployment.
+- `app.routeDocs` defaults to `None`. Set `docs="/docs"` in `withRouting()` to enable Swagger UI and `GET /openapi.json`. Custom paths move the UI only. Review [HTTP reference visibility](../../http/docs/en/openapi.md) before deployment.
 - Use `config()`, `config(key)`, and `config(key, value)` for the live mapping, lookup, or assignment. Use `resetRuntimeConfig()` to restore bootstrap values. Use `path(key)`, `routingPaths(key)`, or `Directory(app)` to resolve project locations.
 - Use `app.on(Lifespan.STARTUP, callback, runtime=Runtime.HTTP)` or the corresponding shutdown and CLI values. Import `Lifespan` and `Runtime` from `orionis.foundation.enums`.
 - Use `await app.boot()` and `await app.aclose()` for headless ownership. Use `await app.handleCommand(args)` for direct console dispatch and leave ASGI/RSGI dispatch to the server.

@@ -184,24 +184,28 @@ def validate_schema_additions(
                 raise SchemaMetadataError(message)
 
 
-def _schema_hook(annotation: type) -> _Schema:
+def _schema_hook(annotation: type, binary_type: type | None) -> _Schema:
     """Prevent descriptive metadata from hiding an unsupported custom class.
 
     Parameters
     ----------
     annotation : type
         Type without a native JSON Schema representation.
+    binary_type : type or None
+        Optional type that represents an unencoded binary part.
 
     Returns
     -------
     dict
-        An unconstrained JSON value for a deliberate object annotation.
+        An unconstrained JSON value or the media type of a raw binary part.
 
     Raises
     ------
     TypeError
         If a custom class would require a codec.
     """
+    if annotation is binary_type and binary_type is not None:
+        return {"contentMediaType": "application/octet-stream"}
     if annotation is object:
         return {"$comment": "Any JSON value."}
     message = "Unsupported custom schema type."
@@ -256,6 +260,7 @@ def _check_annotation(item: object, names: dict[str, type]) -> None:
 
 def _project(
     types: Sequence[object],
+    binary_type: type | None,
 ) -> tuple[tuple[_Schema, ...], _Components, dict[str, type]]:
     """Generate native roots and extension controls together in one pass.
 
@@ -263,6 +268,8 @@ def _project(
     ----------
     types : collections.abc.Sequence[object]
         Root annotations in the caller's order.
+    binary_type : type or None
+        Type reserved for unencoded parts in a multipart request.
 
     Returns
     -------
@@ -286,7 +293,7 @@ def _project(
     roots, components = msgspec.json.schema_components(
         (*types, *controls),
         ref_template=_PREFIX + "{name}",
-        schema_hook=_schema_hook,
+        schema_hook=lambda annotation: _schema_hook(annotation, binary_type),
     )
     for native, additions in zip(roots[len(types):], extras, strict=True):
         validate_schema_additions(native, additions, _ANNOTATIONS)
@@ -300,6 +307,7 @@ def schema_components(
     types: Sequence[object],
     *,
     output_indices: frozenset[int] = frozenset(),
+    binary_type: type | None = None,
 ) -> tuple[tuple[_Schema, ...], _Components]:
     """Generate sanitized reusable schemas for a batch of trusted annotations.
 
@@ -311,6 +319,8 @@ def schema_components(
     output_indices : frozenset[int], optional
         Zero-based indices describing encoded output instead of accepted input.
         Shared models keep one component unless their wire shapes differ.
+    binary_type : type or None, optional
+        Accepted raw multipart part type. JSON-only callers omit this.
 
     Returns
     -------
@@ -330,7 +340,7 @@ def schema_components(
     if not types:
         return (), {}
     try:
-        roots, components, names = _project(types)
+        roots, components, names = _project(types, binary_type)
         for component in components.values():
             # Only component definitions receive implicit class docstrings.
             component.pop("description", None)

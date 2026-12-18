@@ -15,6 +15,7 @@ from orionis.http.routes.router import Router
 from orionis.test import TestCase
 from tests.http.routes.test_loader_fallback import _CacheOnlyRouter, _LoaderApp
 from tests.http.routes.test_nested_routing import compile_router, route_handler
+from tests.http.test_kernel import boot_kernel, dispatch
 
 
 class _SystemApp(_LoaderApp):
@@ -24,7 +25,7 @@ class _SystemApp(_LoaderApp):
 
 
 class TestSystemRoutes(TestCase):
-    """Check the built-in documentation endpoint through real route compilation."""
+    """Check the documentation endpoints through real route compilation."""
 
     def testDocumentationRequiresAnExplicitApplicationPath(self) -> None:
         """Keep health available when routing or documentation is omitted.
@@ -39,15 +40,22 @@ class TestSystemRoutes(TestCase):
         routes = compile_router(Router(app))["GET"]["static"]
         self.assertIn("/up", routes)
         self.assertNotIn("/docs", routes)
+        self.assertNotIn("/openapi.json", routes)
         app.withRouting()
-        self.assertNotIn("/docs", compile_router(Router(app))["GET"]["static"])
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertNotIn("/docs", routes)
+        self.assertNotIn("/openapi.json", routes)
         app.withRouting(docs="/docs")
-        self.assertIn("/docs", compile_router(Router(app))["GET"]["static"])
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertIn("/docs", routes)
+        self.assertIn("/openapi.json", routes)
         app.withRouting(docs=None)
-        self.assertNotIn("/docs", compile_router(Router(app))["GET"]["static"])
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertNotIn("/docs", routes)
+        self.assertNotIn("/openapi.json", routes)
 
     def testDocsUsesNormalWebDispatchAndAllowsOtherMethods(self) -> None:
-        """Keep the documentation GET alongside an application POST.
+        """Keep both documentation GETs alongside application POSTs.
 
         Returns
         -------
@@ -57,23 +65,45 @@ class TestSystemRoutes(TestCase):
         app = SimpleNamespace(routeHealthCheck="/up", routeDocs="guide/")
         router = Router(app)
         router.post("/guide", route_handler)
+        router.post("/openapi.json", route_handler)
         table = compile_router(router)
-        docs = table["GET"]["static"]["/guide"]
         health = table["GET"]["static"]["/up"]
-        self.assertEqual(
-            docs.action,
-            {
-                "module": DefaultResponses.__module__,
-                "class": DefaultResponses.__name__,
-                "method": "docs",
-            },
-        )
-        self.assertEqual(docs.kind, "web")
-        self.assertEqual(docs.public, health.public)
-        self.assertEqual(docs.compiled_middlewares, health.compiled_middlewares)
-        self.assertIsNone(docs.documentation)
-        self.assertIn("/guide", table["POST"]["static"])
+        for path, method in (("/guide", "docs"), ("/openapi.json", "openapi")):
+            route = table["GET"]["static"][path]
+            self.assertEqual(
+                route.action,
+                {
+                    "module": DefaultResponses.__module__,
+                    "class": DefaultResponses.__name__,
+                    "method": method,
+                },
+            )
+            self.assertEqual(route.kind, "web")
+            self.assertEqual(route.public, health.public)
+            self.assertEqual(route.compiled_middlewares, health.compiled_middlewares)
+            self.assertIsNone(route.documentation)
+            self.assertIn(path, table["POST"]["static"])
         self.assertNotIn("/docs", table["GET"]["static"])
+
+    async def testMaintenanceBlocksTheViewerAndItsContract(self) -> None:
+        """Keep both endpoints behind the normal HTTP maintenance gate.
+
+        Returns
+        -------
+        None
+            Confirm only the health route bypasses the gate.
+        """
+        app = SimpleNamespace(routeHealthCheck="/health", routeDocs="/docs")
+        kernel, _, responses, catch = await boot_kernel(
+            routes=compile_router(Router(app)), maintenance=True,
+        )
+        for path in ("/docs", "/docs/", "/openapi.json", "/openapi.json/"):
+            response = await dispatch(kernel, path)
+            self.assertEqual(response.getStatusCode(), 503)
+        self.assertEqual([call[0] for call in responses.calls], [503] * 4)
+        await dispatch(kernel, "/health")
+        self.assertEqual(responses.health_calls, 1)
+        self.assertEqual(catch.handled, [])
 
     def testDocumentationRespectsCustomAndGroupedGets(self) -> None:
         """Decide replacement from final paths, preserving registration errors.
@@ -84,25 +114,28 @@ class TestSystemRoutes(TestCase):
             Verify direct and grouped overrides still compile as application routes.
         """
         app = SimpleNamespace(routeHealthCheck="/up", routeDocs="/docs")
-        direct = Router(app)
-        direct.get("docs/", route_handler).name("custom")
-        self.assertEqual(
-            compile_router(direct)["GET"]["static"]["/docs"].name,
-            "custom",
-        )
-        direct.get("/docs", route_handler)
-        with self.assertRaisesRegex(ValueError, "Route conflict"):
-            compile_router(direct)
+        for path, other in (
+            ("/docs", "/openapi.json"),
+            ("/openapi.json", "/docs"),
+        ):
+            with self.subTest(path=path):
+                direct = Router(app)
+                direct.get(path.lstrip("/") + "/", route_handler).name("custom")
+                routes = compile_router(direct)["GET"]["static"]
+                self.assertEqual(routes[path].name, "custom")
+                self.assertNotIn(other, routes)
+                direct.get(path, route_handler)
+                with self.assertRaisesRegex(ValueError, "Route conflict"):
+                    compile_router(direct)
 
-        grouped = Router(app)
-        grouped.group(
-            prefix="/docs",
-            routes=[grouped.get("/", route_handler).name("grouped")],
-        )
-        self.assertEqual(
-            compile_router(grouped)["GET"]["static"]["/docs"].name,
-            "grouped",
-        )
+                grouped = Router(app)
+                grouped.group(
+                    prefix=path,
+                    routes=[grouped.get("/", route_handler).name("grouped")],
+                )
+                routes = compile_router(grouped)["GET"]["static"]
+                self.assertEqual(routes[path].name, "grouped")
+                self.assertNotIn(other, routes)
 
         prefixed = Router(app)
         prefixed.group(
@@ -111,6 +144,7 @@ class TestSystemRoutes(TestCase):
         )
         routes = compile_router(prefixed)["GET"]["static"]
         self.assertEqual(routes["/docs"].action["method"], "docs")
+        self.assertEqual(routes["/openapi.json"].action["method"], "openapi")
         self.assertEqual(routes["/api/docs"].name, "api")
 
     def testExistingSystemPathsTakePrecedence(self) -> None:
@@ -126,9 +160,19 @@ class TestSystemRoutes(TestCase):
                 app = SimpleNamespace(routeHealthCheck="docs/", routeDocs=path)
                 routes = compile_router(Router(app))["GET"]["static"]
                 self.assertEqual(routes[path].action["method"], method)
+                self.assertNotIn("/openapi.json", routes)
+        app = SimpleNamespace(routeHealthCheck="openapi.json/", routeDocs="/docs")
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertEqual(routes["/openapi.json"].action["method"], "health")
+        self.assertNotIn("/docs", routes)
+        app = SimpleNamespace(routeHealthCheck="/up", routeDocs="/openapi.json")
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertNotIn("/openapi.json", routes)
         reserved = DefaultResponses.ASSET_PREFIX + "docs"
         app = SimpleNamespace(routeHealthCheck="/up", routeDocs=reserved)
-        self.assertNotIn(reserved, compile_router(Router(app))["GET"]["static"])
+        routes = compile_router(Router(app))["GET"]["static"]
+        self.assertNotIn(reserved, routes)
+        self.assertNotIn("/openapi.json", routes)
 
     def testLegacyAndDisabledApplicationsKeepTheirRoutes(self) -> None:
         """Do not turn absent or synthetic attributes into live endpoints.
@@ -145,10 +189,39 @@ class TestSystemRoutes(TestCase):
         ):
             with self.subTest(app=type(app).__name__):
                 router = Router(app)
-                self.assertNotIn("/docs", compile_router(router)["GET"]["static"])
+                routes = compile_router(router)["GET"]["static"]
+                self.assertNotIn("/docs", routes)
+                self.assertNotIn("/openapi.json", routes)
                 router.get("/docs", route_handler).name("manual")
                 routes = compile_router(router)["GET"]["static"]
                 self.assertEqual(routes["/docs"].name, "manual")
+
+    def testCachePreservesAnApplicationOverrideOfTheContract(self) -> None:
+        """Keep a custom GET at the schema path isolated after restoring routes.
+
+        Returns
+        -------
+        None
+            Rebuild an incomplete snapshot and cache only the application GET.
+        """
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            FileBasedCache(root, "routes").save(
+                {"version": RouteCache.VERSION, "routes": {}, "fallback": None},
+            )
+            app = _SystemApp(root)
+            app.routeHealthCheck = "/up"
+            app.routeDocs = "/guide"
+            router = Router(app)
+            router.get("/openapi.json", route_handler).name("custom")
+            cold = RouteLoader(app, router, RouteCompiler(), RouteCache()).load()
+            self.assertEqual(cold["GET"]["static"]["/openapi.json"].name, "custom")
+            self.assertNotIn("/guide", cold["GET"]["static"])
+            app.cache_only = True
+            warm = RouteLoader(
+                app, _CacheOnlyRouter(app), RouteCompiler(), RouteCache(),
+            ).load()
+            self.assertEqual(warm["GET"]["static"], cold["GET"]["static"])
 
     def testCacheTracksLegacySnapshotsAndEffectivePaths(self) -> None:
         """Rebuild old caches and remove previously enabled documentation.
@@ -160,15 +233,17 @@ class TestSystemRoutes(TestCase):
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            FileBasedCache(root, "routes").save(
-                {"version": RouteCache.VERSION, "routes": {}, "fallback": None},
-            )
+            FileBasedCache(root, "routes").save({
+                "version": 5, "routes": {}, "fallback": None,
+                "health": "/up", "docs": "/docs",
+            })
             for health, docs in (
                 ("/up", "/docs"),
                 ("/up", None),
                 ("/up", "/guide"),
                 ("/up", None),
                 ("/guide", "/guide"),
+                ("/openapi.json", "/guide"),
                 ("/up", "/guide"),
                 ("/up", "/docs"),
             ):
@@ -180,13 +255,16 @@ class TestSystemRoutes(TestCase):
                     routes = cold.load()["GET"]["static"]
                     self.assertTrue(app.imports)
                     self.assertEqual(routes[health].action["method"], "health")
+                    expected = {}
+                    if docs and health not in (docs, "/openapi.json"):
+                        expected = {docs: "docs", "/openapi.json": "openapi"}
                     self.assertEqual(
                         {
-                            path
+                            path: route.action["method"]
                             for path, route in routes.items()
-                            if route.action.get("method") == "docs"
+                            if route.action.get("method") in ("docs", "openapi")
                         },
-                        {docs} if docs and docs != health else set(),
+                        expected,
                     )
 
                     app.cache_only = True

@@ -1,10 +1,10 @@
 # ruff: noqa: PT009
 # Use the HTTP suite's native TestCase assertions and explicit test doubles.
-"""Check cache isolation, safe HTML embedding and publication boundaries."""
+"""Check cache isolation, HTML isolation and publication boundaries."""
 
 import asyncio
 import json
-from orionis.http.openapi import reference
+from orionis.http.openapi import builder, reference
 from orionis.http.routes.route_compiler import RouteCompiler
 from orionis.test import TestCase
 from tests.http.openapi.test_builder import api
@@ -45,29 +45,32 @@ class TestReference(TestCase):
         table, _ = RouteCompiler().compile([r.export() for r in routes], None)
         viewer = reference.RouteReference(settings, table)
         builds = []
-        original = reference.build_document
+        original = builder.build_document
 
         def record(*args: object, **kwargs: object) -> object:
             """Count actual invocations of the document builder."""
             builds.append(kwargs["audience"])
             return original(*args, **kwargs)
 
-        with replace_attribute(reference, "build_document", record):
-            responses = await asyncio.gather(*(
-                viewer.response(wants_json=i % 2 == 0) for i in range(8)
-            ))
+        with replace_attribute(builder, "build_document", record):
+            html = reference.swagger_ui(settings).getBody().decode()
+            self.assertEqual(builds, [])
+            responses = await asyncio.gather(*(viewer.response() for _ in range(8)))
             self.assertEqual(builds, ["internal"])
             self.assertIsNot(responses[0], responses[2])
             self.assertIs(responses[0].getBody(), responses[2].getBody())
             internal = json.loads(responses[0].getBody())
             self.assertEqual(set(internal["paths"]), {"/private", "/lookup"})
             self.assertEqual(internal["paths"]["/lookup"]["query"]["summary"], note)
-            html = responses[1].getBody().decode()
+            self.assertIn("swagger-ui-bundle.js", html)
+            self.assertIn('id="swagger-ui"', html)
+            self.assertNotIn("/lookup", html)
+            self.assertNotIn("/private", html)
             self.assertIn('lang="es"', html)
             self.assertNotIn("<script>unsafe()", html)
             self.assertNotIn("/hidden", html)
             settings.env = "production"
-            fresh = await viewer.response(wants_json=True)
+            fresh = await viewer.response()
             self.assertEqual(list(json.loads(fresh.getBody())["paths"]), ["/lookup"])
             self.assertEqual(builds, ["internal", "public"])
 
@@ -78,7 +81,7 @@ class TestReference(TestCase):
         hidden = api("GET", "/private").export()
         table, _ = RouteCompiler().compile([hidden], None)
         empty = reference.RouteReference(settings, table)
-        response = await empty.response(wants_json=True)
+        response = await empty.response()
         self.assertEqual(response.getStatusCode(), 200)
         self.assertEqual(json.loads(response.getBody())["paths"], {})
         invalid = api("GET", "/sensitive").document(
@@ -86,8 +89,7 @@ class TestReference(TestCase):
         )
         table, _ = RouteCompiler().compile([hidden, invalid.export()], None)
         blocked = reference.RouteReference(settings, table)
-        for wants_json in (True, False):
-            response = await blocked.response(wants_json=wants_json)
-            self.assertEqual(response.getStatusCode(), 503)
-            for token in (b"canary", b"/private", b"/sensitive", b"OAS007"):
-                self.assertNotIn(token, response.getBody())
+        response = await blocked.response()
+        self.assertEqual(response.getStatusCode(), 503)
+        for token in (b"canary", b"/private", b"/sensitive", b"OAS007"):
+            self.assertNotIn(token, response.getBody())

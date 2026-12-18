@@ -54,7 +54,7 @@ class FluentRoute(IFluentRoute):
     __auth_guard : str | None
         Select an explicit API bearer guard or inherit the configured default.
     __documentation : dict or None
-        Optional description for offline exports.
+        Optional metadata for the application's OpenAPI document.
     __view
         Template name rendered directly by the kernel. When given, the route carries no
         Python handler and *action* is not parsed.

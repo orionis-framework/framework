@@ -12,8 +12,6 @@
 
 ### Runtime rules for agents
 
-- Live HTTP documentation is disabled by default. Set `docs="/docs"` on the existing `withRouting()` call to enable it on a trusted server. The built-in reference works independently of CLI exports and the optional static Swagger UI site.
-- Use `orionis openapi:export --report` for a private inventory of compiled HTTP operations in trusted applications. Public exports require `--audience public --api-version VERSION` and explicit route visibility. Use `--check` to compare against an approved reference and keep diagnostic reports private. See [OpenAPI](../../http/docs/en/openapi.md).
 - Use `Argument` definitions with `type_`, `choices`, `nargs`, and optional `dest` as needed. `BaseCommand` handlers read parsed values with `getArgument()` or `getArguments()`. Fluent handlers that use a separate class can receive parsed arguments by name and dependencies through the container.
 - Treat an integer command result as an exit status. A successful non-integer becomes `0`. An ordinary handled exception generally becomes `1`. Argparse help and invalid arguments can raise `SystemExit`; handle it explicitly if code must continue. Avoid prompts and process-exit helpers in commands intended for unattended dispatch.
 - Register commands and console routes before discovery or use of compiled metadata. Inspect the application bootstrap for `withRouting(console=...)` and `withScheduler(...)`. `optimize` checks source syntax. `optimize:clear` clears compiled metadata, which normal bootstrap can rebuild.

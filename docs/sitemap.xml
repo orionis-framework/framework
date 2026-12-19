@@ -2731,6 +2731,27 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.mcp.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.Contact.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.Info.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.License.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.OpenAPIConfig.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.entities.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.entities.openapi.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.openapi.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.options.AppOptions.html</loc>
   </url>
   <url>
@@ -2759,6 +2780,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.options.McpOptions.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.options.OpenAPIOptions.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.options.PathsOptions.html</loc>
@@ -3668,6 +3692,87 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.middleware.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.BodySpec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.MediaSpec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.ParameterSpec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.ResponseSpec.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.builder.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.checks.Schemas.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.checks.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.descriptors._Declaration.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.descriptors.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.diagnostics.BuildResult.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.diagnostics.Diagnostics.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.diagnostics.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.inspection.Action.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.inspection.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.inventory.Operation.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.inventory.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.operations.OperationBuilder.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.operations.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.privacy.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.reference.RouteReference.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.reference._Publication.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.reference.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.security.Security.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.security.SecuritySettings.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.security.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.http.openapi.specs.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.http.payload.body.BodyStream.html</loc>
@@ -6005,6 +6110,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.schemas.instance_payload.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.schemas.json_schema.SchemaMetadataError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.schemas.json_schema.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.schemas.meta.constraint.ConstraintMetadata.html</loc>

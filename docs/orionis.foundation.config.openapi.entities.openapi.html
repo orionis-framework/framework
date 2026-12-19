@@ -1,0 +1,829 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.foundation.config.openapi.entities.openapi.html" class="internal-link" title="This module">openapi</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_entity" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._entity">_entity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_environment_info" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._environment_info">_environment<wbr></wbr>_info</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_public_link" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._public_link">_public<wbr></wbr>_link</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_AUTHORITY" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._AUTHORITY">_AUTHORITY</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_DOMAIN_LABEL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._DOMAIN_LABEL">_DOMAIN<wbr></wbr>_LABEL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAIL_ATOM" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAIL_ATOM">_MAIL<wbr></wbr>_ATOM</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAILBOX">_MAILBOX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_LOCAL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_LOCAL">_MAX<wbr></wbr>_LOCAL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_MAILBOX">_MAX<wbr></wbr>_MAILBOX</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.foundation.config.openapi.entities.html" class="internal-link" title="The parent of this module">entities</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId10109"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.foundation.config.openapi.entities.openapi.html" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi">openapi</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_entity" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._entity">_entity</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_environment_info" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._environment_info">_environment<wbr></wbr>_info</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_public_link" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._public_link">_public<wbr></wbr>_link</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_AUTHORITY" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._AUTHORITY">_AUTHORITY</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_DOMAIN_LABEL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._DOMAIN_LABEL">_DOMAIN<wbr></wbr>_LABEL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAIL_ATOM" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAIL_ATOM">_MAIL<wbr></wbr>_ATOM</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAILBOX">_MAILBOX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_LOCAL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_LOCAL">_MAX<wbr></wbr>_LOCAL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_MAX_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_MAILBOX">_MAX<wbr></wbr>_MAILBOX</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.foundation.html" class="internal-link" title="orionis.foundation">foundation</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.html" class="internal-link" title="orionis.foundation.config">config</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.openapi.html" class="internal-link" title="orionis.foundation.config.openapi">openapi</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.openapi.entities.html" class="internal-link" title="orionis.foundation.config.openapi.entities">entities</a></code><wbr></wbr>.<code><a href="orionis.foundation.config.openapi.entities.openapi.html" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi">openapi</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Configure the OpenAPI specification and the public API information block.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id928">
+  
+  
+  <tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_entity" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._entity">_entity</a></code></td>
+    <td>Reconstruct a nested object from a serialized configuration section.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_environment_info" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._environment_info">_environment<wbr></wbr>_info</a></code></td>
+    <td>Read optional public metadata when bootstrapping without a project template.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_public_link" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._public_link">_public<wbr></wbr>_link</a></code></td>
+    <td>Check browser links before publishing them in an API contract.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_AUTHORITY" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._AUTHORITY">_AUTHORITY</a></code></td>
+    <td>Limit web links to a host and an optional port without user information.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_DOMAIN_LABEL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._DOMAIN_LABEL">_DOMAIN<wbr></wbr>_LABEL</a></code></td>
+    <td>A DNS label with alphanumeric boundaries.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_MAIL_ATOM" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAIL_ATOM">_MAIL<wbr></wbr>_ATOM</a></code></td>
+    <td>Conservative mailbox characters safe for a public mailto link.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAILBOX">_MAILBOX</a></code></td>
+    <td>Bound an unquoted mailbox to a single address on a dotted domain.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_MAX_LOCAL" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_LOCAL">_MAX<wbr></wbr>_LOCAL</a></code></td>
+    <td>Maximum length before the address separator.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_MAX_MAILBOX" class="internal-link" title="orionis.foundation.config.openapi.entities.openapi._MAX_MAILBOX">_MAX<wbr></wbr>_MAILBOX</a></code></td>
+    <td>Maximum length of a public contact email address.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._entity">
+    
+  </a>
+  <a name="_entity">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_entity</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">cls: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>T]</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>T</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L67">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_entity" title="orionis.foundation.config.openapi.entities.openapi._entity">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Reconstruct a nested object from a serialized configuration section.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Instance or dictionary to normalize.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cls:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Configuration class expected at this position.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Configuration field to identify in errors.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Validated configuration instance.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._environment_info">
+    
+  </a>
+  <a name="_environment_info">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_environment_info</span><span class="function-signature">() -&gt; <code><a href="orionis.foundation.config.openapi.Info.html" class="internal-link" title="orionis.foundation.config.openapi.Info">Info</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L222">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_environment_info" title="orionis.foundation.config.openapi.entities.openapi._environment_info">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Read optional public metadata when bootstrapping without a project template.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.foundation.config.openapi.Info.html" class="internal-link" title="orionis.foundation.config.openapi.Info">Info</a></code></td><td class="fieldArgDesc">Public information independent of the application's name and version.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._public_link">
+    
+  </a>
+  <a name="_public_link">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_public_link</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L30">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_public_link" title="orionis.foundation.config.openapi.entities.openapi._public_link">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check browser links before publishing them in an API contract.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Optional absolute HTTP or HTTPS link.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Field name for the configuration error.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Accept an omitted link or a valid public web address.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the value has an incompatible type.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the link contains credentials or ambiguous URL syntax.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._AUTHORITY">
+    
+  </a>
+  <a name="_AUTHORITY">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_AUTHORITY</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L24">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_AUTHORITY" title="orionis.foundation.config.openapi.entities.openapi._AUTHORITY">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Limit web links to a host and an optional port without user information.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/library/re.html#re.compile" class="intersphinx-link">re.compile</a>(<wbr></wbr>f'(?:{_DOMAIN_LABEL}(?:\\.{_DOMAIN_LABEL})*|\\[[0-9a-fA-F:.]+\\])(?::<span class="rst-variable-linewrap">↵</span>
+[0-9]+)?')</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._DOMAIN_LABEL">
+    
+  </a>
+  <a name="_DOMAIN_LABEL">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_DOMAIN_LABEL</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L12">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_DOMAIN_LABEL" title="orionis.foundation.config.openapi.entities.openapi._DOMAIN_LABEL">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>A DNS label with alphanumeric boundaries.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._MAIL_ATOM">
+    
+  </a>
+  <a name="_MAIL_ATOM">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_MAIL_ATOM</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L14">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAIL_ATOM" title="orionis.foundation.config.openapi.entities.openapi._MAIL_ATOM">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Conservative mailbox characters safe for a public mailto link.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">[A-Za-z0-9!$\'*+^_~-]+</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._MAILBOX">
+    
+  </a>
+  <a name="_MAILBOX">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_MAILBOX</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L16">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAILBOX" title="orionis.foundation.config.openapi.entities.openapi._MAILBOX">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Bound an unquoted mailbox to a single address on a dotted domain.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/library/re.html#re.compile" class="intersphinx-link">re.compile</a>(<wbr></wbr>f'{_MAIL_ATOM}(?:\\.{_MAIL_ATOM})*@{_DOMAIN_LABEL}(?:\\.{_DOMAIN_LABE<span class="rst-variable-linewrap">↵</span>
+L})+')</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._MAX_LOCAL">
+    
+  </a>
+  <a name="_MAX_LOCAL">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_MAX_LOCAL</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L22">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_LOCAL" title="orionis.foundation.config.openapi.entities.openapi._MAX_LOCAL">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Maximum length before the address separator.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>64</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.foundation.config.openapi.entities.openapi._MAX_MAILBOX">
+    
+  </a>
+  <a name="_MAX_MAILBOX">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_MAX_MAILBOX</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/openapi/entities/openapi.py#L20">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_MAILBOX" title="orionis.foundation.config.openapi.entities.openapi._MAX_MAILBOX">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Maximum length of a public contact email address.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>254</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

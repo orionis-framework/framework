@@ -1,0 +1,4856 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.schemas.json_schema.html" class="internal-link" title="This module">json<wbr></wbr>_schema</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28841"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError"><wbr></wbr>Schema<wbr></wbr>Metadata<wbr></wbr>Error</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_allows_unset" class="internal-link" title="orionis.schemas.json_schema._allows_unset">_allows<wbr></wbr>_unset</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_check_annotation" class="internal-link" title="orionis.schemas.json_schema._check_annotation">_check<wbr></wbr>_annotation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_clean" class="internal-link" title="orionis.schemas.json_schema._clean">_clean</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_encoded_shape" class="internal-link" title="orionis.schemas.json_schema._encoded_shape">_encoded<wbr></wbr>_shape</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_json_key" class="internal-link" title="orionis.schemas.json_schema._json_key">_json<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches" class="internal-link" title="orionis.schemas.json_schema._matches">_matches</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_array" class="internal-link" title="orionis.schemas.json_schema._matches_array">_matches<wbr></wbr>_array</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_number" class="internal-link" title="orionis.schemas.json_schema._matches_number">_matches<wbr></wbr>_number</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_object" class="internal-link" title="orionis.schemas.json_schema._matches_object">_matches<wbr></wbr>_object</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_scalar" class="internal-link" title="orionis.schemas.json_schema._matches_scalar">_matches<wbr></wbr>_scalar</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_string" class="internal-link" title="orionis.schemas.json_schema._matches_string">_matches<wbr></wbr>_string</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_nodes" class="internal-link" title="orionis.schemas.json_schema._nodes">_nodes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_project" class="internal-link" title="orionis.schemas.json_schema._project">_project</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_project_outputs" class="internal-link" title="orionis.schemas.json_schema._project_outputs">_project<wbr></wbr>_outputs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_reachable" class="internal-link" title="orionis.schemas.json_schema._reachable">_reachable</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_references" class="internal-link" title="orionis.schemas.json_schema._references">_references</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_resolve" class="internal-link" title="orionis.schemas.json_schema._resolve">_resolve</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_schema_hook" class="internal-link" title="orionis.schemas.json_schema._schema_hook">_schema<wbr></wbr>_hook</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_split_components" class="internal-link" title="orionis.schemas.json_schema._split_components">_split<wbr></wbr>_components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_valid_json" class="internal-link" title="orionis.schemas.json_schema._valid_json">_valid<wbr></wbr>_json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schema_additions" class="internal-link" title="orionis.schemas.json_schema.schema_additions">schema<wbr></wbr>_additions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schema_components" class="internal-link" title="orionis.schemas.json_schema.schema_components">schema<wbr></wbr>_components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validate_example" class="internal-link" title="orionis.schemas.json_schema.validate_example">validate<wbr></wbr>_example</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validate_schema_additions" class="internal-link" title="orionis.schemas.json_schema.validate_schema_additions">validate<wbr></wbr>_schema<wbr></wbr>_additions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#walk_annotations" class="internal-link" title="orionis.schemas.json_schema.walk_annotations">walk<wbr></wbr>_annotations</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_ANNOTATIONS" class="internal-link" title="orionis.schemas.json_schema._ANNOTATIONS">_ANNOTATIONS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_FORMATS" class="internal-link" title="orionis.schemas.json_schema._FORMATS">_FORMATS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_META_FIELDS" class="internal-link" title="orionis.schemas.json_schema._META_FIELDS">_META<wbr></wbr>_FIELDS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_PREFIX" class="internal-link" title="orionis.schemas.json_schema._PREFIX">_PREFIX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_<wbr></wbr>Components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Node" class="internal-link" title="orionis.schemas.json_schema._Node">_<wbr></wbr>Node</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_<wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.schemas.html" class="internal-link" title="The parent of this module">schemas</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28842"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28842">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.coercion.html" class="internal-link" title="orionis.schemas.coercion">coercion</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_coerce_array" class="internal-link" title="orionis.schemas.coercion._coerce_array">_coerce<wbr></wbr>_array</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_coerce_collection" class="internal-link" title="orionis.schemas.coercion._coerce_collection">_coerce<wbr></wbr>_collection</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_coerce_mapping" class="internal-link" title="orionis.schemas.coercion._coerce_mapping">_coerce<wbr></wbr>_mapping</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_coerce_union" class="internal-link" title="orionis.schemas.coercion._coerce_union">_coerce<wbr></wbr>_union</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_coerce_value" class="internal-link" title="orionis.schemas.coercion._coerce_value">_coerce<wbr></wbr>_value</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_expand_struct_sequence" class="internal-link" title="orionis.schemas.coercion._expand_struct_sequence">_expand<wbr></wbr>_struct<wbr></wbr>_sequence</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_field_plan" class="internal-link" title="orionis.schemas.coercion._field_plan">_field<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_plain_struct_item" class="internal-link" title="orionis.schemas.coercion._plain_struct_item">_plain<wbr></wbr>_struct<wbr></wbr>_item</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#_requires_preparation" class="internal-link" title="orionis.schemas.coercion._requires_preparation">_requires<wbr></wbr>_preparation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.coercion.html#coerce_payload" class="internal-link" title="orionis.schemas.coercion.coerce_payload">coerce<wbr></wbr>_payload</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28843"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28843">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.compiler.html" class="internal-link" title="orionis.schemas.compiler">compiler</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.compiler.MetaCompiler.html" class="internal-link" title="orionis.schemas.compiler.MetaCompiler"><wbr></wbr>Meta<wbr></wbr>Compiler</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.compiler.MetadataConflictError.html" class="internal-link" title="orionis.schemas.compiler.MetadataConflictError"><wbr></wbr>Metadata<wbr></wbr>Conflict<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28844"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28844">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.constraint_plan.html" class="internal-link" title="orionis.schemas.constraint_plan">constraint<wbr></wbr>_plan</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan._ConstraintMessages.html" class="internal-link" title="orionis.schemas.constraint_plan._ConstraintMessages">_<wbr></wbr>Constraint<wbr></wbr>Messages</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_cache_plan" class="internal-link" title="orionis.schemas.constraint_plan._cache_plan">_cache<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_constraint_probes" class="internal-link" title="orionis.schemas.constraint_plan._constraint_probes">_constraint<wbr></wbr>_probes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#annotation_messages" class="internal-link" title="orionis.schemas.constraint_plan.annotation_messages">annotation<wbr></wbr>_messages</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#constraint_plan" class="internal-link" title="orionis.schemas.constraint_plan.constraint_plan">constraint<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#register_messages" class="internal-link" title="orionis.schemas.constraint_plan.register_messages">register<wbr></wbr>_messages</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_CACHE" class="internal-link" title="orionis.schemas.constraint_plan._CACHE">_CACHE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_CACHE_LOCK" class="internal-link" title="orionis.schemas.constraint_plan._CACHE_LOCK">_CACHE<wbr></wbr>_LOCK</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_CACHE_MAX" class="internal-link" title="orionis.schemas.constraint_plan._CACHE_MAX">_CACHE<wbr></wbr>_MAX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraint_plan.html#_KEYS" class="internal-link" title="orionis.schemas.constraint_plan._KEYS">_KEYS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28845"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28845">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.constraints.html" class="internal-link" title="orionis.schemas.constraints">constraints</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.GreaterThan.html" class="internal-link" title="orionis.schemas.constraints.GreaterThan"><wbr></wbr>Greater<wbr></wbr>Than</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.GreaterThanOrEqual.html" class="internal-link" title="orionis.schemas.constraints.GreaterThanOrEqual"><wbr></wbr>Greater<wbr></wbr>Than<wbr></wbr>Or<wbr></wbr>Equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.LessThan.html" class="internal-link" title="orionis.schemas.constraints.LessThan"><wbr></wbr>Less<wbr></wbr>Than</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.LessThanOrEqual.html" class="internal-link" title="orionis.schemas.constraints.LessThanOrEqual"><wbr></wbr>Less<wbr></wbr>Than<wbr></wbr>Or<wbr></wbr>Equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.MaxLength.html" class="internal-link" title="orionis.schemas.constraints.MaxLength"><wbr></wbr>Max<wbr></wbr>Length</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.MinLength.html" class="internal-link" title="orionis.schemas.constraints.MinLength"><wbr></wbr>Min<wbr></wbr>Length</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.MultipleOf.html" class="internal-link" title="orionis.schemas.constraints.MultipleOf"><wbr></wbr>Multiple<wbr></wbr>Of</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.Pattern.html" class="internal-link" title="orionis.schemas.constraints.Pattern"><wbr></wbr>Pattern</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.TimezoneAware.html" class="internal-link" title="orionis.schemas.constraints.TimezoneAware"><wbr></wbr>Timezone<wbr></wbr>Aware</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.constraints.TimezoneNaive.html" class="internal-link" title="orionis.schemas.constraints.TimezoneNaive"><wbr></wbr>Timezone<wbr></wbr>Naive</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28846"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28846">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.contracts.html" class="internal-link" title="orionis.schemas.contracts">contracts</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.contracts.constraint.html" class="internal-link" title="orionis.schemas.contracts.constraint">constraint</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28847"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28847">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.entities.html" class="internal-link" title="orionis.schemas.entities">entities</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.entities.failure.html" class="internal-link" title="orionis.schemas.entities.failure">failure</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28848"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28848">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.exception_parser.html" class="internal-link" title="orionis.schemas.exception_parser">exception<wbr></wbr>_parser</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.ValidationErrorParser.html" class="internal-link" title="orionis.schemas.exception_parser.ValidationErrorParser"><wbr></wbr>Validation<wbr></wbr>Error<wbr></wbr>Parser</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_get_fields_map" class="internal-link" title="orionis.schemas.exception_parser._get_fields_map">_get<wbr></wbr>_fields<wbr></wbr>_map</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_CONSTRAINT_PATTERNS" class="internal-link" title="orionis.schemas.exception_parser._CONSTRAINT_PATTERNS">_CONSTRAINT<wbr></wbr>_PATTERNS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_MISSING" class="internal-link" title="orionis.schemas.exception_parser._MISSING">_MISSING</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_PATH_MARKER" class="internal-link" title="orionis.schemas.exception_parser._PATH_MARKER">_PATH<wbr></wbr>_MARKER</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_PATH_MARKER_LEN" class="internal-link" title="orionis.schemas.exception_parser._PATH_MARKER_LEN">_PATH<wbr></wbr>_MARKER<wbr></wbr>_LEN</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#_PATH_PART_RE" class="internal-link" title="orionis.schemas.exception_parser._PATH_PART_RE">_PATH<wbr></wbr>_PART<wbr></wbr>_RE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exception_parser.html#MISSING_FIELD_RE" class="internal-link" title="orionis.schemas.exception_parser.MISSING_FIELD_RE">MISSING<wbr></wbr>_FIELD<wbr></wbr>_RE</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28849"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28849">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.exceptions.html" class="internal-link" title="orionis.schemas.exceptions">exceptions</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exceptions.validation.html" class="internal-link" title="orionis.schemas.exceptions.validation">validation</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.exceptions.ValidationException.html" class="internal-link" title="orionis.schemas.exceptions.ValidationException"><wbr></wbr>Validation<wbr></wbr>Exception</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28850"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28850">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.failure_collector.html" class="internal-link" title="orionis.schemas.failure_collector">failure<wbr></wbr>_collector</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.failure_collector.FailureCollector.html" class="internal-link" title="orionis.schemas.failure_collector.FailureCollector"><wbr></wbr>Failure<wbr></wbr>Collector</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.failure_collector.html#_field_plan" class="internal-link" title="orionis.schemas.failure_collector._field_plan">_field<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.failure_collector.html#_nested_schema" class="internal-link" title="orionis.schemas.failure_collector._nested_schema">_nested<wbr></wbr>_schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.failure_collector.html#_payload_fields" class="internal-link" title="orionis.schemas.failure_collector._payload_fields">_payload<wbr></wbr>_fields</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.failure_collector.html#_INVALID" class="internal-link" title="orionis.schemas.failure_collector._INVALID">_INVALID</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28851"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.fields.html" class="internal-link" title="orionis.schemas.fields">fields</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28852"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28852">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.instance_payload.html" class="internal-link" title="orionis.schemas.instance_payload">instance<wbr></wbr>_payload</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.instance_payload.html#instance_payload" class="internal-link" title="orionis.schemas.instance_payload.instance_payload">instance<wbr></wbr>_payload</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.instance_payload.html#matching_schema" class="internal-link" title="orionis.schemas.instance_payload.matching_schema">matching<wbr></wbr>_schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.instance_payload.html#matching_type" class="internal-link" title="orionis.schemas.instance_payload.matching_type">matching<wbr></wbr>_type</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.instance_payload.html#_PLANS" class="internal-link" title="orionis.schemas.instance_payload._PLANS">_PLANS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28853"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.json_schema.html" class="internal-link" title="orionis.schemas.json_schema">json<wbr></wbr>_schema</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError"><wbr></wbr>Schema<wbr></wbr>Metadata<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_allows_unset" class="internal-link" title="orionis.schemas.json_schema._allows_unset">_allows<wbr></wbr>_unset</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_check_annotation" class="internal-link" title="orionis.schemas.json_schema._check_annotation">_check<wbr></wbr>_annotation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_clean" class="internal-link" title="orionis.schemas.json_schema._clean">_clean</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_encoded_shape" class="internal-link" title="orionis.schemas.json_schema._encoded_shape">_encoded<wbr></wbr>_shape</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_json_key" class="internal-link" title="orionis.schemas.json_schema._json_key">_json<wbr></wbr>_key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches" class="internal-link" title="orionis.schemas.json_schema._matches">_matches</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_array" class="internal-link" title="orionis.schemas.json_schema._matches_array">_matches<wbr></wbr>_array</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_number" class="internal-link" title="orionis.schemas.json_schema._matches_number">_matches<wbr></wbr>_number</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_object" class="internal-link" title="orionis.schemas.json_schema._matches_object">_matches<wbr></wbr>_object</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_scalar" class="internal-link" title="orionis.schemas.json_schema._matches_scalar">_matches<wbr></wbr>_scalar</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_matches_string" class="internal-link" title="orionis.schemas.json_schema._matches_string">_matches<wbr></wbr>_string</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_nodes" class="internal-link" title="orionis.schemas.json_schema._nodes">_nodes</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_project" class="internal-link" title="orionis.schemas.json_schema._project">_project</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_project_outputs" class="internal-link" title="orionis.schemas.json_schema._project_outputs">_project<wbr></wbr>_outputs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_reachable" class="internal-link" title="orionis.schemas.json_schema._reachable">_reachable</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_references" class="internal-link" title="orionis.schemas.json_schema._references">_references</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_resolve" class="internal-link" title="orionis.schemas.json_schema._resolve">_resolve</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_schema_hook" class="internal-link" title="orionis.schemas.json_schema._schema_hook">_schema<wbr></wbr>_hook</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_split_components" class="internal-link" title="orionis.schemas.json_schema._split_components">_split<wbr></wbr>_components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_valid_json" class="internal-link" title="orionis.schemas.json_schema._valid_json">_valid<wbr></wbr>_json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schema_additions" class="internal-link" title="orionis.schemas.json_schema.schema_additions">schema<wbr></wbr>_additions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schema_components" class="internal-link" title="orionis.schemas.json_schema.schema_components">schema<wbr></wbr>_components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validate_example" class="internal-link" title="orionis.schemas.json_schema.validate_example">validate<wbr></wbr>_example</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validate_schema_additions" class="internal-link" title="orionis.schemas.json_schema.validate_schema_additions">validate<wbr></wbr>_schema<wbr></wbr>_additions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#walk_annotations" class="internal-link" title="orionis.schemas.json_schema.walk_annotations">walk<wbr></wbr>_annotations</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_ANNOTATIONS" class="internal-link" title="orionis.schemas.json_schema._ANNOTATIONS">_ANNOTATIONS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_FORMATS" class="internal-link" title="orionis.schemas.json_schema._FORMATS">_FORMATS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_META_FIELDS" class="internal-link" title="orionis.schemas.json_schema._META_FIELDS">_META<wbr></wbr>_FIELDS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_PREFIX" class="internal-link" title="orionis.schemas.json_schema._PREFIX">_PREFIX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_<wbr></wbr>Components</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Node" class="internal-link" title="orionis.schemas.json_schema._Node">_<wbr></wbr>Node</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_<wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28854"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28854">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.meta.html" class="internal-link" title="orionis.schemas.meta">meta</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.meta.constraint.html" class="internal-link" title="orionis.schemas.meta.constraint">constraint</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.meta.document.html" class="internal-link" title="orionis.schemas.meta.document">document</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.meta.validation.html" class="internal-link" title="orionis.schemas.meta.validation">validation</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28855"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28855">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.metadata.html" class="internal-link" title="orionis.schemas.metadata">metadata</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Coerce.html" class="internal-link" title="orionis.schemas.metadata.Coerce"><wbr></wbr>Coerce</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Description.html" class="internal-link" title="orionis.schemas.metadata.Description"><wbr></wbr>Description</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Examples.html" class="internal-link" title="orionis.schemas.metadata.Examples"><wbr></wbr>Examples</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Extra.html" class="internal-link" title="orionis.schemas.metadata.Extra"><wbr></wbr>Extra</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.ExtraJsonSchema.html" class="internal-link" title="orionis.schemas.metadata.ExtraJsonSchema"><wbr></wbr>Extra<wbr></wbr>Json<wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Message.html" class="internal-link" title="orionis.schemas.metadata.Message"><wbr></wbr>Message</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.metadata.Title.html" class="internal-link" title="orionis.schemas.metadata.Title"><wbr></wbr>Title</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28856"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28856">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.rule.html" class="internal-link" title="orionis.schemas.rule">rule</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rule.Rule.html" class="internal-link" title="orionis.schemas.rule.Rule"><wbr></wbr>Rule</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28857"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28857">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.rules.html" class="internal-link" title="orionis.schemas.rules">rules</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.accepted.module.html" class="internal-link" title="orionis.schemas.rules.accepted">accepted</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.active_url.html" class="internal-link" title="orionis.schemas.rules.active_url">active<wbr></wbr>_url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.after.module.html" class="internal-link" title="orionis.schemas.rules.after">after</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.after_or_equal.html" class="internal-link" title="orionis.schemas.rules.after_or_equal">after<wbr></wbr>_or<wbr></wbr>_equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.alpha.module.html" class="internal-link" title="orionis.schemas.rules.alpha">alpha</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ascii.module.html" class="internal-link" title="orionis.schemas.rules.ascii">ascii</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.before.module.html" class="internal-link" title="orionis.schemas.rules.before">before</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.before_or_equal.html" class="internal-link" title="orionis.schemas.rules.before_or_equal">before<wbr></wbr>_or<wbr></wbr>_equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.between.module.html" class="internal-link" title="orionis.schemas.rules.between">between</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.confirm_password.html" class="internal-link" title="orionis.schemas.rules.confirm_password">confirm<wbr></wbr>_password</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.date_format.html" class="internal-link" title="orionis.schemas.rules.date_format">date<wbr></wbr>_format</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.decimal_places.html" class="internal-link" title="orionis.schemas.rules.decimal_places">decimal<wbr></wbr>_places</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.different.module.html" class="internal-link" title="orionis.schemas.rules.different">different</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.dimensions.module.html" class="internal-link" title="orionis.schemas.rules.dimensions">dimensions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.doesnt_end_with.html" class="internal-link" title="orionis.schemas.rules.doesnt_end_with">doesnt<wbr></wbr>_end<wbr></wbr>_with</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.doesnt_start_with.html" class="internal-link" title="orionis.schemas.rules.doesnt_start_with">doesnt<wbr></wbr>_start<wbr></wbr>_with</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.email.module.html" class="internal-link" title="orionis.schemas.rules.email">email</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.empty.module.html" class="internal-link" title="orionis.schemas.rules.empty">empty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.encoding.module.html" class="internal-link" title="orionis.schemas.rules.encoding">encoding</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ends_with.html" class="internal-link" title="orionis.schemas.rules.ends_with">ends<wbr></wbr>_with</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.file.module.html" class="internal-link" title="orionis.schemas.rules.file">file</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.greater_than_or_equal_field.html" class="internal-link" title="orionis.schemas.rules.greater_than_or_equal_field">greater<wbr></wbr>_than<wbr></wbr>_or<wbr></wbr>_equal<wbr></wbr>_field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.image.module.html" class="internal-link" title="orionis.schemas.rules.image">image</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.image_probe.html" class="internal-link" title="orionis.schemas.rules.image_probe">image<wbr></wbr>_probe</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.integer.module.html" class="internal-link" title="orionis.schemas.rules.integer">integer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ip_address.html" class="internal-link" title="orionis.schemas.rules.ip_address">ip<wbr></wbr>_address</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.json_string.html" class="internal-link" title="orionis.schemas.rules.json_string">json<wbr></wbr>_string</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.less_than_or_equal_field.html" class="internal-link" title="orionis.schemas.rules.less_than_or_equal_field">less<wbr></wbr>_than<wbr></wbr>_or<wbr></wbr>_equal<wbr></wbr>_field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.lowercase.module.html" class="internal-link" title="orionis.schemas.rules.lowercase">lowercase</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.mac_address.html" class="internal-link" title="orionis.schemas.rules.mac_address">mac<wbr></wbr>_address</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.max_digits.html" class="internal-link" title="orionis.schemas.rules.max_digits">max<wbr></wbr>_digits</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.measure.html" class="internal-link" title="orionis.schemas.rules.measure">measure</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.mime_types.html" class="internal-link" title="orionis.schemas.rules.mime_types">mime<wbr></wbr>_types</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.no_empty.html" class="internal-link" title="orionis.schemas.rules.no_empty">no<wbr></wbr>_empty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.size.module.html" class="internal-link" title="orionis.schemas.rules.size">size</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.starts_with.html" class="internal-link" title="orionis.schemas.rules.starts_with">starts<wbr></wbr>_with</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.strong_password.html" class="internal-link" title="orionis.schemas.rules.strong_password">strong<wbr></wbr>_password</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.temporal.html" class="internal-link" title="orionis.schemas.rules.temporal">temporal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ulid.module.html" class="internal-link" title="orionis.schemas.rules.ulid">ulid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.unique.module.html" class="internal-link" title="orionis.schemas.rules.unique">unique</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.uppercase.module.html" class="internal-link" title="orionis.schemas.rules.uppercase">uppercase</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.uuid_string.html" class="internal-link" title="orionis.schemas.rules.uuid_string">uuid<wbr></wbr>_string</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Accepted.html" class="internal-link" title="orionis.schemas.rules.Accepted"><wbr></wbr>Accepted</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ActiveUrl.html" class="internal-link" title="orionis.schemas.rules.ActiveUrl"><wbr></wbr>Active<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.After.html" class="internal-link" title="orionis.schemas.rules.After"><wbr></wbr>After</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.AfterOrEqual.html" class="internal-link" title="orionis.schemas.rules.AfterOrEqual"><wbr></wbr>After<wbr></wbr>Or<wbr></wbr>Equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Alpha.html" class="internal-link" title="orionis.schemas.rules.Alpha"><wbr></wbr>Alpha</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Ascii.html" class="internal-link" title="orionis.schemas.rules.Ascii"><wbr></wbr>Ascii</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Before.html" class="internal-link" title="orionis.schemas.rules.Before"><wbr></wbr>Before</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.BeforeOrEqual.html" class="internal-link" title="orionis.schemas.rules.BeforeOrEqual"><wbr></wbr>Before<wbr></wbr>Or<wbr></wbr>Equal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Between.html" class="internal-link" title="orionis.schemas.rules.Between"><wbr></wbr>Between</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.ConfirmPassword.html" class="internal-link" title="orionis.schemas.rules.ConfirmPassword"><wbr></wbr>Confirm<wbr></wbr>Password</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.DateFormat.html" class="internal-link" title="orionis.schemas.rules.DateFormat"><wbr></wbr>Date<wbr></wbr>Format</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.DecimalPlaces.html" class="internal-link" title="orionis.schemas.rules.DecimalPlaces"><wbr></wbr>Decimal<wbr></wbr>Places</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Different.html" class="internal-link" title="orionis.schemas.rules.Different"><wbr></wbr>Different</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Dimensions.html" class="internal-link" title="orionis.schemas.rules.Dimensions"><wbr></wbr>Dimensions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.DoesntEndWith.html" class="internal-link" title="orionis.schemas.rules.DoesntEndWith"><wbr></wbr>Doesnt<wbr></wbr>End<wbr></wbr>With</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.DoesntStartWith.html" class="internal-link" title="orionis.schemas.rules.DoesntStartWith"><wbr></wbr>Doesnt<wbr></wbr>Start<wbr></wbr>With</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Email.html" class="internal-link" title="orionis.schemas.rules.Email"><wbr></wbr>Email</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Empty.html" class="internal-link" title="orionis.schemas.rules.Empty"><wbr></wbr>Empty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Encoding.html" class="internal-link" title="orionis.schemas.rules.Encoding"><wbr></wbr>Encoding</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.EndsWith.html" class="internal-link" title="orionis.schemas.rules.EndsWith"><wbr></wbr>Ends<wbr></wbr>With</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.File.html" class="internal-link" title="orionis.schemas.rules.File"><wbr></wbr>File</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.GreaterThanOrEqualField.html" class="internal-link" title="orionis.schemas.rules.GreaterThanOrEqualField"><wbr></wbr>Greater<wbr></wbr>Than<wbr></wbr>Or<wbr></wbr>Equal<wbr></wbr>Field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Image.html" class="internal-link" title="orionis.schemas.rules.Image"><wbr></wbr>Image</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Integer.html" class="internal-link" title="orionis.schemas.rules.Integer"><wbr></wbr>Integer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.IpAddress.html" class="internal-link" title="orionis.schemas.rules.IpAddress"><wbr></wbr>Ip<wbr></wbr>Address</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Json.html" class="internal-link" title="orionis.schemas.rules.Json"><wbr></wbr>Json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.LessThanOrEqualField.html" class="internal-link" title="orionis.schemas.rules.LessThanOrEqualField"><wbr></wbr>Less<wbr></wbr>Than<wbr></wbr>Or<wbr></wbr>Equal<wbr></wbr>Field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Lowercase.html" class="internal-link" title="orionis.schemas.rules.Lowercase"><wbr></wbr>Lowercase</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.MacAddress.html" class="internal-link" title="orionis.schemas.rules.MacAddress"><wbr></wbr>Mac<wbr></wbr>Address</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.MaxDigits.html" class="internal-link" title="orionis.schemas.rules.MaxDigits"><wbr></wbr>Max<wbr></wbr>Digits</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.MimeTypes.html" class="internal-link" title="orionis.schemas.rules.MimeTypes"><wbr></wbr>Mime<wbr></wbr>Types</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.NoEmpty.html" class="internal-link" title="orionis.schemas.rules.NoEmpty"><wbr></wbr>No<wbr></wbr>Empty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Size.html" class="internal-link" title="orionis.schemas.rules.Size"><wbr></wbr>Size</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.StartsWith.html" class="internal-link" title="orionis.schemas.rules.StartsWith"><wbr></wbr>Starts<wbr></wbr>With</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.StrongPassword.html" class="internal-link" title="orionis.schemas.rules.StrongPassword"><wbr></wbr>Strong<wbr></wbr>Password</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Ulid.html" class="internal-link" title="orionis.schemas.rules.Ulid"><wbr></wbr>Ulid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Unique.html" class="internal-link" title="orionis.schemas.rules.Unique"><wbr></wbr>Unique</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Uppercase.html" class="internal-link" title="orionis.schemas.rules.Uppercase"><wbr></wbr>Uppercase</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.Uuid.html" class="internal-link" title="orionis.schemas.rules.Uuid"><wbr></wbr>Uuid</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.html#__dir__" class="internal-link" title="orionis.schemas.rules.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.html#__getattr__" class="internal-link" title="orionis.schemas.rules.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules.html#_EXPORTS" class="internal-link" title="orionis.schemas.rules._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28858"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28858">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.rules_executor.html" class="internal-link" title="orionis.schemas.rules_executor">rules<wbr></wbr>_executor</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor._SchemaPlan.html" class="internal-link" title="orionis.schemas.rules_executor._SchemaPlan">_<wbr></wbr>Schema<wbr></wbr>Plan</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_build_plan" class="internal-link" title="orionis.schemas.rules_executor._build_plan">_build<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_cache_get" class="internal-link" title="orionis.schemas.rules_executor._cache_get">_cache<wbr></wbr>_get</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_collect_nested" class="internal-link" title="orionis.schemas.rules_executor._collect_nested">_collect<wbr></wbr>_nested</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_collect_with_plan" class="internal-link" title="orionis.schemas.rules_executor._collect_with_plan">_collect<wbr></wbr>_with<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_collection_item_type" class="internal-link" title="orionis.schemas.rules_executor._collection_item_type">_collection<wbr></wbr>_item<wbr></wbr>_type</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_compile_plan" class="internal-link" title="orionis.schemas.rules_executor._compile_plan">_compile<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_field_rules" class="internal-link" title="orionis.schemas.rules_executor._field_rules">_field<wbr></wbr>_rules</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_schema_plans" class="internal-link" title="orionis.schemas.rules_executor._schema_plans">_schema<wbr></wbr>_plans</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_type_contains_nested" class="internal-link" title="orionis.schemas.rules_executor._type_contains_nested">_type<wbr></wbr>_contains<wbr></wbr>_nested</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_validate_schemas" class="internal-link" title="orionis.schemas.rules_executor._validate_schemas">_validate<wbr></wbr>_schemas</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_visit_schema_plan" class="internal-link" title="orionis.schemas.rules_executor._visit_schema_plan">_visit<wbr></wbr>_schema<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_warm_child_plan" class="internal-link" title="orionis.schemas.rules_executor._warm_child_plan">_warm<wbr></wbr>_child<wbr></wbr>_plan</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_BUILDING" class="internal-link" title="orionis.schemas.rules_executor._BUILDING">_BUILDING</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_EMPTY_META" class="internal-link" title="orionis.schemas.rules_executor._EMPTY_META">_EMPTY<wbr></wbr>_META</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_PLAN_CACHE" class="internal-link" title="orionis.schemas.rules_executor._PLAN_CACHE">_PLAN<wbr></wbr>_CACHE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_PLAN_CACHE_MAX" class="internal-link" title="orionis.schemas.rules_executor._PLAN_CACHE_MAX">_PLAN<wbr></wbr>_CACHE<wbr></wbr>_MAX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.rules_executor.html#_PLAN_LOCK" class="internal-link" title="orionis.schemas.rules_executor._PLAN_LOCK">_PLAN<wbr></wbr>_LOCK</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28859"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28859">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.schema.module.html" class="internal-link" title="orionis.schemas.schema">schema</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.schema.SchemaMeta.html" class="internal-link" title="orionis.schemas.schema.SchemaMeta"><wbr></wbr>Schema<wbr></wbr>Meta</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.schema.module.html#_compile_annotated" class="internal-link" title="orionis.schemas.schema._compile_annotated">_compile<wbr></wbr>_annotated</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.schema.module.html#_compile_annotation" class="internal-link" title="orionis.schemas.schema._compile_annotation">_compile<wbr></wbr>_annotation</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.schema.module.html#_CONSTRAINT_MSGSPEC_KEYS" class="internal-link" title="orionis.schemas.schema._CONSTRAINT_MSGSPEC_KEYS">_CONSTRAINT<wbr></wbr>_MSGSPEC<wbr></wbr>_KEYS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.schema.module.html#_StructMeta" class="internal-link" title="orionis.schemas.schema._StructMeta">_<wbr></wbr>Struct<wbr></wbr>Meta</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28860"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28860">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.validator.html" class="internal-link" title="orionis.schemas.validator">validator</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.validator.Schema.html" class="internal-link" title="orionis.schemas.validator.Schema"><wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28861"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId28861">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.schemas.Schema.html" class="internal-link" title="orionis.schemas.Schema"><wbr></wbr>Schema</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.Schema.html#toDict" class="internal-link" title="orionis.schemas.Schema.toDict">to<wbr></wbr>Dict</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.html#__dir__" class="internal-link" title="orionis.schemas.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.html#__getattr__" class="internal-link" title="orionis.schemas.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.schemas.html#_EXPORTS" class="internal-link" title="orionis.schemas._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.schemas.html" class="internal-link" title="orionis.schemas">schemas</a></code><wbr></wbr>.<code><a href="orionis.schemas.json_schema.html" class="internal-link" title="orionis.schemas.json_schema">json_schema</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Project trusted native annotations into reusable JSON Schema components.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id2079">
+  
+  
+  <tr class="exception">
+    
+    <td>Exception</td>
+    <td><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError"><wbr></wbr>Schema<wbr></wbr>Metadata<wbr></wbr>Error</a></code></td>
+    <td>Reject deceptive schema extensions, unsafe references or invalid examples.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_allows_unset" class="internal-link" title="orionis.schemas.json_schema._allows_unset">_allows<wbr></wbr>_unset</a></code></td>
+    <td>Detect omission markers on a field without inspecting its children.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_check_annotation" class="internal-link" title="orionis.schemas.json_schema._check_annotation">_check<wbr></wbr>_annotation</a></code></td>
+    <td>Check public component identities and unsupported specializations.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_clean" class="internal-link" title="orionis.schemas.json_schema._clean">_clean</a></code></td>
+    <td>Strip private annotations only where a schema keyword is expected.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_encoded_shape" class="internal-link" title="orionis.schemas.json_schema._encoded_shape">_encoded<wbr></wbr>_shape</a></code></td>
+    <td>Compute field presence in JSON emitted by a native struct.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_json_key" class="internal-link" title="orionis.schemas.json_schema._json_key">_json<wbr></wbr>_key</a></code></td>
+    <td>Compare JSON numbers by value while keeping booleans distinct.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches" class="internal-link" title="orionis.schemas.json_schema._matches">_matches</a></code></td>
+    <td>Match a JSON example against the subset emitted by the native generator.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_array" class="internal-link" title="orionis.schemas.json_schema._matches_array">_matches<wbr></wbr>_array</a></code></td>
+    <td>Check array sizes, uniqueness and positional or homogeneous items.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_number" class="internal-link" title="orionis.schemas.json_schema._matches_number">_matches<wbr></wbr>_number</a></code></td>
+    <td>Check inclusive and exclusive numeric bounds and exact decimal steps.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_object" class="internal-link" title="orionis.schemas.json_schema._matches_object">_matches<wbr></wbr>_object</a></code></td>
+    <td>Check encoded field names and arbitrary map entries.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_scalar" class="internal-link" title="orionis.schemas.json_schema._matches_scalar">_matches<wbr></wbr>_scalar</a></code></td>
+    <td>Check JSON scalar kinds without treating booleans as integers.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_matches_string" class="internal-link" title="orionis.schemas.json_schema._matches_string">_matches<wbr></wbr>_string</a></code></td>
+    <td>Check native string length, pattern and format constraints.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_nodes" class="internal-link" title="orionis.schemas.json_schema._nodes">_nodes</a></code></td>
+    <td>Visit schema-bearing positions without traversing example data.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_project" class="internal-link" title="orionis.schemas.json_schema._project">_project</a></code></td>
+    <td>Generate native roots and extension controls together in one pass.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_project_outputs" class="internal-link" title="orionis.schemas.json_schema._project_outputs">_project<wbr></wbr>_outputs</a></code></td>
+    <td>Propagate wire-shape changes through shared parents and recursive types.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_reachable" class="internal-link" title="orionis.schemas.json_schema._reachable">_reachable</a></code></td>
+    <td>Traverse a schema graph iteratively in either direction.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_references" class="internal-link" title="orionis.schemas.json_schema._references">_references</a></code></td>
+    <td>Index direct targets of a schema without following recursive references.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_resolve" class="internal-link" title="orionis.schemas.json_schema._resolve">_resolve</a></code></td>
+    <td>Resolve a single local reference, keeping recursive links intact.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_schema_hook" class="internal-link" title="orionis.schemas.json_schema._schema_hook">_schema<wbr></wbr>_hook</a></code></td>
+    <td>Prevent descriptive metadata from hiding an unsupported custom class.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_split_components" class="internal-link" title="orionis.schemas.json_schema._split_components">_split<wbr></wbr>_components</a></code></td>
+    <td>Isolate changed outputs without exposing implementation names.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_valid_json" class="internal-link" title="orionis.schemas.json_schema._valid_json">_valid<wbr></wbr>_json</a></code></td>
+    <td>Require finite JSON data with string keys even at open schema nodes.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#schema_additions" class="internal-link" title="orionis.schemas.json_schema.schema_additions">schema<wbr></wbr>_additions</a></code></td>
+    <td>Separate user-provided schema additions from native constraints.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#schema_components" class="internal-link" title="orionis.schemas.json_schema.schema_components">schema<wbr></wbr>_components</a></code></td>
+    <td>Generate sanitized reusable schemas for a batch of trusted annotations.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#validate_example" class="internal-link" title="orionis.schemas.json_schema.validate_example">validate<wbr></wbr>_example</a></code></td>
+    <td>Validate explicit JSON examples without instantiating application types.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#validate_schema_additions" class="internal-link" title="orionis.schemas.json_schema.validate_schema_additions">validate<wbr></wbr>_schema<wbr></wbr>_additions</a></code></td>
+    <td>Require each extra keyword to be intentional or enforced natively.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#walk_annotations" class="internal-link" title="orionis.schemas.json_schema.walk_annotations">walk<wbr></wbr>_annotations</a></code></td>
+    <td>Visit each distinct annotation once, retaining metadata on nested fields.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_ANNOTATIONS" class="internal-link" title="orionis.schemas.json_schema._ANNOTATIONS">_ANNOTATIONS</a></code></td>
+    <td>Permitted annotations. Remove comments and defaults before publication.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_FORMATS" class="internal-link" title="orionis.schemas.json_schema._FORMATS">_FORMATS</a></code></td>
+    <td>Native scalar formats checked without constructing any application model.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_META_FIELDS" class="internal-link" title="orionis.schemas.json_schema._META_FIELDS">_META<wbr></wbr>_FIELDS</a></code></td>
+    <td>Native fields retained when comparing a schema with its extensions.</td>
+  </tr><tr class="constant">
+    
+    <td>Constant</td>
+    <td><code><a href="#_PREFIX" class="internal-link" title="orionis.schemas.json_schema._PREFIX">_PREFIX</a></code></td>
+    <td>Prefix for local component references in the generated document.</td>
+  </tr><tr class="typealias">
+    
+    <td>Type Alias</td>
+    <td><code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_<wbr></wbr>Components</a></code></td>
+    <td>Named schema definitions shared by a document's roots.</td>
+  </tr><tr class="typealias">
+    
+    <td>Type Alias</td>
+    <td><code><a href="#_Node" class="internal-link" title="orionis.schemas.json_schema._Node">_<wbr></wbr>Node</a></code></td>
+    <td>A schema node or an unrestricted or prohibited collection element.</td>
+  </tr><tr class="typealias">
+    
+    <td>Type Alias</td>
+    <td><code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_<wbr></wbr>Schema</a></code></td>
+    <td>One generated schema node, independent of its location in the document.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._allows_unset">
+    
+  </a>
+  <a name="_allows_unset">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_allows_unset</span><span class="function-signature">(<span class="rst-sig-param">annotation: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L466">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_allows_unset" title="orionis.schemas.json_schema._allows_unset">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Detect omission markers on a field without inspecting its children.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Field annotation, possibly a union or alias.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether a field may hold the native omission sentinel.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._check_annotation">
+    
+  </a>
+  <a name="_check_annotation">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_check_annotation</span><span class="function-signature">(<span class="rst-sig-param">item: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">names: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L215">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_check_annotation" title="orionis.schemas.json_schema._check_annotation">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check public component identities and unsupported specializations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">One annotation in the reachable graph.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">names:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Named types already encountered in this batch.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Record the short component name of supported models.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a component name or specialization cannot be published safely.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._clean">
+    
+  </a>
+  <a name="_clean">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_clean</span><span class="function-signature">(<span class="rst-sig-param">node: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L395">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_clean" title="orionis.schemas.json_schema._clean">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Strip private annotations only where a schema keyword is expected.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">node:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated schema node to sanitize in place.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Local component definitions, including recursive targets.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Retain application property names and explicit field descriptions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError">SchemaMetadataError</a></code></td><td>If an annotation or reference is invalid.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._encoded_shape">
+    
+  </a>
+  <a name="_encoded_shape">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_encoded_shape</span><span class="function-signature">(<span class="rst-sig-param">model: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code></span>) -&gt; <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L488">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_encoded_shape" title="orionis.schemas.json_schema._encoded_shape">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Compute field presence in JSON emitted by a native struct.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">model:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Component class, including enums and typed dictionaries.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Native input definition.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Only the keywords that must change for serialization.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._json_key">
+    
+  </a>
+  <a name="_json_key">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_json_key</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L769">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_json_key" title="orionis.schemas.json_schema._json_key">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Compare JSON numbers by value while keeping booleans distinct.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Validated JSON data from a set example.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Hashable identity following JSON Schema equality.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches">
+    
+  </a>
+  <a name="_matches">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Node" class="internal-link" title="orionis.schemas.json_schema._Node">_Node</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L822">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches" title="orionis.schemas.json_schema._matches">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Match a JSON example against the subset emitted by the native generator.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">A JSON value from an example.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Generated node, including boolean schemas for items and properties.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Local definitions used to follow recursive references.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the example matches this node.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches_array">
+    
+  </a>
+  <a name="_matches_array">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_array</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L791">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_array" title="orionis.schemas.json_schema._matches_array">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check array sizes, uniqueness and positional or homogeneous items.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code></td><td class="fieldArgDesc">Array example.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated array definition.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated component definitions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether each position satisfies its schema.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches_number">
+    
+  </a>
+  <a name="_matches_number">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_number</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L711">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_number" title="orionis.schemas.json_schema._matches_number">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check inclusive and exclusive numeric bounds and exact decimal steps.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> or <a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></td><td class="fieldArgDesc">Finite JSON number.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated numeric definition.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether all numerical restrictions hold.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches_object">
+    
+  </a>
+  <a name="_matches_object">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_object</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L737">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_object" title="orionis.schemas.json_schema._matches_object">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check encoded field names and arbitrary map entries.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">JSON object to check.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated object definition.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated component definitions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether all required properties are present and entries are valid.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches_scalar">
+    
+  </a>
+  <a name="_matches_scalar">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_scalar</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L858">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_scalar" title="orionis.schemas.json_schema._matches_scalar">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check JSON scalar kinds without treating booleans as integers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Scalar from a JSON example.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Native schema after resolving any references or union.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the scalar matches the schema.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._matches_string">
+    
+  </a>
+  <a name="_matches_string">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_matches_string</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L683">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_matches_string" title="orionis.schemas.json_schema._matches_string">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check native string length, pattern and format constraints.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">JSON string to check.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated scalar definition.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the string satisfies the declared constraints.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._nodes">
+    
+  </a>
+  <a name="_nodes">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_nodes</span><span class="function-signature">(<span class="rst-sig-param">roots: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L440">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_nodes" title="orionis.schemas.json_schema._nodes">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Visit schema-bearing positions without traversing example data.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">roots:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">collections.abc.Iterable</a></code></td><td class="fieldArgDesc">Schema nodes produced by msgspec.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Each inline schema, stopping at reference boundaries.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._project">
+    
+  </a>
+  <a name="_project">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_project</span><span class="function-signature long-signature">(<span class="rst-sig-param">types: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">binary_type: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>], <wbr></wbr><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L261">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_project" title="orionis.schemas.json_schema._project">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Generate native roots and extension controls together in one pass.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">types:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">collections.abc.Sequence</a>[<a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Root annotations in the caller's order.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">binary<wbr></wbr>_type:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Type reserved for unencoded parts in a multipart request.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Ordered roots, components and the corresponding model classes.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a named component was not verified during traversal.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._project_outputs">
+    
+  </a>
+  <a name="_project_outputs">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_project_outputs</span><span class="function-signature long-signature">(<span class="rst-sig-param">roots: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code>, </span><span class="rst-sig-param">names: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code>, </span><span class="rst-sig-param">output_indices: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L603">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_project_outputs" title="orionis.schemas.json_schema._project_outputs">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Propagate wire-shape changes through shared parents and recursive types.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">roots:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Ordered schemas to link to the correct direction.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated schema definitions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">names:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Verified native classes by component name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">output<wbr></wbr>_indices:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code></td><td class="fieldArgDesc">Indices of serialized roots.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update output-only models in place and clone only shared ancestors of
+changed components. The original input graph remains intact.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._reachable">
+    
+  </a>
+  <a name="_reachable">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_reachable</span><span class="function-signature">(<span class="rst-sig-param">graph: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code>, </span><span class="rst-sig-param">seeds: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L548">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_reachable" title="orionis.schemas.json_schema._reachable">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Traverse a schema graph iteratively in either direction.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">graph:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Dependencies or their reverse index.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">seeds:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Initial component names.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">All reachable names, including the seeds.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._references">
+    
+  </a>
+  <a name="_references">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_references</span><span class="function-signature">(<span class="rst-sig-param">roots: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L527">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_references" title="orionis.schemas.json_schema._references">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Index direct targets of a schema without following recursive references.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">roots:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">collections.abc.Iterable</a></code></td><td class="fieldArgDesc">Schemas with verified local references.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Component names used by these roots. Tagged alternatives already
+reference the targets of their discriminator mapping.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._resolve">
+    
+  </a>
+  <a name="_resolve">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_resolve</span><span class="function-signature">(<span class="rst-sig-param">reference: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>) -&gt; <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L368">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_resolve" title="orionis.schemas.json_schema._resolve">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Resolve a single local reference, keeping recursive links intact.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">reference:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Pointer to a generated component.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Complete collection of generated definitions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Referenced definition.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError">SchemaMetadataError</a></code></td><td>If a reference is external or cannot resolve.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._schema_hook">
+    
+  </a>
+  <a name="_schema_hook">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_schema_hook</span><span class="function-signature">(<span class="rst-sig-param">annotation: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code>, </span><span class="rst-sig-param">binary_type: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L187">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_schema_hook" title="orionis.schemas.json_schema._schema_hook">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Prevent descriptive metadata from hiding an unsupported custom class.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Type without a native JSON Schema representation.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">binary<wbr></wbr>_type:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Optional type that represents an unencoded binary part.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">An unconstrained JSON value or the media type of a raw binary part.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If a custom class would require a codec.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._split_components">
+    
+  </a>
+  <a name="_split_components">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_split_components</span><span class="function-signature">(<span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code>, </span><span class="rst-sig-param">split: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L573">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_split_components" title="orionis.schemas.json_schema._split_components">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Isolate changed outputs without exposing implementation names.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Original definitions, already stripped of default data.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">split:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Components that require both an input and an output definition.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Map from original names to collision-free output names.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema._valid_json">
+    
+  </a>
+  <a name="_valid_json">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_valid_json</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L661">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_valid_json" title="orionis.schemas.json_schema._valid_json">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Require finite JSON data with string keys even at open schema nodes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Explicit example data.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether all values are JSON primitives and containers.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema.schema_additions">
+    
+  </a>
+  <a name="schema_additions">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">schema_additions</span><span class="function-signature">(<span class="rst-sig-param">annotation: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L105">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#schema_additions" title="orionis.schemas.json_schema.schema_additions">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Separate user-provided schema additions from native constraints.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Annotation as resolved on the field or root.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Equivalent native annotation and each set of additional keywords.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema.schema_components">
+    
+  </a>
+  <a name="schema_components">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">schema_components</span><span class="function-signature long-signature">(<span class="rst-sig-param">types: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">output_indices: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code> = <a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>(), </span><span class="rst-sig-param">binary_type: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>], <wbr></wbr><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L306">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#schema_components" title="orionis.schemas.json_schema.schema_components">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Generate sanitized reusable schemas for a batch of trusted annotations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">types:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">collections.abc.Sequence</a>[<a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Only the roots selected for this document. Resolving annotations may
+import trusted application definitions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">output<wbr></wbr>_indices:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>], <em>optional</em></code></td><td class="fieldArgDesc">Zero-based indices describing encoded output instead of accepted input.
+Shared models keep one component unless their wire shapes differ.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">binary<wbr></wbr>_type:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Accepted raw multipart part type. JSON-only callers omit this.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Ordered root schemas and components keyed by unique public name.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError">SchemaMetadataError</a></code></td><td>If metadata, references or examples do not match the native contract.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a declaration has no supported, unambiguous JSON representation.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema.validate_example">
+    
+  </a>
+  <a name="validate_example">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">validate_example</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">schema: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>, </span><span class="rst-sig-param">components: <code><a href="#_Components" class="internal-link" title="orionis.schemas.json_schema._Components">_Components</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L885">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#validate_example" title="orionis.schemas.json_schema.validate_example">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Validate explicit JSON examples without instantiating application types.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">JSON value supplied by the author.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Root or field produced by the native schema generator.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">components:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Definitions returned alongside the root.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Accept a valid example without coercing its contents.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError">SchemaMetadataError</a></code></td><td>If the example is invalid. Diagnostic messages omit the data.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema.validate_schema_additions">
+    
+  </a>
+  <a name="validate_schema_additions">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">validate_schema_additions</span><span class="function-signature long-signature">(<span class="rst-sig-param">native: <code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a></code>, </span><span class="rst-sig-param">additions: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]</code>, </span><span class="rst-sig-param">allowed: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">dialect: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L137">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#validate_schema_additions" title="orionis.schemas.json_schema.validate_schema_additions">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Require each extra keyword to be intentional or enforced natively.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">native:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Generated schema before additional keywords.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">additions:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code></td><td class="fieldArgDesc">Extension dictionaries from the original annotation.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">allowed:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Annotation keywords recognized by this consumer.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">dialect:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Exact dialect declaration allowed by the consumer.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Leave the annotation and its generated schema unchanged.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.schemas.json_schema.SchemaMetadataError.html" class="internal-link" title="orionis.schemas.json_schema.SchemaMetadataError">SchemaMetadataError</a></code></td><td>If a keyword supplies an unverified constraint or reference.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.schemas.json_schema.walk_annotations">
+    
+  </a>
+  <a name="walk_annotations">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">walk_annotations</span><span class="function-signature">(<span class="rst-sig-param">annotations: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L68">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#walk_annotations" title="orionis.schemas.json_schema.walk_annotations">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Visit each distinct annotation once, retaining metadata on nested fields.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotations:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">collections.abc.Iterable</a>[<a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Trusted annotations to inspect, including recursive types.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">An annotation before its children, excluding literal data and metadata.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.schemas.json_schema._ANNOTATIONS">
+    
+  </a>
+  <a name="_ANNOTATIONS">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_ANNOTATIONS</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L46">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_ANNOTATIONS" title="orionis.schemas.json_schema._ANNOTATIONS">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Permitted annotations. Remove comments and defaults before publication.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>(<wbr></wbr>set([<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">title</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">description</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">examples</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">deprecated</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">readOnly</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">writeOnly</span><span class="rst-variable-quote">'</span>,
+               <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">default</span><span class="rst-variable-quote">'</span>,
+<span class="rst-variable-ellipsis">...</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.schemas.json_schema._FORMATS">
+    
+  </a>
+  <a name="_FORMATS">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_FORMATS</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L52">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_FORMATS" title="orionis.schemas.json_schema._FORMATS">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Native scalar formats checked without constructing any application model.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>{<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">uuid</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/uuid.html#uuid.UUID" class="intersphinx-link">UUID</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">date</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/datetime.html#datetime.date" class="intersphinx-link">date</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">date-time</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/typing.html#typing.Annotated" class="intersphinx-link">Annotated</a>[<wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a>, <wbr></wbr>msgspec.Meta(<wbr></wbr>tz=<a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a>)],
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">time</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/typing.html#typing.Annotated" class="intersphinx-link">Annotated</a>[<wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.time" class="intersphinx-link">time</a>, <wbr></wbr>msgspec.Meta(<wbr></wbr>tz=<a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a>)],
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">partial-time</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/typing.html#typing.Annotated" class="intersphinx-link">Annotated</a>[<wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.time" class="intersphinx-link">time</a>, <wbr></wbr>msgspec.Meta(<wbr></wbr>tz=<a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a>)],
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">duration</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" class="intersphinx-link">timedelta</a>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">decimal</span><span class="rst-variable-quote">'</span>: <a href="https://docs.python.org/3/library/decimal.html#decimal.Decimal" class="intersphinx-link">Decimal</a>}</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.schemas.json_schema._META_FIELDS">
+    
+  </a>
+  <a name="_META_FIELDS">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_META_FIELDS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L40">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_META_FIELDS" title="orionis.schemas.json_schema._META_FIELDS">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Native fields retained when comparing a schema with its extensions.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">gt</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">ge</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">lt</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">le</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">multiple_of</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">pattern</span><span class="rst-variable-quote">'</span>,
+ <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">min_length</span><span class="rst-variable-quote">'</span>,
+<span class="rst-variable-ellipsis">...</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+  
+  
+  <a name="orionis.schemas.json_schema._PREFIX">
+    
+  </a>
+  <a name="_PREFIX">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_PREFIX</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L37">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_PREFIX" title="orionis.schemas.json_schema._PREFIX">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Prefix for local component references in the generated document.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">#/components/schemas/</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="basetypealias">
+  
+  
+  <a name="orionis.schemas.json_schema._Components">
+    
+  </a>
+  <a name="_Components">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_Components</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L34">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_Components" title="orionis.schemas.json_schema._Components">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Named schema definitions shared by a document's roots.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a>]</code></pre></td></tr></table>
+  </div>
+</div><div class="basetypealias">
+  
+  
+  <a name="orionis.schemas.json_schema._Node">
+    
+  </a>
+  <a name="_Node">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_Node</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L31">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_Node" title="orionis.schemas.json_schema._Node">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>A schema node or an unrestricted or prohibited collection element.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="#_Schema" class="internal-link" title="orionis.schemas.json_schema._Schema">_Schema</a> | <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></pre></td></tr></table>
+  </div>
+</div><div class="basetypealias">
+  
+  
+  <a name="orionis.schemas.json_schema._Schema">
+    
+  </a>
+  <a name="_Schema">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_Schema</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/json_schema.py#L28">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_Schema" title="orionis.schemas.json_schema._Schema">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>One generated schema node, independent of its location in the document.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

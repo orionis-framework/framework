@@ -1,0 +1,1215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.http.openapi.operations.OperationBuilder.html" class="internal-link" title="This class"><wbr></wbr>Operation<wbr></wbr>Builder</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_body" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._body">_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_declaredBody" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._declaredBody">_declared<wbr></wbr>Body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_directSchema" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._directSchema">_direct<wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_errors" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._errors">_errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_explicit" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._explicit">_explicit</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_parameters" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._parameters">_parameters</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_success" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._success">_success</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#build" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.build">build</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#action" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.action">action</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#diagnostics" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.diagnostics">diagnostics</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#docs" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.docs">docs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#item" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.item">item</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#policy" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.policy">policy</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schemas" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.schemas">schemas</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validation" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.validation">validation</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.http.openapi.operations.html" class="internal-link" title="The parent of this class">operations</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12905"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.http.openapi.operations.OperationBuilder.html" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder"><wbr></wbr>Operation<wbr></wbr>Builder</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_body" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._body">_body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_declaredBody" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._declaredBody">_declared<wbr></wbr>Body</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_directSchema" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._directSchema">_direct<wbr></wbr>Schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_errors" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._errors">_errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_explicit" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._explicit">_explicit</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_parameters" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._parameters">_parameters</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_success" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._success">_success</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#build" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.build">build</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#action" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.action">action</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#diagnostics" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.diagnostics">diagnostics</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#docs" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.docs">docs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#item" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.item">item</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#policy" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.policy">policy</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#schemas" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.schemas">schemas</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#validation" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.validation">validation</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_covers_input" class="internal-link" title="orionis.http.openapi.operations._covers_input">_covers<wbr></wbr>_input</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_direct" class="internal-link" title="orionis.http.openapi.operations._direct">_direct</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_path_schema" class="internal-link" title="orionis.http.openapi.operations._path_schema">_path<wbr></wbr>_schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_shared_body" class="internal-link" title="orionis.http.openapi.operations._shared_body">_shared<wbr></wbr>_body</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_JSON" class="internal-link" title="orionis.http.openapi.operations._JSON">_JSON</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_READERS" class="internal-link" title="orionis.http.openapi.operations._READERS">_READERS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.http.openapi.operations.html#_VALIDATION" class="internal-link" title="orionis.http.openapi.operations._VALIDATION">_VALIDATION</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.http.html" class="internal-link" title="orionis.http">http</a></code><wbr></wbr>.<code><a href="orionis.http.openapi.html" class="internal-link" title="orionis.http.openapi">openapi</a></code><wbr></wbr>.<code><a href="orionis.http.openapi.operations.html" class="internal-link" title="orionis.http.openapi.operations">operations</a></code><wbr></wbr>.<code><a href="orionis.http.openapi.operations.OperationBuilder.html" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder">OperationBuilder</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">OperationBuilder</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L116" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.openapi.operations.OperationBuilder">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Accumulate exclusively documentary facts for one selected operation.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1249">
+  
+  
+  <tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_body" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._body">_body</a></code></td>
+    <td>Describe a single reader input and reject incompatible declarations.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_declaredBody" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._declaredBody">_declared<wbr></wbr>Body</a></code></td>
+    <td>Match documented media with the reader used by the container.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_directSchema" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._directSchema">_direct<wbr></wbr>Schema</a></code></td>
+    <td>Retain return metadata and allow refinement of an untyped mapping.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_errors" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._errors">_errors</a></code></td>
+    <td>Add the native rejection only when the API error policy applies.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_explicit" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._explicit">_explicit</a></code></td>
+    <td>Check bodyless statuses and emit typed headers and content.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_parameters" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._parameters">_parameters</a></code></td>
+    <td>Merge path descriptions and explicit query, header or cookie parameters.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_success" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder._success">_success</a></code></td>
+    <td>Reconcile explicit successes with kernel JSON wrapping.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#build" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.build">build</a></code></td>
+    <td>Build one operation with the effective native security requirements.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#action" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.action">action</a></code></td>
+    <td>Resolved callable signature.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#diagnostics" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.diagnostics">diagnostics</a></code></td>
+    <td>Private findings.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#docs" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.docs">docs</a></code></td>
+    <td>Resolved declaration.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#item" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.item">item</a></code></td>
+    <td>Route and normalized identity.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#policy" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.policy">policy</a></code></td>
+    <td>Whether the path has its own exception handling.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#schemas" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.schemas">schemas</a></code></td>
+    <td>Batch shared with the other operations.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#validation" class="internal-link" title="orionis.http.openapi.operations.OperationBuilder.validation">validation</a></code></td>
+    <td>Whether the native validation component is needed.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._body">
+    
+  </a>
+  <a name="_body">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_body</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L192">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_body" title="orionis.http.openapi.operations.OperationBuilder._body">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Describe a single reader input and reject incompatible declarations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request body without any changes to runtime argument resolution.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._declaredBody">
+    
+  </a>
+  <a name="_declaredBody">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_declaredBody</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">body: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L229">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_declaredBody" title="orionis.http.openapi.operations.OperationBuilder._declaredBody">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Match documented media with the reader used by the container.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Explicit body with any inferred model constraints preserved.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._directSchema">
+    
+  </a>
+  <a name="_directSchema">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_directSchema</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">content: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">model: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L288">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_directSchema" title="orionis.http.openapi.operations.OperationBuilder._directSchema">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Retain return metadata and allow refinement of an untyped mapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Set the JSON representation or diagnose a conflicting declaration.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._errors">
+    
+  </a>
+  <a name="_errors">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_errors</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">responses: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L368">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_errors" title="orionis.http.openapi.operations.OperationBuilder._errors">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Add the native rejection only when the API error policy applies.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update responses or request explicit handling for unknown policies.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._explicit">
+    
+  </a>
+  <a name="_explicit">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_explicit</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">code: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">spec: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L259">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_explicit" title="orionis.http.openapi.operations.OperationBuilder._explicit">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Check bodyless statuses and emit typed headers and content.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One response object.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._parameters">
+    
+  </a>
+  <a name="_parameters">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_parameters</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L135">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_parameters" title="orionis.http.openapi.operations.OperationBuilder._parameters">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Merge path descriptions and explicit query, header or cookie parameters.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code></td><td class="fieldArgDesc">Parameters ordered independently of registration order.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder._success">
+    
+  </a>
+  <a name="_success">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_success</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">responses: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">model: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">web_redirect: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L311">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_success" title="orionis.http.openapi.operations.OperationBuilder._success">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Reconcile explicit successes with kernel JSON wrapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Populate direct responses and flag uncertain representations.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.build">
+    
+  </a>
+  <a name="build">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">build</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">security: <code><a href="orionis.http.openapi.security.Security.html" class="internal-link" title="orionis.http.openapi.security.Security">Security</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L408">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#build" title="orionis.http.openapi.operations.OperationBuilder.build">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Build one operation with the effective native security requirements.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One OpenAPI operation.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.action">
+    
+  </a>
+  <a name="action">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">action</span>: <code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L122">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#action" title="orionis.http.openapi.operations.OperationBuilder.action">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Resolved callable signature.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.diagnostics">
+    
+  </a>
+  <a name="diagnostics">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">diagnostics</span>: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L126">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#diagnostics" title="orionis.http.openapi.operations.OperationBuilder.diagnostics">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Private findings.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.docs">
+    
+  </a>
+  <a name="docs">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">docs</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L124">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#docs" title="orionis.http.openapi.operations.OperationBuilder.docs">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Resolved declaration.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.item">
+    
+  </a>
+  <a name="item">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">item</span>: <code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L120">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#item" title="orionis.http.openapi.operations.OperationBuilder.item">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Route and normalized identity.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.policy">
+    
+  </a>
+  <a name="policy">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">policy</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L130">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#policy" title="orionis.http.openapi.operations.OperationBuilder.policy">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Whether the path has its own exception handling.</p></div>
+    
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.schemas">
+    
+  </a>
+  <a name="schemas">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">schemas</span>: <code><a href="orionis.http.openapi.checks.Schemas.html" class="internal-link" title="orionis.http.openapi.checks.Schemas">Schemas</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L128">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#schemas" title="orionis.http.openapi.operations.OperationBuilder.schemas">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Batch shared with the other operations.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.http.openapi.operations.OperationBuilder.validation">
+    
+  </a>
+  <a name="validation">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">validation</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L132">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#validation" title="orionis.http.openapi.operations.OperationBuilder.validation">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Whether the native validation component is needed.</p></div>
+    
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

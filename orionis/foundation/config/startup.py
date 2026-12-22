@@ -21,6 +21,7 @@ from orionis.foundation.config.scheduler.entities.scheduler import Scheduler
 from orionis.foundation.config.session.entities.session import Session
 from orionis.foundation.config.testing.entities.testing import Testing
 from orionis.foundation.config.view.entities.view import View
+from orionis.foundation.config.vite.entities.vite import ViteConfig
 from orionis.support.entities.base import BaseEntity
 
 # Dispatch table: maps each field name to its expected concrete type.
@@ -43,6 +44,7 @@ _SECTION_MAP: tuple[tuple[str, type], ...] = (
     ("hashing", Hashing),
     ("scheduler", Scheduler),
     ("view", View),
+    ("vite", ViteConfig),
     ("testing", Testing),
 )
 """Dispatch table: maps each field name to its expected concrete type."""
@@ -75,6 +77,8 @@ class Configuration(BaseEntity):
         Scheduled task configuration settings.
     view : orionis.foundation.config.view.View | dict, optional
         Template rendering configuration settings.
+    vite : orionis.foundation.config.vite.ViteConfig | dict, optional
+        Browser build paths and private development marker settings.
     http : orionis.foundation.config.http.HTTP | dict, optional
         HTTP configuration settings.
     http_client : HttpClientConfig | dict, optional
@@ -254,6 +258,14 @@ class Configuration(BaseEntity):
         metadata={
             "description": "Template rendering configuration settings.",
             "default": lambda: View().toDict(),
+        },
+    )
+
+    vite: ViteConfig | dict = field(
+        default_factory=ViteConfig,
+        metadata={
+            "description": "Vite build paths and private development settings.",
+            "default": lambda: ViteConfig().toDict(),
         },
     )
 

@@ -30,7 +30,7 @@ from orionis.http.client.request import (
 )
 from orionis.http.client.runtime import runtime_for
 from orionis.http.client.testing.fake import FakeContext, fake_response
-from orionis.http.client.transports.httpx import create_transport
+from orionis.http.client.transports.httpx import create_transport, load_stack
 from orionis.http.client.urls import origin_of_url
 from orionis.support.concurrency import WorkQueueFullError, threaded
 
@@ -95,6 +95,16 @@ class HttpManager(IHttpManager):
             for name, profile in profiles.items()
         }
         super().__init__(self, self._profile("default", {}))
+
+    async def preload(self) -> None:
+        """Load transport dependencies off the event loop before the first send.
+
+        Returns
+        -------
+        None
+            Keep connection pools lazy and avoid any outbound traffic.
+        """
+        await asyncio.to_thread(load_stack)
 
     def _profile(self, name: str, profile: dict) -> Settings:
         """

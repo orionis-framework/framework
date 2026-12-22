@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 from dataclasses import dataclass
 from pkgutil import resolve_name
@@ -17,8 +18,11 @@ from orionis.failure.runtime import capture
 from orionis.http.layer.web.csrf_token import CSRFTokenMiddleware
 from orionis.http.responses import Response
 from orionis.http.routes.entities.compiled_route import CompiledPageRoute
+from orionis.http.routes.exceptions.method_not_allowed import MethodNotAllowed
+from orionis.http.routes.exceptions.route_not_found import RouteNotFound
 from orionis.inertia.assets import load_assets
 from orionis.inertia.config import PageConfig
+from orionis.inertia.development import development_origin, local_development
 from orionis.inertia.errors import error_page
 from orionis.inertia.forms import form_schema, invalid, probe
 from orionis.inertia.navigation import inherit, normalize
@@ -26,6 +30,7 @@ from orionis.inertia.props import InvalidSelector
 from orionis.inertia.protocol import VisitError, clean_url, finish, validate_visit
 from orionis.inertia.render import Inertia
 from orionis.inertia.state import Visit
+from orionis.inertia.static import file_response
 from orionis.schemas.exceptions.validation import ValidationException
 # Load the session guard with the page runtime, before the common HTTP stack.
 from orionis.session.guarded import GuardedSessions  # noqa: TC001
@@ -34,11 +39,13 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
     from orionis.failure.contracts.catch import ICatch
     from orionis.foundation.contracts.application import IApplication
+    from orionis.http.adapters.request.contracts.transport import TransportAdapter
     from orionis.http.request import Request
     from orionis.http.routes.entities.resolved_route import ResolvedRoute
     from orionis.http.routes.route_resolver import RouteResolver
     from orionis.inertia.assets import Assets
     from orionis.inertia.ssr import Renderer
+    from orionis.inertia.root import RootView
 
 _ERROR_STATUS = 400
 """First HTTP status eligible for a restricted error page."""
@@ -118,6 +125,45 @@ class PageRuntime:
     """Private document renderer when server rendering is enabled."""
     tools: object | None
     """Optional diagnostics restricted to local development."""
+    local_files: bool = False
+    """Serve verified browser assets from a development build only."""
+    root_view: RootView | None = None
+    """Wrap initial visits in a project view when configured."""
+
+    async def asset(self, adapter: TransportAdapter) -> Response | None:
+        """Handle a manifest asset after global HTTP admission checks.
+
+        Parameters
+        ----------
+        adapter : orionis.http.adapters.request.contracts.transport.TransportAdapter
+            Incoming ASGI or RSGI request for a local client file.
+
+        Returns
+        -------
+        orionis.http.Response or None
+            Asset response or None when normal routing owns the request.
+        """
+        path = adapter.path() or ""
+        name = path.removeprefix("/build/")
+        if not self.local_files or name not in self.assets.files:
+            return None
+        # A user route takes precedence. A generic fallback must still allow
+        # the application to load its scripts and styles.
+        try:
+            self.routes.resolve("GET", path)
+        except RouteNotFound:
+            pass
+        except MethodNotAllowed:
+            return None
+        else:
+            return None
+        if adapter.method() not in {"GET", "HEAD"}:
+            return Response(status_code=405, headers={"Allow": "GET, HEAD"})
+        return await asyncio.to_thread(
+            file_response,
+            self.app.path("root") / "public" / "build" / name,
+            adapter.headers().get("if-none-match", ""),
+        )
 
     async def dispatch(
         self,
@@ -467,6 +513,13 @@ async def compose(  # noqa: PLR0913
     """
     config = PageConfig(**(app.config("inertia") or {}))
     debug = app.isDebug() and not app.isProduction()
+    local = local_development(app)
+    origin = config.dev_origin
+    if local and origin is None:
+        origin = await asyncio.to_thread(development_origin, app)
+        if origin and origin == config.ssr_url:
+            message = "Use a separate SSR renderer from the detected Vite server."
+            raise ValueError(message)
     if config.devtools and not debug:
         message = "Inertia DevTools requires local debugging."
         raise ValueError(message)
@@ -474,8 +527,8 @@ async def compose(  # noqa: PLR0913
         app.path("root"),
         entry=config.entry,
         manifest=config.manifest,
-        debug=debug,
-        dev_origin=config.dev_origin,
+        debug=local,
+        dev_origin=origin,
         version=config.version,
     )
     shared = resolve_name(config.shared) if config.shared else None
@@ -494,17 +547,28 @@ async def compose(  # noqa: PLR0913
         from orionis.http.client.contracts.manager import IHttpManager  # noqa: PLC0415
         from orionis.inertia.ssr import Renderer  # noqa: PLC0415
 
+        http = await app.make(IHttpManager)
         renderer = Renderer(
             config.ssr_url,
-            http=await app.make(IHttpManager),
+            http=http,
             dev_origin=config.dev_origin,
             required=config.ssr_required,
         )
+        # Keep cold transport imports outside the first page's render deadline.
+        await http.preload()
     tools = None
     if config.devtools:
         from orionis.inertia.devtools import DevTools  # noqa: PLC0415
 
         tools = DevTools()
+    root_view = None
+    if config.root_view is not None:
+        from orionis.inertia.root import RootView  # noqa: PLC0415
+        from orionis.view.contracts.engine import IViewEngine  # noqa: PLC0415
+
+        root_view = RootView(
+            await app.make(IViewEngine), config.root_view, config.root_id,
+        )
     sessions = web[0].protectSessions()
     if not app.scoped(Inertia, Inertia):
         message = "Inertia must be a request-scoped binding."
@@ -523,4 +587,6 @@ async def compose(  # noqa: PLR0913
         shared,
         renderer,
         tools,
+        local_files=local and origin is None,
+        root_view=root_view,
     )

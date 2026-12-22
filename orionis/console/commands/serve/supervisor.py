@@ -31,6 +31,45 @@ if TYPE_CHECKING:
 
 
 @contextmanager
+def debugger_environment(
+    options: ServeOptions, vite_origin: str | None,
+) -> Generator[None]:
+    """Expose the actual listeners to a worker running inside the debugger.
+
+    Parameters
+    ----------
+    options : ServeOptions
+        Effective backend listener settings.
+    vite_origin : str or None
+        Origin of the Vite server owned by this invocation.
+
+    Yields
+    ------
+    None
+        Restore the CLI environment after the in-process worker exits.
+    """
+    settings = {
+        "GRANIAN_HOST": options.host,
+        "GRANIAN_PORT": str(options.port),
+    }
+    key = "ORIONIS_SERVE_VITE_ORIGIN"
+    previous = {name: os.environ.get(name) for name in (*settings, key)}
+    try:
+        os.environ.update(settings)
+        if vite_origin is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = vite_origin
+        yield
+    finally:
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
+@contextmanager
 def shutdown_signals(stop: asyncio.Event, force: asyncio.Event) -> Generator[None]:
     """
     Route terminal interrupts to the running server and restore the caller's handlers.
@@ -95,19 +134,21 @@ def shutdown_signals(stop: asyncio.Event, force: asyncio.Event) -> Generator[Non
 
 
 async def _watch(
-    paths: tuple[Path, ...], ignored: tuple[Path, ...], changed: asyncio.Event,
+    app: IApplication, paths: tuple[Path, ...], changed: asyncio.Event, *, hot: bool,
 ) -> None:
     """
     Notify the launcher whenever a watched application source changes.
 
     Parameters
     ----------
+    app : IApplication
+        Application that owns the development paths.
     paths : tuple of Path
         Existing application files and directories to monitor.
-    ignored : tuple of Path
-        Framework output directories excluded from reload.
     changed : asyncio.Event
         Wake the active worker generation when a batch of changes arrives.
+    hot : bool
+        Leave frontend edits to the managed Vite server.
 
     Returns
     -------
@@ -116,7 +157,14 @@ async def _watch(
     """
     from watchfiles import DefaultFilter, awatch  # noqa: PLC0415
 
-    async for _ in awatch(*paths, watch_filter=DefaultFilter(ignore_paths=ignored)):
+    ignored = (app.path("storage_framework"), app.path("storage_logs"))
+    if hot:
+        from orionis.vite.reload import HotReloadFilter  # noqa: PLC0415
+
+        watch_filter = HotReloadFilter(app, ignored)
+    else:
+        watch_filter = DefaultFilter(ignore_paths=ignored)
+    async for _ in awatch(*paths, watch_filter=watch_filter):
         changed.set()
 
 
@@ -235,9 +283,10 @@ async def _run_child(
     return status
 
 
-async def supervise( # NOSONAR
+# Keep process control events and the optional client origin keyword-only.
+async def supervise(  # noqa: PLR0913  # NOSONAR
     app: IApplication, options: ServeOptions, *, reload: bool,
-    stop: asyncio.Event, force: asyncio.Event,
+    stop: asyncio.Event, force: asyncio.Event, vite_origin: str | None = None,
 ) -> int:
     """
     Serve successive worker generations within the lifetime of the CLI application.
@@ -252,6 +301,8 @@ async def supervise( # NOSONAR
         Whether source changes should replace the active worker.
     stop, force : asyncio.Event
         Terminal requests to drain or forcibly stop the active child.
+    vite_origin : str or None, optional
+        Verified origin of the Vite server owned by this supervisor.
 
     Returns
     -------
@@ -260,19 +311,40 @@ async def supervise( # NOSONAR
     """
     changed = asyncio.Event()
     watcher = None
+    hot = vite_origin is not None
+    client = (
+        reload
+        and not hot
+        and not options.production
+        and bool(getattr(app, "routePages", ()))
+        and app.config("app.env") == "development"
+        and app.isDebug()
+    )
+    # Granian's native reloader cannot distinguish template edits from backend
+    # edits in the same directory. Use one Orionis watcher on both platforms.
+    watch_here = reload and (os.name == "nt" or client or hot)
+    paths = watch_paths(app, options.root) if watch_here else ()
     if os.name == "nt":
-        paths = watch_paths(app, options.root) if reload else ()
         env = child_environment(app, options, paths)
         argv = [
             sys.executable, "-B", "-m", "orionis.console.commands.serve.worker",
             entry_point_for(app),
         ]
-        if paths:
-            ignored = (app.path("storage_framework"), app.path("storage_logs"))
-            watcher = asyncio.create_task(_watch(paths, ignored, changed))
-            watcher.add_done_callback(lambda _: stop.set())
     else:
-        argv, env = build_launch(app, options, reload=reload)
+        # Only one supervisor may initiate a reload for the same edit.
+        argv, env = build_launch(app, options, reload=reload and not watch_here)
+    if vite_origin:
+        env["ORIONIS_SERVE_VITE_ORIGIN"] = vite_origin
+    else:
+        env.pop("ORIONIS_SERVE_VITE_ORIGIN", None)
+    if paths:
+        if client:
+            from orionis.inertia.reload import watch_client  # noqa: PLC0415
+
+            watcher = asyncio.create_task(watch_client(app, paths, changed))
+        else:
+            watcher = asyncio.create_task(_watch(app, paths, changed, hot=hot))
+        watcher.add_done_callback(lambda _: stop.set())
     try:
         while not stop.is_set():
             changed.clear()

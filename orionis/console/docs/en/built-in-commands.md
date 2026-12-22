@@ -137,12 +137,13 @@ starting workers or using application migrations in `database/`.
 
 | Command | Behavior |
 | --- | --- |
-| `serve` | Launch Granian for development. Options are `--interface` / `-i` (`asgi` or `rsgi`), `--host`, `--port` / `-p`, `--log`, `--no-reload` and `--export`. |
+| `serve` | Launch Granian for development. Options are `--interface` / `-i` (`asgi` or `rsgi`), `--host`, `--port` / `-p`, `--hot`, `--vite-port`, `--log`, `--no-reload` and `--export`. |
 | `route:list` | Show registered HTTP and WebSocket routes, including route names, actions and middleware. Exit status `1` means no routes were found. |
 | `test` (alias `tests`) | Run the Orionis test engine. An application command registered as `tests` takes precedence over the alias. Select tests with `--start-dir` / `-s`, `--file-pattern` and `--method-pattern`. Control output with `--verbosity` / `-v` (`0`, `1`, `2`), `--panel` or `--no-panel`. Use `--fail-fast` / `-f` with `1` to stop on a failure or `0` to continue. |
 
-`serve` uses application settings for host and port unless explicitly
-overridden. Its interface defaults to RSGI, and `--log` enables Granian's
+Set `APP_HOST` and `APP_PORT` in the application’s `.env` to choose the
+`serve` address. Override them with `--host` and `--port` for a single run.
+The interface defaults to RSGI, and `--log` enables Granian's
 info-level logging. Development reload watches
 existing bootstrap invalidation paths when available and falls back to the
 application root. The launcher passes project, watch and public disk paths as
@@ -152,6 +153,41 @@ serving when a debugger is attached. `--export` prints the resolved command
 for PowerShell on Windows or a POSIX shell elsewhere, without starting the
 server. [HTTP lifecycle](../../../http/docs/en/README.md)
 
+To start Orionis and Vite together, use a trusted [native Inertia](../../../inertia/docs/en/README.md)
+or [Jinja](../../../vite/docs/en/README.md) project with `APP_ENV=development`
+and `APP_DEBUG=True`. Stop any Vite instance serving the project first.
+Save these optional settings in the project’s `.env` and run the command
+from its root.
+
+```dotenv
+APP_HOST=127.0.0.1
+APP_PORT=8001
+VITE_PORT=5174
+```
+
+```sh
+uv run orionis serve --hot
+```
+
+The **Orionis HTTP Server** panel shows the application URL and the actual
+Vite URL under **Vite HMR**. Open the application URL. With `--hot`,
+frontend edits and templates in `view.paths` leave the HTTP worker running.
+Changes to watched controllers and other backend files restart the worker.
+Use `app.compile(invalidation_paths=...)` to select the paths to watch.
+`--no-reload` disables worker restarts while Vite continues to handle HMR.
+
+For these settings, open `http://127.0.0.1:8001`. Vite uses port 5174.
+CORS also allows `localhost` and `127.0.0.1` as aliases on the same HTTP
+port. Other loopback addresses require the exact host.
+
+`serve` reads `VITE_PORT` only with `--hot`. Choose a free port from 1 to
+65535, distinct from the application port. A busy fixed port stops startup.
+Omit both `VITE_PORT` and `--vite-port` to search from 5173. For a temporary
+override, run `uv run orionis serve --port=8080 --hot --vite-port=5175`.
+`--vite-port` requires `--hot`, which is incompatible with `--export` and
+production. Press Ctrl+C to stop both servers. Restart the command after
+changing the ports in `.env`.
+
 On Windows the launcher normally starts a separate worker. Application code can
 load native extensions such as NumPy during startup or on the first request that
 uses them. The launcher closes its control pipe to request a graceful worker
@@ -160,6 +196,17 @@ shutdown on reload or exit.
 `test` returns `1` when discovery selects zero tests or a collected result fails
 or errors. Use the test output to confirm the actual selection.
 [Writing and running tests](../../../test/docs/en/writing-and-running-tests.md)
+
+## Inspect Vite paths for Jinja
+
+`uv run orionis vite:paths --json` prints the application root, public disk,
+development marker and manifest locations used by the [Jinja integration](../../../vite/docs/en/README.md).
+The default npm plugin requests these values automatically. The native
+Inertia export computes its build paths without invoking Python.
+
+## Supervise an optional Inertia renderer
+
+With [Inertia](../../../inertia/docs/en/README.md) routes, `serve` prepares trusted clients using the Orionis Vite plugin and an npm lockfile in local debug mode. SSR is optional. Run `inertia:start-ssr` in the foreground after building the server bundle. Use `inertia:status` to check the local process lock and `inertia:stop-ssr` to request shutdown of that renderer. Check the renderer's private HTTP health endpoint separately.
 
 ## Operate scheduled jobs, queues and MCP
 

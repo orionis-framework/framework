@@ -92,6 +92,7 @@ async def respond(
         ssr=rendered,
         clean_visit=bool(visit.nonce),
         head=visit.head,
+        wrapper=await runtime.root_view.render() if runtime.root_view else None,
     )
     headers["Content-Type"] = "text/html; charset=utf-8"
     return Response(document, status, headers, media_type="text/html")

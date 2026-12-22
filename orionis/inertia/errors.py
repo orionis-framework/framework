@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from orionis.http.responses import Response
 from orionis.inertia.navigation import inherit
 from orionis.inertia.render import respond
+from orionis.view.exceptions import ViewException
 
 if TYPE_CHECKING:
     from orionis.inertia.state import Visit
@@ -42,6 +43,6 @@ async def error_page(visit: Visit, response: Response) -> Response:
     }
     try:
         rendered = await respond(visit, page, status=status, headers={})
-    except TypeError, ValueError, OverflowError:
+    except TypeError, ValueError, OverflowError, ViewException:
         rendered = Response(label, status_code=status, media_type="text/plain")
     return inherit(rendered, response)

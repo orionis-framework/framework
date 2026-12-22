@@ -1387,7 +1387,7 @@ class KernelHTTP(IKernelHTTP):
             raise PayloadTooLargeException
         return None
 
-    async def __processRequest(
+    async def __processRequest( # NOSONAR
         self,
         interface: Interface,
         adapter: TransportAdapter,
@@ -1453,6 +1453,11 @@ class KernelHTTP(IKernelHTTP):
             # The internal connection dispatch key is never an HTTP verb.
             if method == "WEBSOCKET":
                 raise RouteNotFound
+
+            if self.__pages is not None and path.startswith("/build/assets/"):
+                asset = await self.__pages.asset(adapter)
+                if asset is not None:
+                    return asset
 
             # Return an Allow header response for OPTIONS introspection requests.
             if method == "OPTIONS":

@@ -58,7 +58,7 @@ def _naming_violations(
     in_class : bool, optional
         Whether the current lexical scope belongs to a class.
     external_bases : dict[str, type] or None, optional
-        External bases resolved from explicit imports in this module.
+        External bases and their module-level subclasses.
     protocol_methods : frozenset[str], optional
         Methods inherited from a resolved external base in the current class.
 
@@ -107,6 +107,16 @@ def _naming_violations(
             external_bases=external_bases,
             protocol_methods=protocol_methods,
         )
+        if (
+            isinstance(node, ast.Module)
+            and isinstance(child, ast.ClassDef)
+            and external_bases
+        ):
+            # Propagate only the external API, never user-defined method names.
+            for base in child.bases:
+                if isinstance(base, ast.Name) and base.id in external_bases:
+                    external_bases[child.name] = external_bases[base.id]
+                    break
 
 
 class TestNamingConventions(unittest.TestCase):
@@ -125,13 +135,19 @@ class TestNamingConventions(unittest.TestCase):
             "class Reader(Parser):\n"
             "    def handle_data(self, data): pass\n"
             "    def custom_method(self): pass\n"
+            "class ChildReader(Reader):\n"
+            "    def handle_starttag(self, tag, attrs): pass\n"
+            "    def handle_endtag(self, tag): pass\n"
+            "    def handle_comment(self, data): pass\n"
+            "    def custom_method(self): pass\n"
             "class Unrelated:\n"
             "    def handle_data(self, data): pass\n",
         )
         violations = list(_naming_violations(source))
-        self.assertEqual(len(violations), 2)
+        self.assertEqual(len(violations), 3)
         self.assertIn("custom_method", violations[0])
-        self.assertIn("handle_data", violations[1])
+        self.assertIn("custom_method", violations[1])
+        self.assertIn("handle_data", violations[2])
 
     def testUnreadableSourceDirectoryFailsValidation(self) -> None:
         """Propagate scan failures instead of omitting allowed source files.

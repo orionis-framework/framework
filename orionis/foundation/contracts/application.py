@@ -612,6 +612,32 @@ class IApplication(IContainer, ABC):
             If bootstrap configuration is locked.
         """
 
+    def withConfigVite(
+        self: Self,
+        **vite_config: Unpack[options.ViteOptions],
+    ) -> Self:
+        """Set Vite defaults before discovering the application configuration.
+
+        Parameters
+        ----------
+        **vite_config : object
+            Browser build paths, private marker and optional development origin.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        NotImplementedError
+            If a custom application does not implement Vite configuration.
+        """
+        message = "This application does not provide Vite configuration."
+        raise NotImplementedError(message)
+
     def withConfigInertia(
         self: Self,
         **inertia_config: Unpack[options.InertiaOptions],

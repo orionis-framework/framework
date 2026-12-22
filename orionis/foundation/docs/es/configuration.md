@@ -18,10 +18,24 @@ Consulta el [registro de configuración integrada](../../core_config.py) para ve
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identidad, entorno, claves, mecanismos de autenticación, sesiones y hash de contraseñas. |
 | `inertia` | Entrada de Vite, manifiesto, historial, SSR y servicios opcionales de páginas. |
+| `vite` | Directorio de compilación de plantillas, nombre del manifiesto, marcador privado de desarrollo y origen opcional del proxy de Jinja. |
 | `openapi` | Versión del contrato y datos públicos de la API. Consulta [`withConfigOpenAPI()`](../../../http/docs/es/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Política HTTP de entrada, clientes salientes, opciones de protocolo y límites de tiempo real. |
 | `database`, `cache`, `queue`, `scheduler` | Persistencia, almacenes de caché, workers y estado programado. |
 | `filesystems`, `mail`, `logging`, `view`, `testing` | Almacenamiento, entrega, registros, plantillas y ejecución de pruebas. |
+
+## Configurar Vite
+
+Define los valores predeterminados de [Vite](../../../vite/docs/es/README.md) con `app.withConfigVite(...)` antes de `create()` o edita `config/vite.py`. La plantilla extiende `orionis.foundation.config.vite.ViteConfig`. Sus campos prevalecen sobre las opciones programáticas correspondientes. Consulta los valores efectivos con `app.config("vite")`.
+
+| Campo | Variable del servidor | Valor predeterminado |
+| --- | --- | --- |
+| `build_directory` | `ORIONIS_VITE_BUILD_DIRECTORY` | `build` relativo al disco público |
+| `manifest_filename` | `ORIONIS_VITE_MANIFEST_FILENAME` | `.vite/manifest.json` relativo al directorio de compilación |
+| `hot_file` | `ORIONIS_VITE_HOT_FILE` | `storage/framework/vite.hot` relativo a la raíz de la aplicación |
+| `dev_origin` | `ORIONIS_VITE_DEV_ORIGIN` | `None` para permitir solo direcciones de bucle local |
+
+Usa rutas POSIX relativas para el directorio de compilación de plantillas y el manifiesto. Mantén el marcador en una ubicación privada dentro de la aplicación, incluso al indicar una ruta absoluta. Si utilizas un proxy de desarrollo de confianza para Jinja, indica su origen HTTP(S) exacto sin ruta ni barra final. Deja esa opción sin configurar en producción. Las opciones propias de Inertia, como la entrada del cliente y el renderizador, se mantienen en `config/inertia.py`.
 
 ## Leer y modificar valores en ejecución
 

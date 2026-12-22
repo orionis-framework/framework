@@ -105,7 +105,11 @@ For the [distributed Live test](specs/live.spec.mjs), start an isolated,
 empty Redis server on loopback and set `LIVE_REDIS_PORT` to its port.
 Run `npm run test:live` after building the Vue client. Two Granian processes
 listen on ports 18845 and 18846. The test checks reconnection, revocation
-and event coalescing across workers. Dispose of the Redis instance afterward.
+and event coalescing across workers. The fixture disables previous-URL
+tracking and uses a 60-second session renewal interval. Concurrent requests
+for the favicon and the event stream can then read the same session without
+competing to renew it. Membership changes and revocation remain guarded.
+Dispose of the Redis instance afterward.
 
 The [DevTools test](devtools/run.py) needs the full Chromium build.
 Run `npx playwright install chromium` and then

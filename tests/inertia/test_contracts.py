@@ -42,9 +42,12 @@ class PageContractTests(unittest.TestCase):
         None
             Verify positional compatibility and option validation.
         """
-        config = PageConfig("custom.ts", "build/manifest.json")
+        config = PageConfig("custom.ts", "build/manifest.json", None, "app", "v1")
         self.assertEqual(config.entry, "custom.ts")
         self.assertEqual(config.manifest, "build/manifest.json")
+        self.assertEqual(config.version, "v1")
+        self.assertIsNone(config.root_view)
+        self.assertEqual(PageConfig(root_view="app").root_view, "app")
         unsupported = {"unexpected": True}
         with self.assertRaises(TypeError):
             PageConfig(**unsupported)

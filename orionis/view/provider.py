@@ -2,6 +2,7 @@
 
 from typing import Any
 from orionis.container.providers.service_provider import ServiceProvider
+from orionis.vite.template import TemplateVite
 from orionis.view.contracts.engine import IViewEngine
 from orionis.view.contracts.environment import IViewEnvironment
 from orionis.view.contracts.factory import IViewFactory
@@ -129,6 +130,7 @@ class ViewServiceProvider(ServiceProvider):
             "stringable": _global_stringable(),
             "today": _global_today(),
             "url": _global_url(self.app),
+            "vite": TemplateVite(self.app),
         }
 
         # ``__`` is the conventional alias of the translation global

@@ -2,12 +2,17 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 """Exercise ``orionis.foundation.lifespan.startup``."""
 
+import os
 import time
 from io import StringIO
-from typing import Never
+from typing import TYPE_CHECKING, Never, cast
+from unittest.mock import patch
 from rich.console import Console
 from orionis.foundation.lifespan import startup
 from orionis.test import TestCase
+
+if TYPE_CHECKING:
+    from orionis.foundation.contracts.application import IApplication
 
 
 class _ImmediateConsole(Console):
@@ -140,13 +145,93 @@ class TestStartupDisplay(TestCase):
         None
             Display order remains paired with the lifecycle generator.
         """
-        generator = startup.startup_orionis_generator(_LifespanApplication())
+        app = cast("IApplication", _LifespanApplication())
+        generator = startup.startup_orionis_generator(app)
         self.assertIsNone(next(generator))
         self.assertIn("Starting the Orionis server", self.output.getvalue())
         self.assertNotIn("has started successfully", self.output.getvalue())
         with self.assertRaises(StopIteration):
             next(generator)
         self.assertIn("has started successfully", self.output.getvalue())
+
+    def testServerOriginMatchesListener(self) -> None:
+        """Display the exact browser origin selected by the server launcher.
+
+        Returns
+        -------
+        None
+            Keep loopback hosts distinct and bracket IPv6 literals once.
+        """
+        for host, authority in (
+            ("127.0.0.1", "127.0.0.1"),
+            ("127.0.0.2", "127.0.0.2"),
+            ("127.0.0.3", "127.0.0.3"),
+            ("localhost", "localhost"),
+            ("::1", "[::1]"),
+            ("[::1]", "[::1]"),
+            ("0.0.0.0", "localhost"),  # noqa: S104
+        ):
+            with (
+                self.subTest(host=host),
+                patch.dict(os.environ, GRANIAN_HOST=host, GRANIAN_PORT="8001"),
+            ):
+                self.output.seek(0)
+                self.output.truncate()
+                startup.after_startup_orionis_generator("example.test", 8000)
+                self.assertIn(f"http://{authority}:8001", self.output.getvalue())
+
+    def testManagedViteOriginInStatusPanel(self) -> None:
+        """Show the active Vite origin directly below the application address.
+
+        Returns
+        -------
+        None
+            Display the selected port once, even when a different default exists.
+        """
+        with patch.dict(
+            os.environ,
+            GRANIAN_HOST="127.0.0.2",
+            GRANIAN_PORT="8002",
+            VITE_PORT="5173",
+            ORIONIS_SERVE_VITE_ORIGIN="http://127.0.0.1:5175",
+        ):
+            startup.after_startup_orionis_generator("example.test", 8000)
+        output = self.output.getvalue()
+        lines = output.splitlines()
+        service = next(
+            i for i, line in enumerate(lines)
+            if "Service running at: http://127.0.0.2:8002" in line
+        )
+        self.assertIn("Vite HMR: http://127.0.0.1:5175/", lines[service + 1])
+        self.assertIn("Started at", lines[service + 2])
+        self.assertEqual(output.count("Vite HMR"), 1)
+
+    def testOmitUnmanagedOrInvalidViteOrigins(self) -> None:
+        """Keep untrusted values and inactive Vite settings out of the panel.
+
+        Returns
+        -------
+        None
+            Omit the Vite line without a valid managed loopback origin.
+        """
+        for value in (
+            None,
+            "https://example.org:5174",
+            "http://private@127.0.0.1:5174",
+            "http://127.0.0.1:5174/?token=private",
+            "http://127.0.0.1:5174\nprivate",
+        ):
+            with self.subTest(origin=value), patch.dict(os.environ, VITE_PORT="5174"):
+                if value is None:
+                    os.environ.pop("ORIONIS_SERVE_VITE_ORIGIN", None)
+                else:
+                    os.environ["ORIONIS_SERVE_VITE_ORIGIN"] = value
+                self.output.seek(0)
+                self.output.truncate()
+                startup.after_startup_orionis_generator("127.0.0.1", 8000)
+                output = self.output.getvalue()
+                self.assertNotIn("Vite", output)
+                self.assertNotIn("private", output)
 
     def testProductionAndDisabledDebugRemainSilent(self) -> None:
         """Suppress both panels when runtime policy disables lifecycle display.
@@ -160,7 +245,7 @@ class TestStartupDisplay(TestCase):
             _LifespanApplication(debug=False),
             _LifespanApplication(production=True),
         ):
-            generator = startup.startup_orionis_generator(app)
+            generator = startup.startup_orionis_generator(cast("IApplication", app))
             next(generator)
             with self.assertRaises(StopIteration):
                 next(generator)

@@ -61,6 +61,7 @@ def render_document(  # noqa: PLR0913
     head: str = "",
     clean_visit: bool = False,
     nonce: str | None = None,
+    wrapper: tuple[bytes, bytes, bytes] | None = None,
 ) -> bytes:
     """
     Produce a single bootstrap script and application mount point.
@@ -81,6 +82,8 @@ def render_document(  # noqa: PLR0913
         Remove transfer correlation before executing application code.
     nonce : str or None
         Application-generated CSP nonce for this document.
+    wrapper : tuple[bytes, bytes, bytes] or None
+        Trusted view fragments before, between and after the two insertion points.
 
     Returns
     -------
@@ -97,11 +100,15 @@ def render_document(  # noqa: PLR0913
     code = (_CLEAN_VISIT if clean_visit else "") + assets.tags
     if nonce:
         code = code.replace("<script", f"<script{nonce_attr}")
-    prefix = (
-        '<!doctype html><html><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"{code}{head}{ssr.head if ssr else ''}</head><body>"
+    prefix, middle, suffix = wrapper or (
+        (
+            b'<!doctype html><html><head><meta charset="utf-8">'
+            b'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        ),
+        b"</head><body>",
+        b"</body></html>",
     )
+    metadata = (code + head + (ssr.head if ssr else "")).encode()
     if ssr is not None:
         body = ssr.body.encode()
     else:
@@ -113,4 +120,4 @@ def render_document(  # noqa: PLR0913
                 f'</script><div id="{root_id}"></div>'.encode(),
             ),
         )
-    return b"".join((prefix.encode(), body, b"</body></html>"))
+    return b"".join((prefix, metadata, middle, body, suffix))

@@ -326,6 +326,7 @@ class TestLazyImports(TestCase):
             "from orionis.foundation.application import Application\n"
             "excluded = ('orionis.console.kernel', 'orionis.http.kernel',\n"
             "    'orionis.test.provider', 'orionis.view.provider', 'sqlalchemy',\n"
+            "    'orionis.vite.provider', 'orionis.vite.assets',\n"
             "    'apscheduler', 'jinja2', 'redis', 'pendulum')\n"
             "print(json.dumps({'loaded': [name for name in excluded\n"
             "    if name in sys.modules]}))\n",
@@ -481,7 +482,12 @@ class TestLazyImports(TestCase):
             ("orionis.http.client.provider", "HttpClientProvider"),
             CORE_PROVIDER_METADATA,
         )
-        self.assertEqual(len(CORE_PROVIDERS), 22)
+        view = ("orionis.view.provider", "ViewServiceProvider")
+        vite = ("orionis.vite.provider", "ViteServiceProvider")
+        self.assertLess(
+            CORE_PROVIDER_METADATA.index(view), CORE_PROVIDER_METADATA.index(vite),
+        )
+        self.assertEqual(len(CORE_PROVIDERS), 23)
 
     def testConfigurationMappingsHaveIndependentNestedDefaults(self) -> None:
         """

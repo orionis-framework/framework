@@ -490,7 +490,7 @@ class TestApplicationConfiguration(TestCase):
             first._Application__persistCompiledState()
             store = first._Application__compiled_state_store
             original = store.get()
-            for section in ("inertia", "mail", "realtime"):
+            for section in ("inertia", "mail", "realtime", "vite"):
                 snapshot = store.get()
                 snapshot["config"].pop(section)
                 store.save(snapshot)
@@ -498,13 +498,17 @@ class TestApplicationConfiguration(TestCase):
                 app.compile(path=directory)
                 self.assertFalse(app._Application__is_compiled)
                 store.save(original)
-            snapshot = store.get()
-            snapshot["config"]["inertia"] = {"version": "legacy"}
-            store.save(snapshot)
-            app = make_application()
-            app.compile(path=directory)
-            self.assertFalse(app._Application__is_compiled)
-            store.save(original)
+            for section, legacy in (
+                ("inertia", {"version": "legacy"}),
+                ("vite", {"build_directory": "custom"}),
+            ):
+                snapshot = store.get()
+                snapshot["config"][section] = legacy
+                store.save(snapshot)
+                app = make_application()
+                app.compile(path=directory)
+                self.assertFalse(app._Application__is_compiled)
+                store.save(original)
             snapshot = store.get()
             snapshot["config"]["app"].pop("version")
             store.save(snapshot)
@@ -585,6 +589,53 @@ class TestApplicationConfiguration(TestCase):
                 self.assertEqual(app.config("billing.currency"), "COP")
             discover.assert_called_once()
 
+    def testViteSettingsSurviveDiscoveryAndCompiledStartup(self) -> None:
+        """
+        Restore effective Vite settings after compiling the application.
+
+        Returns
+        -------
+        None
+            Verify that project fields override only the defaults they declare.
+        """
+
+        @dataclass(frozen=True, kw_only=True)
+        class ProjectVite:
+            """Override the public build directory in a project configuration."""
+
+            build_directory: str = "frontend"
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(
+                application_module.ModuleInspector,
+                "discoverFrozenDataclasses",
+                return_value={("vite", __name__, "ProjectVite", ProjectVite)},
+            ) as discover,
+        ):
+            for compiled in (False, True):
+                app = object.__new__(Application)
+                Application.__init__(app, base_path=Path(directory))
+                app.compile(path=directory)
+                self.assertEqual(app._Application__is_compiled, compiled)
+                self.assertIs(
+                    app.withConfigVite(
+                        build_directory="other",
+                        hot_file="runtime/vite.hot",
+                        manifest_filename="assets.json",
+                        dev_origin="https://vite.example.test",
+                    ),
+                    app,
+                )
+                app.create()
+                self.assertEqual(app.config("vite.build_directory"), "frontend")
+                self.assertEqual(app.config("vite.hot_file"), "runtime/vite.hot")
+                self.assertEqual(app.config("vite.manifest_filename"), "assets.json")
+                self.assertEqual(
+                    app.config("vite.dev_origin"), "https://vite.example.test",
+                )
+            discover.assert_called_once()
+
     def testProgrammaticSectionsUseTheirRegisteredEntityOnColdStartup(self) -> None:
         """
         Validate unrelated programmatic settings through their registered schemas.
@@ -598,6 +649,7 @@ class TestApplicationConfiguration(TestCase):
             for key, fields in (
                 ("cache", {"prefix": 42}),
                 ("realtime", {"max_message_size": 0}),
+                ("vite", {"manifest_filename": "../secret.json"}),
             ):
                 with self.subTest(section=key):
                     app = object.__new__(Application)

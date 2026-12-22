@@ -29,6 +29,7 @@ CORE_PROVIDER_METADATA: tuple[tuple[str, str], ...] = (
     ("orionis.storage.provider", "StorageProvider"),
     ("orionis.test.provider", "TestingProvider"),
     ("orionis.view.provider", "ViewServiceProvider"),
+    ("orionis.vite.provider", "ViteServiceProvider"),
 )
 """List provider modules and class names in registration order.
 

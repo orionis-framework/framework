@@ -6,14 +6,17 @@ Process execution consumes an argument list. Shell quoting applies only to expor
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import re
 import shlex
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import unquote
+from orionis.environment import Env
 from orionis.metadata.framework import PYTHON_REQUIRES, VERSION
 
 if TYPE_CHECKING:
@@ -23,6 +26,84 @@ _POWERSHELL_QUOTES = str.maketrans({
     mark: mark * 2 for mark in "'\u2018\u2019\u201a\u201b"
 })
 """Double PowerShell's single-quote delimiters inside literal arguments."""
+
+_MAX_PORT = 65_535
+"""Limit configured ports to the TCP port range."""
+
+
+class ServeOptionError(ValueError):
+    """Report invalid server settings without exposing environment values."""
+
+
+def _environment(key: str) -> object:
+    """Read a typed server setting and treat blank strings as absent.
+
+    Parameters
+    ----------
+    key : str
+        Environment key selected by the command.
+
+    Returns
+    -------
+    object
+        Parsed value or None for an unset or blank setting.
+    """
+    try:
+        value = Env.get(key)
+    except (TypeError, ValueError) as exc:
+        message = f"Invalid value for {key}."
+        raise ServeOptionError(message) from exc
+    return (value.strip() or None) if isinstance(value, str) else value
+
+
+def _environment_host() -> str | None:
+    """Read a bind address without URL components or an embedded port.
+
+    Returns
+    -------
+    str or None
+        Configured hostname or IP address, or None for application defaults.
+    """
+    host = _environment("APP_HOST")
+    if host is None:
+        return None
+    if isinstance(host, str):
+        if re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", host):
+            return host
+        try:
+            return str(ipaddress.IPv6Address(host))
+        except ValueError:
+            pass
+    message = "APP_HOST must be a hostname or an IP address without a port."
+    raise ServeOptionError(message)
+
+
+def _port(value: object, key: str) -> int | None:
+    """Validate a TCP port without accepting booleans or truncating floats.
+
+    Parameters
+    ----------
+    value : object
+        Parsed option or None when omitted.
+    key : str
+        Name of the option, environment variable or application setting.
+
+    Returns
+    -------
+    int or None
+        Requested TCP port or None to use the existing fallback.
+    """
+    if value is None:
+        return None
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,5}", value):
+        value = int(value)
+    # Preserve ephemeral backend binds requested through existing interfaces.
+    if key in ("--port", "app.port") and type(value) is int and value == 0:
+        return 0
+    if type(value) is not int or not 1 <= value <= _MAX_PORT:
+        message = f"{key} must be an integer between 1 and 65535."
+        raise ServeOptionError(message)
+    return value
 
 
 def watch_paths(app: IApplication, root: Path) -> tuple[Path, ...]:
@@ -85,6 +166,8 @@ class ServeOptions:
         Decoded URL path under which the public disk is mounted.
     production : bool
         Whether to apply the production worker and reload settings.
+    vite_port : int or None
+        Fixed Vite port for hot reload or None for automatic selection.
     """
 
     root: Path
@@ -95,6 +178,7 @@ class ServeOptions:
     mount: Path | None
     route: str
     production: bool
+    vite_port: int | None = None
 
     @classmethod
     def resolve(cls, app: IApplication, arguments: dict) -> ServeOptions:
@@ -115,10 +199,28 @@ class ServeOptions:
         """
         root = Path(app.basePath).resolve()
         production = app.isProduction()
-        port = arguments.get("port")
+        host = (
+            arguments.get("host")
+            or _environment_host()
+            or app.config("app.host")
+            or ("0.0.0.0" if production else "127.0.0.1")  # noqa: S104
+        )
+        if not isinstance(host, str):
+            message = "The Orionis host must be a string."
+            raise ServeOptionError(message)
+        port = _port(arguments.get("port"), "--port")
         if port is None:
-            port = app.config("app.port")
-        disk = app.config("filesystems").get("disks", {}).get("public", {})
+            port = _port(_environment("APP_PORT"), "APP_PORT")
+        if port is None:
+            port = _port(app.config("app.port"), "app.port")
+        vite_port = None
+        if arguments.get("hot"):
+            vite_port = _port(arguments.get("vite_port"), "--vite-port") or _port(
+                _environment("VITE_PORT"), "VITE_PORT",
+            )
+        filesystems = app.config("filesystems")
+        disks = filesystems.get("disks", {}) if isinstance(filesystems, Mapping) else {}
+        disk = disks.get("public", {})
         mount = (root / disk.get("path", "storage/app/public")).resolve()
         route = "/" + "/".join(
             filter(None, disk.get("url", "/static").strip().split("/")),
@@ -128,17 +230,14 @@ class ServeOptions:
             log_level = "info"
         return cls(
             root=root,
-            host=arguments.get("host")
-            or app.config("app.host")
-            or (
-                "0.0.0.0" if production else "127.0.0.1"  # noqa: S104
-            ),
-            port=8000 if port is None else int(port),
+            host=host,
+            port=8000 if port is None else port,
             interface=arguments.get("interface") or "rsgi",
             log_level=log_level,
             mount=mount if mount.is_dir() else None,
             route=unquote(route),
             production=production,
+            vite_port=vite_port,
         )
 
 

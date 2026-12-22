@@ -15,7 +15,14 @@ app.withConfigCache(
         "redis": {"driver": "redis", "endpoint": REDIS_HOST, "port": REDIS_PORT},
     },
 )
-app.withConfigSession(driver="cache", cache="redis", track_previous_url=False)
+# A browser may fetch its favicon while opening the event stream. Avoid
+# competing renewals on unchanged reads. Membership writes still use CAS.
+app.withConfigSession(
+    driver="cache",
+    cache="redis",
+    track_previous_url=False,
+    renewal_interval=60,
+)
 app.withConfigHttp(csrf={"xsrf_cookie": True})
 app.withRouting(web="web.py", inertia="pages.py", health="/up")
 app.withConfigInertia(live=True)

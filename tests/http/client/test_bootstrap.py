@@ -13,7 +13,7 @@ import sys
 from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Never
+from typing import TYPE_CHECKING, Never
 
 from config.http_client import BootstrapHttpClient
 from orionis.container.context.scope import ScopedContext
@@ -32,6 +32,9 @@ from orionis.support.facades import http as http_facade
 from orionis.support.patterns.singleton.meta import _MISSING
 from orionis.test import TestCase
 from tests.http.test_support import replace_attribute
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 _ORIGIN = "https://crm.example.com"
 _PROVIDER = "orionis.http.client.provider.HttpClientProvider"
@@ -371,8 +374,22 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
-            Fail unless the operation raises ``HttpConfigurationException``.
+            Verify explicit preloading without opening an HTTP connection.
         """
+        original_load = manager_module.load_stack
+        loads = 0
+
+        def observe_load() -> ModuleType:
+            """Count each request to load the HTTP stack.
+
+            Returns
+            -------
+            ModuleType
+                Real HTTP module returned by the transport loader.
+            """
+            nonlocal loads
+            loads += 1
+            return original_load()
 
         def unexpected_transport(_config: HttpClientConfig) -> Never:
             """
@@ -402,6 +419,7 @@ class LocalHttp(HttpClientConfig):
             with (
                 replace_attribute(Http, "_application", app),
                 replace_attribute(Http, "_pinned_instance", None),
+                replace_attribute(manager_module, "load_stack", observe_load),
                 replace_attribute(
                     manager_module, "create_transport", unexpected_transport,
                 ),
@@ -414,6 +432,11 @@ class LocalHttp(HttpClientConfig):
                 self.assertIsInstance(manager, HttpManager)
                 await app.boot()
                 try:
+                    self.assertEqual(loads, 0)
+                    await manager.preload()
+                    self.assertEqual(loads, 1)
+                    self.assertIn("httpx", sys.modules)
+                    self.assertIn("httpcore", sys.modules)
                     self.assertIs(await Http.resolve(), manager)
                     first = Http.client("crm").acceptJson()
                     self.assertIsInstance(first, PendingRequest)

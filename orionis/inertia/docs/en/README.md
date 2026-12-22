@@ -43,7 +43,78 @@ Route.get("/reports", index)
 Route.post("/reports", submit).pageForm(back="/reports", precognition=True)
 ```
 
-Use a v3 client adapter for Vue, React or Svelte. Resolve `Reports` and `Error` to real components. Vite must build a manifest at `public/build/.vite/manifest.json` containing the client entry. Serve the built files under `/build`. The default root is `app`. In local debug only, `dev_origin` can point to a loopback Vite server. Use the normal `orionis serve` command. A client-rendered deployment needs the built files and no running Node process.
+Use a v3 adapter for Vue, React or Svelte and provide components for `Reports` and `Error`. The default mount ID is `app`.
+
+## Start a local client
+
+From a trusted starter project with Python 3.14, uv and Node 24 with npm, run
+
+```sh
+uv run orionis serve
+```
+
+Open [the application](http://127.0.0.1:8000/). With Inertia routes, `APP_ENV=development` and `APP_DEBUG=True`, Orionis prepares the browser client before starting workers. It checks the project root or `INERTIA_CLIENT_PATH` for a `vite build` script and direct dependencies on `vite`, `@inertiajs/vite` and `@orionis-framework/vite-plugin`. Each must have a `package-lock.json` entry with integrity data and no local link.
+
+On first use, Orionis runs `npm ci` with install scripts disabled if `node_modules` is missing. It only reinstalls dependencies it previously managed. A developer-managed installation must already contain Vite. The local Vite executable loads project code, including plugins. Only enable automatic builds for trusted projects. Registry settings go to npm and the build inherits public `VITE_*` values. Project code can still read local files, including `.env`. Keep credentials out of `VITE_*`.
+
+The development server exposes only declared browser files under `/build/assets/` from the validated `public/build/.vite/manifest.json`. Existing routes take priority. The public disk stays at its configured URL. Remove any temporary asset controller, build route and frontend startup hook from an older starter when using this behavior.
+
+Orionis watches client inputs alongside Python sources and reuses unchanged builds. Use `--no-reload` to prepare once. To manage builds yourself, set `INERTIA_AUTO_BUILD=False` and supply a valid manifest before startup. Use this option for custom scripts and package managers. `serve --export` only prints the command.
+
+For hot module replacement (HMR) in Vue, React or Svelte, stop the project's existing development servers and leave `INERTIA_DEV_ORIGIN` unset. Save `APP_HOST=127.0.0.1`, `APP_PORT=8001` and `VITE_PORT=5174` on separate lines in `.env`. Run `uv run orionis serve --hot` from the application root and open `http://127.0.0.1:8001`. Press Ctrl+C to stop both processes.
+
+In **Orionis HTTP Server**, **Vite HMR** shows the actual Vite URL. Editing a page component or the root template in `view.paths` keeps the HTTP worker running. With `view.auto_reload` enabled, refresh the full page to see changes to the root template. Watched controllers and other backend files selected by `app.compile(invalidation_paths=...)` still restart the worker. Add `--no-reload` to disable these restarts while keeping HMR.
+
+`--host`, `--port` and `--vite-port` override those settings. Omit both `VITE_PORT` and `--vite-port` to search for a free port starting at 5173. A busy fixed port prevents startup. Use the Orionis URL shown in the terminal to keep the browser origin consistent with the [local CORS policy](../../../console/docs/en/built-in-commands.md).
+
+If you prefer two terminals, keep `uv run orionis serve` running and start `npm run dev` in the client directory. The Orionis plugin records its loopback origin in `storage/framework/vite.hot`. Orionis checks the live Vite client before selecting it. A missing or stale marker selects the compiled release on startup. An explicit `INERTIA_DEV_ORIGIN` overrides discovery and requires a working local Vite server. Restart manually when reload is disabled.
+
+In production, leave the development origin unset. Run `npm ci` and `npm run build` as part of deployment. Keep the manifest private, publish only the browser assets through your web server or CDN and preserve previous hashed files during rollouts. The production HTTP kernel never installs or builds packages.
+
+The JSON marker identifies the server and its entry. Orionis ignores heartbeat
+updates during reload and continues to support earlier loopback text markers.
+Use the [default plugin for Jinja](../../vite/docs/en/README.md) for ordinary
+templates. Configure a single plugin mode per Vite project.
+
+## Customize the document and layout
+
+The 1.19 starter uses `resources/views/app.html`. To opt in from an existing project, create the view and set `INERTIA_ROOT_VIEW=app` in the environment consumed by `config/inertia.py`. Leave `root_view=None` to use Orionis's built-in document.
+
+```html
+<!doctype html>
+<html lang="{{ locale()|replace('_', '-') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{ inertia_head }}
+</head>
+<body>
+    {{ inertia_app }}
+</body>
+</html>
+```
+
+Use each variable exactly once. The first inserts asset tags and page metadata. The second inserts the bootstrap data and mount, including rendered content when SSR succeeds. Leave those elements to Orionis. The view can extend a Jinja base. Inertia visits receive JSON and skip the template.
+
+Use `resources/js/Layouts/AppLayout` for persistent navigation and page structure. The starter registers it in the client entry.
+
+## Configure the native Vite plugin
+
+The 1.19 starter installs `@orionis-framework/vite-plugin@0.4.0` and `@inertiajs/vite@3.12.0` as development dependencies. The `/inertia` export registers the official Inertia transforms once. Keep your adapter in `vite.config.ts`.
+
+```ts
+import { defineConfig } from 'vite'
+import orionis from '@orionis-framework/vite-plugin/inertia'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [orionis(), vue()],
+})
+```
+
+For Svelte, replace the Vue plugin with `svelte()`. React uses `[orionis({ entry: 'resources/js/app.tsx' }), react()]`. Match the entry in Orionis. When starting Vite manually, set the Vite port through `server.port` or the process variable `VITE_PORT`, and use `BACKEND_ORIGIN` to allow a custom local backend origin. Node builds work without Python.
+
+If `INERTIA_CLIENT_PATH=frontend`, pass `appRoot: '..'` to `orionis` in `frontend/vite.config.ts`. The hot file and browser build belong to the application root. The private renderer stays under `frontend/storage/inertia/ssr` next to its dependencies.
 
 ## Request lifecycle
 
@@ -65,6 +136,14 @@ Project data to JSON primitives, lists and dictionaries. Resolve permissions bef
 
 ## Optional services
 
+For optional SSR, generate the server bundle with `npm run build:ssr` in the client directory after building the browser client. Run the renderer in the foreground from the application root. Configure your process manager to stop the entire process tree so a forced shutdown also terminates Node.
+
+```sh
+uv run orionis inertia:start-ssr
+```
+
+The launcher uses the client's `storage/inertia/ssr/server.mjs` with Node in production mode and V8's `--optimize-for-size`. In another terminal, `uv run orionis inertia:status` checks the local supervisor lock (exit 0 when running, 1 when stopped). Check HTTP readiness separately. `uv run orionis inertia:stop-ssr` requests a local shutdown. A remote renderer requires its own supervisor.
+
 For SSR, configure the renderer and allow its origin in the HTTP client.
 
 ```dotenv
@@ -81,7 +160,7 @@ app.withConfigHttpClient(allowed_origins=(origin,))
 app.withConfigInertia(ssr_url=origin, ssr_required=False)
 ```
 
-Include any other allowed outbound origins in the same configuration. Use a trusted renderer on loopback or a private IP with TLS. The client posts an authorized Page to `/render`, or `/__inertia_ssr` on the shared development origin. A failed optional render falls back to client rendering. Required SSR returns 503 on failure. Test hydration after asset changes.
+Include any other allowed outbound origins in the same configuration. Use a trusted renderer on loopback or a private IP with TLS. The plugin uses a separate renderer at `/render`. To change the default port, set `SSR_PORT` when running `npm run build:ssr` and update both origins above. Automatic Vite discovery only selects browser assets. For a custom development server providing `/__inertia_ssr`, explicitly set the same local origin for `INERTIA_DEV_ORIGIN` and `INERTIA_SSR_URL`. A failed optional render falls back to client rendering. Required SSR returns 503 on failure. Test hydration after asset changes.
 
 With `live=True`, `live` declares listener metadata. `orionis.inertia.listeners.event_payload` prepares public event data. The application still provides transport, recipient authorization and subscription cleanup. `devtools=True` requires local debug outside production and loopback access. Entries are worker-local and session-bound.
 

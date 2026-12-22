@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 from contextlib import suppress
-from html.parser import HTMLParser
 from ipaddress import ip_address, ip_network
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -15,6 +14,7 @@ from orionis.http.client.exceptions import HttpClientException, HttpRequestExcep
 from orionis.http.client.urls import origin as canonical_origin
 from orionis.http.layer.shared.proxies import RFC1918_NETWORKS
 from orionis.inertia.document import RenderedPage, validate_root
+from orionis.inertia.root import Mounts
 
 if TYPE_CHECKING:
     from orionis.http.client import IHttpManager
@@ -71,52 +71,6 @@ class _SSRResponse(msgspec.Struct):
     """Trusted fragments to insert into the document head."""
     body: str
     """Hydrated markup containing the bootstrap script and mount."""
-
-
-class _Mounts(HTMLParser):
-    """Count actual mount elements and scripts, ignoring comments and text."""
-
-    def __init__(self, root_id: str) -> None:
-        """Inspect one SSR document without sharing state across visits.
-
-        Parameters
-        ----------
-        root_id : str
-            Mount identifier shared by the server and client.
-
-        Returns
-        -------
-        None
-            Initialize the counters for this document.
-        """
-        super().__init__(convert_charrefs=False)
-        self.root_id = root_id
-        """Expected client mount identifier."""
-        self.mounts = 0
-        """Number of elements using the expected mount identifier."""
-        self.scripts = 0
-        """Number of bootstrap scripts with a page data attribute."""
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        """Match decoded attributes independently of quoting, order and casing.
-
-        Parameters
-        ----------
-        tag : str
-            Normalized element name.
-        attrs : list[tuple[str, str | None]]
-            Attribute names and their decoded values.
-
-        Returns
-        -------
-        None
-            Update the mount and script counters for the parsed element.
-        """
-        for name, value in attrs:
-            if name == "id" and value == self.root_id:
-                self.mounts += 1
-            if tag == "script" and name == "data-page":
-                self.scripts += 1
 
 
 def _same_json(actual: object, expected: object) -> bool:
@@ -181,7 +135,7 @@ def _verify(response: bytes, root_id: str, payload: bytes) -> RenderedPage:
         msg = "Invalid Inertia SSR root."
         raise ValueError(msg)
     head = "".join(output.head)
-    parser = _Mounts(root_id)
+    parser = Mounts(root_id)
     parser.feed(head)
     parser.feed(output.body)
     parser.close()

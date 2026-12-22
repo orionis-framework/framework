@@ -153,16 +153,21 @@ def _has_core_config(sections: object) -> bool:
     Returns
     -------
     bool
-        True when the snapshot includes current Inertia settings and API metadata.
+        True when the snapshot includes current asset settings and API metadata.
     """
     if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
         return False
     # Older snapshots could store only a few custom page or plugin settings.
-    inertia = sections["inertia"]
-    if not isinstance(inertia, dict):
-        return False
-    if options.InertiaOptions.__annotations__.keys() - inertia.keys():
-        return False
+    for key, schema in (
+        ("inertia", options.InertiaOptions),
+        ("vite", options.ViteOptions),
+    ):
+        settings = sections[key]
+        if (
+            not isinstance(settings, dict)
+            or schema.__annotations__.keys() - settings.keys()
+        ):
+            return False
     app = sections["app"]
     openapi = sections["openapi"]
     if not isinstance(app, dict) or not isinstance(openapi, dict):
@@ -3274,6 +3279,33 @@ class Application(Container, IApplication):
             return self
         self.__assertConfigMutable()
         self.__bootstrap["config"]["http_client"] = http_client_config
+        return self
+
+    def withConfigVite(
+        self: Self,
+        **vite_config: Unpack[options.ViteOptions],
+    ) -> Self:
+        """Set Vite defaults before discovering the application configuration.
+
+        Parameters
+        ----------
+        **vite_config : object
+            Browser build paths, private marker and optional development origin.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+        if self.__is_compiled:
+            return self
+        self.__assertConfigMutable()
+        self.__bootstrap["config"]["vite"] = vite_config
         return self
 
     def withConfigInertia(

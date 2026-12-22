@@ -13,7 +13,17 @@ if TYPE_CHECKING:
 
 
 class HotReloadFilter(DefaultFilter):
-    """Keep backend edits within the application's invalidation paths."""
+    """Keep backend edits within the application's invalidation paths.
+
+    Attributes
+    ----------
+    _frontend : tuple of pathlib.Path
+        View and asset directories handled by Vite.
+    _src : pathlib.Path
+        Client source directory where scripts and styles use hot updates.
+    _marker : pathlib.Path
+        Development marker whose heartbeat must leave the HTTP worker running.
+    """
 
     def __init__(self, app: IApplication, ignored: tuple[Path, ...]) -> None:
         """Resolve view directories and client paths once at watcher startup.
@@ -53,7 +63,7 @@ class HotReloadFilter(DefaultFilter):
 
         Parameters
         ----------
-        change : watchfiles.Change
+        change : ``watchfiles.Change``
             File addition, modification or deletion.
         path : str
             Absolute path reported by the operating system.

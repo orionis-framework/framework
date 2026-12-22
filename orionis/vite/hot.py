@@ -148,7 +148,23 @@ async def _launch(
 
 @dataclass(frozen=True, slots=True)
 class _Project:
-    """Describe the files and browser entry owned by one development server."""
+    """Describe the files and browser entry owned by one development server.
+
+    Attributes
+    ----------
+    root : pathlib.Path
+        Absolute Orionis application directory.
+    client : pathlib.Path
+        Working directory of the Vite project.
+    marker : pathlib.Path
+        Private file where the plugin advertises the active server.
+    lock : pathlib.Path
+        Lock file shared by commands that manage the client.
+    entry : str or None
+        Required Inertia entry or None for Jinja templates.
+    override : str or None
+        Configured development origin or None for automatic selection.
+    """
 
     root: Path
     client: Path

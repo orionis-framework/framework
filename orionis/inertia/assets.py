@@ -144,6 +144,11 @@ def _validate_output(build: Path, name: str) -> None:
     name : str
         Safe relative path from the Vite manifest.
 
+    Returns
+    -------
+    None
+        Validation leaves the manifest and asset unchanged.
+
     Raises
     ------
     ValueError

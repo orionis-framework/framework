@@ -275,6 +275,11 @@ class BaseExceptionHandler(IBaseExceptionHandler):
             The failure selected for presentation.
         console : Console, optional
             Existing console supplied by a legacy caller.
+
+        Returns
+        -------
+        None
+            Write the exception to the selected console.
         """
         if console is None:
             console = await self.__application.make(Console)

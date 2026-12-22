@@ -569,6 +569,11 @@ def _claim_branches(
         Properties already registered.
     branches : set[str]
         Paths that must remain available for nested properties.
+
+    Returns
+    -------
+    None
+        Register ancestors in the supplied set of branches.
     """
     ancestor = path.rpartition(".")[0]
     while ancestor:

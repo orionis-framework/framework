@@ -209,7 +209,10 @@ def _prepare(
     tuple[pathlib.Path, int]
         Verified local Vite executable and candidate port.
     """
-    if read_marker(project.root, project.marker, legacy_entry=project.entry):
+    if read_marker(
+        project.root, project.marker,
+        legacy_entry=project.entry, legacy_probe=live_origin,
+    ):
         message = "A Vite server already owns this project. Stop it first."
         raise HotServerError(message)
     selected = _select_port(backend, requested)

@@ -12,6 +12,7 @@ from orionis.vite.files import control_file
 from orionis.vite.manifest import relative_path, unique_fields
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 _MAX_MARKER_BYTES = 64 * 1024
@@ -53,6 +54,7 @@ def local_origin(origin: str) -> bool:
 def read_marker(
     root: Path, marker: Path, *, origin: str | None = None,
     legacy_entry: str | None = None,
+    legacy_probe: Callable[[str], str | None] | None = None,
 ) -> tuple[str, tuple[str, ...]] | None:
     """Read a fresh plugin marker or a legacy Inertia loopback address.
 
@@ -66,6 +68,8 @@ def read_marker(
         Explicitly trusted origin for a proxied Jinja development server.
     legacy_entry : str or None, optional
         Inertia entry for the old text format, which needs a separate live probe.
+    legacy_probe : callable or None, optional
+        Check ownership of text markers at startup. JSON markers use a heartbeat.
 
     Returns
     -------
@@ -81,7 +85,9 @@ def read_marker(
             # Legacy markers only accept IPv4 loopback before the live probe.
             rb"http://127\.0\.0\.1:[1-9]\d{0,4}\r?\n?", raw,  # NOSONAR
         ):
-            return raw.rstrip().decode("ascii") + "/", (legacy_entry,)
+            base = raw.rstrip().decode("ascii") + "/"
+            active = legacy_probe is None or legacy_probe(base) is not None
+            return (base, (legacy_entry,)) if active else None
         if len(raw) > _MAX_MARKER_BYTES or not 0 <= age <= _HOT_TTL:
             return None
         value = json.loads(raw, object_pairs_hook=unique_fields)

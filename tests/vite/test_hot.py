@@ -117,6 +117,50 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                     set(json.loads(origins)), {f"http://{h}:8001" for h in allowed},
                 )
 
+    def testInactiveLegacyMarker(self) -> None:
+        """Allow startup after a legacy server leaves its text marker behind.
+
+        Returns
+        -------
+        None
+            Verify that an inactive listener releases project ownership.
+        """
+        origin = "http://127.0.0.1:5173"
+        self.marker.write_text(origin + "\n", encoding="ascii")
+        os.utime(self.marker, (1, 1))
+        script = self.root / "vite.js"
+        project = hot._project(self.app, None)
+        with (
+            patch.object(hot, "live_origin", return_value=None) as probe,
+            patch.object(hot, "_select_port", return_value=5174),
+            patch.object(hot, "prepare_hot", return_value=script) as prepare,
+        ):
+            self.assertEqual(hot._prepare(project, 8001, 5174), (script, 5174))
+        probe.assert_called_once_with(origin + "/")
+        prepare.assert_called_once_with(self.root, inertia=True)
+
+    def testActiveLegacyMarker(self) -> None:
+        """Protect a live legacy server even when its marker is old.
+
+        Returns
+        -------
+        None
+            Preserve the marker and prevent a second server from starting.
+        """
+        origin = "http://127.0.0.1:5173"
+        self.marker.write_text(origin, encoding="ascii")
+        os.utime(self.marker, (1, 1))
+        project = hot._project(self.app, None)
+        with (
+            patch.object(hot, "live_origin", return_value=origin) as probe,
+            patch.object(hot, "prepare_hot") as prepare,
+            self.assertRaisesRegex(hot.HotServerError, "already owns"),
+        ):
+            hot._prepare(project, 8001, 5174)
+        probe.assert_called_once_with(origin + "/")
+        prepare.assert_not_called()
+        self.assertEqual(self.marker.read_text(encoding="ascii"), origin)
+
     async def testRefuseAnotherServer(self) -> None:
         """Preserve a marker that belongs to an existing server.
 
@@ -133,6 +177,7 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         })
         self.marker.write_text(data, encoding="utf8")
         with (
+            patch.object(hot, "live_origin", return_value=None) as probe,
             patch.object(hot, "prepare_hot") as prepare,
             self.assertRaisesRegex(hot.HotServerError, "already owns"),
         ):
@@ -140,6 +185,7 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                 self.app, host="localhost", port=8000, vite_port=None, stop=self.stop,
             ):
                 self.fail("A second server cannot share the active marker.")
+        probe.assert_not_called()
         prepare.assert_not_called()
         self.assertEqual(self.marker.read_text(encoding="utf8"), data)
 

@@ -232,6 +232,36 @@ def docs_files(directory: Path, *, portable: bool = False) -> set[Path]:
     return regular.union(links)
 
 
+def _trim_template_whitespace(files: set[Path]) -> None:
+    """Remove trailing indentation from the generated HTML templates.
+
+    Parameters
+    ----------
+    files : set[pathlib.Path]
+        Files checked by ``docs_files`` in the temporary site.
+
+    Returns
+    -------
+    None
+        Rewrite changed pages before site validation. Keep the original line
+        endings and all whitespace in code, input and embedded assets.
+    """
+    # Pydoctor emits blank indented lines and spaces after closing brackets.
+    # Match entire literal blocks first to keep their contents byte-for-byte.
+    template = re.compile(
+        rb"<(pre|code|textarea|script|style)\b.*?</\1\s*>"
+        rb"|(?:^|(?<=>))[ \t]+(?=\r?$)",
+        re.IGNORECASE | re.MULTILINE | re.DOTALL,
+    )
+    for page in files:
+        if page.suffix != ".html" or page.is_symlink():
+            continue
+        original = page.read_bytes()
+        cleaned = template.sub(lambda match: match[0].rstrip(b" \t"), original)
+        if cleaned != original:
+            page.write_bytes(cleaned)
+
+
 def docs_retry(operation: Callable[[], object]) -> None:
     """Retry transient Windows sharing and locking errors.
 
@@ -504,6 +534,7 @@ def build_docs(site_url: str) -> None:
             )
             docs_logged(generate, log)
             files = docs_files(site, portable=True)
+            _trim_template_whitespace(files)
             docs_logged(
                 [*uv_python, "tools.pydoctor.validate", str(site)],
                 log,

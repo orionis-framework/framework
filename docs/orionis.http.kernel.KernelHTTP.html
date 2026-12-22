@@ -2,13 +2,13 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
           "DTD/xhtml1-strict.dtd">
 <html>
-  
+
 
   <head>
-  
+
   <title>API Reference | Orionis Framework</title>
   <meta name="generator" content="pydoctor 25.10.1">
-    
+
   </meta>
   <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" type="text/css" href="apidocs.css" />
   <link rel="stylesheet" type="text/css" href="extra.css" />
   <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
-  
+
 </head>
 
   <body>
@@ -56,13 +56,13 @@
 </header>
 
     <nav class="navbar navbar-default mainnavbar">
-      
-  
+
+
   <div class="container-fluid">
 
 
     <div class="navbar-header">
-      
+
       <div class="navlinks">
         <span class="navbar-brand">
           <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
@@ -83,7 +83,7 @@
         <div id="search-box-container">
           <div class="input-group">
             <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
-            
+
             <span class="input-group-btn">
               <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
               <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
@@ -94,7 +94,7 @@
       </div>
 
       <div id="search-results-container" style="display: none;">
-        
+
         <div id="search-buttons">
           <span class="label label-default" id="search-docstrings-button">
           <label class="checkbox-inline">
@@ -103,9 +103,9 @@
             </input>
           </label>
           </span>
-          
+
         </div>
-        
+
         <noscript>
             <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
         </noscript>
@@ -119,7 +119,7 @@
         <table id="search-results">
           <!-- Filled dynamically by JS -->
         </table>
-        
+
         <div style="margin-top: 10px;">
           <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
         </div>
@@ -130,1740 +130,1740 @@
 
   </div>
 </nav>
-    
+
     <div class="container-fluid">
 
       <!-- Side navigation -->
       <div class="sidebarcontainer" style="display: none;">
-        
+
         <div class="sidebar"><nav class="sidebar">
-  
+
 
   <div>
 
       <div class="thingTitle">
         <span>Class</span>
-        <code class="thisobject"><a href="orionis.http.kernel.KernelHTTP.html" class="internal-link" title="This class"><wbr></wbr>Kernel<wbr></wbr>HTTP</a></code> 
+        <code class="thisobject"><a href="orionis.http.kernel.KernelHTTP.html" class="internal-link" title="This class"><wbr></wbr>Kernel<wbr></wbr>HTTP</a></code>
       </div>
-      
+
       <div>
-        
 
-        
-         
 
-        
-        
+
+
+
+
+
 
         <div class="childrenKindTitle">Methods</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__asgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgiResponse">__asgi<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__bodyLengthResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__bodyLengthResponse">__body<wbr></wbr>Length<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callFallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callFallback">__call<wbr></wbr>Fallback</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callHandler">__call<wbr></wbr>Handler</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callWebSocketHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callWebSocketHandler">__call<wbr></wbr>Web<wbr></wbr>Socket<wbr></wbr>Handler</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__closeWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__closeWebSocket">__close<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__configureApiGuards" class="internal-link" title="orionis.http.kernel.KernelHTTP.__configureApiGuards">__configure<wbr></wbr>Api<wbr></wbr>Guards</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__defaultMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__defaultMiddleware">__default<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__exceptionResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__exceptionResponse">__exception<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__globalMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__globalMiddleware">__global<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__handleException" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleException">__handle<wbr></wbr>Exception</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__handleWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleWebSocket">__handle<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__init__">__init__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__isExpectedFailure" class="internal-link" title="orionis.http.kernel.KernelHTTP.__isExpectedFailure">__is<wbr></wbr>Expected<wbr></wbr>Failure</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadEndpointPolicy" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadEndpointPolicy">__preload<wbr></wbr>Endpoint<wbr></wbr>Policy</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadHandlers" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadHandlers">__preload<wbr></wbr>Handlers</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadMiddleware">__preload<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__processRequest" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processRequest">__process<wbr></wbr>Request</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__processWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processWebSocket">__process<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__requestLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__requestLayer">__request<wbr></wbr>Layer</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__routeLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeLayer">__route<wbr></wbr>Layer</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__routeResolve" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeResolve">__route<wbr></wbr>Resolve</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__rsgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgiResponse">__rsgi<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__runWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__runWebSocket">__run<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__shutdownWebSockets" class="internal-link" title="orionis.http.kernel.KernelHTTP.__shutdownWebSockets">__shutdown<wbr></wbr>Web<wbr></wbr>Sockets</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__validateRouteGuard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__validateRouteGuard">__validate<wbr></wbr>Route<wbr></wbr>Guard</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__websocketOriginAllowed" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocketOriginAllowed">__websocket<wbr></wbr>Origin<wbr></wbr>Allowed</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__webTerminal" class="internal-link" title="orionis.http.kernel.KernelHTTP.__webTerminal">__web<wbr></wbr>Terminal</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.boot">boot</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#disconnectPaths" class="internal-link" title="orionis.http.kernel.KernelHTTP.disconnectPaths">disconnect<wbr></wbr>Paths</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#handleASGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleASGI">handle<wbr></wbr>ASGI</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#handleRSGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleRSGI">handle<wbr></wbr>RSGI</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
+
+
 
         <div class="childrenKindTitle">Attributes</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__slots__">__slots__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__api_guard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_guard">__api<wbr></wbr>_guard</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__api_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_middleware">__api<wbr></wbr>_middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__app" class="internal-link" title="orionis.http.kernel.KernelHTTP.__app">__app</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__asgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgi_adapter">__asgi<wbr></wbr>_adapter</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__body_limits" class="internal-link" title="orionis.http.kernel.KernelHTTP.__body_limits">__body<wbr></wbr>_limits</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.__boot">__boot</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__catch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__catch">__catch</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__cls_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cls_dispatch">__cls<wbr></wbr>_dispatch</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__cors" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cors">__cors</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__default_responses" class="internal-link" title="orionis.http.kernel.KernelHTTP.__default_responses">__default<wbr></wbr>_responses</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__endpoint_policies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__endpoint_policies">__endpoint<wbr></wbr>_policies</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__fallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fallback">__fallback</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__fn_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fn_dispatch">__fn<wbr></wbr>_dispatch</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__health_path" class="internal-link" title="orionis.http.kernel.KernelHTTP.__health_path">__health<wbr></wbr>_path</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__hub_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__hub_dispatch">__hub<wbr></wbr>_dispatch</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__jwt_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__jwt_middleware">__jwt<wbr></wbr>_middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__middleware_cache" class="internal-link" title="orionis.http.kernel.KernelHTTP.__middleware_cache">__middleware<wbr></wbr>_cache</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__pages" class="internal-link" title="orionis.http.kernel.KernelHTTP.__pages">__pages</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__printer_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__printer_enabled">__printer<wbr></wbr>_enabled</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__proxies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__proxies">__proxies</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__rate_limit" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit">__rate<wbr></wbr>_limit</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__rate_limit_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">__rate<wbr></wbr>_limit<wbr></wbr>_enabled</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__request_printer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_printer">__request<wbr></wbr>_printer</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__request_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_slots">__request<wbr></wbr>_slots</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__routes" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routes">__routes</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__rsgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgi_adapter">__rsgi<wbr></wbr>_adapter</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__security" class="internal-link" title="orionis.http.kernel.KernelHTTP.__security">__security</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__under_maintenance" class="internal-link" title="orionis.http.kernel.KernelHTTP.__under_maintenance">__under<wbr></wbr>_maintenance</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__view_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__view_dispatch">__view<wbr></wbr>_dispatch</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__web_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__web_middleware">__web<wbr></wbr>_middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__websocket_config" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_config">__websocket<wbr></wbr>_config</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__websocket_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_slots">__websocket<wbr></wbr>_slots</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__websocket_tasks" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_tasks">__websocket<wbr></wbr>_tasks</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
-        
+
+
+
       </div>
   </div><div>
 
       <div class="thingTitle">
         <span>Module</span>
-        <code><a href="orionis.http.kernel.html" class="internal-link" title="The parent of this class">kernel</a></code> 
+        <code><a href="orionis.http.kernel.html" class="internal-link" title="The parent of this class">kernel</a></code>
       </div>
-      
-      <div>
-        
 
-        
-         
+      <div>
+
+
+
+
 
         <div class="childrenKindTitle">Classes</div>
         <ul>
-    
+
     <li class="">
-        
-        
-        
+
+
+
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12636"> 
-                    
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12636">
+
                 </input>
 
                 <label class="lbl-toggle" for="expandableItemId12636">
-                    
-                    
+
+
                 </label>
 
                 <code><a href="orionis.http.kernel._MiddlewareNext.html" class="internal-link" title="orionis.http.kernel._MiddlewareNext">_<wbr></wbr>Middleware<wbr></wbr>Next</a></code>
 
                 <div class="expandableContent">
                     <div>
-        
 
-        
-         
 
-        
-        
+
+
+
+
+
 
         <div class="childrenKindTitle">Methods</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#__call__" class="internal-link" title="orionis.http.kernel._MiddlewareNext.__call__">__call__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#__init__" class="internal-link" title="orionis.http.kernel._MiddlewareNext.__init__">__init__</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
+
+
 
         <div class="childrenKindTitle">Attributes</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#__slots__" class="internal-link" title="orionis.http.kernel._MiddlewareNext.__slots__">__slots__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#_args" class="internal-link" title="orionis.http.kernel._MiddlewareNext._args">_args</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#_called" class="internal-link" title="orionis.http.kernel._MiddlewareNext._called">_called</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewareNext.html#_terminal" class="internal-link" title="orionis.http.kernel._MiddlewareNext._terminal">_terminal</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
-        
+
+
+
       </div>
                 </div>
             </div>
-            
-        
 
-        
+
+
+
 
     </li><li class="">
-        
-        
-        
+
+
+
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12637"> 
-                    
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12637">
+
                 </input>
 
                 <label class="lbl-toggle" for="expandableItemId12637">
-                    
-                    
+
+
                 </label>
 
                 <code><a href="orionis.http.kernel._MiddlewarePipeline.html" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline">_<wbr></wbr>Middleware<wbr></wbr>Pipeline</a></code>
 
                 <div class="expandableContent">
                     <div>
-        
 
-        
-         
 
-        
-        
+
+
+
+
+
 
         <div class="childrenKindTitle">Methods</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#__advance" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline.__advance">__advance</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#__call__" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline.__call__">__call__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#__init__" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline.__init__">__init__</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
+
+
 
         <div class="childrenKindTitle">Attributes</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#__slots__" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline.__slots__">__slots__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_called" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._called">_called</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_instances" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._instances">_instances</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_n" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._n">_n</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_request" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._request">_request</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_terminal" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._terminal">_terminal</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel._MiddlewarePipeline.html#_terminal_args" class="internal-link" title="orionis.http.kernel._MiddlewarePipeline._terminal_args">_terminal<wbr></wbr>_args</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
-        
+
+
+
       </div>
                 </div>
             </div>
-            
-        
 
-        
+
+
+
 
     </li><li class=" thisobject">
-        
-        
-        
+
+
+
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12638"> 
-                    
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12638">
+
                 </input>
 
                 <label class="lbl-toggle notExpandable" for="">
-                    
-                    
+
+
                 </label>
 
                 <code><a href="orionis.http.kernel.KernelHTTP.html" class="internal-link" title="orionis.http.kernel.KernelHTTP"><wbr></wbr>Kernel<wbr></wbr>HTTP</a></code>
 
                 <div class="expandableContent">
                     <div>
-        
 
-        
-         
 
-        
-        
+
+
+
+
+
 
         <div class="childrenKindTitle">Methods</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#__asgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgiResponse">__asgi<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__bodyLengthResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__bodyLengthResponse">__body<wbr></wbr>Length<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callFallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callFallback">__call<wbr></wbr>Fallback</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callHandler">__call<wbr></wbr>Handler</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__callWebSocketHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callWebSocketHandler">__call<wbr></wbr>Web<wbr></wbr>Socket<wbr></wbr>Handler</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__closeWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__closeWebSocket">__close<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__configureApiGuards" class="internal-link" title="orionis.http.kernel.KernelHTTP.__configureApiGuards">__configure<wbr></wbr>Api<wbr></wbr>Guards</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__defaultMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__defaultMiddleware">__default<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__exceptionResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__exceptionResponse">__exception<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__globalMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__globalMiddleware">__global<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__handleException" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleException">__handle<wbr></wbr>Exception</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__handleWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleWebSocket">__handle<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__init__">__init__</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__isExpectedFailure" class="internal-link" title="orionis.http.kernel.KernelHTTP.__isExpectedFailure">__is<wbr></wbr>Expected<wbr></wbr>Failure</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadEndpointPolicy" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadEndpointPolicy">__preload<wbr></wbr>Endpoint<wbr></wbr>Policy</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadHandlers" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadHandlers">__preload<wbr></wbr>Handlers</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__preloadMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadMiddleware">__preload<wbr></wbr>Middleware</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__processRequest" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processRequest">__process<wbr></wbr>Request</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__processWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processWebSocket">__process<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__requestLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__requestLayer">__request<wbr></wbr>Layer</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__routeLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeLayer">__route<wbr></wbr>Layer</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__routeResolve" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeResolve">__route<wbr></wbr>Resolve</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__rsgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgiResponse">__rsgi<wbr></wbr>Response</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__runWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__runWebSocket">__run<wbr></wbr>Web<wbr></wbr>Socket</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__shutdownWebSockets" class="internal-link" title="orionis.http.kernel.KernelHTTP.__shutdownWebSockets">__shutdown<wbr></wbr>Web<wbr></wbr>Sockets</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__validateRouteGuard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__validateRouteGuard">__validate<wbr></wbr>Route<wbr></wbr>Guard</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__websocketOriginAllowed" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocketOriginAllowed">__websocket<wbr></wbr>Origin<wbr></wbr>Allowed</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#__webTerminal" class="internal-link" title="orionis.http.kernel.KernelHTTP.__webTerminal">__web<wbr></wbr>Terminal</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.boot">boot</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#disconnectPaths" class="internal-link" title="orionis.http.kernel.KernelHTTP.disconnectPaths">disconnect<wbr></wbr>Paths</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#handleASGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleASGI">handle<wbr></wbr>ASGI</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="#handleRSGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleRSGI">handle<wbr></wbr>RSGI</a></code>
             </div>
-        
 
-    </li>
-</ul> 
-
-        
-         
-
-        <div class="childrenKindTitle">Attributes</div>
-        <ul>
-    
-    <li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__slots__">__slots__</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__api_guard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_guard">__api<wbr></wbr>_guard</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__api_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_middleware">__api<wbr></wbr>_middleware</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__app" class="internal-link" title="orionis.http.kernel.KernelHTTP.__app">__app</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__asgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgi_adapter">__asgi<wbr></wbr>_adapter</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__body_limits" class="internal-link" title="orionis.http.kernel.KernelHTTP.__body_limits">__body<wbr></wbr>_limits</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.__boot">__boot</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__catch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__catch">__catch</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__cls_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cls_dispatch">__cls<wbr></wbr>_dispatch</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__cors" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cors">__cors</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__default_responses" class="internal-link" title="orionis.http.kernel.KernelHTTP.__default_responses">__default<wbr></wbr>_responses</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__endpoint_policies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__endpoint_policies">__endpoint<wbr></wbr>_policies</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__fallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fallback">__fallback</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__fn_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fn_dispatch">__fn<wbr></wbr>_dispatch</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__health_path" class="internal-link" title="orionis.http.kernel.KernelHTTP.__health_path">__health<wbr></wbr>_path</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__hub_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__hub_dispatch">__hub<wbr></wbr>_dispatch</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__jwt_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__jwt_middleware">__jwt<wbr></wbr>_middleware</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__middleware_cache" class="internal-link" title="orionis.http.kernel.KernelHTTP.__middleware_cache">__middleware<wbr></wbr>_cache</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__pages" class="internal-link" title="orionis.http.kernel.KernelHTTP.__pages">__pages</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__printer_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__printer_enabled">__printer<wbr></wbr>_enabled</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__proxies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__proxies">__proxies</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__rate_limit" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit">__rate<wbr></wbr>_limit</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__rate_limit_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">__rate<wbr></wbr>_limit<wbr></wbr>_enabled</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__request_printer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_printer">__request<wbr></wbr>_printer</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__request_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_slots">__request<wbr></wbr>_slots</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__routes" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routes">__routes</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__rsgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgi_adapter">__rsgi<wbr></wbr>_adapter</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__security" class="internal-link" title="orionis.http.kernel.KernelHTTP.__security">__security</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__under_maintenance" class="internal-link" title="orionis.http.kernel.KernelHTTP.__under_maintenance">__under<wbr></wbr>_maintenance</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__view_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__view_dispatch">__view<wbr></wbr>_dispatch</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__web_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__web_middleware">__web<wbr></wbr>_middleware</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__websocket_config" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_config">__websocket<wbr></wbr>_config</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__websocket_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_slots">__websocket<wbr></wbr>_slots</a></code>
-            </div>
-        
-
-    </li><li class="">
-        
-        
-        
-
-        
-            <div class="itemName"><code><a href="#__websocket_tasks" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_tasks">__websocket<wbr></wbr>_tasks</a></code>
-            </div>
-        
-
-    </li>
-</ul> 
-
-        
-         
-        
-      </div>
-                </div>
-            </div>
-            
-        
-
-        
 
     </li>
 </ul>
 
-        
-         
 
-        
-         
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__slots__">__slots__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__api_guard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_guard">__api<wbr></wbr>_guard</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__api_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_middleware">__api<wbr></wbr>_middleware</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__app" class="internal-link" title="orionis.http.kernel.KernelHTTP.__app">__app</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__asgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgi_adapter">__asgi<wbr></wbr>_adapter</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__body_limits" class="internal-link" title="orionis.http.kernel.KernelHTTP.__body_limits">__body<wbr></wbr>_limits</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.__boot">__boot</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__catch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__catch">__catch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__cls_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cls_dispatch">__cls<wbr></wbr>_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__cors" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cors">__cors</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__default_responses" class="internal-link" title="orionis.http.kernel.KernelHTTP.__default_responses">__default<wbr></wbr>_responses</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__endpoint_policies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__endpoint_policies">__endpoint<wbr></wbr>_policies</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__fallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fallback">__fallback</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__fn_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fn_dispatch">__fn<wbr></wbr>_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__health_path" class="internal-link" title="orionis.http.kernel.KernelHTTP.__health_path">__health<wbr></wbr>_path</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__hub_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__hub_dispatch">__hub<wbr></wbr>_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__jwt_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__jwt_middleware">__jwt<wbr></wbr>_middleware</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__middleware_cache" class="internal-link" title="orionis.http.kernel.KernelHTTP.__middleware_cache">__middleware<wbr></wbr>_cache</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__pages" class="internal-link" title="orionis.http.kernel.KernelHTTP.__pages">__pages</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__printer_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__printer_enabled">__printer<wbr></wbr>_enabled</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__proxies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__proxies">__proxies</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__rate_limit" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit">__rate<wbr></wbr>_limit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__rate_limit_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">__rate<wbr></wbr>_limit<wbr></wbr>_enabled</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__request_printer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_printer">__request<wbr></wbr>_printer</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__request_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_slots">__request<wbr></wbr>_slots</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__routes" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routes">__routes</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__rsgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgi_adapter">__rsgi<wbr></wbr>_adapter</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__security" class="internal-link" title="orionis.http.kernel.KernelHTTP.__security">__security</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__under_maintenance" class="internal-link" title="orionis.http.kernel.KernelHTTP.__under_maintenance">__under<wbr></wbr>_maintenance</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__view_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__view_dispatch">__view<wbr></wbr>_dispatch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__web_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__web_middleware">__web<wbr></wbr>_middleware</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__websocket_config" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_config">__websocket<wbr></wbr>_config</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__websocket_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_slots">__websocket<wbr></wbr>_slots</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__websocket_tasks" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_tasks">__websocket<wbr></wbr>_tasks</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
 
         <div class="childrenKindTitle">Variables</div>
         <ul>
-    
-    <li class="">
-        
-        
-        
 
-        
+    <li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel.html#_LOGGER" class="internal-link" title="orionis.http.kernel._LOGGER">_LOGGER</a></code>
             </div>
-        
+
 
     </li><li class="">
-        
-        
-        
 
-        
+
+
+
+
             <div class="itemName"><code><a href="orionis.http.kernel.html#_SHUTDOWN_TIMEOUT" class="internal-link" title="orionis.http.kernel._SHUTDOWN_TIMEOUT">_SHUTDOWN<wbr></wbr>_TIMEOUT</a></code>
             </div>
-        
+
 
     </li>
-</ul> 
+</ul>
 
-        
-         
-        
+
+
+
       </div>
   </div>
 
@@ -1872,13 +1872,13 @@
         <div id="collapse-sidebar">
           <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
           </a>
-        </div> 
+        </div>
         <script src="sidebartoggle.js" type="text/javascript"></script>
-       
+
       </div>
 
       <main class="">
-        
+
 
         <div class="orionis-subheader">
   <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
@@ -1926,625 +1926,625 @@
 
         <div id="split-tables">
           <table class="children sortable" id="id1212">
-  
-  
+
+
   <tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__asgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgiResponse">__asgi<wbr></wbr>Response</a></code></td>
     <td>Send ASGI HTTP response through transport adapter.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__bodyLengthResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__bodyLengthResponse">__body<wbr></wbr>Length<wbr></wbr>Response</a></code></td>
     <td>Reject invalid framing and declared oversized bodies before reading.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__callFallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callFallback">__call<wbr></wbr>Fallback</a></code></td>
     <td>Invoke the registered fallback handler and return its response.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__callHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callHandler">__call<wbr></wbr>Handler</a></code></td>
     <td>Dispatch the route handler and validate direct schema results.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__callWebSocketHandler" class="internal-link" title="orionis.http.kernel.KernelHTTP.__callWebSocketHandler">__call<wbr></wbr>Web<wbr></wbr>Socket<wbr></wbr>Handler</a></code></td>
     <td>Invoke a preloaded connection handler through the scoped container.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__closeWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__closeWebSocket">__close<wbr></wbr>Web<wbr></wbr>Socket</a></code></td>
     <td>Close a connection while retaining the failure already escaping its owner.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__configureApiGuards" class="internal-link" title="orionis.http.kernel.KernelHTTP.__configureApiGuards">__configure<wbr></wbr>Api<wbr></wbr>Guards</a></code></td>
     <td>Validate API guard selection and build the optional JWT pipeline.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#__defaultMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__defaultMiddleware">__default<wbr></wbr>Middleware</a></code></td>
     <td>Initialize default HTTP middleware stack.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__exceptionResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__exceptionResponse">__exception<wbr></wbr>Response</a></code></td>
     <td>Apply endpoint policies and application handling to an ordinary error.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__globalMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__globalMiddleware">__global<wbr></wbr>Middleware</a></code></td>
     <td>Execute global middleware and serve packaged default-page assets.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__handleException" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleException">__handle<wbr></wbr>Exception</a></code></td>
     <td>Translate a caught exception into an HTTP response.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__handleWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__handleWebSocket">__handle<wbr></wbr>Web<wbr></wbr>Socket</a></code></td>
     <td>Dispatch a bounded connection inside a dedicated lifetime scope.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#__init__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__init__">__init__</a></code></td>
     <td>Initialize the HTTP kernel with application and failure handler.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__isExpectedFailure" class="internal-link" title="orionis.http.kernel.KernelHTTP.__isExpectedFailure">__is<wbr></wbr>Expected<wbr></wbr>Failure</a></code></td>
     <td>Classify an error while observing failures of a custom classifier.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__preloadEndpointPolicy" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadEndpointPolicy">__preload<wbr></wbr>Endpoint<wbr></wbr>Policy</a></code></td>
     <td>Bind one validated policy instance to a static HTTP endpoint.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__preloadHandlers" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadHandlers">__preload<wbr></wbr>Handlers</a></code></td>
     <td>Import route handlers and prepare their dependency metadata at boot time.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__preloadMiddleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__preloadMiddleware">__preload<wbr></wbr>Middleware</a></code></td>
     <td>Pre-build middleware instances for all routes at boot time.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__processRequest" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processRequest">__process<wbr></wbr>Request</a></code></td>
     <td>Build the HTTP response for this request.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__processWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__processWebSocket">__process<wbr></wbr>Web<wbr></wbr>Socket</a></code></td>
     <td>Validate a handshake and run its connection middleware and handler.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__requestLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__requestLayer">__request<wbr></wbr>Layer</a></code></td>
     <td>Execute route-level middleware for the resolved route.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__routeLayer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeLayer">__route<wbr></wbr>Layer</a></code></td>
     <td>Establish the web or API context before running route middleware.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#__routeResolve" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routeResolve">__route<wbr></wbr>Resolve</a></code></td>
     <td>Initialize route resolver with loaded routes.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__rsgiResponse" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgiResponse">__rsgi<wbr></wbr>Response</a></code></td>
     <td>Send an RSGI HTTP response through the transport adapter.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__runWebSocket" class="internal-link" title="orionis.http.kernel.KernelHTTP.__runWebSocket">__run<wbr></wbr>Web<wbr></wbr>Socket</a></code></td>
     <td>Run an admitted connection and observe errors before transport cleanup.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__shutdownWebSockets" class="internal-link" title="orionis.http.kernel.KernelHTTP.__shutdownWebSockets">__shutdown<wbr></wbr>Web<wbr></wbr>Sockets</a></code></td>
     <td>Cancel connection lifetimes within the existing shutdown lifecycle.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#__validateRouteGuard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__validateRouteGuard">__validate<wbr></wbr>Route<wbr></wbr>Guard</a></code></td>
     <td>Check that each HTTP identity resolver agrees with the route's guard.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#__websocketOriginAllowed" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocketOriginAllowed">__websocket<wbr></wbr>Origin<wbr></wbr>Allowed</a></code></td>
     <td>Check browser origins before allowing an application handshake.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#__webTerminal" class="internal-link" title="orionis.http.kernel.KernelHTTP.__webTerminal">__web<wbr></wbr>Terminal</a></code></td>
     <td>Run the route pipeline and translate validation failures for the web.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.boot">boot</a></code></td>
     <td>Prepare route dispatch, identity resolution, and transport adapters.</td>
   </tr><tr class="method">
-    
+
     <td>Method</td>
     <td><code><a href="#disconnectPaths" class="internal-link" title="orionis.http.kernel.KernelHTTP.disconnectPaths">disconnect<wbr></wbr>Paths</a></code></td>
     <td>Expose compiled endpoint opt-ins to the application transport wrapper.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#handleASGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleASGI">handle<wbr></wbr>ASGI</a></code></td>
     <td>Handle an incoming ASGI HTTP request end-to-end.</td>
   </tr><tr class="method">
-    
+
     <td>Async Method</td>
     <td><code><a href="#handleRSGI" class="internal-link" title="orionis.http.kernel.KernelHTTP.handleRSGI">handle<wbr></wbr>RSGI</a></code></td>
     <td>Handle an incoming RSGI HTTP request end-to-end.</td>
   </tr><tr class="classvariable">
-    
+
     <td>Class Variable</td>
     <td><code><a href="#__slots__" class="internal-link" title="orionis.http.kernel.KernelHTTP.__slots__">__slots__</a></code></td>
     <td>Declare the instance attribute slots reserved by this class.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__api_guard" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_guard">__api<wbr></wbr>_guard</a></code></td>
     <td>Select the bearer guard for API routes that inherit the default.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__api_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__api_middleware">__api<wbr></wbr>_middleware</a></code></td>
     <td>Resolve a personal access token for API routes using the token guard.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__app" class="internal-link" title="orionis.http.kernel.KernelHTTP.__app">__app</a></code></td>
     <td>Application instance providing configuration and DI container.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__asgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__asgi_adapter">__asgi<wbr></wbr>_adapter</a></code></td>
     <td>Adapter translating ASGI request events into framework operations.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__body_limits" class="internal-link" title="orionis.http.kernel.KernelHTTP.__body_limits">__body<wbr></wbr>_limits</a></code></td>
     <td>Body limits produced by <tt class="rst-docutils rst-literal">HTTPBodyLimits</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__boot" class="internal-link" title="orionis.http.kernel.KernelHTTP.__boot">__boot</a></code></td>
     <td>Boot flag used by <tt class="rst-docutils rst-literal">KernelHTTP</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__catch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__catch">__catch</a></code></td>
     <td>Failure handler used to format unhandled exceptions.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__cls_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cls_dispatch">__cls<wbr></wbr>_dispatch</a></code></td>
     <td>Cls dispatch supplied through <tt class="rst-docutils rst-literal">cls_dispatch</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__cors" class="internal-link" title="orionis.http.kernel.KernelHTTP.__cors">__cors</a></code></td>
     <td>Cors produced by <tt class="rst-docutils rst-literal">CORSMiddleware</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__default_responses" class="internal-link" title="orionis.http.kernel.KernelHTTP.__default_responses">__default<wbr></wbr>_responses</a></code></td>
     <td>Build the default response factory for common HTTP error responses.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__endpoint_policies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__endpoint_policies">__endpoint<wbr></wbr>_policies</a></code></td>
     <td>Compiled policies associated with each dispatched endpoint.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__fallback" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fallback">__fallback</a></code></td>
     <td>Handler or route selected when no ordinary route matches.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__fn_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__fn_dispatch">__fn<wbr></wbr>_dispatch</a></code></td>
     <td>Fn dispatch supplied through <tt class="rst-docutils rst-literal">fn_dispatch</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__health_path" class="internal-link" title="orionis.http.kernel.KernelHTTP.__health_path">__health<wbr></wbr>_path</a></code></td>
     <td>Health path produced by <tt class="rst-docutils rst-literal">self.__app.routeHealthCheck.rstrip</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__hub_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__hub_dispatch">__hub<wbr></wbr>_dispatch</a></code></td>
     <td>Hub dispatch supplied through <tt class="rst-docutils rst-literal">hub_dispatch</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__jwt_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__jwt_middleware">__jwt<wbr></wbr>_middleware</a></code></td>
     <td>Hold the identity middleware for routes that select JWT.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__middleware_cache" class="internal-link" title="orionis.http.kernel.KernelHTTP.__middleware_cache">__middleware<wbr></wbr>_cache</a></code></td>
     <td>Associate each route middleware stack with its instances.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__pages" class="internal-link" title="orionis.http.kernel.KernelHTTP.__pages">__pages</a></code></td>
     <td>Optional page runtime used only for compiled web pages.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__printer_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__printer_enabled">__printer<wbr></wbr>_enabled</a></code></td>
     <td>Record whether requests should be timed and logged.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__proxies" class="internal-link" title="orionis.http.kernel.KernelHTTP.__proxies">__proxies</a></code></td>
     <td>Proxies produced by <tt class="rst-docutils rst-literal">ProxiesMiddleware</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__rate_limit" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit">__rate<wbr></wbr>_limit</a></code></td>
     <td>Rate limit produced by <tt class="rst-docutils rst-literal">RateLimitMiddleware</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__rate_limit_enabled" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">__rate<wbr></wbr>_limit<wbr></wbr>_enabled</a></code></td>
     <td>Record whether rate limiting is active.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__request_printer" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_printer">__request<wbr></wbr>_printer</a></code></td>
     <td>Request logger; only active when the application runs in debug mode.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__request_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__request_slots">__request<wbr></wbr>_slots</a></code></td>
     <td>Request slots obtained from <tt class="rst-docutils rst-literal">self.__body_limits.max_concurrent_requests</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__routes" class="internal-link" title="orionis.http.kernel.KernelHTTP.__routes">__routes</a></code></td>
     <td>Build the resolver with compiled routes and a fixed hot-cache budget.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__rsgi_adapter" class="internal-link" title="orionis.http.kernel.KernelHTTP.__rsgi_adapter">__rsgi<wbr></wbr>_adapter</a></code></td>
     <td>Protocol-level response adapters for RSGI and ASGI transports.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__security" class="internal-link" title="orionis.http.kernel.KernelHTTP.__security">__security</a></code></td>
     <td>Security produced by <tt class="rst-docutils rst-literal">SecurityMiddleware</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__under_maintenance" class="internal-link" title="orionis.http.kernel.KernelHTTP.__under_maintenance">__under<wbr></wbr>_maintenance</a></code></td>
     <td>Value supplied for <tt class="rst-docutils rst-literal">under_maintenance</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__view_dispatch" class="internal-link" title="orionis.http.kernel.KernelHTTP.__view_dispatch">__view<wbr></wbr>_dispatch</a></code></td>
     <td>View dispatch supplied through <tt class="rst-docutils rst-literal">view_dispatch</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__web_middleware" class="internal-link" title="orionis.http.kernel.KernelHTTP.__web_middleware">__web<wbr></wbr>_middleware</a></code></td>
     <td>Resolve web identities only after session restoration and CSRF checks.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__websocket_config" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_config">__websocket<wbr></wbr>_config</a></code></td>
     <td>Websocket config produced by <tt class="rst-docutils rst-literal">HTTPWebSocket</tt>.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__websocket_slots" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_slots">__websocket<wbr></wbr>_slots</a></code></td>
     <td>Synchronization primitive controlling access to websocket slots.</td>
   </tr><tr class="instancevariable">
-    
+
     <td>Instance Variable</td>
     <td><code><a href="#__websocket_tasks" class="internal-link" title="orionis.http.kernel.KernelHTTP.__websocket_tasks">__websocket<wbr></wbr>_tasks</a></code></td>
     <td>Websocket tasks produced by <tt class="rst-docutils rst-literal">set</tt>.</td>
   </tr>
 </table>
-          
 
-            
+
+
         </div>
 
         <div id="child-list">
           <div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__asgiResponse">
-    
+
   </a>
   <a name="__asgiResponse">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__asgiResponse</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">receive: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L799">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__asgiResponse" title="orionis.http.kernel.KernelHTTP.__asgiResponse">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Send ASGI HTTP response through transport adapter.</p>
 <p>Apply CORS post-processing headers, log request details, and send
 the response back to the client via ASGI protocol adapter.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Transport adapter encapsulating the HTTP request.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">HTTP response object to send to client.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">receive:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI receive callable for reading request body.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">send:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI send callable for sending response.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">policy</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Send ASGI HTTP response through transport adapter.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__bodyLengthResponse">
-    
+
   </a>
   <a name="__bodyLengthResponse">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__bodyLengthResponse</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code></span>) -&gt; <code>Response | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1351">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__bodyLengthResponse" title="orionis.http.kernel.KernelHTTP.__bodyLengthResponse">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Reject invalid framing and declared oversized bodies before reading.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Incoming transport metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>orionis.http.Response | None</code></td><td class="fieldArgDesc">A 400 or 413 response for rejected framing, otherwise None. Stream
 byte counting remains authoritative when length is absent or false.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__callFallback">
-    
+
   </a>
   <a name="__callFallback">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__callFallback</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">fallback: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1150">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__callFallback" title="orionis.http.kernel.KernelHTTP.__callFallback">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Invoke the registered fallback handler and return its response.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fallback:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Pair of <tt class="rst-docutils rst-literal">(handler_class_or_callable, method_name_or_function)</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">HTTP response produced by the fallback handler.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the fallback does not return a Response object.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__callHandler">
-    
+
   </a>
   <a name="__callHandler">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__callHandler</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">resolved_route: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code>, </span><span class="rst-sig-param">request: <code>Request</code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1071">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__callHandler" title="orionis.http.kernel.KernelHTTP.__callHandler">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Dispatch the route handler and validate direct schema results.</p>
 <p>Reuse boot-time dispatch tables and serialize structured results.
 Return explicit responses unchanged.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_route:</span><code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link">orionis.http.routes.entities.resolved_route.ResolvedRoute</a></code></td><td class="fieldArgDesc">Resolved route descriptor with handler reference and path params.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="orionis.http.Request.html" class="internal-link">orionis.http.Request</a></code></td><td class="fieldArgDesc">Request-local parameters, including middleware changes.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Handler response or JSON response containing the handler result.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the handler does not return a Response, dict, or msgspec.Struct.</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.exceptions.response_validation.ResponseValidationException.html" class="internal-link">orionis.http.exceptions.response_validation.ResponseValidationException</a></code></td><td>If a returned Orionis schema violates its output contract.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__callWebSocketHandler">
-    
+
   </a>
   <a name="__callWebSocketHandler">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__callWebSocketHandler</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">resolved_route: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code>, </span><span class="rst-sig-param">socket: <code>WebSocket</code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1730">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__callWebSocketHandler" title="orionis.http.kernel.KernelHTTP.__callWebSocketHandler">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Invoke a preloaded connection handler through the scoped container.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_route:</span><code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link">orionis.http.routes.entities.resolved_route.ResolvedRoute</a></code></td><td class="fieldArgDesc">Compiled route with converted parameters.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">socket:</span><code><a href="orionis.http.WebSocket.html" class="internal-link">orionis.http.WebSocket</a></code></td><td class="fieldArgDesc">Scoped connection injected into application handlers.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Run the handler for the lifetime of the connection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the handler returns an HTTP response or another value.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__closeWebSocket">
-    
+
   </a>
   <a name="__closeWebSocket">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__closeWebSocket</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">socket: <code>WebSocket</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">code: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> = 1000, </span><span class="rst-sig-param">primary: <code><a href="https://docs.python.org/3/builtins/exceptions.html#BaseException" class="intersphinx-link">BaseException</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1895">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__closeWebSocket" title="orionis.http.kernel.KernelHTTP.__closeWebSocket">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Close a connection while retaining the failure already escaping its owner.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">socket:</span><code><a href="orionis.http.WebSocket.html" class="internal-link" title="orionis.http.WebSocket">WebSocket</a></code></td><td class="fieldArgDesc">Accepted connection or pending handshake owned by the HTTP kernel.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">code:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <em>optional</em></code></td><td class="fieldArgDesc">Protocol close status selected by the connection owner.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">primary:</span><code>BaseException | None, <em>optional</em></code></td><td class="fieldArgDesc">Failure escaping this connection, not an unrelated caller exception.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete closure and observe any secondary operational error.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td>If closing fails without an existing primary error or cancellation.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__configureApiGuards">
-    
+
   </a>
   <a name="__configureApiGuards">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__configureApiGuards</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L346">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__configureApiGuards" title="orionis.http.kernel.KernelHTTP.__configureApiGuards">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Validate API guard selection and build the optional JWT pipeline.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Store the default API guard and prepare any required JWT middleware.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a guard is unknown, a route conflicts with its identity middleware,
 or an API route requires JWT while JWT is disabled.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__defaultMiddleware">
-    
+
   </a>
   <a name="__defaultMiddleware">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__defaultMiddleware</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">http_config: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">default_responses: <code><a href="orionis.http.default.contracts.responses.IDefaultResponses.html" class="internal-link" title="orionis.http.default.contracts.responses.IDefaultResponses">IDefaultResponses</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">under_maintenance: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L673">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__defaultMiddleware" title="orionis.http.kernel.KernelHTTP.__defaultMiddleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Initialize default HTTP middleware stack.</p>
 <p>Configure and instantiate the default middleware chain including
 proxies, security, CORS, and rate limiting middleware.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">http<wbr></wbr>_config:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">HTTP configuration dictionary with middleware settings.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">default<wbr></wbr>_responses:</span><code><a href="orionis.http.default.contracts.responses.IDefaultResponses.html" class="internal-link">orionis.http.default.contracts.responses.IDefaultResponses</a></code></td><td class="fieldArgDesc">Default response handler for middleware rejections.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">under<wbr></wbr>_maintenance:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">under_maintenance</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Initialize default HTTP middleware stack.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__exceptionResponse">
-    
+
   </a>
   <a name="__exceptionResponse">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__exceptionResponse</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">exc: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code>, </span><span class="rst-sig-param">request: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1284">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__exceptionResponse" title="orionis.http.kernel.KernelHTTP.__exceptionResponse">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Apply endpoint policies and application handling to an ordinary error.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td class="fieldArgDesc">Error to report or translate.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Typed request or the adapter used before routing.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Optional endpoint-specific failure policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Response produced by ordinary failure handling.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__globalMiddleware">
-    
+
   </a>
   <a name="__globalMiddleware">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__globalMiddleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code></span>) -&gt; <code>Response | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L855">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__globalMiddleware" title="orionis.http.kernel.KernelHTTP.__globalMiddleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Execute global middleware and serve packaged default-page assets.</p>
 <p>Process request through middleware pipeline: proxies detection,
 security validation, and CORS negotiation. Framework assets remain
@@ -2553,166 +2553,166 @@ available during maintenance and after rate-limit rejections.</p>
 passes all middleware checks.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__handleException">
-    
+
   </a>
   <a name="__handleException">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__handleException</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">exc: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code>, </span><span class="rst-sig-param">request: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1188">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__handleException" title="orionis.http.kernel.KernelHTTP.__handleException">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Translate a caught exception into an HTTP response.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td class="fieldArgDesc">The exception raised during request processing.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Current request object (may be the raw transport adapter for
 pre-routing errors).</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">policy</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Appropriate HTTP response for the given exception type.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__handleWebSocket">
-    
+
   </a>
   <a name="__handleWebSocket">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__handleWebSocket</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">interface: <code>Interface</code>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">receive_or_protocol: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1771">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__handleWebSocket" title="orionis.http.kernel.KernelHTTP.__handleWebSocket">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Dispatch a bounded connection inside a dedicated lifetime scope.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">interface:</span><code><a href="orionis.http.enums.Interface.html" class="internal-link">orionis.http.enums.Interface</a></code></td><td class="fieldArgDesc">Server protocol identifier.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Handshake request metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">receive<wbr></wbr>_or<wbr></wbr>_protocol:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI receive callback or Granian WebsocketProtocol.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">send:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <em>optional</em></code></td><td class="fieldArgDesc">ASGI send callback, omitted for RSGI.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete connection handling and release acquired admission.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__init__">
-    
+
   </a>
   <a name="__init__">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">catch: <code>ICatch</code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L283">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__init__" title="orionis.http.kernel.KernelHTTP.__init__">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Initialize the HTTP kernel with application and failure handler.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">app:</span><code><a href="orionis.IApplication.html" class="internal-link">orionis.IApplication</a></code></td><td class="fieldArgDesc">Application instance providing configuration and DI container.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">catch:</span><code><a href="orionis.failure.contracts.ICatch.html" class="internal-link">orionis.failure.contracts.ICatch</a></code></td><td class="fieldArgDesc">Failure handler used to format unhandled exceptions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Initialize the HTTP kernel with application and failure handler.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__isExpectedFailure">
-    
+
   </a>
   <a name="__isExpectedFailure">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__isExpectedFailure</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">exc: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1230">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__isExpectedFailure" title="orionis.http.kernel.KernelHTTP.__isExpectedFailure">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Classify an error while observing failures of a custom classifier.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">exc:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td class="fieldArgDesc">Original error whose ownership must be preserved.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Optional endpoint-specific failure policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the original error is expected.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__preloadEndpointPolicy">
-    
+
   </a>
   <a name="__preloadEndpointPolicy">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__preloadEndpointPolicy</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">controller: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code>, </span><span class="rst-sig-param">route: <code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code>, </span><span class="rst-sig-param">policy_instances: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a>], <wbr></wbr><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a>]</code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L629">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__preloadEndpointPolicy" title="orionis.http.kernel.KernelHTTP.__preloadEndpointPolicy">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Bind one validated policy instance to a static HTTP endpoint.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">controller:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Controller declaring an optional HTTP protocol policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">route:</span><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link">orionis.http.routes.entities.compiled_route.CompiledRoute</a></code></td><td class="fieldArgDesc">Compiled route associated with the controller.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy<wbr></wbr>_instances:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a>], <a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a>]</code></td><td class="fieldArgDesc">Policy instances already constructed during this kernel boot.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The endpoint uses the shared policy instance for its policy type.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If a policy is not a policy class or the route is dynamic.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__preloadHandlers">
-    
+
   </a>
   <a name="__preloadHandlers">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__preloadHandlers</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L556">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__preloadHandlers" title="orionis.http.kernel.KernelHTTP.__preloadHandlers">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Import route handlers and prepare their dependency metadata at boot time.</p>
 <p>Populates two int-keyed dispatch tables using route object identity,
 eliminating per-request module imports, attribute lookups, and tuple
@@ -2723,30 +2723,30 @@ or creating controller instances. Custom descriptors remain lazy.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Import route handlers and prepare their dependency metadata at boot time.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__preloadMiddleware">
-    
+
   </a>
   <a name="__preloadMiddleware">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__preloadMiddleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L908">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__preloadMiddleware" title="orionis.http.kernel.KernelHTTP.__preloadMiddleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Pre-build middleware instances for all routes at boot time.</p>
 <p>Iterate every compiled route and eagerly resolve each middleware
 class through the container. Results are stored keyed by the
@@ -2754,30 +2754,30 @@ immutable stack tuple so identical stacks share the same instances.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Pre-build middleware instances for all routes at boot time.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__processRequest">
-    
+
   </a>
   <a name="__processRequest">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__processRequest</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">interface: <code>Interface</code>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">receive_or_protocol: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">request_context: <code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link" title="orionis.container.context.manager.ScopeManager">ScopeManager</a></code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1390">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__processRequest" title="orionis.http.kernel.KernelHTTP.__processRequest">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Build the HTTP response for this request.</p>
 <p>Runs global middleware, rate limiting, route resolution, and the
 handler pipeline. Debug dumps interrupt only this request with an
@@ -2785,84 +2785,84 @@ HTML response; ordinary errors are delegated to <tt class="rst-docutils rst-lite
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">interface:</span><code><a href="orionis.http.enums.Interface.html" class="internal-link">orionis.http.enums.Interface</a></code></td><td class="fieldArgDesc">Transport interface type used to construct the BodyStream.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Protocol adapter carrying request metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">receive<wbr></wbr>_or<wbr></wbr>_protocol:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI receive callable or RSGI HTTPProtocol instance.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request<wbr></wbr>_context:</span><code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link">orionis.container.context.manager.ScopeManager</a></code></td><td class="fieldArgDesc">Active DI request scope for per-request bindings.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">policy</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">The fully constructed HTTP response.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__processWebSocket">
-    
+
   </a>
   <a name="__processWebSocket">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__processWebSocket</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">socket: <code>WebSocket</code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1958">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__processWebSocket" title="orionis.http.kernel.KernelHTTP.__processWebSocket">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Validate a handshake and run its connection middleware and handler.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Handshake metadata for global guards and route matching.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">socket:</span><code><a href="orionis.http.WebSocket.html" class="internal-link">orionis.http.WebSocket</a></code></td><td class="fieldArgDesc">Connection already bound to the active application scope.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Reject the handshake or await the application connection lifetime.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If middleware returns a value instead of None.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__requestLayer">
-    
+
   </a>
   <a name="__requestLayer">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__requestLayer</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">resolved_route: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1025">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__requestLayer" title="orionis.http.kernel.KernelHTTP.__requestLayer">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Execute route-level middleware for the resolved route.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="orionis.http.Request.html" class="internal-link">orionis.http.Request</a></code></td><td class="fieldArgDesc">Incoming HTTP request.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_route:</span><code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link">orionis.http.routes.entities.resolved_route.ResolvedRoute</a></code></td><td class="fieldArgDesc">Resolved route with matched handler and path parameters.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">HTTP response produced by the pipeline or the handler.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__routeLayer">
-    
+
   </a>
   <a name="__routeLayer">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__routeLayer</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">resolved_route: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L929">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__routeLayer" title="orionis.http.kernel.KernelHTTP.__routeLayer">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Establish the web or API context before running route middleware.</p>
 <p>Web routes restore the session and enforce CSRF checks. API routes use
 their selected bearer guard. Public routes skip automatic identity setup.
@@ -2870,223 +2870,223 @@ Route middleware can require authentication for any of these profiles.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="orionis.http.Request.html" class="internal-link">orionis.http.Request</a></code></td><td class="fieldArgDesc">Incoming HTTP request.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_route:</span><code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link">orionis.http.routes.entities.resolved_route.ResolvedRoute</a></code></td><td class="fieldArgDesc">Resolved route metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">HTTP response produced by the middleware pipeline.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__routeResolve">
-    
+
   </a>
   <a name="__routeResolve">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__routeResolve</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">route_loader: <code><a href="orionis.http.routes.contracts.loader.IRouteLoader.html" class="internal-link" title="orionis.http.routes.contracts.loader.IRouteLoader">IRouteLoader</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L526">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__routeResolve" title="orionis.http.kernel.KernelHTTP.__routeResolve">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Initialize route resolver with loaded routes.</p>
 <p>Build a route resolver instance configured with routes loaded
 from the provided route loader and cache settings.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">route<wbr></wbr>_loader:</span><code><a href="orionis.http.routes.contracts.loader.IRouteLoader.html" class="internal-link">orionis.http.routes.contracts.loader.IRouteLoader</a></code></td><td class="fieldArgDesc">Route loader instance to discover and load routes.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Same compiled table for dispatch and the built-in API reference.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__rsgiResponse">
-    
+
   </a>
   <a name="__rsgiResponse">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__rsgiResponse</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.rsgi.RSGITransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.rsgi.RSGITransportAdapter">RSGITransportAdapter</a></code>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">protocol: <code>HTTPProtocol</code>, </span><span class="rst-sig-param">policy: <code><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L751">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__rsgiResponse" title="orionis.http.kernel.KernelHTTP.__rsgiResponse">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Send an RSGI HTTP response through the transport adapter.</p>
 <p>Apply CORS post-processing headers, log request details, and send
 the response back to the client via the RSGI protocol adapter.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.rsgi.RSGITransportAdapter.html" class="internal-link">orionis.http.adapters.request.rsgi.RSGITransportAdapter</a></code></td><td class="fieldArgDesc">RSGI transport adapter with HTTP scope and client connection.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">HTTP response object to send to client.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">protocol:</span><code><tt class="rst-docutils rst-literal">granian.rsgi.HTTPProtocol</tt></code></td><td class="fieldArgDesc">RSGI HTTP protocol version indicator.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">policy:</span><code>orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">policy</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Send an RSGI HTTP response through the transport adapter.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__runWebSocket">
-    
+
   </a>
   <a name="__runWebSocket">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__runWebSocket</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code>, </span><span class="rst-sig-param">socket: <code>WebSocket</code>, </span><span class="rst-sig-param">interface: <code>Interface</code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1837">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__runWebSocket" title="orionis.http.kernel.KernelHTTP.__runWebSocket">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Run an admitted connection and observe errors before transport cleanup.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code></td><td class="fieldArgDesc">Adapter used to resolve the connection endpoint.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">socket:</span><code><a href="orionis.http.WebSocket.html" class="internal-link" title="orionis.http.WebSocket">WebSocket</a></code></td><td class="fieldArgDesc">Admitted socket whose closure this boundary owns.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">interface:</span><code><a href="orionis.http.enums.Interface.html" class="internal-link" title="orionis.http.enums.Interface">Interface</a></code></td><td class="fieldArgDesc">Server protocol attached to failure metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Finish handling and attempt closure without replacing an escaping error.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__shutdownWebSockets">
-    
+
   </a>
   <a name="__shutdownWebSockets">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__shutdownWebSockets</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1936">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__shutdownWebSockets" title="orionis.http.kernel.KernelHTTP.__shutdownWebSockets">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Cancel connection lifetimes within the existing shutdown lifecycle.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Await cooperative cleanup for at most five seconds.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__validateRouteGuard">
-    
+
   </a>
   <a name="__validateRouteGuard">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateRouteGuard</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">route: <code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">default_jwt: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L382">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__validateRouteGuard" title="orionis.http.kernel.KernelHTTP.__validateRouteGuard">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Check that each HTTP identity resolver agrees with the route's guard.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">route:</span><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link">orionis.http.routes.entities.compiled_route.CompiledRoute</a></code></td><td class="fieldArgDesc">Compiled route with its middleware in execution order.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">default<wbr></wbr>_jwt:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether an unpinned resolver on a public route starts with JWT.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the route requires the JWT identity pipeline.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a resolver would switch the route into or out of JWT authentication.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__websocketOriginAllowed">
-    
+
   </a>
   <a name="__websocketOriginAllowed">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__websocketOriginAllowed</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">adapter: <code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link" title="orionis.http.adapters.request.contracts.transport.TransportAdapter">TransportAdapter</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1704">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__websocketOriginAllowed" title="orionis.http.kernel.KernelHTTP.__websocketOriginAllowed">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Check browser origins before allowing an application handshake.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">adapter:</span><code><a href="orionis.http.adapters.request.contracts.transport.TransportAdapter.html" class="internal-link">orionis.http.adapters.request.contracts.transport.TransportAdapter</a></code></td><td class="fieldArgDesc">Proxy-normalized handshake metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True for missing Origin, same origin, or an explicit allowed origin.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__webTerminal">
-    
+
   </a>
   <a name="__webTerminal">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__webTerminal</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">resolved_route: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code></span>) -&gt; <code>Response</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L989">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__webTerminal" title="orionis.http.kernel.KernelHTTP.__webTerminal">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="docstring functionBody">
-    
+
     <div><p>Run the route pipeline and translate validation failures for the web.</p>
 <p>Validation errors are caught here, inside the session middleware, so
 the resulting redirect still gets its flash bag persisted.</p>
 <table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">request:</span><code><a href="orionis.http.Request.html" class="internal-link">orionis.http.Request</a></code></td><td class="fieldArgDesc">Incoming HTTP request.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">resolved<wbr></wbr>_route:</span><code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link">orionis.http.routes.entities.resolved_route.ResolvedRoute</a></code></td><td class="fieldArgDesc">Resolved route metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">Handler response, or a redirect back carrying the errors.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.boot">
-    
+
   </a>
   <a name="boot">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">boot</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L424">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#boot" title="orionis.http.kernel.KernelHTTP.boot">
-      
-      
+
+
       ¶
     </a>
   </div>
@@ -3095,25 +3095,25 @@ the resulting redirect still gets its flash bag persisted.</p>
     <div><p>Prepare route dispatch, identity resolution, and transport adapters.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Initialize the worker once before it accepts requests.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.disconnectPaths">
-    
+
   </a>
   <a name="disconnectPaths">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">def</span>&#160;<span class="py-defname">disconnectPaths</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L331">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#disconnectPaths" title="orionis.http.kernel.KernelHTTP.disconnectPaths">
-      
-      
+
+
       ¶
     </a>
   </div>
@@ -3122,25 +3122,25 @@ the resulting redirect still gets its flash bag persisted.</p>
     <div><p>Expose compiled endpoint opt-ins to the application transport wrapper.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.handleASGI">
-    
+
   </a>
   <a name="handleASGI">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">handleASGI</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">scope: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">receive: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">send: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1594">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#handleASGI" title="orionis.http.kernel.KernelHTTP.handleASGI">
-      
-      
+
+
       ¶
     </a>
   </div>
@@ -3149,25 +3149,25 @@ the resulting redirect still gets its flash bag persisted.</p>
     <div><p>Handle an incoming ASGI HTTP request end-to-end.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">scope:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">ASGI connection scope dict with request metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">receive:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI receive callable for reading request body.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">send:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">ASGI send callable for writing response messages.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Handle an incoming ASGI HTTP request end-to-end.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.handleRSGI">
-    
+
   </a>
   <a name="handleRSGI">
-    
+
   </a>
   <div class="functionHeader">
-    
-    
+
+
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">handleRSGI</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">scope: <code>Scope</code>, </span><span class="rst-sig-param">protocol: <code>HTTPProtocol | WebsocketProtocol</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L1489">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#handleRSGI" title="orionis.http.kernel.KernelHTTP.handleRSGI">
-      
-      
+
+
       ¶
     </a>
   </div>
@@ -3176,931 +3176,931 @@ the resulting redirect still gets its flash bag persisted.</p>
     <div><p>Handle an incoming RSGI HTTP request end-to-end.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">scope:</span><code><tt class="rst-docutils rst-literal">granian.rsgi.Scope</tt></code></td><td class="fieldArgDesc">Granian RSGI scope with connection metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">protocol:</span><code><tt class="rst-docutils rst-literal">granian.rsgi.HTTPProtocol</tt></code></td><td class="fieldArgDesc">RSGI protocol object for writing the response.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>object | None</code></td><td class="fieldArgDesc">Result of sending the RSGI response, or None on error.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__slots__">
-    
+
   </a>
   <a name="__slots__">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L246">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__slots__" title="orionis.http.kernel.KernelHTTP.__slots__">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.http.contracts.kernel.IKernelHTTP.html#__slots__" class="internal-link">orionis.http.contracts.kernel.IKernelHTTP.__slots__</a></code></div>
     <div><p>Declare the instance attribute slots reserved by this class.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__api_guard">
-    
+
   </a>
   <a name="__api_guard">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__api_guard</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L366">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__api_guard" title="orionis.http.kernel.KernelHTTP.__api_guard">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Select the bearer guard for API routes that inherit the default.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__api_middleware">
-    
+
   </a>
   <a name="__api_middleware">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__api_middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L487">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__api_middleware" title="orionis.http.kernel.KernelHTTP.__api_middleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Resolve a personal access token for API routes using the token guard.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__app">
-    
+
   </a>
   <a name="__app">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__app</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L303">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__app" title="orionis.http.kernel.KernelHTTP.__app">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Application instance providing configuration and DI container.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__asgi_adapter">
-    
+
   </a>
   <a name="__asgi_adapter">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__asgi_adapter</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L495">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__asgi_adapter" title="orionis.http.kernel.KernelHTTP.__asgi_adapter">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Adapter translating ASGI request events into framework operations.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__body_limits">
-    
+
   </a>
   <a name="__body_limits">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__body_limits</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L311">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__body_limits" title="orionis.http.kernel.KernelHTTP.__body_limits">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Body limits produced by <tt class="rst-docutils rst-literal">HTTPBodyLimits</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__boot">
-    
+
   </a>
   <a name="__boot">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__boot</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L307">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__boot" title="orionis.http.kernel.KernelHTTP.__boot">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Boot flag used by <tt class="rst-docutils rst-literal">KernelHTTP</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__catch">
-    
+
   </a>
   <a name="__catch">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__catch</span>: <code>ICatch</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L309">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__catch" title="orionis.http.kernel.KernelHTTP.__catch">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Failure handler used to format unhandled exceptions.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__cls_dispatch">
-    
+
   </a>
   <a name="__cls_dispatch">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__cls_dispatch</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L622">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__cls_dispatch" title="orionis.http.kernel.KernelHTTP.__cls_dispatch">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Cls dispatch supplied through <tt class="rst-docutils rst-literal">cls_dispatch</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__cors">
-    
+
   </a>
   <a name="__cors">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__cors</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L724">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__cors" title="orionis.http.kernel.KernelHTTP.__cors">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Cors produced by <tt class="rst-docutils rst-literal">CORSMiddleware</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__default_responses">
-    
+
   </a>
   <a name="__default_responses">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__default_responses</span>: <code><a href="orionis.http.default.contracts.responses.IDefaultResponses.html" class="internal-link" title="orionis.http.default.contracts.responses.IDefaultResponses">IDefaultResponses</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L470">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__default_responses" title="orionis.http.kernel.KernelHTTP.__default_responses">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Build the default response factory for common HTTP error responses.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__endpoint_policies">
-    
+
   </a>
   <a name="__endpoint_policies">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__endpoint_policies</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy.html" class="internal-link" title="orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy">IHttpEndpointPolicy</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L328">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__endpoint_policies" title="orionis.http.kernel.KernelHTTP.__endpoint_policies">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Compiled policies associated with each dispatched endpoint.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__fallback">
-    
+
   </a>
   <a name="__fallback">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__fallback</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L508">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__fallback" title="orionis.http.kernel.KernelHTTP.__fallback">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Handler or route selected when no ordinary route matches.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__fn_dispatch">
-    
+
   </a>
   <a name="__fn_dispatch">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__fn_dispatch</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L620">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__fn_dispatch" title="orionis.http.kernel.KernelHTTP.__fn_dispatch">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Fn dispatch supplied through <tt class="rst-docutils rst-literal">fn_dispatch</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__health_path">
-    
+
   </a>
   <a name="__health_path">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__health_path</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L483">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__health_path" title="orionis.http.kernel.KernelHTTP.__health_path">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Health path produced by <tt class="rst-docutils rst-literal">self.__app.routeHealthCheck.rstrip</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__hub_dispatch">
-    
+
   </a>
   <a name="__hub_dispatch">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__hub_dispatch</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L626">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__hub_dispatch" title="orionis.http.kernel.KernelHTTP.__hub_dispatch">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Hub dispatch supplied through <tt class="rst-docutils rst-literal">hub_dispatch</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__jwt_middleware">
-    
+
   </a>
   <a name="__jwt_middleware">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__jwt_middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L376">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__jwt_middleware" title="orionis.http.kernel.KernelHTTP.__jwt_middleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Hold the identity middleware for routes that select JWT.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__middleware_cache">
-    
+
   </a>
   <a name="__middleware_cache">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__middleware_cache</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L326">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__middleware_cache" title="orionis.http.kernel.KernelHTTP.__middleware_cache">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Associate each route middleware stack with its instances.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__pages">
-    
+
   </a>
   <a name="__pages">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__pages</span>: <code><a href="orionis.inertia.runtime.PageRuntime.html" class="internal-link" title="orionis.inertia.runtime.PageRuntime">PageRuntime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L305">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__pages" title="orionis.http.kernel.KernelHTTP.__pages">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Optional page runtime used only for compiled web pages.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__printer_enabled">
-    
+
   </a>
   <a name="__printer_enabled">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__printer_enabled</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L503">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__printer_enabled" title="orionis.http.kernel.KernelHTTP.__printer_enabled">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Record whether requests should be timed and logged.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__proxies">
-    
+
   </a>
   <a name="__proxies">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__proxies</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L715">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__proxies" title="orionis.http.kernel.KernelHTTP.__proxies">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Proxies produced by <tt class="rst-docutils rst-literal">ProxiesMiddleware</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__rate_limit">
-    
+
   </a>
   <a name="__rate_limit">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__rate_limit</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L728">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__rate_limit" title="orionis.http.kernel.KernelHTTP.__rate_limit">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Rate limit produced by <tt class="rst-docutils rst-literal">RateLimitMiddleware</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">
-    
+
   </a>
   <a name="__rate_limit_enabled">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__rate_limit_enabled</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L739">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__rate_limit_enabled" title="orionis.http.kernel.KernelHTTP.__rate_limit_enabled">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Record whether rate limiting is active.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__request_printer">
-    
+
   </a>
   <a name="__request_printer">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__request_printer</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L499">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__request_printer" title="orionis.http.kernel.KernelHTTP.__request_printer">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Request logger; only active when the application runs in debug mode.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__request_slots">
-    
+
   </a>
   <a name="__request_slots">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__request_slots</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L313">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__request_slots" title="orionis.http.kernel.KernelHTTP.__request_slots">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Request slots obtained from <tt class="rst-docutils rst-literal">self.__body_limits.max_concurrent_requests</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__routes">
-    
+
   </a>
   <a name="__routes">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__routes</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L548">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__routes" title="orionis.http.kernel.KernelHTTP.__routes">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Build the resolver with compiled routes and a fixed hot-cache budget.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__rsgi_adapter">
-    
+
   </a>
   <a name="__rsgi_adapter">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__rsgi_adapter</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L493">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__rsgi_adapter" title="orionis.http.kernel.KernelHTTP.__rsgi_adapter">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Protocol-level response adapters for RSGI and ASGI transports.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__security">
-    
+
   </a>
   <a name="__security">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__security</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L719">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__security" title="orionis.http.kernel.KernelHTTP.__security">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Security produced by <tt class="rst-docutils rst-literal">SecurityMiddleware</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__under_maintenance">
-    
+
   </a>
   <a name="__under_maintenance">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__under_maintenance</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L733">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__under_maintenance" title="orionis.http.kernel.KernelHTTP.__under_maintenance">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Value supplied for <tt class="rst-docutils rst-literal">under_maintenance</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__view_dispatch">
-    
+
   </a>
   <a name="__view_dispatch">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__view_dispatch</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L624">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__view_dispatch" title="orionis.http.kernel.KernelHTTP.__view_dispatch">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>View dispatch supplied through <tt class="rst-docutils rst-literal">view_dispatch</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__web_middleware">
-    
+
   </a>
   <a name="__web_middleware">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__web_middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L456">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__web_middleware" title="orionis.http.kernel.KernelHTTP.__web_middleware">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Resolve web identities only after session restoration and CSRF checks.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__websocket_config">
-    
+
   </a>
   <a name="__websocket_config">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__websocket_config</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L317">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__websocket_config" title="orionis.http.kernel.KernelHTTP.__websocket_config">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Websocket config produced by <tt class="rst-docutils rst-literal">HTTPWebSocket</tt>.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__websocket_slots">
-    
+
   </a>
   <a name="__websocket_slots">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__websocket_slots</span> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L319">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__websocket_slots" title="orionis.http.kernel.KernelHTTP.__websocket_slots">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Synchronization primitive controlling access to websocket slots.</p></div>
-    
+
   </div>
 </div><div class="baseinstancevariable">
-  
-  
+
+
   <a name="orionis.http.kernel.KernelHTTP.__websocket_tasks">
-    
+
   </a>
   <a name="__websocket_tasks">
-    
+
   </a>
   <div class="functionHeader">
-    
+
     <span class="py-defname">__websocket_tasks</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a>]</code> =
     <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/kernel.py#L323">
-      
+
       (source)
     </a>
     <a class="headerLink" href="#__websocket_tasks" title="orionis.http.kernel.KernelHTTP.__websocket_tasks">
-      
-      
+
+
       ¶
     </a>
   </div>
   <div class="functionBody">
-    
+
     <div><p>Websocket tasks produced by <tt class="rst-docutils rst-literal">set</tt>.</p></div>
-    
+
   </div>
 </div>
         </div>
-      
+
       </main>
     </div>
 
     <footer class="orionis-footer">
-  
+
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
@@ -4116,7 +4116,7 @@ the resulting redirect still gets its flash bag persisted.</p>
   <script src="searchlib.js" type="text/javascript"></script>
   <script src="search.js" type="text/javascript"></script>
 </footer>
-  
+
     <script src="pydoctor.js" type="text/javascript"></script>
 
   </body>

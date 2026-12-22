@@ -13,6 +13,34 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 
+class TestTemplateWhitespace(unittest.TestCase):
+    """Check cleanup of generated markup independently of the parser."""
+
+    def testTrimKeepsExamplesAndAssetsIntact(self) -> None:
+        """Keep code, embedded assets, prose and line endings unchanged."""
+        from tools.pydoctor.build import _trim_template_whitespace
+
+        literal = (
+            b"<PRE><code>value  \n   \n</code>  \n</PRE>\n"
+            b"<textarea>a  \n\t\n</textarea>\n"
+            b"<script>const example = `x  \n   \n`</script>\n"
+            b"<style>p {  \n    \n}</style>\n"
+            b"<p>Prose  \n</p>\n<code>example  \n</code>"
+        )
+        with TemporaryDirectory() as tmp:
+            page = Path(tmp) / "index.html"
+            asset = Path(tmp) / "main.js"
+            page.write_bytes(b"  <div> \r\n \t \n" + literal + b"  \n</div> ")
+            asset.write_bytes(b"const x = 1;  \n")
+            files = {page, asset}
+            _trim_template_whitespace(files)
+            expected = b"  <div>\r\n\n" + literal + b"\n</div>"
+            self.assertEqual(page.read_bytes(), expected)
+            self.assertEqual(asset.read_bytes(), b"const x = 1;  \n")
+            _trim_template_whitespace(files)
+            self.assertEqual(page.read_bytes(), expected)
+
+
 @unittest.skipUnless(find_spec("pydoctor"), "Install the docs dependency group")
 class TestDocumentationSystem(unittest.TestCase):
     """Exercise real pydoctor parsing and documentation-coverage diagnostics."""

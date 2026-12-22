@@ -2,6 +2,10 @@
 
 The suite compares five configurations on the same machine using `GET /`.
 Each returns `200 OK` with the exact text `Hello World` (11 bytes).
+The [Orionis handler](apps/routes/web.py) uses a public API route and creates
+a fresh `PlainTextResponse` from the fixed bytes on every request. This
+measures routing and HTTP response handling without session or authentication
+middleware. The same handler serves ASGI and RSGI.
 
 ## Servers
 

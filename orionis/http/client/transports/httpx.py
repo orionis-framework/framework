@@ -27,6 +27,19 @@ if TYPE_CHECKING:
     from orionis.http.client.request import PreparedRequest
 
 
+def load_stack() -> ModuleType:
+    """Import the HTTP stack without opening a pool or reading certificates.
+
+    Returns
+    -------
+    types.ModuleType
+        HTTPX module with its HTTP/1.1 transport dependency available.
+    """
+    http = import_module("httpx")
+    import_module("httpcore")
+    return http
+
+
 def _dependencies() -> tuple[ModuleType, ssl.SSLContext]:
     """
     Load the HTTP stack and verified trust store outside the event loop.
@@ -36,8 +49,7 @@ def _dependencies() -> tuple[ModuleType, ssl.SSLContext]:
     tuple[ModuleType, ssl.SSLContext]
         HTTPX module and verified SSL context.
     """
-    http = import_module("httpx")
-    import_module("httpcore")
+    http = load_stack()
     return http, http.create_ssl_context(verify=True, trust_env=False)
 
 

@@ -31,6 +31,15 @@ class IHttpManager(PendingRequest, ABC):
     Keep the request builder's inherited slot layout.
     """
 
+    async def preload(self) -> None:
+        """Prepare optional transport imports before a time-sensitive request.
+
+        Returns
+        -------
+        None
+            Leave managers without lazy imports unchanged.
+        """
+
     @abstractmethod
     def client(self, name: str) -> PendingRequest:
         """

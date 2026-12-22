@@ -4,9 +4,13 @@
 
 import json
 from html.parser import HTMLParser
-from unittest import TestCase
+from unittest import IsolatedAsyncioTestCase, TestCase
+from unittest.mock import Mock
+from jinja2 import Environment
 from orionis.inertia.assets import Assets
 from orionis.inertia.document import RenderedPage, render_document
+from orionis.inertia.root import RootView
+from orionis.view.contracts.engine import IViewEngine
 
 
 class _DOM(HTMLParser):
@@ -111,3 +115,128 @@ class TestDocument(TestCase):
             render_document(b"{}", self.assets, root_id='" onload="x')
         with self.assertRaises(ValueError):
             render_document(b"{}", self.assets, nonce='" onload="x')
+
+
+class TestRootView(IsolatedAsyncioTestCase):
+    """Exercise the boundary between a trusted view and serialized page data."""
+
+    head = "{{ inertia_head }}"
+    app = "{{ inertia_app }}"
+
+    def _view(self, head: str, body: str) -> RootView:
+        """Bind an autoescaped in-memory template to the view contract.
+
+        Parameters
+        ----------
+        head : str
+            Template markup in the document head.
+        body : str
+            Template markup in the document body.
+
+        Returns
+        -------
+        RootView
+            Renderer with a non-default mount identifier.
+        """
+        template = Environment(autoescape=True).from_string(
+            f'<html lang="es"><head>{head}</head><body>{body}</body></html>',
+        )
+        engine = Mock(spec=IViewEngine)
+        engine.render.side_effect = lambda _name, context: template.render(context)
+        return RootView(engine, "app", "portal")
+
+    async def testRequireDistinctSlotsInTheirOwnSections(self) -> None:
+        """Reject missing, repeated, misplaced and inert insertion points.
+
+        Returns
+        -------
+        None
+            Require exactly one usable slot per section.
+        """
+        for head, body in (
+            ("", self.app),
+            (self.head, ""),
+            (self.head * 2, self.app),
+            (self.head, self.app * 2),
+            (self.app, self.head),
+            ("", self.head + self.app),
+            (self.head + self.app, ""),
+            (f'<meta name="test" content="{self.head}">', self.app),
+            (self.head, f"<script>{self.app}</script>"),
+            (self.head, f"<template><div>{self.app}</div></template>"),
+            (self.head, f"<noscript>{self.app}</noscript>"),
+            (self.head, f'<main title="{self.app}">{self.app}</main>'),
+        ):
+            with self.subTest(head=head, body=body), self.assertRaises(ValueError):
+                await self._view(head, body).render()
+
+    async def testReserveMountAndPageScript(self) -> None:
+        """Reject manual copies of the configured mount or page data.
+
+        Returns
+        -------
+        None
+            Recognize alternate HTML spellings before inserting the page.
+        """
+        for extra in (
+            "<MAIN ID=portal></MAIN>",
+            '<div id="&#112;ortal"></div>',
+            '<script DATA-PAGE="portal" type="application/json">{}</script>',
+        ):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                await self._view(self.head, extra + self.app).render()
+
+    async def testKeepMarkerTextInPageData(self) -> None:
+        """Keep marker-like values inert and preserve the original JSON.
+
+        Returns
+        -------
+        None
+            Confirm that only template slots participate in document assembly.
+        """
+        wrapper = await self._view(
+            self.head,
+            f"<noscript>Enable JavaScript</noscript><template></template>{self.app}",
+        ).render()
+        page = {
+            "props": {
+                "head": "<!--orionis:inertia-head-->",
+                "body": "<!--orionis:inertia-app-->",
+                "template": self.head + self.app,
+            },
+        }
+        html = render_document(
+            json.dumps(page).encode(), TestDocument.assets,
+            root_id="portal", wrapper=wrapper, nonce="test123",
+        )
+        self.assertNotIn(b"<!--orionis:", html)
+        parser = _DOM()
+        parser.feed(html.decode())
+        scripts = [attrs for tag, attrs in parser.elements if tag == "script"]
+        self.assertEqual([item["nonce"] for item in scripts], ["test123", "test123"])
+        self.assertEqual(scripts[-1]["data-page"], "portal")
+        self.assertEqual(json.loads(parser.text[-1]), page)
+
+    async def testPreserveHydratedBodyInCustomView(self) -> None:
+        """Place SSR metadata and hydrated content in separate view slots.
+
+        Returns
+        -------
+        None
+            Preserve the renderer's data script and apply the nonce to managed code.
+        """
+        wrapper = await self._view(self.head, f"<main>{self.app}</main>").render()
+        ssr = RenderedPage(
+            "<title>Reports</title>",
+            '<script type="application/json" data-page="portal">{}</script>'
+            '<div id="portal">Reports</div>',
+        )
+        html = render_document(
+            b"{}", TestDocument.assets, root_id="portal", wrapper=wrapper,
+            ssr=ssr, clean_visit=True, nonce="test123",
+        )
+        head, body = html.split(b"</head>")
+        self.assertIn(ssr.head.encode(), head)
+        self.assertLess(head.index(b"replaceState"), head.index(b"app.js"))
+        self.assertEqual(head.count(b'nonce="test123"'), 2)
+        self.assertEqual(body, f"<body><main>{ssr.body}</main></body></html>".encode())

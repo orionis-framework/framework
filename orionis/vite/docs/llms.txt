@@ -1,0 +1,35 @@
+# Orionis Vite
+
+> Orionis 1.19 supplies the Python services and the Jinja global. The npm
+> package `@orionis-framework/vite-plugin` configures Vite. Remove the legacy
+> `orionis-vite` dependency and any manual `ViteServiceProvider` registration.
+
+## Choose the integration
+
+- For Jinja, configure the default npm export. The plugin asks
+  `python reactor vite:paths --json` for the public disk, URL and build paths.
+  A working Python application is required when configuring Vite.
+- Use `uv run orionis serve --hot` for local Vite HMR in trusted Jinja or Inertia projects with development and debug enabled. Save `APP_HOST`, `APP_PORT` and `VITE_PORT` in `.env` or override them with `--host`, `--port` and `--vite-port`. Only `--hot` reads `VITE_PORT`. With no Vite port set, Orionis searches from 5173. Open the application URL printed by Orionis. Press Ctrl+C to stop both servers.
+- The Orionis HTTP Server panel shows the actual Vite URL under Vite HMR. In hot mode, editing frontend assets or templates in `view.paths` keeps the HTTP worker running. Watched backend edits still restart it unless `--no-reload` is set.
+- Use `{{ vite('resources/js/app.js') }}` for an entry, `vite.asset(path)`
+  for an emitted file and `vite.react_refresh()` before React scripts.
+  `vite()` requires one available entry. `vite([])` emits nothing.
+- Import `Vite`, `ViteConfig`, `ViteError` and `VitePaths` from `orionis.vite`.
+  Await `tags`, `asset`, `version` and `reactRefresh` on the request-scoped
+  `Vite` service. Never share a resolved instance across requests.
+- Set Jinja paths in `config/vite.py` or with `app.withConfigVite(...)`
+  before application creation. Keep `storage/framework/vite.hot` private.
+  Only development with debug enabled allows fresh markers. With no override,
+  Orionis accepts loopback origins. Pin an exact trusted proxy origin with
+  `ORIONIS_VITE_DEV_ORIGIN` in development only.
+- Native Inertia uses the `/inertia` npm export, its own settings, and the
+  Inertia root view. Keep its browser build and optional SSR renderer separate.
+  Select one integration per Vite project.
+
+## Guides
+
+- [Jinja assets and native Inertia](en/README.md)
+- [Recursos de Jinja e Inertia nativo](es/README.md)
+- [View rendering](../../view/docs/llms.txt)
+- [Inertia](../../inertia/docs/llms.txt)
+- [Application configuration](../../foundation/docs/llms.txt)

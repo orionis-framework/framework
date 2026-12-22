@@ -478,6 +478,19 @@ class PathsOptions(TypedDict, total=False):
     """Application tests directory. Defaults to ``tests``."""
 
 
+class ViteOptions(TypedDict, total=False):
+    """Configure Vite assets and development settings before startup."""
+
+    build_directory: str
+    """Locate compiled template assets under the public disk."""
+    hot_file: str
+    """Locate the private Vite development marker inside the application."""
+    manifest_filename: str
+    """Locate the manifest within the build directory."""
+    dev_origin: str | None
+    """Allow an explicit HTTP(S) development origin for Jinja assets."""
+
+
 class InertiaOptions(TypedDict, total=False):
     """Configure page rendering independently of route activation."""
 
@@ -489,6 +502,8 @@ class InertiaOptions(TypedDict, total=False):
     """Optional loopback development server origin."""
     root_id: str
     """Shared browser and server mount identifier."""
+    root_view: str | None
+    """Optional root view for the first HTML response."""
     version: str | None
     """Explicit release identifier overriding the asset digest."""
     shared: str | None
@@ -511,6 +526,10 @@ class InertiaOptions(TypedDict, total=False):
     """Maximum byte length of the authorized JSON page."""
     transfer_ttl: int
     """Lifetime in seconds of a one-use redirect transfer."""
+    client_path: str
+    """Project-relative directory containing the client sources."""
+    auto_build: bool
+    """Enable automatic client preparation during local development."""
 
 
 class RoutingPaths(TypedDict, total=False):

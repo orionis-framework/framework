@@ -29,6 +29,9 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertEqual(values, Configuration().inertia.toDict())
         self.assertEqual(values["external_origins"], ())
         self.assertIsNone(values["dev_origin"])
+        self.assertIsNone(values["root_view"])
+        self.assertEqual(values["client_path"], ".")
+        self.assertTrue(values["auto_build"])
         self.assertIsNone(values["ssr_url"])
         self.assertFalse(values["devtools"])
         self.assertFalse(values["live"])
@@ -47,6 +50,7 @@ class TestInertiaConfig(ConfigurationTestCase):
             "manifest": "build/client/manifest.json",
             "dev_origin": "http://127.0.0.1:5173",
             "root_id": "example",
+            "root_view": "layouts.app",
             "version": "release-5",
             "shared": "app.pages.Shared",
             "encrypt_history": True,
@@ -58,6 +62,8 @@ class TestInertiaConfig(ConfigurationTestCase):
             "devtools": True,
             "max_page_bytes": 2048,
             "transfer_ttl": 45,
+            "client_path": "client",
+            "auto_build": False,
         }
         self.assertEqual(set(expected), {f.name for f in fields(InertiaConfig)})
         self.environment.values.update(
@@ -79,6 +85,8 @@ class TestInertiaConfig(ConfigurationTestCase):
         """
         for values in (
             {"root_id": "unsafe id"},
+            {"root_view": ""},
+            {"root_view": False},
             {"ssr_required": True},
             {"max_page_bytes": 0},
             {"transfer_ttl": -1},

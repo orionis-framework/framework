@@ -15,6 +15,11 @@ from orionis.console.commands.db.seed import DbSeedCommand
 from orionis.console.commands.db.show import DbShowCommand
 from orionis.console.commands.db.table import DbTableCommand
 from orionis.console.commands.db.wipe import DbWipeCommand
+from orionis.console.commands.inertia.ssr import (
+    InertiaStartSsrCommand,
+    InertiaStatusCommand,
+    InertiaStopSsrCommand,
+)
 from orionis.console.commands.make.console import MakeConsoleCommand
 from orionis.console.commands.make.console_listener import MakeConsoleListener
 from orionis.console.commands.make.contract import MakeContract
@@ -75,6 +80,7 @@ from orionis.console.commands.support.optimize import OptimizeCommand
 from orionis.console.commands.support.optimize_clear import OptimizeClearCommand
 from orionis.console.commands.support.up import UpCommand
 from orionis.console.commands.test.test import TestCommand
+from orionis.console.commands.vite import VitePathsCommand
 
 
 def get_core_commands_mapping() -> tuple[type, ...]:
@@ -109,6 +115,9 @@ def get_core_commands_mapping() -> tuple[type, ...]:
         ClearTestingCommand,
         HelpCommand,
         InstallCommand,
+        InertiaStartSsrCommand,
+        InertiaStatusCommand,
+        InertiaStopSsrCommand,
         MakeConsoleCommand,
         MakeFacade,
         MakeProvider,
@@ -159,6 +168,7 @@ def get_core_commands_mapping() -> tuple[type, ...]:
         RouteListCommand,
         TestCommand,
         VersionCommand,
+        VitePathsCommand,
         ServerCommand,
     )
 

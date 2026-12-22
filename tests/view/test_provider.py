@@ -48,6 +48,7 @@ _EXPECTED_GLOBALS: frozenset[str] = frozenset(
         "today",
         "trans",
         "url",
+        "vite",
     },
 )
 

@@ -90,6 +90,7 @@ withConfigMcp(**mcp_config: Unpack[options.McpOptions]) -> Self
 withConfigCache(**cache_config: Unpack[options.CacheOptions]) -> Self
 withConfigHttp(**http_config: Unpack[options.HttpOptions]) -> Self
 withConfigHttpClient(**http_client_config: Unpack[options.HttpClientOptions]) -> Self
+withConfigVite(**vite_config: Unpack[options.ViteOptions]) -> Self
 withConfigInertia(**inertia_config: Unpack[options.InertiaOptions]) -> Self
 withConfigOpenAPI(**openapi_config: Unpack[options.OpenAPIOptions]) -> Self
 withConfigDatabase(**database_config: Unpack[options.DatabaseOptions]) -> Self

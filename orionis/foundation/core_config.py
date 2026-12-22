@@ -104,6 +104,11 @@ _CONFIG_ENTITIES: tuple[tuple[str, str, str], ...] = (
         "orionis.foundation.config.view.entities.view",
         "View",
     ),
+    (
+        "vite",
+        "orionis.foundation.config.vite.entities.vite",
+        "ViteConfig",
+    ),
 )
 """
 Map built-in section names to their lazily imported configuration entities.

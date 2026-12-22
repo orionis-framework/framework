@@ -100,6 +100,27 @@ class Protocol:
     response_bytes = responseBytes
     response_empty = responseEmpty
 
+    def responseFile(self, status: int, headers: list, path: str) -> None:
+        """Collect the bytes streamed by Granian for an RSGI file response.
+
+        Parameters
+        ----------
+        status : int
+            HTTP status.
+        headers : list
+            Header pairs.
+        path : str
+            Server-selected file path.
+
+        Returns
+        -------
+        None
+            Save a complete response for the test client.
+        """
+        self.result = status, headers, Path(path).read_bytes()
+
+    response_file = responseFile
+
     async def __aiter__(self) -> AsyncIterator[bytes]:
         """Yield a complete request body once for nonempty submissions.
 
@@ -297,7 +318,8 @@ def client(app: Application, cookies: SimpleCookie) -> Call:
                 receive,
                 send,
             )
-            status, body = messages[0]["status"], messages[-1]["body"]
+            status = messages[0]["status"]
+            body = b"".join(message.get("body", b"") for message in messages)
             pairs = [(k.decode(), v.decode()) for k, v in messages[0]["headers"]]
         for k, v in pairs:
             if k.lower() == "set-cookie":
@@ -359,12 +381,16 @@ async def run(mode: str) -> None:
     """
     app = Application(base_path=Path.cwd())
     app.compile(path="cache")
-    app.withConfigApp(env="testing", debug=mode == "devtools")
+    environment = {"assets": "development", "production": "production"}
+    app.withConfigApp(
+        env=environment.get(mode, "testing"),
+        debug=mode in {"devtools", "assets"},
+    )
     deployment = mode in {"stage", "upgrade", "rollback"}
     app.withConfigSession(driver="file" if deployment else "memory")
     app.withConfigAuth(session={"redirect_to": "/reports"})
     enabled = mode != "off"
-    mixed = mode in {"dispatch-asgi", "dispatch-rsgi"}
+    mixed = mode in {"dispatch-asgi", "dispatch-rsgi", "assets", "production"}
     app.withRouting(
         api="api.py", web="web.py" if mixed else None,
         inertia="pages.py" if enabled else None,
@@ -388,6 +414,9 @@ async def run(mode: str) -> None:
         "x-requested-with": "XMLHttpRequest",
     }
     try:
+        if mode in environment:
+            await browser_assets(call, local=mode == "assets")
+            return
         if mode == "devtools":
             await diagnostics(call, cookies)
             return
@@ -407,12 +436,58 @@ async def run(mode: str) -> None:
             assert "orionis.inertia" not in sys.modules
             assert (await call("/reports"))[0] == 404
             return
-        await representations(call, cookies, visit)
+        custom = mode == "root-view"
+        assert app.config("inertia.root_view") == ("app" if custom else None)
+        await representations(call, cookies, visit, custom=custom)
         await validation(call, cookies, visit)
         await deliveries(call, cookies, visit)
         await authentication(call, cookies, visit)
     finally:
         await app.aclose()
+
+
+async def browser_assets(call: Call, *, local: bool) -> None:
+    """Request declared and private browser assets through each transport.
+
+    Parameters
+    ----------
+    call : Call
+        Isolated HTTP client.
+    local : bool
+        Whether local asset delivery should be active.
+
+    Returns
+    -------
+    None
+        Check static responses and the application route priority.
+    """
+    prefix = "/build/assets/"
+    for rsgi in (False, True):
+        url = prefix + "app.js"
+        status, headers, body = await call(url, rsgi=rsgi)
+        if not local:
+            assert status == 404, (status, body[:100])
+            continue
+        assert status == 200 and body == b"browser", (status, body[:100])
+        assert headers["content-type"].startswith("text/javascript")
+        assert headers["x-content-type-options"] == "nosniff"
+        assert "set-cookie" not in headers
+        conditional = {"if-none-match": headers["etag"]}
+        status, _, body = await call(url, header=conditional, rsgi=rsgi)
+        assert status == 304 and not body
+        status, headers, body = await call(url, method="HEAD", rsgi=rsgi)
+        assert status == 200 and not body and headers["content-length"] == "7"
+        assert (await call(url, method="POST", rsgi=rsgi))[0] == 405
+        for name, mime in (
+            ("app.css", "text/css"), ("icons/a.png", "image/png"),
+            ("font.woff2", "font/woff2"),
+        ):
+            status, headers, _ = await call(prefix + name, rsgi=rsgi)
+            assert status == 200 and headers["content-type"].startswith(mime)
+        for name in ("app.js.map", "unlisted.js", "../.vite/manifest.json"):
+            assert (await call(prefix + name, rsgi=rsgi))[0] == 404
+        _, _, custom = await call(prefix + "custom.js", rsgi=rsgi)
+        assert json.loads(custom) == {"web": True}
 
 
 async def diagnostics(call: Call, cookies: SimpleCookie) -> None:
@@ -445,8 +520,40 @@ async def diagnostics(call: Call, cookies: SimpleCookie) -> None:
     assert (await call(detail, header=host))[0] == 404
 
 
+def document_page(body: bytes, *, custom: bool) -> dict:
+    """Read a single page from its expected document layout.
+
+    Parameters
+    ----------
+    body : bytes
+        HTML delivered by the application.
+    custom : bool
+        Whether the inherited Jinja view is enabled.
+
+    Returns
+    -------
+    dict
+        Decoded page data from the application mount.
+    """
+    head, content = body.split(b"</head>")
+    assert b"<head>" in head and b"<body>" in content
+    for asset in (b"/build/assets/app.js", b"/build/assets/app.css"):
+        assert head.count(asset) == 1 and asset not in content
+    for marker in (b'data-page="app"', b'<div id="app">'):
+        assert marker not in head and content.count(marker) == 1
+    title = b"<title>Reports &lt;Q1&gt; &amp; Q2</title>"
+    if custom:
+        assert title in head and b"<body><main>" in content
+    else:
+        assert b"<title>" not in head and b"<main>" not in content
+    assert b"</ScRiPt>" not in body and b"private-denial-details" not in body
+    return json.loads(
+        re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", content).group(1),
+    )
+
+
 async def representations(
-    call: Call, cookies: SimpleCookie, visit: dict[str, str],
+    call: Call, cookies: SimpleCookie, visit: dict[str, str], *, custom: bool,
 ) -> None:
     """Verify document and JSON equivalence and version handling on both interfaces.
 
@@ -458,31 +565,34 @@ async def representations(
         Cookies shared by successive visits.
     visit : dict[str, str]
         Headers for a versioned page request.
+    custom : bool
+        Whether the application opted into an inherited Jinja root view.
 
     Returns
     -------
     None
         Compare the initial document, partial data and version responses.
     """
-    status, headers, body = await call("/reports?q=acta")
-    assert status == 200, (status, body[:200])
-    assert "x-inertia" not in headers and "x-inertia" in headers["vary"].lower()
-    assert "XSRF-TOKEN" in cookies, headers
-    assert b"</ScRiPt>" not in body
-    initial = json.loads(
-        re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", body).group(1),
-    )
-    assert initial["props"]["q"] == "acta"
-    assert "late" not in initial["props"]
-    assert initial["deferredProps"] == {"default": ["late"]}
     for rsgi in (False, True):
-        status, headers, body = await call("/reports?q=acta", header=visit, rsgi=rsgi)
-        assert status == 200 and headers["x-inertia"] == "true", (
-            status,
-            headers,
-            body[:130],
-        )
-        assert json.loads(body) == initial
+        for path, expected in (("/reports?q=acta", 200), ("/denied", 403)):
+            status, headers, body = await call(path, rsgi=rsgi)
+            assert status == expected, (status, body[:200])
+            assert headers["content-type"].startswith("text/html")
+            assert "x-inertia" not in headers and "x-inertia" in headers["vary"].lower()
+            assert "XSRF-TOKEN" in cookies, headers
+            initial = document_page(body, custom=custom)
+            if expected == 200:
+                assert initial["props"]["q"] == "acta"
+                assert initial["props"]["safe"] == "</ScRiPt>"
+                assert "late" not in initial["props"]
+                assert initial["deferredProps"] == {"default": ["late"]}
+            else:
+                assert initial["component"] == "Error"
+                assert initial["props"]["status"] == expected
+            status, headers, body = await call(path, header=visit, rsgi=rsgi)
+            assert status == expected and headers["x-inertia"] == "true"
+            assert headers["content-type"].startswith("application/json")
+            assert json.loads(body) == initial
         status, headers, body = await call(
             "/reports", header={"x-inertia": "true"}, rsgi=rsgi,
         )

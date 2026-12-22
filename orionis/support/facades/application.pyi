@@ -496,6 +496,42 @@ class Application(Facade):
         """
 
     @classmethod
+    def withConfigVite(
+        cls,
+        **vite_config: Unpack[options.ViteOptions],
+    ) -> Awaitable[IApplication]:
+        """Set Vite defaults before discovering the application configuration.
+
+        Parameters
+        ----------
+        **vite_config : options.ViteOptions
+            Browser build paths, private marker and optional development origin.
+
+        Returns
+        -------
+        Awaitable[IApplication]
+            The application with the supplied bootstrap settings.
+        """
+
+    @classmethod
+    def withConfigInertia(
+        cls,
+        **inertia_config: Unpack[options.InertiaOptions],
+    ) -> Awaitable[IApplication]:
+        """Set page options independently of Inertia route registration.
+
+        Parameters
+        ----------
+        **inertia_config : options.InertiaOptions
+            Browser assets, version, rendering and optional page services.
+
+        Returns
+        -------
+        Awaitable[IApplication]
+            The application with the supplied bootstrap settings.
+        """
+
+    @classmethod
     def withConfigOpenAPI(
         cls,
         **openapi_config: Unpack[options.OpenAPIOptions],

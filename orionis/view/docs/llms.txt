@@ -54,6 +54,7 @@ async def summary(title: str):
 
 ## Documentation map
 
+- [Vite](../../vite/docs/llms.txt) covers the built-in `vite` global, asset URLs and development servers.
 - [Rendering templates](en/rendering-templates.md): facade, factory, text-only rendering, forms and response chaining.
 - [Template language](en/template-language.md): layouts, helpers, escaping and missing request/session behavior.
 - [Configuration and extensions](en/configuration-and-extensions.md): settings, precedence, warmup and extension registration.

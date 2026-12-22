@@ -34,6 +34,9 @@ async def submit(payload: Input, inertia: Inertia) -> Response:
 async def show(item: int, inertia: Inertia) -> Response:
     return await inertia.render("Item", {"id":item})
 
+async def denied() -> Response:
+    return Response("private-denial-details", status_code=403)
+
 async def transition(inertia: Inertia) -> Response:
     return (inertia.withErrors({"email":"invalid"},bag="profile")
         .withErrors({"name":"required"},bag="company")
@@ -75,6 +78,7 @@ Route.post("/logout",logout).middleware(AuthenticateSessionMiddleware)
 Route.post("/transition",transition)
 Route.post("/send",send)
 Route.get("/revoke",invalidate)
+Route.get("/denied",denied)
 Route.get("/reports",index)
 Route.post("/reports",submit).pageForm(back="/reports",precognition=True)
 Route.get("/reports/{item:int}",show)
@@ -94,11 +98,41 @@ async def web() -> dict:
     return {"web": True}
 
 Route.get("/web", web)
+Route.get("/build/assets/custom.js", web)
 """
+_LAYOUT = """<!doctype html><html lang="es">
+<head><title>{{ title }}</title>{% block assets %}{% endblock %}</head>
+<body><main>{% block content %}{% endblock %}</main></body>
+</html>"""
+_ROOT_VIEW = """{% extends "layout.html" %}
+{% set title = "Reports <Q1> & Q2" %}
+{% block assets %}{{ inertia_head }}{% endblock %}
+{% block content %}{{ inertia_app }}{% endblock %}"""
 
 
 class PageIntegrationTests(unittest.TestCase):
     """Boot a real application without configuring any real backend."""
+
+    def testOptionalRootView(self) -> None:
+        """Render inherited Jinja markup only on document requests.
+
+        Returns
+        -------
+        None
+            Verify success and error responses through ASGI and RSGI.
+        """
+        self._exercise(("root-view",))
+
+    def testLocalClientAssets(self) -> None:
+        """Exercise development assets over ASGI and RSGI.
+
+        Returns
+        -------
+        None
+            Check cache validation, custom routes and production isolation.
+        """
+        self._exercise(("assets",))
+        self._exercise(("production",))
 
     def testColdWarmAndDisabled(self) -> None:
         """Verify the same journey on both sides of persistent route snapshots.
@@ -155,15 +189,20 @@ class PageIntegrationTests(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            if "cold" in modes:
+            if "cold" in modes or "root-view" in modes:
                 config = root / "config"
                 config.mkdir()
                 template = Path(__file__).resolve().parents[2] / "config" / "inertia.py"
                 (config / "inertia.py").write_bytes(template.read_bytes())
-                (root / ".env").write_text(
-                    'INERTIA_VERSION="b17"\nINERTIA_TRANSFER_TTL=180\n',
-                    encoding="utf8",
-                )
+                # A matching file alone must not opt the default document into Jinja.
+                views = root / "resources/views"
+                views.mkdir(parents=True)
+                (views / "layout.html").write_text(_LAYOUT, encoding="utf8")
+                (views / "app.html").write_text(_ROOT_VIEW, encoding="utf8")
+                settings = 'INERTIA_VERSION="b17"\nINERTIA_TRANSFER_TTL=180\n'
+                if "root-view" in modes:
+                    settings += 'INERTIA_ROOT_VIEW="app"\n'
+                (root / ".env").write_text(settings, encoding="utf8")
             (root / "pages.py").write_text(_PAGES, encoding="utf8")
             (root / "api.py").write_text(_API, encoding="utf8")
             (root / "web.py").write_text(_WEB, encoding="utf8")
@@ -175,6 +214,9 @@ class PageIntegrationTests(unittest.TestCase):
                         "resources/js/app.ts": {
                             "file": "assets/app.js",
                             "isEntry": True,
+                            "css": ["assets/app.css"],
+                            "assets": ["assets/icons/a.png", "assets/font.woff2",
+                                       "assets/app.js.map", "assets/custom.js"],
                         },
                     },
                 ),
@@ -182,7 +224,12 @@ class PageIntegrationTests(unittest.TestCase):
             )
             assets = root / "public/build/assets"
             assets.mkdir()
-            (assets / "app.js").write_text("", encoding="utf8")
+            (assets / "icons").mkdir()
+            for name in (
+                "app.js", "app.css", "icons/a.png", "font.woff2", "app.js.map",
+                "custom.js", "unlisted.js",
+            ):
+                (assets / name).write_bytes(b"browser")
             for mode in modes:
                 result = subprocess.run(  # noqa: S603 - current interpreter and fixed test script
                     [

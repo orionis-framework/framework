@@ -18,10 +18,24 @@ Use the [core configuration registry](../../core_config.py) for the complete lis
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identity, environment, keys, guards, sessions, and password hashing. |
 | `inertia` | Vite entry, manifest, history, SSR and optional page services. |
+| `vite` | Template build directory, manifest filename, private development marker and optional Jinja proxy origin. |
 | `openapi` | Contract version and public API information. See [`withConfigOpenAPI()`](../../../http/docs/en/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Inbound HTTP policy, outbound clients, protocol settings, and realtime limits. |
 | `database`, `cache`, `queue`, `scheduler` | Persistence, cache stores, workers, and scheduled state. |
 | `filesystems`, `mail`, `logging`, `view`, `testing` | Storage, delivery, logs, templates, and test execution. |
+
+## Vite settings
+
+Set [Vite](../../../vite/docs/en/README.md) defaults with `app.withConfigVite(...)` before `create()` or edit `config/vite.py`. The template extends `orionis.foundation.config.vite.ViteConfig`. Its fields override the corresponding programmatic settings. Use `app.config("vite")` to inspect the resolved values.
+
+| Field | Server variable | Default |
+| --- | --- | --- |
+| `build_directory` | `ORIONIS_VITE_BUILD_DIRECTORY` | `build` relative to the public disk |
+| `manifest_filename` | `ORIONIS_VITE_MANIFEST_FILENAME` | `.vite/manifest.json` relative to the build directory |
+| `hot_file` | `ORIONIS_VITE_HOT_FILE` | `storage/framework/vite.hot` relative to the application root |
+| `dev_origin` | `ORIONIS_VITE_DEV_ORIGIN` | `None` for local loopback only |
+
+Use relative POSIX paths for the template build directory and manifest. Keep the marker private within the application, including when specifying an absolute path. For a trusted Jinja development proxy, configure its exact HTTP(S) origin without a path or trailing slash. Leave this setting unset in production. Native Inertia page settings such as the client entry and renderer remain in `config/inertia.py`.
 
 ## Read and change runtime settings
 

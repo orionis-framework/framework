@@ -77,13 +77,13 @@ def after_startup_orionis_generator(host: str, port: int) -> None:
     tz = dt_now.tzname()
     pid: int = os.getpid()
 
-    # Environment variables take precedence over config values
-    host: str = os.environ.get("GRANIAN_HOST", host)
-    port: int = os.environ.get("GRANIAN_PORT", port)
-
-    # Normalize loopback addresses to a human-readable label
-    if host in ("127.0.0.1", "0.0.0.0"):
+    # Keep the browser origin identical to the one authorized by Vite.
+    host = os.environ.get("GRANIAN_HOST", host)
+    service_port = os.environ.get("GRANIAN_PORT", str(port))
+    if host == "0.0.0.0":
         host = "localhost"
+    elif ":" in host and not host.startswith("["):
+        host = f"[{host}]"
 
     # Resolve the active event loop name and server interface label
     loop = asyncio.get_running_loop()
@@ -91,13 +91,25 @@ def after_startup_orionis_generator(host: str, port: int) -> None:
     loop_name = f"{_cls.__module__.title()}.{_cls.__name__.title()}"
     interface = _INTERFACE_LABELS.get(os.environ.get("GRANIAN_INTERFACE", "default"))
 
+    # Use the managed listener after port selection, including automatic ports.
+    vite_row: tuple[tuple[str, str], ...] = ()
+    if vite_origin := os.environ.get("ORIONIS_SERVE_VITE_ORIGIN"):
+        from orionis.vite.development import local_origin  # noqa: PLC0415
+
+        if local_origin(vite_origin):
+            vite_row = (
+                ("⚡ Vite HMR: ", "white"),
+                (f"{vite_origin}/\n", "bold cyan"),
+            )
+
     # Assemble the rich panel content
     panel_content: Text = Text.assemble(
         (" 🚀 Orionis HTTP Server \n", "bold white on green"),
         ("\n", ""),
         ("✅ The HTTP server has started successfully.\n", "bold green"),
         ("🔗 Service running at: ", "white"),
-        (f"http://{host}:{port}\n", "bold cyan"),  # NOSONAR
+        (f"http://{host}:{service_port}\n", "bold cyan"),  # NOSONAR
+        *vite_row,
         (f"🕒 Started at: {tz} - {now}   ", "dim"),
         (f"🆔 PID: {pid}\n", "dim"),
         ("⚡ Orionis Loop: ", "cyan"),

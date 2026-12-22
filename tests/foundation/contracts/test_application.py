@@ -206,6 +206,13 @@ class TestApplicationContract(TestCase):
         self.assertIs(get_origin(app_kwargs), Unpack)
         self.assertIs(get_type_hints(get_args(app_kwargs)[0])["debug"], bool)
 
+        vite_kwargs = get_type_hints(IApplication.withConfigVite)["vite_config"]
+        self.assertIs(get_origin(vite_kwargs), Unpack)
+        self.assertEqual(
+            get_args(vite_kwargs)[0].__optional_keys__,
+            {"build_directory", "manifest_filename", "hot_file", "dev_origin"},
+        )
+
         api_kwargs = get_type_hints(IApplication.withConfigOpenAPI)["openapi_config"]
         self.assertIs(get_origin(api_kwargs), Unpack)
         api_options = get_args(api_kwargs)[0]

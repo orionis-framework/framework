@@ -5,7 +5,6 @@ from orionis.foundation.config.inertia import InertiaConfig
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapInertia(InertiaConfig):
-    """Configure native pages activated by withRouting(inertia=...)."""
 
     # ----------------------------------------------------------------------------------
     # entry : str, optional
@@ -43,6 +42,15 @@ class BootstrapInertia(InertiaConfig):
     # ----------------------------------------------------------------------------------
     root_id: str = field(
         default_factory=lambda: Env.get("INERTIA_ROOT_ID", "app"),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # root_view : str | None, optional
+    # --- Name of the HTML view containing inertia_head and inertia_app.
+    # --- Defaults to INERTIA_ROOT_VIEW or None for the built-in document.
+    # ----------------------------------------------------------------------------------
+    root_view: str | None = field(
+        default_factory=lambda: Env.get("INERTIA_ROOT_VIEW", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -142,4 +150,22 @@ class BootstrapInertia(InertiaConfig):
     # ----------------------------------------------------------------------------------
     transfer_ttl: int = field(
         default_factory=lambda: Env.get("INERTIA_TRANSFER_TTL", 120),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # client_path : str, optional
+    # --- Frontend directory relative to the application root.
+    # --- Defaults to INERTIA_CLIENT_PATH or ".".
+    # ----------------------------------------------------------------------------------
+    client_path: str = field(
+        default_factory=lambda: Env.get("INERTIA_CLIENT_PATH", "."),
+    )
+
+    # ----------------------------------------------------------------------------------
+    # auto_build : bool, optional
+    # --- Allow serve to build trusted, npm-locked Orionis plugin clients in debug.
+    # --- Defaults to INERTIA_AUTO_BUILD or True.
+    # ----------------------------------------------------------------------------------
+    auto_build: bool = field(
+        default_factory=lambda: Env.get("INERTIA_AUTO_BUILD", True),
     )

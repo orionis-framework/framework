@@ -125,6 +125,13 @@ if TYPE_CHECKING:
         None
             Assert the inferred types of service and request operations.
         """
+        assert_type(app.withConfigVite(build_directory="web"), IApplication)
+        assert_type(
+            await Application.withConfigVite(dev_origin="https://vite.example.test"),
+            IApplication,
+        )
+        assert_type(app.withConfigInertia(auto_build=False), IApplication)
+        assert_type(await Application.withConfigInertia(root_view="app"), IApplication)
         assert_type(app.withConfigOpenAPI(spec_version="3.1.0"), IApplication)
         assert_type(
             await Application.withConfigOpenAPI(info={"summary": "Reports"}),

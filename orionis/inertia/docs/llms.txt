@@ -4,6 +4,7 @@
 
 - [English guide](en/README.md)
 - [Guía en español](es/README.md)
+- [Native Vite support for Jinja](../../vite/docs/en/README.md)
 - [HTTP routing](../../http/docs/en/routing.md)
 - [Session concurrency](../../session/docs/en/stores-and-concurrency.md)
 
@@ -15,3 +16,23 @@ page action and await `render`. Keep runtime type imports available to DI.
 Only expose public JSON projections. Authorization, session and CSRF apply to
 partial visits, prefetch and Precognition. A browser header never opts in a route.
 Use `orionis.inertia.testing.assert_page` to inspect either response format.
+
+In 1.19, launch trusted starters with `uv run orionis serve` for compiled
+assets or `uv run orionis serve --hot` for local Vite HMR. Save `APP_HOST`,
+`APP_PORT` and `VITE_PORT` in `.env`. Override them with `--host`, `--port`
+and `--vite-port`. Only `--hot` reads `VITE_PORT`. Omit both Vite port
+settings to search from 5173. Ctrl+C stops both servers in hot mode.
+The Orionis HTTP Server panel shows the actual Vite URL under Vite HMR. In hot mode, editing frontend assets or templates in `view.paths` keeps the HTTP worker running. Watched backend edits still restart it unless `--no-reload` is set.
+Local debug mode prepares npm-locked clients declaring vite, @inertiajs/vite
+and @orionis-framework/vite-plugin with a plain vite build script. Use
+INERTIA_AUTO_BUILD=False for custom builds. Automatic Vite discovery covers
+browser assets only. Configure SSR separately. See the guides for client_path,
+auto_build, hot-file discovery, SSR supervision and separate production deployment.
+Both npm exports write schema 1 JSON markers. Inertia also accepts its older
+loopback text marker after verifying the live Vite client.
+The starter selects resources/views/app.html through root_view. Place
+{{ inertia_head }} in head and {{ inertia_app }} in body once each.
+Keep persistent UI in resources/js/Layouts/AppLayout. JSON visits skip Jinja.
+Register @orionis-framework/vite-plugin/inertia alongside the client adapter.
+It includes the official Inertia plugin and supports an optional appRoot
+for Vite projects nested inside the application.

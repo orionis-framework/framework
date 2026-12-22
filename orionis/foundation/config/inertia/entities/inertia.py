@@ -56,6 +56,16 @@ class InertiaConfig(BaseEntity):
     )
     """DOM mount ID shared by the browser and the server renderer."""
 
+    root_view: str | None = field(
+        kw_only=True,
+        default_factory=lambda: Env.get("INERTIA_ROOT_VIEW", None),
+        metadata={
+            "description": "Optional view wrapping the initial HTML document.",
+            "default": None,
+        },
+    )
+    """Select a trusted root view or keep the built-in HTML document."""
+
     version: str | None = field(
         default_factory=lambda: Env.get("INERTIA_VERSION", None),
         metadata={
@@ -155,6 +165,24 @@ class InertiaConfig(BaseEntity):
     )
     """Lifetime in seconds of a one-use redirect transfer. Must be positive."""
 
+    client_path: str = field(
+        default_factory=lambda: Env.get("INERTIA_CLIENT_PATH", "."),
+        metadata={
+            "description": "Frontend source directory relative to the application.",
+            "default": ".",
+        },
+    )
+    """Locate the directory containing the client package and lockfile."""
+
+    auto_build: bool = field(
+        default_factory=lambda: Env.get("INERTIA_AUTO_BUILD", True),
+        metadata={
+            "description": "Prepare locked Orionis Vite clients in local debug mode.",
+            "default": True,
+        },
+    )
+    """Allow local builds for trusted npm projects using the Orionis Vite plugin."""
+
     def __post_init__(self) -> None:
         """Validate page settings without resolving files or starting services.
 
@@ -165,8 +193,9 @@ class InertiaConfig(BaseEntity):
         """
         validate_string(self.entry, "inertia.entry")
         validate_string(self.manifest, "inertia.manifest")
+        validate_string(self.client_path, "inertia.client_path")
         validate_inertia_root(self.root_id)
-        for key in ("version", "shared"):
+        for key in ("root_view", "version", "shared"):
             value = getattr(self, key)
             if value is not None:
                 validate_string(value, f"inertia.{key}")
@@ -179,6 +208,7 @@ class InertiaConfig(BaseEntity):
             "ssr_required",
             "live",
             "devtools",
+            "auto_build",
         ):
             validate_boolean(getattr(self, key), f"inertia.{key}")
         if self.ssr_required and not self.ssr_url:

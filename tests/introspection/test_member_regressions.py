@@ -20,6 +20,7 @@ class _MemberFixture:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self._MemberFixtureExtra = 7
         self.__private = 9
@@ -31,6 +32,7 @@ class _MemberFixture:
         Returns
         -------
         int
+            The sentinel value 7 identifying the protected method.
         """
         return 7
 
@@ -49,6 +51,7 @@ def _injected(value: int = 11) -> int:
     Returns
     -------
     int
+        The integer injected into the method.
     """
     return value
 
@@ -62,6 +65,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for reflected in (
             ReflectionConcrete(_MemberFixture),
@@ -82,6 +86,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         instance = _MemberFixture()
         reflected = ReflectionInstance(instance)
@@ -94,6 +99,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         instance = _MemberFixture()
         reflected = ReflectionInstance(instance)
@@ -121,6 +127,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         methods = ReflectionInstance(_MemberFixture()).getDunderMethods()
         self.assertIn("__init__", methods)
@@ -134,6 +141,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         fake_typing = type("List", (), {})()
         self.assertFalse(Reflection.isTypingConstruct(fake_typing))
@@ -149,6 +157,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         base = type("SlotBase", (), {"__slots__": ("inherited",)})
         derived = type("SlotDerived", (base,), {"__slots__": ("value", "unused")})
@@ -184,6 +193,7 @@ class TestMemberRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for wrapper in (ReflectionConcrete, ReflectionInstance):
             with self.subTest(wrapper=wrapper.__name__):

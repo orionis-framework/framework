@@ -49,6 +49,7 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         rounds : int
+            Default bcrypt cost for the instrumented hasher.
 
         Returns
         -------
@@ -71,13 +72,18 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         value : str
+            Plain text submitted to the bcrypt worker.
         rounds : int | None
+            Optional bcrypt cost for this hash.
         memory : int | None
+            Memory option forwarded through the common hasher interface.
         threads : int | None
+            Thread count forwarded through the common hasher interface.
 
         Returns
         -------
         str
+            The bcrypt hash produced on the recorded thread.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._make(value, rounds=rounds, memory=memory, threads=threads)
@@ -88,11 +94,14 @@ class _ThreadRecordingHasher(BcryptHasher):
         Parameters
         ----------
         value : str
+            Plain text submitted for verification.
         hashed : str
+            Encoded hash against which to check the input.
 
         Returns
         -------
         bool
+            True if the supplied value matches the bcrypt hash.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)

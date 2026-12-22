@@ -81,11 +81,14 @@ async def identity_handler(
     Parameters
     ----------
     auth : IAuthManager
+        Authentication manager bound to this request.
     context : IAuthenticationContext
+        Request-local identity and authorization state.
 
     Returns
     -------
     dict[str, object]
+        Identity values, credential metadata, and the users.view decision.
     """
     return {
         "identity": auth.identifier(),
@@ -106,12 +109,16 @@ async def concurrent_handler(
     Parameters
     ----------
     auth : IAuthManager
+        Authentication manager bound to this request.
     rendezvous : _Rendezvous
+        Barrier coordinating the two in-flight requests.
     context : IAuthenticationContext
+        Request-local identity and authorization state.
 
     Returns
     -------
     dict[str, object]
+        The request payload with identity values before and after the barrier.
     """
     before = auth.identifier()
     await rendezvous.barrier.wait()
@@ -128,10 +135,12 @@ async def logout_handler(auth: IAuthManager) -> Response:
     Parameters
     ----------
     auth : IAuthManager
+        Authentication manager that invalidates the current session.
 
     Returns
     -------
     Response
+        An empty HTTP 204 response after session invalidation.
     """
     await auth.logout()
     return Response(status_code=204)
@@ -148,6 +157,7 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         directory : Path
+            Temporary root for web middleware resources.
 
         Returns
         -------
@@ -168,10 +178,12 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         target : type
+            Dependency requested by the HTTP kernel.
 
         Returns
         -------
         object
+            The registered test instance or a dependency built by the container.
         """
         if target in self.builds:
             return self.builds[target]
@@ -183,12 +195,14 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         target : object
+            Route action invoked through the application container.
         **kwargs : object
             Arguments forwarded to the wrapped callable.
 
         Returns
         -------
         object
+            The handler result after resolving the request and other dependencies.
         """
         return await self.container.invoke(target, **kwargs)
 
@@ -198,11 +212,14 @@ class _HttpApp(auth_fixtures._StubApp):
         Parameters
         ----------
         abstract : type
+            Contract registered in the request scope.
         instance : object
+            Session instance exposed through the contract.
 
         Returns
         -------
         bool
+            Whether the container registered the instance in the request scope.
         """
         return self.container.instance(abstract, instance)
 
@@ -212,6 +229,7 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         ScopeManager
+            The newly opened scope recorded for this request.
         """
         scope = self.container.beginScope()
         self.scopes.append(scope)
@@ -223,6 +241,7 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         bool
+            False to keep request debugging disabled.
         """
         return False
 
@@ -232,6 +251,7 @@ class _HttpApp(auth_fixtures._StubApp):
         Returns
         -------
         bool
+            False to let the kernel dispatch requests during the test.
         """
         return False
 
@@ -259,7 +279,9 @@ class _HttpCatch:
         Parameters
         ----------
         responses : object
+            Default responses used for HTTP errors.
         application : object
+            Application that owns the exception handler.
 
         Returns
         -------
@@ -274,11 +296,14 @@ class _HttpCatch:
         Parameters
         ----------
         exc : Exception
+            Error submitted for classification.
         request : object
+            Request being processed when the error occurred.
 
         Returns
         -------
         Response
+            The HTTP response presented by the framework's failure handler.
         """
         handling = await self.handler.handleFailure(exc, FailureContext(flow="http"))
         return await handling.present(flow="http", request=request)
@@ -312,8 +337,11 @@ class _RsgiProtocol:
         Parameters
         ----------
         status : int
+            HTTP status delivered by the adapter.
         headers : list[tuple[str, str]]
+            Response header pairs in delivery order.
         body : bytes
+            Encoded response payload.
 
         Returns
         -------
@@ -332,12 +360,16 @@ def route(path: str, function: str, *, web: bool = False) -> CompiledRoute:
     Parameters
     ----------
     path : str
+        URL template registered with the router.
     function : str
+        Callable used as the endpoint.
     web : bool
+        Whether to use the web middleware stack.
 
     Returns
     -------
     CompiledRoute
+        A web or API route with its authentication middleware compiled.
     """
     guard = AuthenticateSessionMiddleware if web else AuthenticateTokenMiddleware
     middleware = (guard,) if path == "/logout" else (guard, _CanView)
@@ -441,12 +473,16 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
         Parameters
         ----------
         path : str
+            URL path sent to the kernel.
         headers : list[tuple[bytes, bytes]] | None
+            Encoded request header pairs.
         method : str
+            HTTP verb used for the request.
 
         Returns
         -------
         tuple[int, dict[str, object], list[tuple[bytes, bytes]]]
+            The HTTP status, decoded response payload, and raw ASGI headers.
         """
         messages: list[dict] = []
 
@@ -456,6 +492,7 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
             Returns
             -------
             dict
+                A final ASGI request message with an empty body.
             """
             return {"type": "http.request", "body": b"", "more_body": False}
 
@@ -465,6 +502,7 @@ class TestAuthHttpIntegration(auth_fixtures._ManagerCase):
             Parameters
             ----------
             message : dict
+                Outgoing ASGI frame appended to the response log.
 
             Returns
             -------

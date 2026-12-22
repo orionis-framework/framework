@@ -1221,7 +1221,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">GuardedSessions</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L71" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.guarded.GuardedSessions.__init__">GuardedSessions(manager)</a></code></p><p><a href="classIndex.html#orionis.session.guarded.GuardedSessions">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">GuardedSessions</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L71" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.guarded.GuardedSessions.__init__">GuardedSessions(manager)</a></code></p><p><a href="classIndex.html#orionis.session.guarded.GuardedSessions">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1353,7 +1353,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">manager: <code><a href="orionis.session.manager.SessionManager.html" class="internal-link" title="orionis.session.manager.SessionManager">SessionManager</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L77">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L77">
 
       (source)
     </a>
@@ -1380,7 +1380,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deliveryKey</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.session.Session.html" class="internal-link" title="orionis.session.session.Session">Session</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L338">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L338">
 
       (source)
     </a>
@@ -1407,7 +1407,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_live</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L359">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L359">
 
       (source)
     </a>
@@ -1434,7 +1434,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_open</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">page: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L108">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L108">
 
       (source)
     </a>
@@ -1461,7 +1461,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_persist</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>) -&gt; <code><a href="orionis.session.guarded.html#CommitResult" class="internal-link" title="orionis.session.guarded.CommitResult">CommitResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L236">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L236">
 
       (source)
     </a>
@@ -1488,7 +1488,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_reject</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>) -&gt; <code><a href="orionis.session.guarded.html#CommitResult" class="internal-link" title="orionis.session.guarded.CommitResult">CommitResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L188">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L188">
 
       (source)
     </a>
@@ -1515,7 +1515,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_unchanged</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>, </span><span class="rst-sig-param">previous: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code>, </span><span class="rst-sig-param">now: <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L285">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L285">
 
       (source)
     </a>
@@ -1542,7 +1542,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">abort</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L317">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L317">
 
       (source)
     </a>
@@ -1569,7 +1569,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">claim</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L444">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L444">
 
       (source)
     </a>
@@ -1596,7 +1596,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">commit</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>) -&gt; <code><a href="orionis.session.guarded.html#CommitResult" class="internal-link" title="orionis.session.guarded.CommitResult">CommitResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L206">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L206">
 
       (source)
     </a>
@@ -1623,7 +1623,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">peek</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L424">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L424">
 
       (source)
     </a>
@@ -1650,7 +1650,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">publish</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">ttl: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L382">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L382">
 
       (source)
     </a>
@@ -1677,7 +1677,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">save</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">session: <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L164">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L164">
 
       (source)
     </a>
@@ -1704,7 +1704,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">start</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code></span>) -&gt; <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L132">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L132">
 
       (source)
     </a>
@@ -1731,7 +1731,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">startPage</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code></span>) -&gt; <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L147">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L147">
 
       (source)
     </a>
@@ -1757,7 +1757,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L74">
 
       (source)
     </a>
@@ -1784,7 +1784,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_deliveries</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L103">
 
       (source)
     </a>
@@ -1811,7 +1811,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_manager</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L95">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L95">
 
       (source)
     </a>
@@ -1838,7 +1838,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_next_sweep</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L105">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L105">
 
       (source)
     </a>
@@ -1865,7 +1865,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_store</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/guarded.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/guarded.py#L101">
 
       (source)
     </a>
@@ -1891,7 +1891,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

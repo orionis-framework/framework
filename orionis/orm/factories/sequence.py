@@ -34,15 +34,15 @@ class Sequence:
         *entries : dict or collections.abc.Callable
             Entries to cycle through in their supplied order.
 
-        Raises
-        ------
-        orionis.orm.factories.FactoryConfigurationException
-            If no entries or an asynchronous callback is supplied.
-
         Returns
         -------
         None
             No return value.
+
+        Raises
+        ------
+        orionis.orm.factories.FactoryConfigurationException
+            If no entries or an asynchronous callback is supplied.
         """
         if not entries:
             error_msg = "A sequence requires at least one entry."

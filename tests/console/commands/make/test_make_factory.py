@@ -38,6 +38,7 @@ class _Application:
         Returns
         -------
         None
+            Initialize ``basePath`` and ``_models_path`` on the instance.
         """
         self.basePath = root
         self._models_path = models_path
@@ -87,6 +88,7 @@ class _RecordedFactory(MakeFactory):
         Returns
         -------
         None
+            No return value.
         """
 
     def success(self, message: str, *, timestamp: bool = True) -> None:
@@ -102,6 +104,7 @@ class _RecordedFactory(MakeFactory):
         Returns
         -------
         None
+            Record the result in ``self.successes``.
         """
         self.successes.append(message)
         self.timestamps.append(timestamp)
@@ -119,6 +122,7 @@ class _RecordedFactory(MakeFactory):
         Returns
         -------
         None
+            Record the result in ``self.errors``.
         """
         self.errors.append(str(message))
         self.timestamps.append(timestamp)

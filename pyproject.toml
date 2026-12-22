@@ -85,7 +85,7 @@ orionis = "orionis.console.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/orionis-framework/framework"
-Documentation = "https://orionis-framework.com/"
+Documentation = "https://docs.orionis-framework.com/"
 Repository = "https://github.com/orionis-framework/framework"
 
 [project.optional-dependencies]
@@ -164,6 +164,7 @@ dev = [
     "setuptools>=84.2.1",
 ]
 docs = [
+    "docutils>=0.23.1",
     "pydoctor>=25.10.1",
 ]
 
@@ -192,7 +193,7 @@ project-name = "Orionis"
 project-url = "https://orionis-framework.com/"
 add-package = ["orionis"]
 html-output = "docs"
-html-viewsource-base = "https://github.com/orionis-framework/framework/tree/master"
+html-viewsource-base = "https://github.com/orionis-framework/framework/tree/1.x"
 docformat = "numpy"
 system-class = "tools.pydoctor.system.DocumentationSystem"
 warnings-as-errors = true

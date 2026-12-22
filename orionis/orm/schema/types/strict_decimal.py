@@ -1,4 +1,4 @@
-"""The SQL ``DECIMAL`` type."""
+"""Represent the SQL ``DECIMAL`` type."""
 
 from __future__ import annotations
 from decimal import Decimal
@@ -12,7 +12,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictDecimal[TValue = float | Decimal](ColumnDefinition[TValue]):
-    """The SQL ``DECIMAL`` type."""
+    """Represent the SQL ``DECIMAL`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

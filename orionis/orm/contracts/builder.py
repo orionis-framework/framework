@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, TC001
-"""Contract for the query builder bound to a model class."""
+"""Define the query builder contract for a model class."""
 
 from abc import abstractmethod
 from typing import Any, Self
@@ -11,7 +11,7 @@ from orionis.support.types.collection import Collection
 
 class IModelQueryBuilder[TModel: _orm.Model = Any](IQueryBuilderBase):
     """
-    Contract for the query builder bound to a model class.
+    Define the query builder contract for a model class.
 
     It inherits the whole query language from
     :class:`orionis.orm.contracts.base_builder.IQueryBuilderBase`
@@ -25,7 +25,7 @@ class IModelQueryBuilder[TModel: _orm.Model = Any](IQueryBuilderBase):
     @abstractmethod
     def withRelations(self, *names: str) -> Self:
         """
-        Eager load the given relationships alongside the query.
+        Load the requested relationships alongside the query.
 
         Parameters
         ----------
@@ -41,7 +41,7 @@ class IModelQueryBuilder[TModel: _orm.Model = Any](IQueryBuilderBase):
     @abstractmethod
     def load(self, *names: str) -> Self:
         """
-        Eager load the given relationships; alias of ``withRelations``.
+        Load relationships eagerly as an alias of ``withRelations``.
 
         Parameters
         ----------

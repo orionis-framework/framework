@@ -1,4 +1,4 @@
-"""The SQL ``DOUBLE PRECISION`` type."""
+"""Represent the SQL ``DOUBLE PRECISION`` type."""
 
 from __future__ import annotations
 from decimal import Decimal
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictDoublePrecision[TValue = float | Decimal](ColumnDefinition[TValue]):
-    """The SQL ``DOUBLE PRECISION`` type."""
+    """Represent the SQL ``DOUBLE PRECISION`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

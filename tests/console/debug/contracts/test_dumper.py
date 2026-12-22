@@ -165,6 +165,7 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         with self.assertRaises(TypeError):
@@ -199,6 +200,7 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             @staticmethod
@@ -215,6 +217,7 @@ class TestIDumper(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         instance = ConcreteDumper()

@@ -9,6 +9,13 @@ para consultar sus argumentos. El catálogo incluido se define en el
 y los requisitos de arranque, consulta la
 [ejecución programática](output-and-programmatic-execution.md).
 
+Si la aplicación activa el [arranque compilado](../../../foundation/docs/es/paths-and-caching.md),
+el comando `list` lee los nombres y las descripciones de la caché. Si la
+caché no está disponible, Orionis primero descubre los comandos. Los
+proveedores y eventos de arranque de la aplicación siguen ejecutándose.
+Usa `await Reactor.info()` cuando también necesites las clases y los
+analizadores de argumentos.
+
 ```shell
 orionis list
 orionis make:console-command --help

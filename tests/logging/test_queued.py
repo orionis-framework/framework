@@ -105,9 +105,15 @@ class TestQueuedLogging(TestCase):
                 _record : logging.LogRecord
                     Log record associated with the simulated sink failure.
 
+                Returns
+                -------
+                None
+                    Raise ``OSError`` instead of returning a value.
+
                 Raises
                 ------
                 OSError
+                    When the simulated log sink rejects a record.
                 """
                 error_msg = "unavailable"
                 raise OSError(error_msg)

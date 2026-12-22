@@ -111,17 +111,17 @@ class HTTPRateLimit(BaseEntity):
         """
         Validate rate-limiting fields.
 
+        Returns
+        -------
+        None
+            Validate rate-limiting fields.
+
         Raises
         ------
         TypeError
             If any field has an unexpected type.
         ValueError
             If numeric fields are not positive.
-
-        Returns
-        -------
-        None
-            Validate rate-limiting fields.
         """
         super().__post_init__()
         self.__validateRateLimiting()
@@ -165,17 +165,17 @@ class HTTPRateLimit(BaseEntity):
         ``rate_limit_requests``, and
         ``rate_limit_window_seconds``.
 
+        Returns
+        -------
+        None
+            Validate rate-limiting constraints.
+
         Raises
         ------
         TypeError
             If any field has an unexpected type.
         ValueError
             If numeric fields are not positive.
-
-        Returns
-        -------
-        None
-            Validate rate-limiting constraints.
         """
         if not isinstance(self.rate_limit_enabled, bool):
             error_msg = "Invalid type for 'rate_limit_enabled': expected a boolean."

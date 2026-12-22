@@ -27,6 +27,7 @@ class _LoggingApp:
         Returns
         -------
         None
+            Initialize ``root`` and ``settings`` on the instance.
         """
         self.root = root
         self.settings = {
@@ -79,6 +80,7 @@ class _CloseProbe(logging.Handler):
         Returns
         -------
         None
+            Initialize ``failure`` and ``calls`` on the instance.
         """
         super().__init__()
         self.failure = failure
@@ -90,6 +92,7 @@ class _CloseProbe(logging.Handler):
         Returns
         -------
         None
+            No return value.
         """
         self.calls += 1
         failure, self.failure = self.failure, None
@@ -107,6 +110,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for method in (
             "info",
@@ -133,6 +137,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         for operation in ("initialize", "reload"):
             with self.subTest(operation=operation), TemporaryDirectory() as directory:
@@ -184,6 +189,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         for operation in ("initialize", "switch"):
             with self.subTest(operation=operation), TemporaryDirectory() as directory:
@@ -223,6 +229,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -244,6 +251,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             app = _LoggingApp(directory)
@@ -276,6 +284,7 @@ class TestLoggingLifecycleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         logger = Logger(_LoggingApp(directory))
         ready, release = Event(), Event()

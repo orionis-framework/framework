@@ -1,4 +1,4 @@
-"""Holds Python objects, serialized using ``pickle``."""
+"""Store Python objects serialized with ``pickle``."""
 
 from __future__ import annotations
 from typing import Any
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class PickleType[TValue = Any](ColumnDefinition[TValue]):
-    """Holds Python objects, serialized using ``pickle``."""
+    """Store Python objects serialized with ``pickle``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

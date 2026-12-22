@@ -163,11 +163,14 @@ class TestIReactor(TestCase):
                 Parameters
                 ----------
                 signature : object
+                    Command name exposed to the reactor.
                 handler : object
+                    Callable that handles the registered command.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         with self.assertRaises(TypeError):

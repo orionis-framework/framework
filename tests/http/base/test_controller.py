@@ -43,6 +43,7 @@ class TestBaseController(TestCase):
                 Returns
                 -------
                 str
+                    The index action's success marker ``ok``.
                 """
                 return "ok"
 
@@ -87,6 +88,7 @@ class TestBaseController(TestCase):
                 Returns
                 -------
                 str
+                    The user action's marker ``user``.
                 """
                 return "user"
 

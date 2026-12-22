@@ -39,15 +39,15 @@ class ReflectionCallable(IReflectionCallable):
         fn : collections.abc.Callable
             The function, method, or lambda to be wrapped.
 
-        Raises
-        ------
-        TypeError
-            If ``fn`` is not a function, method, or lambda.
-
         Returns
         -------
         None
             This method does not return a value.
+
+        Raises
+        ------
+        TypeError
+            If ``fn`` is not a function, method, or lambda.
         """
         # Accept Python functions and bound methods.
         if not (

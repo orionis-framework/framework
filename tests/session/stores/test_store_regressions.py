@@ -114,6 +114,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with (
             TemporaryDirectory() as directory,

@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 class ScheduledTaskInfo(TypedDict):
-    """Metadata returned by the scheduler for one task."""
+    """Describe one task registered with the scheduler."""
 
     signature: str
     """Command signature registered with the scheduler."""

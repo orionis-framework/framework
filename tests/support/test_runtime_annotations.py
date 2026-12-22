@@ -22,6 +22,7 @@ class TestConcurrencyAnnotations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for callback in (
             BoundedExecutor.run,

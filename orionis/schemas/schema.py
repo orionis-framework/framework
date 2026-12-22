@@ -179,7 +179,7 @@ class SchemaMeta(_StructMeta):
         Parameters
         ----------
         cls : type
-            Metaclass constructing the schema.
+            Metaclass constructing the schema subclass.
         name : str
             Name of the schema class.
         bases : tuple[type, ``...``]

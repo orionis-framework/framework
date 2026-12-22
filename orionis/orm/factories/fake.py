@@ -464,17 +464,17 @@ class Fake(_ProviderView):
         formatter : collections.abc.Callable
             Callable accepting the desired provider arguments.
 
+        Returns
+        -------
+        None
+            No return value.
+
         Raises
         ------
         ValueError
             If the name is not a public camelCase identifier.
         TypeError
             If formatter is not callable.
-
-        Returns
-        -------
-        None
-            No return value.
         """
         if not name.isidentifier() or "_" in name or name == "seed":
             error_msg = "Formatter names must be public camelCase identifiers."

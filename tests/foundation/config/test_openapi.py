@@ -14,7 +14,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
     """Verify metadata reconstruction and public-field validation."""
 
     def testDefaultsLeaveApplicationMetadataUnset(self) -> None:
-        """Keep the application identity out of both OpenAPI configuration layers."""
+        """Keep the application identity out of both OpenAPI configuration layers.
+
+        Returns
+        -------
+        None
+            Check that OpenAPI leaves the title and version to the application.
+        """
         self.environment.values["APP_KEY"] = b"x" * 32
         expected = {"spec_version": "3.2.1", "info": asdict(Info())}
         self.assertNotIn("title", expected["info"])
@@ -25,7 +31,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
         self.assertEqual(get_core_config_mapping()["openapi"], expected)
 
     def testStartupReconstructsNestedMetadata(self) -> None:
-        """Round-trip complete metadata through the registry and startup entity."""
+        """Round-trip complete metadata through the registry and startup entity.
+
+        Returns
+        -------
+        None
+            Compare the restored contact and license with the original metadata.
+        """
         self.environment.values["APP_KEY"] = b"x" * 32
         info = Info(
             summary="Servicios de gestión documental.",
@@ -48,7 +60,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
         self.assertEqual(restored.info.contact.name, "Equipo de Desarrollo")
 
     def testEnvironmentDefaultsInBothConfigurationLayers(self) -> None:
-        """Resolve every optional field at startup with or without a template."""
+        """Resolve every optional field at startup with or without a template.
+
+        Returns
+        -------
+        None
+            Check environment resolution with and without a project template.
+        """
         self.environment.values.update(
             OPENAPI_SPEC_VERSION="3.1.0",
             OPENAPI_SUMMARY="Public API",
@@ -85,7 +103,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
                 entity()
 
     def testMalformedConfigurationFailsEarly(self) -> None:
-        """Reject unsupported revisions, malformed metadata and unknown info keys."""
+        """Reject unsupported revisions, malformed metadata and unknown info keys.
+
+        Returns
+        -------
+        None
+            Verify that configuration rejects each unsupported metadata entry.
+        """
         for options in (
             {"spec_version": "3.0.0"},
             {"spec_version": "1.0.0"},
@@ -109,7 +133,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
                 OpenAPIConfig(**options)
 
     def testLicenseReferencesAreMutuallyExclusive(self) -> None:
-        """Allow a link instead of an identifier and reject both together."""
+        """Allow a link instead of an identifier and reject both together.
+
+        Returns
+        -------
+        None
+            Check that the license accepts only one reference.
+        """
         link = "https://example.org/license#terms"
         info = Info(license={"name": "Example", "url": link})
         self.assertEqual(info.license, License(name="Example", url=link))
@@ -117,7 +147,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
             License(name="MIT", identifier="MIT", url=link)
 
     def testLinksRequireAnUnambiguousHttpDestination(self) -> None:
-        """Reject user information, unsupported schemes and malformed destinations."""
+        """Reject user information, unsupported schemes and malformed destinations.
+
+        Returns
+        -------
+        None
+            Verify that valid HTTP links survive destination validation.
+        """
         for url in (
             "javascript:alert(1)",
             "//example.com/tos",
@@ -141,7 +177,13 @@ class TestOpenAPIConfig(ConfigurationTestCase):
         self.assertEqual(Contact(url=url).url, url)
 
     def testContactAcceptsOnlyOnePublicMailbox(self) -> None:
-        """Reject mailto parameters, header injection and invalid mailbox syntax."""
+        """Reject mailto parameters, header injection and invalid mailbox syntax.
+
+        Returns
+        -------
+        None
+            Check that invalid contact addresses are rejected.
+        """
         for email in (
             "no-address",
             "one@example.com, two@example.com",

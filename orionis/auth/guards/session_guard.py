@@ -31,8 +31,10 @@ class SessionGuard(ISessionGuard):
     writes the session started by ``StartSessionMiddleware`` and reachable
     through ``request.state.session``.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The guard is stateless and safe as a singleton. All per request state
     lives in the session object owned by the request itself.
     """

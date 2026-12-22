@@ -158,10 +158,12 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 enabled : bool
+                    Whether command output includes timestamps.
 
                 Returns
                 -------
                 object
+                    The same command for chaining after the timestamp option.
                 """
                 return self
 
@@ -171,10 +173,12 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 desc : str
+                    Help text describing the command.
 
                 Returns
                 -------
                 object
+                    The same command for chaining after the description.
                 """
                 return self
 
@@ -202,10 +206,12 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 enabled : bool
+                    Whether command output includes timestamps.
 
                 Returns
                 -------
                 object
+                    The same command for chaining after the timestamp option.
                 """
                 return self
 
@@ -215,10 +221,12 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 desc : str
+                    Help text describing the command.
 
                 Returns
                 -------
                 object
+                    The same command for chaining after the description.
                 """
                 return self
 
@@ -228,10 +236,12 @@ class TestICommand(TestCase):
                 Parameters
                 ----------
                 args : list
+                    Parsed arguments attached to the command.
 
                 Returns
                 -------
                 object
+                    The same command for chaining after the argument list.
                 """
                 return self
 
@@ -241,6 +251,7 @@ class TestICommand(TestCase):
                 Returns
                 -------
                 object
+                    The placeholder signature ``sig`` paired with a missing handler.
                 """
                 return ("sig", None)
 

@@ -352,6 +352,16 @@
 
 
 
+            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#_animate" class="internal-link" title="orionis.console.startup._StartupFeedback._animate">_animate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#clear" class="internal-link" title="orionis.console.startup._StartupFeedback.clear">clear</a></code>
             </div>
 
@@ -401,7 +411,17 @@
 
 
 
-            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#frame" class="internal-link" title="orionis.console.startup._StartupFeedback.frame">frame</a></code>
+            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#erase" class="internal-link" title="orionis.console.startup._StartupFeedback.erase">erase</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#frames" class="internal-link" title="orionis.console.startup._StartupFeedback.frames">frames</a></code>
             </div>
 
 
@@ -455,6 +475,26 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#stopped" class="internal-link" title="orionis.console.startup._StartupFeedback.stopped">stopped</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.startup._StartupFeedback.html#worker" class="internal-link" title="orionis.console.startup._StartupFeedback.worker">worker</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -481,7 +521,17 @@
 
 
 
-            <div class="itemName"><code><a href="#_interactive_frame" class="internal-link" title="orionis.console.startup._interactive_frame">_interactive<wbr></wbr>_frame</a></code>
+            <div class="itemName"><code><a href="#_animation" class="internal-link" title="orionis.console.startup._animation">_animation</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_interactive_width" class="internal-link" title="orionis.console.startup._interactive_width">_interactive<wbr></wbr>_width</a></code>
             </div>
 
 
@@ -520,7 +570,7 @@
 
 
 
-            <div class="itemName"><code><a href="#_ASCII_FRAME" class="internal-link" title="orionis.console.startup._ASCII_FRAME">_ASCII<wbr></wbr>_FRAME</a></code>
+            <div class="itemName"><code><a href="#_INTERVAL" class="internal-link" title="orionis.console.startup._INTERVAL">_INTERVAL</a></code>
             </div>
 
 
@@ -530,7 +580,17 @@
 
 
 
-            <div class="itemName"><code><a href="#_FRAME" class="internal-link" title="orionis.console.startup._FRAME">_FRAME</a></code>
+            <div class="itemName"><code><a href="#_LABEL" class="internal-link" title="orionis.console.startup._LABEL">_LABEL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TRAVEL" class="internal-link" title="orionis.console.startup._TRAVEL">_TRAVEL</a></code>
             </div>
 
 
@@ -2502,7 +2562,17 @@
 
 
 
-            <div class="itemName"><code><a href="#_interactive_frame" class="internal-link" title="orionis.console.startup._interactive_frame">_interactive<wbr></wbr>_frame</a></code>
+            <div class="itemName"><code><a href="#_animation" class="internal-link" title="orionis.console.startup._animation">_animation</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_interactive_width" class="internal-link" title="orionis.console.startup._interactive_width">_interactive<wbr></wbr>_width</a></code>
             </div>
 
 
@@ -2541,7 +2611,7 @@
 
 
 
-            <div class="itemName"><code><a href="#_ASCII_FRAME" class="internal-link" title="orionis.console.startup._ASCII_FRAME">_ASCII<wbr></wbr>_FRAME</a></code>
+            <div class="itemName"><code><a href="#_INTERVAL" class="internal-link" title="orionis.console.startup._INTERVAL">_INTERVAL</a></code>
             </div>
 
 
@@ -2551,7 +2621,17 @@
 
 
 
-            <div class="itemName"><code><a href="#_FRAME" class="internal-link" title="orionis.console.startup._FRAME">_FRAME</a></code>
+            <div class="itemName"><code><a href="#_LABEL" class="internal-link" title="orionis.console.startup._LABEL">_LABEL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_TRAVEL" class="internal-link" title="orionis.console.startup._TRAVEL">_TRAVEL</a></code>
             </div>
 
 
@@ -3850,7 +3930,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -3870,12 +3950,17 @@
 
     <td>Class</td>
     <td><code><a href="orionis.console.startup._StartupFeedback.html" class="internal-link" title="orionis.console.startup._StartupFeedback">_<wbr></wbr>Startup<wbr></wbr>Feedback</a></code></td>
-    <td>Own the temporary streams and clear the message once, without a thread.</td>
+    <td>Animate startup independently of synchronous imports and the event loop.</td>
   </tr><tr class="function">
 
     <td>Function</td>
-    <td><code><a href="#_interactive_frame" class="internal-link" title="orionis.console.startup._interactive_frame">_interactive<wbr></wbr>_frame</a></code></td>
-    <td>Select a startup message for an eligible interactive console.</td>
+    <td><code><a href="#_animation" class="internal-link" title="orionis.console.startup._animation">_animation</a></code></td>
+    <td>Build one cycle of equal-width frames for an interactive terminal.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_interactive_width" class="internal-link" title="orionis.console.startup._interactive_width">_interactive<wbr></wbr>_width</a></code></td>
+    <td>Determine the available width for interactive startup feedback.</td>
   </tr><tr class="function">
 
     <td>Function</td>
@@ -3889,13 +3974,18 @@
   </tr><tr class="constant">
 
     <td>Constant</td>
-    <td><code><a href="#_ASCII_FRAME" class="internal-link" title="orionis.console.startup._ASCII_FRAME">_ASCII<wbr></wbr>_FRAME</a></code></td>
-    <td><tt class="rst-docutils rst-literal">- Inicializando <span class="pre">Orionis...</span></tt>.</td>
+    <td><code><a href="#_INTERVAL" class="internal-link" title="orionis.console.startup._INTERVAL">_INTERVAL</a></code></td>
+    <td>Wait this many seconds between animation frames.</td>
   </tr><tr class="constant">
 
     <td>Constant</td>
-    <td><code><a href="#_FRAME" class="internal-link" title="orionis.console.startup._FRAME">_FRAME</a></code></td>
-    <td><tt class="rst-docutils rst-literal">⠋ Inicializando <span class="pre">Orionis...</span></tt>.</td>
+    <td><code><a href="#_LABEL" class="internal-link" title="orionis.console.startup._LABEL">_LABEL</a></code></td>
+    <td>Display this label beside the startup spinner.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_TRAVEL" class="internal-link" title="orionis.console.startup._TRAVEL">_TRAVEL</a></code></td>
+    <td>Move the pulse this many columns before reversing direction.</td>
   </tr>
 </table>
 
@@ -3907,21 +3997,21 @@
           <div class="basefunction">
 
 
-  <a name="orionis.console.startup._interactive_frame">
+  <a name="orionis.console.startup._animation">
 
   </a>
-  <a name="_interactive_frame">
+  <a name="_animation">
 
   </a>
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">_interactive_frame</span><span class="function-signature">(<span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py#L240">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_animation</span><span class="function-signature">(<span class="rst-sig-param">columns: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">encoding: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>], <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L24">
 
       (source)
     </a>
-    <a class="headerLink" href="#_interactive_frame" title="orionis.console.startup._interactive_frame">
+    <a class="headerLink" href="#_animation" title="orionis.console.startup._animation">
 
 
       ¶
@@ -3929,7 +4019,34 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Select a startup message for an eligible interactive console.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">arguments:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">collections.abc.Sequence</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | None</code></td><td class="fieldArgDesc">Reactor arguments, including the optional executable token.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>str | None</code></td><td class="fieldArgDesc">Unicode or ASCII message that fits without wrapping. Return <tt class="rst-docutils rst-literal">None</tt>
+    <div><p>Build one cycle of equal-width frames for an interactive terminal.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">columns:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Available terminal columns.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">encoding:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Encoding of the original error stream.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <tt class="rst-docutils rst-literal">...</tt>], <a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>]</code></td><td class="fieldArgDesc">Frames and their visible width, excluding ANSI color sequences.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.console.startup._interactive_width">
+
+  </a>
+  <a name="_interactive_width">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_interactive_width</span><span class="function-signature">(<span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L327">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_interactive_width" title="orionis.console.startup._interactive_width">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Determine the available width for interactive startup feedback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">arguments:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">collections.abc.Sequence</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | None</code></td><td class="fieldArgDesc">Reactor arguments, including the optional executable token.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>int | None</code></td><td class="fieldArgDesc">Usable terminal columns. Return <tt class="rst-docutils rst-literal">None</tt>
 for CI, MCP, redirected streams, nested feedback, dumb terminals,
 or insufficient terminal width.</td></tr></table></div>
   </div>
@@ -3946,7 +4063,7 @@ or insufficient terminal width.</td></tr></table></div>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager" class="intersphinx-link">contextmanager</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">startup_feedback</span><span class="function-signature">(<span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Generator" class="intersphinx-link">Generator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py#L302">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L384">
 
       (source)
     </a>
@@ -3959,7 +4076,7 @@ or insufficient terminal width.</td></tr></table></div>
   <div class="docstring functionBody">
 
     <div><p>Show transient feedback during interactive CLI startup.</p>
-<p>Use a static message without timers or worker threads. Clear it on the
+<p>Animate a spinner and a moving bar when space permits. Clear them on the
 first nonempty text or binary write, or when the context exits. Call
 <tt class="rst-docutils rst-literal">stop_startup_feedback</tt> before dispatching native output. Disable
 feedback for pipes, redirection, CI, MCP, dumb terminals, and insufficient
@@ -3979,7 +4096,7 @@ terminal width.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">stop_startup_feedback</span><span class="function-signature">():</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py#L284">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L366">
 
       (source)
     </a>
@@ -3999,20 +4116,20 @@ that bypasses the proxies. Do nothing when no proxy is active.</p>
 </div><div class="baseconstant">
 
 
-  <a name="orionis.console.startup._ASCII_FRAME">
+  <a name="orionis.console.startup._INTERVAL">
 
   </a>
-  <a name="_ASCII_FRAME">
+  <a name="_INTERVAL">
 
   </a>
   <div class="functionHeader">
 
-    <span class="py-defname">_ASCII_FRAME</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py#L18">
+    <span class="py-defname">_INTERVAL</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L18">
 
       (source)
     </a>
-    <a class="headerLink" href="#_ASCII_FRAME" title="orionis.console.startup._ASCII_FRAME">
+    <a class="headerLink" href="#_INTERVAL" title="orionis.console.startup._INTERVAL">
 
 
       ¶
@@ -4020,26 +4137,26 @@ that bypasses the proxies. Do nothing when no proxy is active.</p>
   </div>
   <div class="functionBody">
 
-    <div><p><tt class="rst-docutils rst-literal">- Inicializando <span class="pre">Orionis...</span></tt>.</p></div>
-    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">- Inicializando Orionis...</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+    <div><p>Wait this many seconds between animation frames.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>0.08</code></pre></td></tr></table>
   </div>
 </div><div class="baseconstant">
 
 
-  <a name="orionis.console.startup._FRAME">
+  <a name="orionis.console.startup._LABEL">
 
   </a>
-  <a name="_FRAME">
+  <a name="_LABEL">
 
   </a>
   <div class="functionHeader">
 
-    <span class="py-defname">_FRAME</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/startup.py#L16">
+    <span class="py-defname">_LABEL</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L16">
 
       (source)
     </a>
-    <a class="headerLink" href="#_FRAME" title="orionis.console.startup._FRAME">
+    <a class="headerLink" href="#_LABEL" title="orionis.console.startup._LABEL">
 
 
       ¶
@@ -4047,8 +4164,35 @@ that bypasses the proxies. Do nothing when no proxy is active.</p>
   </div>
   <div class="functionBody">
 
-    <div><p><tt class="rst-docutils rst-literal">⠋ Inicializando <span class="pre">Orionis...</span></tt>.</p></div>
-    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">⠋ Inicializando Orionis...</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+    <div><p>Display this label beside the startup spinner.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code><span class="rst-variable-quote">'</span><span class="rst-variable-string">Inicializando Orionis</span><span class="rst-variable-quote">'</span></code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.console.startup._TRAVEL">
+
+  </a>
+  <a name="_TRAVEL">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_TRAVEL</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/startup.py#L20">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_TRAVEL" title="orionis.console.startup._TRAVEL">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Move the pulse this many columns before reversing direction.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>10</code></pre></td></tr></table>
   </div>
 </div>
         </div>
@@ -4061,7 +4205,7 @@ that bypasses the proxies. Do nothing when no proxy is active.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

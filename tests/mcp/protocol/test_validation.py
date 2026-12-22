@@ -38,14 +38,14 @@ class TestMetadata(TestCase):
         Parameters
         ----------
         capabilities : object
-            Value supplied for ``capabilities``.
+            Client capabilities advertised during discovery.
         **meta : object
-            Value supplied for ``meta``.
+            Additional metadata supplied to the protocol decoder.
 
         Returns
         -------
-        object
-            Return the result produced by ``decode``.
+        RequestParams
+            Validated discovery parameters and client metadata.
         """
         return decode_params(
             decode_envelope(
@@ -72,6 +72,7 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         for capabilities in (
             {"elicitation": {"form": True}},
@@ -105,6 +106,7 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         metadata = {
             "traceparent": "00-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01",
@@ -128,6 +130,7 @@ class TestMetadata(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         for meta in (
             {"traceparent": "00-" + "0" * 32 + "-" + "1" * 16 + "-01"},
@@ -171,6 +174,7 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         content = (
             TextContent(text="ok"),
@@ -207,6 +211,7 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         invalid = (
             TextContent(text=42),
@@ -229,6 +234,7 @@ class TestOutputValidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             (CallToolResult(content=(), resultType="unknown"), "tools/call"),
@@ -273,14 +279,14 @@ class TestMultiRoundTrip(TestCase):
         Parameters
         ----------
         capabilities : object
-            Value supplied for ``capabilities``.
+            Capabilities advertised by this client.
         method : object
-            Value supplied for ``method``.
+            JSON-RPC method selected for validation.
 
         Returns
         -------
         McpRequest
-            Return the result produced by ``request``.
+            Independent request carrying the advertised client capabilities.
         """
         return McpRequest(
             id=1,
@@ -296,14 +302,14 @@ class TestMultiRoundTrip(TestCase):
         Parameters
         ----------
         method : object
-            Value supplied for ``method``.
+            Method requested from the client.
         params : object
-            Value supplied for ``params``.
+            Parameters to include, or the unset sentinel to omit the field.
 
         Returns
         -------
         InputRequiredResult
-            Return the result produced by ``result``.
+            Interim result containing a single question for the client.
         """
         item = {"method": method}
         if params is not msgspec.UNSET:
@@ -316,6 +322,7 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         result = self.result(
             "elicitation/create",
@@ -342,6 +349,7 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         for field in (
             {"type": "object", "properties": {}},
@@ -391,6 +399,7 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         validate_input_required(self.result("roots/list"), self.request({"roots": {}}))
         sampling = {
@@ -422,6 +431,7 @@ class TestMultiRoundTrip(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         validate_input_responses(
             {

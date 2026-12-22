@@ -1984,7 +1984,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -2041,7 +2041,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_assemble</span><span class="function-signature long-signature">(<span class="rst-sig-param">routes: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">items: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a>]</code>, </span><span class="rst-sig-param">security: <code><a href="orionis.http.openapi.security.Security.html" class="internal-link" title="orionis.http.openapi.security.Security">Security</a></code>, </span><span class="rst-sig-param">diagnostics: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code>, </span><span class="rst-sig-param">spec_version: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py#L79">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py#L93">
 
       (source)
     </a>
@@ -2053,7 +2053,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Assemble operations and reachable definitions after audience selection.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Path items and their reachable components.</td></tr></table></div>
+    <div><p>Assemble operations and reachable definitions after audience selection.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">routes:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code></td><td class="fieldArgDesc">Compiled routes available to the document builder.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">items:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a>]</code></td><td class="fieldArgDesc">Operations selected for the current audience.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">security:</span><code><a href="orionis.http.openapi.security.Security.html" class="internal-link" title="orionis.http.openapi.security.Security">Security</a></code></td><td class="fieldArgDesc">Native authentication and authorization policy for the contract.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">diagnostics:</span><code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></td><td class="fieldArgDesc">Collector for findings about the generated contract.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">spec<wbr></wbr>_version:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">OpenAPI specification version to emit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Path items and their reachable components.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2068,7 +2068,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_info</span><span class="function-signature">(<span class="rst-sig-param">info: <code><a href="orionis.foundation.config.openapi.Info.html" class="internal-link" title="orionis.foundation.config.openapi.Info">Info</a></code>, </span><span class="rst-sig-param">title: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">api_version: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py#L133">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py#L161">
 
       (source)
     </a>
@@ -2080,7 +2080,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Project only declared public fields onto the OpenAPI Info Object.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Public API metadata with application defaults and no null placeholders.</td></tr></table></div>
+    <div><p>Project only declared public fields onto the OpenAPI Info Object.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">info:</span><code><a href="orionis.foundation.config.openapi.Info.html" class="internal-link" title="orionis.foundation.config.openapi.Info">Info</a></code></td><td class="fieldArgDesc">Configured public API metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">title:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Application name to use as the API title.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">api<wbr></wbr>_version:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Application release identifier shown to API consumers.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Public API metadata with application defaults and no null placeholders.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2095,7 +2095,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_inspect</span><span class="function-signature long-signature">(<span class="rst-sig-param">items: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a>]</code>, </span><span class="rst-sig-param">diagnostics: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a>, <wbr></wbr><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py#L40">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py#L46">
 
       (source)
     </a>
@@ -2107,7 +2107,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Resolve each selected action once, reporting failures without trace data.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Selected operation and its resolved signature, in inventory order.</td></tr></table></div>
+    <div><p>Resolve each selected action once, reporting failures without trace data.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">items:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a>]</code></td><td class="fieldArgDesc">Operations selected for the current audience.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">diagnostics:</span><code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></td><td class="fieldArgDesc">Collector for findings about the generated contract.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Selected operation and its resolved signature, in inventory order.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2122,7 +2122,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_snapshot</span><span class="function-signature">(<span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py#L24">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py#L24">
 
       (source)
     </a>
@@ -2134,7 +2134,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Detach the inventory before any action module can register new routes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Selected and excluded routes sorted by stable runtime facts.</td></tr></table></div>
+    <div><p>Detach the inventory before any action module can register new routes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Static and dynamic routes grouped by HTTP method.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code></td><td class="fieldArgDesc">Selected and excluded routes sorted by stable runtime facts.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2149,7 +2149,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">build_document</span><span class="function-signature long-signature">(<span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">app: <code>IApplication | <a href="orionis.http.openapi.security.SecuritySettings.html" class="internal-link" title="orionis.http.openapi.security.SecuritySettings">SecuritySettings</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">audience: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string">internal</span><span class="rst-variable-quote">'</span>, </span><span class="rst-sig-param">title: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string">API</span><span class="rst-variable-quote">'</span>, </span><span class="rst-sig-param">api_version: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <a href="orionis.foundation.config.app.App.html#DEFAULT_VERSION" class="internal-link" title="orionis.foundation.config.app.App.DEFAULT_VERSION">App.DEFAULT_VERSION</a>, </span><span class="rst-sig-param">settings: <code><a href="orionis.foundation.config.openapi.OpenAPIConfig.html" class="internal-link" title="orionis.foundation.config.openapi.OpenAPIConfig">OpenAPIConfig</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.http.openapi.diagnostics.BuildResult.html" class="internal-link" title="orionis.http.openapi.diagnostics.BuildResult">BuildResult</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/builder.py#L165">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/builder.py#L203">
 
       (source)
     </a>
@@ -2174,7 +2174,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

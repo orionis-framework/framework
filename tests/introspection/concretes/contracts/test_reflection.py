@@ -22,6 +22,7 @@ class _Partial(IReflectionConcrete):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -34,6 +35,7 @@ class TestIReflectionConcrete(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IReflectionConcrete, ABC))
         self.assertTrue(inspect.isabstract(IReflectionConcrete))
@@ -48,6 +50,8 @@ class TestIReflectionConcrete(TestCase):
         Returns
         -------
         None
+            Check the value of ``IReflectionConcrete.__abstractmethods__`` against the
+            expected result.
         """
         expected = {
             "getClass",
@@ -123,6 +127,7 @@ class TestIReflectionConcrete(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(ReflectionConcrete))
         reflected = ReflectionConcrete(_Target)
@@ -134,6 +139,7 @@ class TestIReflectionConcrete(TestCase):
         Returns
         -------
         None
+            Check the value of ``actual`` against the expected result.
         """
         for name in sorted(IReflectionConcrete.__abstractmethods__):
             with self.subTest(method=name):

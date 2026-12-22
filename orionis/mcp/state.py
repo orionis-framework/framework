@@ -48,18 +48,18 @@ class McpState:
         app : orionis.IApplication
             Application container supplying configuration and dependencies.
         encrypter : orionis.encrypter.contracts.IEncrypter
-            Value supplied for ``encrypter``.
+            Authenticated cipher service used to protect continuation state.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The state service retains an authenticated encryption backend.
         """
         if app.config("app.cipher") not in ("AES-128-GCM", "AES-256-GCM"):
             message = "MCP requestState requires app.cipher AES-128-GCM or AES-256-GCM"
             raise ValueError(message)
         self._encrypter = encrypter
-        """Value supplied for ``encrypter``."""
+        """Authenticated cipher service used to protect continuation state."""
 
     def seal(self, request: McpRequest, value: object, *, ttl: int = 300) -> str:
         """
@@ -72,7 +72,7 @@ class McpState:
         value : object
             Value to inspect, transform or validate.
         ttl : int
-            Value supplied for ``ttl``.
+            Positive lifetime of the sealed state in seconds.
 
         Returns
         -------

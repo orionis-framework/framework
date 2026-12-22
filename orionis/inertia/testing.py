@@ -14,7 +14,13 @@ class _Document(HTMLParser):
     """Extract JSON as script text, independent of the runtime encoder."""
 
     def __init__(self, root: str) -> None:
-        """Collect the requested root only.
+        """
+        Collect the requested root only.
+
+        Parameters
+        ----------
+        root : str
+            Mount element identifier expected in the HTML document.
 
         Returns
         -------
@@ -32,7 +38,15 @@ class _Document(HTMLParser):
         """Number of HTML elements carrying the expected mount ID."""
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
-        """Count the mount and identify the version-three data script.
+        """
+        Count the mount and identify the version-three data script.
+
+        Parameters
+        ----------
+        tag : str
+            Name of the HTML element being parsed.
+        attrs : list
+            Attribute pairs for the opening tag.
 
         Returns
         -------
@@ -50,7 +64,13 @@ class _Document(HTMLParser):
             self.pages.append("")
 
     def handle_data(self, data: str) -> None:
-        """Collect script contents exactly as the browser parses them.
+        """
+        Collect script contents exactly as the browser parses them.
+
+        Parameters
+        ----------
+        data : str
+            Text fragment emitted by the HTML parser.
 
         Returns
         -------
@@ -61,7 +81,13 @@ class _Document(HTMLParser):
             self.pages[-1] += data
 
     def handle_endtag(self, tag: str) -> None:
-        """End the script without collecting later document text.
+        """
+        End the script without collecting later document text.
+
+        Parameters
+        ----------
+        tag : str
+            Name of the HTML element being parsed.
 
         Returns
         -------
@@ -79,7 +105,19 @@ def assert_page(
     root_id: str = "app",
     status: int = 200,
 ) -> dict:
-    """Check the rendered representation and return its decoded Page for assertions.
+    """
+    Check the rendered representation and return its decoded Page for assertions.
+
+    Parameters
+    ----------
+    response : Response
+        HTTP response produced for the current visit.
+    component : str or None, optional
+        Expected component name, or None to skip this check.
+    root_id : str, optional
+        Identifier of the application mount element.
+    status : int, optional
+        Expected response status code.
 
     Returns
     -------

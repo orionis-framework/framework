@@ -29,7 +29,7 @@ _WINDOWS_REPLACE_ERRORS = frozenset({5, 32, 33})
 
 
 class BootstrapEditError(ValueError):
-    """A bootstrap cannot be updated without guessing about application flow."""
+    """Report bootstrap edits that would require guessing the application flow."""
 
 
 class BootstrapEditor:
@@ -242,11 +242,6 @@ class BootstrapEditor:
         ------
         ``ast.AST``
             Emit nodes from the selected lexical scope.
-
-        Returns
-        -------
-        None
-            Finish traversal without returning a value.
         """
         # Keep nested lexical scopes outside the application inspection.
         yield scope

@@ -1,4 +1,4 @@
-"""A type for large binary byte data, such as ``BLOB``/``BYTEA``."""
+"""Store large binary values in columns such as ``BLOB`` or ``BYTEA``."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class LargeBinary[TValue = bytes](ColumnDefinition[TValue]):
-    """A type for large binary byte data, such as ``BLOB``/``BYTEA``."""
+    """Store large binary values in columns such as ``BLOB`` or ``BYTEA``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

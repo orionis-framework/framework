@@ -1510,6 +1510,7 @@ class TestFileResponse(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self._tmp = TemporaryDirectory()
         self._root = Path(self._tmp.name)
@@ -1524,6 +1525,7 @@ class TestFileResponse(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         self._tmp.cleanup()
 

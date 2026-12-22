@@ -1,4 +1,4 @@
-"""Type representing floating point types, such as ``FLOAT`` or ``REAL``."""
+"""Represent floating-point columns such as ``FLOAT`` or ``REAL``."""
 
 from __future__ import annotations
 from decimal import Decimal
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Float[TValue = float | Decimal](ColumnDefinition[TValue]):
-    """Type representing floating point types, such as ``FLOAT`` or ``REAL``."""
+    """Represent floating-point columns such as ``FLOAT`` or ``REAL``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

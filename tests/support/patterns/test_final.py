@@ -21,6 +21,7 @@ class _BaseFinal(metaclass=Final):
         Returns
         -------
         int
+            The sentinel integer 42 defined by the final test class.
         """
         return 42
 
@@ -214,6 +215,7 @@ class TestFinalMeta(TestCase):
                 Returns
                 -------
                 str
+                    The version string configured on the final class.
                 """
                 return self.VERSION
 

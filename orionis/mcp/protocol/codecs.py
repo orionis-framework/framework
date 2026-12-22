@@ -51,7 +51,7 @@ def decode_envelope(data: bytes) -> JsonRpcRequest:
     Parameters
     ----------
     data : bytes
-        Value supplied for ``data``.
+        UTF-8 bytes containing one JSON-RPC envelope.
 
     Returns
     -------
@@ -123,7 +123,7 @@ def encode_error(
     exception : orionis.mcp.exceptions.McpProtocolException
         Exception being inspected or reported.
     request_id : str | int | ``msgspec.UnsetType``
-        Value supplied for ``request_id``.
+        Identifier of the request that produced the error, if known.
 
     Returns
     -------

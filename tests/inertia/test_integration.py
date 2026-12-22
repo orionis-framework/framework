@@ -101,23 +101,58 @@ class PageIntegrationTests(unittest.TestCase):
     """Boot a real application without configuring any real backend."""
 
     def testColdWarmAndDisabled(self) -> None:
-        """Verify the same journey on both sides of persistent route snapshots."""
+        """Verify the same journey on both sides of persistent route snapshots.
+
+        Returns
+        -------
+        None
+            Compare cold, cached and disabled page routing.
+        """
         self._exercise(("cold", "warm", "off", "on"))
 
     def testLocalDiagnosticsRequireTheOriginalSession(self) -> None:
-        """Check the DevTools list and detail routes over ASGI and RSGI."""
+        """Check the DevTools list and detail routes over ASGI and RSGI.
+
+        Returns
+        -------
+        None
+            Verify access isolation for visit lists and details on both transports.
+        """
         self._exercise(("devtools",))
 
     def testMixedRoutesDispatchOnlyPages(self) -> None:
-        """Keep API and web requests out of page dispatch on both transports."""
+        """Keep API and web requests out of page dispatch on both transports.
+
+        Returns
+        -------
+        None
+            Check that only page routes enter Inertia dispatch.
+        """
         self._exercise(("dispatch-asgi", "dispatch-rsgi"))
 
     def testRollingBackWithPendingTransfer(self) -> None:
-        """Keep CSRF and one-use delivery through a version change and a rollback."""
+        """Keep CSRF and one-use delivery through a version change and a rollback.
+
+        Returns
+        -------
+        None
+            Verify single delivery after both the upgrade and the rollback.
+        """
         self._exercise(("stage", "upgrade", "rollback"))
 
     def _exercise(self, modes: tuple[str, ...]) -> None:
-        """Run clean interpreters on one disposable project and cache."""
+        """Run clean interpreters on one disposable project and cache.
+
+        Parameters
+        ----------
+        modes : tuple[str, ...]
+            Worker scenarios to execute in order.
+
+        Returns
+        -------
+        None
+            Check each worker's exit status against the shared project state.
+        """
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             if "cold" in modes:

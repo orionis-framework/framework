@@ -32,7 +32,7 @@ class McpExtension:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The extension retains immutable capability and method mappings.
         """
         validate_meta_key(self.identifier, extension=True)
         object.__setattr__(self, "capabilities", freeze_json(self.capabilities))

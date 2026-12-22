@@ -23,15 +23,15 @@ class ReflectionModule(IReflectionModule):
         module : str
             Name of the module to import and reflect upon.
 
-        Raises
-        ------
-        TypeError
-            If ``module`` is not a non-empty string or cannot be imported.
-
         Returns
         -------
         None
             This method does not return a value.
+
+        Raises
+        ------
+        TypeError
+            If ``module`` is not a non-empty string or cannot be imported.
         """
         # Validate module name and import the module
         if not isinstance(module, str) or not module.strip():
@@ -176,17 +176,17 @@ class ReflectionModule(IReflectionModule):
         cls : type
             Class object to set.
 
+        Returns
+        -------
+        bool
+            True if the class was set successfully.
+
         Raises
         ------
         TypeError
             If ``cls`` is not a class type.
         ValueError
             If ``class_name`` is not a valid identifier or is a reserved keyword.
-
-        Returns
-        -------
-        bool
-            True if the class was set successfully.
         """
         # Validate that cls is a class type
         if not isinstance(cls, type):
@@ -214,15 +214,15 @@ class ReflectionModule(IReflectionModule):
         class_name : str
             Name of the class to remove.
 
-        Raises
-        ------
-        ValueError
-            If ``class_name`` is not a valid identifier or if the class does not exist.
-
         Returns
         -------
         bool
             True if the class was removed successfully.
+
+        Raises
+        ------
+        ValueError
+            If ``class_name`` is not a valid identifier or if the class does not exist.
         """
         # Check if the class exists in the module
         if class_name not in self.getClasses():

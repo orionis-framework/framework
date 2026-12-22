@@ -44,7 +44,7 @@ class Singleton(type):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Give the class its own creation lock and mark its instance as uninitialized.
         """
         super().__init__(name, bases, namespace)
         type.__setattr__(cls, "_singleton_instance", _MISSING)

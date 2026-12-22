@@ -194,6 +194,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#call" class="internal-link" title="orionis.console.core.reactor.Reactor.call">call</a></code>
             </div>
 
@@ -395,6 +405,16 @@
 
 
 
+            <div class="itemName"><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#call" class="internal-link" title="orionis.console.core.reactor.Reactor.call">call</a></code>
             </div>
 
@@ -525,8 +545,31 @@
     </li>
 </ul>
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
 
 
+
+
+
+            <div class="itemName"><code><a href="orionis.console.core.reactor.html#_command_labels" class="internal-link" title="orionis.console.core.reactor._command_labels">_command<wbr></wbr>_labels</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.console.core.reactor.html#_is_internal" class="internal-link" title="orionis.console.core.reactor._is_internal">_is<wbr></wbr>_internal</a></code>
+            </div>
+
+
+    </li>
+</ul>
 
 
 
@@ -590,7 +633,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Reactor</span>(<a href="orionis.console.core.contracts.reactor.IReactor.html" class="internal-link" title="orionis.console.core.contracts.reactor.IReactor">IReactor</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L27" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.reactor.Reactor.__init__">Reactor(app, loader, executer, logger, ...)</a></code></p><p><a href="classIndex.html#orionis.console.core.reactor.Reactor">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Reactor</span>(<a href="orionis.console.core.contracts.reactor.IReactor.html" class="internal-link" title="orionis.console.core.contracts.reactor.IReactor">IReactor</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L63" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.console.core.reactor.Reactor.__init__">Reactor(app, loader, executer, logger, ...)</a></code></p><p><a href="classIndex.html#orionis.console.core.reactor.Reactor">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -616,6 +659,11 @@
     <td>Method</td>
     <td><code><a href="#__parseCommandArgs" class="internal-link" title="orionis.console.core.reactor.Reactor.__parseCommandArgs">__parse<wbr></wbr>Command<wbr></wbr>Args</a></code></td>
     <td>Parse command arguments and omit values marked as missing.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#_metadataLabels" class="internal-link" title="orionis.console.core.reactor.Reactor._metadataLabels">_metadata<wbr></wbr>Labels</a></code></td>
+    <td>List visible commands directly from the built-in loader's metadata.</td>
   </tr><tr class="method">
 
     <td>Async Method</td>
@@ -692,7 +740,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__call</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L300">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L349">
 
       (source)
     </a>
@@ -723,7 +771,7 @@ handling a dispatch or execution error.</td></tr></table><table class="fieldTabl
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">loader: <code><a href="orionis.console.core.loader.Loader.html" class="internal-link" title="orionis.console.core.loader.Loader">Loader</a></code>, </span><span class="rst-sig-param">executer: <code><a href="orionis.console.output.executor.Executor.html" class="internal-link" title="orionis.console.output.executor.Executor">Executor</a></code>, </span><span class="rst-sig-param">logger: <code>ILogger</code>, </span><span class="rst-sig-param">catch: <code>ICatch</code>, </span><span class="rst-sig-param">performance_counter: <code>PerformanceCounter</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L30">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L66">
 
       (source)
     </a>
@@ -750,7 +798,7 @@ handling a dispatch or execution error.</td></tr></table><table class="fieldTabl
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__parseCommandArgs</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">command: <code>Command</code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L90">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L126">
 
       (source)
     </a>
@@ -768,6 +816,33 @@ when the command has no argument parser.</td></tr></table><table class="fieldTab
 </div><div class="basemethod">
 
 
+  <a name="orionis.console.core.reactor.Reactor._metadataLabels">
+
+  </a>
+  <a name="_metadataLabels">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_metadataLabels</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L250">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_metadataLabels" title="orionis.console.core.reactor.Reactor._metadataLabels">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>List visible commands directly from the built-in loader's metadata.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]] or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Sorted labels, or None to reuse cached info or a custom loader.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.console.core.reactor.Reactor.call">
 
   </a>
@@ -778,7 +853,7 @@ when the command has no argument parser.</td></tr></table><table class="fieldTab
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">call</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L260">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L309">
 
       (source)
     </a>
@@ -806,7 +881,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">command</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">handler: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.console.fluent.contracts.command.ICommand.html" class="internal-link" title="orionis.console.fluent.contracts.command.ICommand">ICommand</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L162">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L198">
 
       (source)
     </a>
@@ -834,7 +909,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">hasCommand</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">signature: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L198">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L234">
 
       (source)
     </a>
@@ -861,7 +936,7 @@ failures handled during dispatch.</td></tr></table><table class="fieldTable"><tr
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">info</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.entities.command.CommandInfo.html" class="internal-link" title="orionis.console.entities.command.CommandInfo">CommandInfo</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L214">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L263">
 
       (source)
     </a>
@@ -891,7 +966,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__app</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L63">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L99">
 
       (source)
     </a>
@@ -918,7 +993,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__cache_info</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="orionis.console.entities.command.CommandInfo.html" class="internal-link" title="orionis.console.entities.command.CommandInfo">CommandInfo</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L87">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L123">
 
       (source)
     </a>
@@ -945,7 +1020,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__catch</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L83">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L119">
 
       (source)
     </a>
@@ -972,7 +1047,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__executer</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L71">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L107">
 
       (source)
     </a>
@@ -999,7 +1074,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__loader</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L103">
 
       (source)
     </a>
@@ -1026,7 +1101,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__logger</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L75">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L111">
 
       (source)
     </a>
@@ -1053,7 +1128,7 @@ after the first lookup.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__performance_counter</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/console/core/reactor.py#L79">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/console/core/reactor.py#L115">
 
       (source)
     </a>
@@ -1079,7 +1154,7 @@ after the first lookup.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

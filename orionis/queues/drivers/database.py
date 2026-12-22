@@ -77,7 +77,13 @@ def _lease_duration(payload: bytes, default: float) -> float:
 
 
 def _reservation_token(marker: str) -> str:
-    """Carry the unique claim on the lease independently of the job payload.
+    """
+    Carry the unique claim on the lease independently of the job payload.
+
+    Parameters
+    ----------
+    marker : str
+        Reservation marker that identifies a unique or ordinary job.
 
     Returns
     -------
@@ -143,7 +149,7 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Prepare the jobs table definition and SQL uniqueness tracking.
         """
         if not connection.supportsUniqueConstraints():
             error_msg = (

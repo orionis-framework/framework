@@ -1,4 +1,4 @@
-"""The ``CLOB`` type, found in Oracle Database and Informix."""
+"""Represent the ``CLOB`` column type used by Oracle and Informix."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictClob[TValue = str](ColumnDefinition[TValue]):
-    """The ``CLOB`` type, found in Oracle Database and Informix."""
+    """Represent the ``CLOB`` column type used by Oracle and Informix."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

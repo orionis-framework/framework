@@ -20,11 +20,14 @@ def _make_resolver(
     Parameters
     ----------
     at_time : time | None
+        Local time of day at which rotation should occur.
     tz : timezone
+        Time zone used to calculate the weekly boundary.
 
     Returns
     -------
     WeeklySuffixResolver
+        A weekly rotation resolver using the supplied time zone.
     """
     resolver = WeeklySuffixResolver(at_time=at_time)
     resolver.tz = tz

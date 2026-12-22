@@ -1,4 +1,4 @@
-"""A variable length Unicode string type, e.g. ``NVARCHAR``."""
+"""Store variable-length Unicode strings, for example in ``NVARCHAR``."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Unicode[TValue = str](ColumnDefinition[TValue]):
-    """A variable length Unicode string type, e.g. ``NVARCHAR``."""
+    """Store variable-length Unicode strings, for example in ``NVARCHAR``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

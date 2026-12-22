@@ -40,6 +40,7 @@ class _ArgedSingleton(metaclass=Singleton):
         Parameters
         ----------
         name : str
+            Name stored when the singleton is first constructed.
 
         Returns
         -------
@@ -153,6 +154,7 @@ class TestSingletonMeta(TestCase):
             Returns
             -------
             object
+                The thread-safe singleton obtained after all workers reach the barrier.
             """
             start.wait()
             return _ThreadedSingleton()
@@ -247,6 +249,7 @@ class TestSingletonMeta(TestCase):
             Returns
             -------
             object
+                The singleton resolved by the asynchronous constructor.
             """
             return await _ConcurrentSingleton.__acall__()
 
@@ -277,6 +280,7 @@ class TestSingletonMeta(TestCase):
                 Returns
                 -------
                 None
+                    Initialize the fixture state.
                 """
                 nonlocal construction_count
                 construction_count += 1
@@ -291,6 +295,7 @@ class TestSingletonMeta(TestCase):
             Returns
             -------
             object
+                The shared singleton resolved on the worker's event loop.
             """
 
             async def resolve() -> object:
@@ -299,6 +304,8 @@ class TestSingletonMeta(TestCase):
                 Returns
                 -------
                 object
+                    The singleton obtained after signaling the second construction
+                    request.
                 """
                 second_started.set()
                 return await MixedConcurrentSingleton.__acall__()

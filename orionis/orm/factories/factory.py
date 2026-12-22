@@ -57,17 +57,17 @@ class Factory[TModel: Model]:
         seed : int or None, optional
             Seed for the instance's random generator.
 
+        Returns
+        -------
+        None
+            No return value.
+
         Raises
         ------
         orionis.orm.factories.FactoryConfigurationException
             If the model, locale or seed is invalid.
         orionis.orm.factories.FactoryDefinitionException
             If no synchronous definition method is implemented.
-
-        Returns
-        -------
-        None
-            No return value.
         """
         model = self.model
         if (
@@ -358,15 +358,15 @@ class Factory[TModel: Model]:
         """
         Reject reconfiguration or overlapping use of an active factory.
 
-        Raises
-        ------
-        orionis.orm.factories.FactoryConcurrencyException
-            If another operation owns this instance.
-
         Returns
         -------
         None
             No return value.
+
+        Raises
+        ------
+        orionis.orm.factories.FactoryConcurrencyException
+            If another operation owns this instance.
         """
         if self._busy:
             error_msg = "Factory is in use; create an instance for each task."

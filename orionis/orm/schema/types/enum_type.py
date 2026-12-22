@@ -1,4 +1,4 @@
-"""String-backed enumeration column."""
+"""Store enumeration values as strings."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Enum[TValue = str](ColumnDefinition[TValue]):
-    """String-backed enumeration column."""
+    """Store enumeration values as strings."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

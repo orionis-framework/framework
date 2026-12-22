@@ -27,12 +27,16 @@ def _recursive_callback(
     Parameters
     ----------
     effect : str
+        Deferred reporting or presentation step to reenter.
     handling : FailureHandling
+        Failure plan owning the deferred callback.
     calls : list[str]
+        Journal of effects invoked during the recursion check.
 
     Returns
     -------
     Callable[..., Awaitable[None]]
+        A callback that reenters presentation for the captured failure plan.
     """
 
     async def callback(**_kwargs: object) -> None:
@@ -46,6 +50,7 @@ def _recursive_callback(
         Returns
         -------
         None
+            Record the result in ``calls``.
         """
         calls.append(effect)
         if effect == "logging":
@@ -65,6 +70,7 @@ class TestFailureContractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for entity, field in (
             (FailureContext, "metadata"),
@@ -82,6 +88,7 @@ class TestFailureContractRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         for effect in ("logging", "presentation"):
             with self.subTest(effect=effect):
@@ -104,6 +111,7 @@ class TestFailureContractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for effect in ("logging", "presentation"):
             with self.subTest(effect=effect):
@@ -124,9 +132,15 @@ class TestFailureContractRegressions(TestCase):
                     **_kwargs : object
                         Unused keyword arguments.
 
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
+
                     Raises
                     ------
                     BaseException
+                        When the deferred action repeats the original failure.
                     """
                     raise error
 

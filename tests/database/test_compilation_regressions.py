@@ -38,6 +38,7 @@ class TestCompilationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         targets = [
             method
@@ -61,6 +62,7 @@ class TestCompilationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for driver in ("mysql", "pgsql", "sqlserver", "oracle", "redshift"):
             for password in (" \tcredential-value\n ", ""):
@@ -86,6 +88,7 @@ class TestCompilationRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``QueryException``.
         """
         table = TableDefinition(
             name="items",
@@ -116,6 +119,7 @@ class TestCompilationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = create_engine("sqlite:///:memory:")
         self.addCleanup(engine.dispose)
@@ -192,6 +196,7 @@ class TestCompilationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         compiler = SQLCompiler()
         child = TableDefinition(

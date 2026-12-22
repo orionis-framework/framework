@@ -39,6 +39,7 @@ class _Handler:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.events = []
         self.reports = []
@@ -57,6 +58,7 @@ class _Handler:
         Returns
         -------
         FailureHandling
+            A plan that logs unexpected realtime failures when reporting is allowed.
         """
         self.events.append((exception, context))
 
@@ -66,6 +68,7 @@ class _Handler:
             Returns
             -------
             None
+                Record the result in ``self.reports``.
             """
             self.reports.append(exception)
 
@@ -86,6 +89,7 @@ class _Handler:
         Returns
         -------
         None
+            Record the result in ``self.results``.
         """
         self.results.append((value, context))
 
@@ -99,6 +103,7 @@ class _State:
         Returns
         -------
         None
+            Initialize ``failures`` and ``disconnect_error`` on the instance.
         """
         self.failures = {}
         self.disconnect_error = None
@@ -113,24 +118,33 @@ class _ReportingHub(Hub):
         Parameters
         ----------
         state : _State
+            Shared failure state for the realtime callbacks.
 
         Returns
         -------
         None
+            Initialize ``state`` on the instance.
         """
         self.state = state
 
     @remote
     async def fail(self, identifier: str) -> str:
-        """Raise the configured fail failure.
+        """Raise the configured failure for the selected realtime operation.
 
         Parameters
         ----------
         identifier : str
+            Operation whose stored failure is raised.
+
+        Returns
+        -------
+        str
+            Result withheld by the failing realtime action.
 
         Raises
         ------
         BaseException
+            When the operation reaches its configured failure point.
         """
         raise self.state.failures[identifier]
 
@@ -146,6 +160,7 @@ class _ReportingHub(Hub):
         Returns
         -------
         str
+            The input string echoed by the hub method.
         """
         return value
 
@@ -155,11 +170,14 @@ class _ReportingHub(Hub):
         Parameters
         ----------
         code : int
+            WebSocket close code supplied by the transport.
         reason : str
+            Close reason supplied to the disconnect hook.
 
         Returns
         -------
         None
+            No return value.
         """
         del code, reason
         if self.state.disconnect_error is not None:
@@ -175,6 +193,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.app = _FailureContainer()
         self.handler = _Handler()
@@ -192,6 +211,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         for task in self.tasks:
             if not task.done():
@@ -209,6 +229,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for original in (None, ValueError("primary"), asyncio.CancelledError()):
             for closing_error in (None, RuntimeError("close")):
@@ -231,10 +252,17 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                         error : OSError
                             Error selected for this operation.
                         order : list
+                            Sequence used to verify cleanup order.
+
+                        Returns
+                        -------
+                        None
+                            Propagate the exception to the caller.
 
                         Raises
                         ------
                         OSError
+                            While releasing connection resources before unregistration.
                         """
                         order.append("cleanup")
                         raise error
@@ -259,10 +287,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                         error : RuntimeError | None
                             Error selected for this operation.
                         order : list
+                            Journal of cleanup and disconnect operations.
 
                         Returns
                         -------
                         None
+                            Record the result in ``order``.
                         """
                         order.append("disconnect")
                         if error is not None:
@@ -311,6 +341,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         tuple
+            The authenticated peer, its connection manager, and the running hub task.
         """
         manager = ConnectionManager(RealtimeConfig())
         peer = _RealtimePeer()
@@ -322,6 +353,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with self.app.beginScope():
                 bind_auth_context(AuthenticationContext())
@@ -339,6 +371,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.state.failures = {
             "first": ValueError("private-first"),
@@ -375,6 +408,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = RPCError("conflict", "private-domain-detail")
         self.state.failures["expected"] = error
@@ -401,6 +435,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = ValueError("disconnect-hook")
         self.state.disconnect_error = error
@@ -417,6 +452,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         manager = ConnectionManager(RealtimeConfig())
         healthy = _Connection("healthy", hub=_ReportingHub)
@@ -441,6 +477,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         peer = _RealtimePeer()
         connection = RealtimeConnection(
@@ -458,10 +495,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
             Parameters
             ----------
             identifier : object
+                Label used to identify the cancelled child and its cleanup error.
 
             Returns
             -------
             None
+                No return value.
             """
             ready.put_nowait(identifier)
             try:
@@ -490,6 +529,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         peer, _, task = await self.connect()
         peer.input({"type": "invoke", "id": "missing", "target": "missing"})
@@ -506,6 +546,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``WebSocketDisconnected``.
         """
         error = OSError("transport-send")
 
@@ -518,10 +559,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                 Parameters
                 ----------
                 event : dict
+                    WebSocket frame inspected for a completion message.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 if event["type"] == "websocket.send":
                     envelope = msgspec.json.decode(event["text"])
@@ -539,6 +582,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with self.app.beginScope():
                 bind_auth_context(AuthenticationContext())
@@ -565,6 +609,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = OSError("late-send")
         wrapper = WebSocketDisconnected()
@@ -595,6 +640,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         error = OSError("late-shielded-send")
         started, release = asyncio.Event(), asyncio.Event()
@@ -608,10 +654,12 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                 Parameters
                 ----------
                 event : dict
+                    WebSocket frame held until the failing send is released.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 if event["type"] == "websocket.send":
                     started.set()
@@ -637,6 +685,7 @@ class TestRealtimeFailureReporting(IsolatedFailureTestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 with operation(self.app, flow="realtime", isolated=True):
                     await connection.sendEncoded("{}")

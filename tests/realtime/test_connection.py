@@ -228,7 +228,8 @@ class TestRealtimeConnection(TestCase):
         created = []
 
         def reject(coroutine: CoroutineType) -> NoReturn:
-            """Retain the rejected coroutine so its ownership can be checked.
+            """
+            Retain the rejected coroutine so its ownership can be checked.
 
             Parameters
             ----------
@@ -238,7 +239,7 @@ class TestRealtimeConnection(TestCase):
             Returns
             -------
             NoReturn
-
+                Task admission raises the preset failure before the coroutine can run.
 
             Raises
             ------

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
-_FRAME = "⠋ Inicializando Orionis...".encode()
+_FRAME = ("⠋ Inicializando Orionis  ▒▓█▓▒" + "░" * 10).encode()
 _CLEAR = ("\r" + " " * len(_FRAME.decode()) + "\r").encode()
 _NEWLINE = os.linesep.encode()
 _STATE_MARKER = b"\n__ORIONIS_CLI_STATE__"
@@ -22,8 +22,9 @@ import json
 import runpy
 import sys
 
-entry, scenario, *arguments = sys.argv[1:]
+entry, scenario, frame, *arguments = sys.argv[1:]
 state = {"scenario": scenario, "events": []}
+state["first_frame"] = ["stderr", frame]
 builtins._orionis_startup_test = state
 
 class Terminal:
@@ -115,7 +116,7 @@ def observe_import(name, *arguments, **keywords):
     """
     if name == "orionis.aio" and "indicator_before_loop" not in state:
         state["indicator_before_loop"] = (
-            state["events"] == [["stderr", "⠋ Inicializando Orionis..."]]
+            state["events"][:1] == [state["first_frame"]]
         )
     return original_import(name, *arguments, **keywords)
 
@@ -146,7 +147,7 @@ import sys
 
 state = builtins._orionis_startup_test
 state["indicator_before_bootstrap"] = (
-    state["events"] == [["stderr", "⠋ Inicializando Orionis..."]]
+    state["events"][:1] == [state["first_frame"]]
 )
 assert state["indicator_before_bootstrap"], "feedback did not precede bootstrap"
 scenario = state["scenario"]
@@ -477,6 +478,7 @@ class TestStartupEntryPoints(unittest.TestCase):
         environment["PYTHONPATH"] = str(_PROJECT_ROOT)
         environment["PYTHONIOENCODING"] = "utf-8"
         environment["COLUMNS"] = "80"
+        environment["NO_COLOR"] = "1"
         environment["TERM"] = "xterm"
         environment.pop("CI", None)
         return environment
@@ -512,6 +514,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                 _DRIVER,
                 entry,
                 scenario,
+                _FRAME.decode(),
                 *arguments,
             ],
             cwd=self.root,
@@ -523,6 +526,31 @@ class TestStartupEntryPoints(unittest.TestCase):
         output, separator, metadata = result.stdout.partition(_STATE_MARKER)
         self.assertTrue(separator, result.stderr.decode(errors="replace"))
         return result, output, json.loads(metadata)
+
+    def _commandStderr(self, raw: bytes) -> bytes:
+        """Validate the animation and isolate the command's original bytes.
+
+        Parameters
+        ----------
+        raw : bytes
+            Captured error stream from the interactive launcher.
+
+        Returns
+        -------
+        bytes
+            Output after the single line cleanup.
+        """
+        indicator, clear, output = raw.partition(_CLEAR)
+        self.assertEqual(clear, _CLEAR)
+        self.assertNotIn(_CLEAR, output)
+        frames = indicator.split(b"\r")
+        self.assertEqual(frames[0], _FRAME)
+        for index, frame in enumerate(frames):
+            symbol = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[index % 10]
+            offset = 10 - abs(10 - index % 20)
+            bar = "░" * offset + "▒▓█▓▒" + "░" * (10 - offset)
+            self.assertEqual(frame.decode(), f"{symbol} Inicializando Orionis  {bar}")
+        return output
 
     def _assertRestored(self, metadata: dict[str, object]) -> None:
         """
@@ -555,7 +583,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                 result, output, metadata = self._run(entry, "silent", "list")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(output, b"")
-                self.assertEqual(result.stderr, _FRAME + _CLEAR)
+                self.assertEqual(self._commandStderr(result.stderr), b"")
                 self.assertTrue(metadata["indicator_before_loop"])
                 self.assertTrue(metadata["indicator_before_bootstrap"])
                 self._assertRestored(metadata)
@@ -574,7 +602,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                 with self.subTest(entry=entry, scenario=scenario):
                     result, output, metadata = self._run(entry, scenario, "list")
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    stderr = _FRAME + _CLEAR
+                    stderr = b""
                     if scenario == "bootstrap_stdout":
                         self.assertEqual(
                             output,
@@ -583,8 +611,10 @@ class TestStartupEntryPoints(unittest.TestCase):
                     else:
                         self.assertEqual(output, b"command" + _NEWLINE)
                         stderr += b"bootstrap" + _NEWLINE
-                    self.assertEqual(result.stderr, stderr)
-                    self.assertEqual(metadata["events"][1], ["stderr", _CLEAR.decode()])
+                    self.assertEqual(self._commandStderr(result.stderr), stderr)
+                    events = metadata["events"]
+                    clear = events.index(["stderr", _CLEAR.decode()])
+                    self.assertEqual(events[clear + 1][1], "bootstrap\n")
                     self._assertRestored(metadata)
 
     def testArgumentsAndApplicationExitCodeArePreserved(self) -> None:
@@ -604,7 +634,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                 self.assertEqual(output, b"")
                 self.assertEqual(metadata["arguments"][1:], list(arguments))
                 self.assertEqual(Path(metadata["arguments"][0]).stem, "reactor")
-                self.assertEqual(result.stderr, _FRAME + _CLEAR)
+                self.assertEqual(self._commandStderr(result.stderr), b"")
                 self._assertRestored(metadata)
 
     def testExceptionsAndInterruptsKeepExitCodesAndCleanUp(self) -> None:
@@ -634,13 +664,10 @@ class TestStartupEntryPoints(unittest.TestCase):
                     result, output, metadata = self._run(entry, scenario, argument)
                     self.assertEqual(result.returncode, status, result.stderr)
                     self.assertEqual(output, b"")
-                    self.assertTrue(result.stderr.startswith(_FRAME + _CLEAR))
+                    diagnostic = self._commandStderr(result.stderr)
                     self.assertEqual(metadata["exception"], error)
                     if error != "SystemExit":
-                        self.assertIn(
-                            error.encode(),
-                            result.stderr[len(_FRAME + _CLEAR) :],
-                        )
+                        self.assertIn(error.encode(), diagnostic)
                     self._assertRestored(metadata)
 
     def testSlowDynamicCommandPreservesAnsiAndCarriageReturns(self) -> None:
@@ -660,7 +687,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                     output,
                     b"\x1b[32mprogress 1\x1b[0m\r\x1b[32mDONE\x1b[0m" + _NEWLINE,
                 )
-                self.assertEqual(result.stderr, _FRAME + _CLEAR + b"\rworking")
+                self.assertEqual(self._commandStderr(result.stderr), b"\rworking")
                 self._assertRestored(metadata)
 
     def testMissingBootstrapClearsBeforeTraceback(self) -> None:
@@ -678,8 +705,8 @@ class TestStartupEntryPoints(unittest.TestCase):
                 result, output, metadata = self._run(entry, "silent", "list")
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(output, b"")
-                self.assertTrue(result.stderr.startswith(_FRAME + _CLEAR))
-                self.assertIn(b"ModuleNotFoundError", result.stderr)
+                diagnostic = self._commandStderr(result.stderr)
+                self.assertIn(b"ModuleNotFoundError", diagnostic)
                 self.assertEqual(metadata["exception"], "ModuleNotFoundError")
                 self._assertRestored(metadata)
 
@@ -698,7 +725,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                 self.assertEqual(result.returncode, 23, result.stderr)
                 self.assertTrue(metadata["restored_before_build"])
                 self.assertEqual(output, b"\x1b[32mnative\rready\x1b[0m\nchild\n")
-                self.assertEqual(result.stderr, _FRAME + _CLEAR)
+                self.assertEqual(self._commandStderr(result.stderr), b"")
                 self._assertRestored(metadata)
 
     def testFailedResolutionRetiresFeedbackBeforeNativeLoggerAndCatch(self) -> None:
@@ -724,7 +751,7 @@ class TestStartupEntryPoints(unittest.TestCase):
                     self.assertTrue(metadata["restored_before_catch"])
                     self.assertEqual(metadata["caught_error"], error)
                     self.assertEqual(
-                        result.stderr,
-                        _FRAME + _CLEAR + b"native logger\nnative failure\n",
+                        self._commandStderr(result.stderr),
+                        b"native logger\nnative failure\n",
                     )
                     self._assertRestored(metadata)

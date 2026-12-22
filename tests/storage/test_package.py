@@ -82,6 +82,7 @@ class TestStoragePackage(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with self.subTest(target="FileInfo"):
             self.assertIs(get_type_hints(FileInfo)["lastModified"], datetime)
@@ -146,6 +147,7 @@ class TestStorageSlots(TestCase):
         Returns
         -------
         None
+            Check the value of ``klass.__dictoffset__`` against the expected result.
         """
         for klass in _SLOTTED_CLASSES:
             with self.subTest(klass=klass.__name__):

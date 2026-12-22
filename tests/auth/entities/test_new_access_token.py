@@ -18,6 +18,7 @@ def build_issued_token() -> NewAccessToken:
     Returns
     -------
     NewAccessToken
+        The stored CI token and its freshly issued plain-text secret.
     """
     return NewAccessToken(
         access_token=AccessToken(

@@ -20,6 +20,7 @@ class _SyncCallable:
         Returns
         -------
         None
+            Initialize ``calls`` on the instance.
         """
         self.calls: list[tuple[object, ...]] = []
 
@@ -34,6 +35,7 @@ class _SyncCallable:
         Returns
         -------
         None
+            Record the result in ``self.calls``.
         """
         self.calls.append(args)
 
@@ -49,6 +51,7 @@ class _AsyncCallable:
         Returns
         -------
         None
+            Initialize ``calls`` on the instance.
         """
         self.calls: list[tuple[object, ...]] = []
 
@@ -63,6 +66,7 @@ class _AsyncCallable:
         Returns
         -------
         None
+            Record the result in ``self.calls``.
         """
         self.calls.append(args)
 
@@ -79,6 +83,7 @@ class TestIsAsyncCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def async_func() -> None:
@@ -87,6 +92,7 @@ class TestIsAsyncCallable(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertTrue(is_async_callable(async_func))
@@ -100,6 +106,7 @@ class TestIsAsyncCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(is_async_callable(_AsyncCallable()))
 
@@ -112,6 +119,7 @@ class TestIsAsyncCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def async_func(value: int) -> None:
@@ -120,10 +128,12 @@ class TestIsAsyncCallable(TestCase):
             Parameters
             ----------
             value : int
+                Integer argument required by the asynchronous task.
 
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertTrue(is_async_callable(functools.partial(async_func, 1)))
@@ -138,6 +148,7 @@ class TestIsAsyncCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> None:
@@ -146,6 +157,7 @@ class TestIsAsyncCallable(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertFalse(is_async_callable(sync_func))
@@ -161,6 +173,7 @@ class TestIsAsyncCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(is_async_callable(42))
 
@@ -177,6 +190,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> None:
@@ -185,6 +199,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertFalse(hasattr(BackgroundTask(sync_func), "__dict__"))
@@ -198,6 +213,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -207,6 +223,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -222,6 +239,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func(*args: int, **kwargs: int) -> None:
@@ -237,6 +255,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         task = BackgroundTask(sync_func, 1, 2, offset=3)
@@ -252,6 +271,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def async_func() -> None:
@@ -260,6 +280,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertTrue(BackgroundTask(async_func)._BackgroundTask__is_async)
@@ -273,6 +294,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> None:
@@ -281,6 +303,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertFalse(BackgroundTask(sync_func)._BackgroundTask__is_async)
@@ -295,6 +318,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(BackgroundTask(_AsyncCallable())._BackgroundTask__is_async)
 
@@ -307,6 +331,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            Check that ``task._BackgroundTask__is_async`` is truthy.
         """
 
         async def async_func(value: int) -> None:
@@ -315,10 +340,12 @@ class TestBackgroundTaskConstruction(TestCase):
             Parameters
             ----------
             value : int
+                Integer argument required by the asynchronous task.
 
             Returns
             -------
             None
+                No return value.
             """
 
         task = BackgroundTask(functools.partial(async_func, 1))
@@ -333,6 +360,7 @@ class TestBackgroundTaskConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> None:
@@ -341,6 +369,7 @@ class TestBackgroundTaskConstruction(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         self.assertIsInstance(BackgroundTask(sync_func), IBackgroundTask)
@@ -358,6 +387,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -367,6 +397,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -382,6 +413,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, int]] = []
 
@@ -391,11 +423,14 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Parameters
             ----------
             first : int
+                First integer passed to the task.
             second : int
+                Second integer passed to the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((first, second))
 
@@ -411,6 +446,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[str, str]] = []
 
@@ -420,11 +456,14 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Parameters
             ----------
             left : str
+                First string recorded by the task.
             right : str
+                Second string recorded by the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((left, right))
 
@@ -440,6 +479,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, int, str]] = []
 
@@ -449,12 +489,16 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Parameters
             ----------
             first : int
+                First integer passed to the task.
             second : int
+                Second integer passed to the task.
             label : str
+                Label recorded with the task arguments.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((first, second, label))
 
@@ -470,6 +514,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         observed: list[int] = []
 
@@ -479,6 +524,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``observed``.
             """
             observed.append(threading.get_ident())
 
@@ -494,6 +540,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``target.calls`` against the expected result.
         """
         target = _SyncCallable()
 
@@ -509,6 +556,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> str:
@@ -517,6 +565,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Returns
             -------
             str
+                The marker ``ignored`` discarded by the background task.
             """
             return "ignored"
 
@@ -528,6 +577,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[str] = []
 
@@ -537,6 +587,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append("completed")
 
@@ -563,6 +614,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(calls)`` against the expected result.
         """
         calls: list[int] = []
 
@@ -572,6 +624,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -589,10 +642,16 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
 
         def sync_func() -> None:
-            """Run a synchronous test callable.
+            """Simulate a failed synchronous task.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------
@@ -614,6 +673,7 @@ class TestBackgroundTaskSynchronousExecution(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         task = BackgroundTask(42)  # type: ignore[arg-type]
 
@@ -633,6 +693,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -642,6 +703,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -657,6 +719,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, int]] = []
 
@@ -666,11 +729,14 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Parameters
             ----------
             first : int
+                First integer passed to the task.
             second : int
+                Second integer passed to the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((first, second))
 
@@ -686,6 +752,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[str, str]] = []
 
@@ -695,11 +762,14 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Parameters
             ----------
             left : str
+                First string recorded by the task.
             right : str
+                Second string recorded by the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((left, right))
 
@@ -715,6 +785,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         observed: list[int] = []
 
@@ -724,6 +795,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``observed``.
             """
             observed.append(threading.get_ident())
 
@@ -739,6 +811,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, int]] = []
 
@@ -748,11 +821,14 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Parameters
             ----------
             first : int
+                First integer passed to the task.
             second : int
+                Second integer passed to the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((first, second))
 
@@ -769,6 +845,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``target.calls`` against the expected result.
         """
         target = _AsyncCallable()
 
@@ -784,6 +861,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def async_func() -> str:
@@ -792,6 +870,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Returns
             -------
             str
+                The marker ``ignored`` discarded by the background task.
             """
             return "ignored"
 
@@ -806,6 +885,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(calls)`` against the expected result.
         """
         calls: list[int] = []
 
@@ -815,6 +895,7 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -832,10 +913,16 @@ class TestBackgroundTaskAsynchronousExecution(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
 
         async def async_func() -> None:
-            """Run an asynchronous test callable.
+            """Simulate a failed asynchronous task.
+
+            Returns
+            -------
+            None
+                Raise ``ValueError`` instead of returning a value.
 
             Raises
             ------
@@ -861,6 +948,7 @@ class TestBackgroundTaskRunMethod(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -870,6 +958,7 @@ class TestBackgroundTaskRunMethod(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -885,6 +974,7 @@ class TestBackgroundTaskRunMethod(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -894,6 +984,7 @@ class TestBackgroundTaskRunMethod(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -909,6 +1000,7 @@ class TestBackgroundTaskRunMethod(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, str]] = []
 
@@ -918,11 +1010,14 @@ class TestBackgroundTaskRunMethod(TestCase):
             Parameters
             ----------
             value : int
+                Integer recorded alongside the label.
             label : str
+                Label recorded with the task arguments.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((value, label))
 
@@ -938,10 +1033,16 @@ class TestBackgroundTaskRunMethod(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
 
         def sync_func() -> None:
-            """Run a synchronous test callable.
+            """Surface a synchronous task failure.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------
@@ -963,6 +1064,7 @@ class TestBackgroundTaskRunMethod(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def sync_func() -> str:
@@ -971,6 +1073,7 @@ class TestBackgroundTaskRunMethod(TestCase):
             Returns
             -------
             str
+                The marker ``ignored`` discarded by the background task.
             """
             return "ignored"
 

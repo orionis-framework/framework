@@ -143,6 +143,13 @@ repeated `start()` calls and drains admitted lines on `stop()` or propagates a
 writer failure. Its bounded queue drops excess debug lines.
 [HTTP request output](../../output/http_request.py) · [Logging](../../../logging/docs/en/README.md)
 
+In an interactive terminal, the CLI shows a spinner and a moving bar on
+stderr while the application starts. They indicate activity without estimating
+completion. A narrow terminal shows just the spinner and label if they fit.
+The CLI uses ASCII when necessary and respects `NO_COLOR`. It clears the
+indicator before the first output or command execution. CI, redirected
+streams and terminals with `TERM=dumb` skip the animation.
+
 The MCP stdio CLI reserves stdout for protocol bytes and redirects ordinary
 stdout diagnostics to stderr while it runs. Interactive startup feedback is
 suppressed for this command and for non-terminal output. [MCP](../../../mcp/docs/en/README.md)

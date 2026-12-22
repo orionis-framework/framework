@@ -19,6 +19,7 @@ class _Handler:
         Returns
         -------
         None
+            No return value.
         """
 
     def execute(self) -> None:  # NOSONAR
@@ -27,6 +28,7 @@ class _Handler:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -39,7 +41,7 @@ class TestFluentCommand(TestCase):
 
         Parameters
         ----------
-        **kwargs
+        **kwargs : object
             Overrides applied on top of defaults.
 
         Returns

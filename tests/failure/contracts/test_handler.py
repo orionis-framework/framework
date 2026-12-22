@@ -23,6 +23,7 @@ class TestIBaseExceptionHandlerContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertEqual(
             IBaseExceptionHandler.__abstractmethods__,
@@ -41,6 +42,7 @@ class TestIBaseExceptionHandlerContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
 
         class Handler(IBaseExceptionHandler):
@@ -63,6 +65,7 @@ class TestIBaseExceptionHandlerContract(TestCase):
                 Returns
                 -------
                 FailureHandling | None
+                    None because the contract stub selects no failure plan.
                 """
                 return None
 
@@ -75,6 +78,7 @@ class TestIBaseExceptionHandlerContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("report", "handleHTTP", "handleCLI"):
             with self.subTest(method=name):
@@ -89,6 +93,7 @@ class TestIBaseExceptionHandlerContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("handleFailure", "handleResult"):
             with self.subTest(method=name):

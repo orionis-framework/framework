@@ -1,4 +1,4 @@
-"""Command naming grammar for discovery and scaffolding."""
+"""Define the command naming rules for discovery and scaffolding."""
 
 import re
 

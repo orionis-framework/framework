@@ -870,6 +870,7 @@ class TestArgument(TestCase):
             Returns
             -------
             object
+                The argument action registered by the original parser method.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)
@@ -920,6 +921,7 @@ class TestArgument(TestCase):
             Returns
             -------
             object
+                The argument action registered by the original parser method.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)
@@ -968,6 +970,7 @@ class TestArgument(TestCase):
             Returns
             -------
             object
+                The argument action registered by the original parser method.
             """
             captured_kwargs.update(kwargs)
             return original_add_argument(*args, **kwargs)

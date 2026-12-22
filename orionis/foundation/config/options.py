@@ -24,7 +24,7 @@ from orionis.foundation.config import (
 
 
 class AppOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the app configuration section."""
+    """Define keyword overrides for the ``app`` configuration section."""
 
     name: str
     """The name of the application."""
@@ -72,7 +72,7 @@ class AuthOptions(TypedDict, total=False, extra_items=object):
 
 
 class McpOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the mcp configuration section."""
+    """Define keyword overrides for the ``mcp`` configuration section."""
 
     max_request_size: int
     """Maximum serialized MCP request size in bytes."""
@@ -108,7 +108,7 @@ class McpOptions(TypedDict, total=False, extra_items=object):
 
 
 class CacheOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the cache configuration section."""
+    """Define keyword overrides for the ``cache`` configuration section."""
 
     default: cache.Drivers | str
     """Name of the cache store used when no store is selected."""
@@ -119,7 +119,7 @@ class CacheOptions(TypedDict, total=False, extra_items=object):
 
 
 class HttpOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the http configuration section."""
+    """Define keyword overrides for the ``http`` configuration section."""
 
     monitor_disconnects: bool
     """Monitor client disconnects during handler execution."""
@@ -140,7 +140,7 @@ class HttpOptions(TypedDict, total=False, extra_items=object):
 
 
 class DatabaseOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the database configuration section."""
+    """Define keyword overrides for the ``database`` configuration section."""
 
     default: database.ConnectionName | str
     """Name of the database connection used by default."""
@@ -149,7 +149,7 @@ class DatabaseOptions(TypedDict, total=False, extra_items=object):
 
 
 class FilesystemsOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the filesystems configuration section."""
+    """Define keyword overrides for the ``filesystems`` configuration section."""
 
     default: filesystems.DiskName | str
     """Name of the filesystem disk used by default."""
@@ -232,7 +232,7 @@ class HttpClientOptions(TypedDict, total=False):
 
 
 class LoggingOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the logging configuration section."""
+    """Define keyword overrides for the ``logging`` configuration section."""
 
     default: str
     """The default logging channel to use."""
@@ -243,7 +243,7 @@ class LoggingOptions(TypedDict, total=False, extra_items=object):
 
 
 class MailOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the mail configuration section."""
+    """Define keyword overrides for the ``mail`` configuration section."""
 
     default: str | mail.MailDriver
     """The default configured mailer name."""
@@ -254,7 +254,7 @@ class MailOptions(TypedDict, total=False, extra_items=object):
 
 
 class QueueOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the queue configuration section."""
+    """Define keyword overrides for the ``queue`` configuration section."""
 
     default: str
     """Default queue connection name."""
@@ -270,7 +270,7 @@ class QueueOptions(TypedDict, total=False, extra_items=object):
 
 
 class SessionOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the session configuration section."""
+    """Define keyword overrides for the ``session`` configuration section."""
 
     driver: str | session.SessionDriver
     """Backend used to persist session data."""
@@ -307,7 +307,7 @@ class SessionOptions(TypedDict, total=False, extra_items=object):
 
 
 class TestingOptions(TypedDict, total=False, extra_items=object):
-    """Built-in keyword overrides for the testing configuration section."""
+    """Define keyword overrides for the ``testing`` configuration section."""
 
     verbosity: int | testing.VerbosityMode
     """Level of detail emitted by the test runner."""
@@ -382,7 +382,7 @@ root and None uses the default.
 
 
 class PathsOptions(TypedDict, total=False):
-    """Paths accepted by Application.withConfigPaths."""
+    """Specify the paths accepted by ``Application.withConfigPaths``."""
 
     app: PathOverride
     """Application source code directory. Defaults to ``app``."""
@@ -514,7 +514,7 @@ class InertiaOptions(TypedDict, total=False):
 
 
 class RoutingPaths(TypedDict, total=False):
-    """Copies of configured route files and built-in HTTP endpoint settings."""
+    """Describe the configured route files and built-in HTTP endpoints."""
 
     api: list[Path]
     """Files that declare HTTP API routes."""

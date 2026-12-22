@@ -1,3 +1,5 @@
+"""Build Orionis distributions from the framework and its stock configuration."""
+
 from contextlib import ExitStack
 from pathlib import Path
 from runpy import run_path
@@ -7,6 +9,47 @@ from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 from setuptools.command.install_lib import install_lib
+from setuptools.command.sdist import sdist
+
+
+def _templates() -> list[Path]:
+    """Select the configuration sources declared by the framework registry.
+
+    Returns
+    -------
+    list[pathlib.Path]
+        Relative sources for built-in configuration templates.
+    """
+    registry = run_path("orionis/foundation/core_config.py")
+    names = sorted(registry["CORE_CONFIG_SECTIONS"])
+    sources = [Path("config") / f"{name}.py" for name in names]
+    for source in sources:
+        if not source.is_file():
+            msg = f"Missing registered configuration template: {source}"
+            raise FileNotFoundError(msg)
+    return sources
+
+
+class SourceDistribution(sdist):
+    """Include only registered configuration files in the source archive."""
+
+    @override
+    def make_release_tree(self, base_dir: str, files: list[str]) -> None:
+        """Add the stock configuration sources after manifest selection.
+
+        Parameters
+        ----------
+        base_dir : str
+            Staging directory for the source distribution.
+        files : list[str]
+            Files selected by the package manifest.
+
+        Returns
+        -------
+        None
+            Prepare the inputs for a wheel build from the source archive.
+        """
+        super().make_release_tree(base_dir, [*files, *map(str, _templates())])
 
 
 class BuildPy(build_py):
@@ -15,31 +58,6 @@ class BuildPy(build_py):
 
     The templates follow the installed framework's built-in section registry.
     """
-
-    @staticmethod
-    def _templates() -> list[Path]:
-        """
-        Select the stock configuration sources declared by the framework registry.
-
-        Returns
-        -------
-        list[pathlib.Path]
-            Relative sources for built-in configuration templates.
-        """
-        registry = run_path("orionis/foundation/core_config.py")
-        names = sorted(registry["CORE_CONFIG_SECTIONS"])
-        return [Path("config") / f"{name}.py" for name in names]
-
-    def get_source_files(self) -> list[str]:
-        """
-        Include the registered templates when producing source distributions.
-
-        Returns
-        -------
-        list[str]
-            Python sources and the stock templates used to build a wheel.
-        """
-        return [*super().get_source_files(), *(str(p) for p in self._templates())]
 
     def _release_files(self) -> dict[Path, Path]:
         """Map release-only sources to their destinations in the package.
@@ -53,7 +71,7 @@ class BuildPy(build_py):
         templates = package / "console" / "templates" / "config"
         return {
             Path("pyproject.toml"): package / "pyproject.toml",
-            **{path: templates / f"{path.stem}.stub" for path in self._templates()},
+            **{path: templates / f"{path.stem}.stub" for path in _templates()},
         }
 
     @override
@@ -84,6 +102,9 @@ class BuildPy(build_py):
         None
             Populate the build directory with modules and the canonical manifest.
         """
+        # A previous checkout can leave newer timestamps in build/lib.
+        if not self.editable_mode:
+            self.force = True
         super().run()
         if self.editable_mode:
             return
@@ -138,6 +159,7 @@ class BuildWheel(bdist_wheel):
 
 setup(
     cmdclass={
+        "sdist": SourceDistribution,
         "build_py": BuildPy,
         "install_lib": InstallLib,
         "bdist_wheel": BuildWheel,

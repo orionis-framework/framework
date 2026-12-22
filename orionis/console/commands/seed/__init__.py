@@ -1,1 +1,1 @@
-"""Console commands for database seeders."""
+"""Run database seeders from the console."""

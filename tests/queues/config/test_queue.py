@@ -459,7 +459,13 @@ class TestQueueConfiguration(ConfigurationTestCase):
         self.assertEqual(config.failed.connection, "audit")
 
     def testRejectsCollisionsWithUniqueClaims(self) -> None:
-        """Keep jobs and failed records out of a connection's claim table."""
+        """Keep jobs and failed records out of a connection's claim table.
+
+        Returns
+        -------
+        None
+            Check that neither table can shadow the unique claim table.
+        """
         with self.assertRaises(ValueError):
             Queue(failed={"table": "jobs_unique"})
         for first, second in (("a", "a_unique"), ("a_unique", "a")):

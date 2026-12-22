@@ -1,4 +1,4 @@
-"""A type for ``datetime.datetime()`` objects."""
+"""Store Python ``datetime.datetime`` values."""
 
 from __future__ import annotations
 from datetime import datetime
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class DateTime[TValue = datetime](ColumnDefinition[TValue]):
-    """A type for ``datetime.datetime()`` objects."""
+    """Store Python ``datetime.datetime`` values."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

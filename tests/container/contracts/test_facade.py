@@ -29,6 +29,7 @@ class _StubFacade(IFacade):
         Returns
         -------
         str
+            The fixed container key ``stub``.
         """
         return "stub"
 
@@ -46,6 +47,7 @@ class _StubFacade(IFacade):
         Returns
         -------
         object
+            None because the facade stub skips container lookup.
         """
         return None
 
@@ -114,6 +116,7 @@ class TestIFacade(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in sorted(_ABSTRACT_METHODS):
             with self.subTest(method=name):

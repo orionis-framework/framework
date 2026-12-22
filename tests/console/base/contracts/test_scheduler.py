@@ -132,10 +132,12 @@ class TestIBaseScheduler(TestCase):
                     Parameters
                     ----------
                     schedule : object
+                        Schedule supplied to the incomplete implementation.
 
                     Returns
                     -------
                     None
+                        No return value.
                     """
 
                 # Missing other abstract methods

@@ -67,7 +67,13 @@ class GuestMiddleware(ResolveIdentityMiddleware):
         """Redirect destination for users who are already authenticated."""
 
     def _browserRequest(self, request: Request) -> bool:
-        """Select the home redirect independently of the guest check.
+        """
+        Select the home redirect independently of the guest check.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming HTTP request being processed.
 
         Returns
         -------

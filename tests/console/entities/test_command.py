@@ -22,7 +22,7 @@ class TestCommandEntity(TestCase):
 
         Parameters
         ----------
-        **kwargs
+        **kwargs : object
             Field overrides applied on top of default values.
 
         Returns

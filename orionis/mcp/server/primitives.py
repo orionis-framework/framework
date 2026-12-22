@@ -20,7 +20,7 @@ from orionis.mcp.protocol.metadata import (
 
 
 class Primitive:
-    """Static metadata shared by tools, resources and prompts."""
+    """Describe metadata shared by tools, resources and prompts."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

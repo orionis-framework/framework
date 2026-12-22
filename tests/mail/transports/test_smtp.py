@@ -62,6 +62,7 @@ class SmtpBoundary:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.clients: list[RecordingClient] = []
         self.close_error = False
@@ -81,10 +82,12 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
+            Connection timeout in seconds or None for the transport default.
 
         Returns
         -------
         RecordingClient
+            A recording SMTP client without an initial TLS context.
         """
         return self._create(timeout, None)
 
@@ -99,11 +102,14 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
+            Connection timeout in seconds or None for the transport default.
         context : ssl.SSLContext
+            TLS context supplied to the encrypted connection.
 
         Returns
         -------
         RecordingClient
+            A recording SMTP client initialized with the supplied TLS context.
         """
         return self._create(timeout, context)
 
@@ -117,11 +123,14 @@ class SmtpBoundary:
         Parameters
         ----------
         timeout : int | None
+            Connection timeout in seconds or None for the transport default.
         context : ssl.SSLContext | None
+            Optional TLS context recorded for the connection.
 
         Returns
         -------
         RecordingClient
+            The newly registered client carrying the timeout and optional TLS context.
         """
         connection = RecordingClient(self, timeout, context)
         self.clients.append(connection)
@@ -144,12 +153,16 @@ class RecordingClient:
         Parameters
         ----------
         boundary : SmtpBoundary
+            SMTP test boundary that records protocol operations.
         timeout : int | None
+            Connection timeout in seconds or None for the transport default.
         context : ssl.SSLContext | None
+            Optional TLS context recorded for the connection.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.boundary = boundary
         self.timeout = timeout
@@ -163,12 +176,14 @@ class RecordingClient:
         Parameters
         ----------
         action : str
+            Protocol operation checked against the configured failure point.
         *values : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         None
+            Record the result in ``self.events``.
 
         Raises
         ------
@@ -185,11 +200,14 @@ class RecordingClient:
         Parameters
         ----------
         host : str
+            SMTP server host name.
         port : int
+            TCP port selected for the SMTP connection.
 
         Returns
         -------
         tuple[int, bytes]
+            The configured SMTP status code and welcome bytes.
         """
         self._record("connect", host, port)
         return self.boundary.status, b"welcome"
@@ -200,6 +218,7 @@ class RecordingClient:
         Returns
         -------
         None
+            Retain the call for later assertions.
         """
         self._record("ehlo")
 
@@ -212,10 +231,12 @@ class RecordingClient:
         Parameters
         ----------
         context : ssl.SSLContext
+            TLS context used to upgrade the existing connection.
 
         Returns
         -------
         None
+            Retain the call for later assertions.
         """
         self._record("starttls", context)
 
@@ -225,11 +246,14 @@ class RecordingClient:
         Parameters
         ----------
         username : str
+            Account name submitted to the SMTP server.
         password : str
+            Password paired with the submitted account.
 
         Returns
         -------
         None
+            Retain the call for later assertions.
         """
         self._record("login", username, password)
 
@@ -239,10 +263,12 @@ class RecordingClient:
         Parameters
         ----------
         name : str
+            SMTP extension queried by the transport.
 
         Returns
         -------
         bool
+            True when the requested extension appears in the server's capability set.
         """
         return name in self.boundary.extensions
 
@@ -262,13 +288,18 @@ class RecordingClient:
         Parameters
         ----------
         sender : str
+            Envelope sender address.
         recipients : tuple[str, ...]
+            Envelope recipient addresses.
         payload : bytes
+            Serialized message sent to the server.
         mail_options : list[str]
+            SMTP options attached to the mail transaction.
 
         Returns
         -------
         Mapping[str, tuple[int, bytes]]
+            Refused recipients mapped to their SMTP status codes and reply bytes.
 
         Raises
         ------
@@ -288,6 +319,7 @@ class RecordingClient:
         Returns
         -------
         None
+            Record the result in ``self.events``.
 
         Raises
         ------
@@ -310,6 +342,7 @@ class TestSmtpTransport(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.original = smtp_module.smtplib
         self.boundary = SmtpBoundary()
@@ -326,6 +359,7 @@ class TestSmtpTransport(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         self.boundary.release.set()
         smtp_module.smtplib = self.original
@@ -341,6 +375,8 @@ class TestSmtpTransport(TestCase):
         Returns
         -------
         SmtpTransport
+            An SMTP transport with the test endpoint, TLS defaults, and supplied
+            overrides.
         """
         return SmtpTransport(
             SmtpSettings.fromConfig(

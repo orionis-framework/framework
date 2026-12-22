@@ -41,6 +41,7 @@ def write_project(root: Path, directory: Path, single_file: Path) -> None:
     Returns
     -------
     None
+        No return value.
     """
     (root / "bootstrap").mkdir(parents=True)
     (root / "routes").mkdir()
@@ -152,6 +153,7 @@ def stop_tree(process: subprocess.Popen) -> None:
     Returns
     -------
     None
+        No return value.
     """
     if process.poll() is not None:
         return

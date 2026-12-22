@@ -180,7 +180,15 @@ class PageRuntime:
         return finish(response, form=form)
 
     async def _failure(self, visit: Visit, error: Exception) -> Response:
-        """Build the response after rolling back a failed visit.
+        """
+        Build the response after rolling back a failed visit.
+
+        Parameters
+        ----------
+        visit : Visit
+            Current page visit and its request state.
+        error : Exception
+            Exception raised during the failed page visit.
 
         Returns
         -------

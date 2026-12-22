@@ -29,6 +29,7 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key identifying the stored session.
 
         Returns
         -------
@@ -43,12 +44,16 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key under which to store the session.
         value : object
+            Session payload supplied to the cache.
         ttl : float | None
+            Lifetime in seconds or None for no expiration.
 
         Returns
         -------
         bool
+            True after storing both the cache entry and its lifetime.
         """
         self.data[key] = value
         self.ttls[key] = ttl
@@ -60,10 +65,12 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key identifying the session to remove.
 
         Returns
         -------
         bool
+            True when the key existed before removing its value and lifetime.
         """
         existed = key in self.data
         self.data.pop(key, None)
@@ -91,10 +98,12 @@ class _FakeCacheManager:
         Parameters
         ----------
         name : str | None
+            Cache store name or None to select the default.
 
         Returns
         -------
         _FakeCacheRepository
+            The fake repository associated with the recorded store selection.
         """
         self.requested_store = name
         return self.repository
@@ -250,10 +259,12 @@ class TestCacheSessionStore(TestCase):
                 Parameters
                 ----------
                 dt : datetime | None
+                    Datetime for which the UTC offset is requested.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         manager = _FakeCacheManager()

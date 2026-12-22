@@ -46,6 +46,7 @@ class _Handler:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.events = []
         self.reports = []
@@ -64,6 +65,7 @@ class _Handler:
         Returns
         -------
         FailureHandling
+            A plan that logs unexpected MCP failures when reporting is allowed.
         """
         self.events.append((exception, context))
 
@@ -73,6 +75,7 @@ class _Handler:
             Returns
             -------
             None
+                Record the result in ``self.reports``.
             """
             self.reports.append(exception)
 
@@ -93,6 +96,7 @@ class _Handler:
         Returns
         -------
         None
+            Record the result in ``self.results``.
         """
         self.results.append((value, context))
 
@@ -104,6 +108,11 @@ class _BrokenTool(Tool):
 
     async def handle(self):
         """Raise a tool execution error.
+
+        Returns
+        -------
+        Never
+            A value error prevents the tool from returning a result.
 
         Raises
         ------
@@ -125,6 +134,7 @@ class _DeclaredFailure(Tool):
         Returns
         -------
         CallToolResult
+            An empty tool result with its error flag set.
         """
         return CallToolResult(content=(), isError=True)
 
@@ -136,6 +146,11 @@ class _GroupedFailure(Tool):
 
     async def handle(self):
         """Raise the grouped execution and cancellation errors.
+
+        Returns
+        -------
+        Never
+            An exception group propagates both execution failure and cancellation.
 
         Raises
         ------
@@ -154,6 +169,11 @@ class _BrokenResource(Resource):
 
     async def handle(self):
         """Raise a resource read error.
+
+        Returns
+        -------
+        Never
+            An I/O error interrupts the resource read.
 
         Raises
         ------
@@ -188,6 +208,7 @@ class _NoDispatchStdio(McpStdioTransport):
         Returns
         -------
         None
+            No return value.
         """
         del reader, writer
         ready = asyncio.Queue()
@@ -199,6 +220,11 @@ class _NoDispatchStdio(McpStdioTransport):
             ----------
             label : str
                 Identifier for the cleanup failure.
+
+            Returns
+            -------
+            Never
+                Cancellation triggers a cleanup error carrying the child label.
 
             Raises
             ------
@@ -228,6 +254,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.app = _FailureContainer()
         self.handler = _Handler()
@@ -243,6 +270,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         await self.runtime.drain()
         self.runtime.deactivate(self.owner)
@@ -254,6 +282,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         primary = ValueError("private primary")
         secondary = OSError("private secondary")
@@ -266,6 +295,7 @@ class TestMcpFailureReporting(TestCase):
             Returns
             -------
             None
+                Record the result in ``logs``.
             """
             logs.append(primary)
             await report(secondary, embedder)
@@ -283,6 +313,7 @@ class TestMcpFailureReporting(TestCase):
             Returns
             -------
             FailureHandling
+                A failure plan that calls the reentrant logger.
             """
             events.append((exception, context))
             return FailureHandling(logging=log)
@@ -293,6 +324,7 @@ class TestMcpFailureReporting(TestCase):
             Returns
             -------
             SimpleNamespace
+                An application handler exposing the recorded failure hook.
             """
             return SimpleNamespace(handleFailure=handle_failure)
 
@@ -316,6 +348,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.tool("broken")
         self.assertTrue(response.message["result"]["isError"])
@@ -332,6 +365,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.request(
             "resources/read",
@@ -347,6 +381,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.tool("declared")
         self.assertTrue(response.message["result"]["isError"])
@@ -360,6 +395,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.request("tools/call", {"name": "absent"})
         self.assertIn("error", response.message)
@@ -373,6 +409,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
@@ -391,6 +428,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
@@ -497,6 +535,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         transport = object.__new__(McpHttpTransport)
         transport._app = self.app
@@ -520,6 +559,7 @@ class TestMcpFailureReporting(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             del exception, context
             entered.set()
@@ -546,6 +586,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = _NoDispatchStdio(
             self.app,
@@ -568,6 +609,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for chaining in ("explicit", "implicit", "suppressed"):
             with self.subTest(chaining=chaining):
@@ -595,6 +637,7 @@ class TestMcpFailureReporting(TestCase):
                         Returns
                         -------
                         Source
+                            The source itself as the asynchronous iterator.
                         """
                         return self
 
@@ -605,6 +648,11 @@ class TestMcpFailureReporting(TestCase):
                         ----------
                         error : BaseException
                             Error captured by the source.
+
+                        Returns
+                        -------
+                        object
+                            The item that the failing producer could not deliver.
 
                         Raises
                         ------
@@ -620,6 +668,11 @@ class TestMcpFailureReporting(TestCase):
                         ----------
                         error : BaseException
                             Error captured by the source.
+
+                        Returns
+                        -------
+                        Never
+                            The secondary cleanup error interrupts source closure.
 
                         Raises
                         ------
@@ -657,6 +710,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.runtime.deactivate(self.owner)
         response = await self.client.tool("broken")
@@ -670,6 +724,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = BrokenPipeError("late-write")
         future = asyncio.get_running_loop().create_future()
@@ -686,6 +741,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``BaseExceptionGroup``.
         """
         with self.assertRaises(BaseExceptionGroup) as caught:
             await self.client.tool("grouped")
@@ -701,6 +757,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         reader, writer = _Reader(), _Writer()
         transport = McpStdioTransport(
@@ -728,6 +785,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         reader, writer = _Reader(), _Writer()
         transport = McpStdioTransport(
@@ -752,6 +810,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         policy = McpHttpPolicy(self.app, McpConfig())
         response = await policy.response(HTMLResponse("Unexpected browser body"))
@@ -800,6 +859,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = ValueError("unread-stdin")
 
@@ -813,6 +873,12 @@ class TestMcpFailureReporting(TestCase):
                 ----------
                 limit : int
                     Requested maximum line length.
+
+                Returns
+                -------
+                Never
+                    The reader thread raises the pending input error before delivering a
+                    line.
 
                 Raises
                 ------
@@ -838,6 +904,7 @@ class TestMcpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         client = McpTestClient(self.app, _Server, McpConfig(max_response_size=1))
         response = await client.request("tools/list")

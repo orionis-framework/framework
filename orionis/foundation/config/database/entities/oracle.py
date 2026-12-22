@@ -151,11 +151,6 @@ class Oracle(BaseEntity):
         not provided. Ensures all required fields are present and correctly
         formatted.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.Oracle
-            The Oracle configuration instance.
-
         Returns
         -------
         None
@@ -213,11 +208,6 @@ class Oracle(BaseEntity):
         Validates the ``encoding`` and ``nencoding`` fields to ensure they are valid
         OracleEncoding and OracleNencoding values.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.Oracle
-            The Oracle configuration instance.
-
         Returns
         -------
         None
@@ -253,11 +243,6 @@ class Oracle(BaseEntity):
 
         Validates the ``nencoding`` field to ensure it is a valid
         OracleNencoding value.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.Oracle
-            The Oracle configuration instance.
 
         Returns
         -------
@@ -297,11 +282,6 @@ class Oracle(BaseEntity):
         to establish an Oracle database connection. It ensures that all necessary
         parameters are present and correctly formatted, raising an appropriate
         exception if any validation fails.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.Oracle
-            The Oracle configuration instance.
 
         Returns
         -------

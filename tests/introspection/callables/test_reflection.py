@@ -21,9 +21,9 @@ def _simple_function(x: int, y: str = "hello") -> bool:
     Parameters
     ----------
     x : int
-        Value supplied for ``x``.
+        Integer checked against zero.
     y : str
-        Value supplied for ``y``.
+        Unused argument that exposes a default string to reflection.
 
     Returns
     -------
@@ -57,7 +57,7 @@ class _SampleClass:
         Parameters
         ----------
         value : int
-            Value supplied for ``value``.
+            Integer to double.
 
         Returns
         -------
@@ -73,7 +73,7 @@ class _SampleClass:
         Parameters
         ----------
         n : int
-            Value supplied for ``n``.
+            Integer to increment.
 
         Returns
         -------

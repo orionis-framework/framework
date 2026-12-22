@@ -6,7 +6,7 @@ Includes ``FactoryException``, ``FactoryConfigurationException``,
 
 
 class FactoryException(Exception):
-    """Base exception for model factory failures."""
+    """Represent model factory failures."""
 
 
 class FactoryConfigurationException(FactoryException):

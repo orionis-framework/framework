@@ -1,4 +1,4 @@
-"""The SQL ``TIMESTAMP`` type."""
+"""Represent the SQL ``TIMESTAMP`` type."""
 
 from __future__ import annotations
 from datetime import datetime
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictTimestamp[TValue = datetime](ColumnDefinition[TValue]):
-    """The SQL ``TIMESTAMP`` type."""
+    """Represent the SQL ``TIMESTAMP`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

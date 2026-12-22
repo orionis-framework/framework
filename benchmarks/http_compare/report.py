@@ -1,3 +1,5 @@
+"""Aggregate HTTP samples and render comparison reports and charts."""
+
 import csv
 import json
 import math

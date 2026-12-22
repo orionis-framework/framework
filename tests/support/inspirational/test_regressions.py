@@ -15,6 +15,7 @@ class TestInspireRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         quotes = [{"quote": "Keep learning.", "author": "Example"}]
         inspire = Inspire(quotes)

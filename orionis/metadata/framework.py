@@ -20,7 +20,7 @@ DESCRIPTION = (
 """Short description of the project or framework."""
 
 # URL to the project's documentation
-DOCS = "https://orionis-framework.com/"
+DOCS = "https://docs.orionis-framework.com/"
 """URL to the project's documentation."""
 
 # URL to the project's main framework repository

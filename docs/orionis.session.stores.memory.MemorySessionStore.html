@@ -510,11 +510,11 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">MemorySessionStore</span>(<a href="orionis.session.contracts.store._GuardedStore.html" class="internal-link" title="orionis.session.contracts.store._GuardedStore">_GuardedStore</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L12" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.memory.MemorySessionStore.__init__">MemorySessionStore()</a></code></p><p><a href="classIndex.html#orionis.session.stores.memory.MemorySessionStore">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">MemorySessionStore</span>(<a href="orionis.session.contracts.store._GuardedStore.html" class="internal-link" title="orionis.session.contracts.store._GuardedStore">_GuardedStore</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L12" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.memory.MemorySessionStore.__init__">MemorySessionStore()</a></code></p><p><a href="classIndex.html#orionis.session.stores.memory.MemorySessionStore">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>In-process session store backed by a plain dictionary.</p>
+          <div><p>Store sessions in a process-local dictionary.</p>
 <p>Suitable for development and testing.  The internal dictionary is
 instance-scoped: separate instances never share state.</p>
 <div class="rst-admonition rst-admonition-notes">
@@ -600,7 +600,7 @@ threaded event-loop environments (the standard asyncio model).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L28">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L28">
 
       (source)
     </a>
@@ -627,7 +627,7 @@ threaded event-loop environments (the standard asyncio model).</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_compareAndSet</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code>, </span><span class="rst-sig-param">previous: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">remove: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L111">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L111">
 
       (source)
     </a>
@@ -654,7 +654,7 @@ threaded event-loop environments (the standard asyncio model).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deliveryStore</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.session.stores.memory.MemorySessionStore.html" class="internal-link" title="orionis.session.stores.memory.MemorySessionStore">MemorySessionStore</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L101">
 
       (source)
     </a>
@@ -681,7 +681,7 @@ threaded event-loop environments (the standard asyncio model).</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L155">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L155">
 
       (source)
     </a>
@@ -708,7 +708,7 @@ threaded event-loop environments (the standard asyncio model).</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">gc</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L171">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L171">
 
       (source)
     </a>
@@ -738,7 +738,7 @@ modifying a collection during iteration.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">read</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L40">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L40">
 
       (source)
     </a>
@@ -765,7 +765,7 @@ modifying a collection during iteration.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">update</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L81">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L81">
 
       (source)
     </a>
@@ -792,7 +792,7 @@ modifying a collection during iteration.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">write</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L65">
 
       (source)
     </a>
@@ -818,7 +818,7 @@ modifying a collection during iteration.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L25">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L25">
 
       (source)
     </a>
@@ -845,7 +845,7 @@ modifying a collection during iteration.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_storage</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/memory.py#L37">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/memory.py#L37">
 
       (source)
     </a>
@@ -871,7 +871,7 @@ modifying a collection during iteration.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

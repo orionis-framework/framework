@@ -48,7 +48,7 @@ class SyncQueueDriver(IQueueDriver):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Create the immediate worker and its in-memory registry of active jobs.
         """
         self._active: dict[str, str] = {}
         """Active unique job identifiers on this immediate connection."""

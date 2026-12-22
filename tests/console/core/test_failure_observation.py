@@ -22,6 +22,7 @@ class _Command:
         Returns
         -------
         int
+            The configured exit code unless the command raises its preset error.
         """
         if self.error is not None:
             raise self.error
@@ -37,6 +38,7 @@ class TestConsoleFailureObservation(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.app, self.runtime, self.handler = activate_runtime()
         self.app.getExceptionHandler = AsyncMock(return_value=self.handler)
@@ -69,6 +71,7 @@ class TestConsoleFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = ValueError("original", 42)
         with patch.object(_Command, "error", error):
@@ -85,6 +88,7 @@ class TestConsoleFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with patch.object(_Command, "result", 7):
             result = await self.reactor.call("test:failure")
@@ -98,6 +102,7 @@ class TestConsoleFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = ValueError("command")
         with (
@@ -116,6 +121,7 @@ class TestConsoleFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(await self.reactor.call("test:failure"), 0)
         self.assertEqual(self.handler.failures, [])

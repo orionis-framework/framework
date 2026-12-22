@@ -19,6 +19,7 @@ def _function() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -31,6 +32,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self.module = ModuleType("_orionis_module_regression")
@@ -43,6 +45,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         reflection = ReflectionModule(self.module.__name__)
         for name, getter in (
@@ -65,6 +68,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         reflection = ReflectionModule(self.module.__name__)
         for name, value, getter in (
@@ -84,6 +88,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AttributeError``.
         """
         self.module.Example = type("First", (), {})
         self.assertIs(
@@ -117,6 +122,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for encoding in ("latin-1", "utf-8-sig"):
             with self.subTest(encoding=encoding):
@@ -148,6 +154,7 @@ class TestModuleRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         self.assertEqual(
             ModuleInspector.discoverModules(self.root, self.root / "absent"),

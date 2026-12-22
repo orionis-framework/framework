@@ -41,10 +41,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested while resolving the model connection.
 
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",
@@ -64,14 +66,18 @@ def _pivot_table(name: str, first: str, second: str, *extra: str) -> TableDefini
     Parameters
     ----------
     name : str
+        Name of the relation's pivot table.
     first : str
+        First foreign key column.
     second : str
+        Second foreign key column.
     *extra : str
         Arguments passed to the wrapped callable.
 
     Returns
     -------
     TableDefinition
+        A pivot table with the two integer keys and any additional columns.
     """
     columns = {first: Integer(), second: Integer()}
     for extra_name in extra:
@@ -94,6 +100,7 @@ class Author(Model):
         Returns
         -------
         HasManyRelation[Book]
+            The one-to-many relation linking this author to their books.
         """
         return self.hasMany(Book)
 
@@ -103,6 +110,7 @@ class Author(Model):
         Returns
         -------
         HasOneRelation[AuthorProfile]
+            The one-to-one relation linking this author to their profile.
         """
         return self.hasOne(AuthorProfile)
 
@@ -124,6 +132,7 @@ class Book(Model):
         Returns
         -------
         BelongsToRelation[Author]
+            The relation from this book to its author.
         """
         return self.belongsTo(Author)
 
@@ -133,6 +142,7 @@ class Book(Model):
         Returns
         -------
         BelongsToManyRelation[Tag]
+            The many-to-many relation linking this book to its tags.
         """
         return self.belongsToMany(Tag)
 
@@ -161,6 +171,7 @@ class Tag(Model):
         Returns
         -------
         BelongsToManyRelation[Book]
+            The many-to-many relation linking this tag to its books.
         """
         return self.belongsToMany(Book)
 
@@ -178,6 +189,7 @@ class Writer(Model):
         Returns
         -------
         HasManyRelation[Article]
+            The relation matching article writer_ref values to this writer's writer_id.
         """
         return self.hasMany(Article, foreign_key="writer_ref", local_key="writer_id")
 
@@ -196,6 +208,8 @@ class Article(Model):
         Returns
         -------
         BelongsToRelation[Writer]
+            The writer relation keyed by the article's writer_ref and the owner's
+            writer_id.
         """
         return self.belongsTo(Writer, foreign_key="writer_ref", owner_key="writer_id")
 
@@ -213,6 +227,7 @@ class Student(Model):
         Returns
         -------
         BelongsToManyRelation[Course]
+            The student's course relation through the custom enrollment table.
         """
         return self.belongsToMany(
             Course,
@@ -237,6 +252,7 @@ class Course(Model):
         Returns
         -------
         BelongsToManyRelation[Student]
+            The course's student relation through the custom enrollment table.
         """
         return self.belongsToMany(
             Student,

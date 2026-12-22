@@ -57,7 +57,8 @@ class TestNativeContextControlErrors(TestCase):
         engine = self.connection._getEngine().sync_engine
 
         def fault(raw: SqlConnection) -> None:
-            """Trigger a bound SQL error at the selected transaction boundary.
+            """
+            Trigger a bound SQL error at the selected transaction boundary.
 
             Parameters
             ----------
@@ -67,7 +68,7 @@ class TestNativeContextControlErrors(TestCase):
             Returns
             -------
             None
-
+                No return value.
 
             Raises
             ------

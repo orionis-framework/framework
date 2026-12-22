@@ -54,6 +54,7 @@ class _NoPlanHandler:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -66,6 +67,7 @@ async def _completed_worker_report() -> tuple[
     Returns
     -------
     tuple[Future, dict[str, ReferenceType[object]]]
+        The completed worker future and weak references to the tracked objects.
     """
     app, runtime, _ = activate_runtime()
     runtime.handler = _NoPlanHandler()
@@ -108,6 +110,7 @@ class _RejectingFactory:
         Returns
         -------
         None
+            Initialize ``error`` and ``rejected`` on the instance.
         """
         self.error = error
         self.rejected: list[Coroutine] = []
@@ -125,12 +128,19 @@ class _RejectingFactory:
         _loop : asyncio.AbstractEventLoop
             Unused loop required by the caller.
         coroutine : Coroutine
+            Coroutine retained by the caller when admission fails.
         **_kwargs : object
             Unused keyword arguments.
+
+        Returns
+        -------
+        asyncio.Task
+            Task handle withheld when scheduling is rejected.
 
         Raises
         ------
         BaseException
+            When the scheduler rejects the submitted coroutine.
         """
         self.rejected.append(coroutine)
         raise self.error
@@ -141,6 +151,7 @@ class _RejectingFactory:
         Returns
         -------
         None
+            No return value.
         """
         for coroutine in self.rejected:
             coroutine.close()
@@ -155,6 +166,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -187,6 +199,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -230,6 +243,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         _, runtime, _ = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -246,6 +260,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
             Returns
             -------
             object
+                The original result object supplied by the caller.
             """
             return result
 
@@ -275,6 +290,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -294,6 +310,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``report_tasks``.
             """
             report_tasks.append(asyncio.current_task())
             entered.set()
@@ -338,6 +355,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         future, references = await _completed_worker_report()
         await asyncio.sleep(0)
@@ -357,6 +375,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TimeoutError``.
         """
         for supervised, cleanup_error in (
             (False, None),
@@ -384,12 +403,16 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
                     error : Exception | None
                         Error selected for this operation.
                     ready : asyncio.Event
+                        Signal that the task is ready for cancellation.
                     cleanup_ready : asyncio.Event
+                        Signal that cancellation cleanup has started.
                     release : asyncio.Event
+                        Barrier that permits cleanup to finish.
 
                     Returns
                     -------
                     None
+                        Resume after the wait completes.
                     """
                     ready.set()
                     try:
@@ -442,6 +465,7 @@ class TestFailureSchedulingRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Check the value of ``result.returncode`` against the expected result.
         """
         script = dedent('''
             import asyncio

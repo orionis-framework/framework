@@ -162,7 +162,7 @@ class _Repository:
         Returns
         -------
         str
-            Return the result produced by ``location``.
+            A trusted location marker independent of the client's input.
         """
         return "trusted"
 
@@ -184,14 +184,14 @@ class _Weather(Tool[_Input]):
         Parameters
         ----------
         payload : _Input
-            Value supplied for ``payload``.
+            Validated client input carrying the requested location.
         repository : _Repository
-            Value supplied for ``repository``.
+            Service providing the independently resolved location.
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            Text combining the submitted location with the repository's marker.
         """
         return McpResponse.text(f"{payload.location}:{repository.location()}")
 
@@ -207,12 +207,12 @@ class _Hidden(_Weather):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Request metadata controlling tool visibility.
 
         Returns
         -------
         bool
-            Return the result produced by ``shouldRegister``.
+            Whether the request metadata explicitly enables the tool.
         """
         return request.meta.get("visible") is True
 
@@ -228,7 +228,7 @@ class _Denied(_Weather):
         Returns
         -------
         bool
-            Return the result produced by ``authorize``.
+            False for both direct and catalog calls.
         """
         return False
 
@@ -244,12 +244,12 @@ class _Structured(Tool[_Input, list[int]]):
         Parameters
         ----------
         payload : _Input
-            Value supplied for ``payload``.
+            Weather input whose location length is returned as structured content.
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            Structured content containing the length of the supplied location.
         """
         return McpResponse.structured([len(payload.location)])
 
@@ -283,6 +283,7 @@ class _Broken(Tool):
         Returns
         -------
         None
+            Raise ``RuntimeError`` instead of returning a value.
         """
         message = "postgresql://secret-db/private/path.py"
         raise RuntimeError(message)
@@ -299,8 +300,8 @@ class _Document(Resource):
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            The guide text served by the in-memory resource.
         """
         return McpResponse.text("guide")
 
@@ -317,12 +318,12 @@ class _Profile(Resource):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Resource request carrying the matched user identifier.
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            Text containing the user identifier extracted from the URI template.
         """
         return McpResponse.text(request.params["user_id"])
 
@@ -340,12 +341,12 @@ class _Prompt(Prompt):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Prompt request carrying the validated tone argument.
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        list[McpResponse]
+            An assistant instruction followed by the requested tone.
         """
         return [
             McpResponse.text("Explain").asAssistant(),
@@ -358,7 +359,7 @@ class _Prompt(Prompt):
         Returns
         -------
         Completion
-            Return the result produced by ``complete``.
+            The two tone suggestions available to the authorized caller.
         """
         return Completion(values=("formal", "friendly"))
 
@@ -374,12 +375,12 @@ class _Elicit(Tool):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Request whose input responses distinguish a retry from the initial call.
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        InputRequiredResult or McpResponse
+            An input request on the first call or an acknowledgement on retry.
         """
         if request.input_responses:
             return McpResponse.text("received")
@@ -478,6 +479,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.request("server/discover")
         result = response.message["result"]
@@ -492,6 +494,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.tool(
             "weather",
@@ -508,6 +511,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         listed = await self.client.request("tools/list")
         names = [item["name"] for item in listed.message["result"]["tools"]]
@@ -531,6 +535,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         silent = await self.client.tool("stream")
         self.assertEqual(silent.notifications, ())
@@ -551,6 +556,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         resource = await self.client.request(
             "resources/read",
@@ -574,6 +580,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = await self.client.tool("structured", {"location": "abc"})
         self.assertEqual(result.message["result"]["structuredContent"], [3])
@@ -587,6 +594,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first = await self.mcp(_Server, McpConfig(default_page_size=2), app=self.app)
         second = await self.mcp(_Server, McpConfig(default_page_size=2), app=self.app)
@@ -605,6 +613,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = await self.client.request(
             "completion/complete",
@@ -624,6 +633,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         denied = await self.client.tool("elicit")
         self.assertEqual(denied.message["error"]["code"], -32021)
@@ -652,6 +662,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         stream = self.client.stream(
             "subscriptions/listen",
@@ -675,6 +686,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         client = await self.mcp(_CatalogServer, app=self.app)
         listed = await client.request("tools/list")
@@ -704,6 +716,7 @@ class TestDispatcher(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         results = await asyncio.gather(
             *(self.client.tool("weather", {"location": str(i)}) for i in range(12)),

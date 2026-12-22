@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, TC001
-"""Contract for the model-less query builder over a plain table name."""
+"""Define a query builder that operates directly on a table."""
 
 from __future__ import annotations
 from abc import abstractmethod
@@ -12,7 +12,7 @@ from orionis.support.types.collection import Collection
 
 class IRawQueryBuilder(IQueryBuilderBase):
     """
-    Contract for the model-less query builder over a plain table name.
+    Define a query builder that operates directly on a table.
 
     It inherits the whole query language from
     :class:`orionis.orm.contracts.base_builder.IQueryBuilderBase`

@@ -23,7 +23,6 @@ from orionis.http.responses import (
 from orionis.metadata import VERSION
 from orionis.view.contracts.engine import IViewEngine
 from orionis.support.facades.datetime import DateTime
-from orionis.support.formatter.exceptions.parser import ExceptionParser
 from orionis.failure.runtime import capture_nowait
 
 # Human-readable labels for validated HTTP status codes.
@@ -721,6 +720,8 @@ class DefaultResponses(IDefaultResponses):
             If ``status_code`` is outside the range 100 to 599.
         """
         status_code = _validate_status_code(status_code)
+        from orionis.support.formatter.exceptions.parser import ExceptionParser  # noqa: PLC0415
+
         traceback_data = ExceptionParser(exception).toDict()
         config = self.__app.config
         chatgpt_url, chatgpt_trace_truncated = build_chatgpt_url(

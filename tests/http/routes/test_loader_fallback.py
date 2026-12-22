@@ -37,6 +37,7 @@ class _LoaderApp:
         Returns
         -------
         str
+            The default health endpoint ``/up``.
         """
         return "/up"
 
@@ -52,12 +53,16 @@ class _LoaderApp:
         Parameters
         ----------
         path : Path
+            Temporary directory containing the route modules.
         compiled : bool
+            Whether compiled route caching is enabled.
         cache_only : bool
+            Whether route imports must fail during this load.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.compiled = compiled
         self.compiledPath = path
@@ -73,6 +78,7 @@ class _LoaderApp:
         Returns
         -------
         list[type]
+            An empty list of application middleware classes.
         """
         return []
 
@@ -97,6 +103,7 @@ class _LoaderApp:
         Parameters
         ----------
         kind : str
+            Registration group whose route paths are requested.
 
         Returns
         -------
@@ -123,6 +130,11 @@ class _CacheOnlyRouter(Router):
     def export(self) -> dict:
         """Fail if cached routes are rebuilt from router registrations.
 
+        Returns
+        -------
+        dict
+            Route data that a cache hit must never rebuild.
+
         Raises
         ------
         AssertionError
@@ -143,6 +155,12 @@ class _IdentityOnlyMeta(type):
         Parameters
         ----------
         _other : object
+            Object passed to the forbidden equality check.
+
+        Returns
+        -------
+        bool
+            Comparison result that route normalization must never request.
 
         Raises
         ------

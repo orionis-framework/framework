@@ -183,6 +183,11 @@ class TestWorkerCancellation(IsolatedFailureTestCase):
         def work() -> None:
             """Raise the controlled worker error after cancellation.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             ValueError
@@ -214,6 +219,11 @@ class TestWorkerCancellation(IsolatedFailureTestCase):
 
         def work() -> None:
             """Raise the worker failure retained by the coordinator.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -306,6 +316,11 @@ class TestWorkerCancellation(IsolatedFailureTestCase):
 
             def close(self) -> None:
                 """Raise the original cleanup error.
+
+                Returns
+                -------
+                None
+                    Propagate the exception to the caller.
 
                 Raises
                 ------

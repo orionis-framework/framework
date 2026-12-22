@@ -18,6 +18,7 @@ class _StubApp:
         Parameters
         ----------
         config : dict
+            Database settings exposed by the application.
 
         Returns
         -------
@@ -32,10 +33,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested by the connection manager.
 
         Returns
         -------
         dict
+            The database configuration stored on the application stub.
         """
         if key != "database":
             raise KeyError(key)
@@ -48,6 +51,7 @@ def _make_manager() -> ConnectionManager:
     Returns
     -------
     ConnectionManager
+        A manager with two independent in-memory SQLite connections.
     """
     return ConnectionManager(
         _StubApp(

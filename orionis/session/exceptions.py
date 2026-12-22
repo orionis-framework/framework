@@ -7,11 +7,11 @@ from __future__ import annotations
 
 
 class SessionException(Exception):
-    """Base class for all session-related exceptions."""
+    """Represent session failures."""
 
 
 class SessionStorageException(SessionException):
-    """Raised when a backing-store operation fails unexpectedly."""
+    """Report an unexpected session storage failure."""
 
 
 class SessionCommitFailure(SessionException):

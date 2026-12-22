@@ -44,18 +44,18 @@ class _InjectedTool(Tool[_Input]):
         Parameters
         ----------
         payload : _Input
-            Value supplied for ``payload``.
+            Client input containing a field named like the injected service.
         repository : _Repository
-            Value supplied for ``repository``.
+            Repository resolved by the container.
         request : McpRequest
-            Value supplied for ``request``.
+            Current MCP request used to identify the invocation.
         mode : str
-            Value supplied for ``mode``.
+            Keyword-only mode retained when the caller omits it.
 
         Returns
         -------
         tuple[object, ...]
-            Return the result produced by ``handle``.
+            Client field, injected repository, request identifier and invocation mode.
         """
         await asyncio.sleep(0)
         return payload.repository, repository, request.id, mode
@@ -77,6 +77,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.instances = dict(Container._instances)
         self.scope_token = ScopedContext.setCurrentScope(None)
@@ -88,6 +89,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
@@ -99,6 +101,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            Check the value of ``result`` against the expected result.
         """
         repository = _Repository()
         self.app.instance(_Repository, repository)
@@ -119,6 +122,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.app.scoped(_Repository, _Repository)
         primitive = compile_server(_Server).tools["injected"]
@@ -129,12 +133,12 @@ class TestInvoker(TestCase):
             Parameters
             ----------
             identifier : object
-                Value supplied for ``identifier``.
+                Identifier shared by the request and its matching payload.
 
             Returns
             -------
-            object
-                Return the result produced by ``invoke``.
+            tuple[object, ...]
+                Arguments observed by the handler within this request scope.
             """
             async with self.app.beginScope():
                 request = McpRequest(id=identifier, method="tools/call")
@@ -157,6 +161,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Streaming:
@@ -187,6 +192,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
 
         class Unsafe:
@@ -198,12 +204,12 @@ class TestInvoker(TestCase):
                 Parameters
                 ----------
                 **arguments : object
-                    Value supplied for ``arguments``.
+                    Variadic keyword arguments rejected by the handler compiler.
 
                 Returns
                 -------
-                object
-                    Return the result produced by ``handle``.
+                dict[str, object]
+                    The keyword arguments accepted by the unsupported handler signature.
                 """
                 return arguments
 
@@ -216,6 +222,7 @@ class TestInvoker(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         original = {"nested": {"items": [1]}}
         request = McpRequest(id=1, method="tools/call", arguments=original)

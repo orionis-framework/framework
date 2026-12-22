@@ -33,12 +33,15 @@ DEFAULT_TIME: int = 3
 
 
 class Argon2Hasher(IHasher):
-    """Hash passwords with Argon2id.
+    """
+    Hash passwords with Argon2id.
 
     Use Argon2id as the framework's default password-hashing algorithm.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     A short lock protects parameter snapshots and cache publication. Backend
     construction and hashing run outside the lock. An operation already using
     previous parameters can finish after a setter, but cannot restore them

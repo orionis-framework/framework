@@ -22,7 +22,20 @@ DIGEST = "766e0c940d5f93a9d3347fce39762b1a13b9e0c631af310bdce2b26af6d1fc63"
 
 
 def install(archive: Path, target: Path) -> None:
-    """Check the official release digest before extracting any files."""
+    """Check the official release digest before extracting any files.
+
+    Parameters
+    ----------
+    archive : Path
+        Downloaded extension bundle to verify.
+    target : Path
+        Destination directory for the unpacked extension.
+
+    Returns
+    -------
+    None
+        Extract the verified extension into the temporary profile directory.
+    """
     if hashlib.sha256(archive.read_bytes()).hexdigest() != DIGEST:
         msg = "Unexpected Inertia DevTools 0.9.0 archive."
         raise ValueError(msg)
@@ -31,7 +44,13 @@ def install(archive: Path, target: Path) -> None:
 
 
 def main() -> None:
-    """Use fresh browser state and an ephemeral application per invocation."""
+    """Use fresh browser state and an ephemeral application per invocation.
+
+    Returns
+    -------
+    None
+        Run the panel checks with isolated extension and application state.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zip", type=Path, help="Local official Chrome ZIP")
     args = parser.parse_args()

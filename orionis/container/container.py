@@ -46,8 +46,10 @@ class Container(IContainer):
     """
     Resolve services from contracts, aliases and constructor signatures.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Allocation and initialization of container registries use ``_lock`` so
     concurrent construction of the same subclass shares initialized state.
     Subclasses remain responsible for safely initializing their additional state.
@@ -87,11 +89,11 @@ class Container(IContainer):
         Parameters
         ----------
         cls : type
-            Class or metaclass to allocate.
+            Container subclass whose singleton is being allocated.
         *args : object
-            Value supplied for ``*args``.
+            Positional arguments accepted for subclass initialization.
         **kwargs : object
-            Value supplied for ``**kwargs``.
+            Keyword arguments accepted for subclass initialization.
 
         Returns
         -------
@@ -280,12 +282,12 @@ class Container(IContainer):
 
         Parameters
         ----------
-        override : bool
-            Whether to allow overriding existing registrations.
         abstract : type[typing.Any]
             The abstract contract type to check.
         scope : orionis.container.context.manager.ScopeManager
             The current scoped service registry.
+        override : bool
+            Whether to allow overriding existing registrations.
 
         Returns
         -------
@@ -319,12 +321,12 @@ class Container(IContainer):
 
         Parameters
         ----------
-        override : bool
-            Whether to allow overriding existing registrations.
         abstract : type[typing.Any]
             The abstract contract type to check.
         alias : str | None
             The alias to check for conflicts.
+        override : bool
+            Whether to allow overriding existing registrations.
 
         Returns
         -------
@@ -721,11 +723,6 @@ class Container(IContainer):
         """
         Begin a new scope context manager for scoped services.
 
-        Parameters
-        ----------
-        self : orionis.container.container.Container
-            The container instance.
-
         Returns
         -------
         orionis.container.context.manager.ScopeManager
@@ -737,11 +734,6 @@ class Container(IContainer):
     def getCurrentScope(self: Self) -> ScopeManager | None:
         """
         Get the current active scope context for scoped services.
-
-        Parameters
-        ----------
-        self : orionis.container.container.Container
-            The container instance.
 
         Returns
         -------

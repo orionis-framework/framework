@@ -22,9 +22,15 @@ class _UnusedSeeder(Seeder):
     async def run(self) -> None:
         """Reject execution when the tracking claim has not succeeded.
 
+        Returns
+        -------
+        None
+            Raise ``AssertionError`` instead of returning a value.
+
         Raises
         ------
         AssertionError
+            If execution starts before the tracking claim succeeds.
         """
         message = "The failed claim must prevent seeder execution."
         raise AssertionError(message)
@@ -40,6 +46,7 @@ class TestSeederRecovery(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``QueryException``.
         """
         for unreadable in (False, True):
             with self.subTest(unreadable=unreadable):

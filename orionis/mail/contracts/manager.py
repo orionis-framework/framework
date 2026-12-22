@@ -244,7 +244,7 @@ class IMailManager(ABC):
 
         Parameters
         ----------
-        value
+        value : Mailable | type[Mailable] | str | Content
             A Mailable instance or class, an HTML view name, or explicit content.
         data : collections.abc.Mapping[str, object] | None
             Explicit view data, allowed only with a string view name.

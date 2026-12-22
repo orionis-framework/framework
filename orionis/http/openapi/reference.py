@@ -50,7 +50,13 @@ def _template() -> str:
 
 
 def _title(app: IApplication) -> str:
-    """Read the public application name used by the HTML and JSON endpoints.
+    """
+    Read the public application name used by the HTML and JSON endpoints.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application that owns the active configuration.
 
     Returns
     -------
@@ -100,7 +106,17 @@ class _Publication:
 
 
 def _generate(auth: SecuritySettings, table: dict, key: _Publication) -> bytes | None:
-    """Build the document without dispatching handlers or exposing diagnostics.
+    """
+    Build the document without dispatching handlers or exposing diagnostics.
+
+    Parameters
+    ----------
+    auth : SecuritySettings
+        Snapshot of the authentication settings used for this document.
+    table : dict
+        Compiled route table for the current application.
+    key : _Publication
+        Publication settings captured for the build.
 
     Returns
     -------

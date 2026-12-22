@@ -8,6 +8,12 @@ The built-in catalog comes from the [core registry](../../core/commands.py).
 For exit codes and application bootstrap requirements, see
 [programmatic execution](output-and-programmatic-execution.md).
 
+When the application enables [compiled bootstrap](../../../foundation/docs/en/paths-and-caching.md),
+the built-in `list` reads names and descriptions from the command cache.
+On a cache miss, Orionis discovers commands first. Application providers and
+startup hooks still run. Use `await Reactor.info()` when you need the command
+classes and argument parsers as well.
+
 ```shell
 orionis list
 orionis make:console-command --help

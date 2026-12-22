@@ -57,11 +57,6 @@ class Logging(BaseEntity):
         """
         Validate the logging configuration after dataclass initialization.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.logging.Logging
-            The instance of the Logging class.
-
         Returns
         -------
         None

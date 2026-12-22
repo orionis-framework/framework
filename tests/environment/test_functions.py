@@ -23,6 +23,7 @@ class _RecordingEnv:
         Parameters
         ----------
         value : object
+            Preset result of environment lookups.
 
         Returns
         -------
@@ -38,11 +39,14 @@ class _RecordingEnv:
         Parameters
         ----------
         key : str
+            Variable name supplied to the environment lookup.
         default : object | None
+            Fallback supplied for a missing variable.
 
         Returns
         -------
         object
+            The preset value for the recorded environment lookup.
         """
         self.calls.append((key, default))
         return self.value

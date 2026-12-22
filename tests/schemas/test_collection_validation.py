@@ -637,6 +637,11 @@ class TestSchemaCollections(TestCase):
                 _instance : object
                     Unused schema instance containing the field.
 
+                Returns
+                -------
+                bool
+                    Validation verdict unavailable when the service fails.
+
                 Raises
                 ------
                 RuntimeError

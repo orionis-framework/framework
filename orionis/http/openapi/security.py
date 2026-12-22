@@ -28,7 +28,13 @@ _GATES = (RequirePermissionMiddleware, RequireRoleMiddleware, RequirePolicyMiddl
 
 
 def _native_gate(layer: type) -> bool:
-    """Recognize authorization middleware that retains the framework handler.
+    """
+    Recognize authorization middleware that retains the framework handler.
+
+    Parameters
+    ----------
+    layer : type
+        Middleware class registered on the route.
 
     Returns
     -------
@@ -42,7 +48,13 @@ def _native_gate(layer: type) -> bool:
 
 
 def _configured_gate(layer: type) -> bool:
-    """Check whether the native gate has a static requirement to enforce.
+    """
+    Check whether the native gate has a static requirement to enforce.
+
+    Parameters
+    ----------
+    layer : type
+        Middleware class registered on the route.
 
     Returns
     -------
@@ -62,7 +74,13 @@ def _configured_gate(layer: type) -> bool:
 
 
 def _bearer_errors(route: CompiledRoute) -> dict[str, str]:
-    """Describe standard denials without disclosing access rules or payloads.
+    """
+    Describe standard denials without disclosing access rules or payloads.
+
+    Parameters
+    ----------
+    route : CompiledRoute
+        Compiled route whose contract is being inspected.
 
     Returns
     -------
@@ -87,7 +105,15 @@ def _bearer_errors(route: CompiledRoute) -> dict[str, str]:
 
 
 def _read(app: IApplication | None, key: str) -> object:
-    """Read effective settings without building an authentication manager.
+    """
+    Read effective settings without building an authentication manager.
+
+    Parameters
+    ----------
+    app : IApplication or None
+        Application that owns the active configuration.
+    key : str
+        Configuration path of the requested setting.
 
     Returns
     -------
@@ -117,7 +143,13 @@ class SecuritySettings:
 
     @classmethod
     def capture(cls, app: IApplication | None) -> SecuritySettings:
-        """Read only nonsecret settings without resolving any guards.
+        """
+        Read only nonsecret settings without resolving any guards.
+
+        Parameters
+        ----------
+        app : IApplication or None
+            Application that owns the active configuration.
 
         Returns
         -------
@@ -143,7 +175,15 @@ class Security:
     def __init__(
         self, settings: SecuritySettings, diagnostics: Diagnostics,
     ) -> None:
-        """Initialize security analysis for the selected operations.
+        """
+        Initialize security analysis for the selected operations.
+
+        Parameters
+        ----------
+        settings : SecuritySettings
+            Effective guard and credential transport configuration.
+        diagnostics : Diagnostics
+            Collector for findings about the generated contract.
 
         Returns
         -------
@@ -158,7 +198,13 @@ class Security:
         """Only schemes referenced by selected operations."""
 
     def _initialGuard(self, route: CompiledRoute) -> str | None:
-        """Apply the kernel's automatic identity selection.
+        """
+        Apply the kernel's automatic identity selection.
+
+        Parameters
+        ----------
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
 
         Returns
         -------
@@ -181,7 +227,19 @@ class Security:
         self, layer: type, route: CompiledRoute, current: str | None,
         *, jwt_route: bool,
     ) -> str | None:
-        """Read a guard declaration without invoking application descriptors.
+        """
+        Read a guard declaration without invoking application descriptors.
+
+        Parameters
+        ----------
+        layer : type
+            Middleware class registered on the route.
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        current : str or None
+            Guard selected before this middleware runs.
+        jwt_route : bool
+            Whether the route was configured to use the JWT guard.
 
         Returns
         -------
@@ -199,7 +257,13 @@ class Security:
         return guard
 
     def _native(self, route: CompiledRoute) -> tuple[set[str], bool, bool]:
-        """Follow identity changes in effective middleware order.
+        """
+        Follow identity changes in effective middleware order.
+
+        Parameters
+        ----------
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
 
         Returns
         -------
@@ -239,7 +303,15 @@ class Security:
         return required, custom, guest
 
     def _define(self, route: CompiledRoute, name: str) -> None:
-        """Register a referenced scheme with no credentials or application secrets.
+        """
+        Register a referenced scheme with no credentials or application secrets.
+
+        Parameters
+        ----------
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        name : str
+            Name of the referenced security scheme.
 
         Returns
         -------
@@ -273,7 +345,19 @@ class Security:
         self, route: CompiledRoute, alternative: dict, required: set[str],
         *, guest: bool,
     ) -> None:
-        """Validate one security alternative against the native middleware.
+        """
+        Validate one security alternative against the native middleware.
+
+        Parameters
+        ----------
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        alternative : dict
+            Security schemes and scopes in one declared alternative.
+        required : set[str]
+            Scheme names enforced by native middleware.
+        guest : bool
+            Whether the route requires unauthenticated access.
 
         Returns
         -------
@@ -298,7 +382,15 @@ class Security:
         route: CompiledRoute,
         explicit: list[dict] | None,
     ) -> tuple[list[dict] | None, dict[str, str]]:
-        """Reconcile every declared alternative with required native middleware.
+        """
+        Reconcile every declared alternative with required native middleware.
+
+        Parameters
+        ----------
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        explicit : list[dict] or None
+            Security alternatives supplied by the route declaration.
 
         Returns
         -------

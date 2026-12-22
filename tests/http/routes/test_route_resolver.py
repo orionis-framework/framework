@@ -564,6 +564,7 @@ class TestInvalidRouteDefinitions(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         router = make_router()

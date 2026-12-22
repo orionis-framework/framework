@@ -1265,11 +1265,6 @@ class ReflectionAbstract(IReflectionAbstract):
         """
         Retrieve private asynchronous method names.
 
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionAbstract
-            The reflection instance.
-
         Returns
         -------
         list of str
@@ -1322,11 +1317,6 @@ class ReflectionAbstract(IReflectionAbstract):
     def getProtectedClassMethods(self) -> list[str]:
         """
         Return a list of protected class methods.
-
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionAbstract
-            The reflection instance.
 
         Returns
         -------

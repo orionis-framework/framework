@@ -30,7 +30,10 @@ CORE_PROVIDER_METADATA: tuple[tuple[str, str], ...] = (
     ("orionis.test.provider", "TestingProvider"),
     ("orionis.view.provider", "ViewServiceProvider"),
 )
-"""Core provider metadata definitions used by ``core_providers``."""
+"""List provider modules and class names in registration order.
+
+Include ``SchemaProvider`` for its deferred binding in compiled registries.
+"""
 
 
 def get_core_providers_mapping() -> tuple[type[IServiceProvider], ...]:

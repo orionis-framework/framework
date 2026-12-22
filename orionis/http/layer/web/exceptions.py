@@ -1,11 +1,11 @@
-"""Raised when the CSRF token does not match the session token."""
+"""Report a CSRF token that does not match the session token."""
 
 from __future__ import annotations
 
 
 class CSRFTokenMismatchException(Exception):
     """
-    Raised when the CSRF token does not match the session token.
+    Report a CSRF token that does not match the session token.
 
     Raised when the CSRF token submitted by the client does not match
     the token stored in the current session.

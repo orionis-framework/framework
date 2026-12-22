@@ -49,11 +49,6 @@ class Filesystems(BaseEntity):
         """
         Validate the types of attributes after initialization.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.filesystems.Filesystems
-            The instance of the Filesystems class.
-
         Returns
         -------
         None

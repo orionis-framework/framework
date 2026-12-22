@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC001, TC003
 # Retain runtime annotations and dynamic attribute values.
-"""Attribute handling behavior shared by every model."""
+"""Manage model attributes and their accessors."""
 
 from __future__ import annotations
 import json
@@ -171,7 +171,7 @@ class AttributesMixin:
 
     def fill(self, attributes: dict[str, Any]) -> Self:
         """
-        Mass assign the given attributes honoring the assignment rules.
+        Assign attributes in bulk according to the model's assignment rules.
 
         Parameters
         ----------

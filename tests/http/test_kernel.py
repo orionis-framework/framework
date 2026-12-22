@@ -120,6 +120,11 @@ def invalid_handler() -> None:
 def failing_handler() -> Response:
     """Raise a domain error to exercise the failure handler.
 
+    Returns
+    -------
+    Response
+        Response delegated to the domain error handler.
+
     Raises
     ------
     RuntimeError
@@ -131,6 +136,11 @@ def failing_handler() -> Response:
 
 def validation_handler() -> Response:
     """Raise a validation failure to exercise the validation branches.
+
+    Returns
+    -------
+    Response
+        Response delegated to native validation handling.
 
     Raises
     ------
@@ -277,11 +287,14 @@ class _IdentityMiddlewareDouble(BaseMiddleware):
         Parameters
         ----------
         _request : Request
+            Request passed through the middleware.
         call_next : object
+            Continuation for the next middleware or route handler.
 
         Returns
         -------
         Response
+            The downstream response without additional authentication checks.
         """
         return await call_next()
 
@@ -327,6 +340,7 @@ class _StubScope:
         Returns
         -------
         None
+            Initialize ``entries`` and ``tags`` on the instance.
         """
         self.entries: dict[object, object] = {}
         self.tags: dict[str, object] = {}
@@ -370,6 +384,7 @@ class _StubScope:
         Returns
         -------
         None
+            No return value.
         """
         self.tags[key] = value
 
@@ -386,6 +401,7 @@ class _StubScope:
         Returns
         -------
         None
+            No return value.
         """
         self.entries[key] = value
 
@@ -416,6 +432,7 @@ class _StubDefaultResponses:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.asset_paths: list[str] = []
         self.calls: list[tuple[int, object, bool]] = []
@@ -427,6 +444,7 @@ class _StubDefaultResponses:
         Returns
         -------
         Response
+            A response containing the number of health checks on this instance.
         """
         self.health_calls += 1
         return Response(content=f"health:{self.health_calls}")
@@ -437,10 +455,12 @@ class _StubDefaultResponses:
         Parameters
         ----------
         path : str
+            Relative path of the packaged page asset.
 
         Returns
         -------
         Response
+            A placeholder response identifying the requested asset path.
         """
         self.asset_paths.append(path)
         return Response(content=f"asset:{path}")
@@ -508,6 +528,7 @@ class _StubCatch:
         Returns
         -------
         None
+            Initialize ``handled`` on the instance.
         """
         self.handled: list[BaseException] = []
 
@@ -549,6 +570,7 @@ class _StubRouteLoader:
         Returns
         -------
         None
+            Initialize ``_routes`` and ``_fallback`` on the instance.
         """
         self._routes = routes
         self._fallback = fallback
@@ -588,6 +610,7 @@ class _StubRequestPrinter:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.enabled: bool = False
         self.printed: list[Response] = []
@@ -604,6 +627,7 @@ class _StubRequestPrinter:
         Returns
         -------
         None
+            Update ``enabled`` on the test double.
         """
         self.enabled = enabled
 
@@ -613,6 +637,7 @@ class _StubRequestPrinter:
         Returns
         -------
         None
+            Update ``timers`` on the test double.
         """
         self.timers += 1
 
@@ -629,6 +654,7 @@ class _StubRequestPrinter:
         Returns
         -------
         None
+            Record the result in ``self.printed``.
         """
         self.printed.append(response)
 
@@ -644,6 +670,7 @@ class _StubResponseAdapter:
         Returns
         -------
         None
+            Initialize ``sent`` on the instance.
         """
         self.sent: list[Response] = []
 
@@ -710,6 +737,7 @@ class _StubApp:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.builds = builds
         self.build_calls: list[type] = []
@@ -755,7 +783,8 @@ class _StubApp:
         return self.config_data.get(key)
 
     def on(self, *_callbacks: object, **_options: object) -> Self:
-        """Accept lifecycle wiring in kernel fixtures.
+        """
+        Accept lifecycle wiring in kernel fixtures.
 
         Parameters
         ----------
@@ -763,7 +792,6 @@ class _StubApp:
             Unused positional arguments.
         **_options : object
             Unused keyword arguments.
-
 
         Returns
         -------
@@ -878,6 +906,7 @@ class _StubRsgiHeaders:
         Returns
         -------
         None
+            Initialize ``_data`` and ``get_all`` on the instance.
         """
         self._data = data
         # Expose the third-party header protocol through the local accessor.
@@ -920,6 +949,7 @@ class _ViewFactoryDouble:
         Returns
         -------
         None
+            Initialize ``templates`` on the instance.
         """
         self.templates: list[str] = []
 
@@ -949,6 +979,7 @@ class _MaintenancePassThrough:
         Returns
         -------
         None
+            Initialize ``paths`` and ``states`` on the instance.
         """
         self.paths: list[str] = []
         self.states: list[bool] = []
@@ -971,6 +1002,7 @@ class _MaintenancePassThrough:
         Returns
         -------
         None
+            Record the result in ``self.paths``.
         """
         self.paths.append(adapter.path())
         self.states.append(bool(under_maintenance))
@@ -1006,6 +1038,7 @@ class _StubRsgiScope:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.proto = "http"
         self.http_version = "1.1"
@@ -1299,6 +1332,7 @@ async def send_noop(_message: object) -> None:
     Returns
     -------
     None
+        No return value.
     """
     return
 
@@ -2530,11 +2564,14 @@ class TestMiddlewareTerminalArguments(TestCase):
             Parameters
             ----------
             first : object
+                Forwarded request argument.
             second : object
+                Forwarded route argument.
 
             Returns
             -------
             Response
+                The expected response after checking the forwarded request and route.
             """
             self.assertEqual((first, second), ("request", "route"))
             return expected

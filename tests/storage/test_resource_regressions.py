@@ -56,6 +56,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         consumed = []
 
@@ -65,6 +66,7 @@ class TestStorageResourceRegressions(TestCase):
             Yields
             ------
             bytes
+                A tracked payload chunk if reading starts before threshold validation.
             """
             consumed.append(True)
             yield b"payload"
@@ -154,6 +156,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         closed = []
 
@@ -163,6 +166,7 @@ class TestStorageResourceRegressions(TestCase):
             Yields
             ------
             bytes
+                Empty chunks before, between, and after the two data bytes.
             """
             try:
                 yield from (b"", b"a", b"", b"b", b"")
@@ -179,6 +183,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         driver = MemoryStorageDriver()
         await driver.write("data/item", b"value")
@@ -193,6 +198,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``UnsupportedOperation``.
         """
         driver = MemoryStorageDriver()
         await driver.write("data", b"original")
@@ -218,6 +224,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         driver = MemoryStorageDriver()
         await driver.write("empty", b"")
@@ -232,6 +239,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``UnsupportedStorageOperationException``.
         """
         with TemporaryDirectory() as directory:
             for driver in (MemoryStorageDriver(), LocalStorageDriver(Path(directory))):
@@ -271,6 +279,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StoragePathException``.
         """
         with TemporaryDirectory() as directory:
             parent = Path(directory)
@@ -309,6 +318,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -340,6 +350,7 @@ class TestStorageResourceRegressions(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 loop.call_soon_threadsafe(started.set)
                 try:
@@ -373,6 +384,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -386,6 +398,7 @@ class TestStorageResourceRegressions(TestCase):
                 Yields
                 ------
                 bytes
+                    The replacement bytes supplied to the publication attempt.
                 """
                 yield b"replacement"
 
@@ -407,6 +420,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -428,6 +442,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             driver = LocalStorageDriver(Path(directory))
@@ -441,6 +456,7 @@ class TestStorageResourceRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``UnsupportedStorageOperationException``.
         """
         with TemporaryDirectory() as directory:
             for driver in (MemoryStorageDriver(), LocalStorageDriver(Path(directory))):

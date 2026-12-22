@@ -36,10 +36,12 @@ class _IncompleteResolver(SuffixResolver):
         Parameters
         ----------
         _dt : object
+            Timestamp supplied to the fixed suffix resolver.
 
         Returns
         -------
         str
+            The fixed filename suffix ``suffix``.
         """
         return "suffix"
 

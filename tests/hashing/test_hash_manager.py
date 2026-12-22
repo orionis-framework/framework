@@ -500,10 +500,12 @@ class TestHashManagerConcurrency(TestCase):
             Parameters
             ----------
             index : int
+                Index distinguishing the input used by this hashing task.
 
             Returns
             -------
             bool
+                True if the manager verifies the indexed value against its fresh hash.
             """
             value = f"secret-{index}"
             return await manager.check(value, await manager.make(value))

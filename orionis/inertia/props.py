@@ -94,6 +94,11 @@ def _prop(value: object) -> Prop:
     """
     Normalize one declaration before composing its policies.
 
+    Parameters
+    ----------
+    value : object
+        Property declaration or plain value to wrap.
+
     Returns
     -------
     Prop
@@ -106,6 +111,13 @@ def _prop(value: object) -> Prop:
 def _mode(value: object, mode: str) -> Prop:
     """
     Assign one visibility policy to an ordinary or decorated declaration.
+
+    Parameters
+    ----------
+    value : object
+        Value or property declaration to restrict.
+    mode : str
+        Visibility policy to apply to the property.
 
     Returns
     -------
@@ -249,6 +261,17 @@ def _strategy(
     """
     Attach one consistent merge policy to the declaration.
 
+    Parameters
+    ----------
+    value : object
+        Property declaration or value to combine across visits.
+    strategy : str
+        Client merge strategy to advertise in the page metadata.
+    path : str or None
+        Nested collection to merge, or None for the entire property.
+    match_on : str or None
+        Field path that identifies each item in the collection.
+
     Returns
     -------
     Prop
@@ -374,6 +397,11 @@ def _tokens(raw: str) -> set[str]:
     """
     Limit the size and depth of each CSV selector sent by the client.
 
+    Parameters
+    ----------
+    raw : str
+        Comma-separated selectors from a partial visit header.
+
     Returns
     -------
     set[str]
@@ -396,6 +424,11 @@ def _branches(keys: set[str]) -> set[str]:
     """
     Precompute requested branches to recognize atomic provider values.
 
+    Parameters
+    ----------
+    keys : set[str]
+        Property paths selected by the client.
+
     Returns
     -------
     set[str]
@@ -413,6 +446,13 @@ def _branches(keys: set[str]) -> set[str]:
 def _covers(keys: set[str], name: str) -> bool:
     """
     Check for the property itself or a selected ancestor.
+
+    Parameters
+    ----------
+    keys : set[str]
+        Property paths selected by the client.
+    name : str
+        Dotted name of the current property.
 
     Returns
     -------
@@ -539,7 +579,15 @@ def _leaves(
     group: Mapping[str, object],
     prefix: str = "",
 ) -> Iterator[tuple[str, Prop]]:
-    """Expand declared subtrees without evaluating application providers.
+    """
+    Expand declared subtrees without evaluating application providers.
+
+    Parameters
+    ----------
+    group : Mapping[str, object]
+        Mapping of page and shared property declarations.
+    prefix : str, optional
+        Dotted path of the enclosing group.
 
     Yields
     ------
@@ -624,6 +672,15 @@ def _assign(target: dict, name: str, value: object) -> None:
     """
     Reconstruct selected paths without assigning through object attributes.
 
+    Parameters
+    ----------
+    target : dict
+        Destination mapping for the selected properties.
+    name : str
+        Dotted name of the current property.
+    value : object
+        Resolved public value to store at the specified path.
+
     Returns
     -------
     None
@@ -639,6 +696,13 @@ def _assign(target: dict, name: str, value: object) -> None:
 def _field(data: object, path: str) -> object:
     """
     Look up an explicitly declared merge path in public DTOs.
+
+    Parameters
+    ----------
+    data : object
+        Public property value returned by the provider.
+    path : str
+        Dotted field path used for merging or matching.
 
     Returns
     -------
@@ -656,6 +720,13 @@ def _field(data: object, path: str) -> object:
 def _validate_merge(prop: Prop, data: object) -> None:
     """
     Check merge targets before emitting any instructions to the client.
+
+    Parameters
+    ----------
+    prop : Prop
+        Property declaration and its combination or delivery policy.
+    data : object
+        Public property value returned by the provider.
 
     Returns
     -------
@@ -688,6 +759,17 @@ def _merge_metadata(
     """
     Publish client-side instructions unless the root was explicitly reset.
 
+    Parameters
+    ----------
+    meta : dict
+        Page metadata to update with client instructions.
+    prop : Prop
+        Property declaration and its combination or delivery policy.
+    name : str
+        Dotted name of the current property.
+    select : _Selection
+        Selection and reset rules from the current visit.
+
     Returns
     -------
     None
@@ -711,6 +793,17 @@ def _skip(
 ) -> bool:
     """
     Announce once and deferred properties independently of returned values.
+
+    Parameters
+    ----------
+    meta : dict
+        Page metadata to update with client instructions.
+    prop : Prop
+        Property declaration and its combination or delivery policy.
+    name : str
+        Dotted name of the current property.
+    select : _Selection
+        Selection and reset rules from the current visit.
 
     Returns
     -------
@@ -738,6 +831,11 @@ def _skip(
 async def _evaluate(value: object) -> object:
     """
     Invoke a selected zero-argument provider once in the owning task.
+
+    Parameters
+    ----------
+    value : object
+        Literal property value or zero-argument provider.
 
     Returns
     -------

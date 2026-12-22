@@ -1,1 +1,1 @@
-"""Declarative MCP servers and their immutable compiled definitions."""
+"""Declare MCP servers and compile immutable definitions."""

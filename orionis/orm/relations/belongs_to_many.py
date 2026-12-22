@@ -1,7 +1,7 @@
 # ruff: noqa: ANN401, PLR0913, SLF001, TC001
 # Preserve dynamic pivot identities, explicit keys, and private connection state.
 # Retain runtime annotations for the relation interface.
-"""Many-to-many relationship backed by an intermediate pivot table."""
+"""Link models through an intermediate pivot table."""
 
 import orionis.orm as _orm
 import asyncio
@@ -22,7 +22,7 @@ class BelongsToManyRelation[TRelated: _orm.Model](
     IBelongsToManyRelation[TRelated],
 ):
     """
-    Many-to-many relationship backed by an intermediate pivot table.
+    Link models through an intermediate pivot table.
 
     Mirrors Eloquent's ``BelongsToMany``, with one deliberate difference:
     instead of compiling a single ``JOIN`` against the pivot table (which

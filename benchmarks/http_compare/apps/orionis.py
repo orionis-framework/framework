@@ -1,9 +1,19 @@
+"""Build the Orionis application shared by the ASGI and RSGI benchmarks."""
+
 from pathlib import Path
 from orionis import Application
 
 
 def create_application() -> Application:
-    """Create Orionis using the routes staged by the benchmark runner."""
+    """
+    Load the API routes staged in the benchmark working directory.
+
+    Returns
+    -------
+    Application
+        Orionis application in production mode with debugging and maintenance
+        disabled.
+    """
     return (
         Application(base_path=Path.cwd())
         .withRouting(api="_http_compare_routes.py")

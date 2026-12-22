@@ -1,1 +1,1 @@
-"""Progressively enable optional application components through Reactor."""
+"""Enable optional application components through Reactor."""

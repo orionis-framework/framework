@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401
 # Retain runtime annotations and dynamic attribute values.
-"""Attribute state tracking behavior shared by every model."""
+"""Track changes to model attributes."""
 
 from __future__ import annotations
 from copy import deepcopy

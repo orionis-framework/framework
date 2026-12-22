@@ -30,6 +30,7 @@ class _Handler:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.effects = []
         self.failures = []
@@ -63,6 +64,7 @@ class _Handler:
             Returns
             -------
             None
+                Record the result in ``self.effects``.
             """
             self.effects.append("logging")
 
@@ -104,6 +106,7 @@ class _Handler:
         Returns
         -------
         FailureHandling | None
+            None to leave the declared result without deferred effects.
         """
         return None
 
@@ -114,10 +117,12 @@ def _application(*, active: bool = False) -> tuple[Container, _Handler]:
     Parameters
     ----------
     active : bool
+        Whether to activate the isolated failure runtime.
 
     Returns
     -------
     tuple[Container, _Handler]
+        The initialized dependency container and its failure handler.
     """
     app = object.__new__(Container)
     Container.__init__(app)
@@ -138,6 +143,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(Catch, ICatch))
         annotation = inspect.signature(Catch.exception).parameters["request"].annotation
@@ -149,6 +155,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, _ = _application()
         with self.assertRaises(RuntimeError):
@@ -161,6 +168,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, _ = _application()
         async with app.beginScope():
@@ -176,6 +184,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
         error = ValueError("console")
@@ -194,6 +203,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
         request = object()
@@ -214,6 +224,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
         async with app.beginScope() as scope:
@@ -230,6 +241,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
         catch = Catch(app)
@@ -248,6 +260,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
 
@@ -278,6 +291,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application()
         resolved_scopes = []
@@ -308,6 +322,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -330,6 +345,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -358,6 +374,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         entered = asyncio.Event()
@@ -414,6 +431,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -437,6 +455,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         handler.handleFailure = AsyncMock(return_value=None)
@@ -456,6 +475,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, handler = _application(active=True)
         entered = asyncio.Event()
@@ -513,6 +533,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = _application(active=True)
         error = ValueError("private primary")
@@ -545,6 +566,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = _application(active=True)
         app._failure_runtime.timeout = 0.01
@@ -561,6 +583,7 @@ class TestCatch(IsolatedFailureTestCase):
             Returns
             -------
             object
+                Presentation waits indefinitely until the caller cancels it.
             """
             entered.set()
             await asyncio.Event().wait()
@@ -590,6 +613,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = _application(active=True)
         error = ValueError("original")
@@ -635,6 +659,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = _application(active=True)
         handler.handleFailure = AsyncMock(
@@ -658,6 +683,7 @@ class TestCatch(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, handler = _application(active=True)
         entered = asyncio.Event()
@@ -673,6 +699,7 @@ class TestCatch(IsolatedFailureTestCase):
             Returns
             -------
             object
+                Presentation waits indefinitely until the caller cancels it.
             """
             entered.set()
             await asyncio.Event().wait()

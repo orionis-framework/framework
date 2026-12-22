@@ -1370,7 +1370,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Session</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">Session(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.session.Session">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Session</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">Session(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.session.Session">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1591,7 +1591,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L568">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L518">
 
       (source)
     </a>
@@ -1607,7 +1607,7 @@
 <p>Called automatically by the dataclass machinery immediately
 after <tt class="rst-docutils rst-literal">__init__</tt>.  Delegates to individual field validators
 in a deterministic order.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1622,7 +1622,7 @@ in a deterministic order.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateBooleans</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L296">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L286">
 
       (source)
     </a>
@@ -1637,7 +1637,7 @@ in a deterministic order.</p>
     <div><p>Validate all boolean fields in a single pass.</p>
 <p>Iterate over every boolean field and raise on the first value
 that is not a <tt class="rst-docutils rst-literal">bool</tt> instance.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If any boolean field holds a non-boolean value.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If any boolean field holds a non-boolean value.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1652,7 +1652,7 @@ that is not a <tt class="rst-docutils rst-literal">bool</tt> instance.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateCache</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L537">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L492">
 
       (source)
     </a>
@@ -1667,7 +1667,7 @@ that is not a <tt class="rst-docutils rst-literal">bool</tt> instance.</p>
     <div><p>Validate the <em>cache</em> field.</p>
 <p>When provided the value must be a non-empty string naming a
 cache store (cache driver).</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>cache</em> is provided but is not a non-empty string.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>cache</em> is provided but is not a non-empty string.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1682,7 +1682,7 @@ cache store (cache driver).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateConnection</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L475">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L440">
 
       (source)
     </a>
@@ -1697,7 +1697,7 @@ cache store (cache driver).</p>
     <div><p>Validate the <em>connection</em> field.</p>
 <p>When provided the value must be a non-empty string naming a
 database connection (database driver).</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>connection</em> is provided but is not a non-empty string.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>connection</em> is provided but is not a non-empty string.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1712,7 +1712,7 @@ database connection (database driver).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateCookie</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L244">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L239">
 
       (source)
     </a>
@@ -1741,7 +1741,7 @@ database connection (database driver).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateDomain</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L403">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L378">
 
       (source)
     </a>
@@ -1756,7 +1756,7 @@ database connection (database driver).</p>
     <div><p>Validate the <em>domain</em> field.</p>
 <p>When provided the domain must be a non-empty string that does
 not begin or end with a dot and contains no consecutive dots.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>domain</em> is an empty string or violates dot rules.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>domain</em> is an empty string or violates dot rules.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1771,7 +1771,7 @@ not begin or end with a dot and contains no consecutive dots.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateDriver</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L199">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L199">
 
       (source)
     </a>
@@ -1788,7 +1788,7 @@ not begin or end with a dot and contains no consecutive dots.</p>
 matching a recognised driver name (case-insensitive).  When a
 valid string is supplied it is coerced to the corresponding
 <tt class="rst-docutils rst-literal">SessionDriver</tt> member via <tt class="rst-docutils rst-literal">object.__setattr__</tt>.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Mutates <em>driver</em> in-place when a plain string is given.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the string does not match any registered driver name.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the value is neither a <tt class="rst-docutils rst-literal">str</tt> nor a <tt class="rst-docutils rst-literal">SessionDriver</tt>.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Mutates <em>driver</em> in-place when a plain string is given.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the string does not match any registered driver name.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the value is neither a <tt class="rst-docutils rst-literal">str</tt> nor a <tt class="rst-docutils rst-literal">SessionDriver</tt>.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1803,7 +1803,7 @@ valid string is supplied it is coerced to the corresponding
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateFiles</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L444">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L414">
 
       (source)
     </a>
@@ -1818,7 +1818,7 @@ valid string is supplied it is coerced to the corresponding
     <div><p>Validate the <em>files</em> path field.</p>
 <p>When provided the value must be a non-empty string pointing to
 the directory used by the file session driver.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>files</em> is provided but is not a non-empty string.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>files</em> is provided but is not a non-empty string.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1833,7 +1833,7 @@ the directory used by the file session driver.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateLifetime</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L262">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L257">
 
       (source)
     </a>
@@ -1848,7 +1848,7 @@ the directory used by the file session driver.</p>
     <div><p>Validate the <em>lifetime</em> field.</p>
 <p>The lifetime represents the server-side session duration in
 minutes and must be a strictly positive integer.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If <em>lifetime</em> is not an <tt class="rst-docutils rst-literal">int</tt>.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>lifetime</em> is not strictly greater than zero.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If <em>lifetime</em> is not an <tt class="rst-docutils rst-literal">int</tt>.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>lifetime</em> is not strictly greater than zero.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1863,7 +1863,7 @@ minutes and must be a strictly positive integer.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validatePath</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L376">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L356">
 
       (source)
     </a>
@@ -1878,7 +1878,7 @@ minutes and must be a strictly positive integer.</p>
     <div><p>Validate the <em>path</em> field.</p>
 <p>The cookie path must be a string that begins with <tt class="rst-docutils rst-literal">'/'</tt> as
 required by RFC 6265 §4.1.1.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>path</em> is not a string or does not start with <tt class="rst-docutils rst-literal">'/'</tt>.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>path</em> is not a string or does not start with <tt class="rst-docutils rst-literal">'/'</tt>.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1893,7 +1893,7 @@ required by RFC 6265 §4.1.1.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateSameSite</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L331">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L316">
 
       (source)
     </a>
@@ -1909,7 +1909,7 @@ required by RFC 6265 §4.1.1.</p>
 <p>Accept a <tt class="rst-docutils rst-literal">SameSitePolicy</tt> member or a plain string.  The
 stored value is always the canonical lowercase string form of
 the policy (e.g. <tt class="rst-docutils rst-literal">"lax"</tt>).</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Mutates <em>same_site</em> in-place to its canonical string form.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the string is not a valid <tt class="rst-docutils rst-literal">SameSitePolicy</tt> value.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the value is neither a <tt class="rst-docutils rst-literal">str</tt> nor a <tt class="rst-docutils rst-literal">SameSitePolicy</tt>.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Mutates <em>same_site</em> in-place to its canonical string form.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the string is not a valid <tt class="rst-docutils rst-literal">SameSitePolicy</tt> value.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If the value is neither a <tt class="rst-docutils rst-literal">str</tt> nor a <tt class="rst-docutils rst-literal">SameSitePolicy</tt>.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1924,7 +1924,7 @@ the policy (e.g. <tt class="rst-docutils rst-literal">"lax"</tt>).</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateTable</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L506">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L466">
 
       (source)
     </a>
@@ -1939,7 +1939,7 @@ the policy (e.g. <tt class="rst-docutils rst-literal">"lax"</tt>).</p>
     <div><p>Validate the <em>table</em> field.</p>
 <p>When provided the value must be a non-empty string naming the
 database table used to persist session records (database driver).</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.session.Session.html" class="internal-link">orionis.foundation.config.session.Session</a></code></td><td class="fieldArgDesc">The Session instance being validated.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>table</em> is provided but is not a non-empty string.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No value is returned.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If <em>table</em> is provided but is not a non-empty string.</td></tr></table></div>
   </div>
 </div><div class="baseinstancevariable">
 
@@ -1953,7 +1953,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">cache</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L135">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L135">
 
       (source)
     </a>
@@ -1980,7 +1980,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">connection</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L117">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L117">
 
       (source)
     </a>
@@ -2007,7 +2007,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">cookie</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L143">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L143">
 
       (source)
     </a>
@@ -2034,7 +2034,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">domain</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L159">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L159">
 
       (source)
     </a>
@@ -2061,7 +2061,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">driver</span>: <code>str | orionis.foundation.config.session.SessionDriver</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L67">
 
       (source)
     </a>
@@ -2088,7 +2088,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">expire_on_close</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L83">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L83">
 
       (source)
     </a>
@@ -2115,7 +2115,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">files</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L108">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L108">
 
       (source)
     </a>
@@ -2142,7 +2142,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">http_only</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L175">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L175">
 
       (source)
     </a>
@@ -2169,7 +2169,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">lifetime</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L75">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L75">
 
       (source)
     </a>
@@ -2196,7 +2196,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">partitioned</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L191">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L191">
 
       (source)
     </a>
@@ -2223,7 +2223,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L151">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L151">
 
       (source)
     </a>
@@ -2250,7 +2250,7 @@ database table used to persist session records (database driver).</p>
   <div class="functionHeader">
 
     <span class="py-defname">renewal_interval</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L99">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L99">
 
       (source)
     </a>
@@ -2280,7 +2280,7 @@ Mutable payloads and dirty sessions are always persisted.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">same_site</span>: <code>str | orionis.foundation.config.session.enums.SameSitePolicy</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L183">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L183">
 
       (source)
     </a>
@@ -2307,7 +2307,7 @@ Mutable payloads and dirty sessions are always persisted.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">secure</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L167">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L167">
 
       (source)
     </a>
@@ -2334,7 +2334,7 @@ Mutable payloads and dirty sessions are always persisted.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">table</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L126">
 
       (source)
     </a>
@@ -2361,7 +2361,7 @@ Mutable payloads and dirty sessions are always persisted.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">track_previous_url</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/session/entities/session.py#L91">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/session/entities/session.py#L91">
 
       (source)
     </a>
@@ -2387,7 +2387,7 @@ Mutable payloads and dirty sessions are always persisted.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -67,6 +67,7 @@ def identity_handler() -> JSONResponse:
     Returns
     -------
     JSONResponse
+        JSON describing the request's authenticated identity and session state.
     """
     context = current_auth_context()
     request = ScopedContext.getCurrentScope()[Request]
@@ -91,10 +92,12 @@ class _Session:
         Parameters
         ----------
         identifier : str | None
+            Optional identity identifier stored in the session.
 
         Returns
         -------
         None
+            Initialize ``data`` on the instance.
         """
         self.data: dict[str, object] = {"_csrf_token": _CSRF}
         if identifier:
@@ -107,10 +110,12 @@ class _Session:
         Parameters
         ----------
         key : str
+            Session key read by the authentication guard.
 
         Returns
         -------
         object
+            The stored session value or None when the key is absent.
         """
         return self.data.get(key)
 
@@ -120,10 +125,12 @@ class _Session:
         Parameters
         ----------
         key : str
+            Key holding the stale identity reference.
 
         Returns
         -------
         None
+            No return value.
         """
         self.data.pop(key, None)
 
@@ -139,11 +146,14 @@ class _RestoreSession(BaseMiddleware):
         Parameters
         ----------
         request : Request
+            Request receiving a fresh session.
         call_next : NextCallable
+            Continuation that performs CSRF and identity checks.
 
         Returns
         -------
         Response
+            The downstream response after attaching this request's session.
         """
         request.state.session = _Session(request.headers.get("x-session-identity"))
         return await call_next()
@@ -160,11 +170,14 @@ class _Identity(Authenticatable, Authorizable):
         Parameters
         ----------
         identifier : int
+            Identifier of the persisted user.
         password : str
+            Password hash stored with the identity.
 
         Returns
         -------
         None
+            Initialize ``id`` and ``password`` on the instance.
         """
         self.id = identifier
         self.password = password
@@ -181,6 +194,7 @@ class _Identities:
         Returns
         -------
         None
+            Initialize ``calls`` on the instance.
         """
         self.calls: list[object] = []
 
@@ -190,10 +204,12 @@ class _Identities:
         Parameters
         ----------
         identifier : object
+            Identifier supplied to the user provider.
 
         Returns
         -------
         _Identity | None
+            The persisted identity for ID 7 or 8, or None for a stale identifier.
         """
         self.calls.append(identifier)
         await asyncio.sleep(0)
@@ -213,6 +229,7 @@ class _Tokens:
         Returns
         -------
         None
+            Initialize ``lookups`` and ``touches`` on the instance.
         """
         self.lookups: list[str] = []
         self.touches: list[object] = []
@@ -223,10 +240,12 @@ class _Tokens:
         Parameters
         ----------
         value : str
+            Plain-text token presented for lookup.
 
         Returns
         -------
         AccessToken | None
+            A token restricted to users.view or None for an unknown credential.
         """
         self.lookups.append(value)
         if value != _CREDENTIAL:
@@ -245,10 +264,12 @@ class _Tokens:
         Parameters
         ----------
         identifier : object
+            Identifier of the token whose usage is recorded.
 
         Returns
         -------
         bool
+            True after recording the token's usage update.
         """
         self.touches.append(identifier)
         return True
@@ -265,6 +286,7 @@ class _AuthApp(_StubApp):
         Returns
         -------
         ScopeManager
+            A fresh scope manager for the kernel's request lifecycle.
         """
         return ScopeManager()
 
@@ -287,11 +309,14 @@ async def boot_auth_kernel(
     Parameters
     ----------
     csrf_enabled : bool
+        Whether to check CSRF tokens on web requests.
     default_guard : str
+        Guard chosen when the route omits an explicit guard.
 
     Returns
     -------
     object
+        The booted kernel, identity provider, token store, and exception catcher.
     """
     router = make_router()
     router.get("/public", identity_handler)

@@ -56,6 +56,7 @@ class TestResultProtocols(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for error in (
             ValueError("fixture failed"),
@@ -75,6 +76,11 @@ class TestResultProtocols(TestCase):
                         Generated case class supplied by unittest.
                     error : Exception
                         Error or skip selected by the current scenario.
+
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
 
                     Raises
                     ------

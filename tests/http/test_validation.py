@@ -28,6 +28,7 @@ class _FakeDefaultResponses:
         Returns
         -------
         None
+            Initialize ``expects_json`` on the instance.
         """
         self.expects_json: bool = False
 
@@ -110,6 +111,7 @@ def _make_request(
         Returns
         -------
         dict[str, Any]
+            A final ASGI request event containing the complete body.
         """
         return {"type": "http.request", "body": body, "more_body": False}
 

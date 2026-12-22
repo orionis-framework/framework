@@ -7,12 +7,24 @@ from orionis.support.facades import Route
 
 
 async def ordinary() -> Response:
-    """Return ordinary JSON even under a page negotiation header."""
+    """Return ordinary JSON even under a page negotiation header.
+
+    Returns
+    -------
+    Response
+        A JSON response independent of the Inertia visit headers.
+    """
     return response.json({"api": True})
 
 
 async def stream() -> Response:
-    """Send one public event that also attempts to overwrite an unrelated field."""
+    """Send one public event that also attempts to overwrite an unrelated field.
+
+    Returns
+    -------
+    Response
+        An event stream containing both subscribed and unrelated updates.
+    """
     payload = event_payload(
         "changed",
         props={"revision": "delivered", "untouched": "unexpected"},

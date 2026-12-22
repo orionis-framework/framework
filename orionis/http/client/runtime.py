@@ -269,7 +269,7 @@ class _TransportSlot:
 
 class _PoolBudget:
     """
-    Account for open pools including idle keep-alive and in-progress closes.
+    Track open pools, including idle connections and pending closures.
 
     Credits return after a physical pool closes or its initialization fails.
 

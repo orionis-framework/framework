@@ -21,6 +21,7 @@ class TestBaseScheduler(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.scheduler = BaseScheduler()
         self.mock_schedule = Mock()

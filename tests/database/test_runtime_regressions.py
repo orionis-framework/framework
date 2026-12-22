@@ -89,6 +89,7 @@ class TestRuntimeRegressions(TestCase):
         Returns
         -------
         bool
+            True when the calling task owns an active transaction.
         """
         return self.connection.inTransaction()
 
@@ -108,6 +109,7 @@ class TestRuntimeRegressions(TestCase):
             Returns
             -------
             list[dict]
+                A single row with the value 1 from the post-commit query.
             """
             await ready.wait()
             return await self.connection.select("SELECT 1 AS value")
@@ -243,11 +245,17 @@ class TestRuntimeRegressions(TestCase):
             Parameters
             ----------
             _connection : object
+                SQLAlchemy connection executing the insert.
             _cursor : object
+                Driver cursor used for the statement.
             statement : object
+                SQL text inspected by the listener.
             _parameters : object
+                Values bound to the statement.
             _context : object
+                Execution context supplied by SQLAlchemy.
             executemany : object
+                Whether the driver is executing a batch.
 
             Returns
             -------

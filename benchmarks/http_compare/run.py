@@ -1,6 +1,8 @@
 # ruff: noqa: PLR0913, S311, S603, T201
 # Use explicit process arguments or locally constructed execution fixtures.
 # Keep established public and external protocol names and signatures.
+"""Compare HTTP throughput and latency across frameworks and worker counts."""
+
 import argparse
 import hashlib
 import http.client
@@ -61,7 +63,18 @@ BENCHMARK_ERRORS = (
 
 @dataclass(frozen=True)
 class Framework:
-    """Describe an application factory and its native server interface."""
+    """
+    Identify a benchmark application and its server interface.
+
+    Parameters
+    ----------
+    name : str
+        Configuration key used by the CLI and comparison reports.
+    interface : str
+        Server interface, either ``asgi`` or ``rsgi``.
+    module : str
+        Module under ``benchmarks.http_compare.apps`` containing the factory.
+    """
 
     name: str
     interface: str
@@ -94,12 +107,12 @@ class Framework:
     @property
     def requires_warmup(self: Self) -> bool:
         """
-        Enable HTTP preparation and load warmup only for Orionis.
+        Check whether the runner should warm up this application.
 
         Returns
         -------
         bool
-            Whether this framework requires HTTP preparation and load warmup.
+            True for Orionis, which receives HTTP probes and an unmeasured run.
         """
         return self.module == "orionis"
 

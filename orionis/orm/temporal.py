@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC002, TC003
 # Keep annotations resolvable by model and database introspection.
-"""Temporal casts and storage policy shared by model and SQL bindings."""
+"""Apply temporal casts and storage rules to models and SQL bindings."""
 
 from __future__ import annotations
 from collections.abc import Callable
@@ -34,7 +34,13 @@ def cast_datetime(value: object) -> pendulum.DateTime:
 
 
 def _cast_timestamp(value: object) -> pendulum.DateTime | bytes:
-    """Interpret SQL TIMESTAMP values using their driver representation.
+    """
+    Interpret SQL TIMESTAMP values using their driver representation.
+
+    Parameters
+    ----------
+    value : object
+        Timestamp to normalize to the application time zone.
 
     Returns
     -------
@@ -74,7 +80,13 @@ def cast_date(value: object) -> date:
 
 
 def cast_time(value: object) -> time:
-    """Extract the application-local clock time from a dated instant.
+    """
+    Extract the application-local clock time from a dated instant.
+
+    Parameters
+    ----------
+    value : object
+        Time or timestamp to read as a local clock value.
 
     Returns
     -------
@@ -92,7 +104,13 @@ def cast_time(value: object) -> time:
 
 
 def _cast_zoned_time(value: object) -> time:
-    """Keep the offset in effect on the date of a full timestamp.
+    """
+    Keep the offset in effect on the date of a full timestamp.
+
+    Parameters
+    ----------
+    value : object
+        Time or timestamp whose UTC offset must be preserved.
 
     Returns
     -------
@@ -149,7 +167,15 @@ class DateTimeStorage:
     def forColumn(
         cls, column: ColumnDefinition, model_cast: Callable | None = None,
     ) -> DateTimeStorage | None:
-        """Resolve temporal storage from the SQL type and optional model cast.
+        """
+        Resolve temporal storage from the SQL type and optional model cast.
+
+        Parameters
+        ----------
+        column : ColumnDefinition
+            Column definition that determines the storage format.
+        model_cast : Callable or None, optional
+            Explicit conversion configured on the model, if any.
 
         Returns
         -------

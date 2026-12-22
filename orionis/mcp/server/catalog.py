@@ -11,11 +11,11 @@ class ToolCatalog:
     """Hide catalog tools behind bounded search_tools and execute_tools tools."""
 
     tools: tuple[type[primitives_module.Tool], ...]
-    """Value supplied for ``*tools``."""
+    """Tool classes available through the catalog operations."""
     search_name: str
-    """Value supplied for ``search_name``."""
+    """Public tool name for searching the catalog."""
     execute_name: str
-    """Value supplied for ``execute_name``."""
+    """Public tool name for invoking a catalog entry."""
 
     def __init__(
         self,
@@ -28,17 +28,17 @@ class ToolCatalog:
 
         Parameters
         ----------
-        search_name : str
-            Value supplied for ``search_name``.
-        execute_name : str
-            Value supplied for ``execute_name``.
         *tools : type[orionis.mcp.Tool]
-            Value supplied for ``*tools``.
+            Tool classes available through the catalog operations.
+        search_name : str
+            Public tool name for searching the catalog.
+        execute_name : str
+            Public tool name for invoking a catalog entry.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The catalog retains the tool classes and public operation names.
         """
         object.__setattr__(self, "tools", tools)
         object.__setattr__(self, "search_name", search_name)

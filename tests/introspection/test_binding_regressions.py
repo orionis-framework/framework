@@ -13,18 +13,20 @@ from orionis.test import TestCase
 
 
 def _named_parameters(self: int = 3, cls: int = 5) -> tuple[int, int]:
-    """Return ordinary parameters named like conventional receivers.
+    """
+    Return ordinary parameters named like conventional receivers.
 
     Parameters
     ----------
-    self : int
-        Explicit argument named like an instance receiver.
-    cls : int
-        Explicit argument named like a class receiver.
+    self : int, optional
+        First explicit value, independent of descriptor binding.
+    cls : int, optional
+        Second explicit value, independent of descriptor binding.
 
     Returns
     -------
     tuple[int, int]
+        The two integer arguments in their original order.
     """
     return self, cls
 
@@ -33,68 +35,82 @@ class _UnusualReceiver:
     """Expose every ordinary descriptor with unconventional parameter names."""
 
     def __init__(receiver, self: int = 3, cls: int = 5) -> None:
-        """Store the explicit constructor values.
+        """
+        Store the explicit constructor values.
 
         Parameters
         ----------
-        self : int
-            Explicit argument named like an instance receiver.
-        cls : int
-            Explicit argument named like a class receiver.
+        receiver : _UnusualReceiver
+            Instance bound by the descriptor.
+        self : int, optional
+            First explicit value, independent of descriptor binding.
+        cls : int, optional
+            Second explicit value, independent of descriptor binding.
 
         Returns
         -------
         None
+            Store the supplied integers on the instance.
         """
         receiver.values = self, cls
 
     def handle(receiver, self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Return the two explicit method values.
+        """
+        Return the two explicit method values.
 
         Parameters
         ----------
-        self : int
-            Explicit argument named like an instance receiver.
-        cls : int
-            Explicit argument named like a class receiver.
+        receiver : _UnusualReceiver
+            Instance bound by the descriptor.
+        self : int, optional
+            First explicit value, independent of descriptor binding.
+        cls : int, optional
+            Second explicit value, independent of descriptor binding.
 
         Returns
         -------
         tuple[int, int]
+            The two integers supplied after the instance receiver.
         """
         return self, cls
 
     @staticmethod
     def staticAction(self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Preserve all parameters of a static method.
+        """
+        Preserve all parameters of a static method.
 
         Parameters
         ----------
-        self : int
-            Explicit argument named like an instance receiver.
-        cls : int
-            Explicit argument named like a class receiver.
+        self : int, optional
+            First explicit value, independent of descriptor binding.
+        cls : int, optional
+            Second explicit value, independent of descriptor binding.
 
         Returns
         -------
         tuple[int, int]
+            Both explicit arguments in declaration order.
         """
         return self, cls
 
     @classmethod
     def classAction(receiver, self: int = 3, cls: int = 5) -> tuple[int, int]:
-        """Exclude only the automatically bound class receiver.
+        """
+        Exclude only the automatically bound class receiver.
 
         Parameters
         ----------
-        self : int
-            Explicit argument named like an instance receiver.
-        cls : int
-            Explicit argument named like a class receiver.
+        receiver : type[_UnusualReceiver]
+            Class bound by the descriptor.
+        self : int, optional
+            First explicit value, independent of descriptor binding.
+        cls : int, optional
+            Second explicit value, independent of descriptor binding.
 
         Returns
         -------
         tuple[int, int]
+            The two integers supplied after the class receiver.
         """
         return self, cls
 
@@ -108,6 +124,7 @@ class TestBindingRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(
             tuple(ReflectDependencies(_named_parameters).callableSignature().ordered),
@@ -135,6 +152,7 @@ class TestBindingRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         container = Container()
         self.assertEqual(await container.invoke(_named_parameters), (3, 5))
@@ -148,6 +166,7 @@ class TestBindingRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for entity in (Argument, Signature):
             with self.subTest(entity=entity.__name__):
@@ -162,6 +181,7 @@ class TestBindingRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         function = type(
             "UnhashableCallable",

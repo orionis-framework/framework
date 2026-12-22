@@ -601,7 +601,7 @@ class Router(IRouter):
         Parameters
         ----------
         routes : Sequence[FluentRoute | RouteGroup] | None
-            Value supplied for ``routes``.
+            Nonempty sequence of routes or groups to flatten in declaration order.
 
         Returns
         -------

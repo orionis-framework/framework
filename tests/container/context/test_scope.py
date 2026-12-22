@@ -17,6 +17,7 @@ class TestScopedContext(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)

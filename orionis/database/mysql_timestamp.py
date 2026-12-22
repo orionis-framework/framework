@@ -25,7 +25,15 @@ class _TimestampEpoch(TypeDecorator):
     """Allow caching statements that use the fixed epoch representation."""
 
     def _bindValue(self, value: object, _dialect: Dialect) -> Decimal | None:
-        """Bind a temporal value as Unix seconds.
+        """
+        Bind a temporal value as Unix seconds.
+
+        Parameters
+        ----------
+        value : object
+            Python value to encode for the database driver.
+        _dialect : ``Dialect``
+            SQLAlchemy dialect supplied by the driver.
 
         Returns
         -------
@@ -38,7 +46,15 @@ class _TimestampEpoch(TypeDecorator):
         return Decimal(moment.int_timestamp) + Decimal(moment.microsecond).scaleb(-6)
 
     def _readValue(self, value: Decimal | None, _dialect: Dialect) -> datetime | None:
-        """Convert the database's epoch value to a local datetime.
+        """
+        Convert the database's epoch value to a local datetime.
+
+        Parameters
+        ----------
+        value : Decimal or None
+            Raw column value returned by the driver.
+        _dialect : ``Dialect``
+            SQLAlchemy dialect supplied by the driver.
 
         Returns
         -------
@@ -60,7 +76,15 @@ class MySQLZonedTimestamp(TypeDecorator):
     """Allow caching statements that use the fixed timestamp type."""
 
     def _bindValue(self, value: object, dialect: Dialect) -> str | None:
-        """Format a parameter for the connected server version.
+        """
+        Format a parameter for the connected server version.
+
+        Parameters
+        ----------
+        value : object
+            Python value to encode for the database driver.
+        dialect : ``Dialect``
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -79,7 +103,13 @@ class MySQLZonedTimestamp(TypeDecorator):
         return local.isoformat(sep=" ", timespec="microseconds")
 
     def _literalProcessor(self, dialect: Dialect) -> Callable[[object], str]:
-        """Compose the timestamp formatter with dialect-specific SQL quoting.
+        """
+        Compose the timestamp formatter with dialect-specific SQL quoting.
+
+        Parameters
+        ----------
+        dialect : ``Dialect``
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -91,7 +121,13 @@ class MySQLZonedTimestamp(TypeDecorator):
 
     @staticmethod
     def asInstant(column: ColumnElement) -> ColumnElement:
-        """Compare and select the stored instant, including either side of a fold.
+        """
+        Compare and select the stored instant, including either side of a fold.
+
+        Parameters
+        ----------
+        column : ``ColumnElement``
+            Timestamp expression to compare by instant.
 
         Returns
         -------

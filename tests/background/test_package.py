@@ -25,6 +25,7 @@ class TestBackgroundPackageExports(TestCase):
         Returns
         -------
         None
+            Check the value of ``package.__all__`` against the expected result.
         """
         self.assertEqual(package.__all__, sorted(_EXPORTED_NAMES))
 
@@ -37,6 +38,7 @@ class TestBackgroundPackageExports(TestCase):
         Returns
         -------
         None
+            Check the value of ``public_names`` against the expected result.
         """
         public_names = {
             name
@@ -54,6 +56,7 @@ class TestBackgroundPackageExports(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(BackgroundTask, TaskImplementation)
         self.assertIs(BackgroundTasks, TasksImplementation)

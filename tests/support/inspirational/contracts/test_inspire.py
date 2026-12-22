@@ -19,6 +19,7 @@ class TestIInspireContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IInspire, ABC))
         self.assertEqual(IInspire.__abstractmethods__, frozenset({"random"}))
@@ -36,6 +37,7 @@ class TestIInspireContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         quote = {"quote": "A test quote.", "author": "Test author"}
         service = Inspire([quote])
@@ -48,6 +50,7 @@ class TestIInspireContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         signature = inspect.signature(IInspire.random, eval_str=True)
         self.assertEqual(list(signature.parameters), ["self"])

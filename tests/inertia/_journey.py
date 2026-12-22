@@ -26,7 +26,18 @@ class Headers(dict):
     """Implement the RSGI header accessor for a synthetic protocol."""
 
     def getAll(self, key: str) -> list[str]:
-        """Return all captured occurrences of a lowercased header."""
+        """Return all captured occurrences of a lowercased header.
+
+        Parameters
+        ----------
+        key : str
+            Lowercase name of the response header.
+
+        Returns
+        -------
+        list[str]
+            The captured header values, or an empty list for a missing header.
+        """
         return [self[key]] if key in self else []
 
     get_all = getAll
@@ -36,28 +47,88 @@ class Protocol:
     """Capture a non-streaming RSGI response."""
 
     def __init__(self, body: bytes) -> None:
-        """Provide the bytes that would arrive from Granian."""
+        """Provide the bytes that would arrive from Granian.
+
+        Parameters
+        ----------
+        body : bytes
+            Encoded bytes of the incoming request.
+
+        Returns
+        -------
+        None
+            Store the incoming payload for asynchronous iteration.
+        """
         self.body = body
 
     def responseBytes(self, status: int, headers: list, body: bytes) -> None:
-        """Collect the status, headers and body."""
+        """Collect the status, headers and body.
+
+        Parameters
+        ----------
+        status : int
+            HTTP response status.
+        headers : list
+            Header pairs supplied by the RSGI application.
+        body : bytes
+            Complete response payload.
+
+        Returns
+        -------
+        None
+            Store the complete response tuple for the caller.
+        """
         self.result = status, headers, body
 
     def responseEmpty(self, status: int, headers: list) -> None:
-        """Record a version control response without a body."""
+        """Record a version control response without a body.
+
+        Parameters
+        ----------
+        status : int
+            HTTP response status.
+        headers : list
+            Header pairs retained on the empty response.
+
+        Returns
+        -------
+        None
+            Record the status and headers alongside an empty byte string.
+        """
         self.result = status, headers, b""
 
     response_bytes = responseBytes
     response_empty = responseEmpty
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
-        """Yield a complete request body once for nonempty submissions."""
+        """Yield a complete request body once for nonempty submissions.
+
+        Yields
+        ------
+        bytes
+            One request payload when the submission is nonempty.
+        """
         if self.body:
             yield self.body
 
 
 async def rollout(mode: str, call: Call, cookies: SimpleCookie) -> None:
-    """Move a pending transfer across two releases and back using a file session."""
+    """Move a pending transfer across two releases and back using a file session.
+
+    Parameters
+    ----------
+    mode : str
+        Deployment stage being exercised.
+    call : Call
+        HTTP client for the active application release.
+    cookies : SimpleCookie
+        Browser cookies restored across worker restarts.
+
+    Returns
+    -------
+    None
+        Check one-time delivery and persist browser state for the next release.
+    """
     state = Path("browser-state.json")
     if mode != "stage":
         client = json.loads(await asyncio.to_thread(state.read_text, encoding="utf8"))
@@ -110,7 +181,20 @@ async def rollout(mode: str, call: Call, cookies: SimpleCookie) -> None:
 
 
 def client(app: Application, cookies: SimpleCookie) -> Call:
-    """Send HTTP requests through the application with a shared cookie jar."""
+    """Send HTTP requests through the application with a shared cookie jar.
+
+    Parameters
+    ----------
+    app : Application
+        Application receiving the test requests.
+    cookies : SimpleCookie
+        Cookie jar shared across visits.
+
+    Returns
+    -------
+    Call
+        A request function bound to the application and cookie jar.
+    """
     async def call(  # noqa: PLR0913 - exercise both transport interfaces
         path: str,
         *,
@@ -120,7 +204,28 @@ def client(app: Application, cookies: SimpleCookie) -> Call:
         rsgi: bool = False,
         mount: str = "",
     ) -> Result:
-        """Submit a request and collect distinct Set-Cookie fields."""
+        """Submit a request and collect distinct Set-Cookie fields.
+
+        Parameters
+        ----------
+        path : str
+            Request path with an optional query string.
+        method : str, optional
+            HTTP verb to send.
+        data : dict | None, optional
+            Request payload to encode as JSON.
+        header : dict | None, optional
+            Additional request headers.
+        rsgi : bool, optional
+            Whether to send the request through RSGI.
+        mount : str, optional
+            Application mount prefix for ASGI requests.
+
+        Returns
+        -------
+        Result
+            The status code, normalized response headers and body bytes.
+        """
         parts = urlsplit(path)
         headers = Headers(host="orionis.test")
         if cookies:
@@ -152,11 +257,28 @@ def client(app: Application, cookies: SimpleCookie) -> Call:
             messages = []
 
             async def receive() -> dict:
-                """Return the complete body once."""
+                """Return the complete body once.
+
+                Returns
+                -------
+                dict
+                    A final ASGI request frame containing the encoded payload.
+                """
                 return {"type": "http.request", "body": raw, "more_body": False}
 
             async def send(message: dict) -> None:
-                """Collect HTTP response frames."""
+                """Collect HTTP response frames.
+
+                Parameters
+                ----------
+                message : dict
+                    ASGI response event emitted by the application.
+
+                Returns
+                -------
+                None
+                    Append the frame to the captured response messages.
+                """
                 messages.append(message)
 
             await app(
@@ -188,7 +310,22 @@ def client(app: Application, cookies: SimpleCookie) -> Call:
 async def mixed_dispatch(
     call: Call, visit: dict[str, str], *, rsgi: bool,
 ) -> None:
-    """Observe actual page dispatch from the very first GET of a mixed app."""
+    """Observe actual page dispatch from the very first GET of a mixed app.
+
+    Parameters
+    ----------
+    call : Call
+        Client for the mixed set of page, web and API routes.
+    visit : dict[str, str]
+        Headers identifying an Inertia visit.
+    rsgi : bool
+        Whether to dispatch through RSGI instead of ASGI.
+
+    Returns
+    -------
+    None
+        Verify that only page requests invoke the page runtime.
+    """
     from orionis.inertia.runtime import PageRuntime  # noqa: PLC0415 - keep disabled boots clean
 
     # Install the spy before the first request can bind the kernel's dispatcher.
@@ -208,7 +345,18 @@ async def mixed_dispatch(
 
 
 async def run(mode: str) -> None:
-    """Exercise both HTTP transports using a disposable application."""
+    """Exercise both HTTP transports using a disposable application.
+
+    Parameters
+    ----------
+    mode : str
+        Scenario selected by the parent test process.
+
+    Returns
+    -------
+    None
+        Check the selected HTTP journey and close the temporary application.
+    """
     app = Application(base_path=Path.cwd())
     app.compile(path="cache")
     app.withConfigApp(env="testing", debug=mode == "devtools")
@@ -268,7 +416,20 @@ async def run(mode: str) -> None:
 
 
 async def diagnostics(call: Call, cookies: SimpleCookie) -> None:
-    """Check that only the originating local session can read page diagnostics."""
+    """Check that only the originating local session can read page diagnostics.
+
+    Parameters
+    ----------
+    call : Call
+        HTTP client used to query the diagnostic endpoints.
+    cookies : SimpleCookie
+        Session cookies identifying the originating browser.
+
+    Returns
+    -------
+    None
+        Verify that the originating session alone can inspect the visit.
+    """
     host = {"host": "127.0.0.1"}
     base = "/_inertia/devtools/entries"
     status, headers, _ = await call("/reports", header=host)
@@ -287,7 +448,22 @@ async def diagnostics(call: Call, cookies: SimpleCookie) -> None:
 async def representations(
     call: Call, cookies: SimpleCookie, visit: dict[str, str],
 ) -> None:
-    """Verify document and JSON equivalence and version handling on both interfaces."""
+    """Verify document and JSON equivalence and version handling on both interfaces.
+
+    Parameters
+    ----------
+    call : Call
+        HTTP client for the document and page requests.
+    cookies : SimpleCookie
+        Cookies shared by successive visits.
+    visit : dict[str, str]
+        Headers for a versioned page request.
+
+    Returns
+    -------
+    None
+        Compare the initial document, partial data and version responses.
+    """
     status, headers, body = await call("/reports?q=acta")
     assert status == 200, (status, body[:200])
     assert "x-inertia" not in headers and "x-inertia" in headers["vary"].lower()
@@ -324,7 +500,22 @@ async def representations(
 
 
 async def validation(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -> None:
-    """Require CSRF for normal validation and for probes on both transports."""
+    """Require CSRF for normal validation and for probes on both transports.
+
+    Parameters
+    ----------
+    call : Call
+        HTTP client that submits the form and validation probes.
+    cookies : SimpleCookie
+        Cookie jar holding the browser's CSRF token.
+    visit : dict[str, str]
+        Headers identifying a page visit.
+
+    Returns
+    -------
+    None
+        Check CSRF enforcement and the validation statuses.
+    """
     status, _, _ = await call(
         "/reports", method="POST", header=visit, data={"name": "valid"},
     )
@@ -350,11 +541,39 @@ async def validation(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -
 
 
 async def deliveries(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -> None:
-    """Correlate notices and named errors across competing requests and rejection."""
+    """Correlate notices and named errors across competing requests and rejection.
+
+    Parameters
+    ----------
+    call : Call
+        HTTP client for the competing submissions.
+    cookies : SimpleCookie
+        Cookies identifying the session that owns the transfers.
+    visit : dict[str, str]
+        Visit headers shared by the submissions.
+
+    Returns
+    -------
+    None
+        Check that each request consumes only its own flash and error data.
+    """
     form = {**visit, "x-xsrf-token": cookies["XSRF-TOKEN"].value}
 
     async def submit(data: dict, bag: str) -> str:
-        """Follow the first leg without claiming its batch."""
+        """Follow the first leg without claiming its batch.
+
+        Parameters
+        ----------
+        data : dict
+            Fields submitted to the report form.
+        bag : str
+            Validation error bag named in the request.
+
+        Returns
+        -------
+        str
+            The redirect location carrying the pending transfer.
+        """
         status, h, b = await call(
             "/reports",
             method="POST",
@@ -412,7 +631,22 @@ async def deliveries(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -
 async def authentication(
     call: Call, cookies: SimpleCookie, visit: dict[str, str],
 ) -> None:
-    """Exercise session rotation, old tokens, logout and mounted destinations."""
+    """Exercise session rotation, old tokens, logout and mounted destinations.
+
+    Parameters
+    ----------
+    call : Call
+        HTTP client for the session lifecycle.
+    cookies : SimpleCookie
+        Cookie jar retaining the active session and CSRF token.
+    visit : dict[str, str]
+        Headers identifying a page visit.
+
+    Returns
+    -------
+    None
+        Verify session rotation, logout and redirects under a mounted path.
+    """
     cookies.clear()
     await call("/reports")
     for rsgi in (False, True):

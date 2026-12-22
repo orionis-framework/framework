@@ -8,7 +8,18 @@ from orionis.support.facades import Route
 
 
 async def private_progress(request: Request) -> Response:
-    """Authorize each subscription independently, including reconnects."""
+    """Authorize each subscription independently, including reconnects.
+
+    Parameters
+    ----------
+    request : Request
+        Subscription request with a room identifier and session.
+
+    Returns
+    -------
+    Response
+        A private event stream or a forbidden response for an invalid room.
+    """
     channel = request.queryParams.get("room")
     if not channel or channel != request.state.session.get("progress_room"):
         return Response(status_code=403)

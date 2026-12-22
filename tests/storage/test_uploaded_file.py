@@ -26,7 +26,9 @@ class _FakeUpload:
         Parameters
         ----------
         filename : str
+            Original name of the uploaded file.
         data : bytes
+            Bytes returned by the uploaded file double.
 
         Returns
         -------
@@ -102,6 +104,7 @@ class _RecordingManager:
         Parameters
         ----------
         target : Disk
+            Disk selected to receive the uploaded file.
 
         Returns
         -------
@@ -427,9 +430,15 @@ class TestUploadedFilePersistence(TestCase):
             def read(self) -> bytes:
                 """Reject a read that would bypass the chunked upload protocol.
 
+                Returns
+                -------
+                bytes
+                    Upload bytes that must be consumed through the chunked interface.
+
                 Raises
                 ------
                 AssertionError
+                    If storage reads the entire upload instead of requesting chunks.
                 """
                 error_msg = "Storage must consume the upload's chunks."
                 raise AssertionError(error_msg)
@@ -440,10 +449,12 @@ class TestUploadedFilePersistence(TestCase):
                 Parameters
                 ----------
                 size : int
+                    Maximum number of bytes requested per chunk.
 
                 Yields
                 ------
                 bytes
+                    Each original upload chunk after recording it for verification.
                 """
                 for chunk in super().chunks(size):
                     chunks.append(chunk)

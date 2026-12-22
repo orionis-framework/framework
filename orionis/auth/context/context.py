@@ -23,8 +23,10 @@ class AuthenticationContext(IAuthenticationContext):
     to a singleton, so two requests running concurrently on the same
     event loop can never observe each other's identity.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The identity, the guard name and the abilities are fixed at
     construction time. The authorization snapshot is resolved lazily
     under an ``asyncio.Lock`` owned by this context, so several

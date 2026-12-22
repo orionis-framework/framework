@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC003
 # Keep model and collection annotations available to runtime introspection.
-"""Shared machinery for the ``hasOne``/``hasMany`` relationship kinds."""
+"""Share the implementation of ``hasOne`` and ``hasMany``."""
 
 from collections.abc import Sequence
 import orionis.orm as _orm
@@ -15,7 +15,7 @@ class HasOneOrManyRelation[TRelated: _orm.Model, TResult = Any](
     Relation[TRelated, TResult],
 ):
     """
-    Shared machinery for the ``hasOne``/``hasMany`` relationship kinds.
+    Share the implementation of ``hasOne`` and ``hasMany``.
 
     The related table holds the foreign key pointing back at the
     parent's local key. The two concrete kinds

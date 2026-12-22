@@ -1,11 +1,11 @@
-"""Abstract base class for all database migrations."""
+"""Define the base class for database migrations."""
 
 from abc import ABC, abstractmethod
 
 
 class Migration(ABC):
     """
-    Abstract base class for all database migrations.
+    Define the base class for database migrations.
 
     This class defines the contract that every migration must implement.
     A migration represents a reversible set of schema changes that can be
@@ -15,15 +15,15 @@ class Migration(ABC):
     :meth:`orionis.database.Migration.down` methods to
     describe how the migration is applied and rolled back, respectively.
 
-    Notes
-    -----
-    This class is intended to be executed by the migration manager rather
-    than instantiated directly.
-
     See Also
     --------
     orionis.database.migrations.Migrator
         Executes and manages migration lifecycle operations.
+
+    Notes
+    -----
+    This class is intended to be executed by the migration manager rather
+    than instantiated directly.
     """
 
     __slots__ = ()

@@ -15,7 +15,7 @@ _MAX_METADATA_FIELDS = 32
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FailureContext:
-    """Immutable, bounded context delivered to the application failure hook."""
+    """Describe the immutable context delivered to the application failure hook."""
 
     flow: str = "runtime"
     """Execution flow owning the failure, such as HTTP, CLI, or worker."""

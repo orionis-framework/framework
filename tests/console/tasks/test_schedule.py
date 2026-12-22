@@ -40,6 +40,7 @@ class TestSchedule(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         directory = self.enterContext(TemporaryDirectory())
         url = f"sqlite:///{Path(directory) / 'jobs.db'}"
@@ -103,11 +104,19 @@ class TestSchedule(TestCase):
                 Parameters
                 ----------
                 scheduler : object
+                    Scheduler taking ownership of the store.
                 alias : str
+                    Registered store alias.
+
+                Returns
+                -------
+                None
+                    Propagate the exception to the caller.
 
                 Raises
                 ------
                 BaseException
+                    When the store fails after binding its scheduler.
                 """
                 super().start(scheduler, alias)
                 raise error
@@ -118,6 +127,7 @@ class TestSchedule(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``released``.
                 """
                 released.append(self)
                 super().shutdown()
@@ -159,6 +169,7 @@ class TestSchedule(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             started.set()
             try:
@@ -212,6 +223,7 @@ class TestSchedule(TestCase):
             Returns
             -------
             list[dict]
+                An empty command list after the overlapping startup releases the gate.
             """
             entered.set()
             await release.wait()
@@ -268,6 +280,7 @@ class TestSchedule(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await release.wait()

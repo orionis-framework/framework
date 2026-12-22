@@ -21,7 +21,9 @@ class _AppError(Exception):
         Parameters
         ----------
         message : str
+            Message carried by the serialized exception.
         code : int
+            Error code exposed by the exception.
 
         Returns
         -------
@@ -393,6 +395,11 @@ class TestExceptionParserToDict(TestCase):
             def inner() -> None:
                 """Raise an inner error for stack-frame inspection.
 
+                Returns
+                -------
+                None
+                    Raise ``ValueError`` instead of returning a value.
+
                 Raises
                 ------
                 ValueError
@@ -532,6 +539,11 @@ class TestExceptionParserToDict(TestCase):
 
             def inner() -> None:
                 """Raise an inner error for stack-frame inspection.
+
+                Returns
+                -------
+                None
+                    Raise ``ValueError`` instead of returning a value.
 
                 Raises
                 ------

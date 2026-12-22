@@ -1,5 +1,5 @@
 # ruff: noqa: TC001
-"""Contract of the entry point backing the ``DB`` facade."""
+"""Define the contract behind the ``DB`` facade."""
 
 from __future__ import annotations
 from abc import abstractmethod, ABC
@@ -11,7 +11,7 @@ from orionis.orm.contracts.raw_builder import IRawQueryBuilder
 
 class IQueryBuilder(ABC):
     """
-    Contract of the entry point backing the ``DB`` facade.
+    Define the contract behind the ``DB`` facade.
 
     Implementations resolve named connections, start model-less queries,
     and drive transactions. They are registered as singletons, so every

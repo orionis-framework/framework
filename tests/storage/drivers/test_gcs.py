@@ -87,6 +87,7 @@ class TestGoogleStorageDriver(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``MissingStorageDependencyException``.
         """
         missing = ModuleNotFoundError("Controlled optional SDK absence.")
         importer = Mock(side_effect=missing)

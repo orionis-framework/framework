@@ -29,6 +29,7 @@ class _Reader:
         Returns
         -------
         None
+            Initialize ``queue`` on the instance.
         """
         self.queue = asyncio.Queue()
 
@@ -37,8 +38,8 @@ class _Reader:
 
         Returns
         -------
-        object
-            Return the result produced by ``readline``.
+        bytes
+            The next input frame, or empty bytes to signal end of input.
         """
         return await self.queue.get()
 
@@ -54,6 +55,7 @@ class _Writer:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.queue = asyncio.Queue()
         self.writes = []
@@ -65,11 +67,12 @@ class _Writer:
         Parameters
         ----------
         data : object
-            Value supplied for ``data``.
+            Encoded response frame written to the output pipe.
 
         Returns
         -------
         None
+            Record the result in ``self.writes``.
         """
         if self.broken:
             message = "closed pipe"
@@ -138,6 +141,7 @@ class _App:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.container = Container()
         self.gates = {}
@@ -150,8 +154,8 @@ class _App:
 
         Returns
         -------
-        object
-            Return the result produced by ``beginScope``.
+        ScopeManager
+            A container scope for one STDIO request.
         """
         return self.container.beginScope()
 
@@ -167,17 +171,18 @@ class _Dispatcher:
         Parameters
         ----------
         app : object
-            Value supplied for ``app``.
+            Shared application state coordinating independent invocations.
         _compiled : object
-            Value supplied for ``_compiled``.
+            Compiled server accepted by the STDIO dispatcher.
         _config : object
-            Value supplied for ``_config``.
+            Transport configuration supplied to the dispatcher.
         _bus : object
-            Value supplied for ``_bus``.
+            Event bus supplied by the STDIO transport.
 
         Returns
         -------
         None
+            Initialize ``app`` on the instance.
         """
         self.app = app
 
@@ -187,12 +192,12 @@ class _Dispatcher:
         Parameters
         ----------
         request : object
-            Value supplied for ``request``.
+            JSON-RPC request whose metadata and method parameters are decoded.
 
         Returns
         -------
-        object
-            Return the result produced by ``decode``.
+        RequestParams
+            Validated method parameters and metadata for the STDIO request.
         """
         return decode_params(request)
 
@@ -202,16 +207,16 @@ class _Dispatcher:
         Parameters
         ----------
         request : object
-            Value supplied for ``request``.
+            Request whose identifier tracks the active scope and release gate.
         _params : object
-            Value supplied for ``_params``.
+            Decoded method arguments accepted by the dispatch fixture.
         **_options : object
-            Value supplied for ``_options``.
+            Additional transport options passed to dispatch.
 
         Returns
         -------
         DispatchResult
-            Return the result produced by ``dispatch``.
+            The encoded completion response correlated with the active request.
         """
         self.app.scopes[request.id] = get_current_scope()
         self.app.started.put_nowait(request.id)
@@ -242,6 +247,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.original = module.McpDispatcher
         module.McpDispatcher = _Dispatcher
@@ -255,6 +261,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         module.McpDispatcher = self.original
 
@@ -264,14 +271,14 @@ class TestStdioTransport(TestCase):
         Parameters
         ----------
         request_id : object
-            Value supplied for ``request_id``.
+            JSON-RPC identifier assigned to the frame.
         method : object
-            Value supplied for ``method``.
+            Protocol method encoded in the request.
 
         Returns
         -------
-        object
-            Return the result produced by ``frame``.
+        bytes
+            A newline-terminated JSON-RPC request ready for the input queue.
         """
         return (
             msgspec.json.encode(
@@ -296,12 +303,12 @@ class TestStdioTransport(TestCase):
         Parameters
         ----------
         **options : object
-            Value supplied for ``options``.
+            Configuration overrides for the bounded STDIO transport.
 
         Returns
         -------
         McpStdioTransport
-            Return the result produced by ``transport``.
+            The STDIO transport configured with the requested execution limits.
         """
         return McpStdioTransport(self.app, None, McpConfig(**options), None)
 
@@ -311,11 +318,12 @@ class TestStdioTransport(TestCase):
         Parameters
         ----------
         running : object
-            Value supplied for ``running``.
+            Transport task expected to exit after the end-of-input signal.
 
         Returns
         -------
         None
+            No return value.
         """
         await self.reader.queue.put(b"")
         await asyncio.wait_for(running, 1)
@@ -326,6 +334,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -399,6 +408,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -427,6 +437,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport()
@@ -444,6 +455,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.app.gates[1] = asyncio.Event()
         transport = self.transport(max_concurrent_requests=1)
@@ -465,6 +477,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = self.transport()
         running = asyncio.create_task(transport.run(self.reader, self.writer))
@@ -487,6 +500,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``BrokenPipeError``.
         """
         transport = self.transport()
         self.writer.broken = True
@@ -503,6 +517,7 @@ class TestStdioTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         reader = StandardReader(io.BytesIO(b"x" * 100 + b"\nnext\n"), 16)
         output = io.BytesIO()

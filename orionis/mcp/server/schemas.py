@@ -5,12 +5,6 @@
 from collections.abc import Mapping
 from typing import cast
 import msgspec
-from orionis.schemas.coercion import _coerce_value, _requires_preparation
-from orionis.schemas.json_schema import (
-    schema_additions,
-    validate_schema_additions,
-    walk_annotations,
-)
 from orionis.schemas.rules_executor import (
     _SchemaPlan,
     _schema_plans,
@@ -34,6 +28,8 @@ def compile_conversion(annotation: object) -> _ConversionPlan:
     orionis.mcp.server.schemas._ConversionPlan
         Copy-on-write preparation flag and immutable nested rule plans.
     """
+    from orionis.schemas.coercion import _requires_preparation
+
     return _requires_preparation(annotation), _schema_plans(annotation)
 
 
@@ -90,13 +86,19 @@ def compile_schema(
     annotation : object
         Native type annotation to inspect or validate.
     input_schema : bool
-        Value supplied for ``input_schema``.
+        Generate the schema for input validation when true.
 
     Returns
     -------
     dict[str, object]
         Result of the operation described above.
     """
+    from orionis.schemas.json_schema import (
+        schema_additions,
+        validate_schema_additions,
+        walk_annotations,
+    )
+
     for item in walk_annotations((annotation,)):
         clean, additions = schema_additions(item)
         if additions:
@@ -141,11 +143,11 @@ def _inline(
     value : object
         Value to inspect, transform or validate.
     definitions : dict[str, object]
-        Value supplied for ``definitions``.
+        Local schema definitions available for reference expansion.
     ancestors : tuple[str, ``...``]
-        Value supplied for ``ancestors``.
+        Active reference chain used to detect recursive schemas.
     referenced : set[str]
-        Value supplied for ``referenced``.
+        Names of definitions that must remain available by reference.
 
     Returns
     -------
@@ -219,6 +221,8 @@ async def convert_payload(
         compile_conversion(annotation) if plan is None else plan
     )
     if requires_preparation:
+        from orionis.schemas.coercion import _coerce_value
+
         value = _coerce_value(value, annotation, enabled=False)
     converted = msgspec.convert(value, type=annotation, strict=True)
     if rules:

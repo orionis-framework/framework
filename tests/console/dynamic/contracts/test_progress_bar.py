@@ -136,6 +136,7 @@ class TestIProgressBar(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             def advance(self, increment: int = 1) -> None:  # NOSONAR
@@ -144,10 +145,12 @@ class TestIProgressBar(TestCase):
                 Parameters
                 ----------
                 increment : int
+                    Number of progress steps to advance.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         with self.assertRaises(TypeError):
@@ -174,6 +177,7 @@ class TestIProgressBar(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             def advance(self, increment: int = 1) -> None:  # NOSONAR
@@ -182,10 +186,12 @@ class TestIProgressBar(TestCase):
                 Parameters
                 ----------
                 increment : int
+                    Number of progress steps to advance.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             def finish(self) -> None:  # NOSONAR
@@ -194,6 +200,7 @@ class TestIProgressBar(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         instance = Concrete()

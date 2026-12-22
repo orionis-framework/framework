@@ -28,7 +28,7 @@ def _stop_worker(worker: IWorker, _signal: int, _frame: FrameType | None) -> Non
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The worker stops accepting reservations and drains active jobs.
     """
     worker.stop()
 
@@ -51,7 +51,7 @@ class WorkerSignals:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The signal manager retains the worker and its running event loop.
         """
         self._worker = worker
         """Worker receiving graceful shutdown requests."""
@@ -67,7 +67,7 @@ class WorkerSignals:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Supported termination signals request a graceful worker stop.
         """
         if current_thread() is not main_thread():
             return
@@ -90,7 +90,7 @@ class WorkerSignals:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The previous signal handlers are restored.
         """
         for signum, handler in self._handlers.items():
             with suppress(NotImplementedError):

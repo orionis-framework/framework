@@ -25,7 +25,24 @@ def _headers(
     component: str = "Home",
     reset: str = "",
 ) -> dict[str, str]:
-    """Create the client headers independently of the server selector."""
+    """Create the client headers independently of the server selector.
+
+    Parameters
+    ----------
+    only : str, optional
+        Comma-separated property paths to include.
+    exclude : str, optional
+        Comma-separated property paths to omit.
+    component : str, optional
+        Component targeted by the partial visit.
+    reset : str, optional
+        Property paths whose merge state should be cleared.
+
+    Returns
+    -------
+    dict[str, str]
+        The partial-visit headers for the supplied selectors.
+    """
     return {
         "X-Inertia-Partial-Component": component,
         "X-Inertia-Partial-Data": only,
@@ -38,7 +55,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
     """Exercise ordinary, deferred and composable page data."""
 
     async def testPartialSelectors(self) -> None:
-        """Filter declared branches before doing work and preserve shared roots."""
+        """Filter declared branches before doing work and preserve shared roots.
+
+        Returns
+        -------
+        None
+            Check root selection and which property producers run.
+        """
         excluded = Mock(side_effect=AssertionError)
         selected = Mock(return_value="Ada")
         values, meta = await resolve_props(
@@ -58,7 +81,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         selected.assert_called_once_with()
 
     async def testOptionalAndMismatchedComponent(self) -> None:
-        """Ignore partial selection after redirect or when the selectors are empty."""
+        """Ignore partial selection after redirect or when the selectors are empty.
+
+        Returns
+        -------
+        None
+            Check fallback evaluation for empty or mismatched partial visits.
+        """
         props = {"user.name": "Ada", "details": optional(lambda: "full")}
         for headers in ({}, _headers(), _headers("details", component="Login")):
             values, meta = await resolve_props("Home", props, headers)
@@ -68,10 +97,22 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(values, {"details": "full"})
 
     async def testDeferredGroupsAndRescue(self) -> None:
-        """Visit only the selected group and announce explicitly rescued failures."""
+        """Visit only the selected group and announce explicitly rescued failures.
+
+        Returns
+        -------
+        None
+            Verify deferred selection and the list of rescued properties.
+        """
 
         async def summary() -> int:
-            """Return asynchronous data."""
+            """Return asynchronous data.
+
+            Returns
+            -------
+            int
+                The value of the deferred summary property.
+            """
             return 42
 
         failure = Mock(side_effect=TimeoutError)
@@ -94,7 +135,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         failure.assert_called_once_with()
 
     async def testNeverRescueSecurityOrCancellation(self) -> None:
-        """Propagate denials, cancellations and failures without explicit rescue."""
+        """Propagate denials, cancellations and failures without explicit rescue.
+
+        Returns
+        -------
+        None
+            Check propagation of errors that must bypass rescue.
+        """
         for exception, rescue in (
             (AuthorizationException, True),
             (PermissionError, True),
@@ -108,7 +155,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
                 await resolve_props("Home", {"field": prop}, headers)
 
     async def testOnceAndDeferred(self) -> None:
-        """Keep descriptors when already remembered and allow forced reloads."""
+        """Keep descriptors when already remembered and allow forced reloads.
+
+        Returns
+        -------
+        None
+            Check remembered descriptors and explicitly requested reloads.
+        """
         data = Mock(return_value=[1])
         props = {"catalog": defer(once(data, key="labels.v2"))}
         headers = {"x-inertia-except-once-props": "labels.v2"}
@@ -129,7 +182,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(values, {"catalog": [1]})
 
     async def testCombinationsAndReset(self) -> None:
-        """Emit relative identity paths and remove merge metadata only when reset."""
+        """Emit relative identity paths and remove merge metadata only when reset.
+
+        Returns
+        -------
+        None
+            Verify relative merge paths and the scope of reset requests.
+        """
         props = {
             "a": merge({"data": [{"id": 1}]}, path="data", match_on="id"),
             "b": merge(["x"], prepend=True),
@@ -150,7 +209,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(meta, {"prependProps": ["b"]})
 
     async def testInvalidPolicy(self) -> None:
-        """Reject conflicts before calling any producer."""
+        """Reject conflicts before calling any producer.
+
+        Returns
+        -------
+        None
+            Check that policy validation precedes producer execution.
+        """
         fail = Mock(side_effect=AssertionError)
         for props in (
             {"a": fail, "a.b": 1},
@@ -173,7 +238,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
             await resolve_props("Home", {"a": missing_id}, {})
 
     async def testSelectorLimits(self) -> None:
-        """Reject pathological requests before evaluating any data."""
+        """Reject pathological requests before evaluating any data.
+
+        Returns
+        -------
+        None
+            Verify rejection of excessive selectors before data access.
+        """
         for selector in ("x" * 9000, "x," * 160, "a." * 19 + "x", "..", "__proto__"):
             headers = _headers(selector)
             with self.subTest(only=selector), self.assertRaises(InvalidSelector):

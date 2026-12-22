@@ -148,10 +148,6 @@
 
       <div>
 
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
-
 
 
 
@@ -682,10 +678,6 @@
 
                 <div class="expandableContent">
                     <div>
-
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
 
 
 
@@ -1291,20 +1283,21 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Container</span>(<a href="orionis.container.contracts.container.IContainer.html" class="internal-link" title="orionis.container.contracts.container.IContainer">IContainer</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L45" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.Application.html" class="internal-link">orionis.Application</a></code></p><p>Constructor: <code><a href="#__new__" class="internal-link" title="orionis.container.container.Container.__new__">Container(*args, **kwargs)</a></code></p><p><a href="classIndex.html#orionis.container.container.Container">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">Container</span>(<a href="orionis.container.contracts.container.IContainer.html" class="internal-link" title="orionis.container.contracts.container.IContainer">IContainer</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L45" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.Application.html" class="internal-link">orionis.Application</a></code></p><p>Constructor: <code><a href="#__new__" class="internal-link" title="orionis.container.container.Container.__new__">Container(*args, **kwargs)</a></code></p><p><a href="classIndex.html#orionis.container.container.Container">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
           <div><p>Resolve services from contracts, aliases and constructor signatures.</p>
-<div class="rst-section" id="rst-concurrency">
-<h2 class="heading">Concurrency</h2>
+<div class="rst-admonition rst-admonition-notes">
+<p class="rst-admonition-title rst-first">Notes</p>
+<p><strong>Concurrency</strong></p>
 <p>Allocation and initialization of container registries use <tt class="rst-docutils rst-literal">_lock</tt> so
 concurrent construction of the same subclass shares initialized state.
 Subclasses remain responsible for safely initializing their additional state.</p>
 <p>Inside one event loop, the one-shot work behind <tt class="rst-docutils rst-literal">Lifetime.SINGLETON</tt>,
 <tt class="rst-docutils rst-literal">Lifetime.SCOPED</tt> and deferred providers is serialised per key, so
 concurrent tasks share a single construction instead of duplicating it.</p>
-<p>No other guarantee is provided: registration methods mutate plain
+<p class="rst-last">No other guarantee is provided: registration methods mutate plain
 dictionaries without locks, and containers shared between distinct event
 loops fall back to per-loop serialisation only.</p>
 </div>
@@ -1571,7 +1564,7 @@ loops fall back to per-loop serialisation only.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__aliasService</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L228">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L230">
 
       (source)
     </a>
@@ -1598,7 +1591,7 @@ loops fall back to per-loop serialisation only.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__autoResolveCallable</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">type_: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1407">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1399">
 
       (source)
     </a>
@@ -1625,7 +1618,7 @@ loops fall back to per-loop serialisation only.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__autoResolveClass</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">type_: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1196">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1188">
 
       (source)
     </a>
@@ -1652,7 +1645,7 @@ loops fall back to per-loop serialisation only.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__awaitPendingProvider</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L853">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L845">
 
       (source)
     </a>
@@ -1679,7 +1672,7 @@ loops fall back to per-loop serialisation only.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__bind</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">lifetime: <code>Lifetime</code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L429">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L431">
 
       (source)
     </a>
@@ -1708,7 +1701,7 @@ already registered and override is False.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__bootDeferredProvider</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">provider_key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L815">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L807">
 
       (source)
     </a>
@@ -1735,7 +1728,7 @@ already registered and override is False.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__createScoped</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">binding: <code>Binding</code>, </span><span class="rst-sig-param">scope: <code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link" title="orionis.container.context.manager.ScopeManager">ScopeManager</a></code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1153">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1145">
 
       (source)
     </a>
@@ -1763,7 +1756,7 @@ the creation lock.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__createSingleton</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">binding: <code>Binding</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1112">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1104">
 
       (source)
     </a>
@@ -1791,7 +1784,7 @@ the creation lock.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__creationLock</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Lock" class="intersphinx-link">asyncio.Lock</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L181">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L183">
 
       (source)
     </a>
@@ -1819,7 +1812,7 @@ any entry created on a different loop.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__ensureCanOverrideGlobal</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L310">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L312">
 
       (source)
     </a>
@@ -1846,7 +1839,7 @@ any entry created on a different loop.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__ensureCanOverrideScope</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">scope: <code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link" title="orionis.container.context.manager.ScopeManager">ScopeManager</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L271">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L273">
 
       (source)
     </a>
@@ -1874,7 +1867,7 @@ override is False.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__ensureConcreteImplements</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L388">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L390">
 
       (source)
     </a>
@@ -1902,7 +1895,7 @@ does not implement <tt class="rst-docutils rst-literal">abstract</tt>.</td></tr>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__ensureInstanceImplements</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">instance: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L353">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L355">
 
       (source)
     </a>
@@ -1929,7 +1922,7 @@ does not implement <tt class="rst-docutils rst-literal">abstract</tt>.</td></tr>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L122">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L124">
 
       (source)
     </a>
@@ -1959,7 +1952,7 @@ single initialization per instance.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__isBeingResolved</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L208">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L210">
 
       (source)
     </a>
@@ -1987,7 +1980,7 @@ which means the caller must skip the creation lock it already owns.</td></tr></t
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__new__</span><span class="function-signature">(<span class="rst-sig-param">cls: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a>]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L80">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L82">
 
       (source)
     </a>
@@ -2002,7 +1995,7 @@ which means the caller must skip the creation lock it already owns.</td></tr></t
     <div><p>Create and return a singleton instance for each class in the hierarchy.</p>
 <p>Ensures thread-safe singleton instantiation for each subclass of Container.
 Acquire the allocation lock only when the subclass has no registered instance.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cls:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Class or metaclass to allocate.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">*args:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">*args</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**kwargs:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">**kwargs</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">The singleton instance of the calling class.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cls:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code></td><td class="fieldArgDesc">Container subclass whose singleton is being allocated.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">*args:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Positional arguments accepted for subclass initialization.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">**kwargs:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Keyword arguments accepted for subclass initialization.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">The singleton instance of the calling class.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2017,7 +2010,7 @@ Acquire the allocation lock only when the subclass has no registered instance.</
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolve</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">binding: <code>Binding</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1053">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1045">
 
       (source)
     </a>
@@ -2044,7 +2037,7 @@ Acquire the allocation lock only when the subclass has no registered instance.</
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveArgument</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">argument: <code><a href="orionis.introspection.dependencies.entities.argument.Argument.html" class="internal-link" title="orionis.introspection.dependencies.entities.argument.Argument">Argument</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1637">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1629">
 
       (source)
     </a>
@@ -2071,7 +2064,7 @@ Acquire the allocation lock only when the subclass has no registered instance.</
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveDeferredProvider</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L761">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L753">
 
       (source)
     </a>
@@ -2105,7 +2098,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveKey</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L886">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L878">
 
       (source)
     </a>
@@ -2132,7 +2125,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveMissingParameter</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">argument: <code><a href="orionis.introspection.dependencies.entities.argument.Argument.html" class="internal-link" title="orionis.introspection.dependencies.entities.argument.Argument">Argument</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1509">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1501">
 
       (source)
     </a>
@@ -2159,7 +2152,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveOrBuild</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L929">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L921">
 
       (source)
     </a>
@@ -2186,7 +2179,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolvePositionalArguments</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.introspection.dependencies.entities.argument.Argument.html" class="internal-link" title="orionis.introspection.dependencies.entities.argument.Argument">Argument</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1466">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1458">
 
       (source)
     </a>
@@ -2213,7 +2206,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveSchemaArgument</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">argument: <code><a href="orionis.introspection.dependencies.entities.argument.Argument.html" class="internal-link" title="orionis.introspection.dependencies.entities.argument.Argument">Argument</a></code></span>) -&gt; <code>msgspec.Struct</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1603">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1595">
 
       (source)
     </a>
@@ -2240,7 +2233,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__resolveSignature</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">arguments: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.introspection.dependencies.entities.argument.Argument.html" class="internal-link" title="orionis.introspection.dependencies.entities.argument.Argument">Argument</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">args: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">kwargs: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">positional_only: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1534">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1526">
 
       (source)
     </a>
@@ -2267,7 +2260,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">beginScope</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link" title="orionis.container.context.manager.ScopeManager">ScopeManager</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L720">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L722">
 
       (source)
     </a>
@@ -2279,7 +2272,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.container.contracts.container.IContainer.html#beginScope" class="internal-link">orionis.container.contracts.container.IContainer.beginScope</a></code></div>
-    <div><p>Begin a new scope context manager for scoped services.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.container.container.Container.html" class="internal-link">orionis.container.container.Container</a></code></td><td class="fieldArgDesc">The container instance.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link">orionis.container.context.manager.ScopeManager</a></code></td><td class="fieldArgDesc">Context manager for managing the lifecycle of scoped services.</td></tr></table></div>
+    <div><p>Begin a new scope context manager for scoped services.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link">orionis.container.context.manager.ScopeManager</a></code></td><td class="fieldArgDesc">Context manager for managing the lifecycle of scoped services.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -2294,7 +2287,7 @@ deferred provider.</td></tr></table><table class="fieldTable"><tr class="fieldSt
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">bound</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L686">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L688">
 
       (source)
     </a>
@@ -2322,7 +2315,7 @@ otherwise False.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">build</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">type_: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>T]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>T</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1269">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1261">
 
       (source)
     </a>
@@ -2354,7 +2347,7 @@ otherwise False.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">call</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">instance: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">method_name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1352">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1344">
 
       (source)
     </a>
@@ -2381,7 +2374,7 @@ otherwise False.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">getCurrentScope</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code></span>) -&gt; <code><a href="orionis.container.context.manager.ScopeManager.html" class="internal-link" title="orionis.container.context.manager.ScopeManager">ScopeManager</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L737">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L734">
 
       (source)
     </a>
@@ -2399,7 +2392,7 @@ otherwise False.</td></tr></table></div>
 <p class="rst-last">Returns None if there is no active scope. Use <tt class="rst-docutils rst-literal">beginScope()</tt> to create
 a new scope context before accessing scoped services.</p>
 </div>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.container.container.Container.html" class="internal-link">orionis.container.container.Container</a></code></td><td class="fieldArgDesc">The container instance.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>orionis.container.context.manager.ScopeManager | None</code></td><td class="fieldArgDesc">The current active scope context if available, otherwise None.
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code>orionis.container.context.manager.ScopeManager | None</code></td><td class="fieldArgDesc">The current active scope context if available, otherwise None.
 The scope context is a dictionary-like object that contains
 instances of scoped services registered in the current scope.</td></tr></table></div>
   </div>
@@ -2416,7 +2409,7 @@ instances of scoped services registered in the current scope.</td></tr></table><
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">instance</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">instance: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L498">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L500">
 
       (source)
     </a>
@@ -2444,7 +2437,7 @@ already registered and override is False.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">invoke</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">fn: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr><span class="rst-variable-ellipsis">...</span>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L1316">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L1308">
 
       (source)
     </a>
@@ -2471,7 +2464,7 @@ already registered and override is False.</td></tr></table></div>
     <div class="function-overload"><div><span class="decorator">@<a href="https://docs.python.org/3/library/typing.html#typing.overload" class="intersphinx-link">overload</a><br /></span></div><div><span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">make</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>T]</code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>T</code>:</span></div></div><div class="function-overload"><div><span class="decorator">@<a href="https://docs.python.org/3/library/typing.html#typing.overload" class="intersphinx-link">overload</a><br /></span></div><div><span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">make</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">*args: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">**kwargs: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span></div></div>
 
 
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L977">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L969">
 
       (source)
     </a>
@@ -2501,7 +2494,7 @@ global singleton. The global instance remains available after scope exit.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">scoped</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L650">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L652">
 
       (source)
     </a>
@@ -2528,7 +2521,7 @@ global singleton. The global instance remains available after scope exit.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">singleton</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L614">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L616">
 
       (source)
     </a>
@@ -2555,7 +2548,7 @@ global singleton. The global instance remains available after scope exit.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">transient</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>, </span><span class="rst-sig-param">abstract: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">concrete: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">alias: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">override: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L578">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L580">
 
       (source)
     </a>
@@ -2581,7 +2574,7 @@ global singleton. The global instance remains available after scope exit.</p>
   <div class="functionHeader">
 
     <span class="py-defname">_instances</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.ClassVar" class="intersphinx-link">ClassVar</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L68">
 
       (source)
     </a>
@@ -2609,7 +2602,7 @@ inheritance of the singleton pattern.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_lock</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.ClassVar" class="intersphinx-link">ClassVar</a>[<wbr></wbr><a href="https://docs.python.org/3/library/threading.html#threading.RLock" class="intersphinx-link">threading.RLock</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L76">
 
       (source)
     </a>
@@ -2637,7 +2630,7 @@ only one thread can create or access instances at a time.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__aliases</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L151">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L153">
 
       (source)
     </a>
@@ -2664,7 +2657,7 @@ only one thread can create or access instances at a time.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__bindings</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>], <wbr></wbr>Binding]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L155">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L157">
 
       (source)
     </a>
@@ -2691,7 +2684,7 @@ only one thread can create or access instances at a time.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__cache_resolve_deferred_providers</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L159">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L161">
 
       (source)
     </a>
@@ -2718,7 +2711,7 @@ only one thread can create or access instances at a time.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__creation_locks</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.AbstractEventLoop" class="intersphinx-link">asyncio.AbstractEventLoop</a>, <wbr></wbr><a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Lock" class="intersphinx-link">asyncio.Lock</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L168">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L170">
 
       (source)
     </a>
@@ -2746,7 +2739,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__pending_deferred</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L163">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L165">
 
       (source)
     </a>
@@ -2773,7 +2766,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__registered_deferred</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <wbr></wbr><a href="orionis.container.contracts.service_provider.IServiceProvider.html" class="internal-link" title="orionis.container.contracts.service_provider.IServiceProvider">IServiceProvider</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L161">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L163">
 
       (source)
     </a>
@@ -2800,7 +2793,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">__singleton_cache</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>], <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L147">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L149">
 
       (source)
     </a>
@@ -2827,7 +2820,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_Container__initialized</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L178">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L180">
 
       (source)
     </a>
@@ -2854,7 +2847,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">_deferred_providers</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/container/container.py#L143">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/container/container.py#L145">
 
       (source)
     </a>
@@ -2880,7 +2873,7 @@ they were created on so a second loop never awaits a foreign lock.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

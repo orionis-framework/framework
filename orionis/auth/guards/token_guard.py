@@ -24,8 +24,10 @@ class TokenGuard(IGuard):
     Tokens are opaque, revocable and optionally expiring. No signed
     payload such as a JWT is involved, so revocation is immediate.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The guard is stateless and safe as a singleton. The only write it
     performs is the ``last_used_at`` update, issued as a single statement
     where the last writer legitimately wins.

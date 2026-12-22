@@ -37,6 +37,7 @@ class TestRotationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         directory = Path(self.enterContext(TemporaryDirectory()))
         resolver = DailySuffixResolver()
@@ -67,6 +68,7 @@ class TestRotationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         utc = datetime(2026, 6, 1, 2, tzinfo=UTC)
         resolvers = (
@@ -104,6 +106,7 @@ class TestRotationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         directory = Path(self.enterContext(TemporaryDirectory()))
         moment = datetime(2025, 4, 9, 14, 30, tzinfo=UTC)
@@ -128,6 +131,7 @@ class TestRotationRegressions(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             record = logging.LogRecord(
                 "rotation", logging.INFO, "", 1, message, (), None,
@@ -155,6 +159,7 @@ class TestRotationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for resolver_type, current, expected in (
             (

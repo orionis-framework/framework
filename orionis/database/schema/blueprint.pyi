@@ -970,8 +970,7 @@ class Blueprint:
         """
 
     def timestamps(self, *, timezone: bool = False) -> None:
-        """
-        Add nullable ``created_at`` and ``updated_at`` columns.
+        """Add nullable ``created_at`` and ``updated_at`` columns.
 
         Parameters
         ----------
@@ -981,12 +980,11 @@ class Blueprint:
         Returns
         -------
         None
-            No return value.
+            The blueprint records both timestamp columns.
         """
 
     def comment(self, text: str) -> Comment:
-        """
-        Attach a table-level comment.
+        """Attach a table-level comment.
 
         Parameters
         ----------
@@ -996,7 +994,7 @@ class Blueprint:
         Returns
         -------
         orionis.database.schema.Comment
-            The constraint recorded on this blueprint.
+            The table comment attached to this blueprint.
         """
 
     def foreignKey(

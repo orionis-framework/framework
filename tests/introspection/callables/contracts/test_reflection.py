@@ -20,6 +20,7 @@ def _target(value: int = 1) -> int:
     Returns
     -------
     int
+        The integer passed to the reflected callable.
     """
     return value
 
@@ -33,6 +34,7 @@ class _Partial(IReflectionCallable):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -45,6 +47,7 @@ class TestIReflectionCallable(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IReflectionCallable, ABC))
         self.assertTrue(inspect.isabstract(IReflectionCallable))
@@ -59,6 +62,8 @@ class TestIReflectionCallable(TestCase):
         Returns
         -------
         None
+            Check the value of ``IReflectionCallable.__abstractmethods__`` against the
+            expected result.
         """
         expected = {
             "getCallable",
@@ -80,6 +85,7 @@ class TestIReflectionCallable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(ReflectionCallable))
         reflected = ReflectionCallable(_target)
@@ -91,6 +97,7 @@ class TestIReflectionCallable(TestCase):
         Returns
         -------
         None
+            Check the value of ``actual`` against the expected result.
         """
         for name in sorted(IReflectionCallable.__abstractmethods__):
             with self.subTest(method=name):

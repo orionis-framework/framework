@@ -43,6 +43,7 @@ def _plain_handler() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -52,6 +53,7 @@ async def _async_handler() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -64,6 +66,7 @@ class _InvokableCtrl:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -76,6 +79,7 @@ class _CtrlWithMethod:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -100,6 +104,7 @@ class _StaticInvokableCtrl:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -113,6 +118,7 @@ class _ClassInvokableCtrl:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -126,6 +132,7 @@ class _AbstractInvokableCtrl(ABC):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -134,6 +141,11 @@ class _UnconstructedInvokableCtrl:
 
     def __init__(self) -> None:
         """Fail if validation tries to construct a controller.
+
+        Returns
+        -------
+        None
+            Raise ``AssertionError`` instead of returning a value.
 
         Raises
         ------
@@ -145,6 +157,11 @@ class _UnconstructedInvokableCtrl:
 
     def __call__(self) -> None:
         """Fail if validation tries to execute an action.
+
+        Returns
+        -------
+        None
+            Raise ``AssertionError`` instead of returning a value.
 
         Raises
         ------
@@ -164,7 +181,14 @@ class _FailingHandlerDescriptor:
         Parameters
         ----------
         _instance : object
+            Controller instance supplied to the descriptor.
         _owner : type | None
+            Class that declares the handler.
+
+        Returns
+        -------
+        object
+            Handler value withheld when descriptor lookup fails.
 
         Raises
         ------
@@ -183,6 +207,11 @@ class _CtrlWithFailingDescriptor:
 
 def _guard_handler() -> None:
     """Fail if validation tries to execute a function handler.
+
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
 
     Raises
     ------
@@ -206,7 +235,9 @@ class _ConcreteMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : Request
+            Request passed through the middleware.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation for the next middleware or route handler.
 
         Returns
         -------
@@ -493,7 +524,9 @@ class TestFlattenMiddleware(TestCase):
                 Parameters
                 ----------
                 _request : Request
+                    Request passed through the middleware.
                 call_next : Callable[[], Awaitable[Response]]
+                    Continuation for the next middleware or route handler.
 
                 Returns
                 -------

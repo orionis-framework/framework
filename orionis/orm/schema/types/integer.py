@@ -1,4 +1,4 @@
-"""A type for ``int`` integers."""
+"""Store Python integers."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -6,7 +6,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Integer[TValue = int](ColumnDefinition[TValue]):
-    """A type for ``int`` integers."""
+    """Store Python integers."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

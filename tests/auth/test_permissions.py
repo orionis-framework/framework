@@ -40,6 +40,7 @@ class _StubApp:
         Parameters
         ----------
         database : str
+            Path to the temporary SQLite database.
 
         Returns
         -------
@@ -54,6 +55,7 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
+            Dotted setting path or None for the complete configuration.
 
         Returns
         -------
@@ -83,7 +85,9 @@ class _Identity:
         Parameters
         ----------
         identifier : object
+            Identifier stored on the polymorphic identity.
         kind : str
+            Model discriminator used for polymorphic lookup.
 
         Returns
         -------
@@ -99,6 +103,7 @@ class _Identity:
         Returns
         -------
         str
+            The model type used for polymorphic permission lookups.
         """
         return self.kind
 
@@ -108,6 +113,7 @@ class _Identity:
         Returns
         -------
         object
+            The model identifier used for permission and role assignments.
         """
         return self.identifier
 
@@ -123,6 +129,7 @@ class _CountingConnection(Connection):
         Parameters
         ----------
         config : dict
+            Connection options for the isolated SQL database.
 
         Returns
         -------
@@ -142,11 +149,14 @@ class _CountingConnection(Connection):
         Parameters
         ----------
         query : object
+            Select expression passed to SQLAlchemy.
         bindings : dict | None
+            Values bound to the query placeholders.
 
         Returns
         -------
         list[dict]
+            Rows returned by the counted SQLAlchemy query.
         """
         self.selects += 1
         return await super().select(query, bindings)
@@ -158,10 +168,12 @@ def named_table(name: str) -> TableDefinition:
     Parameters
     ----------
     name : str
+        Name of the permission or role table.
 
     Returns
     -------
     TableDefinition
+        A permission or role table with a unique name column.
     """
     columns = {
         "id": BigInteger().primary().autoIncrement(),
@@ -185,11 +197,14 @@ def morph_table(name: str, owner: str) -> TableDefinition:
     Parameters
     ----------
     name : str
+        Name of the association table.
     owner : str
+        Column linking each row to its role or permission.
 
     Returns
     -------
     TableDefinition
+        A pivot table keyed by the owner, model ID, and model type.
     """
     columns = {
         owner: BigInteger(),
@@ -211,6 +226,7 @@ def role_permissions_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        A pivot table keyed by permission ID and role ID.
     """
     columns = {
         "permission_id": BigInteger(),

@@ -135,11 +135,6 @@ class PGSQL(BaseEntity):
         """
         Normalize the PostgreSQL charset option.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.PGSQL
-            Configuration entity containing the charset to normalize.
-
         Returns
         -------
         None
@@ -159,11 +154,6 @@ class PGSQL(BaseEntity):
     def __validateSSLMode(self: PGSQL) -> None:
         """
         Normalize the PostgreSQL SSL mode option.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.PGSQL
-            Configuration entity containing the SSL mode to normalize.
 
         Returns
         -------
@@ -187,11 +177,6 @@ class PGSQL(BaseEntity):
 
         Validate scalar settings, normalize enum values, and preserve the
         configured port representation after range validation.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.PGSQL
-            Configuration entity to validate and initialize.
 
         Returns
         -------

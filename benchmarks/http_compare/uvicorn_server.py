@@ -1,3 +1,5 @@
+"""Run Uvicorn with TCP_NODELAY enabled on the shared benchmark listener."""
+
 import socket
 from importlib import import_module
 from uvicorn.config import Config  # pyright: ignore[reportMissingImports]
@@ -18,7 +20,8 @@ class TcpNoDelayConfig(Config):
         Raises
         ------
         OSError
-            If configuring TCP_NODELAY fails; the listener is closed first.
+            If setting TCP_NODELAY fails. The listener closes before the error
+            propagates.
         """
         listener = super().bind_socket()
         if listener.family not in {socket.AF_INET, socket.AF_INET6}:

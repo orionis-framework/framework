@@ -28,6 +28,7 @@ class TestTestStatusMembers(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(set(TestStatus.__members__), _EXPECTED_MEMBERS)
 
@@ -44,6 +45,7 @@ class TestTestStatusValues(TestCase):
         Returns
         -------
         None
+            Check the value of ``member.name`` against the expected result.
         """
         for member in TestStatus:
             with self.subTest(member=member):
@@ -58,6 +60,7 @@ class TestTestStatusValues(TestCase):
         Returns
         -------
         None
+            Check that ``member`` is an instance of ``str``.
         """
         for member in TestStatus:
             with self.subTest(member=member):
@@ -72,6 +75,7 @@ class TestTestStatusValues(TestCase):
         Returns
         -------
         None
+            Check the value of ``TestStatus.PASSED`` against the expected result.
         """
         self.assertEqual(TestStatus.PASSED, "PASSED")
 
@@ -84,6 +88,7 @@ class TestTestStatusValues(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(f"{TestStatus.ERRORED}", "ERRORED")
 
@@ -96,6 +101,7 @@ class TestTestStatusValues(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(TestStatus.FAILED.center(8), " FAILED ")
 
@@ -112,6 +118,7 @@ class TestTestStatusLookup(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(TestStatus("FAILED"), TestStatus.FAILED)
 
@@ -124,6 +131,7 @@ class TestTestStatusLookup(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with self.assertRaises(ValueError):
             TestStatus("UNKNOWN")
@@ -137,6 +145,7 @@ class TestTestStatusLookup(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(TestStatus["SKIPPED"], TestStatus.SKIPPED)
 
@@ -149,6 +158,7 @@ class TestTestStatusLookup(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``KeyError``.
         """
         with self.assertRaises(KeyError):
             TestStatus["UNKNOWN"]
@@ -162,6 +172,7 @@ class TestTestStatusLookup(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         counters: dict[str, int] = {TestStatus.PASSED: 1}
         self.assertEqual(counters["PASSED"], 1)

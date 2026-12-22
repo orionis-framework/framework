@@ -42,6 +42,7 @@ class TestBoundedExecution(TestCase):
             Parameters
             ----------
             value : str
+                Input forwarded to the worker with the request context.
 
             Returns
             -------

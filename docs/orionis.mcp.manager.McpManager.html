@@ -803,7 +803,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">McpManager</span>(<a href="orionis.mcp.contracts.manager.IMcpManager.html" class="internal-link" title="orionis.mcp.contracts.manager.IMcpManager">IMcpManager</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L29" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.mcp.manager.McpManager.__init__">McpManager(app, router, config, bus)</a></code></p><p><a href="classIndex.html#orionis.mcp.manager.McpManager">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">McpManager</span>(<a href="orionis.mcp.contracts.manager.IMcpManager.html" class="internal-link" title="orionis.mcp.contracts.manager.IMcpManager">IMcpManager</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L29" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.mcp.manager.McpManager.__init__">McpManager(app, router, config, bus)</a></code></p><p><a href="classIndex.html#orionis.mcp.manager.McpManager">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -908,7 +908,7 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#_bus" class="internal-link" title="orionis.mcp.manager.McpManager._bus">_bus</a></code></td>
-    <td>Value supplied for <tt class="rst-docutils rst-literal">bus</tt>.</td>
+    <td>Shared event bus for server notifications.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -928,7 +928,7 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#_router" class="internal-link" title="orionis.mcp.manager.McpManager._router">_router</a></code></td>
-    <td>Value supplied for <tt class="rst-docutils rst-literal">router</tt>.</td>
+    <td>Application router that registers native MCP POST endpoints.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -955,7 +955,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">router: <code><a href="orionis.http.routes.contracts.router.IRouter.html" class="internal-link" title="orionis.http.routes.contracts.router.IRouter">IRouter</a></code>, </span><span class="rst-sig-param">config: <code><a href="orionis.mcp.config.McpConfig.html" class="internal-link" title="orionis.mcp.config.McpConfig">McpConfig</a></code>, </span><span class="rst-sig-param">bus: <code><a href="orionis.mcp.contracts.event_bus.IMcpEventBus.html" class="internal-link" title="orionis.mcp.contracts.event_bus.IMcpEventBus">IMcpEventBus</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L35">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L35">
 
       (source)
     </a>
@@ -967,7 +967,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Capture application services without opening transports or performing I/O.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">app:</span><code><a href="orionis.IApplication.html" class="internal-link">orionis.IApplication</a></code></td><td class="fieldArgDesc">Application container supplying configuration and dependencies.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">router:</span><code><a href="orionis.http.routes.contracts.router.IRouter.html" class="internal-link">orionis.http.routes.contracts.router.IRouter</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">router</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">config:</span><code><a href="orionis.mcp.config.McpConfig.html" class="internal-link">orionis.mcp.config.McpConfig</a></code></td><td class="fieldArgDesc">Validated configuration controlling this component.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">bus:</span><code><a href="orionis.mcp.contracts.event_bus.IMcpEventBus.html" class="internal-link">orionis.mcp.contracts.event_bus.IMcpEventBus</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">bus</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Capture application services without opening transports or performing I/O.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">app:</span><code><a href="orionis.IApplication.html" class="internal-link">orionis.IApplication</a></code></td><td class="fieldArgDesc">Application container supplying configuration and dependencies.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">router:</span><code><a href="orionis.http.routes.contracts.router.IRouter.html" class="internal-link">orionis.http.routes.contracts.router.IRouter</a></code></td><td class="fieldArgDesc">Application router that registers native MCP POST endpoints.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">config:</span><code><a href="orionis.mcp.config.McpConfig.html" class="internal-link">orionis.mcp.config.McpConfig</a></code></td><td class="fieldArgDesc">Validated configuration controlling this component.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">bus:</span><code><a href="orionis.mcp.contracts.event_bus.IMcpEventBus.html" class="internal-link">orionis.mcp.contracts.event_bus.IMcpEventBus</a></code></td><td class="fieldArgDesc">Shared event bus for server notifications.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The manager retains the services needed for server registration.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -982,7 +982,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_compile</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L79">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L79">
 
       (source)
     </a>
@@ -994,7 +994,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Validate and compile a server exactly once per application manager.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
+    <div><p>Validate and compile a server exactly once per application manager.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Server class whose declarations are validated at startup.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1009,7 +1009,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_publish</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code>, </span><span class="rst-sig-param">method: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">uri: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L361">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L361">
 
       (source)
     </a>
@@ -1021,7 +1021,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Scope events to a declaration already registered in this application.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">method</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">uri:</span><code>str | None</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">uri</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Scope events to a declaration already registered in this application.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Registered server whose subscribers may receive the change.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">method:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">MCP notification method published to subscribers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">uri:</span><code>str | None</code></td><td class="fieldArgDesc">URI of the changed resource, when applicable.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The event bus receives the change for the registered server.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1036,7 +1036,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">dispatchHttp</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code><a href="orionis.http.Request.html" class="internal-link" title="orionis.http.Request">http_module.Request</a></code></span>) -&gt; <code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">http_module.Response</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L247">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L247">
 
       (source)
     </a>
@@ -1063,7 +1063,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">finalizeRoutes</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L192">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L192">
 
       (source)
     </a>
@@ -1075,7 +1075,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#finalizeRoutes" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.finalizeRoutes</a></code></div>
-    <div><p>Index final fluent paths once at boot, preserving constant-time dispatch.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Index final fluent paths once at boot, preserving constant-time dispatch.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">HTTP lookups use the final paths after group prefixes apply.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1090,7 +1090,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">getLocalServer</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L213">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L213">
 
       (source)
     </a>
@@ -1102,7 +1102,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#getLocalServer" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.getLocalServer</a></code></div>
-    <div><p>Return compiled local metadata by its configured handle.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">name</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Compiled local metadata by its configured handle.</td></tr></table></div>
+    <div><p>Return compiled local metadata by its configured handle.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local handle used to select the server over STDIO.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Compiled local metadata by its configured handle.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1117,7 +1117,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">getWebServer</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L175">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L175">
 
       (source)
     </a>
@@ -1129,7 +1129,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#getWebServer" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.getWebServer</a></code></div>
-    <div><p>Return compiled HTTP metadata by normalized native route path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">path</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Compiled HTTP metadata by normalized native route path.</td></tr></table></div>
+    <div><p>Return compiled HTTP metadata by normalized native route path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">HTTP route path assigned to the server.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link">orionis.mcp.server.compiler.CompiledMcpServer</a></code></td><td class="fieldArgDesc">Compiled HTTP metadata by normalized native route path.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1144,7 +1144,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">local</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L145">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L145">
 
       (source)
     </a>
@@ -1156,7 +1156,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#local" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.local</a></code></div>
-    <div><p>Register an explicit handle without accepting dynamic module imports.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">name</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Register an explicit handle without accepting dynamic module imports.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local handle used to select the server over STDIO.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Server declaration associated with this registration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The server is available under its configured local handle.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1171,7 +1171,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">promptsChanged</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L308">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L308">
 
       (source)
     </a>
@@ -1183,7 +1183,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#promptsChanged" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.promptsChanged</a></code></div>
-    <div><p>Publish a prompt catalog change to the matching server's listeners.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Publish a prompt catalog change to the matching server's listeners.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Registered server whose subscribers may receive the change.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Subscribers are notified that the prompt list may have changed.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1198,7 +1198,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">resourcesChanged</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L324">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L324">
 
       (source)
     </a>
@@ -1210,7 +1210,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#resourcesChanged" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.resourcesChanged</a></code></div>
-    <div><p>Publish a resource catalog change to the matching server's listeners.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Publish a resource catalog change to the matching server's listeners.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Registered server whose subscribers may receive the change.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Subscribers are notified that the resource list may have changed.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1225,7 +1225,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">resourceUpdated</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code>, </span><span class="rst-sig-param">uri: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L340">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L340">
 
       (source)
     </a>
@@ -1237,7 +1237,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#resourceUpdated" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.resourceUpdated</a></code></div>
-    <div><p>Publish one changed URI without resolving its content or identity.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">uri:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">uri</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Publish one changed URI without resolving its content or identity.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Registered server whose subscribers may receive the change.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">uri:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">URI of the resource whose content changed.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Matching subscriptions receive the changed resource URI.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1252,7 +1252,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">servers</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L229">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L229">
 
       (source)
     </a>
@@ -1279,7 +1279,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">shutdown</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L389">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L389">
 
       (source)
     </a>
@@ -1291,7 +1291,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#shutdown" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.shutdown</a></code></div>
-    <div><p>Wake subscriptions so their request owners can complete and clean up.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Wake subscriptions so their request owners can complete and clean up.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Active subscribers wake so their owners can close the streams.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1306,7 +1306,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">startLocal</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L267">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L267">
 
       (source)
     </a>
@@ -1333,7 +1333,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">toolsChanged</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L292">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L292">
 
       (source)
     </a>
@@ -1345,7 +1345,7 @@
   </div>
   <div class="docstring functionBody">
     <div class="interfaceinfo">overrides <code><a href="orionis.mcp.contracts.manager.IMcpManager.html#toolsChanged" class="internal-link">orionis.mcp.contracts.manager.IMcpManager.toolsChanged</a></code></div>
-    <div><p>Publish a catalog change without retaining the current identity.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">server</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Publish a catalog change without retaining the current identity.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">server:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.Server.html" class="internal-link">orionis.mcp.Server</a>]</code></td><td class="fieldArgDesc">Registered server whose subscribers may receive the change.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Subscribers are notified that the tool list may have changed.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1360,7 +1360,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">web</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">server: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server]</code></span>) -&gt; <code><a href="orionis.http.routes.fluent.FluentRoute.html" class="internal-link" title="orionis.http.routes.fluent.FluentRoute">FluentRoute</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L100">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L100">
 
       (source)
     </a>
@@ -1386,7 +1386,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L32">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L32">
 
       (source)
     </a>
@@ -1413,7 +1413,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_app</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L61">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L61">
 
       (source)
     </a>
@@ -1440,7 +1440,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_bus</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L67">
 
       (source)
     </a>
@@ -1452,7 +1452,7 @@
   </div>
   <div class="functionBody">
 
-    <div><p>Value supplied for <tt class="rst-docutils rst-literal">bus</tt>.</p></div>
+    <div><p>Shared event bus for server notifications.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1467,7 +1467,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_compiled</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Server], <wbr></wbr><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L69">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L69">
 
       (source)
     </a>
@@ -1494,7 +1494,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_config</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L65">
 
       (source)
     </a>
@@ -1521,7 +1521,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_local</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L76">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L76">
 
       (source)
     </a>
@@ -1548,7 +1548,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_router</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L63">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L63">
 
       (source)
     </a>
@@ -1560,7 +1560,7 @@
   </div>
   <div class="functionBody">
 
-    <div><p>Value supplied for <tt class="rst-docutils rst-literal">router</tt>.</p></div>
+    <div><p>Application router that registers native MCP POST endpoints.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1575,7 +1575,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_web</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="orionis.http.routes.fluent.FluentRoute.html" class="internal-link" title="orionis.http.routes.fluent.FluentRoute">FluentRoute</a>, <wbr></wbr><a href="orionis.mcp.server.compiler.CompiledMcpServer.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledMcpServer">CompiledMcpServer</a>, <wbr></wbr><a href="orionis.mcp.transport.http.McpHttpTransport.html" class="internal-link" title="orionis.mcp.transport.http.McpHttpTransport">McpHttpTransport</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/manager.py#L71">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/manager.py#L71">
 
       (source)
     </a>
@@ -1601,7 +1601,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

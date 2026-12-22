@@ -59,11 +59,6 @@ class Public(BaseEntity):
 
         Ensures that 'path' and 'url' are non-empty strings of type str.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.filesystems.Public
-            The instance of the Public class.
-
         Returns
         -------
         None

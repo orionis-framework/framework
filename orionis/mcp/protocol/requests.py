@@ -30,7 +30,7 @@ Type alias for ``Literal['debug', 'info', 'notice', 'warning', 'error', 'critica
 
 
 class JsonRpcRequest(msgspec.Struct, frozen=True, kw_only=True):
-    """A request or notification, with lazily decoded parameters."""
+    """Represent a request or notification with lazily decoded parameters."""
 
     jsonrpc: Literal["2.0"]
     """JSON-RPC version marker, which must be ``2.0``."""
@@ -42,82 +42,82 @@ class JsonRpcRequest(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class RequestParams(msgspec.Struct, frozen=True, kw_only=True):
-    """Common metadata, retained verbatim including extension keys."""
+    """Preserve metadata and extension keys verbatim."""
 
     meta: Metadata = msgspec.field(name="_meta")
     """Meta produced by ``msgspec.field``."""
 
 
 class PaginatedParams(RequestParams, frozen=True):
-    """An opaque stateless cursor."""
+    """Represent an opaque cursor for stateless pagination."""
 
     cursor: str | msgspec.UnsetType = msgspec.UNSET
 
 
 class InputResponseParams(RequestParams, frozen=True):
-    """Explicit state and client inputs for an MRTR retry."""
+    """Carry client input and explicit state for an MRTR retry."""
 
     inputResponses: dict[str, dict[str, object]] | msgspec.UnsetType = msgspec.UNSET
     requestState: str | msgspec.UnsetType = msgspec.UNSET
 
 
 class CallToolParams(InputResponseParams, kw_only=True, frozen=True):
-    """Client-controlled tool payload, separate from DI."""
+    """Keep client-supplied tool arguments separate from injected dependencies."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
     arguments: dict[str, object] = msgspec.field(default_factory=dict)
-    """Command-line argument declarations accepted by this command."""
+    """Client-supplied arguments for the requested tool."""
 
 
 class ReadResourceParams(InputResponseParams, kw_only=True, frozen=True):
-    """The requested resource URI."""
+    """Identify the requested resource URI."""
 
     uri: str
     """Resource URI identifying the requested or returned content."""
 
 
 class GetPromptParams(InputResponseParams, kw_only=True, frozen=True):
-    """String-valued prompt arguments."""
+    """Map prompt argument names to string values."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
     arguments: dict[str, str] = msgspec.field(default_factory=dict)
-    """Command-line argument declarations accepted by this command."""
+    """String values supplied for the requested prompt."""
 
 
 class PromptReference(msgspec.Struct, frozen=True, tag="ref/prompt"):
-    """Reference a prompt for completion."""
+    """Identify a prompt for completion."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
 
 
 class ResourceTemplateReference(msgspec.Struct, frozen=True, tag="ref/resource"):
-    """Reference an RFC 6570 resource template for completion."""
+    """Identify an RFC 6570 resource template for completion."""
 
     uri: str
     """Resource URI identifying the requested or returned content."""
 
 
 class CompletionArgument(msgspec.Struct, frozen=True):
-    """One incomplete argument."""
+    """Identify the argument being completed."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
     value: str
-    """Payload retained for subsequent resolution or restoration."""
+    """Partial value for which the client requests completions."""
 
 
 class CompletionContext(msgspec.Struct, frozen=True):
-    """Previously completed arguments."""
+    """Supply arguments completed earlier."""
 
     arguments: dict[str, str] = msgspec.field(default_factory=dict)
-    """Command-line argument declarations accepted by this command."""
+    """Previously completed arguments available as context."""
 
 
 class CompleteParams(RequestParams, frozen=True):
-    """Typed completion reference and context."""
+    """Combine the typed completion reference with its context."""
 
     ref: PromptReference | ResourceTemplateReference
     """Reference identifying the primitive for completion."""
@@ -127,7 +127,7 @@ class CompleteParams(RequestParams, frozen=True):
 
 
 class SubscriptionFilter(msgspec.Struct, frozen=True, omit_defaults=True):
-    """Explicit opt-in to server change notifications."""
+    """Opt in to notifications of server changes."""
 
     toolsListChanged: bool = False
     """Tools list changed flag used by ``SubscriptionFilter``."""
@@ -140,14 +140,14 @@ class SubscriptionFilter(msgspec.Struct, frozen=True, omit_defaults=True):
 
 
 class ListenParams(RequestParams, frozen=True):
-    """A filter belonging to one long-lived request."""
+    """Limit notifications for one long-lived request."""
 
     notifications: SubscriptionFilter
     """Notification categories selected by the subscriber."""
 
 
 class CancelledParams(msgspec.Struct, frozen=True, kw_only=True):
-    """STDIO cancellation notification parameters."""
+    """Identify the operation to cancel over STDIO."""
 
     requestId: RequestId
     """Identifier of the request being cancelled."""

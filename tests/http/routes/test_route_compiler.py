@@ -17,6 +17,7 @@ def _handler_a() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -26,6 +27,7 @@ def _handler_b() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -35,6 +37,7 @@ def _handler_c() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -50,14 +53,20 @@ def _make_route_dict(
     Parameters
     ----------
     method : str
+        HTTP verb assigned to the exported route.
     path : str
+        URL template to compile.
     handler : object
+        Action descriptor supplied to the compiler.
     name : str | None
+        Optional route name.
     kind : str
+        Registration group for the route.
 
     Returns
     -------
     dict
+        A raw route mapping with the selected handler and no middleware.
     """
     if handler is None:
         handler = _handler_a

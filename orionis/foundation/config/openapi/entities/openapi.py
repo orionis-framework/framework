@@ -105,7 +105,17 @@ class Contact:
         cls, *, name: str | None = None, url: str | None = None,
         email: str | None = None,
     ) -> Self | None:
-        """Build a contact only when at least one public field is configured.
+        """
+        Build a contact only when at least one public field is configured.
+
+        Parameters
+        ----------
+        name : str or None, optional
+            Name to publish in the OpenAPI information object.
+        url : str or None, optional
+            Public URL for this entry.
+        email : str or None, optional
+            Public contact address for API support.
 
         Returns
         -------
@@ -154,7 +164,17 @@ class License:
         cls, *, name: str | None = None, identifier: str | None = None,
         url: str | None = None,
     ) -> Self | None:
-        """Omit an unset license and reject references with no license name.
+        """
+        Omit an unset license and reject references with no license name.
+
+        Parameters
+        ----------
+        name : str or None, optional
+            Name to publish in the OpenAPI information object.
+        identifier : str or None, optional
+            SPDX license identifier, when available.
+        url : str or None, optional
+            Public URL for this entry.
 
         Returns
         -------

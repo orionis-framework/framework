@@ -32,10 +32,12 @@ class WelcomeMail(Mailable):
         Parameters
         ----------
         name : str
+            Recipient name used in the welcome message.
 
         Returns
         -------
         None
+            Initialize ``name`` on the instance.
         """
         self.name = name
 
@@ -45,6 +47,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
+            The original sender, recipient, and welcome subject before fluent overrides.
         """
         return Envelope(
             subject="Welcome",
@@ -58,6 +61,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
+            The welcome view with name data and a personalized text alternative.
         """
         return Content(
             view="emails.welcome",
@@ -71,6 +75,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         list[Attachment]
+            A deferred storage reference to the PDF guide.
         """
         return [Attachment.fromStorage("documents/guide.pdf")]
 
@@ -86,6 +91,7 @@ class PlainMail(Mailable):
         Returns
         -------
         Envelope
+            An envelope with both sender and recipient already specified.
         """
         return Envelope(from_address="a@example.com", to="b@example.com")
 
@@ -95,6 +101,7 @@ class PlainMail(Mailable):
         Returns
         -------
         Content
+            A text-only message body containing ``plain``.
         """
         return Content(text="plain")
 
@@ -110,6 +117,7 @@ class InvalidMail(PlainMail):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.envelope_value: object = super().envelope()
         self.content_value: object = super().content()
@@ -122,6 +130,7 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Envelope
+            The supplied envelope declaration unless the configured failure is raised.
 
         Raises
         ------
@@ -138,6 +147,7 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Content
+            The content declaration supplied to the test mailable.
         """
         return self.content_value
 
@@ -147,6 +157,7 @@ class InvalidMail(PlainMail):
         Returns
         -------
         Sequence[Attachment]
+            The original attachment sequence supplied for validation.
         """
         return self.items
 
@@ -162,6 +173,7 @@ class Callback:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.calls = 0
         self.received: list[Message] = []
@@ -174,10 +186,12 @@ class Callback:
         Parameters
         ----------
         message : Message
+            Message builder configured by the pending mail callback.
 
         Returns
         -------
         object
+            The configured message itself or the callback's preset result.
 
         Raises
         ------
@@ -197,10 +211,12 @@ class Callback:
         Parameters
         ----------
         message : Message
+            Message builder configured by the pending mail callback.
 
         Returns
         -------
         object
+            The callback result after one asynchronous suspension.
         """
         await asyncio.sleep(0)
         return self(message)
@@ -215,6 +231,7 @@ class TestPendingMail(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.delivery = RecordingDelivery()
         self.base = PendingMail(self.delivery).mailer("archive")
@@ -416,10 +433,12 @@ class TestPendingMail(TestCase):
             Parameters
             ----------
             message : Message
+                Message builder configured by the pending mail callback.
 
             Returns
             -------
             Message
+                The message with callback headers and the extra PDF attachment.
             """
             return (
                 message.fromAddress("callback@example.com")
@@ -562,6 +581,7 @@ class TestPendingMail(TestCase):
             Returns
             -------
             Envelope
+                An empty envelope for the callback to populate.
             """
             return Envelope()
 
@@ -609,6 +629,12 @@ class TestPendingMail(TestCase):
             Parameters
             ----------
             _message : Message
+                Message whose delivery is cancelled.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------

@@ -1,4 +1,4 @@
-"""CSRF protection configuration for web routes."""
+"""Configure CSRF protection for web routes."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -14,7 +14,7 @@ _MIN_TOKEN_LENGTH = 32
 @dataclass(frozen=True, kw_only=True, init=False)
 class HTTPCsrf(BaseEntity):
     """
-    CSRF protection configuration for web routes.
+    Configure CSRF protection for web routes.
 
     Attributes
     ----------
@@ -141,6 +141,11 @@ class HTTPCsrf(BaseEntity):
         """
         Validate all CSRF configuration fields after dataclass construction.
 
+        Returns
+        -------
+        None
+            No value is returned; validation runs as a side effect.
+
         Raises
         ------
         TypeError
@@ -148,11 +153,6 @@ class HTTPCsrf(BaseEntity):
         ValueError
             If ``token_length`` is below the minimum secure threshold or
             any string field is empty or otherwise invalid.
-
-        Returns
-        -------
-        None
-            No value is returned; validation runs as a side effect.
         """
         # Delegate shared base validation before running CSRF-specific checks
         super().__post_init__()
@@ -179,15 +179,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``enabled`` is a boolean.
 
-        Raises
-        ------
-        TypeError
-            If ``enabled`` is not a ``bool`` instance.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        TypeError
+            If ``enabled`` is not a ``bool`` instance.
         """
         # Reject non-boolean values for the global CSRF toggle
         if not isinstance(self.enabled, bool):
@@ -198,6 +198,11 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``token_length`` is a plain integer >= 32.
 
+        Returns
+        -------
+        None
+            No value is returned; raises on invalid input.
+
         Raises
         ------
         TypeError
@@ -205,11 +210,6 @@ class HTTPCsrf(BaseEntity):
             (``bool`` subclass is excluded).
         ValueError
             If ``token_length`` is below 32 (minimum 256 bits of entropy).
-
-        Returns
-        -------
-        None
-            No value is returned; raises on invalid input.
         """
         # bool subclasses int; exclude it to prevent True/False being accepted
         if not isinstance(self.token_length, int) or isinstance(
@@ -228,15 +228,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``session_key`` is a non-empty string.
 
-        Raises
-        ------
-        ValueError
-            If ``session_key`` is not a string or is an empty string.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        ValueError
+            If ``session_key`` is not a string or is an empty string.
         """
         # Empty keys would silently overwrite unrelated session entries
         if not isinstance(self.session_key, str) or not self.session_key.strip():
@@ -247,15 +247,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``xsrf_cookie`` is a boolean.
 
-        Raises
-        ------
-        TypeError
-            If ``xsrf_cookie`` is not a ``bool`` instance.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        TypeError
+            If ``xsrf_cookie`` is not a ``bool`` instance.
         """
         # Guard against accidental truthy/falsy non-bool values
         if not isinstance(self.xsrf_cookie, bool):
@@ -266,15 +266,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``cookie_name`` is acceptable by the response cookie serializer.
 
-        Raises
-        ------
-        ValueError
-            If ``cookie_name`` is not valid.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        ValueError
+            If ``cookie_name`` is not valid.
         """
         validate_cookie_name(self.cookie_name, "cookie_name")
 
@@ -282,16 +282,16 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``cookie_same_site`` is a recognised SameSite value.
 
+        Returns
+        -------
+        None
+            No value is returned; raises on invalid input.
+
         Raises
         ------
         ValueError
             If ``cookie_same_site`` is not one of ``"lax"``,
             ``"strict"``, or ``"none"``.
-
-        Returns
-        -------
-        None
-            No value is returned; raises on invalid input.
         """
         # Only the three RFC-defined SameSite tokens are permitted
         valid = {"lax", "strict", "none"}
@@ -308,15 +308,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``cookie_path`` is a string.
 
-        Raises
-        ------
-        TypeError
-            If ``cookie_path`` is not a ``str`` instance.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        TypeError
+            If ``cookie_path`` is not a ``str`` instance.
         """
         # Path must be a string; an empty string is a valid browser default
         if not isinstance(self.cookie_path, str):
@@ -327,15 +327,15 @@ class HTTPCsrf(BaseEntity):
         """
         Validate that ``cookie_domain`` is a string or ``None``.
 
-        Raises
-        ------
-        TypeError
-            If ``cookie_domain`` is neither a ``str`` nor ``None``.
-
         Returns
         -------
         None
             No value is returned; raises on invalid input.
+
+        Raises
+        ------
+        TypeError
+            If ``cookie_domain`` is neither a ``str`` nor ``None``.
         """
         # None omits the Domain attribute from the Set-Cookie header
         if self.cookie_domain is not None and not isinstance(

@@ -109,6 +109,11 @@ class _BrokenMigration(Migration):
     async def up(self) -> None:
         """Fail the migration body.
 
+        Returns
+        -------
+        None
+            Raise ``ValueError`` instead of returning a value.
+
         Raises
         ------
         ValueError
@@ -132,6 +137,11 @@ class _BrokenSeeder(Seeder):
 
     async def run(self) -> None:
         """Raise an application seeding error.
+
+        Returns
+        -------
+        None
+            Raise ``ValueError`` instead of returning a value.
 
         Raises
         ------
@@ -380,6 +390,11 @@ class TestSchemaRegressions(TestCase):
                 Failed step name.
             elapsed : float
                 Duration reported by the runner.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------

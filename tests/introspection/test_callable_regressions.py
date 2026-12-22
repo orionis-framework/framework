@@ -15,6 +15,7 @@ class TestCallableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def original() -> None:
@@ -23,6 +24,7 @@ class TestCallableRegressions(TestCase):
             Returns
             -------
             None
+                No return value.
             """
 
         reflection = ReflectionCallable(original)

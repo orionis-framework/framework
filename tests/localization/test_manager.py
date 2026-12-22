@@ -21,7 +21,9 @@ class _StubApp:
         Parameters
         ----------
         base_path : Path
+            Application root used to locate translation files.
         config : dict[str, object]
+            Locale and translation settings exposed to the manager.
 
         Returns
         -------
@@ -75,6 +77,7 @@ class _ManagerFixture(TestCase):
         Returns
         -------
         None
+            Prepare ``_base`` for the test.
         """
         super().setUp()
         self._base = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -97,6 +100,7 @@ class _ManagerFixture(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         directory.mkdir(parents=True, exist_ok=True)
         (directory / f"{locale}.json").write_text(

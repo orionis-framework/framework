@@ -23,6 +23,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         loop = asyncio.get_running_loop()
         awaited = []
@@ -43,6 +44,11 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
 
             def close(self) -> None:
                 """Raise the controlled cleanup failure.
+
+                Returns
+                -------
+                None
+                    Propagate the exception to the caller.
 
                 Raises
                 ------
@@ -116,6 +122,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -125,6 +132,11 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
 
         def fail() -> None:
             """Wait for release before raising the worker's controlled failure.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -156,6 +168,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -163,6 +176,11 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
 
         async def fail() -> None:
             """Raise the original failure for identity and reporting assertions.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -188,11 +206,17 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         error = ValueError("background original")
 
         async def fail() -> None:
             """Raise the application failure while the fallback logger is broken.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -214,6 +238,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Check the value of ``handler.reports`` against the expected result.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -225,6 +250,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             capture_nowait(error, flow="storage", phase="read")
 
@@ -239,6 +265,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -250,6 +277,7 @@ class TestBackgroundFailureObservation(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 

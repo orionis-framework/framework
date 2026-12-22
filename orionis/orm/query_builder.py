@@ -1,6 +1,6 @@
 # ruff: noqa: SLF001, TC001
 # Retain runtime annotations and dynamic attribute values.
-"""Entry point of the model-less query API, backing the ``DB`` facade."""
+"""Expose table queries through the ``DB`` facade."""
 
 from typing import Self
 from orionis.orm.schema.table import TableDefinition
@@ -15,7 +15,7 @@ from orionis.orm.contracts.raw_builder import IRawQueryBuilder
 
 class QueryBuilder(IQueryBuilder):
     """
-    Entry point of the model-less query API, backing the ``DB`` facade.
+    Expose table queries through the ``DB`` facade.
 
     Registered as a singleton, so it never keeps per-query state: every
     call returns a brand-new object and the connection scope is carried

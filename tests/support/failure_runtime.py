@@ -37,6 +37,7 @@ class RecordingFailureHandler:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.failures: list[tuple[BaseException, FailureContext]] = []
         self.reports: list[BaseException] = []
@@ -60,6 +61,7 @@ class RecordingFailureHandler:
         Returns
         -------
         FailureHandling
+            A failure plan with conditional logging and presentation bound to the error.
         """
         self.failures.append((exception, context))
         return FailureHandling(
@@ -82,6 +84,7 @@ class RecordingFailureHandler:
         Returns
         -------
         None
+            Record the result in ``self.reports``.
         """
         self.reports.append(exception)
 
@@ -98,6 +101,7 @@ class RecordingFailureHandler:
         Returns
         -------
         None
+            Record the result in ``self.results``.
         """
         self.results.append((value, context))
 
@@ -115,12 +119,14 @@ class RecordingFailureHandler:
         exception : BaseException
             Exception supplied to the handler.
         flow : str
+            Execution flow that determines whether to keep the HTTP response.
         request : object
             Request received by the handler.
 
         Returns
         -------
         object
+            The caller's response for HTTP flows or None for other flows.
         """
         self.rendered.append(exception)
         return request if flow == "http" else None
@@ -137,6 +143,7 @@ def activate_runtime(app: object | None = None) -> tuple:
     Returns
     -------
     tuple
+        The application container, active failure runtime, and recording handler.
     """
     if app is None:
         app = object.__new__(Container)

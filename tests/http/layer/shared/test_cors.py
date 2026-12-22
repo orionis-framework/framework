@@ -192,11 +192,14 @@ class TestCORSLifecycle(TestCase):
             Parameters
             ----------
             _middleware : CORSMiddleware
+                Middleware instance performing the origin check.
             origin : str
+                Origin presented by the incoming request.
 
             Returns
             -------
             bool
+                True to allow the recorded origin for this request.
             """
             origins.append(origin)
             return True

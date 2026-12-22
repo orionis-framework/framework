@@ -13,10 +13,12 @@ def _make_resolver(at_time: time | None = None) -> MonthlySuffixResolver:
     Parameters
     ----------
     at_time : time | None
+        Local time of day at which rotation should occur.
 
     Returns
     -------
     MonthlySuffixResolver
+        A UTC resolver for the configured monthly rotation time.
     """
     resolver = MonthlySuffixResolver(at_time=at_time)
     resolver.tz = UTC

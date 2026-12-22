@@ -24,6 +24,7 @@ class _PartialStore(ISessionStore):
         Parameters
         ----------
         session_id : str
+            Identifier of the session requested from the store.
 
         Returns
         -------
@@ -37,6 +38,7 @@ class _PartialStore(ISessionStore):
         Parameters
         ----------
         record : object
+            Session record submitted for persistence.
 
         Returns
         -------

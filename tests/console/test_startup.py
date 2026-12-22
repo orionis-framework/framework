@@ -10,7 +10,8 @@ import unittest
 from unittest.mock import patch
 from orionis.console.startup import startup_feedback, stop_startup_feedback
 
-_FRAME = "⠋ Inicializando Orionis..."
+_COMPACT = "⠋ Inicializando Orionis"
+_FRAME = _COMPACT + "  ▒▓█▓▒" + "░" * 10
 _CLEAR = "\r" + " " * len(_FRAME) + "\r"
 
 
@@ -90,6 +91,7 @@ class _Terminal(io.StringIO):
         self.name = name
         self.terminal = terminal
         self._encoding = encoding
+        self.repainted = threading.Event()
         self.buffer = _BinaryStream(events, name)
 
     @property
@@ -141,6 +143,8 @@ class _Terminal(io.StringIO):
             Number of characters written to the buffer.
         """
         self.events.append((self.name, value))
+        if value.startswith("\r") and not value.endswith("\r"):
+            self.repainted.set()
         return super().write(value)
 
 
@@ -161,13 +165,111 @@ class TestStartupFeedback(unittest.TestCase):
         self.stderr = _Terminal(self.events, "stderr")
         self.enterContext(patch.object(sys, "stdout", self.stdout))
         self.enterContext(patch.object(sys, "stderr", self.stderr))
-        self.enterContext(patch.dict(os.environ, {}, clear=True))
+        self.enterContext(patch.dict(os.environ, {"NO_COLOR": "1"}, clear=True))
+        # Keep byte-exact tests independent of scheduling on slow CI workers.
+        self.enterContext(patch("orionis.console.startup._INTERVAL", 60))
         self.enterContext(
             patch(
                 "orionis.console.startup.os.get_terminal_size",
                 return_value=os.terminal_size((80, 24)),
             ),
         )
+
+    def testAnimatesDuringSynchronousBootstrapAndStopsBeforeOutput(self) -> None:
+        """Observe a repaint without running an event loop or printing progress.
+
+        Returns
+        -------
+        None
+            Check movement and shutdown before writing command output.
+        """
+        with (
+            patch("orionis.console.startup._INTERVAL", 0.01),
+            startup_feedback(["reactor", "list"]),
+        ):
+            worker = sys.stderr.feedback.worker
+            self.assertTrue(self.stderr.repainted.wait(timeout=2))
+            sys.stdout.write("ready\n")
+            self.assertFalse(worker.is_alive())
+        self.assertEqual(self.events[0], ("stderr", _FRAME))
+        self.assertEqual(
+            self.events[1],
+            ("stderr", "\r⠙ Inicializando Orionis  ░▒▓█▓▒" + "░" * 9),
+        )
+        self.assertEqual(self.events[-2:], [("stderr", _CLEAR), ("stdout", "ready\n")])
+        self.assertEqual(self.stderr.getvalue().count(_CLEAR), 1)
+
+    def testCompactAnimationUsesOnlyTheSpinner(self) -> None:
+        """Keep a moving spinner when the full bar would wrap.
+
+        Returns
+        -------
+        None
+            Verify compact frames and the corresponding erase width.
+        """
+        with (
+            patch("orionis.console.startup._INTERVAL", 0.01),
+            patch("os.get_terminal_size", return_value=os.terminal_size((30, 24))),
+            startup_feedback(["reactor", "list"]),
+        ):
+            self.assertTrue(self.stderr.repainted.wait(timeout=2))
+        self.assertEqual(self.events[0], ("stderr", _COMPACT))
+        self.assertEqual(self.events[1], ("stderr", "\r⠙ Inicializando Orionis"))
+        self.assertEqual(self.events[-1], ("stderr", "\r" + " " * len(_COMPACT) + "\r"))
+
+    def testColorDoesNotAffectWidthOrEscapeIntoCommandOutput(self) -> None:
+        """Measure visible cells independently of ANSI sequences.
+
+        Returns
+        -------
+        None
+            Verify color reset and cleanup before ordinary error output.
+        """
+        with (
+            patch.dict(os.environ, {"TERM": "xterm"}, clear=True),
+            startup_feedback(["reactor", "list"]),
+        ):
+            sys.stderr.write("ready\n")
+        self.assertIn("\x1b[96m", self.events[0][1])
+        self.assertIn("\x1b[0m", self.events[0][1])
+        self.assertEqual(self.events[1:], [("stderr", _CLEAR), ("stderr", "ready\n")])
+
+    def testBrokenRepaintRetiresAnimationWithoutAffectingTheCommand(self) -> None:
+        """Stop the worker and restore both streams after a terminal failure.
+
+        Returns
+        -------
+        None
+            Preserve the command's ability to write normally.
+        """
+        with (
+            patch("orionis.console.startup._INTERVAL", 0.01),
+            patch.object(self.stderr, "write", side_effect=[1, OSError(), 1]),
+            startup_feedback(["reactor", "list"]),
+        ):
+            worker = sys.stderr.feedback.worker
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
+            self.assertIs(sys.stdout, self.stdout)
+            self.assertIs(sys.stderr, self.stderr)
+            sys.stdout.write("ready\n")
+        self.assertEqual(self.stdout.getvalue(), "ready\n")
+
+    def testThreadStartFailureStillAllowsNormalCleanup(self) -> None:
+        """Allow command execution without a background thread.
+
+        Returns
+        -------
+        None
+            Check the first frame and cleanup after failed thread creation.
+        """
+        with (
+            patch("orionis.console.startup.Thread.start", side_effect=RuntimeError),
+            startup_feedback(["reactor", "list"]),
+        ):
+            sys.stdout.write("ready\n")
+        self.assertEqual(self.stderr.getvalue(), _FRAME + _CLEAR)
+        self.assertEqual(self.stdout.getvalue(), "ready\n")
 
     def testAppearsBeforeBootstrapAndClearsBeforeFirstStdout(self) -> None:
         """
@@ -394,7 +496,7 @@ class TestStartupFeedback(unittest.TestCase):
         self.stderr._encoding = "ascii"
         with startup_feedback(["reactor", "list"]):
             sys.stdout.write("command\n")
-        frame = "- Inicializando Orionis..."
+        frame = "- Inicializando Orionis  -=#=-.........."
         self.assertEqual(self.stderr.getvalue(), frame + "\r" + " " * len(frame) + "\r")
         self.assertEqual(self.stderr.encoding, "ascii")
 
@@ -410,7 +512,7 @@ class TestStartupFeedback(unittest.TestCase):
         with (
             patch(
                 "orionis.console.startup.os.get_terminal_size",
-                return_value=os.terminal_size((len(_FRAME), 24)),
+                return_value=os.terminal_size((len(_COMPACT), 24)),
             ),
             startup_feedback(["reactor", "list"]),
         ):

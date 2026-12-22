@@ -7,12 +7,36 @@ from rooms import member, revision, room_for
 
 
 async def home(inertia: Inertia) -> Response:
-    """Create an anonymous session and its CSRF cookie."""
+    """Create an anonymous session and its CSRF cookie.
+
+    Parameters
+    ----------
+    inertia : Inertia
+        Page service bound to the new visitor.
+
+    Returns
+    -------
+    Response
+        The entry page used to establish the browser session.
+    """
     return await inertia.render("Home")
 
 
 async def board(request: Request, inertia: Inertia) -> Response:
-    """Recheck membership on full visits and partial reloads."""
+    """Recheck membership on full visits and partial reloads.
+
+    Parameters
+    ----------
+    request : Request
+        Request carrying the current room membership.
+    inertia : Inertia
+        Page service used to render the room.
+
+    Returns
+    -------
+    Response
+        The room page for a member or a denial for an invalid session.
+    """
     current = await member(request)
     if not current:
         return Response(status_code=403)

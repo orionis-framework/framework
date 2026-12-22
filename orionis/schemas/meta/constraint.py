@@ -1,11 +1,11 @@
-"""Intermediate marker for validation constraints."""
+"""Mark field validation constraints."""
 
 from orionis.schemas.meta.validation import ValidationMetadata
 
 
 class ConstraintMetadata(ValidationMetadata):
     """
-    Intermediate marker for validation constraints.
+    Mark field validation constraints.
 
     Constraint metadata participates in value validation at decode time.
     Each concrete subclass exposes a ``message`` keyword-only field

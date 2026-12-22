@@ -46,14 +46,14 @@ def _extension(request: McpRequest, params: _Params) -> _Result:
     Parameters
     ----------
     request : McpRequest
-        Value supplied for ``request``.
+        Extension request carrying the optional offset.
     params : _Params
-        Value supplied for ``params``.
+        Typed extension input to which the offset is added.
 
     Returns
     -------
     _Result
-        Return the result produced by ``_extension``.
+        The validated value adjusted by the optional metadata offset.
     """
     return _Result(value=params.value + int(request.meta.get("offset", 0)))
 
@@ -70,7 +70,7 @@ class _BadOutput(Tool):
         Returns
         -------
         CallToolResult
-            Return the result produced by ``handle``.
+            A deliberately invalid string where the schema requires an integer.
         """
         return CallToolResult(content=(), structuredContent="not an integer")
 
@@ -87,8 +87,8 @@ class _CacheResource(Resource):
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            Text payload used to check resource caching on retry.
         """
         return McpResponse.text("data")
 
@@ -343,6 +343,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         denied = await self.client.request("example.com/add", {"value": 3})
         self.assertEqual(denied.message["error"]["code"], -32021)
@@ -362,6 +363,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = await self.client.tool("bad-output")
         self.assertTrue(result.message["result"]["isError"])
@@ -373,6 +375,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         ordinary = await self.client.request("resources/read", {"uri": "data://cache"})
         self.assertEqual(ordinary.message["result"]["ttlMs"], 5000)
@@ -389,6 +392,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         completion = await self.client.request(
             "completion/complete",
@@ -407,6 +411,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         invalid = await self.client.tool(
             "execute_tools",
@@ -435,6 +440,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         params = {"name": "execute_tools", "arguments": {"calls": [{"name": "elicit"}]}}
         result = await self.client.request(
@@ -461,6 +467,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         client = await self.mcp(_Server, McpConfig(max_subscriptions=1), app=self.app)
         data = msgspec.json.encode(
@@ -494,6 +501,7 @@ class TestDispatcherEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.request(
             "tools/call",

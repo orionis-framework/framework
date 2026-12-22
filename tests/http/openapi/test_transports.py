@@ -541,7 +541,13 @@ class TestDocumentationTransports(TestCase):
         return kernel
 
     async def testLiveReferenceUsesTheActiveTable(self) -> None:
-        """Serve the same guarded reference and JSON on both HTTP transports."""
+        """Serve the same guarded reference and JSON on both HTTP transports.
+
+        Returns
+        -------
+        None
+            Verify the reference and contract for both ASGI and RSGI.
+        """
         router = Router(SimpleNamespace(routeHealthCheck="/up", routeDocs="/docs"))
         router._setKind("api")
         router.get("/private", _null)

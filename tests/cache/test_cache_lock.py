@@ -108,6 +108,7 @@ class TestCacheLock(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         attempted = asyncio.Event()
         entered = asyncio.Event()
@@ -118,6 +119,7 @@ class TestCacheLock(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             attempted.set()
             async with CacheLock(self._backend, "exclusive"):
@@ -142,6 +144,7 @@ class TestCacheLock(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         async with (
             CacheLock(self._backend, "key_x") as first,
@@ -159,6 +162,7 @@ class TestCacheLock(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TimeoutError``.
         """
         async with CacheLock(self._backend, "tight_timeout"):
             with self.assertRaises(TimeoutError):
@@ -321,6 +325,7 @@ class TestDatabaseCacheLock(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         blocked = asyncio.Event()
         entered = asyncio.Event()
@@ -365,6 +370,7 @@ class TestDatabaseCacheLock(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with CacheLock(self._backend, "db_exclusive", timeout=2):
                 entered.set()
@@ -388,6 +394,7 @@ class TestDatabaseCacheLock(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TimeoutError``.
         """
         async with CacheLock(self._backend, "db_tight_timeout"):
             with self.assertRaises(TimeoutError):

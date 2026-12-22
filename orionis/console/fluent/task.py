@@ -59,7 +59,8 @@ class Task(ITask):
         kwargs: dict | None = None,
         purpose: str | None = None,
     ) -> None:
-        """Initialize the Task instance.
+        """
+        Initialize the Task instance.
 
         Set up the initial state of the Task, including its signature, arguments,
         purpose, and optional attributes such as random delay, start and end dates,
@@ -72,11 +73,10 @@ class Task(ITask):
             Unique identifier for the task. Must be a non-empty string.
         args : list of str or None
             List of arguments for the task. Defaults to an empty list if None.
+        kwargs : dict | None
+            Named arguments passed to the scheduled command.
         purpose : str or None, optional
             Human-readable description or purpose of the task.
-
-        kwargs : dict | None
-            Value supplied for ``kwargs``.
 
         Returns
         -------
@@ -98,7 +98,7 @@ class Task(ITask):
         # Store the task's keyword arguments,
         # defaulting to an empty dict if None is provided
         self.__kwargs: dict | None = kwargs if kwargs is not None else {}
-        """Value supplied for ``kwargs``."""
+        """Named arguments passed to the scheduled command."""
 
         # Store the task's purpose or description
         self.__purpose: str | None = purpose
@@ -1872,7 +1872,7 @@ class Task(ITask):
         Parameters
         ----------
         hours : int
-            Value supplied for ``hours``.
+            Number of hours between consecutive runs.
 
         Returns
         -------
@@ -2595,7 +2595,7 @@ class Task(ITask):
         Parameters
         ----------
         days : int
-            Value supplied for ``days``.
+            Number of days between consecutive runs.
 
         Returns
         -------
@@ -2988,11 +2988,11 @@ class Task(ITask):
         Parameters
         ----------
         hour : int
-            Value supplied for ``hour``.
+            Hour of the Monday run on a 24-hour clock.
         minute : int
-            Value supplied for ``minute``.
+            Minute of the hour at which the Monday run starts.
         second : int
-            Value supplied for ``second``.
+            Second of the minute at which the Monday run starts.
 
         Returns
         -------

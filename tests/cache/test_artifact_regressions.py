@@ -33,6 +33,7 @@ class TestArtifactRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -55,6 +56,7 @@ class TestArtifactRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory) / "cache"
@@ -78,6 +80,7 @@ class TestArtifactRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -97,6 +100,7 @@ class TestArtifactRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -114,6 +118,7 @@ class TestArtifactRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for value in (_ArtifactTypes.Payload, _ArtifactTypes.Kind.BINARY):
             with self.subTest(value=value):

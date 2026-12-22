@@ -81,6 +81,7 @@ class TestFrameworkModuleSurface(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(public_names(), set(_PUBLIC_CONSTANTS))
 
@@ -92,6 +93,7 @@ class TestFrameworkModuleSurface(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in public_names():
             self.assertRegex(name, _CONSTANT_NAME_PATTERN)
@@ -104,6 +106,7 @@ class TestFrameworkModuleSurface(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _PUBLIC_CONSTANTS:
             value = getattr(framework, name)
@@ -118,6 +121,7 @@ class TestFrameworkModuleSurface(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _PUBLIC_CONSTANTS:
             self.assertGreater(len(getattr(framework, name)), 0, msg=name)
@@ -134,17 +138,20 @@ class TestFrameworkIdentity(TestCase):
         Returns
         -------
         None
+            Check the value of ``framework.NAME`` against the expected result.
         """
         self.assertEqual(framework.NAME, "orionis")
 
     def testDescriptionMentionsTheFrameworkName(self) -> None:
-        """Reference the framework name inside the short description.
+        """
+        Verify that the short description names the framework.
 
         Validates that the summary identifies the project it describes.
 
         Returns
         -------
         None
+            No return value.
         """
         self.assertIn("Orionis", framework.DESCRIPTION)
 
@@ -157,6 +164,7 @@ class TestFrameworkIdentity(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(framework.DESCRIPTION, framework.DESCRIPTION.strip())
         self.assertNotIn("\n", framework.DESCRIPTION)
@@ -169,6 +177,7 @@ class TestFrameworkIdentity(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertGreater(len(framework.DESCRIPTION), 20)
 
@@ -184,6 +193,7 @@ class TestFrameworkVersion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertRegex(framework.VERSION, _VERSION_PATTERN)
 
@@ -195,6 +205,7 @@ class TestFrameworkVersion(TestCase):
         Returns
         -------
         None
+            Check the value of ``segment`` against the expected result.
         """
         for segment in framework.VERSION.split("."):
             self.assertEqual(segment, str(int(segment)), msg=segment)
@@ -208,6 +219,7 @@ class TestFrameworkVersion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         parsed = tuple(int(segment) for segment in framework.VERSION.split("."))
         self.assertGreater(parsed, (0, 0, 0))
@@ -220,6 +232,7 @@ class TestFrameworkVersion(TestCase):
         Returns
         -------
         None
+            Check the value of ``framework.VERSION`` against the expected result.
         """
         self.assertEqual(framework.VERSION, framework.VERSION.strip())
 
@@ -235,6 +248,7 @@ class TestFrameworkAuthor(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertGreaterEqual(len(framework.AUTHOR.split()), 2)
 
@@ -246,6 +260,7 @@ class TestFrameworkAuthor(TestCase):
         Returns
         -------
         None
+            Check the value of ``framework.AUTHOR`` against the expected result.
         """
         self.assertEqual(framework.AUTHOR, framework.AUTHOR.strip())
 
@@ -258,6 +273,7 @@ class TestFrameworkAuthor(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertRegex(framework.AUTHOR_EMAIL, _EMAIL_PATTERN)
 
@@ -273,6 +289,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            Check the value of ``parsed.scheme`` against the expected result.
         """
         for name in _URL_CONSTANTS:
             parsed = urlparse(getattr(framework, name))
@@ -286,6 +303,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _URL_CONSTANTS:
             parsed = urlparse(getattr(framework, name))
@@ -300,6 +318,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _URL_CONSTANTS:
             value = getattr(framework, name)
@@ -314,6 +333,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         urls = [getattr(framework, name) for name in _URL_CONSTANTS]
         self.assertEqual(len(set(urls)), len(urls))
@@ -326,6 +346,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("FRAMEWORK", "SKELETON"):
             self.assertIn("orionis", getattr(framework, name).lower(), msg=name)
@@ -339,6 +360,7 @@ class TestFrameworkUrls(TestCase):
         Returns
         -------
         None
+            Check the value of ``framework.API`` against the expected result.
         """
         self.assertEqual(
             framework.API,
@@ -358,6 +380,7 @@ class TestFrameworkPythonRequires(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(framework.PYTHON_REQUIRES, tuple)
         for part in framework.PYTHON_REQUIRES:
@@ -372,6 +395,8 @@ class TestFrameworkPythonRequires(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(framework.PYTHON_REQUIRES)`` against the expected
+            result.
         """
         self.assertEqual(len(framework.PYTHON_REQUIRES), 2)
 
@@ -384,6 +409,7 @@ class TestFrameworkPythonRequires(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(sys.version_info >= framework.PYTHON_REQUIRES, bool)
 
@@ -396,6 +422,7 @@ class TestFrameworkPythonRequires(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         segments = sys.version_info[: len(framework.PYTHON_REQUIRES)]
         self.assertGreaterEqual(segments, framework.PYTHON_REQUIRES)
@@ -409,6 +436,8 @@ class TestFrameworkPythonRequires(TestCase):
         Returns
         -------
         None
+            Check the value of ``framework.PYTHON_REQUIRES`` against the expected
+            result.
         """
         self.assertEqual(framework.PYTHON_REQUIRES, (3, 14))
 
@@ -427,6 +456,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            Prepare ``project`` for the test.
         """
         if not _PYPROJECT.is_file():
             self.skipTest("pyproject.toml is not available in this installation")
@@ -440,6 +470,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(self.project["version"], framework.VERSION)
 
@@ -449,6 +480,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with _PYPROJECT.open("rb") as source:
             discovery = tomllib.load(source)["tool"]["setuptools"]["packages"]["find"]
@@ -469,6 +501,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            Check the value of ``status_classifiers`` against the expected result.
         """
         status_classifiers = [
             classifier
@@ -489,6 +522,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(self.project["name"], framework.NAME)
         self.assertEqual(self.project["description"], framework.DESCRIPTION)
@@ -501,6 +535,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         author = self.project["authors"][0]
         self.assertEqual(author["name"], framework.AUTHOR)
@@ -515,6 +550,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         expected = ">=" + ".".join(str(part) for part in framework.PYTHON_REQUIRES)
         self.assertEqual(self.project["requires-python"], expected)
@@ -527,6 +563,7 @@ class TestFrameworkProjectManifest(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         urls = self.project["urls"]
         self.assertEqual(urls["Homepage"], framework.FRAMEWORK)

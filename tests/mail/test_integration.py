@@ -55,10 +55,12 @@ class WelcomeMail(Mailable):
         Parameters
         ----------
         name : str
+            Recipient name used in the welcome message.
 
         Returns
         -------
         None
+            Initialize ``name`` on the instance.
         """
         self.name = name
 
@@ -68,6 +70,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
+            A welcome envelope using the example application's sender identity.
         """
         return Envelope(
             from_address=Address("no-reply@example.com", "Example App"),
@@ -80,6 +83,8 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
+            The welcome template, recipient data, and personalized plain-text
+            alternative.
         """
         return Content(
             view="emails.welcome",
@@ -93,6 +98,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         list[Attachment]
+            A single PDF attachment resolved from the local disk's guide document.
         """
         return [
             Attachment.fromStorage(
@@ -115,6 +121,7 @@ class CompleteWelcomeMail(WelcomeMail):
         Returns
         -------
         Envelope
+            A complete envelope addressed to Ana with sender and subject already set.
         """
         return Envelope(
             from_address="no-reply@example.com",
@@ -129,6 +136,7 @@ async def send_welcome() -> MailResult:
     Returns
     -------
     MailResult
+        The file mailer's result for Ana's reusable welcome message.
     """
     return (
         await Mail.mailer("file")
@@ -145,10 +153,12 @@ def configure_welcome(message: Message) -> None:
     Parameters
     ----------
     message : Message
+        Message builder receiving the welcome envelope fields.
 
     Returns
     -------
     None
+        No return value.
     """
     message.fromAddress("no-reply@example.com", "Example App")
     message.to("ana@example.com", "Ana")
@@ -177,6 +187,7 @@ class WelcomeController(BaseController):
         Returns
         -------
         HttpResponse
+            A JSON response containing the sent message's identifier and status.
         """
         result = await Mail.send("emails.welcome", {"name": "Ana"}, configure_welcome)
         return response.json({"message_id": result.message_id, "status": result.status})
@@ -198,12 +209,16 @@ class InvoiceDeliveryService:
         Parameters
         ----------
         recipient : str
+            Destination email address for the invoice.
         invoice_number : str
+            Invoice identifier included in the message.
         attachment_path : str
+            Path to the invoice file to attach.
 
         Returns
         -------
         MailResult
+            The file mailer's result for the invoice message and its attachment.
         """
         return await (
             Mail.mailer("file")
@@ -234,6 +249,7 @@ async def send_notifications() -> None:
     Returns
     -------
     None
+        No return value.
     """
     await (
         Mail.fromAddress("notifications@example.com", "Example App")
@@ -260,10 +276,12 @@ class NotificationService:
         Parameters
         ----------
         message : Message
+            Message builder supplied to the asynchronous callback.
 
         Returns
         -------
         None
+            No return value.
         """
         message.fromAddress("notifications@example.com", "Example App")
         message.to("ana@example.com")
@@ -275,6 +293,7 @@ class NotificationService:
         Returns
         -------
         MailResult
+            The file mailer's result after the callback configures the notification.
         """
         return await Mail.mailer("file").raw(
             "Your notification is ready.",
@@ -288,6 +307,7 @@ async def send_independent_messages() -> None:
     Returns
     -------
     None
+        No return value.
     """
     base = (
         Mail.mailer("file")
@@ -310,10 +330,12 @@ class AlertService:
         Parameters
         ----------
         mail : IMailManager
+            Mail manager injected into the alert service.
 
         Returns
         -------
         None
+            Initialize ``__mail`` on the instance.
         """
         self.__mail = mail
 
@@ -323,10 +345,12 @@ class AlertService:
         Parameters
         ----------
         recipient : str
+            Email address that should receive the alert.
 
         Returns
         -------
         MailResult
+            The injected mail service's result for the plain-text alert.
         """
         return await (
             self.__mail.fromAddress("alerts@example.com", "Example App")
@@ -347,6 +371,7 @@ class RecordingSink:
         Returns
         -------
         None
+            Initialize ``messages`` on the instance.
         """
         self.messages: list[PreparedMail] = []
 
@@ -362,10 +387,12 @@ class RecordingTransport(IMailTransport):
         Parameters
         ----------
         sink : RecordingSink
+            Shared recorder for prepared delivery operations.
 
         Returns
         -------
         None
+            Initialize ``sink`` on the instance.
         """
         self.sink = sink
 
@@ -381,12 +408,16 @@ class RecordingTransport(IMailTransport):
         Parameters
         ----------
         message : PreparedMail
+            Fully prepared message to record.
         mailer : str
+            Selected mailer name.
         driver : str
+            Transport driver selected for delivery.
 
         Returns
         -------
         MailResult
+            A stored-mail result for the message recorded by the test transport.
         """
         self.sink.messages.append(message)
         return MailResult(
@@ -407,11 +438,14 @@ async def recording_factory(
     Parameters
     ----------
     app : IApplication
+        Application providing the recording sink.
     config : Mapping[str, object]
+        Driver settings passed by the mail manager.
 
     Returns
     -------
     IMailTransport
+        The recording transport resolved from the application's service container.
 
     Raises
     ------
@@ -435,6 +469,7 @@ class RecordingProvider(ServiceProvider):
         Returns
         -------
         None
+            No return value.
         """
         self.app.singleton(RecordingSink, RecordingSink)
         self.app.singleton(RecordingTransport, RecordingTransport)
@@ -445,6 +480,7 @@ class RecordingProvider(ServiceProvider):
         Returns
         -------
         None
+            Record the result in ``manager``.
         """
         manager = await self.app.make(IMailManager)
         manager.extend("recording", recording_factory)
@@ -459,6 +495,11 @@ def forbid_smtp(*_args: object, **_kwargs: object) -> None:
         Arguments passed to the wrapped callable.
     **_kwargs : object
         Arguments passed to the wrapped callable.
+
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
 
     Raises
     ------
@@ -475,10 +516,12 @@ def semantic_content(path: Path) -> list[tuple[object, ...]]:
     Parameters
     ----------
     path : Path
+        Path to the stored MIME message.
 
     Returns
     -------
     list[tuple[object, ...]]
+        MIME part metadata and decoded payloads in message traversal order.
     """
     parsed = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
     return [
@@ -498,11 +541,14 @@ def require(condition: object, detail: str) -> None:
     Parameters
     ----------
     condition : object
+        Acceptance condition that must hold.
     detail : str
+        Diagnostic text used when the condition fails.
 
     Returns
     -------
     None
+        No return value.
 
     Raises
     ------
@@ -519,10 +565,12 @@ async def run_examples(app: Application) -> dict[str, object]:
     Parameters
     ----------
     app : Application
+        Isolated application providing the mail, view and storage services.
 
     Returns
     -------
     dict[str, object]
+        Message results and integration checks from the supported sending styles.
     """
     require(
         isinstance(Mail.fromAddress("check@example.com"), PendingMail),
@@ -633,6 +681,7 @@ async def main(runtime: str) -> None:
     Parameters
     ----------
     runtime : str
+        Application entry point selected for the examples.
 
     Returns
     -------
@@ -695,6 +744,7 @@ async def main(runtime: str) -> None:
             Returns
             -------
             dict[str, str]
+                The next lifespan event from the test's ASGI queue.
             """
             return next(events)
 
@@ -704,10 +754,12 @@ async def main(runtime: str) -> None:
             Parameters
             ----------
             event : dict[str, str]
+                Outgoing HTTP response frame captured by the test client.
 
             Returns
             -------
             None
+                Record the result in ``acknowledgements``.
 
             Raises
             ------

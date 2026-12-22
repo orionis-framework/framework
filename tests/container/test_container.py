@@ -50,6 +50,7 @@ class _NeedsPlain:
         Parameters
         ----------
         dep : _Plain
+            Service supplied by constructor injection.
 
         Returns
         -------
@@ -68,6 +69,7 @@ class _NeedsKeywordPlain:
         Parameters
         ----------
         dep : _Plain
+            Service supplied by constructor injection.
 
         Returns
         -------
@@ -86,6 +88,7 @@ class _NeedsBuiltin:
         Parameters
         ----------
         count : int
+            Integer that must be supplied explicitly.
 
         Returns
         -------
@@ -104,6 +107,7 @@ class _NeedsDefault:
         Parameters
         ----------
         flag : str
+            Constructor argument that falls back to its declared default.
 
         Returns
         -------
@@ -129,6 +133,7 @@ class _CircB:
         Parameters
         ----------
         a : _CircA
+            First node in the circular dependency.
 
         Returns
         -------
@@ -143,14 +148,13 @@ def _circa_init(self: _CircA, b: _CircB) -> None:
 
     Parameters
     ----------
-    self : _CircA
-        Instance passed to the replacement method.
     b : _CircB
+        Dependency that points back to the first constructor.
 
     Returns
     -------
     None
-        No return value.
+        Store the dependency that closes the constructor cycle.
     """
     self.b = b
 
@@ -169,6 +173,7 @@ class _Host:
         Returns
         -------
         str
+            The greeting ``hello`` from the dummy service.
         """
         return "hello"
 
@@ -178,10 +183,12 @@ class _Host:
         Parameters
         ----------
         dep : _Plain
+            Service supplied to the method by the container.
 
         Returns
         -------
         _Plain
+            The same plain service instance passed to the method.
         """
         return dep
 
@@ -192,6 +199,7 @@ def _fn_no_dep() -> str:
     Returns
     -------
     str
+        The marker ``ok`` from a call without dependencies.
     """
     return "ok"
 
@@ -202,10 +210,12 @@ def _fn_with_dep(dep: _Plain) -> _Plain:
     Parameters
     ----------
     dep : _Plain
+        Service injected into the function call.
 
     Returns
     -------
     _Plain
+        The plain service injected into the synchronous function.
     """
     return dep
 
@@ -216,6 +226,7 @@ async def _afn_no_dep() -> str:
     Returns
     -------
     str
+        The marker ``async_ok`` from a coroutine without dependencies.
     """
     return "async_ok"
 
@@ -226,10 +237,12 @@ async def _afn_with_dep(dep: _Plain) -> _Plain:
     Parameters
     ----------
     dep : _Plain
+        Service injected into the function call.
 
     Returns
     -------
     _Plain
+        The plain service injected into the coroutine.
     """
     return dep
 
@@ -259,6 +272,7 @@ class _StubRequest(Request):
         Returns
         -------
         dict[str, object]
+            The request mapping containing the test schema's name field.
         """
         return {"name": _SCHEMA_NAME}
 
@@ -278,6 +292,7 @@ class _NeedsSchema:
         Parameters
         ----------
         payload : _PayloadSchema
+            Validated request data supplied to the constructor.
 
         Returns
         -------
@@ -296,6 +311,7 @@ class _NeedsKeywordSchema:
         Parameters
         ----------
         payload : _PayloadSchema
+            Validated request data supplied to the constructor.
 
         Returns
         -------
@@ -332,6 +348,7 @@ class _SlowRequest(Request):
         Returns
         -------
         dict[str, object]
+            The request mapping with its name field after one event-loop suspension.
         """
         await asyncio.sleep(0)
         return {"name": _SCHEMA_NAME}
@@ -348,6 +365,7 @@ class _SuspendingSingleton:
         Parameters
         ----------
         payload : _PayloadSchema
+            Validated request data supplied to the constructor.
 
         Returns
         -------
@@ -369,6 +387,7 @@ class _SuspendingScoped:
         Parameters
         ----------
         payload : _PayloadSchema
+            Validated request data supplied to the constructor.
 
         Returns
         -------
@@ -401,6 +420,7 @@ def _locks_from_two_loops(container: Container) -> tuple[object, object]:
         Returns
         -------
         object
+            The creation lock for the plain service in the current event loop.
         """
         return container._Container__creationLock(_Plain)
 
@@ -410,6 +430,7 @@ def _locks_from_two_loops(container: Container) -> tuple[object, object]:
         Returns
         -------
         tuple[object, object]
+            The creation locks obtained from two separate event loops.
         """
         return asyncio.run(take()), asyncio.run(take())
 
@@ -592,6 +613,7 @@ class _NeedsDeferredDep:
         Parameters
         ----------
         dep : _DeferredKwService
+            Service resolved from the deferred keyword annotation.
 
         Returns
         -------
@@ -754,6 +776,7 @@ class _ScopelessTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -1712,6 +1735,7 @@ class TestContainerSignatureResolution(_ScopelessTestCase):
                 Parameters
                 ----------
                 dep : _Plain
+                    Dependency received alongside the variadic arguments.
                 *args : object
                     Arguments passed to the wrapped callable.
                 **kwargs : object
@@ -2078,6 +2102,7 @@ class TestContainerConcurrentResolution(_ScopelessTestCase):
             Returns
             -------
             object
+                The suspending service resolved inside a fresh container scope.
             """
             async with self._container.beginScope():
                 return await self._container.make(_SuspendingScoped)

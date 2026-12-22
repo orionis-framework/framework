@@ -98,15 +98,15 @@ class Connections(BaseEntity):
         Ensures every connection attribute is an instance of its entity
         class, converting from a dictionary when needed.
 
-        Raises
-        ------
-        TypeError
-            If any attribute is not an instance of its expected class or dict.
-
         Returns
         -------
         None
             This method does not return a value.
+
+        Raises
+        ------
+        TypeError
+            If any attribute is not an instance of its expected class or dict.
         """
         super().__post_init__()
 

@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, PLC0415, SLF001, TC003
 # Keep reflected callables available and use backend compare-and-set tokens explicitly.
-"""Async cache repository backed by a configurable storage backend."""
+"""Provide asynchronous access to a configurable cache store."""
 
 import asyncio
 import inspect
@@ -72,7 +72,8 @@ _RESOLVING: ContextVar[tuple[_Resolution, ...]] = ContextVar(
 
 
 class CacheRepository(ICacheRepository):
-    """Async cache repository backed by a configurable storage backend.
+    """
+    Provide asynchronous access to a configurable cache store.
 
     Wraps a low-level backend with optional key-prefix support and exposes
     a higher-level API (get, set, remember, lock, …).

@@ -1,4 +1,4 @@
-"""Base class for HTTP middleware implementations."""
+"""Define the base class for HTTP middleware."""
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 class BaseMiddleware(IBaseMiddleware):
-    """Base class for HTTP middleware implementations."""
+    """Define the base class for HTTP middleware."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

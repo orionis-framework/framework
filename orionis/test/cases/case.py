@@ -96,7 +96,7 @@ class TestCase(unittest.IsolatedAsyncioTestCase):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Wrap the selected test method when it matches the active discovery pattern.
         """
         super().__init__(method_name)
 

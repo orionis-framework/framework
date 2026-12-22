@@ -117,6 +117,11 @@ class TestGuardedSessions(TestCase):
             Backend of the first worker.
         other : ISessionStore
             Second handle to the same storage.
+
+        Returns
+        -------
+        None
+            Check conflicting writes, revocation and transfer delivery across workers.
         """
         web, left, app = _stack(store)
         _, right, _ = _stack(other)
@@ -142,7 +147,13 @@ class TestGuardedSessions(TestCase):
         stale = await left.startPage(_request(seed.id))
 
         async def ordinary() -> Response:
-            """Check that web flash survives concurrent page requests."""
+            """Check that web flash survives concurrent page requests.
+
+            Returns
+            -------
+            Response
+                A response that commits the classic request's session update.
+            """
             self.assertEqual(nav.state.session.getFlash("notice"), "classic")
             nav.state.session.put("web", 1)
             return Response()
@@ -173,6 +184,11 @@ class TestGuardedSessions(TestCase):
             Store on the second coordinator.
         identifier : str
             Saved session shared by both handles.
+
+        Returns
+        -------
+        None
+            Verify a single claim and rejection of the previous session ID.
         """
         user = await left.startPage(_request(identifier))
         key = "nonce-1:/reports"
@@ -202,19 +218,37 @@ class TestGuardedSessions(TestCase):
         self.assertIsNone(await other.read(user.id))
 
     async def testMemory(self) -> None:
-        """Preserve state on a single event loop."""
+        """Preserve state on a single event loop.
+
+        Returns
+        -------
+        None
+            Run the shared session checks against one in-memory store.
+        """
         memory = MemorySessionStore()
         # Memory must be shared by the web and page middleware of one worker.
         await self.checkStore(memory, memory)
 
     async def testFile(self) -> None:
-        """Share conditional state through independent file locks."""
+        """Share conditional state through independent file locks.
+
+        Returns
+        -------
+        None
+            Verify conditional writes from two handles to one file store.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             await self.checkStore(FileSessionStore(root), FileSessionStore(root))
 
     async def testDatabase(self) -> None:
-        """Exercise two SQL handles on a real SQLite database."""
+        """Exercise two SQL handles on a real SQLite database.
+
+        Returns
+        -------
+        None
+            Check conditional writes across independent SQLite connections.
+        """
         with tempfile.TemporaryDirectory() as directory:
             config = {"driver": "sqlite", "database": str(Path(directory) / "app.db")}
             a, b = Connection("a", config), Connection("b", config)
@@ -233,6 +267,11 @@ class TestGuardedSessions(TestCase):
             First native backend.
         other : object
             Second native backend.
+
+        Returns
+        -------
+        None
+            Check the same guarded operations through both cache handles.
         """
         a, b = Mock(), Mock()
         a.store.return_value = CacheRepository(backend, "site")
@@ -240,13 +279,25 @@ class TestGuardedSessions(TestCase):
         await self.checkStore(CacheSessionStore(a), CacheSessionStore(b))
 
     async def testFileCache(self) -> None:
-        """Coordinate optimistic writes under file cache stripes."""
+        """Coordinate optimistic writes under file cache stripes.
+
+        Returns
+        -------
+        None
+            Verify write conflicts across independent file cache workers.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             await self.checkCached(FileCacheBackend(root), FileCacheBackend(root))
 
     async def testDatabaseCache(self) -> None:
-        """Coordinate optimistic writes through two SQL cache workers."""
+        """Coordinate optimistic writes through two SQL cache workers.
+
+        Returns
+        -------
+        None
+            Check optimistic writes over a shared SQL cache.
+        """
         with tempfile.TemporaryDirectory() as directory:
             config = {"driver": "sqlite", "database": str(Path(directory) / "app.db")}
             a, b = Connection("a", config), Connection("b", config)
@@ -260,7 +311,13 @@ class TestGuardedSessions(TestCase):
                 await b.disconnect()
 
     async def testCache(self) -> None:
-        """Exercise native optimistic comparison and a namespaced cache."""
+        """Exercise native optimistic comparison and a namespaced cache.
+
+        Returns
+        -------
+        None
+            Verify conditional cache updates and namespace isolation.
+        """
         backend = build()
         try:
             await self.checkCached(backend, backend)
@@ -275,7 +332,13 @@ class TestGuardedSessions(TestCase):
             await backend.close()
 
     async def testMixedWriterConflict(self) -> None:
-        """Reject a stale classic response and discard its cookies."""
+        """Reject a stale classic response and discard its cookies.
+
+        Returns
+        -------
+        None
+            Check that the page update wins and the stale response loses its cookies.
+        """
         memory = MemorySessionStore()
         middleware, manager, _ = _stack(memory)
         seed = await _seed(manager)
@@ -284,7 +347,13 @@ class TestGuardedSessions(TestCase):
         cleanup = BackgroundTask(lambda: None)
 
         async def stale() -> Response:
-            """Commit a page change before the older classic writer finishes."""
+            """Commit a page change before the older classic writer finishes.
+
+            Returns
+            -------
+            Response
+                A stale response carrying a cookie that the guard must remove.
+            """
             current = await manager.startPage(_request(seed.id))
             current.put("winner", "page")
             self.assertEqual(await manager.commit(Response(), current), "saved")
@@ -299,7 +368,13 @@ class TestGuardedSessions(TestCase):
         self.assertEqual((await memory.read(seed.id)).data["winner"], "page")
 
     async def testRevocationAndCancelledRotation(self) -> None:
-        """Invalidate pending IDs on abort without clobbering a winning writer."""
+        """Invalidate pending IDs on abort without clobbering a winning writer.
+
+        Returns
+        -------
+        None
+            Verify that aborting rotation cannot restore a revoked identifier.
+        """
         memory = MemorySessionStore()
         _, manager, _ = _stack(memory)
         seed = await _seed(manager)
@@ -321,7 +396,13 @@ class TestGuardedSessions(TestCase):
         self.assertFalse(await manager.publish(cached, "obsolete", {}, 60))
 
     async def testAuxiliaryGetRenewsOnlyWhenDue(self) -> None:
-        """Apply the page renewal deadline even with nested mutable data."""
+        """Apply the page renewal deadline even with nested mutable data.
+
+        Returns
+        -------
+        None
+            Check the renewal deadline and persistence of nested state.
+        """
         memory = MemorySessionStore()
         _, manager, _ = _stack(memory)
         await memory.write(
@@ -343,7 +424,13 @@ class TestGuardedSessions(TestCase):
         self.assertIsInstance((await memory.read("temporary")).data["type"], bool)
 
     async def testInvalidOwnersAndExpiry(self) -> None:
-        """Reject invalid IDs, expired deliveries and oversize data."""
+        """Reject invalid IDs, expired deliveries and oversize data.
+
+        Returns
+        -------
+        None
+            Verify owner and size checks along with expiration handling.
+        """
         memory = MemorySessionStore()
         _, manager, _ = _stack(memory)
         missing = await manager.startPage(_request("delivery:untrusted"))
@@ -363,6 +450,12 @@ class TestGuardedSessions(TestCase):
         self.assertFalse(await manager.claim(session, "good"))
 
     def testUnsupportedStoreFailsAtComposition(self) -> None:
-        """Refuse to fall back to an unguarded custom cache repository."""
+        """Refuse to fall back to an unguarded custom cache repository.
+
+        Returns
+        -------
+        None
+            Check that an unsupported repository fails before handling a request.
+        """
         with self.assertRaises(SessionStorageException):
             _stack(CacheSessionStore(Mock()))

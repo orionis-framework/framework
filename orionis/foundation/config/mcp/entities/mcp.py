@@ -1,4 +1,4 @@
-"""Bound MCP work and explicitly allow trusted HTTP browser origins."""
+"""Limit MCP work and allow trusted browser origins for HTTP requests."""
 
 from dataclasses import dataclass, field
 from orionis.environment import Env
@@ -13,7 +13,7 @@ from orionis.support.entities.base import BaseEntity
 @dataclass(frozen=True, kw_only=True, init=False)
 class McpConfig(BaseEntity):
     """
-    Bound MCP work and explicitly allow trusted HTTP browser origins.
+    Limit MCP work and allow trusted browser origins for HTTP requests.
 
     Read environment defaults when each instance is created. Explicit constructor
     values take precedence and supplied lists or tuples are copied to independent lists.

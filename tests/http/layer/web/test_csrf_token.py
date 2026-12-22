@@ -20,11 +20,14 @@ class _Request:
         Parameters
         ----------
         method : str
+            HTTP verb checked by the CSRF middleware.
         headers : list[tuple[str, str]]
+            Request headers carrying the submitted token.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.method = method
         self.scheme = "https"
@@ -38,6 +41,7 @@ class _Request:
         Returns
         -------
         dict[str, object]
+            An empty form mapping after counting the body read.
         """
         self.bodyReads += 1
         return {}
@@ -52,6 +56,7 @@ class _Terminal:
         Returns
         -------
         None
+            Initialize ``calls`` and ``response`` on the instance.
         """
         self.calls = 0
         self.response = Response()
@@ -62,6 +67,7 @@ class _Terminal:
         Returns
         -------
         Response
+            The preset response from the awaited continuation.
         """
         self.calls += 1
         return self.response

@@ -2066,7 +2066,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -2128,7 +2128,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_check_path</span><span class="function-signature">(<span class="rst-sig-param">item: <code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code>, </span><span class="rst-sig-param">action: <code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code>, </span><span class="rst-sig-param">diagnostics: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py#L133">
 
       (source)
     </a>
@@ -2140,7 +2140,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Verify keyword binding and the concrete converter type for each token.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Report conflicts instead of changing argument binding.</td></tr></table></div>
+    <div><p>Verify keyword binding and the concrete converter type for each token.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code></td><td class="fieldArgDesc">Operation whose path and inputs must match the action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">action:</span><code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code></td><td class="fieldArgDesc">Resolved action and its inspected signatures.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">diagnostics:</span><code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></td><td class="fieldArgDesc">Collector for findings about the generated contract.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Report conflicts instead of changing argument binding.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2155,7 +2155,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_lookup</span><span class="function-signature">(<span class="rst-sig-param">parent: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py#L32">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py#L32">
 
       (source)
     </a>
@@ -2167,7 +2167,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Traverse qualified names without invoking descriptors.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Raw attribute from the defining module or class.</td></tr></table></div>
+    <div><p>Traverse qualified names without invoking descriptors.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">parent:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Object on which to look up the next attribute.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Attribute name from the qualified action path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Raw attribute from the defining module or class.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2182,7 +2182,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">input_models</span><span class="function-signature">(<span class="rst-sig-param">item: <code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code>, </span><span class="rst-sig-param">action: <code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code>, </span><span class="rst-sig-param">diagnostics: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py#L146">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py#L176">
 
       (source)
     </a>
@@ -2194,7 +2194,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Select only outstanding schema arguments the container would populate.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code></td><td class="fieldArgDesc">Body models, with no synthetic parameters for application dependencies.</td></tr></table></div>
+    <div><p>Select only outstanding schema arguments the container would populate.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">item:</span><code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code></td><td class="fieldArgDesc">Operation whose path and inputs must match the action.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">action:</span><code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code></td><td class="fieldArgDesc">Resolved action and its inspected signatures.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">diagnostics:</span><code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code></td><td class="fieldArgDesc">Collector for findings about the generated contract.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a></code></td><td class="fieldArgDesc">Body models, with no synthetic parameters for application dependencies.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2209,7 +2209,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">inspect_action</span><span class="function-signature">(<span class="rst-sig-param">route: <code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code></span>) -&gt; <code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py#L61">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py#L75">
 
       (source)
     </a>
@@ -2221,7 +2221,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Resolve a trusted action and retain both Python and container signatures.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code></td><td class="fieldArgDesc">Signature information without any application service instances.</td></tr></table></div>
+    <div><p>Resolve a trusted action and retain both Python and container signatures.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">route:</span><code><a href="orionis.http.routes.entities.compiled_route.CompiledRoute.html" class="internal-link" title="orionis.http.routes.entities.compiled_route.CompiledRoute">CompiledRoute</a></code></td><td class="fieldArgDesc">Compiled route whose contract is being inspected.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code></td><td class="fieldArgDesc">Signature information without any application service instances.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2236,7 +2236,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">unwrap_annotation</span><span class="function-signature">(<span class="rst-sig-param">annotation: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/inspection.py#L48">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/inspection.py#L56">
 
       (source)
     </a>
@@ -2248,7 +2248,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Remove descriptive extras when classifying a transport type.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Underlying declared type.</td></tr></table></div>
+    <div><p>Remove descriptive extras when classifying a transport type.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Python annotation declared by the action.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Underlying declared type.</td></tr></table></div>
   </div>
 </div>
         </div>
@@ -2261,7 +2261,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

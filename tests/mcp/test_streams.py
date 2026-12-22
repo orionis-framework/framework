@@ -17,6 +17,7 @@ class _Source:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.reads = 0
         self.closes = 0
@@ -30,7 +31,7 @@ class _Source:
         Returns
         -------
         _Source
-            Return the result produced by ``__aiter__``.
+            The same source instance that tracks reads and closure.
         """
         return self
 
@@ -40,7 +41,7 @@ class _Source:
         Returns
         -------
         int
-            Return the result produced by ``__anext__``.
+            The number of reads since the stream was created.
         """
         self.reads += 1
         return self.reads
@@ -51,6 +52,7 @@ class _Source:
         Returns
         -------
         None
+            Update ``closes`` on the test double.
         """
         self.closing.set()
         await self.release.wait()
@@ -119,6 +121,7 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = _Source()
         owner = OwnedStream(source)
@@ -145,6 +148,7 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = _Source()
         stream = OwnedStream(source)
@@ -160,6 +164,7 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         source = _Source()
         source.release.clear()
@@ -182,6 +187,7 @@ class TestOwnedStreams(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         closed = []
 

@@ -55,12 +55,12 @@ class LineWriter(Protocol):
         Parameters
         ----------
         data : bytes
-            Value supplied for ``data``.
+            Complete encoded frame including its line terminator.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The writer delivers the frame including its line terminator.
         """
         ...
 
@@ -101,12 +101,12 @@ class McpStdioTransport:
         config : orionis.mcp.config.McpConfig
             Validated configuration controlling this component.
         bus : orionis.mcp.contracts.event_bus.IMcpEventBus
-            Value supplied for ``bus``.
+            Shared event bus for subscriptions on this STDIO transport.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The transport starts with no active request tasks.
         """
         self._app = app
         """Application container supplying configuration and dependencies."""
@@ -138,12 +138,12 @@ class McpStdioTransport:
         writer : orionis.mcp.transport.stdio.LineWriter
             Output stream receiving complete messages with backpressure.
         data : bytes
-            Value supplied for ``data``.
+            Encoded JSON-RPC payload for one outbound frame.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The writer receives one frame unless transport shutdown has begun.
         """
         if not data or self._closing:
             return
@@ -165,7 +165,7 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The producer closes when the stream ends or writing fails.
         """
         original = None
         try:
@@ -211,7 +211,7 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The request scope closes after dispatch and response handling.
         """
         with operation(
             self._app,
@@ -260,14 +260,14 @@ class McpStdioTransport:
         Parameters
         ----------
         request_id : str | int
-            Value supplied for ``request_id``.
+            JSON-RPC identifier associated with the completed call.
         task : asyncio.Task[None]
-            Value supplied for ``task``.
+            Finished request task to remove from the active registry.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The registry releases the completed task and records failures.
         """
         if self._active.get(request_id) is task:
             del self._active[request_id]
@@ -298,7 +298,7 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            A recognized cancellation targets only its active request.
         """
         if request.method != "notifications/cancelled":
             return
@@ -329,14 +329,14 @@ class McpStdioTransport:
         Parameters
         ----------
         data : bytes
-            Value supplied for ``data``.
+            One request line received from standard input.
         writer : orionis.mcp.transport.stdio.LineWriter
             Output stream receiving complete messages with backpressure.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The transport dispatches the frame or reports a protocol error.
         """
         request_id = msgspec.UNSET
         try:
@@ -386,7 +386,7 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Reading stops at EOF or when a request failure interrupts it.
         """
         failed = _create_task(self._failed.wait())
         reading: asyncio.Task[bytes] | None = None
@@ -429,7 +429,7 @@ class McpStdioTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The transport releases outstanding request tasks before exit.
         """
         if self._running:
             message = "The STDIO transport is already running"

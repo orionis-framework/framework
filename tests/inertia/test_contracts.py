@@ -21,7 +21,13 @@ from orionis.inertia.testing import assert_page
 
 
 async def action() -> Response:
-    """Provide a resolvable controller function."""
+    """Provide a resolvable controller function.
+
+    Returns
+    -------
+    Response
+        A successful text response for the route fixture.
+    """
     return Response("ok")
 
 
@@ -29,7 +35,13 @@ class PageContractTests(unittest.TestCase):
     """Test threat boundaries without requiring Node or a browser."""
 
     def testPageOptionsKeepTheRuntimeContract(self) -> None:
-        """Accept positional page settings and reject unknown runtime options."""
+        """Accept positional page settings and reject unknown runtime options.
+
+        Returns
+        -------
+        None
+            Verify positional compatibility and option validation.
+        """
         config = PageConfig("custom.ts", "build/manifest.json")
         self.assertEqual(config.entry, "custom.ts")
         self.assertEqual(config.manifest, "build/manifest.json")
@@ -38,7 +50,13 @@ class PageContractTests(unittest.TestCase):
             PageConfig(**unsupported)
 
     def testRoutes(self) -> None:
-        """Keep form and route identity through JSON and reject corrupt cache flags."""
+        """Keep form and route identity through JSON and reject corrupt cache flags.
+
+        Returns
+        -------
+        None
+            Check route identity and metadata after a cache round trip.
+        """
         route = FluentRoute("POST", "/posts/{item:int}", action)._kind("inertia")
         route.pageForm(back="/posts", precognition=True)
         table, fallback = RouteCompiler().compile([route.export()], None, [])
@@ -63,7 +81,13 @@ class PageContractTests(unittest.TestCase):
             entry[field] = old
 
     def testInvalidProfiles(self) -> None:
-        """Reject declaration shortcuts that bypass the session or web guard."""
+        """Reject declaration shortcuts that bypass the session or web guard.
+
+        Returns
+        -------
+        None
+            Check that page routes cannot bypass the required guard.
+        """
         for route in (
             FluentRoute("GET", "/r", action)._kind("inertia").public(),
             FluentRoute("POST", "/r", action).pageForm(back="/"),
@@ -78,7 +102,13 @@ class PageContractTests(unittest.TestCase):
                 compiler.compile([exported], None, [])
 
     def testDestinations(self) -> None:
-        """Reject protocol-relative, encoded and ambiguous destinations."""
+        """Reject protocol-relative, encoded and ambiguous destinations.
+
+        Returns
+        -------
+        None
+            Verify rejection of ambiguous or untrusted redirect targets.
+        """
         for target in (
             "https://example.com",
             "//evil.test",
@@ -113,7 +143,13 @@ class PageContractTests(unittest.TestCase):
         self.assertFalse(result.hasHeader("x-inertia"))
 
     def testAssertions(self) -> None:
-        """Compare wire assertions against manually prepared good and bad bodies."""
+        """Compare wire assertions against manually prepared good and bad bodies.
+
+        Returns
+        -------
+        None
+            Check page assertions against valid and malformed response bodies.
+        """
         page = {
             "component": "Home",
             "props": {"errors": {}},
@@ -150,7 +186,13 @@ class PageContractTests(unittest.TestCase):
                     assert_page(html)
 
     def testCookieBoundaries(self) -> None:
-        """Fail during boot when XSRF can overwrite or expose the session cookie."""
+        """Fail during boot when XSRF can overwrite or expose the session cookie.
+
+        Returns
+        -------
+        None
+            Verify that unsafe cookie settings prevent startup.
+        """
         config = {
             "http.csrf": {},
             "session.http_only": True,
@@ -167,7 +209,13 @@ class PageContractTests(unittest.TestCase):
                 _page_csrf(SimpleNamespace(config=(config | change).get))
 
     def testLive(self) -> None:
-        """Project only explicitly subscribed props and encode an authorized event."""
+        """Project only explicitly subscribed props and encode an authorized event.
+
+        Returns
+        -------
+        None
+            Check the event encoding and the set of projected properties.
+        """
         listener = {
             "channel": {"name": "org.2", "type": "private"},
             "events": ["updated"],

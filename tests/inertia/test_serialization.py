@@ -12,7 +12,13 @@ class TestSerialization(TestCase):
     """Verify serialization independently of the framework's HTTP response readers."""
 
     def testSafeTypesAndBounds(self) -> None:
-        """Keep the exact JSON shape and count bytes, including multibyte characters."""
+        """Keep the exact JSON shape and count bytes, including multibyte characters.
+
+        Returns
+        -------
+        None
+            Compare encoded JSON values and enforce the byte limit.
+        """
         page = {
             "users": [{"name": "Á气", "score": 1.5, "active": False, "avatar": None}],
         }
@@ -23,7 +29,13 @@ class TestSerialization(TestCase):
             encode_page(page, max_bytes=len(payload) - 1)
 
     def testRejectInvalidTrees(self) -> None:
-        """Reject opaque objects, non-finite values, cycles and prototype paths."""
+        """Reject opaque objects, non-finite values, cycles and prototype paths.
+
+        Returns
+        -------
+        None
+            Check rejection of unsafe values and recursive structures.
+        """
         cycle = []
         cycle.append(cycle)
         deep = []
@@ -46,7 +58,13 @@ class TestSerialization(TestCase):
                 encode_page({"data": bad})
 
     def testIntegerPolicy(self) -> None:
-        """Preserve both limits and require explicit opt-in for larger values."""
+        """Preserve both limits and require explicit opt-in for larger values.
+
+        Returns
+        -------
+        None
+            Verify safe integer boundaries and opt-in handling of larger values.
+        """
         limit = (1 << 53) - 1
         data = {"items": [-limit, limit, limit + 1, -limit - 1]}
         with self.assertRaises(ValueError):

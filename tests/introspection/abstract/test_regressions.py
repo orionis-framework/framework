@@ -52,6 +52,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         for value in (None, 7, object()):
             with (
@@ -66,6 +67,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("Contract", "___"):
             with self.subTest(class_name=name):
@@ -110,6 +112,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         target = _abstract_type()
         reflection = ReflectionAbstract(target)
@@ -127,6 +130,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         target = _abstract_type()
         self.assertTrue(inspect.isabstract(target))
@@ -140,6 +144,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def initial(_receiver: object) -> int:
@@ -189,6 +194,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for owner in (IReflectionAbstract, ReflectionAbstract):
             for name in (
@@ -205,6 +211,7 @@ class TestAbstractRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         target = _abstract_type()
         target._Contract__private = "retained"

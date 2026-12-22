@@ -21,11 +21,12 @@ _TYPE_PARAMETERS = (ast.TypeVar, ast.ParamSpec, ast.TypeVarTuple)
 
 
 def _declarations(body: list[ast.stmt]) -> Iterator[ast.stmt]:
-    """Include imports guarded by TYPE_CHECKING or version checks.
+    """
+    Include imports guarded by TYPE_CHECKING or version checks.
 
     Parameters
     ----------
-    body
+    body : list[``ast.stmt``]
         Statements in the module or class being inspected.
 
     Yields
@@ -41,7 +42,7 @@ def _declarations(body: list[ast.stmt]) -> Iterator[ast.stmt]:
 
 
 class _Module:
-    """Names and class declarations visible in a Python module."""
+    """Describe the names and classes visible in a Python module."""
 
     def __init__(self, name: str, path: Path) -> None: # NOSONAR
         """
@@ -49,9 +50,9 @@ class _Module:
 
         Parameters
         ----------
-        name
+        name : str
             Qualified name used to resolve relative imports.
-        path
+        path : Path
             Python source or stub file to parse.
 
         Returns
@@ -90,7 +91,7 @@ class _Module:
 
         Parameters
         ----------
-        name
+        name : str
             Local name or dotted reference from the module.
 
         Returns
@@ -117,13 +118,13 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        module
+        module : _Module
             Source module of the service declaration.
-        imports
+        imports : set[str]
             Import statements shared by the generated declarations.
-        contract
+        contract : str
             Qualified service class used for receiver-dependent return types.
-        aliases
+        aliases : dict[str, str]
             Existing import aliases shared by inherited declarations.
 
         Returns
@@ -154,7 +155,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        definition
+        definition : ast.ClassDef
             Class whose nested types may appear in method signatures.
 
         Returns
@@ -177,7 +178,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        node
+        node : ast.AST
             Syntax node from the original annotation.
 
         Returns
@@ -199,7 +200,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        node
+        node : ast.Name
             Unqualified name from a service annotation.
 
         Returns
@@ -231,7 +232,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        node
+        node : ast.Attribute
             Attribute reference from a service annotation.
 
         Returns
@@ -267,7 +268,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        node
+        node : ast.Subscript
             Type expression with arguments inside square brackets.
 
         Returns
@@ -296,7 +297,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        node
+        node : ``ast.expr``
             Expression to visit during annotation resolution.
 
         Returns
@@ -322,7 +323,7 @@ class _Annotations(ast.NodeTransformer):
 
         Parameters
         ----------
-        value
+        value : ast.expr | None
             Annotation expression, or None for an unannotated position.
 
         Returns
@@ -345,11 +346,11 @@ def _bind_receiver(
 
     Parameters
     ----------
-    node
+    node : Method
         Copy of the service method whose receiver will be replaced.
-    annotations
+    annotations : _Annotations
         Context that tracks the receiver's type parameter.
-    decorators
+    decorators : set[str]
         Names of the decorators on the service method.
 
     Returns
@@ -392,11 +393,11 @@ def _signature(method: Method, annotations: _Annotations, decorators: set[str]) 
 
     Parameters
     ----------
-    method
+    method : Method
         Service method whose declaration is being copied.
-    annotations
+    annotations : _Annotations
         Context for resolving parameter and return annotations.
-    decorators
+    decorators : set[str]
         Names of decorators on the original declaration.
 
     Returns
@@ -452,9 +453,9 @@ def _load_module(name: str, roots: tuple[Path, ...]) -> _Module:
 
     Parameters
     ----------
-    name
+    name : str
         Qualified module name to locate.
-    roots
+    roots : tuple of Path
         Directories searched in order for a package, stub or source module.
 
     Returns
@@ -492,11 +493,11 @@ def _declared_methods( # NOSONAR
 
     Parameters
     ----------
-    module
+    module : _Module
         Module containing the class definition.
-    definition
+    definition : ast.ClassDef
         Class providing the members to publish on the facade.
-    annotations
+    annotations : _Annotations
         Context used to render member types and imports.
 
     Yields
@@ -542,9 +543,9 @@ def _parameters(definition: ast.ClassDef, module: _Module) -> list[str]:
 
     Parameters
     ----------
-    definition
+    definition : ast.ClassDef
         Class whose generic parameters are being inspected.
-    module
+    module : _Module
         Module used to resolve imported generic base classes.
 
     Returns
@@ -582,15 +583,15 @@ def _bind_parameters(
 
     Parameters
     ----------
-    marker
+    marker : type
         Class representing this position in the service hierarchy.
-    definition
+    definition : ast.ClassDef
         Source declaration for the current class.
-    annotations
+    annotations : _Annotations
         Context receiving the class's type substitutions.
-    arguments
+    arguments : dict[type, list[``ast.expr``]]
         Specialized type arguments indexed by hierarchy marker.
-    bases
+    bases : list[tuple[type, ``ast.expr``]]
         Parent markers paired with the source expressions for those bases.
 
     Returns
@@ -619,7 +620,7 @@ def _qualified_name(contract: str) -> str:
 
     Parameters
     ----------
-    contract
+    contract : str
         Python class reference with a dot or colon before the class name.
 
     Returns
@@ -649,9 +650,9 @@ def interface_replacements( # NOSONAR
 
     Parameters
     ----------
-    contract
+    contract : str | None
         Qualified service class name, or None to generate an empty stub.
-    directory
+    directory : Path
         Application root searched before the interpreter's import paths.
 
     Returns
@@ -679,11 +680,12 @@ def interface_replacements( # NOSONAR
 
     @cache
     def hierarchy(qualified: str) -> type:
-        """Use Python's MRO on empty marker types, never on application classes.
+        """
+        Use Python's MRO on empty marker types, never on application classes.
 
         Parameters
         ----------
-        qualified
+        qualified : str
             Qualified name of the class to represent.
 
         Returns

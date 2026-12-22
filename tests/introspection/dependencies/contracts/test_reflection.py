@@ -24,6 +24,7 @@ def _target(value: int = 1) -> int:
     Returns
     -------
     int
+        The integer passed to the reflected callable.
     """
     return value
 
@@ -37,6 +38,7 @@ class _Partial(IReflectDependencies):
         Returns
         -------
         Signature
+            The target's parameter metadata as resolved by dependency reflection.
         """
         return ReflectDependencies(_target).callableSignature()
 
@@ -50,6 +52,7 @@ class TestIReflectDependencies(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IReflectDependencies, ABC))
         self.assertTrue(inspect.isabstract(IReflectDependencies))
@@ -64,6 +67,8 @@ class TestIReflectDependencies(TestCase):
         Returns
         -------
         None
+            Check the value of ``IReflectDependencies.__abstractmethods__`` against the
+            expected result.
         """
         expected = {
             "constructorSignature",
@@ -78,6 +83,7 @@ class TestIReflectDependencies(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(ReflectDependencies))
         reflected = ReflectDependencies(_target)
@@ -89,6 +95,7 @@ class TestIReflectDependencies(TestCase):
         Returns
         -------
         None
+            Check the value of ``actual`` against the expected result.
         """
         for name in sorted(IReflectDependencies.__abstractmethods__):
             with self.subTest(method=name):

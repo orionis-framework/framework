@@ -1,9 +1,9 @@
-"""Root marker for all Orionis field-level annotations."""
+"""Identify Orionis field annotations."""
 
 
 class ValidationMetadata:
     """
-    Root marker for all Orionis field-level annotations.
+    Identify Orionis field annotations.
 
     Every metadata class that can be applied to a ``Schema`` field must
     inherit—directly or indirectly—from this class. This allows the

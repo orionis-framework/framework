@@ -114,6 +114,7 @@ class FastFailureDriver(MemoryDriver):
         Returns
         -------
         None
+            Initialize ``_worker`` on the instance.
         """
         super().__init__(serializer)
         self._worker = Worker(app, self, serializer, WorkerOptions("database"), failed)
@@ -629,9 +630,15 @@ class TestQueueManager(TestCase):
             driver : MemoryDriver
                 Driver whose close boundary is controlled.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                After recording which driver failed to close.
             """
             closed.append(driver)
             raise primary if driver is first else secondary

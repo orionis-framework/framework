@@ -148,6 +148,7 @@ class TestDispatchPlans(TestCase):
         Returns
         -------
         None
+            Prepare ``container`` for the test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -347,8 +348,6 @@ class TestDispatchPlans(TestCase):
 
             Parameters
             ----------
-            self : MutableController
-                Bound controller instance.
             value : int, optional
                 Value supplied by DI.
 
@@ -364,8 +363,6 @@ class TestDispatchPlans(TestCase):
 
             Parameters
             ----------
-            self : MutableController
-                Instance initialized by this constructor.
             value : int, optional
                 Value supplied by DI.
 

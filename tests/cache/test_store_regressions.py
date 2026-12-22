@@ -32,6 +32,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for function in (
             FileCacheBackend.__init__,
@@ -48,6 +49,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with TemporaryDirectory() as directory:
             backend = FileCacheBackend(Path(directory))
@@ -88,10 +90,17 @@ class TestStoreRegressions(TestCase):
                     Parameters
                     ----------
                     data : bytes
+                        Payload used for the partial write.
+
+                    Returns
+                    -------
+                    int
+                        Byte count withheld after the simulated partial write.
 
                     Raises
                     ------
                     BaseException
+                        If the simulated stream fails after writing the first byte.
                     """
                     stream.write(data[:1])
                     raise error
@@ -119,6 +128,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         clock = SimpleNamespace(wall=1_000_000.0, monotonic=100_000.0)
         module_clock = SimpleNamespace(
@@ -144,6 +154,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             backend = FileCacheBackend(Path(directory))
@@ -175,6 +186,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         backend = build_memory()
         await backend.set("value", "old", ttl=60)
@@ -195,6 +207,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             ("get", "__readSync", ("value",)),
@@ -244,6 +257,7 @@ class TestStoreRegressions(TestCase):
                     Returns
                     -------
                     object
+                        The original operation's result after the worker is released.
                     """
                     loop.call_soon_threadsafe(_started.set)
                     try:
@@ -275,6 +289,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         connection = Connection(
             "sqlite",
@@ -298,6 +313,7 @@ class TestStoreRegressions(TestCase):
             Returns
             -------
             object
+                The SQLite rows materialized before the first read pauses.
             """
             rows = await original(*args, **kwargs)
             if not selected.is_set():
@@ -326,6 +342,7 @@ class TestStoreRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``QueryException``.
         """
         connection = Connection(
             "sqlite",

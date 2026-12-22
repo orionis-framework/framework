@@ -73,6 +73,7 @@ class TestResolutionContext(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         token = ScopedContext.setCurrentScope(None)
         self.addCleanup(ScopedContext.reset, token)

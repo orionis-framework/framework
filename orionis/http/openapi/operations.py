@@ -32,7 +32,13 @@ _READERS = frozenset(
 
 
 def _path_schema(kind: str) -> dict:
-    """Map an actual router converter to its canonical path schema.
+    """
+    Map an actual router converter to its canonical path schema.
+
+    Parameters
+    ----------
+    kind : str
+        Converter name parsed from the route template.
 
     Returns
     -------
@@ -50,7 +56,13 @@ def _path_schema(kind: str) -> dict:
 
 
 def _direct(model: object) -> bool:
-    """Recognize direct results that the kernel wraps in a JSON success response.
+    """
+    Recognize direct results that the kernel wraps in a JSON success response.
+
+    Parameters
+    ----------
+    model : object
+        Python type to describe in the schema.
 
     Returns
     -------
@@ -66,7 +78,15 @@ def _direct(model: object) -> bool:
 
 
 def _refines_mapping(annotation: object, explicit: object) -> bool:
-    """Recognize a typed schema that refines a bare dictionary annotation.
+    """
+    Recognize a typed schema that refines a bare dictionary annotation.
+
+    Parameters
+    ----------
+    annotation : object
+        Python annotation declared by the action.
+    explicit : object
+        Response model supplied by the route metadata.
 
     Returns
     -------
@@ -79,7 +99,15 @@ def _refines_mapping(annotation: object, explicit: object) -> bool:
 
 
 def _covers_input(model: type, candidate: type) -> bool:
-    """Prove structural coverage without instantiating either input model.
+    """
+    Prove structural coverage without instantiating either input model.
+
+    Parameters
+    ----------
+    model : type
+        Python type to describe in the schema.
+    candidate : type
+        Explicit request model to compare against the injected model.
 
     Returns
     -------
@@ -105,7 +133,15 @@ def _covers_input(model: type, candidate: type) -> bool:
 
 
 def _shared_body(body: dict | None, models: list[type]) -> bool:
-    """Require one concrete input model across all declared media.
+    """
+    Require one concrete input model across all declared media.
+
+    Parameters
+    ----------
+    body : dict or None
+        Request body metadata declared on the route.
+    models : list[type]
+        Input schemas resolved from the action signature.
 
     Returns
     -------
@@ -146,7 +182,13 @@ class OperationBuilder:
     """Whether the native validation component is needed."""
 
     def _inputParameter(self, param: dict) -> dict:
-        """Describe a declared query, header or cookie parameter.
+        """
+        Describe a declared query, header or cookie parameter.
+
+        Parameters
+        ----------
+        param : dict
+            Query, header or cookie parameter metadata.
 
         Returns
         -------
@@ -211,7 +253,13 @@ class OperationBuilder:
         return [parameters[key] for key in sorted(parameters)]
 
     def _body(self, models: list[type]) -> dict | None:
-        """Describe a single reader input and reject incompatible declarations.
+        """
+        Describe a single reader input and reject incompatible declarations.
+
+        Parameters
+        ----------
+        models : list[type]
+            Input schemas resolved from the action signature.
 
         Returns
         -------
@@ -248,7 +296,15 @@ class OperationBuilder:
         return self._declaredBody(body, unique)
 
     def _declaredBody(self, body: dict, models: list[type]) -> dict:
-        """Match documented media with the reader used by the container.
+        """
+        Match documented media with the reader used by the container.
+
+        Parameters
+        ----------
+        body : dict
+            Request body metadata declared on the route.
+        models : list[type]
+            Input schemas resolved from the action signature.
 
         Returns
         -------
@@ -278,7 +334,15 @@ class OperationBuilder:
         return result
 
     def _explicit(self, code: str, spec: dict) -> dict:
-        """Check bodyless statuses and emit typed headers and content.
+        """
+        Check bodyless statuses and emit typed headers and content.
+
+        Parameters
+        ----------
+        code : str
+            HTTP status code of the response.
+        spec : dict
+            Declared description, headers and response content.
 
         Returns
         -------
@@ -309,7 +373,17 @@ class OperationBuilder:
     def _directSchema(
         self, response: dict, content: dict | None, model: object,
     ) -> None:
-        """Retain return metadata and allow refinement of an untyped mapping.
+        """
+        Retain return metadata and allow refinement of an untyped mapping.
+
+        Parameters
+        ----------
+        response : dict
+            Success response to update with the resolved schema.
+        content : dict or None
+            Media descriptions supplied for the successful response.
+        model : object
+            Python type to describe in the schema.
 
         Returns
         -------
@@ -329,7 +403,17 @@ class OperationBuilder:
         media["schema"] = self.schemas.root(annotation, route, output=True)
 
     def _success(self, responses: dict, model: object, *, web_redirect: bool) -> None:
-        """Reconcile explicit successes with kernel JSON wrapping.
+        """
+        Reconcile explicit successes with kernel JSON wrapping.
+
+        Parameters
+        ----------
+        responses : dict
+            Response map indexed by HTTP status code.
+        model : object
+            Python type to describe in the schema.
+        web_redirect : bool
+            Whether a 302 response can indicate failed web validation.
 
         Returns
         -------
@@ -386,7 +470,13 @@ class OperationBuilder:
         responses.setdefault("default", {"description": "Respuesta sin especificar"})
 
     def _errors(self, responses: dict) -> None:
-        """Add the native rejection only when the API error policy applies.
+        """
+        Add the native rejection only when the API error policy applies.
+
+        Parameters
+        ----------
+        responses : dict
+            Response map indexed by HTTP status code.
 
         Returns
         -------
@@ -426,7 +516,13 @@ class OperationBuilder:
         self.validation = True
 
     def build(self, security: Security) -> dict:
-        """Build one operation with the effective native security requirements.
+        """
+        Build one operation with the effective native security requirements.
+
+        Parameters
+        ----------
+        security : Security
+            Native authentication and authorization policy for the contract.
 
         Returns
         -------

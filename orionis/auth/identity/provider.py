@@ -47,8 +47,10 @@ class ModelIdentityProvider(IIdentityProvider):
     free of any dependency on application code and allows any model to
     play the role of the authenticatable identity.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The provider is stateless apart from the memoised model class, which
     is a pure function of the configuration. A concurrent first import
     may resolve the same class twice with no observable difference.

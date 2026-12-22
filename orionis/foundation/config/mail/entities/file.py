@@ -29,15 +29,15 @@ class File(BaseEntity):
         """
         Validate the 'path' attribute after initialization.
 
-        Raises
-        ------
-        ValueError
-            If 'path' is not a non-empty string.
-
         Returns
         -------
         None
             This method does not return a value.
+
+        Raises
+        ------
+        ValueError
+            If 'path' is not a non-empty string.
         """
         # Ensure 'path' is a non-empty string
         super().__post_init__()

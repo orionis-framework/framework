@@ -260,15 +260,15 @@ class ReflectionConcrete(IReflectionConcrete):
         concrete : typing.Type
             The class type to reflect.
 
-        Raises
-        ------
-        TypeError
-            If the argument is not a supported concrete user-defined class.
-
         Returns
         -------
         None
             No return value.
+
+        Raises
+        ------
+        TypeError
+            If the argument is not a supported concrete user-defined class.
         """
         # Validate that the provided type is a concrete class
         if not _Reflection.isConcreteClass(concrete):

@@ -17,7 +17,7 @@ type FormValue = str | float | bool | list[str]
 
 
 class FormResult(msgspec.Struct, frozen=True):
-    """An elicitation response, with no JSON-RPC error envelope."""
+    """Represent an elicitation response outside a JSON-RPC error envelope."""
 
     action: Literal["accept", "decline", "cancel"]
     """Client action completing or declining the form request."""
@@ -25,7 +25,7 @@ class FormResult(msgspec.Struct, frozen=True):
 
 
 class EnumOption(msgspec.Struct, frozen=True):
-    """A titled single selection option."""
+    """Label an option in a single-selection field."""
 
     const: str
     """Exact value represented by this enumeration option."""
@@ -34,7 +34,7 @@ class EnumOption(msgspec.Struct, frozen=True):
 
 
 class FormField(msgspec.Struct, frozen=True):
-    """The non-nesting primitive schema supported by elicitation forms."""
+    """Define the primitive fields supported by elicitation forms."""
 
     type: Literal["string", "number", "integer", "boolean", "array"]
     """Discriminator identifying the message or schema variant."""
@@ -81,7 +81,7 @@ class FormField(msgspec.Struct, frozen=True):
 
 
 class EnumItems(msgspec.Struct, frozen=True):
-    """The two permitted string enumeration item schemas."""
+    """Describe the two allowed item schemas for string enumerations."""
 
     type: Literal["string"] | msgspec.UnsetType = msgspec.UNSET
     enum: tuple[str, ...] | msgspec.UnsetType = msgspec.UNSET
@@ -93,7 +93,7 @@ class EnumItems(msgspec.Struct, frozen=True):
 
 
 class FormSchema(msgspec.Struct, frozen=True):
-    """A flat object containing elicitation form fields."""
+    """Group elicitation form fields in a flat object."""
 
     type: Literal["object"]
     """Discriminator identifying the message or schema variant."""
@@ -117,7 +117,7 @@ class FormRequest(msgspec.Struct, frozen=True):
 
 
 class UrlRequest(msgspec.Struct, frozen=True):
-    """Out-of-band elicitation parameters."""
+    """Specify parameters for out-of-band elicitation."""
 
     mode: Literal["url"]
     """Interaction mode requested from the client."""
@@ -128,7 +128,7 @@ class UrlRequest(msgspec.Struct, frozen=True):
 
 
 class Root(msgspec.Struct, frozen=True):
-    """Wire-only deprecated root descriptor."""
+    """Describe a deprecated root on the wire."""
 
     uri: str
     """Resource URI identifying the requested or returned content."""
@@ -141,14 +141,14 @@ class Root(msgspec.Struct, frozen=True):
 
 
 class RootsResult(msgspec.Struct, frozen=True):
-    """Wire-only deprecated roots result."""
+    """Represent a deprecated roots result on the wire."""
 
     roots: tuple[Root, ...]
     """Root resources reported by the client."""
 
 
 class SamplingMessage(msgspec.Struct, frozen=True):
-    """Wire-only deprecated sampling message."""
+    """Represent a deprecated sampling message on the wire."""
 
     role: Literal["user", "assistant"]
     """Role assigned to this message in the conversation."""
@@ -162,7 +162,7 @@ class SamplingMessage(msgspec.Struct, frozen=True):
 
 
 class SamplingResult(SamplingMessage, frozen=True, kw_only=True):
-    """Wire-only deprecated sampling response."""
+    """Represent a deprecated sampling response on the wire."""
 
     model: str
     """Model selected for generation or persistence."""
@@ -174,13 +174,13 @@ class SamplingResult(SamplingMessage, frozen=True, kw_only=True):
 
 
 class ModelHint(msgspec.Struct, frozen=True):
-    """A provider-agnostic model hint."""
+    """Suggest a model independently of the provider."""
 
     name: OptionalString = msgspec.UNSET
 
 
 class ModelPreferences(msgspec.Struct, frozen=True):
-    """Bounded priorities for a wire sampling request."""
+    """Specify bounded priorities for a sampling request."""
 
     hints: tuple[ModelHint, ...] | msgspec.UnsetType = msgspec.UNSET
     cost: Priority | msgspec.UnsetType = msgspec.field(
@@ -201,14 +201,14 @@ class ModelPreferences(msgspec.Struct, frozen=True):
 
 
 class ToolChoice(msgspec.Struct, frozen=True):
-    """The protocol's sampling tool policy."""
+    """Define the sampling tool policy."""
 
     mode: Literal["auto", "required", "none"] = "auto"
     """Mode identifier: ``auto``."""
 
 
 class SamplingRequest(msgspec.Struct, frozen=True):
-    """Wire-only deprecated sampling parameters."""
+    """Describe deprecated sampling parameters on the wire."""
 
     messages: tuple[SamplingMessage, ...]
     """Ordered messages supplied to or returned by the operation."""
@@ -245,7 +245,7 @@ class SamplingRequest(msgspec.Struct, frozen=True):
 
 
 class ToolUse(msgspec.Struct, tag="tool_use", frozen=True):
-    """Wire-only model invocation of a tool."""
+    """Represent a model's tool invocation on the wire."""
 
     id: str
     """Identifier used to correlate or locate this protocol or storage record."""
@@ -256,7 +256,7 @@ class ToolUse(msgspec.Struct, tag="tool_use", frozen=True):
 
 
 class ToolResult(msgspec.Struct, tag="tool_result", frozen=True):
-    """Wire-only response to a model's tool invocation."""
+    """Represent a response to a model's tool invocation on the wire."""
 
     tool_use_id: str = msgspec.field(name="toolUseId")
     """Tool use id produced by ``msgspec.field``."""

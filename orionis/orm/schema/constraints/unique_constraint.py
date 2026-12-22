@@ -1,4 +1,4 @@
-"""Composite ``UNIQUE`` constraint spanning one or more columns."""
+"""Apply a ``UNIQUE`` constraint to one or more columns."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class UniqueConstraint:
     """
-    Composite ``UNIQUE`` constraint spanning one or more columns.
+    Apply a ``UNIQUE`` constraint to one or more columns.
 
     Attributes
     ----------

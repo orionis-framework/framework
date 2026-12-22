@@ -1,4 +1,4 @@
-"""Outcome of an INSERT statement executed through a connection."""
+"""Describe the outcome of an INSERT executed through a connection."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from typing import Any
 @dataclass(frozen=True, slots=True)
 class InsertResult:
     """
-    Outcome of an INSERT statement executed through a connection.
+    Describe the outcome of an INSERT executed through a connection.
 
     Attributes
     ----------

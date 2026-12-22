@@ -16,11 +16,6 @@ class IServiceProvider(ABC):
         configurations, or other components to the application container. It is called
         during the application's service registration phase.
 
-        Note
-        ----
-        This method must be synchronous. Asynchronous operations are not supported
-        in this method.
-
         Returns
         -------
         None
@@ -30,6 +25,11 @@ class IServiceProvider(ABC):
         ------
         NotImplementedError
             If the method is not overridden in a subclass.
+
+        Notes
+        -----
+        This method must be synchronous. Asynchronous operations are not supported
+        in this method.
         """
 
     @abstractmethod

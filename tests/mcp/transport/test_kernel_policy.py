@@ -35,6 +35,7 @@ class _Reporter:
         Returns
         -------
         None
+            Initialize ``reported`` on the instance.
         """
         self.reported = []
 
@@ -43,8 +44,8 @@ class _Reporter:
 
         Returns
         -------
-        object
-            Return the result produced by ``getExceptionHandler``.
+        _Reporter
+            The reporter itself, acting as the application's exception handler.
         """
         return self
 
@@ -54,15 +55,16 @@ class _Reporter:
         Parameters
         ----------
         _handler : object
-            Value supplied for ``_handler``.
+            Failure handler supplied by the application.
         method : object
-            Value supplied for ``method``.
+            Handler method checked against the reporting hook.
         **arguments : object
-            Value supplied for ``arguments``.
+            Failure details forwarded to the reporting hook.
 
         Returns
         -------
-        None
+        FailureHandling
+            A deferred logging plan that records the exception without rendering HTML.
         """
         if method != "handleFailure":
             message = "The HTML exception presenter must not run"
@@ -74,6 +76,7 @@ class _Reporter:
             Returns
             -------
             None
+                Record the result in ``self.reported``.
             """
             self.reported.append(arguments["exception"])
 
@@ -91,6 +94,7 @@ class _Policy(McpHttpPolicy):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         super().__init__(
             _Reporter(),
@@ -110,7 +114,7 @@ class _Controller:
         Returns
         -------
         McpProtocolResponse
-            Return the result produced by ``handle``.
+            A complete JSON-RPC success response with the protocol media type.
         """
         return McpProtocolResponse(
             content=b'{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete"}}',
@@ -129,7 +133,7 @@ class _OrdinaryController:
         Returns
         -------
         HTMLResponse
-            Return the result produced by ``handle``.
+            An ordinary HTML page used to check isolation of MCP policy.
         """
         return HTMLResponse(content="<p>ordinary</p>")
 
@@ -145,13 +149,14 @@ class _AuthMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : object
-            Value supplied for ``_request``.
+            Request rejected by the authentication middleware.
         _call_next : object
-            Value supplied for ``_call_next``.
+            Downstream handler skipped on authentication failure.
 
         Returns
         -------
         None
+            Raise ``AuthenticationException`` instead of returning a value.
         """
         message = "private credential details"
         raise AuthenticationException(message)
@@ -168,14 +173,14 @@ class _RedirectMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : object
-            Value supplied for ``_request``.
+            Request redirected to the login page.
         _call_next : object
-            Value supplied for ``_call_next``.
+            Downstream handler skipped by the redirect.
 
         Returns
         -------
         RedirectResponse
-            Return the result produced by ``handle``.
+            A login redirect for the protocol policy to handle.
         """
         return RedirectResponse("/login")
 
@@ -191,14 +196,14 @@ class _LimitMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : object
-            Value supplied for ``_request``.
+            Request rejected by the rate limiter.
         _call_next : object
-            Value supplied for ``_call_next``.
+            Downstream handler skipped when the quota is exhausted.
 
         Returns
         -------
         HTMLResponse
-            Return the result produced by ``handle``.
+            An HTML 429 response carrying the retry delay and private body text.
         """
         return HTMLResponse(
             content="<p>private implementation details</p>",
@@ -218,6 +223,7 @@ class _Protocol:
         Returns
         -------
         None
+            Initialize ``result`` on the instance.
         """
         self.result = None
 
@@ -227,15 +233,16 @@ class _Protocol:
         Parameters
         ----------
         status : object
-            Value supplied for ``status``.
+            HTTP status reported by the RSGI adapter.
         headers : object
-            Value supplied for ``headers``.
+            Response header pairs received from the adapter.
         body : object
-            Value supplied for ``body``.
+            Complete encoded response body.
 
         Returns
         -------
         None
+            Update ``result`` on the test double.
         """
         self.result = status, dict(headers), body
 
@@ -248,13 +255,14 @@ class _Protocol:
         Parameters
         ----------
         status : object
-            Value supplied for ``status``.
+            Status of the bodyless response.
         headers : object
-            Value supplied for ``headers``.
+            Headers preserved on the empty response.
 
         Returns
         -------
         None
+            Retain the call for later assertions.
         """
         self.responseBytes(status, headers, b"")
 
@@ -271,14 +279,14 @@ class TestKernelPolicy(TestCase):
         Parameters
         ----------
         middleware : object
-            Value supplied for ``middleware``.
+            Optional middleware attached to the MCP route.
         **options : object
-            Value supplied for ``options``.
+            Additional settings passed to the kernel bootstrap.
 
         Returns
         -------
-        object
-            Return the result produced by ``kernel``.
+        tuple[KernelHTTP, _StubApp, _StubCatch]
+            The booted HTTP kernel, application double and exception observer.
         """
         route = FluentRoute("POST", "/mcp", [_Controller, "handle"])._kind("api")
         if middleware is not None:
@@ -300,20 +308,20 @@ class TestKernelPolicy(TestCase):
         Parameters
         ----------
         kernel : object
-            Value supplied for ``kernel``.
+            HTTP kernel receiving the test request.
         interface : object
-            Value supplied for ``interface``.
+            Transport interface selected for dispatch.
         path : object
-            Value supplied for ``path``.
+            URL path matched by the router.
         method : object
-            Value supplied for ``method``.
+            HTTP verb sent to the endpoint.
         extra : object
-            Value supplied for ``extra``.
+            Additional request headers appended to the browser defaults.
 
         Returns
         -------
-        object
-            Return the result produced by ``request``.
+        tuple[int, dict[str, str], bytes]
+            HTTP status, decoded headers and response body for the selected transport.
         """
         headers = [("host", "orionis.test"), ("accept", "text/html"), *extra]
         if interface == "rsgi":
@@ -333,11 +341,12 @@ class TestKernelPolicy(TestCase):
             Parameters
             ----------
             message : object
-                Value supplied for ``message``.
+                Outgoing ASGI frame recorded for response assertions.
 
             Returns
             -------
             None
+                Record the result in ``sent``.
             """
             sent.append(message)
 
@@ -362,14 +371,14 @@ class TestKernelPolicy(TestCase):
         Parameters
         ----------
         result : object
-            Value supplied for ``result``.
+            Captured status, headers and body.
         status : object
-            Value supplied for ``status``.
+            HTTP status expected for the protocol failure.
 
         Returns
         -------
-        object
-            Return the result produced by ``assertProtocolError``.
+        dict[str, str]
+            The validated response headers for additional policy checks.
         """
         actual, headers, body = result
         self.assertEqual(actual, status)
@@ -387,6 +396,7 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         kernel, app, _ = await self.kernel(maintenance=True)
         for interface in ("asgi", "rsgi"):
@@ -406,6 +416,7 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         kernel, _, catch = await self.kernel()
         for interface in ("asgi", "rsgi"):
@@ -432,6 +443,7 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         kernel, _, catch = await self.kernel(_AuthMiddleware, debug=True)
         for interface in ("asgi", "rsgi"):
@@ -450,6 +462,7 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for interface in ("asgi", "rsgi"):
             kernel, _, _ = await self.kernel(_RedirectMiddleware)
@@ -474,6 +487,7 @@ class TestKernelPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         kernel, _, _ = await self.kernel()
         for interface in ("asgi", "rsgi"):

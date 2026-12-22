@@ -1,4 +1,4 @@
-"""Native, stateless MCP server support for Orionis."""
+"""Expose stateless MCP server support for Orionis."""
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export

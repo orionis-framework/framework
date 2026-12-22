@@ -24,6 +24,7 @@ class _DateTimeTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self.enterContext(patch.object(DateTime, "_timezone", _DEFAULT_TZ))

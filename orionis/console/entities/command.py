@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 class CommandInfo(TypedDict):
-    """Metadata returned by the command reactor."""
+    """Describe a command registered with the reactor."""
 
     signature: str
     """CLI name used to invoke this command."""

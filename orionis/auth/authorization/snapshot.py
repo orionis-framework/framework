@@ -19,8 +19,10 @@ class AuthorizationSnapshot(IAuthorizationSnapshot):
     A credential without abilities (``None``) never narrows the identity,
     and abilities alone can never grant a permission the identity lacks.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Instances are fully immutable once built, so they can be shared by
     every coroutine handling the same request without synchronisation.
     """

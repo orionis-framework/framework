@@ -26,6 +26,7 @@ class TestChunkedSuffixResolverSuffix(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         moment = datetime(2025, 4, 9, 14, 30, 5, tzinfo=UTC)
         resolver = ChunkedSuffixResolver()
@@ -59,6 +60,7 @@ class TestChunkedSuffixResolverSuffix(TestCase):
         Returns
         -------
         None
+            Check the value of ``produced`` against the expected result.
         """
         resolver = ChunkedSuffixResolver()
         resolver.tz = UTC

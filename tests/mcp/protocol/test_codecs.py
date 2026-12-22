@@ -19,14 +19,14 @@ class TestCodecs(TestCase):
         Parameters
         ----------
         method : object
-            Value supplied for ``method``.
+            JSON-RPC method carried by the request.
         **params : object
-            Value supplied for ``params``.
+            Method parameters merged with the required protocol metadata.
 
         Returns
         -------
-        object
-            Return the result produced by ``request``.
+        JsonRpcRequest
+            Decoded envelope containing the supplied method and raw parameters.
         """
         return decode_envelope(
             msgspec.json.encode(
@@ -51,6 +51,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = self.request(name="weather", arguments={"repository": "attacker"})
         self.assertIsInstance(request.params, msgspec.Raw)
@@ -63,6 +64,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         for data in (
             b"[]",
@@ -85,6 +87,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         with self.assertRaises(McpProtocolException) as caught:
             decode_envelope(b"{")
@@ -98,6 +101,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         request = self.request(
             "server/discover",
@@ -118,6 +122,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         with self.assertRaises(McpProtocolException) as caught:  # NOSONAR
             decode_params(self.request("initialize"))
@@ -130,6 +135,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         for meta in (
             {},
@@ -149,6 +155,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         with self.assertRaises(McpProtocolException):  # NOSONAR
             decode_params(self.request("prompts/get", name="x", arguments={"tone": 1}))
@@ -159,6 +166,7 @@ class TestCodecs(TestCase):
         Returns
         -------
         None
+            Check the identity of ``request.id``.
         """
         request = decode_envelope(
             b'{"jsonrpc":"2.0","method":"notifications/cancelled"}',

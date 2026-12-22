@@ -1,6 +1,6 @@
 # Resolve collection annotations and forward arbitrary JSON encoder options.
 # ruff: noqa: ANN401, TC001
-"""Length-aware page of query results."""
+"""Describe one page of query results and the total result count."""
 
 import json
 from typing import Any
@@ -9,7 +9,7 @@ from orionis.support.types.collection import Collection
 
 class Paginator[TItem = Any]:
     """
-    Length-aware page of query results.
+    Describe one page of query results and the total result count.
 
     Wraps a :class:`orionis.support.types.Collection` of items
     with the metadata required to render page controls: total row count, current

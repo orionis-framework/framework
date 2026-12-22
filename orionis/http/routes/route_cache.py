@@ -161,7 +161,13 @@ class RouteCache(IRouteCache):
 
     @staticmethod
     def __pageArguments(route_data: dict) -> dict:
-        """Restore the extra constructor argument that identifies a page route.
+        """
+        Restore the extra constructor argument that identifies a page route.
+
+        Parameters
+        ----------
+        route_data : dict
+            Cached fields of the compiled route.
 
         Returns
         -------

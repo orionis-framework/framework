@@ -29,6 +29,7 @@ class _StubApp:
         Returns
         -------
         None
+            Initialize ``singletons`` on the instance.
         """
         self.singletons: list[tuple[object, object, str | None]] = []
 
@@ -53,6 +54,7 @@ class _StubApp:
         Returns
         -------
         None
+            Record the result in ``self.singletons``.
         """
         self.singletons.append((abstract, concrete, alias))
 
@@ -69,6 +71,7 @@ class _StubReactorFacade:
         Returns
         -------
         None
+            Initialize ``pinned`` on the instance.
         """
         self.pinned = 0
 
@@ -79,6 +82,7 @@ class _StubReactorFacade:
         Returns
         -------
         None
+            Update ``pinned`` on the test double.
         """
         self.pinned += 1
 
@@ -195,6 +199,7 @@ class TestReactorProviderBoot(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self._original_facade = provider_module.ReactorFacade
         self._facade = _StubReactorFacade()
@@ -209,6 +214,7 @@ class TestReactorProviderBoot(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         provider_module.ReactorFacade = self._original_facade
 

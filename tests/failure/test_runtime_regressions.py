@@ -31,6 +31,7 @@ class _FalsyCause(Exception):
         Returns
         -------
         bool
+            False so the exception behaves as a falsy object.
         """
         return False
 
@@ -41,9 +42,15 @@ class _UnbooleanableCause(Exception):
     def __bool__(self) -> bool:
         """Fail if runtime bookkeeping evaluates exception truthiness.
 
+        Returns
+        -------
+        bool
+            Truth value that the failure runtime must never request.
+
         Raises
         ------
         AssertionError
+            If the runtime evaluates the exception as a Boolean.
         """
         message = "Exception truthiness must not be evaluated."
         raise AssertionError(message)
@@ -67,6 +74,7 @@ class _ClosingAwaitable:
         Returns
         -------
         None
+            Initialize ``error`` on the instance.
         """
         self.error = error
 
@@ -76,15 +84,22 @@ class _ClosingAwaitable:
         Returns
         -------
         Iterator[object]
+            An empty iterator that completes the await immediately.
         """
         return iter(())
 
     def close(self) -> None:
         """Raise the stored error during abandoned-work cleanup.
 
+        Returns
+        -------
+        None
+            Propagate the exception to the caller.
+
         Raises
         ------
         BaseException
+            When closing work abandoned by its original owner.
         """
         raise self.error
 
@@ -98,6 +113,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         _, runtime, _ = activate_runtime()
         loop = asyncio.get_running_loop()
@@ -110,6 +126,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             int
+                The integer 7 if the coroutine body actually runs.
             """
             entered.append(True)
             return 7
@@ -141,6 +158,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
@@ -154,6 +172,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``rejected``.
             """
             try:
                 started.set()
@@ -191,6 +210,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
@@ -204,6 +224,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             try:
                 started.set()
@@ -245,6 +266,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         standalone = FailureRuntime(app, handler)
@@ -284,6 +306,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for kind in (_FalsyCause, _UnbooleanableCause):
             with self.subTest(kind=kind.__name__):
@@ -306,6 +329,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _, runtime, handler = activate_runtime()
         ready = asyncio.Event()
@@ -316,6 +340,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             await ready.wait()
             await capture(ValueError("late"), runtime=runtime)
@@ -343,6 +368,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _, runtime, _ = activate_runtime()
         started = asyncio.Event()
@@ -354,6 +380,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Resume after the wait completes.
             """
             await asyncio.Event().wait()
 
@@ -363,6 +390,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``children``.
             """
             try:
                 started.set()
@@ -389,6 +417,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         _, runtime, handler = activate_runtime()
         loop = asyncio.get_running_loop()
@@ -408,6 +437,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``loop_errors``.
             """
             loop_errors.append(context)
 
@@ -433,6 +463,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _, runtime, handler = activate_runtime()
         error = ValueError("original")
@@ -452,6 +483,7 @@ class TestRuntimeRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for function in (capture, capture_nowait, capture_result, reporting_from):
             with self.subTest(function=function.__name__):

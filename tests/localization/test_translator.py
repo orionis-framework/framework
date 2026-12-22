@@ -34,6 +34,7 @@ class _MissingRecorder:
         Parameters
         ----------
         line : str | None
+            Translation text to return, or None for a missing line.
 
         Returns
         -------
@@ -76,6 +77,7 @@ class _TranslatorFixture(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self._root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -99,6 +101,7 @@ class _TranslatorFixture(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         (self._root / name).write_text(payload, encoding="utf-8")
 

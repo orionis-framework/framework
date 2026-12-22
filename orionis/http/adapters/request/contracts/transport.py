@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401
 # Keep the existing boundary behavior and deliberately shaped fixtures.
-"""Read/write abstraction over a protocol scope (ASGI or RSGI)."""
+"""Read and update an ASGI or RSGI protocol scope."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class TransportAdapter(ABC):
     """
-    Read/write abstraction over a protocol scope (ASGI or RSGI).
+    Read and update an ASGI or RSGI protocol scope.
 
     Decouples middleware logic from the underlying transport protocol,
     allowing all middlewares to operate against a single unified

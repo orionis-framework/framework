@@ -20,6 +20,7 @@ class TestRulesImportPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         inspected = set()
         for name in rules.__all__:

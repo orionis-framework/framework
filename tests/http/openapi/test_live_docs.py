@@ -43,7 +43,18 @@ OPENAPI_LICENSE_IDENTIFIER="MIT"
 
 
 def write_config(root: Path) -> None:
-    """Install the stock templates for discovery in isolated HTTP workers."""
+    """Install the stock templates for discovery in isolated HTTP workers.
+
+    Parameters
+    ----------
+    root : Path
+        Temporary application directory for the worker.
+
+    Returns
+    -------
+    None
+        Write the configuration templates and environment overrides.
+    """
     folder = root / "config"
     folder.mkdir()
     (folder / "__init__.py").touch()
@@ -189,7 +200,22 @@ class TestLiveDocs(TestCase):
     """Check worker startup, cache restoration and audience isolation."""
 
     def _worker(self, root: Path, env: dict, boot: str) -> None:
-        """Issue real ASGI requests from an independent process."""
+        """Issue real ASGI requests from an independent process.
+
+        Parameters
+        ----------
+        root : Path
+            Temporary project shared by the workers.
+        env : dict
+            Environment variables passed to the child process.
+        boot : str
+            Startup mode identifying the worker's output files.
+
+        Returns
+        -------
+        None
+            Check the worker status and ensure the example action stayed idle.
+        """
         framework = Path(__file__).resolve().parents[3]
         environment = {
             key: value for key, value in os.environ.items()
@@ -204,7 +230,13 @@ class TestLiveDocs(TestCase):
         self.assertFalse((root / "invoked").exists())
 
     def testDocsRequireExplicitRegistration(self) -> None:
-        """Keep health available without registering documentation by default."""
+        """Keep health available without registering documentation by default.
+
+        Returns
+        -------
+        None
+            Check that health responds while both documentation paths are absent.
+        """
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "live_routes.py").write_text(_ROUTES, encoding="utf-8")
@@ -212,7 +244,13 @@ class TestLiveDocs(TestCase):
             self._worker(root, {}, "disabled")
 
     def testProgrammaticMetadataAndApplicationIdentity(self) -> None:
-        """Apply typed settings without a project template and restore on warm boot."""
+        """Apply typed settings without a project template and restore on warm boot.
+
+        Returns
+        -------
+        None
+            Compare the cold and cached documents with the bootstrap settings.
+        """
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "programmatic").touch()
@@ -274,7 +312,13 @@ class TestLiveDocs(TestCase):
                         self.assertEqual(document, cold)
 
     def testOpenAPI31MetadataFromConfigAndCache(self) -> None:
-        """Load a complete 3.1.0 Info Object in cold and warm workers."""
+        """Load a complete 3.1.0 Info Object in cold and warm workers.
+
+        Returns
+        -------
+        None
+            Verify the specification revision and all nested metadata fields.
+        """
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_config(root)
@@ -309,7 +353,13 @@ class TestLiveDocs(TestCase):
                 })
 
     def testSwaggerBrowser(self) -> None:
-        """Verify Swagger UI loads the served contract and submits a local request."""
+        """Verify Swagger UI loads the served contract and submits a local request.
+
+        Returns
+        -------
+        None
+            Check the browser's schema fetch and local API response.
+        """
         if not os.environ.get("ORIONIS_PLAYWRIGHT_CORE"):
             self.skipTest("Set ORIONIS_PLAYWRIGHT_CORE to run Chromium.")
         node = shutil.which("node")

@@ -283,7 +283,7 @@ class MultipartStreamParser(IMultipartStreamParser):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Remove the consumed prefix and shift or reset the padding offsets.
         """
         if not length:
             return
@@ -373,7 +373,7 @@ class MultipartStreamParser(IMultipartStreamParser):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Append the accepted bytes and update part size and memory usage.
         """
         size = self.current_part_size + length
         if size > self.max_part_size:

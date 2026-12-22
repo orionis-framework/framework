@@ -30,7 +30,13 @@ class VisitError(ValueError):
 
 
 def validate_visit(request: Request) -> None:
-    """Validate singleton headers once, including on control-only actions.
+    """
+    Validate singleton headers once, including on control-only actions.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
 
     Returns
     -------
@@ -54,7 +60,13 @@ def validate_visit(request: Request) -> None:
 
 
 def validate_bag(bag: str) -> None:
-    """Require a bounded, safe form name for both application and visit errors.
+    """
+    Require a bounded, safe form name for both application and visit errors.
+
+    Parameters
+    ----------
+    bag : str
+        Name of the form error bag.
 
     Returns
     -------
@@ -67,7 +79,13 @@ def validate_bag(bag: str) -> None:
 
 
 def clean_url(request: Request) -> tuple[str, str | None]:
-    """Extract a private correlation key and return an unambiguous public URL.
+    """
+    Extract a private correlation key and return an unambiguous public URL.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
 
     Returns
     -------
@@ -98,7 +116,13 @@ def clean_url(request: Request) -> tuple[str, str | None]:
 
 
 def local_target(value: str) -> str:
-    """Require a same-site absolute path, including after URL decoding.
+    """
+    Require a same-site absolute path, including after URL decoding.
+
+    Parameters
+    ----------
+    value : str
+        Proposed path, including any query string or fragment.
 
     Returns
     -------
@@ -123,7 +147,15 @@ def local_target(value: str) -> str:
 
 
 def transfer_url(target: str, nonce: str) -> str:
-    """Append the opaque transfer key before any fragment.
+    """
+    Append the opaque transfer key before any fragment.
+
+    Parameters
+    ----------
+    target : str
+        Local redirect destination.
+    nonce : str
+        Opaque key for a single-use session transfer.
 
     Returns
     -------
@@ -136,7 +168,15 @@ def transfer_url(target: str, nonce: str) -> str:
 
 
 def finish(response: Response, *, form: bool = False) -> Response:
-    """Protect every representation without erasing existing Vary tokens.
+    """
+    Protect every representation without erasing existing Vary tokens.
+
+    Parameters
+    ----------
+    response : Response
+        HTTP response produced for the current visit.
+    form : bool, optional
+        Whether the route accepts a validation-only form request.
 
     Returns
     -------

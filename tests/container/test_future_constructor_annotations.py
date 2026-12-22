@@ -63,6 +63,7 @@ class _NeedsTwoDependencies:
         Returns
         -------
         None
+            Initialize ``first`` and ``second`` on the instance.
         """
         self.first = first
         self.second = second
@@ -88,6 +89,7 @@ class _NeedsKnownAndUnknown:
         Returns
         -------
         None
+            Initialize ``first`` and ``second`` on the instance.
         """
         self.first = first
         self.second = second
@@ -140,6 +142,7 @@ class TestFutureConstructorAnnotations(TestCase):
         Returns
         -------
         None
+            Prepare ``container`` for the test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -243,6 +246,7 @@ class TestFutureConstructorAnnotations(TestCase):
                 Returns
                 -------
                 None
+                    Initialize ``known`` and ``self_ref`` on the instance.
                 """
                 self.known = known
                 self.self_ref = self_ref

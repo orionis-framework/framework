@@ -102,6 +102,7 @@ class _ReadableMarker:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.path = path
         self.error = False

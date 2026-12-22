@@ -737,6 +737,7 @@ class TestGlobalAuth(TestCase):
         Returns
         -------
         None
+            Check the value of ``rendered`` against the expected result.
         """
         self._environment.loader = DictLoader({
             "layout.html": (

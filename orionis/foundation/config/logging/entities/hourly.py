@@ -69,11 +69,6 @@ class Hourly(BaseEntity):
         """
         Validate attributes after dataclass initialization.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.logging.Hourly
-            The instance of the Hourly class.
-
         Returns
         -------
         None

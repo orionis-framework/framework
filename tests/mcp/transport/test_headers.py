@@ -21,14 +21,14 @@ class TestHeaders(TestCase):
         Parameters
         ----------
         method : object
-            Value supplied for ``method``.
+            JSON-RPC method compared with the HTTP headers.
         **params : object
-            Value supplied for ``params``.
+            Method parameters combined with the required request metadata.
 
         Returns
         -------
-        object
-            Return the result produced by ``request``.
+        JsonRpcRequest
+            Decoded envelope used to compare method metadata with HTTP headers.
         """
         return decode_envelope(
             msgspec.json.encode(
@@ -53,16 +53,16 @@ class TestHeaders(TestCase):
         Parameters
         ----------
         method : object
-            Value supplied for ``method``.
+            Method advertised in the MCP method header.
         name : object
-            Value supplied for ``name``.
+            Optional tool or prompt name sent in the name header.
         extra : object
-            Value supplied for ``extra``.
+            Additional header pairs retained in their original order.
 
         Returns
         -------
         Headers
-            Return the result produced by ``headers``.
+            Protocol headers preserving the order and duplication of supplied pairs.
         """
         return Headers(
             [
@@ -79,12 +79,12 @@ class TestHeaders(TestCase):
         Parameters
         ----------
         value : object
-            Value supplied for ``value``.
+            Unicode text to encode in the Base64 header representation.
 
         Returns
         -------
-        object
-            Return the result produced by ``encoded``.
+        str
+            The UTF-8 value encoded in the protocol's Base64 header format.
         """
         return "=?base64?" + base64.b64encode(value.encode()).decode() + "?="
 
@@ -94,15 +94,16 @@ class TestHeaders(TestCase):
         Parameters
         ----------
         headers : object
-            Value supplied for ``headers``.
+            HTTP headers expected to conflict with the request.
         request : object
-            Value supplied for ``request``.
+            Decoded JSON-RPC envelope used for comparison.
         bindings : object
-            Value supplied for ``bindings``.
+            Mappings from request arguments to mirrored HTTP headers.
 
         Returns
         -------
         None
+            No return value.
         """
         with self.assertRaises(McpProtocolException) as caught:
             validate_headers(headers, request, bindings=bindings)
@@ -117,6 +118,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         for method, params, name in (
             ("tools/call", {"name": "weather"}, "weather"),
@@ -143,6 +145,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = self.request(name="weather")
         pairs = list(self.headers())
@@ -162,6 +165,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = self.request(name="weather")
         validate_headers(
@@ -177,6 +181,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = decode_envelope(b'{"jsonrpc":"2.0","id":1,"method":"initialize"}')
         self.assertMismatch(Headers([]), request)
@@ -187,6 +192,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         for params in ({}, {"_meta": {}}, {"_meta": {PROTOCOL_VERSION: None}}):
             request = decode_envelope(
@@ -209,6 +215,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpProtocolException``.
         """
         request = self.request(
             "server/discover",
@@ -236,6 +243,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("Café 世界", " padded ", "line1\nline2", "=?base64?literal?="):
             request = self.request(name=name)
@@ -248,6 +256,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = self.request(name="weather")
         for value in (
@@ -267,6 +276,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         schema = {
             "type": "object",
@@ -306,6 +316,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         annotated = {"type": "string", "x-mcp-header": "Region"}
         for schema in (
@@ -330,6 +341,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for name in ("", "two words", "name:colon", "line\r\n", 1):
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -362,6 +374,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         bindings = compile_header_bindings(
             {
@@ -400,6 +413,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             ("string", "Hello 世界", self.encoded("Hello 世界")),
@@ -433,6 +447,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             ("boolean", 1, "true"),
@@ -471,6 +486,7 @@ class TestHeaders(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         notification = decode_envelope(
             b'{"jsonrpc":"2.0","method":"notifications/cancelled"}',

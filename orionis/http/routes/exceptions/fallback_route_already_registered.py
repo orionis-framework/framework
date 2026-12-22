@@ -1,7 +1,7 @@
-"""Raised when a second fallback route is registered."""
+"""Report an attempt to register a second fallback route."""
 
 from __future__ import annotations
 
 
 class FallbackRouteAlreadyRegisteredException(Exception):
-    """Raised when a second fallback route is registered."""
+    """Report an attempt to register a second fallback route."""

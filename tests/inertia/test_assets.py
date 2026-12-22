@@ -13,7 +13,13 @@ class TestAssets(TestCase):
     """Check output order, release selection and asset containment."""
 
     def setUp(self) -> None:
-        """Build the smallest real Vite output tree with a shared chunk."""
+        """Build the smallest real Vite output tree with a shared chunk.
+
+        Returns
+        -------
+        None
+            Create the manifest, entry and shared resources in temporary storage.
+        """
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
@@ -40,7 +46,13 @@ class TestAssets(TestCase):
         self.manifest.write_text(json.dumps(self.output), encoding="utf-8")
 
     def testStaticCycleAndDynamicIsolation(self) -> None:
-        """Check deduplication, deterministic version and excluded lazy chunks."""
+        """Check deduplication, deterministic version and excluded lazy chunks.
+
+        Returns
+        -------
+        None
+            Compare the selected assets and versions across repeated reads.
+        """
         assets = load_assets(self.root)
         self.assertTrue(assets.version)
         self.assertEqual(assets.version, load_assets(self.root).version)
@@ -54,7 +66,13 @@ class TestAssets(TestCase):
         self.assertEqual(load_assets(self.root, version="build-7").version, "build-7")
 
     def testRejectUnsafeOrIncompleteBuild(self) -> None:
-        """Reject invalid manifests and references outside the release."""
+        """Reject invalid manifests and references outside the release.
+
+        Returns
+        -------
+        None
+            Check that missing or unsafe files invalidate the release.
+        """
         with self.assertRaises(ValueError):
             load_assets(self.root, entry="missing.js")
         for bad in (
@@ -77,7 +95,13 @@ class TestAssets(TestCase):
             load_assets(self.root)
 
     def testDevRequiresLoopbackAndDebug(self) -> None:
-        """Admit only explicit local development with origin and port."""
+        """Admit only explicit local development with origin and port.
+
+        Returns
+        -------
+        None
+            Check the allowed origin and reject disabled or remote development.
+        """
         local = "http://127.0.0.1:5173"
         with self.assertRaises(ValueError):
             load_assets(self.root, dev_origin=local)

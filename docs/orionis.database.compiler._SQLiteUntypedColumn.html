@@ -549,7 +549,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_SQLiteUntypedColumn</span>(NullType): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L123" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.compiler._SQLiteUntypedColumn">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_SQLiteUntypedColumn</span>(NullType): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L123" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.compiler._SQLiteUntypedColumn">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -591,7 +591,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">_dialect: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[<wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>], <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L126">
 
       (source)
     </a>
@@ -603,7 +603,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Use the same wire format as SQLite's typed date and time bindings.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code></td><td class="fieldArgDesc">A parameter converter for the current SQLite dialect.</td></tr></table></div>
+    <div><p>Use the same wire format as SQLite's typed date and time bindings.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">SQLAlchemy dialect supplied by the driver.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code></td><td class="fieldArgDesc">A parameter converter for the current SQLite dialect.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -618,7 +618,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_comparisonType</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">op: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code>TypeEngine</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L146">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L165">
 
       (source)
     </a>
@@ -630,7 +630,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Compare Python temporal parameters using their local representation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.types.TypeEngine</tt></code></td><td class="fieldArgDesc">Type that binds the compared value.</td></tr></table></div>
+    <div><p>Compare Python temporal parameters using their local representation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">op:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">SQLAlchemy operator for the comparison.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">Python operand on the other side of the comparison.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.types.TypeEngine</tt></code></td><td class="fieldArgDesc">Type that binds the compared value.</td></tr></table></div>
   </div>
 </div>
         </div>
@@ -643,7 +643,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

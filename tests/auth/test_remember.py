@@ -49,11 +49,14 @@ def request(cookie: str | None = None, *, scheme: str = "https") -> SimpleNamesp
     Parameters
     ----------
     cookie : str | None
+        Remembered login cookie supplied by the browser.
     scheme : str
+        URL scheme used for the request.
 
     Returns
     -------
     SimpleNamespace
+        A fresh session request with the supplied scheme and optional login cookie.
     """
     return SimpleNamespace(
         scheme=scheme,
@@ -68,10 +71,12 @@ def queued_cookie(incoming: SimpleNamespace) -> str:
     Parameters
     ----------
     incoming : SimpleNamespace
+        Request holding the cookies queued for delivery.
 
     Returns
     -------
     str
+        The value of the remember cookie queued on the request state.
     """
     return incoming.state._auth_remember_cookie["value"]
 
@@ -118,10 +123,12 @@ class TestRememberMe(TestCase):
         Parameters
         ----------
         remember : bool
+            Whether to persist the login across browser sessions.
 
         Returns
         -------
         SimpleNamespace
+            The request carrying the authenticated session after a successful login.
         """
         incoming = request()
         result = await self.guard.attempt(
@@ -205,6 +212,7 @@ class TestRememberMe(TestCase):
             Returns
             -------
             object
+                A response confirming that the session contains the expected user ID.
             """
             self.assertEqual(
                 incoming.state.session.get("_auth_identifier"),

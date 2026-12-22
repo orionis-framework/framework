@@ -42,6 +42,7 @@ class PublicationBoundary:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.failure: str | None = None
         self.name = "safe-unique-name"
@@ -57,10 +58,12 @@ class PublicationBoundary:
         Parameters
         ----------
         _size : int
+            Requested token length in bytes.
 
         Returns
         -------
         str
+            The fixed filename token used to force a storage collision.
         """
         return self.name
 
@@ -73,10 +76,12 @@ class PublicationBoundary:
         Parameters
         ----------
         descriptor : int
+            Open file descriptor whose contents are synchronized.
 
         Returns
         -------
         None
+            Update ``synced`` on the test double.
 
         Raises
         ------
@@ -95,11 +100,14 @@ class PublicationBoundary:
         Parameters
         ----------
         temporary : Path
+            Staged message file inspected before publication.
         final : Path
+            Intended destination of the published message.
 
         Returns
         -------
         None
+            Record the result in ``self.observed``.
 
         Raises
         ------
@@ -130,10 +138,12 @@ class ObservedFileTransport(FileTransport):
         Parameters
         ----------
         path : Path
+            Directory for messages written by the file transport.
 
         Returns
         -------
         None
+            Initialize ``finished`` on the instance.
         """
         super().__init__(path)
         self.finished = threading.Event()
@@ -144,10 +154,12 @@ class ObservedFileTransport(FileTransport):
         Parameters
         ----------
         payload : bytes
+            Serialized message bytes passed to the storage worker.
 
         Returns
         -------
         Path
+            The stored message path after the worker signals completion.
         """
         try:
             return super()._store(payload)
@@ -164,6 +176,7 @@ class TestFileTransport(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -191,6 +204,7 @@ class TestFileTransport(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         self.boundary.release.set()
         file_module.os = self.original_os

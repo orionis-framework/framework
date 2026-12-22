@@ -16,9 +16,6 @@ def _inverse(variables: dict[str, object]) -> staticmethod:
     variables : dict[str, object]
         Values returned by the custom inverse.
 
-    variables : dict[str, object]
-        Value supplied for ``variables``.
-
     Returns
     -------
     staticmethod
@@ -32,9 +29,6 @@ def _inverse(variables: dict[str, object]) -> staticmethod:
         ----------
         _uri : str
             Resource URI supplied to the custom inverse.
-
-        _uri : str
-            Value supplied for ``_uri``.
 
         Returns
         -------

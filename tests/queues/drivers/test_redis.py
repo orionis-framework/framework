@@ -58,8 +58,11 @@ class _RedisTransport:
         Parameters
         ----------
         digest : str
+            Digest identifying the cached Redis script.
         numkeys : int
+            Number of leading arguments that identify Redis keys.
         *values : object
+            Redis keys followed by the script arguments.
 
         Returns
         -------

@@ -6,16 +6,16 @@ Includes ``HashException``, ``HashConfigurationException``,
 
 
 class HashException(Exception):
-    """Base exception for every failure raised by the hashing module."""
+    """Represent hashing failures."""
 
 
 class HashConfigurationException(HashException):
-    """Raised when a hashing driver receives invalid cost parameters."""
+    """Report invalid cost parameters for the hashing driver."""
 
 
 class HashDriverNotSupportedException(HashException):
-    """Raised when the configured hashing driver has no implementation."""
+    """Report an unsupported hashing driver."""
 
 
 class MissingHashDependencyException(HashException):
-    """Raised when the backend package of a hashing driver is missing."""
+    """Report a missing dependency for the hashing driver."""

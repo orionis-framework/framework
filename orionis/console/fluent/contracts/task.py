@@ -1208,7 +1208,7 @@ class ITask(ABC):
         Parameters
         ----------
         hours : int
-            Value supplied for ``hours``.
+            Number of hours between consecutive runs.
 
         Returns
         -------
@@ -1780,7 +1780,7 @@ class ITask(ABC):
         Parameters
         ----------
         days : int
-            Value supplied for ``days``.
+            Number of days between consecutive runs.
 
         Returns
         -------
@@ -2095,11 +2095,11 @@ class ITask(ABC):
         Parameters
         ----------
         hour : int
-            Value supplied for ``hour``.
+            Hour of the Monday run on a 24-hour clock.
         minute : int
-            Value supplied for ``minute``.
+            Minute of the hour at which the Monday run starts.
         second : int
-            Value supplied for ``second``.
+            Second of the minute at which the Monday run starts.
 
         Returns
         -------

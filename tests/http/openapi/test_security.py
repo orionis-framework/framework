@@ -77,12 +77,24 @@ class TestOpenAPISecurity(TestCase):
     """Exercise bearer authentication and authorization without external storage."""
 
     def testBearerRequirementsCannotShareOneHeader(self) -> None:
-        """Reject simultaneous token and JWT schemes even when JWT is enabled."""
+        """Reject simultaneous token and JWT schemes even when JWT is enabled.
+
+        Returns
+        -------
+        None
+            Verify rejection of the conflicting bearer requirements.
+        """
         route = api("GET", "/account").document(security=({"token": (), "jwt": ()},))
         self.assertTrue(contract(route, jwt=True).has_errors)
 
     def testNativeRolesAndPoliciesUseBearerErrors(self) -> None:
-        """Describe denied bearer requests without publishing internal rules."""
+        """Describe denied bearer requests without publishing internal rules.
+
+        Returns
+        -------
+        None
+            Check the documented authentication and authorization responses.
+        """
         for check in (_CanCreatePosts, _MustBeAdmin):
             result = contract(
                 api("GET", "/report").authGuard("jwt").middleware(check), jwt=True,
@@ -93,7 +105,13 @@ class TestOpenAPISecurity(TestCase):
             self.assertEqual(set(operation["responses"]), {"200", "401", "403"})
 
     def testRespectDeclaredErrorsAndCustomPolicies(self) -> None:
-        """Defer to application responses and preserve optional authentication."""
+        """Defer to application responses and preserve optional authentication.
+
+        Returns
+        -------
+        None
+            Verify the declared error schemas and optional access settings.
+        """
         declared = api("GET", "/private").middleware(
             AuthenticateTokenMiddleware,
         ).document(responses={401: ResponseSpec("Missing personal token")})
@@ -118,7 +136,13 @@ class TestOpenAPISecurity(TestCase):
             self.assertEqual(set(paths[path]["get"]["responses"]), {"200"})
 
     async def testBearerSecurityMatchesKernel(self) -> None:
-        """Compare the served contract with real anonymous and restricted requests."""
+        """Compare the served contract with real anonymous and restricted requests.
+
+        Returns
+        -------
+        None
+            Compare the published denial statuses with real HTTP responses.
+        """
         self.addCleanup(ScopedContext.reset, ScopedContext.setCurrentScope(None))
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)

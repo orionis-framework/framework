@@ -105,7 +105,7 @@ def _encode_payload(
 
 @dataclass(frozen=True, slots=True)
 class Progress:
-    """A request-scoped progress update awaiting a client-provided token."""
+    """Represent progress sent only when the request includes a token."""
 
     current: float
     """Amount of work completed so far."""
@@ -165,7 +165,7 @@ class McpResponse:
         value : bytes
             Value to inspect, transform or validate.
         mime_type : str
-            Value supplied for ``mime_type``.
+            Media type that identifies the encoded content.
 
         Returns
         -------
@@ -191,7 +191,7 @@ class McpResponse:
         value : bytes
             Value to inspect, transform or validate.
         mime_type : str
-            Value supplied for ``mime_type``.
+            Media type that identifies the encoded content.
 
         Returns
         -------
@@ -220,7 +220,7 @@ class McpResponse:
         Parameters
         ----------
         uri : str
-            Value supplied for ``uri``.
+            URI identifying the resource in the response.
         value : object
             Native msgspec-compatible data, or already encoded content.
             JSON data is normalized to builtins before strict validation.
@@ -272,15 +272,15 @@ class McpResponse:
         Parameters
         ----------
         uri : str
-            Value supplied for ``uri``.
+            URI identifying the resource in the response.
         name : str
-            Value supplied for ``name``.
+            Resource name exposed to clients.
         title : str | None
-            Value supplied for ``title``.
+            Optional display title for the resource link.
         description : str | None
-            Value supplied for ``description``.
+            Optional explanation of the linked resource.
         mime_type : str | None
-            Value supplied for ``mime_type``.
+            Optional media type of the linked resource.
 
         Returns
         -------
@@ -332,7 +332,7 @@ class McpResponse:
         Parameters
         ----------
         message : str
-            Value supplied for ``message``.
+            Public explanation of the tool failure.
 
         Returns
         -------
@@ -354,11 +354,11 @@ class McpResponse:
         Parameters
         ----------
         current : float
-            Value supplied for ``current``.
+            Amount of work completed so far.
         total : float | None
-            Value supplied for ``total``.
+            Expected total work in the same units as the current value.
         message : str | None
-            Value supplied for ``message``.
+            Optional status text accompanying the progress update.
 
         Returns
         -------
@@ -453,7 +453,7 @@ class McpResponse:
         Parameters
         ----------
         annotations : orionis.mcp.ContentAnnotations
-            Value supplied for ``annotations``.
+            Audience, priority and modification hints for the content.
 
         Returns
         -------

@@ -15,9 +15,9 @@ def _make_argument(name: str = "dep", *, resolved: bool = True) -> Argument:
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
+        Parameter name exposed by the dependency descriptor.
     resolved : bool
-        Value supplied for ``resolved``.
+        Whether reflection resolved the dependency.
 
     Returns
     -------
@@ -44,11 +44,11 @@ def _make_signature(
     Parameters
     ----------
     resolved : dict | None
-        Value supplied for ``resolved``.
+        Arguments with known types.
     unresolved : dict | None
-        Value supplied for ``unresolved``.
+        Arguments that could not be resolved.
     ordered : dict | None
-        Value supplied for ``ordered``.
+        All arguments in their original declaration order.
 
     Returns
     -------

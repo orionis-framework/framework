@@ -1,4 +1,4 @@
-"""A bool datatype, typically ``BOOLEAN`` or ``SMALLINT`` in DDL."""
+"""Store Boolean values, typically as ``BOOLEAN`` or ``SMALLINT``."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Boolean[TValue = bool](ColumnDefinition[TValue]):
-    """A bool datatype, typically ``BOOLEAN`` or ``SMALLINT`` in DDL."""
+    """Store Boolean values, typically as ``BOOLEAN`` or ``SMALLINT``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

@@ -1,6 +1,6 @@
 # Resolve public field annotations without eager circular class imports.
 # ruff: noqa: TC001, TC003
-"""Secondary, type-specific knobs mirroring SQLAlchemy constructor args."""
+"""Configure type-specific SQLAlchemy constructor options."""
 
 from __future__ import annotations
 from collections.abc import Callable
@@ -11,7 +11,7 @@ from orionis.orm.schema import column as column_module
 @dataclass(frozen=True, slots=True)
 class ColumnOptions:
     """
-    Secondary, type-specific knobs mirroring SQLAlchemy constructor args.
+    Configure type-specific SQLAlchemy constructor options.
 
     A single options object keeps :class:`orionis.orm.schema.column.ColumnDefinition`
     constructible

@@ -20,6 +20,7 @@ class _Meta:
         Parameters
         ----------
         primary_key : str
+            Column name reported as the model's primary key.
 
         Returns
         -------
@@ -40,7 +41,9 @@ class _Identity(Authenticatable):
         Parameters
         ----------
         identifier : int
+            Identifier returned by the identity contract.
         stored_hash : object
+            Password hash stored on the identity.
 
         Returns
         -------
@@ -66,7 +69,9 @@ class _CustomKeyIdentity(Authenticatable):
         Parameters
         ----------
         uuid : str
+            Identifier stored under the custom primary key.
         stored_hash : str
+            Password hash stored on the identity.
 
         Returns
         -------

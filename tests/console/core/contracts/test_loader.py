@@ -174,10 +174,12 @@ class TestILoader(TestCase):
                     Parameters
                     ----------
                     signature : object
+                        Command signature requested from the loader.
 
                     Returns
                     -------
                     None
+                        No return value.
                     """
 
                 # Missing other abstract methods
@@ -227,10 +229,12 @@ class TestILoader(TestCase):
                 Parameters
                 ----------
                 signature : str
+                    Command signature requested from the loader.
 
                 Returns
                 -------
                 object
+                    None because this loader stub performs no command lookup.
                 """
 
             async def all(self):
@@ -239,6 +243,7 @@ class TestILoader(TestCase):
                 Returns
                 -------
                 object
+                    An empty command registry.
                 """
                 return {}
 
@@ -248,11 +253,14 @@ class TestILoader(TestCase):
                 Parameters
                 ----------
                 _signature : str
+                    Signature of the fluent command.
                 _handler : object
+                    Callable registered for the command.
 
                 Returns
                 -------
                 object
+                    A fresh mock standing in for the fluent command.
                 """
                 return Mock()
 
@@ -262,6 +270,7 @@ class TestILoader(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         # Should not raise an error

@@ -49,7 +49,7 @@ class JobContext:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Bind the reservation to its driver, connection, and failure callback.
         """
         self._driver = driver
         """Driver owning the reservation."""
@@ -143,7 +143,7 @@ class JobContext:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Allow the transition only while the reservation remains unfinished.
 
         Raises
         ------
@@ -166,7 +166,7 @@ class JobContext:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Mark the context complete once the driver schedules the next attempt.
 
         Raises
         ------
@@ -189,7 +189,7 @@ class JobContext:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Mark the context complete after the driver removes the reservation.
 
         Raises
         ------
@@ -214,7 +214,7 @@ class JobContext:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Retain the recorded exception and mark the context complete.
 
         Raises
         ------

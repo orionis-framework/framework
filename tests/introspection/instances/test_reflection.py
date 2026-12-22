@@ -368,11 +368,6 @@ def _make_moduleless_instance() -> ReflectionInstance:
 def _replacement_method(self: object) -> int:
     """Return a fixed integer used when injecting methods at runtime.
 
-    Parameters
-    ----------
-    self : object
-        Explicit argument named like an instance receiver.
-
     Returns
     -------
     int

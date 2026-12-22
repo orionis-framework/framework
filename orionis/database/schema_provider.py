@@ -1,12 +1,22 @@
-"""Register schema services in the application container."""
+"""Register schema services when an application first requests them."""
 
+from orionis.container.providers.deferrable_provider import DeferrableProvider
 from orionis.container.providers.service_provider import ServiceProvider
-from orionis.database.contracts.schema import ISchema
-from orionis.database.schema.schema import Schema
 
 
-class SchemaProvider(ServiceProvider):
-    """Register schema services in the application container."""
+class SchemaProvider(ServiceProvider, DeferrableProvider):
+    """Defer the schema builder and model imports until schema resolution."""
+
+    @classmethod
+    def provides(cls) -> list[str]:
+        """Identify the schema contract without importing its model types.
+
+        Returns
+        -------
+        list[str]
+            Fully qualified service key resolved by the container.
+        """
+        return ["orionis.database.contracts.schema.ISchema"]
 
     def register(self) -> None:
         """
@@ -21,5 +31,7 @@ class SchemaProvider(ServiceProvider):
         None
             No return value.
         """
-        # Register a transient binding to avoid leaking state between uses
+        from orionis.database.contracts.schema import ISchema  # noqa: PLC0415
+        from orionis.database.schema.schema import Schema  # noqa: PLC0415
+
         self.app.transient(ISchema, Schema)

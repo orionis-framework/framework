@@ -1,6 +1,6 @@
 # ruff: noqa: BLE001
 # Preserve error ownership, cleanup, and non-recursive failure reporting.
-"""Web-layer middleware that enforces Cross-Site Request Forgery protection."""
+"""Protect web requests against cross-site request forgery."""
 
 import secrets
 from typing import TYPE_CHECKING
@@ -43,10 +43,10 @@ _FIELD_CSRF_ALT: str = "csrf_token"
 
 class CSRFTokenMiddleware(BaseMiddleware):
     """
-    Web-layer middleware that enforces Cross-Site Request Forgery protection.
+    Protect web requests against cross-site request forgery.
 
-    Design decisions
-    ----------------
+    Notes
+    -----
     * **Session-bound token** — an existing token is reused while its session
       value is truthy. ``session.regenerate()`` requests an identifier rotation
       and preserves the token along with the other session data.

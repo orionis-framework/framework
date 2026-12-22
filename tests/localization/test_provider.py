@@ -30,6 +30,7 @@ class _StubManager:
         Parameters
         ----------
         shared : object
+            Shared localization service returned by the resolver.
 
         Returns
         -------
@@ -63,6 +64,7 @@ class _StubApp:
         Parameters
         ----------
         manager : object | None
+            Optional manager exposed by the application container.
 
         Returns
         -------
@@ -88,6 +90,7 @@ class _StubApp:
         Returns
         -------
         None
+            Record the result in ``self.singletons``.
         """
         self.singletons.append((abstract, concrete))
 
@@ -105,6 +108,7 @@ class _StubApp:
         Returns
         -------
         None
+            Record the result in ``self.bound``.
         """
         self.bound.append((abstract, instance))
 
@@ -148,6 +152,7 @@ class _StubLangFacade:
         Returns
         -------
         None
+            Update ``pinned`` on the test double.
         """
         self.pinned += 1
 
@@ -245,6 +250,7 @@ class TestLocalizationProviderBoot(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self._facade = _StubLangFacade()

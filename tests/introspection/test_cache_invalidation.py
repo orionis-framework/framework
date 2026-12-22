@@ -27,6 +27,7 @@ class TestCacheInvalidation(TestCase):
         Returns
         -------
         None
+            Prepare ``container`` for the test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -41,6 +42,7 @@ class TestCacheInvalidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for mutation in ("defaults", "signature"):
             with self.subTest(mutation=mutation):
@@ -91,6 +93,7 @@ class TestCacheInvalidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def target(value: _FirstDependency) -> object:

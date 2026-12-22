@@ -39,6 +39,7 @@ class StateJob(BaseJob):
         Returns
         -------
         None
+            Initialize ``user_id`` and ``data`` on the instance.
         """
         self.user_id = user_id
         self.data = data
@@ -107,9 +108,15 @@ class BlockingJob(BaseJob):
     def handle(self) -> None:
         """Reject execution outside the asynchronous job contract.
 
+        Returns
+        -------
+        None
+            Raise ``RuntimeError`` instead of returning a value.
+
         Raises
         ------
         RuntimeError
+            If the serializer invokes the job during the round trip.
         """
         message = "Synchronous jobs are not supported."
         raise RuntimeError(message)

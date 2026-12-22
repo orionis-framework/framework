@@ -24,6 +24,42 @@ from orionis.support.performance.counter import PerformanceCounter
 from orionis.support.types.sentinel import MISSING
 
 
+def _is_internal(signature: str) -> bool:
+    """Identify commands hidden from the public listing.
+
+    Parameters
+    ----------
+    signature : str
+        Registered command name.
+
+    Returns
+    -------
+    bool
+        Whether double underscores enclose the signature.
+    """
+    return signature.startswith("__") and signature.endswith("__")
+
+
+async def _command_labels(reactor: IReactor) -> list[tuple[str, str]]:
+    """Read the built-in listing or honor a custom reactor's command information.
+
+    Parameters
+    ----------
+    reactor : orionis.console.core.contracts.reactor.IReactor
+        Reactor selected by the application's console kernel.
+
+    Returns
+    -------
+    list[tuple[str, str]]
+        Visible signatures and descriptions in display order.
+    """
+    if type(reactor) is Reactor:
+        labels = await reactor._metadataLabels()
+        if labels is not None:
+            return labels
+    return [(cmd["signature"], cmd["description"]) for cmd in await reactor.info()]
+
+
 class Reactor(IReactor):
     """Resolve and execute registered console commands."""
 
@@ -211,6 +247,19 @@ class Reactor(IReactor):
         """
         return await self.__loader.get(signature) is not None
 
+    async def _metadataLabels(self) -> list[tuple[str, str]] | None:
+        """List visible commands directly from the built-in loader's metadata.
+
+        Returns
+        -------
+        list[tuple[str, str]] or None
+            Sorted labels, or None to reuse cached info or a custom loader.
+        """
+        if self.__cache_info is not None or type(self.__loader) is not Loader:
+            return None
+        labels = await self.__loader._commandLabels()
+        return sorted(pair for pair in labels if not _is_internal(pair[0]))
+
     async def info(self) -> list[CommandInfo]:
         """
         Return cached metadata for non-internal commands.
@@ -237,7 +286,7 @@ class Reactor(IReactor):
         # Iterate through all registered commands in the internal registry
         for command in all_commands.values():
             # Skip internal commands (those with double underscores)
-            if command.signature.startswith("__") and command.signature.endswith("__"):
+            if _is_internal(command.signature):
                 continue
 
             # Append command information to the list

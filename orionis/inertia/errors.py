@@ -14,7 +14,15 @@ if TYPE_CHECKING:
 
 
 async def error_page(visit: Visit, response: Response) -> Response:
-    """Replace a failed page with a restricted error component without SSR.
+    """
+    Replace a failed page with a restricted error component without SSR.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    response : Response
+        Failure response whose status and headers should be preserved.
 
     Returns
     -------

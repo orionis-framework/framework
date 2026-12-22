@@ -10,11 +10,6 @@ class IExceptionParser(Protocol):
         """
         Serialize exception details into a dictionary.
 
-        Parameters
-        ----------
-        self : orionis.support.formatter.exceptions.parser.ExceptionParser
-            Instance of ExceptionParser.
-
         Returns
         -------
         dict[str, typing.Any]

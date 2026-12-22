@@ -27,6 +27,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         # Match the driver's canonical paths before installing targeted mocks.
@@ -43,6 +44,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         original = Path.open
         failure = PermissionError("controlled read denial")
@@ -63,6 +65,7 @@ class TestLocalStorageEdges(TestCase):
             Returns
             -------
             object
+                The original file handle for paths outside the denied fixture.
             """
             if path == target:
                 raise failure
@@ -88,6 +91,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         original = Path.stat
         target = self.root / "data"
@@ -108,12 +112,14 @@ class TestLocalStorageEdges(TestCase):
                 *args : object
                     Additional positional arguments accepted by the fixture.
                 selected_error : OSError
+                    Original stat failure to raise for the selected file.
                 **kwargs : object
                     Additional keyword arguments accepted by the fixture.
 
                 Returns
                 -------
                 os.stat_result
+                    The original file metadata for paths outside the failing lookup.
                 """
                 if path == target:
                     raise selected_error
@@ -139,6 +145,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         original = Path.stat
         failure = PermissionError("controlled directory denial")
@@ -159,6 +166,7 @@ class TestLocalStorageEdges(TestCase):
             Returns
             -------
             os.stat_result
+                The original metadata for paths other than the denied directory.
             """
             if path == target:
                 raise failure
@@ -182,6 +190,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         original = Path.stat
         failure = PermissionError("controlled child denial")
@@ -202,6 +211,7 @@ class TestLocalStorageEdges(TestCase):
             Returns
             -------
             os.stat_result
+                The original metadata for every path except the selected child.
             """
             if path == target:
                 raise failure
@@ -220,6 +230,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         original = os.scandir
         failure = PermissionError("controlled scan denial")
@@ -236,6 +247,7 @@ class TestLocalStorageEdges(TestCase):
             Returns
             -------
             Iterator[os.DirEntry[str]]
+                The directory entry iterator for any path outside the denied scan.
             """
             if Path(path) == target:
                 raise failure
@@ -254,6 +266,7 @@ class TestLocalStorageEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         outside = self.parent / "outside"
         outside.mkdir()
@@ -277,6 +290,7 @@ class TestLocalStorageEdges(TestCase):
             Returns
             -------
             Iterator[os.DirEntry[str]]
+                The original directory iterator for scans within the permitted tree.
             """
             selected = Path(path)
             visited.append(selected)

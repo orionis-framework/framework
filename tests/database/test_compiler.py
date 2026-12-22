@@ -67,6 +67,7 @@ def _make_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        A users table with an auto-incrementing ID and a name column.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -104,10 +105,12 @@ class TestSQLCompiler(TestCase):
         Parameters
         ----------
         statement : object
+            Statement to compile for the SQL comparison.
 
         Returns
         -------
         str
+            The compiled SQL statement in lowercase.
         """
         return str(statement.compile()).lower()
 
@@ -607,6 +610,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = create_engine("sqlite://")
         self.addCleanup(engine.dispose)
@@ -661,6 +665,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         sqlserver = sqlalchemy_registry.load("mssql")()
         timestamp = self._compiler._sqlType(StrictTimestamp()).dialect_impl(sqlserver)
@@ -847,6 +852,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         compiler = SQLCompiler(driver="mysql")
         mysql = sqlalchemy_registry.load("mysql")()
@@ -891,6 +897,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         dialect = sqlalchemy_registry.load("oracle")()
         timestamp = self._compiler._sqlType(StrictTimestamp(timezone=True))
@@ -925,6 +932,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         dialect = sqlalchemy_registry.load("oracle")()
         table = TableDefinition(
@@ -959,6 +967,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         dialect = sqlalchemy_registry.load("oracle.oracledb")()
         table = TableDefinition(
@@ -987,6 +996,7 @@ class TestSQLCompiler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         columns = {
             "seen": StrictTimestamp(timezone=True),
@@ -1386,6 +1396,7 @@ def _make_posts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        A posts table with a foreign key referencing the users table.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -1418,10 +1429,12 @@ class TestSQLCompilerJoins(TestCase):
         Parameters
         ----------
         statement : object
+            Statement to compile for the SQL comparison.
 
         Returns
         -------
         str
+            The compiled SQL statement in lowercase.
         """
         return str(statement.compile()).lower()
 

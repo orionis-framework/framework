@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, TC001
-"""Fluent query builder over a plain table name."""
+"""Build a fluent query directly against a table."""
 
 from __future__ import annotations
 from typing import Any, Self
@@ -19,7 +19,7 @@ _DEFAULT_PER_PAGE: int = 15
 
 class RawQueryBuilder(QueryBuilderBase, IRawQueryBuilder):
     """
-    Fluent query builder over a plain table name.
+    Build a fluent query directly against a table.
 
     Unlike :class:`orionis.orm.query.ModelQueryBuilder`, it is
     not bound to a :class:`orionis.orm.Model`: rows are returned as plain

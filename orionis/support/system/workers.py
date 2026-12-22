@@ -66,15 +66,15 @@ class Workers(IWorkers):
         None
             No return value.
 
-        Notes
-        -----
-        Changing the RAM allocation per worker affects every subsequent call
-        to calculate(). The update is reflected immediately.
-
         Raises
         ------
         ValueError
             If the budget is not finite, positive, or at least one byte.
+
+        Notes
+        -----
+        Changing the RAM allocation per worker affects every subsequent call
+        to calculate(). The update is reflected immediately.
         """
         if not math.isfinite(ram_per_worker) or ram_per_worker <= 0:
             raise ValueError(_ERR_INVALID_RAM_PER_WORKER)

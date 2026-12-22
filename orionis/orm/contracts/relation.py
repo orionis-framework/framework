@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC003
 # Declare heterogeneous relation results and runtime-resolvable model types.
-"""Contract for a query builder bound to a parent model instance."""
+"""Define the contract for a query builder bound to a parent model."""
 
 from collections.abc import Sequence
 import orionis.orm as _orm
@@ -14,7 +14,7 @@ class IRelation[TRelated: _orm.Model = Any, TResult = Any](
     IModelQueryBuilder[TRelated],
 ):
     """
-    Contract for a query builder bound to a parent model instance.
+    Define the contract for a query builder bound to a parent model.
 
     Every relationship kind (``hasOne``, ``hasMany``, ``belongsTo``,
     ``belongsToMany``, and future ones such as polymorphic or

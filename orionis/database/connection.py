@@ -80,7 +80,7 @@ def _text_statement(sql: str) -> TextClause:
 
 
 class _TransactionState:
-    """Per-task stack of open transactions bound to one raw connection."""
+    """Track a task's open transactions on one raw connection."""
 
     __slots__ = ("catalog_changed", "connection", "owner", "transactions")
     """Declare the instance attribute slots reserved by this class."""
@@ -1176,11 +1176,11 @@ class Connection(IConnection):
 
         Parameters
         ----------
-        connection
+        connection : AsyncConnection | ThreadedConnection
             Open raw connection used for execution.
         statement : typing.Any
             SQLAlchemy executable, including textual statements.
-        parameters
+        parameters : ``Mapping`` or ``Sequence[Mapping]`` or ``None``
             Named bind parameters or per-row parameter mappings for a batch.
 
         Returns

@@ -144,7 +144,7 @@ class _MiddlewareNext[T]:
 
 class _MiddlewarePipeline[T]:
     """
-    Middleware pipeline with request-local execution state.
+    Run the middleware pipeline with request-local state.
 
     A single instance encapsulates the execution state for one middleware stack
     invocation. Each layer receives a fixed continuation so concurrent
@@ -691,7 +691,7 @@ class KernelHTTP(IKernelHTTP):
             Default response handler for middleware rejections.
 
         under_maintenance : bool
-            Value supplied for ``under_maintenance``.
+            Whether maintenance mode is active when the middleware stack is built.
 
         Returns
         -------
@@ -734,7 +734,7 @@ class KernelHTTP(IKernelHTTP):
             under_maintenance=under_maintenance,
             default_responses=default_responses,
         )
-        """Value supplied for ``under_maintenance``."""
+        """Middleware that serves the maintenance response when enabled."""
         # Record whether rate limiting is active.
         self.__rate_limit_enabled = self.__rate_limit.isEnabled()
         """Record whether rate limiting is active."""
@@ -771,7 +771,7 @@ class KernelHTTP(IKernelHTTP):
             RSGI HTTP protocol version indicator.
 
         policy : orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None
-            Value supplied for ``policy``.
+            Optional endpoint policy that adapts the response before RSGI delivery.
 
         Returns
         -------
@@ -822,7 +822,7 @@ class KernelHTTP(IKernelHTTP):
             ASGI send callable for sending response.
 
         policy : orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None
-            Value supplied for ``policy``.
+            Optional endpoint policy that adapts the response before ASGI delivery.
 
         Returns
         -------
@@ -1203,7 +1203,7 @@ class KernelHTTP(IKernelHTTP):
             pre-routing errors).
 
         policy : orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None
-            Value supplied for ``policy``.
+            Optional endpoint policy for classifying and presenting exceptions.
 
         Returns
         -------
@@ -1414,7 +1414,7 @@ class KernelHTTP(IKernelHTTP):
             Active DI request scope for per-request bindings.
 
         policy : orionis.http.contracts.endpoint_policy.IHttpEndpointPolicy | None
-            Value supplied for ``policy``.
+            Optional endpoint policy used when request processing raises an error.
 
         Returns
         -------

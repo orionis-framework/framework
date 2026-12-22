@@ -19,6 +19,7 @@ class _RecordingHandle:
         Parameters
         ----------
         data : bytes
+            Initial contents of the recording stream.
 
         Returns
         -------
@@ -101,6 +102,7 @@ class _CountingOpener:
         Parameters
         ----------
         handle : _RecordingHandle
+            Handle returned when the storage stream is opened.
 
         Returns
         -------

@@ -411,15 +411,15 @@ class Logger(ILogger):
         Initialize once under the instance lock and retain the selected logger
         even if another thread closes the service after this method returns.
 
-        Raises
-        ------
-        RuntimeError
-            If the logger cannot be initialized.
-
         Returns
         -------
         logging.Logger
             Initialized standard logger selected by this call.
+
+        Raises
+        ------
+        RuntimeError
+            If the logger cannot be initialized.
         """
         # Return when the logger has already been initialized.
         logger = self.__logger

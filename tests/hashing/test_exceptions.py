@@ -61,21 +61,21 @@ class TestHashExceptionHierarchy(TestCase):
         self.assertEqual(len(set(_SPECIALISED_EXCEPTIONS)), 3)
 
     def testCatchingTheBaseCatchesEverySpecialisedFailure(self) -> None:
-        """Catch any specialised failure through the base class.
+        """
+        Catch any specialised failure through the base class.
 
         Validates the behaviour application code relies on when it guards
         a hashing operation.
-
-
-        Raises
-        ------
-        exception
-            Raised by this helper to exercise the failure path.
 
         Returns
         -------
         None
             No return value.
+
+        Raises
+        ------
+        exception
+            Raised by this helper to exercise the failure path.
         """
         error_msg = "failure"
         for exception in _SPECIALISED_EXCEPTIONS:
@@ -100,21 +100,21 @@ class TestHashExceptionInstances(TestCase):
         self.assertEqual(str(HashConfigurationException(error_msg)), error_msg)
 
     def testPreservesTheOriginalCause(self) -> None:
-        """Preserve the exception that triggered the failure.
+        """
+        Preserve the exception that triggered the failure.
 
         Validates that chaining with ``raise ... from`` keeps the original
         traceback reachable for diagnostics.
-
-
-        Raises
-        ------
-        MissingHashDependencyException
-            Raised by this helper to exercise the failure path.
 
         Returns
         -------
         None
             No return value.
+
+        Raises
+        ------
+        MissingHashDependencyException
+            Raised by this helper to exercise the failure path.
         """
         original = ImportError("pwdlib is missing")
         error_msg = "missing backend"

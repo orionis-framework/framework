@@ -35,15 +35,15 @@ class HTTPSecurity(BaseEntity):
         """
         Validate security-related fields.
 
-        Raises
-        ------
-        TypeError
-            If any field has an unexpected type.
-
         Returns
         -------
         None
             Validate security-related fields.
+
+        Raises
+        ------
+        TypeError
+            If any field has an unexpected type.
         """
         super().__post_init__()
         self.__validateAllowedHosts()
@@ -52,15 +52,15 @@ class HTTPSecurity(BaseEntity):
         """
         Validate the ``allowed_hosts`` field.
 
-        Raises
-        ------
-        TypeError
-            If the value is not a list of strings or the literal '*'.
-
         Returns
         -------
         None
             Validate the ``allowed_hosts`` field.
+
+        Raises
+        ------
+        TypeError
+            If the value is not a list of strings or the literal '*'.
         """
         if self.allowed_hosts == "*":
             return

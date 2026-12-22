@@ -43,6 +43,7 @@ class TestBufferedStreams(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for function in (read_chunks, iterate_chunks, spool_stream):
             with self.subTest(function=function.__name__):
@@ -270,6 +271,7 @@ class TestBufferedStreams(TestCase):
             Returns
             -------
             None
+                Record the result in ``events``.
             """
             loop.call_soon_threadsafe(entered.set)
             if not release.wait(5):
@@ -283,6 +285,7 @@ class TestBufferedStreams(TestCase):
             Returns
             -------
             None
+                Record the result in ``events``.
             """
             events.append("close")
             loop.call_soon_threadsafe(closing.set)
@@ -293,6 +296,7 @@ class TestBufferedStreams(TestCase):
             Yields
             ------
             bytes
+                The single payload chunk handed to the blocked writer.
             """
             yield b"payload"
 
@@ -309,6 +313,7 @@ class TestBufferedStreams(TestCase):
             Parameters
             ----------
             callback : Callable[..., object]
+                File operation to run on the worker thread.
             *args : object
                 Additional positional arguments accepted by the fixture.
             **kwargs : object
@@ -317,6 +322,7 @@ class TestBufferedStreams(TestCase):
             Returns
             -------
             object
+                The callback result, with file closure performed on the calling thread.
             """
             if callback is close:
                 return callback()
@@ -367,6 +373,7 @@ class TestBufferedStreams(TestCase):
             Yields
             ------
             bytes
+                One payload chunk before the producer raises its original error.
             """
             yield b"payload"
             raise primary
@@ -450,8 +457,11 @@ class TestBufferedStreams(TestCase):
                     Parameters
                     ----------
                     owner_loop : asyncio.AbstractEventLoop
+                        Event loop that receives the worker notification.
                     started : asyncio.Event
+                        Signal that the opener is waiting in the worker.
                     gate : threading.Event
+                        Barrier controlling when the handle may be returned.
                     result : MagicMock
                         Result supplied by the caller.
                     **_kwargs : object
@@ -460,6 +470,7 @@ class TestBufferedStreams(TestCase):
                     Returns
                     -------
                     MagicMock
+                        The delayed file handle once the opener is released.
                     """
                     owner_loop.call_soon_threadsafe(started.set)
                     if not gate.wait(5):
@@ -473,6 +484,7 @@ class TestBufferedStreams(TestCase):
                     Yields
                     ------
                     bytes
+                        The single payload chunk intended for the worker's spool.
                     """
                     yield b"payload"
 

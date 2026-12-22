@@ -47,25 +47,25 @@ class McpManager(IMcpManager):
         app : orionis.IApplication
             Application container supplying configuration and dependencies.
         router : orionis.http.routes.contracts.router.IRouter
-            Value supplied for ``router``.
+            Application router that registers native MCP POST endpoints.
         config : orionis.mcp.config.McpConfig
             Validated configuration controlling this component.
         bus : orionis.mcp.contracts.event_bus.IMcpEventBus
-            Value supplied for ``bus``.
+            Shared event bus for server notifications.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The manager retains the services needed for server registration.
         """
         self._app = app
         """Application container supplying configuration and dependencies."""
         self._router = router
-        """Value supplied for ``router``."""
+        """Application router that registers native MCP POST endpoints."""
         self._config = config
         """Validated configuration controlling this component."""
         self._bus = bus
-        """Value supplied for ``bus``."""
+        """Shared event bus for server notifications."""
         self._compiled: dict[type[Server], CompiledMcpServer] = {}
         """Compiled server metadata indexed by the original server class."""
         self._web: dict[
@@ -83,7 +83,7 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Server class whose declarations are validated at startup.
 
         Returns
         -------
@@ -149,14 +149,14 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Local handle used to select the server over STDIO.
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Server declaration associated with this registration.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The server is available under its configured local handle.
         """
         if not isinstance(name, str):
             message = "MCP local handles must be strings"
@@ -179,7 +179,7 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
+            HTTP route path assigned to the server.
 
         Returns
         -------
@@ -196,7 +196,7 @@ class McpManager(IMcpManager):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            HTTP lookups use the final paths after group prefixes apply.
         """
         indexed = {}
         for route, compiled, transport in self._web.values():
@@ -217,7 +217,7 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Local handle used to select the server over STDIO.
 
         Returns
         -------
@@ -296,12 +296,12 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the tool list may have changed.
         """
         await self._publish(server, "notifications/tools/list_changed")
 
@@ -312,12 +312,12 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the prompt list may have changed.
         """
         await self._publish(server, "notifications/prompts/list_changed")
 
@@ -328,12 +328,12 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the resource list may have changed.
         """
         await self._publish(server, "notifications/resources/list_changed")
 
@@ -344,14 +344,14 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
         uri : str
-            Value supplied for ``uri``.
+            URI of the resource whose content changed.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Matching subscriptions receive the changed resource URI.
         """
         if not isinstance(uri, str) or not uri:
             message = "A changed resource must have a nonempty URI"
@@ -370,16 +370,16 @@ class McpManager(IMcpManager):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
         method : str
-            Value supplied for ``method``.
+            MCP notification method published to subscribers.
         uri : str | None
-            Value supplied for ``uri``.
+            URI of the changed resource, when applicable.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The event bus receives the change for the registered server.
         """
         if server not in self._compiled:
             message = "MCP change notifications require a registered server"
@@ -393,6 +393,6 @@ class McpManager(IMcpManager):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Active subscribers wake so their owners can close the streams.
         """
         await self._bus.shutdown()

@@ -1,7 +1,7 @@
 # ruff: noqa: PLC0415, SLF001
 # Load failure capture only when an I/O or decoding failure occurs.
 
-"""Session store that persists each session as a JSON file on disk."""
+"""Persist each session as a JSON file."""
 
 import asyncio
 import os
@@ -72,7 +72,7 @@ _VALID_TEMP = re.compile(r"[A-Za-z0-9_-]{1,255}\.json\.[0-9a-f]{16}\.tmp\Z")
 
 class FileSessionStore(_GuardedStore):
     """
-    Session store that persists each session as a JSON file on disk.
+    Persist each session as a JSON file.
 
     One JSON file per session, named ``{session_id}.json``, stored
     inside *directory*. Resolve relative directories when constructing the
@@ -86,15 +86,15 @@ class FileSessionStore(_GuardedStore):
     files can be triggered explicitly via
     :meth:`orionis.session.stores.file.FileSessionStore.gc`.
 
-    Notes
-    -----
-    The JSON envelope stores ``id``, ``expires_at`` and ``data``. Payloads
-    must be JSON-compatible, and expiration is represented as a UTC timestamp.
-
     Parameters
     ----------
     directory : pathlib.Path
         Path to the directory where session files are stored.
+
+    Notes
+    -----
+    The JSON envelope stores ``id``, ``expires_at`` and ``data``. Payloads
+    must be JSON-compatible, and expiration is represented as a UTC timestamp.
     """
 
     __slots__ = ("_directory", "_locks", "_rename_lock")

@@ -8,8 +8,6 @@ import getpass
 import sys
 from typing import TYPE_CHECKING, Any
 from rich.console import Console as RichConsole
-from rich.traceback import Traceback
-from orionis.console.dynamic.progress_bar import ProgressBar
 from orionis.console.enums.styles import ANSIColors
 from orionis.console.output.contracts.console import IConsole
 from orionis.console.output.var_dumper import VarDumper
@@ -34,6 +32,8 @@ class Console(IConsole):
         orionis.console.dynamic.contracts.progress_bar.IProgressBar
             A new instance of the ProgressBar class.
         """
+        from orionis.console.dynamic.progress_bar import ProgressBar  # noqa: PLC0415
+
         return ProgressBar()
 
     def __getNow(self) -> datetime:
@@ -475,15 +475,15 @@ class Console(IConsole):
         """
         Clear the console screen.
 
-        Notes
-        -----
-        Emite códigos de escape ANSI para limpiar la pantalla y mover el
-        cursor al origen, evitando el overhead de lanzar un subproceso.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Emite códigos de escape ANSI para limpiar la pantalla y mover el
+        cursor al origen, evitando el overhead de lanzar un subproceso.
         """
         if sys.stdout.isatty():
             sys.stdout.write("\033[2J\033[H")
@@ -493,15 +493,15 @@ class Console(IConsole):
         """
         Clear the current line in the console.
 
-        Notes
-        -----
-        Move the cursor to the start of the line and overwrite it with a space.
-        Return the cursor to the beginning.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Move the cursor to the start of the line and overwrite it with a space.
+        Return the cursor to the beginning.
         """
         # Move cursor to start, overwrite with space, and return to start
         sys.stdout.write("\r \r")
@@ -511,14 +511,14 @@ class Console(IConsole):
         """
         Print a horizontal line in the console.
 
-        Notes
-        -----
-        Outputs a newline character as a visual separator.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Outputs a newline character as a visual separator.
         """
         # Print a single newline character without advancing to a new line
         print("\n", end="")
@@ -532,15 +532,15 @@ class Console(IConsole):
         count : int, optional
             Number of new lines to print (default is 1).
 
-        Raises
-        ------
-        ValueError
-            If count is less than or equal to 0.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Raises
+        ------
+        ValueError
+            If count is less than or equal to 0.
         """
         # Validate that count is greater than 0
         if count <= 0:
@@ -679,15 +679,15 @@ class Console(IConsole):
         rows : list of list of str
             Table rows, each as a list of column values.
 
-        Raises
-        ------
-        ValueError
-            If headers or rows are empty.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Raises
+        ------
+        ValueError
+            If headers or rows are empty.
 
         Notes
         -----
@@ -864,14 +864,14 @@ class Console(IConsole):
         exception : Exception
             Exception to display.
 
-        Notes
-        -----
-        Shows exception type, message, and stack trace using rich formatting.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Shows exception type, message, and stack trace using rich formatting.
         """
         # Validate that the argument is an Exception instance
         if not isinstance(exception, Exception):
@@ -881,7 +881,9 @@ class Console(IConsole):
         # Create a rich console for formatted output
         rich_console = RichConsole()
 
-        # Generate a formatted traceback object
+        # Only error output needs Rich's syntax highlighter.
+        from rich.traceback import Traceback  # noqa: PLC0415
+
         traceback_obj = Traceback.from_exception(
             type(exception),
             exception,

@@ -51,11 +51,6 @@ class Local(BaseEntity):
         Ensure that the 'path' attribute is a non-empty string. The selected
         storage driver creates the directory when it is initialized.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.filesystems.Local
-            The instance of the Local class.
-
         Returns
         -------
         None

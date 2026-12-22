@@ -1,11 +1,11 @@
-"""Enumeration of supported mail drivers."""
+"""List the supported mail drivers."""
 
 from enum import StrEnum
 
 
 class MailDriver(StrEnum):
     """
-    Enumeration of supported mail drivers.
+    List the supported mail drivers.
 
     Attributes
     ----------

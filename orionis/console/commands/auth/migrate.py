@@ -1,12 +1,8 @@
-# ruff: noqa: TC001
+# ruff: noqa: PLC0415, TC001
 # Keep runtime reflection annotations and intentionally deferred imports.
 """Create the framework authentication tables without removing data."""
 
 from itertools import combinations
-from orionis.auth.authorization.schema import build_authorization_tables
-from orionis.auth.jwt.storage import build_jwt_tables
-from orionis.auth.passwords.schema import build_password_reset_table
-from orionis.auth.tokens.schema import build_tokens_table
 from orionis.console.base.command import BaseCommand
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.exceptions import DatabaseException, QueryException
@@ -76,6 +72,10 @@ class AuthMigrateCommand(BaseCommand):
         int
             Zero on success or one if database or table validation fails.
         """
+        from orionis.auth.authorization.schema import build_authorization_tables
+        from orionis.auth.passwords.schema import build_password_reset_table
+        from orionis.auth.tokens.schema import build_tokens_table
+
         try:
             connection = manager.connection()
             if not connection.supportsUniqueConstraints():
@@ -95,6 +95,8 @@ class AuthMigrateCommand(BaseCommand):
             groups = {connection.getName(): tables}
             jwt = Jwt.fromConfig(app.config("auth.jwt"))
             if jwt.enabled and jwt.private_key is not None:
+                from orionis.auth.jwt.storage import build_jwt_tables
+
                 jwt_connection = manager.connection(jwt.connection)
                 if not jwt_connection.supportsUniqueConstraints():
                     message = (

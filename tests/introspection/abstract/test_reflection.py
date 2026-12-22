@@ -390,17 +390,12 @@ def _make_sourceless_abc() -> type:
     """
 
     def _method(self: object) -> None:
-        """Do nothing.
-
-        Parameters
-        ----------
-        self : object
-            Explicit argument named like an instance receiver.
+        """Supply an empty method for abstract-class reflection.
 
         Returns
         -------
         None
-            No return value.
+            Leave the reflected instance unchanged.
         """
 
     return ABCMeta(
@@ -421,17 +416,12 @@ def _make_moduleless_abc() -> type:
     """
 
     def _method(self: object) -> None:
-        """Do nothing.
-
-        Parameters
-        ----------
-        self : object
-            Explicit argument named like an instance receiver.
+        """Supply an empty method for abstract-class reflection.
 
         Returns
         -------
         None
-            No return value.
+            Leave the reflected instance unchanged.
         """
 
     return ABCMeta(
@@ -486,6 +476,7 @@ class TestReflectionAbstractInit(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             ReflectionAbstract("not_a_class")

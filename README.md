@@ -14,7 +14,7 @@
   <a href="https://pypi.org/project/orionis/"><img src="https://img.shields.io/pypi/v/orionis?color=007f8b&amp;style=flat-square" alt="PyPI version" /></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.14%2B-3776ab?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.14+" /></a>
   <a href="https://github.com/orionis-framework/framework/actions/workflows/test.yml"><img src="https://github.com/orionis-framework/framework/actions/workflows/test.yml/badge.svg?branch=1.x" alt="Test suite" /></a>
-  <a href="LICENCE"><img src="https://img.shields.io/badge/license-MIT-16803d?style=flat-square" alt="MIT license" /></a>
+  <a href="https://github.com/orionis-framework/framework/blob/1.x/LICENCE"><img src="https://img.shields.io/badge/license-MIT-16803d?style=flat-square" alt="MIT license" /></a>
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ application. The installer creates new applications from the
 The [official documentation](https://docs.orionis-framework.com/) is the place
 to start, with guides and reference material for building with Orionis.
 
-For coding assistants, the [agent guide index](orionis/guidelines/INDEX.md)
+For coding assistants, the [agent guide index](https://github.com/orionis-framework/framework/blob/1.x/orionis/guidelines/INDEX.md)
 maps tasks to the framework's English and Spanish component manuals. From an
 application, run `python -I -B -m orionis.guidelines` with its selected
 interpreter to read the index for the installed release without starting the app.
@@ -96,7 +96,7 @@ in [GitHub Discussions](https://github.com/orgs/orionis-framework/discussions).
 
 ## HTTP Benchmarks
 
-The [HTTP comparison suite](benchmarks/http_compare/README.md) compares Orionis
+The [HTTP comparison suite](https://github.com/orionis-framework/framework/blob/1.x/benchmarks/http_compare/README.md) compares Orionis
 (RSGI and ASGI) on Granian against FastAPI, Litestar and Starlette on Uvicorn
 with matching load settings.
 
@@ -173,4 +173,4 @@ Created and maintained by
 
 ## License
 
-Orionis is open-source software licensed under the [MIT license](LICENCE).
+Orionis is open-source software licensed under the [MIT license](https://github.com/orionis-framework/framework/blob/1.x/LICENCE).

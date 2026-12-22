@@ -7,11 +7,6 @@ class Runtime(StrEnum):
     """
     Define runtime environments for the framework.
 
-    Notes
-    -----
-    This enumeration specifies the available runtime environments for the
-    framework.
-
     Attributes
     ----------
     HTTP : orionis.foundation.enums.Runtime
@@ -23,6 +18,11 @@ class Runtime(StrEnum):
     -------
     orionis.foundation.enums.Runtime
         Enumeration member representing a runtime environment.
+
+    Notes
+    -----
+    This enumeration specifies the available runtime environments for the
+    framework.
     """
 
     HTTP = "http"

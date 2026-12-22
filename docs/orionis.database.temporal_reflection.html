@@ -4644,7 +4644,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -4741,7 +4741,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_catalog_columns</span><span class="function-signature">(<span class="rst-sig-param">rows: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>, </span><span class="rst-sig-param">driver: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L253">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L315">
 
       (source)
     </a>
@@ -4753,7 +4753,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Collect column definitions and wildcard order in a single catalog pass.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code></td><td class="fieldArgDesc">Named physical columns and the subset included in wildcard results.</td></tr></table></div>
+    <div><p>Collect column definitions and wildcard order in a single catalog pass.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">rows:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code></td><td class="fieldArgDesc">Catalog rows containing a column name, native type and visibility flag.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">driver:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Database driver that reported the catalog entries.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code></td><td class="fieldArgDesc">Named physical columns and the subset included in wildcard results.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4768,7 +4768,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_catalog_type</span><span class="function-signature">(<span class="rst-sig-param">kind: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">driver: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L36">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L36">
 
       (source)
     </a>
@@ -4780,7 +4780,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Classify native temporal type names without interpreting column values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Temporal adapter where the physical name designates a temporal type.</td></tr></table></div>
+    <div><p>Classify native temporal type names without interpreting column values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">kind:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Native column type spelling from the system catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">driver:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Database driver that reported the catalog entries.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Temporal adapter where the physical name designates a temporal type.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4795,7 +4795,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_mysql_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L221">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L274">
 
       (source)
     </a>
@@ -4807,7 +4807,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Read MySQL column types and their visibility in wildcard projections.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
+    <div><p>Read MySQL column types and their visibility in wildcard projections.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="orionis.database.Connection.html" class="internal-link" title="orionis.database.Connection">Connection</a></code></td><td class="fieldArgDesc">Connection used for the current statement.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Table name to look up in the database catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schema name, or None to use the connection's search policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4822,7 +4822,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_oracle_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L157">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L192">
 
       (source)
     </a>
@@ -4834,7 +4834,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Read user-generated Oracle columns, retaining NUMBER precision and scale.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
+    <div><p>Read user-generated Oracle columns, retaining NUMBER precision and scale.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="orionis.database.Connection.html" class="internal-link" title="orionis.database.Connection">Connection</a></code></td><td class="fieldArgDesc">Connection used for the current statement.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Table name to look up in the database catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schema name, or None to use the connection's search policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4849,7 +4849,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_redshift_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L120">
 
       (source)
     </a>
@@ -4861,7 +4861,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Read the first visible table in search-path order using bound catalog values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code></td><td class="fieldArgDesc">Ordered column names and temporal definitions from the selected table.</td></tr></table></div>
+    <div><p>Read the first visible table in search-path order using bound catalog values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="orionis.database.Connection.html" class="internal-link" title="orionis.database.Connection">Connection</a></code></td><td class="fieldArgDesc">Connection used for the current statement.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Table name to look up in the database catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schema name, or None to use the connection's search policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code></td><td class="fieldArgDesc">Ordered column names and temporal definitions from the selected table.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4876,7 +4876,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_sqlite_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L164">
 
       (source)
     </a>
@@ -4888,7 +4888,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Read SQLite's declared types and wildcard visibility from its table pragma.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
+    <div><p>Read SQLite's declared types and wildcard visibility from its table pragma.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="orionis.database.Connection.html" class="internal-link" title="orionis.database.Connection">Connection</a></code></td><td class="fieldArgDesc">Connection used for the current statement.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Table name to look up in the database catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schema name, or None to use the connection's search policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4903,7 +4903,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_sqlserver_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L188">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L232">
 
       (source)
     </a>
@@ -4915,7 +4915,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Read SQL Server catalog columns, including hidden and temporary columns.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
+    <div><p>Read SQL Server catalog columns, including hidden and temporary columns.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="orionis.database.Connection.html" class="internal-link" title="orionis.database.Connection">Connection</a></code></td><td class="fieldArgDesc">Connection used for the current statement.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">table:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Table name to look up in the database catalog.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">schema:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Schema name, or None to use the connection's search policy.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a> of <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Column name, declared type and wildcard visibility in catalog order.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4930,7 +4930,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_temporal_column</span><span class="function-signature">(<span class="rst-sig-param">physical: <code>TypeEngine</code></span>) -&gt; <code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L81">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L93">
 
       (source)
     </a>
@@ -4942,7 +4942,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Choose a temporal adapter by physical SQL type.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Temporal column definition or None to preserve the native value.</td></tr></table></div>
+    <div><p>Choose a temporal adapter by physical SQL type.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">physical:</span><code><tt class="rst-docutils rst-literal">TypeEngine</tt></code></td><td class="fieldArgDesc">Reflected SQL type to match to a temporal adapter.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Temporal column definition or None to preserve the native value.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4957,7 +4957,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_time</span><span class="function-signature">(<span class="rst-sig-symbol">*, </span><span class="rst-sig-param">aware: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="orionis.orm.schema.types.Time.html" class="internal-link" title="orionis.orm.schema.types.Time">Time</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L74">
 
       (source)
     </a>
@@ -4969,7 +4969,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Retain the offset flag of a reflected SQL time.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.types.Time.html" class="internal-link" title="orionis.orm.schema.types.Time">Time</a></code></td><td class="fieldArgDesc">Column definition for a native civil or offset-bearing time.</td></tr></table></div>
+    <div><p>Retain the offset flag of a reflected SQL time.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">aware:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the SQL time type includes a UTC offset.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.schema.types.Time.html" class="internal-link" title="orionis.orm.schema.types.Time">Time</a></code></td><td class="fieldArgDesc">Column definition for a native civil or offset-bearing time.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -4984,7 +4984,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">reflect_columns</span><span class="function-signature long-signature">(<span class="rst-sig-param">connection: <code>Connection</code>, </span><span class="rst-sig-param">driver: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">schema: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="orionis.database.temporal_reflection.ReflectedColumns.html" class="internal-link" title="orionis.database.temporal_reflection.ReflectedColumns">ReflectedColumns</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L275">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L344">
 
       (source)
     </a>
@@ -5011,7 +5011,7 @@ Both collections are empty when the table cannot be found.</td></tr></table></di
   <div class="functionHeader">
 
     <span class="py-defname">_MYSQL_NO_SUCH_TABLE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L20">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L20">
 
       (source)
     </a>
@@ -5038,7 +5038,7 @@ Both collections are empty when the table cannot be found.</td></tr></table></di
   <div class="functionHeader">
 
     <span class="py-defname">_NATIVE_READERS</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/temporal_reflection.py#L244">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/temporal_reflection.py#L306">
 
       (source)
     </a>
@@ -5067,7 +5067,7 @@ Both collections are empty when the table cannot be found.</td></tr></table></di
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

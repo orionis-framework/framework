@@ -1,1 +1,1 @@
-"""Thread-backed SQLAlchemy Core execution for blocking database connectors."""
+"""Run blocking SQLAlchemy Core operations on worker threads."""

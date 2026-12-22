@@ -41,7 +41,7 @@ class LoginController(BaseController):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Store the post-login destination, falling back to the default home path.
         """
         # Cache the destination used after a valid session login.
         self.redirect_to: str = (

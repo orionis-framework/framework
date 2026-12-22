@@ -214,6 +214,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         config = {"driver": "oracle", "host": "localhost", "service_name": "ORCL"}
         self.assertFalse(uses_threaded_engine(config))
@@ -235,6 +236,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for thick in (False, True):
             settings = {"driver": "oracle", "thick_mode": thick}
@@ -250,6 +252,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         if find_spec("oracledb") is None:
             self.skipTest("Install orionis[oracle] to exercise the Oracle dialect.")
@@ -283,6 +286,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         driver = Mock()
         driver.is_thin_mode.side_effect = [True, False]
@@ -298,6 +302,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``exception``.
         """
         for thick, code, exception in (
             (True, "DPI-1047", MissingDatabaseDependencyException),
@@ -454,6 +459,7 @@ class TestDialect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for driver, statement in (
             ("mysql", "SET SESSION time_zone='America/New_York'"),

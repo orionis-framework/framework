@@ -38,7 +38,9 @@ class _StubApp:
         Parameters
         ----------
         database : str
+            Path to the temporary SQLite database.
         tokens : dict[str, Any] | None
+            Token guard settings used by the application.
 
         Returns
         -------
@@ -54,10 +56,12 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
+            Dotted setting path or None for the complete configuration.
 
         Returns
         -------
         Any
+            The configuration tree, the requested value, or None for a missing key.
         """
         tree: dict[str, Any] = {
             "database": {
@@ -95,7 +99,9 @@ class _Identity:
         Parameters
         ----------
         identifier : int
+            Identifier stored on the polymorphic identity.
         kind : str
+            Model discriminator used for polymorphic lookup.
 
         Returns
         -------
@@ -111,6 +117,7 @@ class _Identity:
         Returns
         -------
         str
+            The field name ``identifier`` used for authentication.
         """
         return "identifier"
 
@@ -120,6 +127,7 @@ class _Identity:
         Returns
         -------
         object
+            The identifier assigned to the test identity.
         """
         return self.identifier
 
@@ -129,6 +137,7 @@ class _Identity:
         Returns
         -------
         str
+            An empty string because bearer authentication needs no password.
         """
         return ""
 
@@ -138,6 +147,7 @@ class _Identity:
         Returns
         -------
         str
+            The model type used to resolve the token owner.
         """
         return self.kind
 
@@ -147,6 +157,7 @@ class _Identity:
         Returns
         -------
         object
+            The owner identifier stored in the token record.
         """
         return self.identifier
 
@@ -162,6 +173,7 @@ class _DirectoryProvider:
         Parameters
         ----------
         identities : dict[int, _Identity]
+            Accounts indexed by their provider identifiers.
 
         Returns
         -------
@@ -178,10 +190,12 @@ class _DirectoryProvider:
         Parameters
         ----------
         identifier : object
+            Account identifier to look up.
 
         Returns
         -------
         _Identity | None
+            The registered identity or None if the identifier is unknown.
         """
         if self.entered is not None and self.released is not None:
             self.entered.set()
@@ -194,10 +208,12 @@ class _DirectoryProvider:
         Parameters
         ----------
         credentials : object
+            Credentials that the token guard must never submit.
 
         Returns
         -------
         _Identity | None
+            None because this provider only looks up token owners by ID.
         """
         return None
 
@@ -207,11 +223,14 @@ class _DirectoryProvider:
         Parameters
         ----------
         identity : object
+            Identity passed to the unexpected verification call.
         credentials : object
+            Credentials presented for verification.
 
         Returns
         -------
         bool
+            False because the token provider never accepts password credentials.
         """
         return False
 
@@ -222,6 +241,7 @@ def tokens_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        The personal access token schema used by the token repository.
     """
     return build_tokens_table("personal_access_tokens")
 
@@ -232,10 +252,12 @@ def bearer_request(token: str | None) -> SimpleNamespace:
     Parameters
     ----------
     token : str | None
+        Bearer token to expose, or None for an anonymous request.
 
     Returns
     -------
     SimpleNamespace
+        A request exposing the supplied bearer token.
     """
     return SimpleNamespace(bearerToken=token)
 

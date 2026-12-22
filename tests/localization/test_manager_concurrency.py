@@ -24,6 +24,7 @@ class TestLocalizationManagerConcurrency(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         configuration = {

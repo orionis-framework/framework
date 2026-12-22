@@ -24,7 +24,15 @@ _UNSAFE = ("PUT", "PATCH", "DELETE", "QUERY")
 
 
 def page_target(visit: Visit, path: str) -> bool:
-    """Check whether a safe return target has a registered GET page.
+    """
+    Check whether a safe return target has a registered GET page.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    path : str
+        Application-relative path of the destination.
 
     Returns
     -------
@@ -42,7 +50,15 @@ def page_target(visit: Visit, path: str) -> bool:
 
 
 def _internal(visit: Visit, target: str) -> str:
-    """Reduce a trusted absolute URL to its application-local path.
+    """
+    Reduce a trusted absolute URL to its application-local path.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    target : str
+        Local path or absolute URL supplied by the application.
 
     Returns
     -------
@@ -59,7 +75,15 @@ def _internal(visit: Visit, target: str) -> str:
 
 
 def back(visit: Visit, fallback: str) -> str:
-    """Prefer a valid same-application GET reference to the explicit fallback.
+    """
+    Prefer a valid same-application GET reference to the explicit fallback.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    fallback : str
+        Local path to use when no valid referrer is available.
 
     Returns
     -------
@@ -78,7 +102,15 @@ def back(visit: Visit, fallback: str) -> str:
 
 
 def _control(target: str, header: str) -> Response:
-    """Construct a bodyless control response with no Inertia visit marker.
+    """
+    Construct a bodyless control response with no Inertia visit marker.
+
+    Parameters
+    ----------
+    target : str
+        Validated destination for the client.
+    header : str
+        Inertia response header that carries the destination.
 
     Returns
     -------
@@ -89,7 +121,17 @@ def _control(target: str, header: str) -> Response:
 
 
 def location(visit: Visit, path: str, *, fragment: bool = False) -> Response:
-    """Request a full navigation or a fragment-only follow-up.
+    """
+    Request a full navigation or a fragment-only follow-up.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    path : str
+        Local target or explicitly allowed HTTPS URL.
+    fragment : bool, optional
+        Whether to request a same-site fragment redirect.
 
     Returns
     -------
@@ -120,7 +162,13 @@ def location(visit: Visit, path: str, *, fragment: bool = False) -> Response:
 
 
 def version_change(visit: Visit) -> Response | None:
-    """Check asset version after permission checks, before resolving props.
+    """
+    Check asset version after permission checks, before resolving props.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
 
     Returns
     -------
@@ -145,7 +193,17 @@ def version_change(visit: Visit) -> Response | None:
 def inherit(
     response: Response, original: Response, *, cookies: bool = True,
 ) -> Response:
-    """Keep cookies, challenges and background work while replacing the body.
+    """
+    Keep cookies, challenges and background work while replacing the body.
+
+    Parameters
+    ----------
+    response : Response
+        Replacement response that receives the preserved metadata.
+    original : Response
+        Response whose headers and background work should survive.
+    cookies : bool, optional
+        Whether to copy cookies from the original response.
 
     Returns
     -------
@@ -168,7 +226,15 @@ def inherit(
 
 
 def _redirect_target(visit: Visit, response: Response) -> str:
-    """Validate a single local redirect and preserve the application mount path.
+    """
+    Validate a single local redirect and preserve the application mount path.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    response : Response
+        HTTP response produced for the current visit.
 
     Returns
     -------
@@ -187,7 +253,15 @@ def _redirect_target(visit: Visit, response: Response) -> str:
 
 
 def normalize(visit: Visit, response: Response) -> Response:
-    """Normalize safe action returns and convert redirects at the web boundary.
+    """
+    Normalize safe action returns and convert redirects at the web boundary.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    response : Response
+        HTTP response produced for the current visit.
 
     Returns
     -------

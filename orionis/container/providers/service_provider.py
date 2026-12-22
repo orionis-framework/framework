@@ -41,16 +41,15 @@ class ServiceProvider(IServiceProvider):
         configurations, or other components to the application container. It is called
         during the application's service registration phase.
 
-        Note
-        ----
-        This method must be synchronous. Asynchronous operations are not supported
-        in this method.
-
         Returns
         -------
         None
             This method does not return a value.
 
+        Notes
+        -----
+        This method must be synchronous. Asynchronous operations are not supported
+        in this method.
         """
 
     async def boot(self) -> None:

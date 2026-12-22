@@ -1,6 +1,6 @@
 # Resolve public dataclass field and constructor annotations at runtime.
 # ruff: noqa: TC001
-"""Framework-agnostic description of a database table."""
+"""Describe a table independently of the database framework."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -15,7 +15,7 @@ from orionis.orm.schema.constraints import (
 @dataclass(frozen=True, slots=True, eq=False)
 class TableDefinition:
     """
-    Framework-agnostic description of a database table.
+    Describe a table independently of the database framework.
 
     Built once per model by the metaclass and consumed by the database
     compiler to produce engine-specific SQL. It carries no reference to
@@ -83,7 +83,7 @@ class TableDefinition:
 
 
 class TableProjection(TableDefinition):
-    """Known column types for one query that selects part of a physical table."""
+    """Track known column types for a partial table projection."""
 
     __slots__ = ()
     """Use the existing table fields without introducing additional state."""

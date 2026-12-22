@@ -1,4 +1,4 @@
-"""Multi-column foreign key constraint."""
+"""Describe a foreign key constraint across multiple columns."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class CompositeForeignKey:
     """
-    Multi-column foreign key constraint.
+    Describe a foreign key constraint across multiple columns.
 
     Attributes
     ----------

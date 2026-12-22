@@ -20,6 +20,7 @@ class TestEventBus(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         bus = InMemoryMcpEventBus(buffer_size=1)
         stream = bus.listen(type(self), SubscriptionFilter(toolsListChanged=True))
@@ -36,6 +37,7 @@ class TestEventBus(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StopAsyncIteration``.
         """
         bus = InMemoryMcpEventBus(buffer_size=1)
         stream = bus.listen(
@@ -54,6 +56,7 @@ class TestEventBus(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         bus = InMemoryMcpEventBus()
         stream = bus.listen(type(self), SubscriptionFilter())
@@ -70,6 +73,7 @@ class TestEventBus(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StopAsyncIteration``.
         """
         bus = InMemoryMcpEventBus()
         unused = bus.listen(type(self), SubscriptionFilter())

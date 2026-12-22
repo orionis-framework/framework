@@ -716,7 +716,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">OperationBuilder</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L129" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.openapi.operations.OperationBuilder">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">OperationBuilder</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L165" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.http.openapi.operations.OperationBuilder">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -828,7 +828,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_body</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L213">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L255">
 
       (source)
     </a>
@@ -840,7 +840,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Describe a single reader input and reject incompatible declarations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request body without any changes to runtime argument resolution.</td></tr></table></div>
+    <div><p>Describe a single reader input and reject incompatible declarations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">models:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></td><td class="fieldArgDesc">Input schemas resolved from the action signature.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Request body without any changes to runtime argument resolution.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -855,7 +855,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_declaredBody</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">body: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L250">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L298">
 
       (source)
     </a>
@@ -867,7 +867,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Match documented media with the reader used by the container.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Explicit body with any inferred model constraints preserved.</td></tr></table></div>
+    <div><p>Match documented media with the reader used by the container.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">body:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Request body metadata declared on the route.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">models:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code></td><td class="fieldArgDesc">Input schemas resolved from the action signature.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Explicit body with any inferred model constraints preserved.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -882,7 +882,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_directSchema</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">response: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">content: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">model: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L309">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L373">
 
       (source)
     </a>
@@ -894,7 +894,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Retain return metadata and allow refinement of an untyped mapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Set the JSON representation or diagnose a conflicting declaration.</td></tr></table></div>
+    <div><p>Retain return metadata and allow refinement of an untyped mapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Success response to update with the resolved schema.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">content:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Media descriptions supplied for the successful response.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">model:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Python type to describe in the schema.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Set the JSON representation or diagnose a conflicting declaration.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -909,7 +909,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_errors</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">responses: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L388">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L472">
 
       (source)
     </a>
@@ -921,7 +921,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Add the native rejection only when the API error policy applies.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update responses or request explicit handling for unknown policies.</td></tr></table></div>
+    <div><p>Add the native rejection only when the API error policy applies.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">responses:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Response map indexed by HTTP status code.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Update responses or request explicit handling for unknown policies.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -936,7 +936,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_explicit</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">code: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">spec: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L280">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L336">
 
       (source)
     </a>
@@ -948,7 +948,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Check bodyless statuses and emit typed headers and content.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One response object.</td></tr></table></div>
+    <div><p>Check bodyless statuses and emit typed headers and content.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">code:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">HTTP status code of the response.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">spec:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Declared description, headers and response content.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One response object.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -963,7 +963,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_inputParameter</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">param: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L148">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L184">
 
       (source)
     </a>
@@ -975,7 +975,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Describe a declared query, header or cookie parameter.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Parameter with form serialization for repeated query values.</td></tr></table></div>
+    <div><p>Describe a declared query, header or cookie parameter.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">param:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Query, header or cookie parameter metadata.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Parameter with form serialization for repeated query values.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -990,7 +990,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_parameters</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L167">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L209">
 
       (source)
     </a>
@@ -1017,7 +1017,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_success</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">responses: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">model: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">web_redirect: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L331">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L405">
 
       (source)
     </a>
@@ -1029,7 +1029,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Reconcile explicit successes with kernel JSON wrapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Populate direct responses and flag uncertain representations.</td></tr></table></div>
+    <div><p>Reconcile explicit successes with kernel JSON wrapping.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">responses:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Response map indexed by HTTP status code.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">model:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Python type to describe in the schema.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">web<wbr></wbr>_redirect:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether a 302 response can indicate failed web validation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Populate direct responses and flag uncertain representations.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1044,7 +1044,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">build</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">security: <code><a href="orionis.http.openapi.security.Security.html" class="internal-link" title="orionis.http.openapi.security.Security">Security</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L428">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L518">
 
       (source)
     </a>
@@ -1056,7 +1056,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Build one operation with the effective native security requirements.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One OpenAPI operation.</td></tr></table></div>
+    <div><p>Build one operation with the effective native security requirements.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">security:</span><code><a href="orionis.http.openapi.security.Security.html" class="internal-link" title="orionis.http.openapi.security.Security">Security</a></code></td><td class="fieldArgDesc">Native authentication and authorization policy for the contract.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">One OpenAPI operation.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
 
@@ -1070,7 +1070,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">action</span>: <code><a href="orionis.http.openapi.inspection.Action.html" class="internal-link" title="orionis.http.openapi.inspection.Action">Action</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L135">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L171">
 
       (source)
     </a>
@@ -1097,7 +1097,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">diagnostics</span>: <code><a href="orionis.http.openapi.diagnostics.Diagnostics.html" class="internal-link" title="orionis.http.openapi.diagnostics.Diagnostics">Diagnostics</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L139">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L175">
 
       (source)
     </a>
@@ -1124,7 +1124,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">docs</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L137">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L173">
 
       (source)
     </a>
@@ -1151,7 +1151,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">item</span>: <code><a href="orionis.http.openapi.inventory.Operation.html" class="internal-link" title="orionis.http.openapi.inventory.Operation">Operation</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L133">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L169">
 
       (source)
     </a>
@@ -1178,7 +1178,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">policy</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L143">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L179">
 
       (source)
     </a>
@@ -1205,7 +1205,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">schemas</span>: <code><a href="orionis.http.openapi.checks.Schemas.html" class="internal-link" title="orionis.http.openapi.checks.Schemas">Schemas</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L141">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L177">
 
       (source)
     </a>
@@ -1232,7 +1232,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">validation</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/http/openapi/operations.py#L145">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/openapi/operations.py#L181">
 
       (source)
     </a>
@@ -1258,7 +1258,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

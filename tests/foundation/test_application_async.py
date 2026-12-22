@@ -539,6 +539,11 @@ class TestApplicationAsync(TestCase):
         async def receive() -> dict:
             """Fail after the HTTP kernel starts processing.
 
+            Returns
+            -------
+            dict
+                Request frame withheld when the transport fails.
+
             Raises
             ------
             RuntimeError
@@ -572,6 +577,11 @@ class TestApplicationAsync(TestCase):
             ----------
             *_args : object
                 Ignored ASGI kernel arguments.
+
+            Returns
+            -------
+            None
+                Raise ``ValueError`` instead of returning a value.
 
             Raises
             ------
@@ -787,6 +797,11 @@ class TestApplicationAsync(TestCase):
 
         def disconnect() -> None:
             """Raise a protocol error before returning an awaitable.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------

@@ -1,4 +1,4 @@
-"""The SQL ``CHAR`` type."""
+"""Represent the SQL ``CHAR`` type."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictChar[TValue = str](ColumnDefinition[TValue]):
-    """The SQL ``CHAR`` type."""
+    """Represent the SQL ``CHAR`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

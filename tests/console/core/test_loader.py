@@ -90,6 +90,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Prepare ``mock_app`` for the test.
         """
         # FileBasedCache creates this directory on disk, so it must point at a
         # writable temporary location instead of the filesystem root.
@@ -445,6 +446,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         loader = Loader(self.mock_app)
 
@@ -460,6 +462,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -478,6 +481,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         loader = Loader(self.mock_app)
 
@@ -494,6 +498,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -513,6 +518,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -529,6 +535,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -549,6 +556,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -566,6 +574,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -607,6 +616,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Check the value of ``description`` against the expected result.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -622,6 +632,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -641,6 +652,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -657,6 +669,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -677,6 +690,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -693,6 +707,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -713,6 +728,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Check that ``timestamps`` is truthy.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -728,6 +744,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -746,6 +763,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -762,6 +780,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -782,6 +801,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Check the value of ``arguments`` against the expected result.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -798,6 +818,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -817,6 +838,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -842,6 +864,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -1041,6 +1064,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -1058,6 +1082,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -1078,6 +1103,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -1096,6 +1122,7 @@ class TestLoader(TestCase):
                 Returns
                 -------
                 str
+                    The marker ``handled`` confirming that the command ran.
                 """
                 return "handled"
 
@@ -1116,6 +1143,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            Check that ``parser`` has a value.
         """
         loader: Loader = Loader(self.mock_app)
 
@@ -1138,6 +1166,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(Loader))
 
@@ -1151,6 +1180,7 @@ class TestLoader(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         # Verify that methods have non-empty docstrings
         self.assertIsNotNone(Loader.__init__.__doc__)

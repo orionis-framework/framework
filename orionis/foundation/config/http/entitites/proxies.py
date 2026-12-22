@@ -30,15 +30,15 @@ class HTTPProxies(BaseEntity):
         """
         Validate proxy fields.
 
-        Raises
-        ------
-        TypeError
-            If any field has an unexpected type.
-
         Returns
         -------
         None
             Validate proxy fields.
+
+        Raises
+        ------
+        TypeError
+            If any field has an unexpected type.
         """
         super().__post_init__()
         self.__validateTrustedProxies()
@@ -49,15 +49,15 @@ class HTTPProxies(BaseEntity):
 
         Coerce the list to ensure all elements are strings.
 
-        Raises
-        ------
-        TypeError
-            If the value is not a list of strings.
-
         Returns
         -------
         None
             Validate the ``trusted_proxies`` field.
+
+        Raises
+        ------
+        TypeError
+            If the value is not a list of strings.
         """
         object.__setattr__(
             self,

@@ -19,7 +19,13 @@ class Schemas:
     """Collect input and output roots and validate examples after linking."""
 
     def __init__(self, diagnostics: Diagnostics) -> None:
-        """Allocate a build-local registry.
+        """
+        Allocate a build-local registry.
+
+        Parameters
+        ----------
+        diagnostics : Diagnostics
+            Collector for findings about the generated contract.
 
         Returns
         -------
@@ -39,7 +45,19 @@ class Schemas:
         self, model: object, route: CompiledRoute, *,
         output: bool = False, multipart: bool = False,
     ) -> dict:
-        """Reserve a schema to be populated by the document-wide batch.
+        """
+        Reserve a schema to be populated by the document-wide batch.
+
+        Parameters
+        ----------
+        model : object
+            Python type to describe in the schema.
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        output : bool, optional
+            Whether the schema represents a serialized response.
+        multipart : bool, optional
+            Whether to describe fields from a multipart request.
 
         Returns
         -------
@@ -53,7 +71,19 @@ class Schemas:
         self, spec: dict, route: CompiledRoute, *,
         output: bool = False, multipart: bool = False,
     ) -> dict:
-        """Transform a media declaration, preserving an explicitly opaque MIME type.
+        """
+        Transform a media declaration, preserving an explicitly opaque MIME type.
+
+        Parameters
+        ----------
+        spec : dict
+            Declared media type options and schema.
+        route : CompiledRoute
+            Compiled route whose contract is being inspected.
+        output : bool, optional
+            Whether the schema represents a serialized response.
+        multipart : bool, optional
+            Whether to describe fields from a multipart request.
 
         Returns
         -------

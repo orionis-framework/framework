@@ -81,6 +81,7 @@ class _CliKernel:
         Returns
         -------
         None
+            Initialize ``provider`` and ``args`` on the instance.
         """
         self.provider = provider
         self.args = []
@@ -298,6 +299,11 @@ class TestApplicationLifecycle(TestCase):
             ----------
             _args : list[str]
                 Command arguments.
+
+            Returns
+            -------
+            int
+                Exit status unavailable after command execution fails.
 
             Raises
             ------

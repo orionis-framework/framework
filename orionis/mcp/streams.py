@@ -107,7 +107,7 @@ class OwnedStream[T](AsyncClosable):
         self._source = source
         """Source whose values or lifecycle are consumed by this operation."""
         self._owner = owner
-        """Value supplied for ``owner``."""
+        """Nested stream to close after the source iterator is released."""
         self._closed = False
         """Whether this resource has completed its close lifecycle."""
         self._cleanup: asyncio.Future[None] | None = None

@@ -46,6 +46,7 @@ class TestUtilityRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("__exit__", "__aexit__"):
             with self.subTest(method=name):
@@ -61,6 +62,7 @@ class TestUtilityRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class IsolatedWorkers(Workers):
@@ -75,6 +77,7 @@ class TestUtilityRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         entity_type = make_dataclass(
             "TemporaryEntity",
@@ -103,6 +106,7 @@ class TestUtilityRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         entity_type = type("RecursiveEntity", (BaseEntity,), {"value": None})
         entity_type.__annotations__ = {"value": entity_type}
@@ -119,6 +123,7 @@ class TestUtilityRegressions(TestCase):
         Returns
         -------
         None
+            Check the value of ``result.returncode`` against the expected result.
         """
         result = subprocess.run(
             [sys.executable, "-B", "-c", _REENTRANT_SINGLETON],

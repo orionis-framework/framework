@@ -1587,7 +1587,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/core_providers.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/core_providers.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -1617,7 +1617,7 @@
 
     <td>Constant</td>
     <td><code><a href="#CORE_PROVIDER_METADATA" class="internal-link" title="orionis.foundation.core_providers.CORE_PROVIDER_METADATA">CORE<wbr></wbr>_PROVIDER<wbr></wbr>_METADATA</a></code></td>
-    <td>Core provider metadata definitions used by <tt class="rst-docutils rst-literal">core_providers</tt>.</td>
+    <td>List provider modules and class names in registration order.</td>
   </tr>
 </table>
 
@@ -1639,7 +1639,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__dir__</span><span class="function-signature">() -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/core_providers.py#L83">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/core_providers.py#L86">
 
       (source)
     </a>
@@ -1666,7 +1666,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__getattr__</span><span class="function-signature">(<span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/core_providers.py#L50">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/core_providers.py#L53">
 
       (source)
     </a>
@@ -1693,7 +1693,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">get_core_providers_mapping</span><span class="function-signature">() -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.container.contracts.service_provider.IServiceProvider.html" class="internal-link" title="orionis.container.contracts.service_provider.IServiceProvider">IServiceProvider</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/core_providers.py#L36">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/core_providers.py#L39">
 
       (source)
     </a>
@@ -1719,7 +1719,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">CORE_PROVIDER_METADATA</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/core_providers.py#L9">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/core_providers.py#L9">
 
       (source)
     </a>
@@ -1731,7 +1731,9 @@
   </div>
   <div class="functionBody">
 
-    <div><p>Core provider metadata definitions used by <tt class="rst-docutils rst-literal">core_providers</tt>.</p></div>
+    <div><p>List provider modules and class names in registration order.</p>
+<p>Include <tt class="rst-docutils rst-literal">SchemaProvider</tt> for its deferred binding in compiled registries.</p>
+</div>
     <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.auth.provider</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">AuthProvider</span><span class="rst-variable-quote">'</span>),
  <wbr></wbr>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.cache.provider</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">CacheProvider</span><span class="rst-variable-quote">'</span>),
  <wbr></wbr>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">orionis.failure.provider</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">CatchProvider</span><span class="rst-variable-quote">'</span>),
@@ -1752,7 +1754,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

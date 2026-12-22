@@ -1014,11 +1014,14 @@ class TestBootstrapEditor(TestCase):
             Parameters
             ----------
             source : Path
+                Staged file to publish after the lock is released.
             target : Path
+                Final path for the published file.
 
             Returns
             -------
             Path
+                The published path when the sixth replacement attempt succeeds.
             """
             replacements.append(source)
             if len(replacements) < 6:

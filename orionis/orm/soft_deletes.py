@@ -1,6 +1,6 @@
 # ruff: noqa: TC003
 # Retain runtime annotations and dynamic attribute values.
-"""Soft delete behavior shared by every model."""
+"""Provide soft deletion for models."""
 
 from __future__ import annotations
 from datetime import datetime
@@ -8,7 +8,7 @@ from datetime import datetime
 
 class SoftDeletesMixin:
     """
-    Soft delete behavior shared by every model.
+    Provide soft deletion for models.
 
     A model opts in by declaring ``soft_deletes = True`` together with a
     ``deleted_at`` column. Deleting then stamps that column instead of

@@ -17,6 +17,7 @@ class TestTranslationRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             loader = TranslationLoader(Path(directory))

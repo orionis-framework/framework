@@ -1,4 +1,4 @@
-"""Data class to represent the MySQL database configuration."""
+"""Configure a MySQL database connection."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -19,7 +19,7 @@ from orionis.support.entities.base import BaseEntity
 @dataclass(frozen=True, kw_only=True, init=False)
 class MySQL(BaseEntity):
     """
-    Data class to represent the MySQL database configuration.
+    Configure a MySQL database connection.
 
     Attributes
     ----------
@@ -167,11 +167,6 @@ class MySQL(BaseEntity):
         """
         Validate connection settings and normalize MySQL options.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.MySQL
-            Instance of the MySQL configuration entity.
-
         Returns
         -------
         None
@@ -209,11 +204,6 @@ class MySQL(BaseEntity):
 
         Accept a non-empty string or a ``MySQLCharset`` member and store the
         corresponding canonical enum value.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.MySQL
-            Instance of the MySQL configuration entity.
 
         Returns
         -------
@@ -253,11 +243,6 @@ class MySQL(BaseEntity):
         Accept a non-empty string or a ``MySQLCollation`` member and store the
         corresponding canonical enum value.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.MySQL
-            Instance of the MySQL configuration entity.
-
         Returns
         -------
         None
@@ -295,11 +280,6 @@ class MySQL(BaseEntity):
 
         Accept a string or ``MySQLEngine`` member and store the corresponding
         canonical enum value when an engine is configured.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.MySQL
-            Instance of the MySQL configuration entity.
 
         Returns
         -------

@@ -42,6 +42,7 @@ class _StubApp:
         Parameters
         ----------
         database : str
+            Path to the temporary SQLite database.
 
         Returns
         -------
@@ -222,6 +223,11 @@ class _Broken(Migration):
 
     async def up(self) -> None:
         """Apply the test migration.
+
+        Returns
+        -------
+        None
+            Raise ``RuntimeError`` instead of returning a value.
 
         Raises
         ------

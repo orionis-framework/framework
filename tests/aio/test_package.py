@@ -20,6 +20,7 @@ class TestAioPackageExports(TestCase):
         Returns
         -------
         None
+            Check the value of ``aio.__all__`` against the expected result.
         """
         self.assertEqual(aio.__all__, ["Loop"])
 
@@ -32,6 +33,7 @@ class TestAioPackageExports(TestCase):
         Returns
         -------
         None
+            Check the identity of ``aio.Loop``.
         """
         self.assertIs(aio.Loop, Loop)
 
@@ -44,6 +46,7 @@ class TestAioPackageExports(TestCase):
         Returns
         -------
         None
+            Check the value of ``public`` against the expected result.
         """
         public = {name for name in dir(aio) if not name.startswith("_")}
         self.assertEqual(public, {"Loop", "loop"})
@@ -57,5 +60,6 @@ class TestAioPackageExports(TestCase):
         Returns
         -------
         None
+            Check the identity of ``aio.loop``.
         """
         self.assertIs(aio.loop, loop_module)

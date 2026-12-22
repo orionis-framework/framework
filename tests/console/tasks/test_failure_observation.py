@@ -23,6 +23,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.app, self.runtime, self.handler = activate_runtime()
         stores = MagicMock()
@@ -36,6 +37,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Resume after the wait completes.
         """
         pending = self.schedule._Schedule__pending_listener_tasks
         while pending:
@@ -48,6 +50,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = ValueError("scheduler backend")
         event = SimpleNamespace(
@@ -78,9 +81,15 @@ class TestSchedulerFailureObservation(TestCase):
             def shutdown(self) -> None:
                 """Raise the controlled store failure.
 
+                Returns
+                -------
+                None
+                    Propagate the exception to the caller.
+
                 Raises
                 ------
                 BaseException
+                    When the scheduler shuts down the failing store.
                 """
                 raise error
 
@@ -108,6 +117,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         original = ValueError("job")
         listener = OSError("listener")
@@ -132,15 +142,22 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = RuntimeError("managed task")
 
         async def fail():
-            """Raise ``error`` during fail.
+            """Raise the scheduled task error.
+
+            Returns
+            -------
+            Never
+                The scheduled task raises the supplied error before it can complete.
 
             Raises
             ------
             BaseException
+                When the scheduled callback is executed.
             """
             raise error
 
@@ -155,6 +172,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         error = RuntimeError("shutdown backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
@@ -176,6 +194,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def never_started():
@@ -184,6 +203,7 @@ class TestSchedulerFailureObservation(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await asyncio.sleep(1)
 
@@ -228,6 +248,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         self.schedule.shutdown(wait=0)
         task = next(iter(self.schedule._Schedule__pending_listener_tasks))
@@ -243,6 +264,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         shutdown = MagicMock()
         self.schedule._Schedule__scheduler = SimpleNamespace(
@@ -262,6 +284,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         original = OSError("scheduler backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
@@ -281,6 +304,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         original = OSError("scheduler backend")
         self.schedule._Schedule__scheduler = SimpleNamespace(
@@ -302,6 +326,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         self.runtime._owners.clear()
         original = OSError("scheduler backend")
@@ -321,6 +346,7 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         error = OSError("reused listener failure")
         with operation(self.app):
@@ -334,22 +360,29 @@ class TestSchedulerFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         started, release = asyncio.Event(), threading.Event()
         loop = asyncio.get_running_loop()
         error = OSError("shutdown worker failure")
 
         def shutdown(**_kwargs: object):
-            """Raise ``error`` during shutdown.
+            """Block shutdown until the test releases the store.
 
             Parameters
             ----------
             **_kwargs : object
                 Unused keyword arguments.
 
+            Returns
+            -------
+            Never
+                Shutdown raises the configured error once the store is released.
+
             Raises
             ------
             BaseException
+                After the test releases the blocked shutdown.
             """
             loop.call_soon_threadsafe(started.set)
             release.wait()

@@ -38,6 +38,11 @@ class _UncoercibleValue:
     def __bool__(self) -> bool:
         """Refuse the truthiness protocol.
 
+        Returns
+        -------
+        bool
+            Truth value deliberately unavailable to the caster.
+
         Raises
         ------
         ValueError
@@ -52,6 +57,7 @@ class _UncoercibleValue:
         Returns
         -------
         str
+            The diagnostic marker ``<uncoercible>``.
         """
         return "<uncoercible>"
 
@@ -77,6 +83,7 @@ class _UnprintableOnceValue:
         Returns
         -------
         str
+            The marker ``recovered`` on conversions after the first failure.
 
         Raises
         ------

@@ -6,7 +6,6 @@ from orionis.console.base.command import BaseCommand
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.exceptions import DatabaseException
 from orionis.foundation.contracts.application import IApplication
-from orionis.session.stores.database import DatabaseSessionStore
 
 
 class SessionMigrateCommand(BaseCommand):
@@ -38,6 +37,8 @@ class SessionMigrateCommand(BaseCommand):
         int
             Zero on success or one for connection or schema creation errors.
         """
+        from orionis.session.stores.database import DatabaseSessionStore  # noqa: PLC0415
+
         try:
             store = DatabaseSessionStore(
                 manager.connection(app.config("session.connection")),

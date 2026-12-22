@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC001, TC003
 # Retain runtime annotations and dynamic attribute values.
-"""Base class of the Orionis active-record models."""
+"""Define the base class for Orionis active record models."""
 
 from __future__ import annotations
 import uuid
@@ -516,7 +516,7 @@ class Model(
 
     async def update(self: Self, attributes: dict[str, Any]) -> bool:
         """
-        Mass assign the given attributes and persist the model.
+        Assign the supplied attributes in bulk and persist the model.
 
         Parameters
         ----------

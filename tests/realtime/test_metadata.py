@@ -634,18 +634,12 @@ class TestRemoteMetadata(TestCase):
         """
 
         def local(self: object) -> None:
-            """
-            Represent an undecorated method for identity comparison.
-
-            Parameters
-            ----------
-            self : object
-                Receiver of the undecorated function passed to the decorator.
+            """Represent an undecorated method for identity comparison.
 
             Returns
             -------
             None
-                Provide the unchanged callable used by decorator assertions.
+                Leave the probe unmodified for the decorator identity check.
             """
 
         self.assertIs(remote(local), local)

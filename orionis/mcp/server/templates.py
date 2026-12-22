@@ -87,12 +87,12 @@ def validate_uri(uri: str) -> None:
     Parameters
     ----------
     uri : str
-        Value supplied for ``uri``.
+        Absolute resource URI to validate.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The URI is absolute and contains valid escape sequences.
     """
     if (
         not isinstance(uri, str)
@@ -110,12 +110,12 @@ def _validate_template(template: str) -> None:
     Parameters
     ----------
     template : str
-        Value supplied for ``template``.
+        RFC 6570 resource template to inspect.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The resource template has valid RFC 6570 syntax.
     """
     position = 0
     for match in _PART.finditer(template):
@@ -137,7 +137,7 @@ def _simple_pattern(template: str) -> tuple[re.Pattern[str], tuple[str, ...]] | 
     Parameters
     ----------
     template : str
-        Value supplied for ``template``.
+        RFC 6570 resource template to inspect.
 
     Returns
     -------
@@ -287,7 +287,7 @@ class UriMatcher:
         Parameters
         ----------
         uri : str
-            Value supplied for ``uri``.
+            Concrete resource URI to match against the compiled template.
 
         Returns
         -------

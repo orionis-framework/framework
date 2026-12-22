@@ -83,11 +83,6 @@ class Chunked(BaseEntity):
         - mb_size: Checks that it is an integer between 1 and 1000 (MB).
         - files: Checks that it is a positive integer greater than 0.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.logging.Chunked
-            The instance of the Chunked configuration.
-
         Returns
         -------
         None

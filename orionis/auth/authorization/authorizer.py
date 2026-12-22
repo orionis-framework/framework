@@ -22,8 +22,10 @@ class Authorizer(IAuthorizer):
     stateless and therefore safe as a container singleton shared by every
     concurrent request.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Only policy classes are cached. Each evaluation builds a fresh policy
     in the caller's container scope, so injected request dependencies and
     mutable policy state are never retained by this singleton.

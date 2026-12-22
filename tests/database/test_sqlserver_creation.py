@@ -159,6 +159,11 @@ class TestSQLServerNativeCreation(TestCase):
         async def create() -> object:
             """Raise a native creation failure after explicit release.
 
+            Returns
+            -------
+            object
+                Database handle withheld after creation fails.
+
             Raises
             ------
             RuntimeError

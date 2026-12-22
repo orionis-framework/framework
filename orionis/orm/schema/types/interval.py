@@ -1,4 +1,4 @@
-"""A type for ``datetime.timedelta()`` objects."""
+"""Store Python ``datetime.timedelta`` values."""
 
 from __future__ import annotations
 from datetime import timedelta
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Interval[TValue = timedelta](ColumnDefinition[TValue]):
-    """A type for ``datetime.timedelta()`` objects."""
+    """Store Python ``datetime.timedelta`` values."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

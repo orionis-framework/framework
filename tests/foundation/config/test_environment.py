@@ -43,6 +43,7 @@ def configuration_modules() -> list[ModuleType]:
     Returns
     -------
     list[ModuleType]
+        Foundation configuration modules followed by the application templates.
     """
     package = importlib.import_module("orionis.foundation.config")
     modules = [package]
@@ -98,6 +99,7 @@ class EnvironmentDouble:
         Returns
         -------
         None
+            Initialize ``values`` and ``writes`` on the instance.
         """
         self.values: dict[str, object] = {}
         self.writes: list[tuple[str, object]] = []
@@ -108,11 +110,14 @@ class EnvironmentDouble:
         Parameters
         ----------
         key : str
+            Environment key requested by the configuration.
         default : object
+            Fallback used only when the key is absent.
 
         Returns
         -------
         object
+            The stored value, including falsy values, or the fallback for a missing key.
         """
         return self.values.get(key, default)
 
@@ -122,11 +127,14 @@ class EnvironmentDouble:
         Parameters
         ----------
         key : str
+            Environment key to capture.
         value : object
+            Generated value recorded without persisting it.
 
         Returns
         -------
         None
+            Record the result in ``self.writes``.
         """
         self.writes.append((key, value))
 
@@ -140,6 +148,7 @@ class ConfigurationTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.modules = configuration_modules()
         self.environment = EnvironmentDouble()
@@ -155,6 +164,7 @@ class ConfigurationTestCase(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         for module, original in self.originals:
             module.Env = original
@@ -164,7 +174,13 @@ class TestConfigurationEnvironment(ConfigurationTestCase):
     """Test configuration environment."""
 
     def testAppVersionUsesTheSameDefaultAndValidationInBothLayers(self) -> None:
-        """Resolve a nonempty public version in standalone and stock configuration."""
+        """Resolve a nonempty public version in standalone and stock configuration.
+
+        Returns
+        -------
+        None
+            Check that both configuration layers validate the same default version.
+        """
         for entity in (App, BootstrapApp):
             with self.subTest(entity=entity.__name__):
                 self.environment.values.pop("APP_VERSION", None)

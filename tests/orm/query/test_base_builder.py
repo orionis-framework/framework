@@ -353,6 +353,7 @@ class _StubApp:
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",

@@ -1,4 +1,4 @@
-"""A variably sized string type. In SQL, usually ``CLOB``/``TEXT``."""
+"""Store variable-length strings in columns such as ``CLOB`` or ``TEXT``."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Text[TValue = str](ColumnDefinition[TValue]):
-    """A variably sized string type. In SQL, usually ``CLOB``/``TEXT``."""
+    """Store variable-length strings in columns such as ``CLOB`` or ``TEXT``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

@@ -48,7 +48,7 @@ class PendingMail:
             Shared preparation and transport entry point.
         options : orionis.mail.entities.MailOptions | None
             Immutable explicit options for this chain.
-        mailable_builder
+        mailable_builder : ``Callable`` or None
             Optional application-container resolver for Mailable classes.
 
         Returns

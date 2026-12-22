@@ -248,6 +248,7 @@ class TestModuleInspectorLoadClass(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first = ModuleInspector.loadClass("pathlib", "Path")
         second = ModuleInspector.loadClass("pathlib", "Path")
@@ -260,6 +261,7 @@ class TestModuleInspectorLoadClass(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -335,6 +337,7 @@ class TestModuleInspectorFileImportsAny(TestCase):
         Returns
         -------
         None
+            Prepare ``_root`` for the test.
         """
         self._root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
@@ -471,6 +474,7 @@ class TestModuleInspectorFrozenDataclasses(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "frozen_sample_module.py").write_text(

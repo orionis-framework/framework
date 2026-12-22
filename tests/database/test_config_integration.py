@@ -31,6 +31,7 @@ def template_config() -> dict:
     Returns
     -------
     dict
+        The database configuration mapping obtained from template defaults.
     """
     with patch("config.database.Env") as environment:
         environment.get.side_effect = lambda _key, default=None: default
@@ -46,10 +47,12 @@ class _EntityStubApp:
         Parameters
         ----------
         key : str
+            Database setting requested by the connection manager.
 
         Returns
         -------
         Database
+            A fresh database configuration for the database key.
         """
         if key != "database":
             raise KeyError(key)

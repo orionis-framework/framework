@@ -989,9 +989,15 @@ class TestBootstrapCommands(TestCase):
                     content : str
                         Generated route source to partially persist.
 
+                    Returns
+                    -------
+                    None
+                        Raise ``OSError`` instead of returning a value.
+
                     Raises
                     ------
                     OSError
+                        When the simulated filesystem runs out of space.
                     """
                     # Persist enough data to verify cleanup after a real partial write.
                     stream.write(content[:12])

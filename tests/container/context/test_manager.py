@@ -18,6 +18,7 @@ class TestScopeManager(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -441,6 +442,7 @@ class TestScopeManager(TestCase):
             Returns
             -------
             str
+                The marker ``coroutine_result`` delivered by the coroutine.
             """
             return "coroutine_result"
 
@@ -473,6 +475,7 @@ class TestScopeManager(TestCase):
             Returns
             -------
             int
+                The integer 42 produced by the worker.
             """
             return 42
 
@@ -554,6 +557,7 @@ class TestScopeManager(TestCase):
             Returns
             -------
             str
+                The string ``produced`` supplied to the asynchronous resolver.
             """
             return "produced"
 
@@ -596,6 +600,7 @@ class TestScopeManager(TestCase):
             Returns
             -------
             object
+                A fresh service created after its original scope has closed.
             """
             entered.set()
             await finished.wait()

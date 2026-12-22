@@ -1,7 +1,7 @@
 # ruff: noqa: TC001, TC003, TRY004
 # Preserve runtime annotations used to inspect the fluent schema API.
 # Missing virtual factory attributes must raise AttributeError.
-"""Fluent collector of column definitions for a single table."""
+"""Collect column definitions for a single table."""
 
 from __future__ import annotations
 from collections.abc import Callable
@@ -16,7 +16,7 @@ from orionis.orm.schema.column import ColumnDefinition
 
 class Blueprint:
     """
-    Fluent collector of column definitions for a single table.
+    Collect column definitions for a single table.
 
     Instances are yielded by ``Schema.create(name)`` when used as an
     async context manager (``async with schema.create(name) as table:``),
@@ -91,9 +91,9 @@ class Blueprint:
             Parameters
             ----------
             *args : object
-                Value supplied for ``*args``.
+                Positional arguments forwarded to the selected column factory.
             **kwargs : object
-                Value supplied for ``**kwargs``.
+                Named column options passed to the selected factory.
 
             Returns
             -------

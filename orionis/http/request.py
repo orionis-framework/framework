@@ -20,7 +20,6 @@ from orionis.http.payload.parsers import (
     parse_urlencoded_multi,
     parse_xml,
 )
-from orionis.http.payload.stream_parser import MultipartStreamParser
 
 _MIME_JSON = "application/json"
 """Mime json identifier: ``application/json``."""
@@ -198,12 +197,12 @@ class Request(IRequest):
             Transport protocol type (ASGI or RSGI).
         adapter : orionis.http.adapters.request.contracts.transport.TransportAdapter
             Provides the parsed scope dict and header accessor.
-        body_stream
+        body_stream : IBodyStream | None
             Pre-constructed stream, or None to create it on first body access.
-        receive_or_protocol : object, optional
-            ASGI receive callable or RSGI protocol used for lazy body creation.
         registry : orionis.http.payload.media_types.MediaTypeRegistry | None, optional
             Content-type parser registry.  Defaults to ``DEFAULT_MEDIA_TYPES``.
+        receive_or_protocol : object, optional
+            ASGI receive callable or RSGI protocol used for lazy body creation.
         params : collections.abc.Mapping[str, typing.Any] | None, optional
             Path parameters extracted from the URL. Defaults to None.
         body_limits : orionis.foundation.config.http.HTTPBodyLimits | None, optional
@@ -661,7 +660,15 @@ class Request(IRequest):
         return self.__cached_headers
 
     def _setPageQuery(self, path: str, query: str) -> None:
-        """Keep private redirect correlation out of the application URL and input.
+        """
+        Keep private redirect correlation out of the application URL and input.
+
+        Parameters
+        ----------
+        path : str
+            Public path of the page visit.
+        query : str
+            Query string after removing the private correlation key.
 
         Returns
         -------
@@ -1087,6 +1094,8 @@ class Request(IRequest):
         if not boundary_str:
             error_msg = "Missing multipart boundary"
             raise ValueError(error_msg)
+
+        from orionis.http.payload.stream_parser import MultipartStreamParser  # noqa: PLC0415
 
         parser = MultipartStreamParser(
             self.__getBodyStream().stream(),

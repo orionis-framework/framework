@@ -35,6 +35,7 @@ class _AbstractActionController(ABC):
         Returns
         -------
         None
+            No return value.
         """
 
     def index(self) -> Response:
@@ -69,6 +70,7 @@ class _ConcreteActionController(_AbstractActionController):
         Returns
         -------
         None
+            No return value.
         """
 
 

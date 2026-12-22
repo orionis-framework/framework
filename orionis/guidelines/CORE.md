@@ -64,16 +64,38 @@ conventions live in `tests/http/test_conventions.py`.
    `resources/`, `routes/` and `storage/` directories belong to the local
    application and are ignored by Git. The public suite must pass with all six
    absent.
-2. Install the public CI dependencies with `uv sync --locked --extra jwt` to
-   run the JWT integration tests. Run `uv run --no-sync ruff check ./orionis/ --statistics`
-   for the framework and `uv run --no-sync ruff check tests --select D --ignore-noqa --statistics`
-   for the public test docstrings. Run the suites with
-   `uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp`.
-   The workflow runs on Linux and Windows. Its discovery intentionally prunes
-   `tests/real_database/`, which is private, local and excluded from Git.
-   Report actual platform and suite results. Real-backend coverage requires an
-   identified test connection and verified fixtures. See
-   `.github/workflows/test.yml` and `.github/scripts/run_tests.py`.
+2. Use `.github/workflows/test.yml` to reproduce public CI on Linux and
+   Windows. The workflow tests pushes to `1.x`, with manual and weekly runs
+   restricted to the same branch. It also checks a minimal installation
+   without optional providers. To run the complete Python inventory locally,
+   install the locked test dependencies and start the shared runner.
+
+   ```sh
+   uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark
+   uv run --no-sync ruff check orionis tests benchmarks .github/scripts --statistics
+   uv run --no-sync ruff check orionis tests benchmarks --select D --ignore-noqa --statistics
+   uv run --no-sync python -B .github/scripts/run_tests.py --list
+   uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
+   ```
+
+   The runner discovers each public module and each root test file. It
+   excludes the private `tests/real_database/` tree before traversal.
+   `--continue-on-error` runs the remaining suites and preserves the first
+   failing exit code. GitHub shows each suite in the job summary.
+   The quality job checks the type assertions in `tests/typing/` with Pyright
+   and validates all workflow files with actionlint.
+
+   Use disposable Redis instances for `ORIONIS_QUEUE_REDIS_HOST` and
+   `ORIONIS_HTTP_REDIS_HOST`, with their matching `_PORT` settings. The
+   distributed job also runs `python -B -m tests.queues.test_integration redis`
+   against its temporary Redis service to verify the worker CLI and retries.
+   For the session process tests, install the `pgsql` extra and set
+   `ORIONIS_SESSION_TEST_DOCKER=1` to start isolated PostgreSQL, Redis and
+   Memcached containers. Without that flag, local file and SQLite races
+   still run. The browser jobs use the locked clients and Playwright under
+   `tests/inertia/browser/`. Set `ORIONIS_PLAYWRIGHT_CORE` to the absolute
+   path of its `node_modules/playwright-core` directory for the Swagger UI
+   test. See `tests/inertia/browser/README.md` for browser setup.
 3. For distribution resource changes, run `uv build` and check both the source
    distribution and the wheel for the guides, component `docs/llms.txt` files
    and all Markdown topics in both languages under each module's `docs/`

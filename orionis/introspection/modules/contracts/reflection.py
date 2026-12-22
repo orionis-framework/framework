@@ -61,17 +61,17 @@ class IReflectionModule(ABC):
         cls : type
             Class object to set.
 
+        Returns
+        -------
+        bool
+            True if the class was set successfully.
+
         Raises
         ------
         TypeError
             If ``cls`` is not a class type.
         ValueError
             If ``class_name`` is not a valid identifier or is a reserved keyword.
-
-        Returns
-        -------
-        bool
-            True if the class was set successfully.
         """
 
     @abstractmethod
@@ -84,15 +84,15 @@ class IReflectionModule(ABC):
         class_name : str
             Name of the class to remove.
 
-        Raises
-        ------
-        ValueError
-            If ``class_name`` is not a valid identifier or if the class does not exist.
-
         Returns
         -------
         bool
             True if the class was removed successfully.
+
+        Raises
+        ------
+        ValueError
+            If ``class_name`` is not a valid identifier or if the class does not exist.
         """
 
     @abstractmethod

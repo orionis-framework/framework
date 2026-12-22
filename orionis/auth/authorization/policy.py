@@ -1,14 +1,14 @@
 # ruff: noqa: ARG002
 # Preserve the shared policy hook signature in the default implementation.
 
-"""Base class for resource policies."""
+"""Define the base class for resource policies."""
 
 from orionis.auth.contracts.policy import IPolicy
 
 
 class Policy(IPolicy):
     """
-    Base class for resource policies.
+    Define the base class for resource policies.
 
     Subclasses declare one method per ability. Every ability receives the
     authenticated identity first and the resource second. Methods may be

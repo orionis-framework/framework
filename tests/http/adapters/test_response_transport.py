@@ -147,9 +147,15 @@ class TestResponseTransport(TestCase):
                         _message : dict
                             Outgoing ASGI frame.
 
+                        Returns
+                        -------
+                        None
+                            Raise ``ConnectionError`` instead of returning a value.
+
                         Raises
                         ------
                         BaseException
+                            When the asynchronous transport fails after delivery starts.
                         """
                         raise ConnectionError
 
@@ -161,9 +167,15 @@ class TestResponseTransport(TestCase):
                         *_args : object
                             RSGI response arguments.
 
+                        Returns
+                        -------
+                        None
+                            Raise ``ConnectionError`` instead of returning a value.
+
                         Raises
                         ------
                         BaseException
+                            When the transport rejects the synchronous send.
                         """
                         raise ConnectionError
 
@@ -235,9 +247,15 @@ class TestResponseTransport(TestCase):
                     async def __anext__(self) -> bytes:
                         """Reject any attempt to consume the HEAD body.
 
+                        Returns
+                        -------
+                        bytes
+                            Body chunk that a HEAD response must never consume.
+
                         Raises
                         ------
                         BaseException
+                            If the adapter requests a body chunk for a HEAD request.
                         """
                         reads.append(True)
                         raise StopAsyncIteration
@@ -523,6 +541,11 @@ class TestResponseTransport(TestCase):
                 ----------
                 _chunk : bytes
                     Byte chunk rejected by the protocol.
+
+                Returns
+                -------
+                None
+                    Raise ``ConnectionError`` instead of returning a value.
 
                 Raises
                 ------

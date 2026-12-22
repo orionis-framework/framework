@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC003
 # Preserve arbitrary session payloads and runtime-resolvable contract annotations.
-"""Contract for a single HTTP session runtime object."""
+"""Define the operations available on an HTTP session."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -10,7 +10,7 @@ from typing import Any
 
 class ISession(ABC):
     """
-    Contract for a single HTTP session runtime object.
+    Define the operations available on an HTTP session.
 
     Implementors manage an in-memory key-value payload, flash data for
     one-request-lifetime values, and state flags consumed by the

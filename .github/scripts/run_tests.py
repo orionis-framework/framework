@@ -53,6 +53,11 @@ def _raise_discovery_error(error: OSError) -> NoReturn:
     error : OSError
         Filesystem error reported by the directory walker.
 
+    Returns
+    -------
+    NoReturn
+        Stop discovery before reporting an incomplete inventory.
+
     Raises
     ------
     OSError
@@ -187,6 +192,37 @@ def _windows_temp_directory(*, enabled: bool) -> Generator[Path | None]:
                 junction.rmdir()
 
 
+def _write_summary(path: str, results: list[tuple[TestSuite, int]], total: int) -> None:
+    """Report the outcome of each suite in the GitHub Actions job summary.
+
+    Parameters
+    ----------
+    path : str
+        Step summary file provided by the runner.
+    results : list[tuple[TestSuite, int]]
+        Executed suites and their process exit codes in discovery order.
+    total : int
+        Number of suites discovered before execution.
+
+    Returns
+    -------
+    None
+        Append the inventory and distinguish failures from unstarted suites.
+    """
+    failed = sum(code != 0 for _, code in results)
+    with Path(path).open("a", encoding="utf-8") as summary:
+        print("### Public test suites\n", file=summary)
+        print(
+            f"{len(results)} of {total} executed, {failed} failed, "
+            f"{total - len(results)} not started.\n",
+            file=summary,
+        )
+        print("| Suite | Result |\n| --- | --- |", file=summary)
+        for suite, code in results:
+            status = f"Failed (exit {code})" if code else "Passed"
+            print(f"| `{suite.label}` | {status} |", file=summary)
+
+
 def run_suites(
     repo_root: Path,
     suites: Sequence[TestSuite],
@@ -232,6 +268,8 @@ def run_suites(
             "TMP": str(temporary_directory),
         })
     in_actions = environment.get("GITHUB_ACTIONS") == "true"
+    summary = environment.pop("GITHUB_STEP_SUMMARY", None)
+    results = []
     failure = 0
     # Isolate suites in separate interpreters and group their CI log output.
     for suite in suites:
@@ -261,6 +299,7 @@ def run_suites(
         finally:
             if in_actions:
                 print("::endgroup::", flush=True)
+        results.append((suite, result.returncode))
         if result.returncode:
             # Preserve the first failure and normalize negative signal statuses.
             failure = failure or max(result.returncode, 1)
@@ -271,6 +310,8 @@ def run_suites(
             )
             if not continue_on_error:
                 break
+    if in_actions and summary:
+        _write_summary(summary, results, len(suites))
     return failure
 
 
@@ -300,7 +341,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     repo_root = Path(__file__).resolve().parents[2]
-    suites = discover_suites(repo_root)
+    try:
+        suites = discover_suites(repo_root)
+    except OSError as error:
+        print(f"Unable to discover test suites: {error}", file=sys.stderr)
+        return 2
     if not suites:
         # Treat an empty inventory as a configuration failure, not a passing run.
         print("No test suites found under tests/.", file=sys.stderr)

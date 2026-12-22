@@ -55,11 +55,14 @@ class _RecordingApp:
         Parameters
         ----------
         abstract : type
+            Service contract requested by the application.
         concrete : type
+            Implementation registered for that contract.
 
         Returns
         -------
         bool
+            True after recording the request-scoped binding.
         """
         self.scopeds.append((abstract, concrete))
         return True
@@ -87,11 +90,14 @@ class _RecordingApp:
         Parameters
         ----------
         abstract : type
+            Service contract requested by the application.
         concrete : type
+            Implementation registered for that contract.
 
         Returns
         -------
         bool
+            True after recording the singleton binding.
         """
         self.singletons.append((abstract, concrete))
         return True

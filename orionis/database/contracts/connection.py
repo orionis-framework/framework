@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC001, TC003
 # Keep dynamic database values and public annotations available to runtime reflection.
-"""Contract for a single named database connection."""
+"""Define the contract for a named database connection."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -14,7 +14,7 @@ from orionis.orm.schema.table import TableDefinition
 
 class IConnection(ABC):
     """
-    Contract for a single named database connection.
+    Define the contract for a named database connection.
 
     A connection encapsulates the SQL engine entirely: it accepts Orionis
     query plans or raw SQL strings and always returns plain Python values

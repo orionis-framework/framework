@@ -80,10 +80,12 @@ async def _complete(
     exception : BaseException
         Exception supplied to the handler.
     logger : MagicMock
+        Logger used to observe the deferred reporting step.
 
     Returns
     -------
     FailureHandling
+        The completed failure plan after logging through the isolated dependency.
     """
     handler._BaseExceptionHandler__application.make = AsyncMock(return_value=logger)
     handling = await handler.handleFailure(exception, FailureContext())
@@ -108,13 +110,16 @@ async def _present(
     exception : BaseException
         Exception supplied to the handler.
     flow : str
+        Execution flow requesting the error presentation.
     request : object | None
         Request received by the handler.
     console : MagicMock | None
+        Console used to capture CLI output.
 
     Returns
     -------
     object
+        The presentation selected for the requested protocol and request.
     """
     if console is not None:
         handler._BaseExceptionHandler__application.make = AsyncMock(
@@ -947,6 +952,7 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         application = _make_application()
         logger = MagicMock(spec=ILogger)
@@ -968,6 +974,7 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for context in (
             FailureContext(expected=True),
@@ -992,6 +999,7 @@ class TestBaseExceptionHandlerPolicy(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         application = _make_application()
         responses = MagicMock(spec=IDefaultResponses)

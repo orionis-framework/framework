@@ -20,6 +20,7 @@ class _RecordingLoader(ITranslationLoader):
         Parameters
         ----------
         payloads : dict[str, dict[str, str]]
+            Translation entries indexed by locale.
 
         Returns
         -------
@@ -71,6 +72,7 @@ class _RepositoryFixture(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self.enterContext(

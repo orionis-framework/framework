@@ -35,7 +35,9 @@ class _StubApp:
         Parameters
         ----------
         key : bytes
+            Raw key supplied to the encryption service.
         cipher : str
+            Cipher name selected for the test.
 
         Returns
         -------

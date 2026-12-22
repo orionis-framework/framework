@@ -9,7 +9,7 @@ from __future__ import annotations
 
 class ViewException(Exception):
     """
-    Base exception for all view-system errors.
+    Represent view rendering and lookup failures.
 
     All specialised view exceptions inherit from this class, allowing
     callers to catch the entire view-exception hierarchy with a single
@@ -19,7 +19,7 @@ class ViewException(Exception):
 
 class ViewRenderException(ViewException):
     """
-    Raised when a template fails to render.
+    Report a template rendering failure.
 
     Typically wraps a Jinja2 ``TemplateError`` and preserves the
     original cause as the ``__cause__`` of the exception chain.
@@ -28,7 +28,7 @@ class ViewRenderException(ViewException):
 
 class ViewTemplateNotFoundException(ViewException):
     """
-    Raised when the requested template file cannot be located.
+    Report a missing template file.
 
     Wraps a Jinja2 ``TemplateNotFound`` and preserves the original
     cause as the ``__cause__`` of the exception chain.
@@ -37,7 +37,7 @@ class ViewTemplateNotFoundException(ViewException):
 
 class ViewRouteException(ViewException):
     """
-    Raised when the ``route()`` template global cannot build a URL.
+    Report a URL that the ``route()`` template global cannot build.
 
     Signals either an unknown route name or a path parameter left
     without a value.

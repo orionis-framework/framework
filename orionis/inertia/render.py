@@ -43,7 +43,19 @@ async def respond(
     status: int,
     headers: dict[str, str],
 ) -> Response:
-    """Use the same JSON bytes for HTML, hydration and regular visits.
+    """
+    Use the same JSON bytes for HTML, hydration and regular visits.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    page : dict
+        Authorized page data prepared for the client.
+    status : int
+        HTTP status code of the response.
+    headers : dict[str, str]
+        Application headers to add to the page response.
 
     Returns
     -------
@@ -92,7 +104,13 @@ class Inertia:
     """Retain only a reference to this request's visit."""
 
     def __init__(self, request: Request) -> None:
-        """Require an active page selected by the compiled HTTP router.
+        """
+        Require an active page selected by the compiled HTTP router.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming HTTP request being processed.
 
         Returns
         -------
@@ -178,7 +196,13 @@ class Inertia:
         return self
 
     def redirect(self, path: str) -> Response:
-        """Return a same-site redirect with an explicit follow-up GET.
+        """
+        Return a same-site redirect with an explicit follow-up GET.
+
+        Parameters
+        ----------
+        path : str
+            Application-relative path of the destination.
 
         Returns
         -------
@@ -188,7 +212,13 @@ class Inertia:
         return RedirectResponse(local_target(path), status_code=303)
 
     def back(self, *, fallback: str) -> Response:
-        """Return to a verified previous page or a local fallback.
+        """
+        Return to a verified previous page or a local fallback.
+
+        Parameters
+        ----------
+        fallback : str
+            Local path to use when no valid referrer is available.
 
         Returns
         -------
@@ -198,7 +228,13 @@ class Inertia:
         return self.redirect(navigation.back(self._visit, fallback))
 
     def location(self, url: str) -> Response:
-        """Open a document at a local path or approved HTTPS origin.
+        """
+        Open a document at a local path or approved HTTPS origin.
+
+        Parameters
+        ----------
+        url : str
+            Local destination or explicitly allowed external URL.
 
         Returns
         -------
@@ -208,7 +244,13 @@ class Inertia:
         return navigation.location(self._visit, url)
 
     def fragment(self, path: str) -> Response:
-        """Navigate to a same-application URI with a fragment.
+        """
+        Navigate to a same-application URI with a fragment.
+
+        Parameters
+        ----------
+        path : str
+            Application-relative path of the destination.
 
         Returns
         -------
@@ -218,7 +260,15 @@ class Inertia:
         return navigation.location(self._visit, path, fragment=True)
 
     async def _data(self, component: str, props: Mapping[str, object]) -> dict:
-        """Request only the properties authorized by the current selection.
+        """
+        Resolve the page properties selected for this visit.
+
+        Parameters
+        ----------
+        component : str
+            Client component selected by the page action.
+        props : Mapping[str, object]
+            Page properties supplied by the action.
 
         Returns
         -------

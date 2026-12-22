@@ -34,6 +34,7 @@ class _OpaqueValue:
         Returns
         -------
         str
+            The literal ``opaque-value`` written to the environment file.
         """
         return "opaque-value"
 

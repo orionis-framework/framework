@@ -30,7 +30,9 @@ class _CaptureApp:
         Parameters
         ----------
         contract : type
+            Service contract used for the registration.
         implementation : type
+            Concrete service class assigned to the contract.
 
         Returns
         -------
@@ -45,7 +47,9 @@ class _CaptureApp:
         Parameters
         ----------
         contract : type
+            Service contract used for the registration.
         implementation : type
+            Concrete service class assigned to the contract.
 
         Returns
         -------

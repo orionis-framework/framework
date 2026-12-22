@@ -22,7 +22,13 @@ if TYPE_CHECKING:
 
 
 def _snapshot(table: dict) -> tuple[CompiledRoute, ...]:
-    """Detach the inventory before any action module can register new routes.
+    """
+    Detach the inventory before any action module can register new routes.
+
+    Parameters
+    ----------
+    table : dict
+        Static and dynamic routes grouped by HTTP method.
 
     Returns
     -------
@@ -40,7 +46,15 @@ def _snapshot(table: dict) -> tuple[CompiledRoute, ...]:
 def _inspect(
     items: list[Operation], diagnostics: Diagnostics,
 ) -> Iterator[tuple[Operation, Action]]:
-    """Resolve each selected action once, reporting failures without trace data.
+    """
+    Resolve each selected action once, reporting failures without trace data.
+
+    Parameters
+    ----------
+    items : list[Operation]
+        Operations selected for the current audience.
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
 
     Yields
     ------
@@ -83,7 +97,21 @@ def _assemble(
     diagnostics: Diagnostics,
     spec_version: str,
 ) -> tuple[dict, dict]:
-    """Assemble operations and reachable definitions after audience selection.
+    """
+    Assemble operations and reachable definitions after audience selection.
+
+    Parameters
+    ----------
+    routes : tuple of CompiledRoute
+        Compiled routes available to the document builder.
+    items : list[Operation]
+        Operations selected for the current audience.
+    security : Security
+        Native authentication and authorization policy for the contract.
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
+    spec_version : str
+        OpenAPI specification version to emit.
 
     Returns
     -------
@@ -131,7 +159,17 @@ def _assemble(
 
 
 def _info(info: Info, title: str, api_version: str) -> dict:
-    """Project only declared public fields onto the OpenAPI Info Object.
+    """
+    Project only declared public fields onto the OpenAPI Info Object.
+
+    Parameters
+    ----------
+    info : Info
+        Configured public API metadata.
+    title : str
+        Application name to use as the API title.
+    api_version : str
+        Application release identifier shown to API consumers.
 
     Returns
     -------

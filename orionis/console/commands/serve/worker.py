@@ -122,6 +122,11 @@ class _WorkerTarget:
             ----------
             message : dict
                 Startup or shutdown response sent by the application.
+
+            Returns
+            -------
+            None
+                Forward the acknowledgement and remember startup or shutdown failures.
             """
             event = message["type"]
             if event in {"lifespan.startup.failed", "lifespan.shutdown.failed"}:
@@ -213,6 +218,11 @@ async def serve_embedded(
         Wait until startup finishes before asking Granian to drain the worker.
 
         Granian installs its ASGI stop callback after the startup acknowledgement.
+
+        Returns
+        -------
+        None
+            Request a graceful shutdown after startup completes.
         """
         await stop.wait()
         await target.ready.wait()
@@ -252,7 +262,14 @@ def _watch_supervisor(stop: asyncio.Event) -> None:
     control = os.fdopen(os.dup(stdin_fd), "rb", buffering=0)
 
     def watch_parent() -> None:
-        """Notify the serving loop and release the private pipe after the read."""
+        """
+        Notify the serving loop and release the private pipe after the read.
+
+        Returns
+        -------
+        None
+            Notify the worker loop when the parent closes the pipe.
+        """
         try:
             with control:
                 control.read(1)

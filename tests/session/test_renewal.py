@@ -65,6 +65,7 @@ class TestSessionRenewal(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for last_save in (
             datetime(2024, 3, 10, 6, 55, tzinfo=UTC),

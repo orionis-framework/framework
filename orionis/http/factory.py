@@ -293,7 +293,7 @@ class ResponseFactory:
 
         Parameters
         ----------
-        content
+        content : ``AsyncIterable`` or ``Iterable``
             Typed events or text payloads, consumed lazily during delivery.
         status_code : orionis.http.enums.HTTPStatus | int, optional
             HTTP status code for the response.

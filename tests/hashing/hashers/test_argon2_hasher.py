@@ -75,13 +75,18 @@ class _ThreadRecordingHasher(Argon2Hasher):
         Parameters
         ----------
         value : str
+            Plain text submitted to the Argon2 worker.
         rounds : int | None
+            Optional iteration count for this hash.
         memory : int | None
+            Optional memory cost for this hash.
         threads : int | None
+            Optional parallelism setting for this hash.
 
         Returns
         -------
         str
+            The Argon2 hash produced on the recorded thread.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._make(value, rounds=rounds, memory=memory, threads=threads)
@@ -92,11 +97,14 @@ class _ThreadRecordingHasher(Argon2Hasher):
         Parameters
         ----------
         value : str
+            Plain text submitted for verification.
         hashed : str
+            Encoded hash against which to check the input.
 
         Returns
         -------
         bool
+            True if the supplied value matches the Argon2 hash.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)

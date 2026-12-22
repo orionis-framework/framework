@@ -2,6 +2,11 @@
 
 Usa el servicio de esquemas para crear y eliminar tablas. Un modelo declara metadatos independientemente de su tabla física. Tanto la declaración fluida como una `TableDefinition` versionada usan la misma conexión y el mismo compilador SQL. Consulta la [referencia de API](api-reference.md) para ver las firmas e importaciones públicas.
 
+La aplicación registra el servicio de esquemas al resolverlo por primera vez.
+Usa la fachada `Schema` o `await app.make(ISchema)`. Antes de la primera
+resolución, `app.bound(ISchema)` puede devolver `False`. Cada resolución crea
+una instancia nueva para que la conexión elegida sea propia de la operación.
+
 ## Declarar una tabla en una aplicación iniciada
 
 Importa la fachada `Schema` desde `orionis.support.facades`. Usa `async with Schema.create(name)` para resolver el servicio, reunir las declaraciones en un `Blueprint` y aplicar el DDL cuando el cuerpo termina correctamente. Si el cuerpo lanza una excepción, esta se propaga y se descarta la declaración. Un contexto `TableCreation` rechaza entradas solapadas con `RuntimeError`. Volver a entrar tras la salida inicia una declaración nueva.

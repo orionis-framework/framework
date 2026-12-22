@@ -15,7 +15,7 @@ from orionis.localization.types import TranslationMap
 
 class TranslationRepository(ITranslationRepository):
     """
-    In-memory cache of translation maps keyed by locale.
+    Cache translations in memory by locale.
 
     Recently used locales are retained within a configurable capacity.
     Missing locales expire so newly created translation files can be found.

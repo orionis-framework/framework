@@ -486,7 +486,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DateTimeStorage</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L129" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.orm.temporal.DateTimeStorage">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DateTimeStorage</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L147" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.orm.temporal.DateTimeStorage">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -543,7 +543,7 @@
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#classmethod" class="intersphinx-link">classmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">forColumn</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">cls</span>, </span><span class="rst-sig-param">column: <code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a></code>, </span><span class="rst-sig-param">model_cast: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="orionis.orm.temporal.DateTimeStorage.html" class="internal-link" title="orionis.orm.temporal.DateTimeStorage">DateTimeStorage</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L148">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L166">
 
       (source)
     </a>
@@ -555,7 +555,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Resolve temporal storage from the SQL type and optional model cast.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.temporal.DateTimeStorage.html" class="internal-link" title="orionis.orm.temporal.DateTimeStorage">DateTimeStorage</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Applicable storage rule, or None for a non-temporal field.</td></tr></table></div>
+    <div><p>Resolve temporal storage from the SQL type and optional model cast.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">column:</span><code><a href="orionis.orm.schema.column.ColumnDefinition.html" class="internal-link" title="orionis.orm.schema.column.ColumnDefinition">ColumnDefinition</a></code></td><td class="fieldArgDesc">Column definition that determines the storage format.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">model<wbr></wbr>_cast:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Explicit conversion configured on the model, if any.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.orm.temporal.DateTimeStorage.html" class="internal-link" title="orionis.orm.temporal.DateTimeStorage">DateTimeStorage</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Applicable storage rule, or None for a non-temporal field.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -570,7 +570,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">bind</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L170">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L196">
 
       (source)
     </a>
@@ -596,7 +596,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">as_text</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L146">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L164">
 
       (source)
     </a>
@@ -623,7 +623,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">aware</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L144">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L162">
 
       (source)
     </a>
@@ -650,7 +650,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">cast</span>: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L145">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L163">
 
       (source)
     </a>
@@ -676,7 +676,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

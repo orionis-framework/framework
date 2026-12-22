@@ -44,16 +44,16 @@ class Mailers(BaseEntity):
         dictionary, and the 'file' attribute is an instance of the File class or
         a dictionary.
 
+        Returns
+        -------
+        None
+            This method does not return a value.
+
         Raises
         ------
         TypeError
             If 'smtp' is not a Smtp object or a dictionary, or if 'file' is not a
             File object or a dictionary.
-
-        Returns
-        -------
-        None
-            This method does not return a value.
         """
         # Validate `smtp` attribute type and convert dict to Smtp if needed
         super().__post_init__()

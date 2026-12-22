@@ -66,6 +66,52 @@ for module in ('orionis.cache.cache_manager', 'orionis.database.connection_manag
     assert module not in sys.modules, module
 """)
 
+    def testListingDefersUnusedServicesAndPreservesTransientSchema(self) -> None:
+        """Run the command listing before resolving the schema service.
+
+        Returns
+        -------
+        None
+            Check startup imports and independent schema instances.
+        """
+        self._check("""
+import asyncio
+import sys
+from pathlib import Path
+from orionis import Application
+
+async def exercise():
+    app = Application(base_path=Path.cwd())
+    app.compile(path="storage/framework/bootstrap")
+    app.create()
+    try:
+        assert await app.handleCommand(["list"]) == 0
+        for module in (
+            "orionis.database.contracts.schema",
+            "orionis.database.schema.schema",
+            "orionis.http.payload.stream_parser",
+            "orionis.support.formatter.exceptions.parser",
+            "orionis.console.dynamic.progress_bar",
+            "orionis.cache.stores.database",
+            "orionis.session.stores.database",
+            "orionis.mcp.protocol.validation",
+            "orionis.schemas.coercion",
+        ):
+            assert module not in sys.modules, module
+
+        from orionis.database.contracts.schema import ISchema
+        from orionis.database.schema.schema import Schema
+
+        first = await app.make(ISchema)
+        second = await app.make(ISchema)
+        assert isinstance(first, Schema) and isinstance(second, Schema)
+        assert first is not second
+    finally:
+        await app.aclose()
+
+asyncio.run(exercise())
+""")
+
     def testDisabledJwtDoesNotRequireTheOptionalLibrary(self) -> None:
         """Allow disabled JWT configuration to load without PyJWT.
 

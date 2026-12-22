@@ -94,6 +94,7 @@ class _LoginRequest:
         Parameters
         ----------
         payload : dict[str, str]
+            Form fields returned by the request double.
 
         Returns
         -------
@@ -109,6 +110,7 @@ class _LoginRequest:
         Returns
         -------
         dict[str, str]
+            The login fields stored on the request double.
         """
         return self.payload
 
@@ -124,6 +126,7 @@ class _StubApp:
         Parameters
         ----------
         database : str
+            Path to the temporary SQLite database.
 
         Returns
         -------
@@ -163,10 +166,12 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
+            Dotted setting path or None for the complete configuration.
 
         Returns
         -------
         Any
+            The configuration tree, the requested value, or None for a missing key.
         """
         if key is None:
             return self._tree
@@ -185,10 +190,12 @@ class _StubApp:
         Parameters
         ----------
         target : type
+            Policy type to construct for the manager.
 
         Returns
         -------
         object
+            A new instance of the requested policy class.
         """
         return target()
 
@@ -212,11 +219,14 @@ class _AccountPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity requesting the account update.
         account : Account
+            Account whose owner is checked.
 
         Returns
         -------
         bool
+            True when the authenticated identifier matches the account ID.
         """
         return account.id == identity.getAuthIdentifier()
 
@@ -247,13 +257,16 @@ def build_table(
     Parameters
     ----------
     name : str
+        Name of the table to define.
     columns : dict[str, Any]
+        Column definitions indexed by field name.
     **kwargs : object
         Arguments forwarded to the wrapped callable.
 
     Returns
     -------
     TableDefinition
+        A table with named columns and the supplied constraints.
     """
     for column_name, column in columns.items():
         column.name = column_name
@@ -370,10 +383,12 @@ class _ManagerCase(TestCase):
         Parameters
         ----------
         session : Session | None
+            Session carried by the simulated browser.
 
         Returns
         -------
         SimpleNamespace
+            A session request that expects an HTML response.
         """
         state = SimpleNamespace()
         state.session = session if session is not None else Session()
@@ -390,10 +405,12 @@ class _ManagerCase(TestCase):
         Parameters
         ----------
         token : str | None
+            Bearer token to expose, or None for an anonymous request.
 
         Returns
         -------
         SimpleNamespace
+            A bearer-token request that expects a JSON response.
         """
         return SimpleNamespace(
             state=SimpleNamespace(),
@@ -826,6 +843,7 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -866,6 +884,7 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -901,6 +920,7 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -931,6 +951,7 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -987,6 +1008,7 @@ class TestAuthManagerTokens(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -1020,7 +1042,9 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
+                Label identifying the concurrent request.
             email : str
+                Email submitted during the login attempt.
 
             Returns
             -------
@@ -1063,7 +1087,9 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
+                Label identifying the concurrent request.
             account : Account
+                Account signed in for the request.
 
             Returns
             -------
@@ -1168,6 +1194,7 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Returns
             -------
             str
+                The marker ``handled`` when middleware passes control to the route.
             """
             return "handled"
 
@@ -1177,7 +1204,9 @@ class TestAuthManagerConcurrency(_ManagerCase):
             Parameters
             ----------
             name : str
+                Label identifying the concurrent request.
             plain_text : str
+                Raw bearer token supplied to the middleware.
 
             Returns
             -------

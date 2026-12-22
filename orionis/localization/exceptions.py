@@ -8,16 +8,16 @@ from __future__ import annotations
 
 
 class TranslationException(Exception):
-    """Base exception for all localization-related errors."""
+    """Represent localization failures."""
 
 
 class InvalidLocaleException(TranslationException):
-    """Raised when a locale code is empty, malformed, or unsafe."""
+    """Report an empty, malformed or unsafe locale code."""
 
 
 class TranslationFileNotFoundException(TranslationException):
-    """Raised when a translation file cannot be found on disk."""
+    """Report a missing translation file."""
 
 
 class TranslationSyntaxException(TranslationException):
-    """Raised when a translation file contains invalid JSON or structure."""
+    """Report malformed JSON or invalid translation data."""

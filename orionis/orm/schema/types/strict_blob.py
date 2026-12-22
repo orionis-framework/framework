@@ -1,4 +1,4 @@
-"""The SQL ``BLOB`` type."""
+"""Represent the SQL ``BLOB`` type."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictBlob[TValue = bytes](ColumnDefinition[TValue]):
-    """The SQL ``BLOB`` type."""
+    """Represent the SQL ``BLOB`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

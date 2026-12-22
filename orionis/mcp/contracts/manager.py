@@ -23,9 +23,9 @@ class IMcpManager(ABC):
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
+            Fixed POST path for the MCP endpoint.
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Server declaration associated with this registration.
 
         Returns
         -------
@@ -41,14 +41,14 @@ class IMcpManager(ABC):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Local handle used to select the server over STDIO.
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Server declaration associated with this registration.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The server is available under its configured local handle.
         """
 
     @abstractmethod
@@ -59,7 +59,7 @@ class IMcpManager(ABC):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            HTTP lookups use the final paths after group prefixes apply.
         """
 
     @abstractmethod
@@ -70,7 +70,7 @@ class IMcpManager(ABC):
         Parameters
         ----------
         path : str
-            Value supplied for ``path``.
+            HTTP route path assigned to the server.
 
         Returns
         -------
@@ -86,7 +86,7 @@ class IMcpManager(ABC):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Local handle used to select the server over STDIO.
 
         Returns
         -------
@@ -132,12 +132,12 @@ class IMcpManager(ABC):
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Local handle used to select the server over STDIO.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The call ends when the STDIO server stops.
         """
 
     @abstractmethod
@@ -148,12 +148,12 @@ class IMcpManager(ABC):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the tool list may have changed.
         """
 
     @abstractmethod
@@ -164,12 +164,12 @@ class IMcpManager(ABC):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the prompt list may have changed.
         """
 
     @abstractmethod
@@ -180,12 +180,12 @@ class IMcpManager(ABC):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Subscribers are notified that the resource list may have changed.
         """
 
     @abstractmethod
@@ -196,14 +196,14 @@ class IMcpManager(ABC):
         Parameters
         ----------
         server : type[orionis.mcp.Server]
-            Value supplied for ``server``.
+            Registered server whose subscribers may receive the change.
         uri : str
-            Value supplied for ``uri``.
+            URI of the resource whose content changed.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Matching subscriptions receive the changed resource URI.
         """
 
     @abstractmethod
@@ -214,5 +214,5 @@ class IMcpManager(ABC):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Active subscribers wake so their owners can close the streams.
         """

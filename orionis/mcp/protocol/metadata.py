@@ -44,7 +44,7 @@ CacheHints = CacheHint
 
 
 class Icon(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """An icon reference; the server never fetches its source."""
+    """Identify an icon without fetching its source."""
 
     src: str
     """URI or data URL locating the icon image."""
@@ -104,7 +104,7 @@ class ToolAnnotations(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=T
 
 
 class ContentAnnotations(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """Resource/content audience, relevance, and modification hints."""
+    """Describe audience, relevance and modification hints for content and resources."""
 
     audience: tuple[Literal["user", "assistant"], ...] | msgspec.UnsetType = (
         msgspec.UNSET
@@ -164,7 +164,7 @@ class ServerInfo(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
 
 
 class PrimitiveMetadata(msgspec.Struct, frozen=True, kw_only=True):
-    """Common typed fields used to validate static registry metadata at boot."""
+    """Validate shared registry metadata at startup."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
@@ -179,7 +179,7 @@ class PrimitiveMetadata(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class ToolMetadata(PrimitiveMetadata, frozen=True, kw_only=True):
-    """A native tool schema with optional behavioral hints."""
+    """Describe a native tool and its optional behavioral hints."""
 
     input_schema: dict[str, object] = msgspec.field(name="inputSchema")
     """JSON Schema describing the accepted input."""
@@ -192,7 +192,7 @@ class ToolMetadata(PrimitiveMetadata, frozen=True, kw_only=True):
 
 
 class ResourceMetadata(PrimitiveMetadata, frozen=True, kw_only=True):
-    """A resource or template already validated by the URI compiler."""
+    """Describe a resource or template validated by the URI compiler."""
 
     uri: str | msgspec.UnsetType = msgspec.UNSET
     uri_template: str | msgspec.UnsetType = msgspec.field(

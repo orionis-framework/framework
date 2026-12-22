@@ -18,6 +18,7 @@ class _Partial(IReflectionModule):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -30,6 +31,7 @@ class TestIReflectionModule(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IReflectionModule, ABC))
         self.assertTrue(inspect.isabstract(IReflectionModule))
@@ -44,6 +46,8 @@ class TestIReflectionModule(TestCase):
         Returns
         -------
         None
+            Check the value of ``IReflectionModule.__abstractmethods__`` against the
+            expected result.
         """
         expected = {
             "getModule",
@@ -83,6 +87,7 @@ class TestIReflectionModule(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(ReflectionModule))
         reflected = ReflectionModule(__name__)
@@ -94,6 +99,7 @@ class TestIReflectionModule(TestCase):
         Returns
         -------
         None
+            Check the value of ``actual`` against the expected result.
         """
         for name in sorted(IReflectionModule.__abstractmethods__):
             with self.subTest(method=name):

@@ -1,5 +1,5 @@
 # ruff: noqa: N815, TC003
-"""Immutable snapshot of a stored file's metadata."""
+"""Capture immutable metadata for a stored file."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -8,7 +8,13 @@ from orionis.support.facades.datetime import DateTime
 
 
 def modification_time(value: datetime | None) -> datetime:
-    """Convert an SDK modification time, falling back to the application clock.
+    """
+    Convert an SDK modification time, falling back to the application clock.
+
+    Parameters
+    ----------
+    value : datetime or None
+        Last modification time supplied by the storage provider.
 
     Returns
     -------
@@ -21,7 +27,7 @@ def modification_time(value: datetime | None) -> datetime:
 @dataclass(frozen=True, kw_only=True, slots=True)
 class FileInfo:
     """
-    Immutable snapshot of a stored file's metadata.
+    Capture immutable metadata for a stored file.
 
     Instances are produced by storage drivers and returned by
     ``await file.info()``. All values reflect the state of the file at

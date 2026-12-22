@@ -455,7 +455,7 @@ class BaseExceptionHandler(IBaseExceptionHandler):
         ----------
         exception : BaseException
             The exception instance that was caught.
-        request
+        request : Request | TransportAdapter
             The HTTP request instance or transport adapter that was being processed.
 
         Returns

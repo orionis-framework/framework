@@ -44,7 +44,7 @@ class IHttpEndpointPolicy(ABC):
         Parameters
         ----------
         adapter : orionis.http.adapters.request.contracts.transport.TransportAdapter
-            Value supplied for ``adapter``.
+            Transport adapter exposing the incoming connection metadata.
 
         Returns
         -------
@@ -60,7 +60,7 @@ class IHttpEndpointPolicy(ABC):
         Parameters
         ----------
         response : orionis.http.Response
-            Value supplied for ``response``.
+            Middleware or handler response to adapt to the endpoint protocol.
 
         Returns
         -------

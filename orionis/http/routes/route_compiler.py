@@ -31,14 +31,14 @@ def _validate_literal(fragment: str, path: str) -> None:
     Parameters
     ----------
     fragment : str
-        Value supplied for ``fragment``.
+        Literal text between parsed route parameters.
     path : str
-        Value supplied for ``path``.
+        Full route path included in the validation error.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Accept the fragment only if it contains no unmatched braces.
 
     Raises
     ------
@@ -57,7 +57,7 @@ def _action_name(handler: Callable | type) -> str:
     Parameters
     ----------
     handler : collections.abc.Callable | type
-        Value supplied for ``handler``.
+        Callable or controller class whose qualified name identifies the action.
 
     Returns
     -------
@@ -83,14 +83,14 @@ def _register_name(names: dict[str, str], route: ExportedRoute | dict) -> None:
     Parameters
     ----------
     names : dict[str, str]
-        Value supplied for ``names``.
+        Mutable mapping of route names to their registered path templates.
     route : dict
-        Value supplied for ``route``.
+        Exported route whose name and path are checked for conflicts.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Record the first path for each name and leave unnamed routes alone.
 
     Raises
     ------
@@ -128,7 +128,13 @@ def _has_policy(controller: type, policies: dict[int, tuple[type, bool]]) -> boo
 
 
 def _is_page(route: dict) -> bool:
-    """Check page-only metadata after applying the file and group profile.
+    """
+    Check page-only metadata after applying the file and group profile.
+
+    Parameters
+    ----------
+    route : dict
+        Route metadata after applying group defaults.
 
     Returns
     -------

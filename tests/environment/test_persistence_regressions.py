@@ -26,6 +26,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            Prepare ``path`` for the test.
         """
         super().setUp()
         self.enterContext(patch.dict(os.environ))
@@ -42,6 +43,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         earlier, later = "ORIONIS_ENV_EARLIER", "ORIONIS_ENV_LATER"
         self.enterContext(patch.dict(os.environ, {later: "process-before"}))
@@ -65,6 +67,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         service = DotEnv(str(self.path))
         key = "ORIONIS_ENV_ATOMIC_VALUE"
@@ -82,6 +85,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         first, second = "ORIONIS_ENV_FIRST", "ORIONIS_ENV_SECOND"
         self.path.write_text(f"{first}=old\n{second}=old\n", encoding="utf-8")
@@ -101,6 +105,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         key = "ORIONIS_ENV_DISABLED_SAMPLE"
         self.enterContext(
@@ -117,6 +122,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         with self.assertRaises(OSError):
             DotEnv(str(self.path.parent))
@@ -127,6 +133,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for target in (IEnv.set, Env.set):
             with self.subTest(target=target.__qualname__):
@@ -138,6 +145,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         service = DotEnv(str(self.path))
         for encoded, expected in (("INT:42", 42), (" BOOL :yes", True)):
@@ -153,6 +161,7 @@ class TestDotEnvPersistence(TestCase):
         Returns
         -------
         None
+            Check the value of ``result.returncode`` against the expected result.
         """
         script = '''
 import sys

@@ -20,10 +20,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested while resolving the model connection.
 
         Returns
         -------
         dict
+            The default in-memory SQLite connection settings.
         """
         return {
             "default": "sqlite",

@@ -21,10 +21,12 @@ class WelcomeMail(Mailable):
         Parameters
         ----------
         name : str
+            Recipient name used in the welcome message.
 
         Returns
         -------
         None
+            Initialize ``name`` on the instance.
         """
         self.name = name
 
@@ -34,6 +36,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Envelope
+            The reusable welcome subject and no-reply sender.
         """
         return Envelope(from_address="no-reply@example.com", subject="Welcome")
 
@@ -43,6 +46,7 @@ class WelcomeMail(Mailable):
         Returns
         -------
         Content
+            The welcome view and personalized plain-text greeting.
         """
         return Content(view="emails.welcome", text=f"Hello, {self.name}.")
 
@@ -103,6 +107,7 @@ class TestMailable(TestCase):
                 Returns
                 -------
                 list[Attachment]
+                    A deferred storage reference to the PDF guide.
                 """
                 return [Attachment.fromStorage("documents/guide.pdf")]
 

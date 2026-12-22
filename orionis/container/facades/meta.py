@@ -9,7 +9,8 @@ from types import TracebackType
 
 
 class _FacadeDispatch:
-    """Deferred facade call, awaitable and usable as an async context manager.
+    """
+    Defer a facade call until awaited or entered as an async context.
 
     Building this object never touches the container; the underlying
     service is only resolved once the caller either awaits the instance

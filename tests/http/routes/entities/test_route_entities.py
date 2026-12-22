@@ -21,13 +21,18 @@ def _make_compiled_route(
     Parameters
     ----------
     path : str
+        URL template stored in the compiled route.
     method : str
+        HTTP verb associated with the template.
     kind : str
+        Registration group used by the route compiler.
     name : str | None
+        Optional name used for reverse routing.
 
     Returns
     -------
     CompiledRoute
+        A one-segment route with the supplied path, method, and route kind.
     """
     return CompiledRoute(
         path=path,

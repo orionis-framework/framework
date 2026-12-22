@@ -75,6 +75,7 @@ class TestDeferredAnnotations(TestCase):
         Returns
         -------
         None
+            Prepare ``module`` for the test.
         """
         super().setUp()
         self.module = ModuleType("_orionis_native_annotations_regression")
@@ -97,6 +98,7 @@ class TestDeferredAnnotations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         closure, local_type = self.module.build_closure()
         for target, known_type in ((self.module.deferred, int), (closure, local_type)):
@@ -122,6 +124,7 @@ class TestDeferredAnnotations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for wrapper in (
             ReflectionAbstract(self.module.Abstract),
@@ -153,6 +156,7 @@ class TestDeferredAnnotations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         container = object.__new__(Container)
         Container.__init__(container)

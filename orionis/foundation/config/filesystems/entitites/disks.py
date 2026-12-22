@@ -89,11 +89,6 @@ class Disks(BaseEntity):
         Ensures every disk attribute is an instance of its respective
         entity class, converting from a dictionary when necessary.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.filesystems.Disks
-            The instance of the Disks class.
-
         Returns
         -------
         None

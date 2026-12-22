@@ -502,7 +502,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">MySQLZonedTimestamp</span>(TypeDecorator): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L54" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.mysql_timestamp.MySQLZonedTimestamp">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">MySQLZonedTimestamp</span>(TypeDecorator): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L70" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.database.mysql_timestamp.MySQLZonedTimestamp">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -559,7 +559,7 @@
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">asInstant</span><span class="function-signature">(<span class="rst-sig-param">column: <code>ColumnElement</code></span>) -&gt; <code>ColumnElement</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L92">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L122">
 
       (source)
     </a>
@@ -571,7 +571,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Compare and select the stored instant, including either side of a fold.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.ColumnElement</tt></code></td><td class="fieldArgDesc">Numeric SQL expression for the timestamp and its microseconds.</td></tr></table></div>
+    <div><p>Compare and select the stored instant, including either side of a fold.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">column:</span><code><tt class="rst-docutils rst-literal">ColumnElement</tt></code></td><td class="fieldArgDesc">Timestamp expression to compare by instant.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.sql.elements.ColumnElement</tt></code></td><td class="fieldArgDesc">Numeric SQL expression for the timestamp and its microseconds.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -586,7 +586,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L62">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L78">
 
       (source)
     </a>
@@ -598,7 +598,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Format a parameter for the connected server version.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Local SQL datetime text, including its offset when supported.</td></tr></table></div>
+    <div><p>Format a parameter for the connected server version.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Python value to encode for the database driver.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">dialect:</span><code><tt class="rst-docutils rst-literal">Dialect</tt></code></td><td class="fieldArgDesc">SQLAlchemy dialect of the active connection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Local SQL datetime text, including its offset when supported.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -613,7 +613,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_literalProcessor</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">dialect: <code>Dialect</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L81">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L105">
 
       (source)
     </a>
@@ -625,7 +625,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Compose the timestamp formatter with dialect-specific SQL quoting.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code></td><td class="fieldArgDesc">A renderer for literal SQL values.</td></tr></table></div>
+    <div><p>Compose the timestamp formatter with dialect-specific SQL quoting.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">dialect:</span><code><tt class="rst-docutils rst-literal">Dialect</tt></code></td><td class="fieldArgDesc">SQLAlchemy dialect of the active connection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">collections.abc.Callable</a></code></td><td class="fieldArgDesc">A renderer for literal SQL values.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
 
@@ -639,7 +639,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">cache_ok</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L59">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L75">
 
       (source)
     </a>
@@ -666,7 +666,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">impl</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/mysql_timestamp.py#L57">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/mysql_timestamp.py#L73">
 
       (source)
     </a>
@@ -692,7 +692,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

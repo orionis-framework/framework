@@ -602,7 +602,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_ApplicationTemporal</span>(TypeDecorator): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L162" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.compiler._ApplicationTemporal.__init__">_ApplicationTemporal(impl, storage)</a></code></p><p><a href="classIndex.html#orionis.database.compiler._ApplicationTemporal">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_ApplicationTemporal</span>(TypeDecorator): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L189" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.database.compiler._ApplicationTemporal.__init__">_ApplicationTemporal(impl, storage)</a></code></p><p><a href="classIndex.html#orionis.database.compiler._ApplicationTemporal">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -669,7 +669,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">impl: <code>TypeEngine</code>, </span><span class="rst-sig-param">storage: <code><a href="orionis.orm.temporal.DateTimeStorage.html" class="internal-link" title="orionis.orm.temporal.DateTimeStorage">DateTimeStorage</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L170">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L197">
 
       (source)
     </a>
@@ -681,7 +681,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Retain the native SQL type with its precision and dialect variants.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Set the decorated type and column storage rule.</td></tr></table></div>
+    <div><p>Retain the native SQL type with its precision and dialect variants.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">impl:</span><code><tt class="rst-docutils rst-literal">TypeEngine</tt></code></td><td class="fieldArgDesc">Underlying SQLAlchemy type, including its precision.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">storage:</span><code><a href="orionis.orm.temporal.DateTimeStorage.html" class="internal-link" title="orionis.orm.temporal.DateTimeStorage">DateTimeStorage</a></code></td><td class="fieldArgDesc">Temporal conversion policy of the model column.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Set the decorated type and column storage rule.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -696,7 +696,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_bindValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">dialect: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L184">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L219">
 
       (source)
     </a>
@@ -708,7 +708,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Normalize literal, statement and executemany parameters at execution.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">A parameter accepted by the native column type.</td></tr></table></div>
+    <div><p>Normalize literal, statement and executemany parameters at execution.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">Python value to encode for the database driver.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">dialect:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">SQLAlchemy dialect of the active connection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">A parameter accepted by the native column type.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -723,7 +723,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_comparisonType</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">op: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code>TypeEngine</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L211">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L262">
 
       (source)
     </a>
@@ -735,7 +735,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Apply the same storage policy to comparisons and preserve text patterns.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.types.TypeEngine</tt></code></td><td class="fieldArgDesc">Parameter type used by the comparison operator.</td></tr></table></div>
+    <div><p>Apply the same storage policy to comparisons and preserve text patterns.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">op:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">SQLAlchemy operator for the comparison.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">Python operand on the other side of the comparison.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">sqlalchemy.types.TypeEngine</tt></code></td><td class="fieldArgDesc">Parameter type used by the comparison operator.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -750,7 +750,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_readValue</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>, </span><span class="rst-sig-param">_dialect: <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L201">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L244">
 
       (source)
     </a>
@@ -762,7 +762,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Interpret temporal driver values in the application's configured zone.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">A cast temporal value, or None for SQL NULL.</td></tr></table></div>
+    <div><p>Interpret temporal driver values in the application's configured zone.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">Raw column value returned by the driver.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">_dialect:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code></td><td class="fieldArgDesc">SQLAlchemy dialect supplied by the driver.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">A cast temporal value, or None for SQL NULL.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
 
@@ -776,7 +776,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">cache_ok</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L167">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L194">
 
       (source)
     </a>
@@ -803,7 +803,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">impl</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L179">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L214">
 
       (source)
     </a>
@@ -830,7 +830,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">storage</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/database/compiler.py#L181">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/database/compiler.py#L216">
 
       (source)
     </a>
@@ -856,7 +856,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

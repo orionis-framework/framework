@@ -44,6 +44,7 @@ class _MinimalTask(IBackgroundTask):
         Returns
         -------
         None
+            Initialize ``executions`` on the instance.
         """
         self.executions: list[str] = []
 
@@ -53,6 +54,7 @@ class _MinimalTask(IBackgroundTask):
         Returns
         -------
         None
+            Record the result in ``self.executions``.
         """
         self.executions.append("ran")
 
@@ -69,6 +71,8 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            Check the value of ``IBackgroundTask.__abstractmethods__`` against the
+            expected result.
         """
         self.assertEqual(IBackgroundTask.__abstractmethods__, _ABSTRACT_METHODS)
 
@@ -81,6 +85,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(inspect.iscoroutinefunction(IBackgroundTask.run))
 
@@ -93,6 +98,8 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            Check the value of ``IBackgroundTask.__slots__`` against the expected
+            result.
         """
         self.assertEqual(IBackgroundTask.__slots__, ())
 
@@ -105,6 +112,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             IBackgroundTask()  # type: ignore[abstract]
@@ -118,6 +126,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             _IncompleteTask()  # type: ignore[abstract]
@@ -131,6 +140,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            Check the value of ``task.executions`` against the expected result.
         """
         task = _MinimalTask()
 
@@ -146,6 +156,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(BackgroundTask, IBackgroundTask))
         self.assertTrue(issubclass(BackgroundTasks, IBackgroundTask))
@@ -159,6 +170,7 @@ class TestBackgroundTaskContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(
             parameter_names(BackgroundTask, "run"),

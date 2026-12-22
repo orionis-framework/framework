@@ -36,6 +36,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         driver = S3StorageDriver(S3(bucket="media", region="us-east-1"))
@@ -66,6 +67,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         driver = object.__new__(GoogleStorageDriver)
@@ -88,6 +90,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         error = PermissionError("denied")
@@ -103,6 +106,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         cache = object.__new__(DatabaseCacheBackend)
@@ -127,6 +131,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         app, _, handler = activate_runtime()
         original, cleanup = OSError("read"), OSError("close")
@@ -151,6 +156,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, handler = activate_runtime()
         started, release = asyncio.Event(), asyncio.Event()
@@ -164,9 +170,15 @@ class TestRecoveredServiceFailures(TestCase):
             *_args : object
                 Unused positional arguments.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                When the test releases the blocked read operation.
             """
             started.set()
             await release.wait()
@@ -192,6 +204,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         store = object.__new__(FileSessionStore)
@@ -214,6 +227,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         app, runtime, handler = activate_runtime()
         store = object.__new__(FileSessionStore)
@@ -235,6 +249,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         error = PermissionError("cleanup")
@@ -252,6 +267,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            Check the item counts in ``handler.reports``.
         """
         app, runtime, handler = activate_runtime()
         temporary_error = PermissionError("temporary cleanup")
@@ -285,6 +301,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         app, _, handler = activate_runtime()
         original, cleanup = OSError("acquire"), OSError("release")
@@ -313,6 +330,7 @@ class TestRecoveredServiceFailures(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, handler = activate_runtime()
         error = QueryException("concurrent insert")

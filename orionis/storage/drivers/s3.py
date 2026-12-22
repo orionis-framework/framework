@@ -1,7 +1,7 @@
 # ruff: noqa: ANN401, PLC0415, TC003
 # Keep optional SDK payloads dynamic and defer failure-runtime imports.
 # Keep public annotations available to runtime reflection.
-"""Storage driver backed by Amazon S3 (or S3-compatible services)."""
+"""Store files on Amazon S3 or a compatible service."""
 
 from __future__ import annotations
 import asyncio
@@ -68,7 +68,7 @@ as documented.
 
 class S3StorageDriver(IStorageDriver):
     """
-    Storage driver backed by Amazon S3 (or S3-compatible services).
+    Store files on Amazon S3 or a compatible service.
 
     Uses the official AWS SDK for Python (``boto3``), which is an
     **optional dependency**: it is not installed with the framework.

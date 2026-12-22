@@ -73,6 +73,7 @@ class TestTestResultDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(TestResult, BaseEntity))
 
@@ -85,6 +86,7 @@ class TestTestResultDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(dataclasses.is_dataclass(TestResult))
 
@@ -97,6 +99,7 @@ class TestTestResultDefinition(TestCase):
         Returns
         -------
         None
+            Check the value of ``names`` against the expected result.
         """
         names = tuple(field.name for field in dataclasses.fields(TestResult))
         self.assertEqual(names, _EXPECTED_FIELDS)
@@ -110,6 +113,7 @@ class TestTestResultDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for field in dataclasses.fields(TestResult):
             self.assertIn("description", field.metadata)
@@ -123,6 +127,7 @@ class TestTestResultDefinition(TestCase):
         Returns
         -------
         None
+            Check that ``field.default`` is ``None``.
         """
         for field in dataclasses.fields(TestResult):
             if field.name not in _REQUIRED_FIELDS:
@@ -141,6 +146,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(_make_result(), TestResult)
 
@@ -153,6 +159,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             TestResult(  # type: ignore[call-arg]
@@ -170,6 +177,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             TestResult(1, "test", TestStatus.PASSED, 0.1)  # type: ignore[misc]
@@ -182,6 +190,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = _make_result(id=42, name="alpha", execution_time=1.25)
         self.assertEqual(
@@ -198,6 +207,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for status in TestStatus:
             with self.subTest(status=status):
@@ -212,6 +222,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for identifier in ("uuid-abc", 99, object()):
             with self.subTest(identifier=identifier):
@@ -226,6 +237,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = _make_result()
         self.assertEqual(
@@ -252,6 +264,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = [(10, "    self.fail()"), (11, "")]
         result = _make_result(
@@ -300,6 +313,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         declared = {
             field.name: str(field.type) for field in dataclasses.fields(TestResult)
@@ -316,6 +330,7 @@ class TestTestResultConstruction(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         lines = ["Traceback (most recent call last)\n", "AssertionError\n"]
         self.assertEqual(_make_result(traceback=lines).traceback, lines)
@@ -333,6 +348,7 @@ class TestTestResultImmutability(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``dataclasses.FrozenInstanceError``.
         """
         result = _make_result()
         with self.assertRaises(dataclasses.FrozenInstanceError):
@@ -347,6 +363,7 @@ class TestTestResultImmutability(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``dataclasses.FrozenInstanceError``.
         """
         result = _make_result()
         with self.assertRaises(dataclasses.FrozenInstanceError):
@@ -361,6 +378,7 @@ class TestTestResultImmutability(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(_make_result(), _make_result())
 
@@ -372,6 +390,7 @@ class TestTestResultImmutability(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertNotEqual(
             _make_result(status=TestStatus.PASSED),
@@ -387,6 +406,7 @@ class TestTestResultImmutability(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(hash(_make_result()), int)
 
@@ -402,6 +422,7 @@ class TestTestResultSerialisation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(tuple(_make_result().toDict()), _EXPECTED_FIELDS)
 
@@ -413,6 +434,7 @@ class TestTestResultSerialisation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         exported = _make_result(status=TestStatus.ERRORED).toDict()
         self.assertEqual(exported["status"], "ERRORED")
@@ -426,6 +448,7 @@ class TestTestResultSerialisation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         exported = _make_result(error_message="boom", line_no=7).toDict()
         self.assertEqual((exported["error_message"], exported["line_no"]), ("boom", 7))
@@ -439,6 +462,7 @@ class TestTestResultSerialisation(TestCase):
         Returns
         -------
         None
+            Check the value of ``described`` against the expected result.
         """
         described = tuple(entry["name"] for entry in _make_result().getFields())
         self.assertEqual(described, _EXPECTED_FIELDS)
@@ -452,6 +476,7 @@ class TestTestResultSerialisation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         described = {entry["name"]: entry for entry in _make_result().getFields()}
         entry = described["error_message"]

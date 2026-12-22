@@ -5077,7 +5077,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">PGSQL</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L11" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">PGSQL(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.database.PGSQL">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">PGSQL</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L11" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">PGSQL(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.database.PGSQL">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -5228,7 +5228,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link" title="orionis.foundation.config.database.PGSQL">PGSQL</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L184">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L174">
 
       (source)
     </a>
@@ -5243,7 +5243,7 @@
     <div><p>Validate and initialize the PostgreSQL configuration attributes.</p>
 <p>Validate scalar settings, normalize enum values, and preserve the
 configured port representation after range validation.</p>
-<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link">orionis.foundation.config.database.PGSQL</a></code></td><td class="fieldArgDesc">Configuration entity to validate and initialize.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method validates and normalizes the entity in place.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a required attribute is missing or has an invalid value.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If an attribute has an invalid type.</td></tr></table></div>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method validates and normalizes the entity in place.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a required attribute is missing or has an invalid value.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#TypeError" class="intersphinx-link">TypeError</a></code></td><td>If an attribute has an invalid type.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -5258,7 +5258,7 @@ configured port representation after range validation.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateCharset</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link" title="orionis.foundation.config.database.PGSQL">PGSQL</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L134">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L134">
 
       (source)
     </a>
@@ -5270,7 +5270,7 @@ configured port representation after range validation.</p>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Normalize the PostgreSQL charset option.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link">orionis.foundation.config.database.PGSQL</a></code></td><td class="fieldArgDesc">Configuration entity containing the charset to normalize.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method stores the canonical charset value in the entity.</td></tr></table></div>
+    <div><p>Normalize the PostgreSQL charset option.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method stores the canonical charset value in the entity.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -5285,7 +5285,7 @@ configured port representation after range validation.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__validateSSLMode</span><span class="function-signature">(<span class="rst-sig-param">self: <code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link" title="orionis.foundation.config.database.PGSQL">PGSQL</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L159">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L154">
 
       (source)
     </a>
@@ -5297,7 +5297,7 @@ configured port representation after range validation.</p>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Normalize the PostgreSQL SSL mode option.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">self:</span><code><a href="orionis.foundation.config.database.PGSQL.html" class="internal-link">orionis.foundation.config.database.PGSQL</a></code></td><td class="fieldArgDesc">Configuration entity containing the SSL mode to normalize.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method stores the canonical SSL mode value in the entity.</td></tr></table></div>
+    <div><p>Normalize the PostgreSQL SSL mode option.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">This method stores the canonical SSL mode value in the entity.</td></tr></table></div>
   </div>
 </div><div class="baseinstancevariable">
 
@@ -5311,7 +5311,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">charset</span>: <code>str | orionis.foundation.config.database.PGSQLCharset</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L90">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L90">
 
       (source)
     </a>
@@ -5338,7 +5338,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">database</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L66">
 
       (source)
     </a>
@@ -5365,7 +5365,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">driver</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L42">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L42">
 
       (source)
     </a>
@@ -5392,7 +5392,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">host</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L50">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L50">
 
       (source)
     </a>
@@ -5419,7 +5419,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">password</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L82">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L82">
 
       (source)
     </a>
@@ -5446,7 +5446,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">port</span>: <code>str | int</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L58">
 
       (source)
     </a>
@@ -5473,7 +5473,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">prefix</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L102">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L102">
 
       (source)
     </a>
@@ -5500,7 +5500,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">prefix_indexes</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L110">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L110">
 
       (source)
     </a>
@@ -5527,7 +5527,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">search_path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L118">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L118">
 
       (source)
     </a>
@@ -5554,7 +5554,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">sslmode</span>: <code>str | orionis.foundation.config.database.PGSQLSSLMode</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L126">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L126">
 
       (source)
     </a>
@@ -5581,7 +5581,7 @@ configured port representation after range validation.</p>
   <div class="functionHeader">
 
     <span class="py-defname">username</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/config/database/entities/pgsql.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/database/entities/pgsql.py#L74">
 
       (source)
     </a>
@@ -5607,7 +5607,7 @@ configured port representation after range validation.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

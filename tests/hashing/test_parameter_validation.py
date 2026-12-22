@@ -24,6 +24,7 @@ class TestHashingParameterValidation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for driver in (Argon2Hasher, BcryptHasher):
             with self.subTest(driver=driver.__name__):
@@ -39,6 +40,7 @@ class TestHashingParameterValidation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HashConfigurationException``.
         """
         invalid_options = (
             {"memory": 7},

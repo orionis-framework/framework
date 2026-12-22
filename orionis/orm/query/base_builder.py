@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, PLC0415, SLF001, TC001, TC003
-"""Engine shared by every Orionis query builder."""
+"""Implement the operations shared by all Orionis query builders."""
 
 from __future__ import annotations
 import copy
@@ -1876,7 +1876,7 @@ class QueryBuilderBase:
 
     async def update(self: Self, values: dict[str, Any]) -> int:
         """
-        Mass update the rows matched by the query.
+        Update all rows matched by the query.
 
         Parameters
         ----------

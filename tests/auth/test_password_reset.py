@@ -367,6 +367,7 @@ class _View:
         Parameters
         ----------
         context : dict
+            Variables passed to the password reset template.
 
         Returns
         -------
@@ -382,10 +383,12 @@ class _View:
         Parameters
         ----------
         errors : object
+            Field errors attached to the redirect.
 
         Returns
         -------
         object
+            The same response double with the submitted field errors attached.
         """
         self.errors = errors
         return self
@@ -396,6 +399,7 @@ class _View:
         Returns
         -------
         Generator[object, None, HTMLResponse]
+            An await iterator that completes with the rendered HTML form.
         """
 
         async def render() -> HTMLResponse:
@@ -404,6 +408,7 @@ class _View:
             Returns
             -------
             object
+                An HTML response containing the form marker.
             """
             return HTMLResponse("form")
 
@@ -634,11 +639,15 @@ class TestPasswordResetWeb(TestCase):
             Parameters
             ----------
             app : object
+                Test application resolving the dependency.
             concrete : object
+                Middleware class requested by the route.
 
             Returns
             -------
             object
+                A middleware double for authentication or the original service
+                otherwise.
             """
             if concrete in (GuestMiddleware, AuthenticateSessionMiddleware):
                 return _IdentityMiddlewareDouble()
@@ -659,6 +668,7 @@ class TestPasswordResetWeb(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         environment = Environment(
             loader=DictLoader({

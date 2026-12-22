@@ -22,6 +22,7 @@ class TestDateTimeRegressions(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.addCleanup(pendulum.set_locale, pendulum.get_locale())
         for name in ("_timezone", "_locale", "_zoneinfo_cache"):
@@ -36,6 +37,7 @@ class TestDateTimeRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         zone = DateTime.getZoneInfo()
         with self.assertRaisesRegex(ValueError, "Invalid timezone"):
@@ -49,6 +51,7 @@ class TestDateTimeRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with self.assertRaises(ValueError):
             DateTime._setLocale("invalid_locale_xxxx")
@@ -61,6 +64,7 @@ class TestDateTimeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         today = pendulum.datetime(2026, 1, 1, tz="America/Bogota")
         with patch(
@@ -80,6 +84,7 @@ class TestDateTimeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         instant = pendulum.datetime(2026, 1, 2, 2, tz="UTC")
         pendulum.set_locale("en")

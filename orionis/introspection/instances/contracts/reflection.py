@@ -431,11 +431,6 @@ class IReflectionInstance[T = Any](ABC):
         """
         Return all public method names of the instance.
 
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
-
         Returns
         -------
         list of str
@@ -459,11 +454,6 @@ class IReflectionInstance[T = Any](ABC):
         """
         Return all public asynchronous method names of the instance.
 
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
-
         Returns
         -------
         list of str
@@ -474,11 +464,6 @@ class IReflectionInstance[T = Any](ABC):
     def getProtectedMethods(self) -> list[str]:
         """
         Return all protected method names of the instance.
-
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
 
         Returns
         -------
@@ -493,11 +478,6 @@ class IReflectionInstance[T = Any](ABC):
         """
         Return all protected synchronous method names of the instance.
 
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
-
         Returns
         -------
         list of str
@@ -508,11 +488,6 @@ class IReflectionInstance[T = Any](ABC):
     def getProtectedAsyncMethods(self) -> list[str]:
         """
         Retrieve all protected asynchronous method names of the instance.
-
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
 
         Returns
         -------
@@ -610,11 +585,6 @@ class IReflectionInstance[T = Any](ABC):
         """
         Return all protected synchronous class method names of the instance.
 
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
-
         Returns
         -------
         list of str
@@ -658,11 +628,6 @@ class IReflectionInstance[T = Any](ABC):
     def getPrivateClassAsyncMethods(self) -> list[str]:
         """
         Retrieve all private asynchronous class method names of the instance.
-
-        Parameters
-        ----------
-        self : orionis.introspection.ReflectionInstance
-            The ReflectionInstance object.
 
         Returns
         -------

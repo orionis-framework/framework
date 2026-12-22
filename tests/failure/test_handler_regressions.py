@@ -21,6 +21,7 @@ class _OrderFailure(Exception):
         Returns
         -------
         str
+            A diagnostic identifying the order that could not be processed.
         """
         return f"Cannot process order {self.args[0]}"
 
@@ -34,6 +35,7 @@ class _Records(logging.Handler):
         Returns
         -------
         None
+            Initialize ``records`` on the instance.
         """
         super().__init__()
         self.records: list[logging.LogRecord] = []
@@ -44,10 +46,12 @@ class _Records(logging.Handler):
         Parameters
         ----------
         record : logging.LogRecord
+            Log entry captured for later reporting assertions.
 
         Returns
         -------
         None
+            Record the result in ``self.records``.
         """
         self.records.append(record)
 
@@ -61,6 +65,7 @@ class TestHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         handler = BaseExceptionHandler(
             default_responses=MagicMock(spec=IDefaultResponses),
@@ -83,6 +88,7 @@ class TestHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         records = _Records()
         self.addCleanup(records.close)

@@ -43,12 +43,12 @@ class CurrentWeatherTool(Tool[WeatherInput, list[int]]):
         Parameters
         ----------
         payload : WeatherInput
-            Value supplied for ``payload``.
+            Validated weather input whose location length becomes the result.
 
         Returns
         -------
         list[int]
-            Return the result produced by ``handle``.
+            A one-item list containing the length of the requested location.
         """
         return [len(payload.location)]
 
@@ -64,7 +64,7 @@ class StatusResource(Resource):
         Returns
         -------
         str
-            Return the result produced by ``handle``.
+            The readiness text served by the static resource.
         """
         return "ready"
 
@@ -80,12 +80,12 @@ class ExplainPrompt(Prompt):
         Parameters
         ----------
         topic : str
-            Value supplied for ``topic``.
+            Validated subject supplied to the prompt.
 
         Returns
         -------
         str
-            Return the result produced by ``handle``.
+            The validated topic passed through unchanged.
         """
         return topic
 
@@ -95,12 +95,12 @@ class ExplainPrompt(Prompt):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Completion request whose method identifies the suggested value.
 
         Returns
         -------
         list[str]
-            Return the result produced by ``complete``.
+            A single completion candidate containing the request method.
         """
         return [request.method]
 
@@ -157,6 +157,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         compiled = compile_server(DemoServer)
         tool = compiled.tools["current-weather"]
@@ -181,6 +182,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         tool = compile_server(DemoServer).tools["current-weather"]
         self.assertEqual(
@@ -272,6 +274,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         compiled = compile_server(DemoServer)
         with self.assertRaises(TypeError):
@@ -287,6 +290,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for field, entries in (
             ("tools", (CurrentWeatherTool, CurrentWeatherTool)),
@@ -302,6 +306,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         definition = type(
             "Catalog",
@@ -323,6 +328,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         definition = type(
             "Collision",
@@ -340,6 +346,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         prompt = compile_server(DemoServer).prompts["explain"]
         for values in ({}, {"topic": 1}, {"topic": "x", "service": "bad"}):
@@ -353,6 +360,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         definition = type("Empty", (Server,), {"name": "Empty"})
         self.assertEqual(dict(compile_server(definition).capabilities), {})
@@ -363,6 +371,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
 
         class Unsupported(Schema):
@@ -381,6 +390,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Node(msgspec.Struct):
@@ -398,12 +408,12 @@ class TestCompiledServer(TestCase):
                 Parameters
                 ----------
                 request : McpRequest
-                    Value supplied for ``request``.
+                    Request providing the method without an injected payload.
 
                 Returns
                 -------
                 str
-                    Return the result produced by ``handle``.
+                    The method name read from the current request.
                 """
                 return request.method
 
@@ -418,6 +428,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
 
         class EmptyTool(Tool):
@@ -429,6 +440,7 @@ class TestCompiledServer(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         server = type("Empty", (Server,), {"name": "Empty", "tools": (EmptyTool,)})
@@ -443,6 +455,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for method, decoders in (("tools/list", {}), ("example/echo", {})):
             extension = McpExtension(
@@ -464,6 +477,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for ttl in (-1, True):
             with self.subTest(ttl=ttl), self.assertRaises(ValueError):
@@ -475,6 +489,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
         bad_tool = type("Bad", (CurrentWeatherTool,), {"description": 42})
         bad_server = type("BadServer", (Server,), {"name": "Bad", "tools": (bad_tool,)})
@@ -487,11 +502,12 @@ class TestCompiledServer(TestCase):
             Parameters
             ----------
             metadata : object
-                Value supplied for ``metadata``.
+                Tool definition whose input schema must reject unknown keys.
 
             Returns
             -------
             None
+                No return value.
             """
             metadata["inputSchema"]["additionalProperties"] = False
 
@@ -509,11 +525,12 @@ class TestCompiledServer(TestCase):
             Parameters
             ----------
             metadata : object
-                Value supplied for ``metadata``.
+                Schema metadata receiving the compact view annotation.
 
             Returns
             -------
             None
+                No return value.
             """
             metadata["_meta"] = {"org.example/test": {"view": "compact"}}
 
@@ -564,6 +581,7 @@ class TestCompiledServer(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         inherited = type("HistoricalWeatherTool", (CurrentWeatherTool,), {})
         hint = CacheHint(ttl_ms=1000, scope="public")

@@ -1,4 +1,4 @@
-"""Mutable accumulator used while classifying schema definitions."""
+"""Accumulate schema definitions during classification."""
 
 from typing import TYPE_CHECKING
 
@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 class DefinitionBucket:
-    """Mutable accumulator used while classifying schema definitions."""
+    """Accumulate schema definitions during classification."""
 
     __slots__ = (
         "columns",

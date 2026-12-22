@@ -71,11 +71,6 @@ class TaskEvent(BaseEntity):
 
         Map the event code to a human-readable message and set it as the description.
 
-        Parameters
-        ----------
-        self : orionis.console.entities.TaskEvent
-            The instance of TaskEvent being initialized.
-
         Returns
         -------
         None

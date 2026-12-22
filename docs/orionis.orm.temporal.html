@@ -2776,11 +2776,11 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Temporal casts and storage policy shared by model and SQL bindings.</p></div>
+          <div><p>Apply temporal casts and storage rules to models and SQL bindings.</p></div>
         </div>
 
         <div id="split-tables">
@@ -2848,7 +2848,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_cast_timestamp</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>pendulum.DateTime | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L36">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L36">
 
       (source)
     </a>
@@ -2860,7 +2860,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Interpret SQL TIMESTAMP values using their driver representation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">pendulum.DateTime</tt> or <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Application-local datetime or SQL Server rowversion bytes.</td></tr></table></div>
+    <div><p>Interpret SQL TIMESTAMP values using their driver representation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Timestamp to normalize to the application time zone.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><tt class="rst-docutils rst-literal">pendulum.DateTime</tt> or <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Application-local datetime or SQL Server rowversion bytes.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2875,7 +2875,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_cast_zoned_time</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.time" class="intersphinx-link">time</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L94">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L106">
 
       (source)
     </a>
@@ -2887,7 +2887,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Keep the offset in effect on the date of a full timestamp.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime.time" class="intersphinx-link">datetime.time</a></code></td><td class="fieldArgDesc">Offset-bearing local clock time, or the supplied standalone time.</td></tr></table></div>
+    <div><p>Keep the offset in effect on the date of a full timestamp.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Time or timestamp whose UTC offset must be preserved.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime.time" class="intersphinx-link">datetime.time</a></code></td><td class="fieldArgDesc">Offset-bearing local clock time, or the supplied standalone time.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -2902,7 +2902,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">cast_date</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.date" class="intersphinx-link">date</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L47">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L53">
 
       (source)
     </a>
@@ -2929,7 +2929,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">cast_datetime</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>pendulum.DateTime</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L15">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L15">
 
       (source)
     </a>
@@ -2956,7 +2956,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">cast_time</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/datetime.html#datetime.time" class="intersphinx-link">time</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L76">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L82">
 
       (source)
     </a>
@@ -2968,7 +2968,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Extract the application-local clock time from a dated instant.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime.time" class="intersphinx-link">datetime.time</a></code></td><td class="fieldArgDesc">Local time component or the original time for a civil input.</td></tr></table></div>
+    <div><p>Extract the application-local clock time from a dated instant.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Time or timestamp to read as a local clock value.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime.time" class="intersphinx-link">datetime.time</a></code></td><td class="fieldArgDesc">Local time component or the original time for a civil input.</td></tr></table></div>
   </div>
 </div><div class="baseconstant">
 
@@ -2982,7 +2982,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_TEMPORAL_CASTS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="orionis.orm.schema.types.ColumnType.html" class="internal-link" title="orionis.orm.schema.types.ColumnType">ColumnType</a>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <wbr></wbr><a href="https://docs.python.org/3/library/datetime.html#datetime.date" class="intersphinx-link">date</a> | <a href="https://docs.python.org/3/library/datetime.html#datetime.time" class="intersphinx-link">time</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L131">
 
       (source)
     </a>
@@ -3012,7 +3012,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_TEXT_TYPES</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/temporal.py#L121">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/temporal.py#L139">
 
       (source)
     </a>
@@ -3045,7 +3045,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

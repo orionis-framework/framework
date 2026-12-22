@@ -90,6 +90,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             (
@@ -112,6 +113,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(
             Stringable("? ?").replaceArray("?", ["?first", "second"]),
@@ -124,6 +126,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for limit in (0, -2):
             with self.subTest(limit=limit):
@@ -142,6 +145,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(Stringable("text").chopEnd(""), "text")
         self.assertEqual(Stringable("text").replaceEnd("", "!"), "text!")
@@ -152,6 +156,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         cases = (
             ("id=123", "id=%d", ["123"]),
@@ -169,6 +174,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(Stringable("Report.TXT").isPattern("report.*"))
         self.assertTrue(
@@ -181,6 +187,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(Stringable("abc").isMatch(iter(("x", "abc"))))
 
@@ -190,6 +197,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(Stringable("7" + "Z" * 25).isUlid())
         for value in ("8" + "0" * 25, "Z" * 26, "0" + "\u017f" * 25):
@@ -202,6 +210,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = Stringable("2025-01-02T03:04:05+02:00").toDate(None)
         self.assertEqual(result.utcoffset(), timedelta(hours=2))
@@ -213,6 +222,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with patch(
             "orionis.support.facades.datetime.DateTime.getTimezone",
@@ -227,6 +237,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for operation in (Stringable.encrypt, Stringable.decrypt):
             with self.subTest(operation=operation.__name__):
@@ -238,6 +249,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(
             Stringable("<b>Hello</b><i>world</i>&amp;").stripTags("<b>"),
@@ -251,6 +263,7 @@ class TestStringableRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(Stringable("abcdef").substr(-2, 2), "ef")
         self.assertEqual(Stringable("aaaaaa").substrCount("a", -2, 2), 2)

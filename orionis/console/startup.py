@@ -3,8 +3,8 @@
 from __future__ import annotations
 import os
 import sys
-from _thread import allocate_lock
 from contextlib import contextmanager
+from threading import Event, Lock, Thread, current_thread
 from typing import TYPE_CHECKING
 from orionis.console._arguments import command_name
 from orionis.console.bootstrap import bootstrap_recovery
@@ -13,10 +13,57 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
     from typing import BinaryIO, Self, TextIO
 
-_FRAME = "⠋ Inicializando Orionis..."
-"""Frame identifier: ``⠋ Inicializando Orionis...``."""
-_ASCII_FRAME = "- Inicializando Orionis..."
-"""Ascii frame identifier: ``- Inicializando Orionis...``."""
+_LABEL = "Inicializando Orionis"
+"""Display this label beside the startup spinner."""
+_INTERVAL = 0.08
+"""Wait this many seconds between animation frames."""
+_TRAVEL = 10
+"""Move the pulse this many columns before reversing direction."""
+
+
+def _animation(columns: int, encoding: str) -> tuple[tuple[str, ...], int]:
+    """Build one cycle of equal-width frames for an interactive terminal.
+
+    Parameters
+    ----------
+    columns : int
+        Available terminal columns.
+    encoding : str
+        Encoding of the original error stream.
+
+    Returns
+    -------
+    tuple[tuple[str, ``...``], int]
+        Frames and their visible width, excluding ANSI color sequences.
+    """
+    spinner, track, pulse = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", "░", "▒▓█▓▒"
+    try:
+        (spinner + track + pulse).encode(encoding)
+    except LookupError, UnicodeError:
+        spinner, track, pulse = "-\\|/", ".", "-=#=-"
+
+    width = len(_LABEL) + 2
+    bar_width = _TRAVEL + len(pulse) + 2
+    show_bar = width + bar_width < columns
+    if show_bar:
+        width += bar_width
+
+    color = "NO_COLOR" not in os.environ and (
+        os.name != "nt" or "WT_SESSION" in os.environ or "TERM" in os.environ
+    )
+    if color:
+        pulse = f"\x1b[96m{pulse}\x1b[0m"
+    frames = []
+    for step in range(2 * _TRAVEL):
+        symbol = spinner[step % len(spinner)]
+        if color:
+            symbol = f"\x1b[96m{symbol}\x1b[0m"
+        frame = f"{symbol} {_LABEL}"
+        if show_bar:
+            offset = _TRAVEL - abs(_TRAVEL - step)
+            frame += f"  {track * offset}{pulse}{track * (_TRAVEL - offset)}"
+        frames.append(frame)
+    return tuple(frames), width
 
 
 class _OutputProxy:
@@ -93,11 +140,9 @@ class _OutputProxy:
         int
             Number of characters or bytes written by the wrapped stream.
         """
-        if not value or not self.feedback.active:
-            return self._stream.write(value)
-        with self.feedback.lock:
-            self.feedback.clear()
-            return self._stream.write(value)
+        if value and self.feedback.active:
+            self.feedback.finish()
+        return self._stream.write(value)
 
     def writelines(self, lines: Iterable[str | bytes]) -> None:
         """
@@ -146,9 +191,9 @@ class _OutputProxy:
 
 
 class _StartupFeedback:
-    """Own the temporary streams and clear the message once, without a thread."""
+    """Animate startup independently of synchronous imports and the event loop."""
 
-    def __init__(self, stdout: TextIO, stderr: TextIO, frame: str) -> None:
+    def __init__(self, stdout: TextIO, stderr: TextIO, columns: int) -> None:
         """
         Initialize inactive startup feedback and its stream proxies.
 
@@ -158,8 +203,8 @@ class _StartupFeedback:
             Original standard output stream to restore after feedback.
         stderr : typing.TextIO
             Original error stream used to display and clear the message.
-        frame : str
-            Single-line startup message to display on ``stderr``.
+        columns : int
+            Available width of the interactive terminal.
 
         Returns
         -------
@@ -170,12 +215,19 @@ class _StartupFeedback:
         """Original standard output stream to restore after feedback."""
         self.stderr = stderr
         """Original error stream used to display and clear the message."""
-        self.frame = frame
-        """Single-line startup message to display on ``stderr``."""
+        encoding = getattr(stderr, "encoding", None) or "utf-8"
+        self.frames, width = _animation(columns, encoding)
+        """Cycle through frames sized for the original terminal."""
+        self.erase = "\r" + " " * width + "\r"
+        """Clear the indicator and return the cursor to the first column."""
+        self.stopped = Event()
+        """Signal the animation thread to stop before command output."""
+        self.worker = Thread(target=self._animate, name="orionis-startup", daemon=True)
+        """Refresh the indicator while the main thread loads the application."""
         self.active = False
         """Active flag used by ``_StartupFeedback``."""
-        self.lock = allocate_lock()
-        """Lock produced by ``allocate_lock``."""
+        self.lock = Lock()
+        """Serialize repaints and cleanup before command output."""
         self.stdout_proxy = _OutputProxy(stdout, self)
         """Stdout proxy produced by ``_OutputProxy``."""
         self.stderr_proxy = _OutputProxy(stderr, self)
@@ -194,8 +246,39 @@ class _StartupFeedback:
             self.active = True
             sys.stdout = self.stdout_proxy
             sys.stderr = self.stderr_proxy
-            self.stderr.write(self.frame)
+            self.stderr.write(self.frames[0])
             self.stderr.flush()
+        try:
+            self.worker.start()
+        except RuntimeError:
+            # Leave the first frame visible if threads are unavailable.
+            self.stopped.set()
+
+    def _animate(self) -> None:
+        """Refresh the same line until output or cleanup retires the indicator.
+
+        Returns
+        -------
+        None
+            Stop rendering immediately when signalled or the terminal fails.
+        """
+        index = 0
+        while not self.stopped.wait(_INTERVAL):
+            with self.lock:
+                if not self.active:
+                    return
+                if (
+                    sys.stderr is not self.stderr_proxy
+                    or sys.stdout is not self.stdout_proxy
+                ):
+                    continue
+                index = (index + 1) % len(self.frames)
+                try:
+                    self.stderr.write("\r" + self.frames[index])
+                    self.stderr.flush()
+                except OSError, ValueError:
+                    self.clear()
+                    return
 
     def clear(self) -> None:
         """
@@ -211,8 +294,9 @@ class _StartupFeedback:
         """
         if not self.active:
             return
+        self.stopped.set()
         try:
-            self.stderr.write("\r" + " " * len(self.frame) + "\r")
+            self.stderr.write(self.erase)
             self.stderr.flush()
         except OSError, ValueError, UnicodeError:  # NOSONAR
             # Feedback must never replace a command's error or exit status.
@@ -235,11 +319,14 @@ class _StartupFeedback:
         """
         with self.lock:
             self.clear()
+        # A pending repaint can be waiting for the same lock.
+        if self.worker is not current_thread() and self.worker.is_alive():
+            self.worker.join()
 
 
-def _interactive_frame(arguments: Sequence[str] | None) -> str | None:  # NOSONAR
+def _interactive_width(arguments: Sequence[str] | None) -> int | None:
     """
-    Select a startup message for an eligible interactive console.
+    Determine the available width for interactive startup feedback.
 
     Parameters
     ----------
@@ -248,8 +335,8 @@ def _interactive_frame(arguments: Sequence[str] | None) -> str | None:  # NOSONA
 
     Returns
     -------
-    str | None
-        Unicode or ASCII message that fits without wrapping. Return ``None``
+    int | None
+        Usable terminal columns. Return ``None``
         for CI, MCP, redirected streams, nested feedback, dumb terminals,
         or insufficient terminal width.
     """
@@ -265,11 +352,6 @@ def _interactive_frame(arguments: Sequence[str] | None) -> str | None:  # NOSONA
     except AttributeError, OSError, ValueError:
         return None
 
-    frame = _FRAME
-    try:
-        frame.encode(getattr(sys.stderr, "encoding", None) or "utf-8")
-    except LookupError, UnicodeError:
-        frame = _ASCII_FRAME
     try:
         columns = os.get_terminal_size(sys.stderr.fileno()).columns
     except AttributeError, OSError, ValueError:
@@ -278,7 +360,7 @@ def _interactive_frame(arguments: Sequence[str] | None) -> str | None:  # NOSONA
         except ValueError:
             columns = 80
     # Filling the last column may wrap; in a narrow terminal omit the message.
-    return frame if len(frame) < columns else None
+    return columns if len(_LABEL) + 2 < columns else None
 
 
 def stop_startup_feedback() -> None:
@@ -304,7 +386,7 @@ def startup_feedback(arguments: Sequence[str] | None) -> Generator[None]:
     """
     Show transient feedback during interactive CLI startup.
 
-    Use a static message without timers or worker threads. Clear it on the
+    Animate a spinner and a moving bar when space permits. Clear them on the
     first nonempty text or binary write, or when the context exits. Call
     ``stop_startup_feedback`` before dispatching native output. Disable
     feedback for pipes, redirection, CI, MCP, dumb terminals, and insufficient
@@ -322,11 +404,11 @@ def startup_feedback(arguments: Sequence[str] | None) -> Generator[None]:
     """
     # Keep missing-route recovery scoped to this CLI startup invocation.
     with bootstrap_recovery(arguments):
-        frame = _interactive_frame(arguments)
-        if frame is None:
+        columns = _interactive_width(arguments)
+        if columns is None:
             yield
             return
-        feedback = _StartupFeedback(sys.stdout, sys.stderr, frame)
+        feedback = _StartupFeedback(sys.stdout, sys.stderr, columns)
         try:
             try:
                 feedback.start()

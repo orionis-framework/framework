@@ -2056,11 +2056,11 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">IRelation</span>(<a href="orionis.orm.contracts.IModelQueryBuilder.html" class="internal-link" title="orionis.orm.contracts.IModelQueryBuilder">IModelQueryBuilder</a>[<wbr></wbr>TRelated]): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L13" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.orm.contracts.belongs_to_many_relation.IBelongsToManyRelation.html" class="internal-link">orionis.orm.contracts.belongs_to_many_relation.IBelongsToManyRelation</a></code>, <code><a href="orionis.orm.relations.Relation.html" class="internal-link">orionis.orm.relations.Relation</a></code></p><p><a href="classIndex.html#orionis.orm.contracts.relation.IRelation">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">IRelation</span>(<a href="orionis.orm.contracts.IModelQueryBuilder.html" class="internal-link" title="orionis.orm.contracts.IModelQueryBuilder">IModelQueryBuilder</a>[<wbr></wbr>TRelated]): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L13" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.orm.contracts.belongs_to_many_relation.IBelongsToManyRelation.html" class="internal-link">orionis.orm.contracts.belongs_to_many_relation.IBelongsToManyRelation</a></code>, <code><a href="orionis.orm.relations.Relation.html" class="internal-link">orionis.orm.relations.Relation</a></code></p><p><a href="classIndex.html#orionis.orm.contracts.relation.IRelation">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Contract for a query builder bound to a parent model instance.</p>
+          <div><p>Define the contract for a query builder bound to a parent model.</p>
 <p>Every relationship kind (<tt class="rst-docutils rst-literal">hasOne</tt>, <tt class="rst-docutils rst-literal">hasMany</tt>, <tt class="rst-docutils rst-literal">belongsTo</tt>,
 <tt class="rst-docutils rst-literal">belongsToMany</tt>, and future ones such as polymorphic or
 through-relations) implements this template so eager loading can
@@ -2140,7 +2140,7 @@ drive any of them without knowing its concrete type.</p>
 
     <td>Method</td>
     <td><code><a href="orionis.orm.contracts.IModelQueryBuilder.html#load" class="internal-link" title="orionis.orm.contracts.IModelQueryBuilder.load">load</a></code></td>
-    <td>Eager load the given relationships; alias of <tt class="rst-docutils rst-literal">withRelations</tt>.</td>
+    <td>Load relationships eagerly as an alias of <tt class="rst-docutils rst-literal">withRelations</tt>.</td>
   </tr><tr class="basemethod">
 
     <td>Async Method</td>
@@ -2160,7 +2160,7 @@ drive any of them without knowing its concrete type.</p>
 
     <td>Method</td>
     <td><code><a href="orionis.orm.contracts.IModelQueryBuilder.html#withRelations" class="internal-link" title="orionis.orm.contracts.IModelQueryBuilder.withRelations">with<wbr></wbr>Relations</a></code></td>
-    <td>Eager load the given relationships alongside the query.</td>
+    <td>Load the requested relationships alongside the query.</td>
   </tr>
 </table>
 
@@ -2429,7 +2429,7 @@ drive any of them without knowing its concrete type.</p>
 
     <td>Async Method</td>
     <td><code><a href="orionis.orm.contracts.base_builder.IQueryBuilderBase.html#update" class="internal-link" title="orionis.orm.contracts.base_builder.IQueryBuilderBase.update">update</a></code></td>
-    <td>Mass update the rows matched by the query.</td>
+    <td>Update all rows matched by the query.</td>
   </tr><tr class="basemethod">
 
     <td>Method</td>
@@ -2546,7 +2546,7 @@ drive any of them without knowing its concrete type.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">addConstraints</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L28">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L28">
 
       (source)
     </a>
@@ -2576,7 +2576,7 @@ suspended for eager loading.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">addEagerConstraints</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="orionis.orm.model.Model.html" class="internal-link" title="orionis.orm.model.Model">_orm.Model</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L42">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L42">
 
       (source)
     </a>
@@ -2603,7 +2603,7 @@ suspended for eager loading.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">getEager</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>Collection[<wbr></wbr>TRelated]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L71">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L71">
 
       (source)
     </a>
@@ -2630,7 +2630,7 @@ suspended for eager loading.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">getResults</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code>TResult</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L58">
 
       (source)
     </a>
@@ -2659,7 +2659,7 @@ depending on the relationship kind.</td></tr></table></div>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/abc.html#abc.abstractmethod" class="intersphinx-link">abstractmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">match</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">models: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="orionis.orm.model.Model.html" class="internal-link" title="orionis.orm.model.Model">_orm.Model</a>]</code>, </span><span class="rst-sig-param">results: <code>Collection[<wbr></wbr>TRelated]</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L82">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L82">
 
       (source)
     </a>
@@ -2685,7 +2685,7 @@ depending on the relationship kind.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/orm/contracts/relation.py#L25">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/orm/contracts/relation.py#L25">
 
       (source)
     </a>
@@ -2711,7 +2711,7 @@ depending on the relationship kind.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

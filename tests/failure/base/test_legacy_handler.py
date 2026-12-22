@@ -36,10 +36,12 @@ class _LegacyHandler(BaseExceptionHandler):
         exception : Exception
             Exception supplied to the handler.
         log : ILogger
+            Logger supplied by the legacy reporting hook.
 
         Returns
         -------
         Throwable | None
+            The parent handler's report or None when reporting is skipped.
         """
         return await super().report(exception, log)
 
@@ -51,10 +53,12 @@ class _LegacyHandler(BaseExceptionHandler):
         exception : Exception
             Exception supplied to the handler.
         console : Console
+            Console selected for error output.
 
         Returns
         -------
         None
+            Delegate console rendering to the legacy exception handler.
         """
         return await super().handleCLI(exception, console)
 
@@ -75,6 +79,7 @@ class _LegacyHandler(BaseExceptionHandler):
         Returns
         -------
         Response | None
+            The parent handler's HTTP response or None if it supplies no response.
         """
         return await super().handleHTTP(exception, request)
 
@@ -94,6 +99,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.application = MagicMock()
         self.application.config.return_value = True
@@ -101,12 +107,13 @@ class TestLegacyExceptionHandler(TestCase):
         self.handler = _LegacyHandler(self.responses, self.application)
 
     async def testReportReturnsThrowableAndPreservesOriginalTraceback(self) -> None:
-        """Log once through the supplied logger and return structured details.
+        """
+        Log once through the supplied logger and return structured details.
 
         Returns
         -------
         None
-
+            No return value.
 
         Raises
         ------
@@ -150,6 +157,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         exception = RuntimeError("cli failure")
         console = MagicMock()
@@ -166,6 +174,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         handler = _IgnoredLegacyHandler(self.responses, self.application)
         for method in ("report", "handleCLI", "handleHTTP"):
@@ -188,6 +197,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = MagicMock()
         request.wantsJson.return_value = True
@@ -214,6 +224,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.application.config.return_value = False
         request = MagicMock()
@@ -234,6 +245,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = MagicMock(path="/orders", method="POST")
         adapter = MagicMock(spec=TransportAdapter)
@@ -260,6 +272,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request = MagicMock()
         request.wantsJson.return_value = True
@@ -286,6 +299,7 @@ class TestLegacyExceptionHandler(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         logger = MagicMock(spec=ILogger)
         self.application.make = AsyncMock(return_value=logger)

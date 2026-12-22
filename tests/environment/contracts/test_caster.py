@@ -28,6 +28,7 @@ class _CompleteCaster(IEnvironmentCaster):
         Returns
         -------
         object
+            The string ``value`` used by the caster stub.
         """
         return "value"
 
@@ -37,10 +38,12 @@ class _CompleteCaster(IEnvironmentCaster):
         Parameters
         ----------
         type_hint : str | EnvironmentValueType
+            Target environment value type requested by the caller.
 
         Returns
         -------
         str
+            The normalized type hint followed by ``:value``.
         """
         hint = (
             type_hint.value
@@ -61,6 +64,7 @@ class _IncompleteCaster(IEnvironmentCaster):
         Returns
         -------
         object
+            The string ``value`` used by the caster stub.
         """
         return "value"
 

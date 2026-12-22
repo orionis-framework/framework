@@ -37,8 +37,10 @@ class MailManager(PendingMail, IMailManager):
     stateless transports through the container. A Mailable class is also built
     through the application container for each send.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Driver registration is synchronous and rejects duplicates, so drivers must
     be registered during provider startup, before concurrent sends. Transport
     resolution and preparation keep all per-operation state in local variables.

@@ -1,11 +1,11 @@
-"""Enumeration of supported session storage drivers."""
+"""List the supported session storage drivers."""
 
 from enum import StrEnum
 
 
 class SessionDriver(StrEnum):
     """
-    Enumeration of supported session storage drivers.
+    List the supported session storage drivers.
 
     Attributes
     ----------

@@ -1,5 +1,7 @@
 # ruff: noqa: TRY004
 # Keep the existing boundary behavior and deliberately shaped fixtures.
+"""Verify the pinned oha client and parse its HTTP measurements."""
+
 import hashlib
 import math
 import platform

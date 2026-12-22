@@ -1,6 +1,6 @@
 # ruff: noqa: PLR0913, TC001, TC003
 # Preserve runtime injection and the internal migration-step arguments.
-"""Runner applying and reverting the application migrations."""
+"""Apply and revert application migrations."""
 
 import time
 from functools import partial
@@ -96,7 +96,7 @@ _MIGRATIONS_TABLE_DEFINITION: TableDefinition = _build_migrations_table(
 
 class Migrator(IMigrator):
     """
-    Runner applying and reverting the application migrations.
+    Apply and revert application migrations.
 
     Migrations are discovered under ``database/migrations`` and applied
     in filename order, which is chronological because filenames carry a

@@ -81,6 +81,7 @@ class _StubSuite:
         Returns
         -------
         None
+            Initialize ``case`` and ``statuses`` on the instance.
         """
         self.case = _make_case()
         self.statuses = statuses
@@ -148,6 +149,11 @@ class _ExplodingSuite:
         _result : TestResultProcessor
             Unused processor supplied by the runner.
 
+        Returns
+        -------
+        None
+            Raise ``RuntimeError`` instead of returning a value.
+
         Raises
         ------
         RuntimeError
@@ -189,6 +195,7 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         ancestors = [base.__name__ for base in TestRunner.__mro__]
         self.assertIn("TextTestRunner", ancestors)
@@ -201,6 +208,7 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         Returns
         -------
         None
+            Check the identity of ``TestRunner.resultclass``.
         """
         self.assertIs(TestRunner.resultclass, TestResultProcessor)
 
@@ -213,6 +221,7 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner()
         self.assertEqual(runner.verbosity, 0)
@@ -227,6 +236,7 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(TestRunner()._TestRunner__with_panel, True)
 
@@ -239,6 +249,7 @@ class TestTestRunnerDefinition(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner(
             verbosity=2,
@@ -265,6 +276,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner(with_panel=False)
         result = self._run(runner, _StubSuite((TestStatus.PASSED,)))
@@ -280,6 +292,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         quiet = TestRunner(with_panel=False)
         verbose = TestRunner(verbosity=2, with_panel=False)
@@ -301,6 +314,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner(failfast=True, buffer=True, with_panel=False)
         result = self._run(runner, _StubSuite())
@@ -316,6 +330,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner(warnings="ignore", with_panel=False)
         result = self._run(runner, _StubSuite((TestStatus.PASSED,)))
@@ -329,6 +344,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner(with_panel=False)
         buffer = _bind_console(runner)
@@ -344,6 +360,7 @@ class TestTestRunnerExecution(_RunnerTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         runner = TestRunner(with_panel=False)
         with self.assertRaises(RuntimeError):
@@ -361,6 +378,7 @@ class TestTestRunnerPanels(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner()
         buffer = _bind_console(runner)
@@ -378,6 +396,7 @@ class TestTestRunnerPanels(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner()
         buffer = _bind_console(runner)
@@ -407,6 +426,7 @@ class TestTestRunnerPanels(_RunnerTestCase):
         Returns
         -------
         None
+            No return value.
         """
         runner = TestRunner()
         buffer = _bind_console(runner)

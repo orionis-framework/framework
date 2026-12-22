@@ -1,7 +1,7 @@
 # ruff: noqa: BLE001, PLC0415, TC003
 # Keep callback annotations resolvable when inspecting the public event contract.
 # Observe secondary progress failures centrally without replacing the body error.
-"""Progress callbacks reported while migrations run."""
+"""Notify listeners of migration progress."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -40,7 +40,7 @@ def _report_failure(callback: Callable[[], None], primary: Exception) -> None:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MigrationEvents:
     """
-    Progress callbacks reported while migrations run.
+    Notify listeners of migration progress.
 
     Grouping the callbacks keeps the migrator free of any dependency on
     the console layer: the caller decides how each event is rendered.

@@ -46,7 +46,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The wiper uses the supplied inspector for schema operations.
         """
         self._inspector = inspector
         """Inspector for the target database connection."""
@@ -144,7 +144,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The original foreign key checking mode is restored after the wipe.
         """
         connection = self._inspector.connection
         # MySQL DDL commits implicitly, but the framework transaction keeps
@@ -181,7 +181,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected materialized views are removed from the schema.
         """
         for name in views:
             quoted = self._inspector.quoteIdentifier(name)
@@ -204,7 +204,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected PostgreSQL domains are removed.
         """
         for name in domains:
             quoted = self._inspector.quoteIdentifier(name)
@@ -231,7 +231,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected views are removed from the schema.
         """
         driver = self._inspector.driver
         for name in views:
@@ -263,7 +263,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected tables are removed from the schema.
         """
         driver = self._inspector.driver
         for name in tables:
@@ -295,7 +295,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected schema types are removed.
         """
         driver = self._inspector.driver
         for name in types:
@@ -491,7 +491,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The selected SQL Server views are dropped in dependency order.
         """
         if not views:
             return
@@ -535,7 +535,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            System versioning is off for the selected temporal tables.
         """
         if not tables:
             return
@@ -569,7 +569,7 @@ class DatabaseWiper:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Foreign key constraints are removed before the tables are dropped.
         """
         if not tables:
             return

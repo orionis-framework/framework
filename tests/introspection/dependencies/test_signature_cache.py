@@ -80,6 +80,7 @@ class TestSignatureCache(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         for cache in (_get_signature, _get_resolved_signature):
             cache.cache_clear()

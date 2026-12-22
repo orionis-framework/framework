@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, PLR0913
 # Preserve heterogeneous relation values, explicit keys, and runtime model types.
-"""Relationship factories and loaded-relation storage for every model."""
+"""Create model relationships and store loaded relations."""
 
 import orionis.orm as _orm
 from typing import Any, Self
@@ -12,7 +12,7 @@ from orionis.orm.relations.has_one import HasOneRelation
 
 class RelationsMixin:
     """
-    Relationship factories and loaded-relation storage for every model.
+    Create model relationships and store loaded relations.
 
     Concrete models declare relationships as regular instance methods
     calling the factories below, mirroring Eloquent::

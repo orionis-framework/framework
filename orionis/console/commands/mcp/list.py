@@ -23,12 +23,12 @@ class McpListCommand(BaseCommand):
         Parameters
         ----------
         manager : orionis.mcp.contracts.manager.IMcpManager
-            Value supplied for ``manager``.
+            MCP service that lists registered transports and servers.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The console lists the registered MCP servers and their transports.
         """
         rows = [
             (transport, address, f"{server.__module__}.{server.__qualname__}")

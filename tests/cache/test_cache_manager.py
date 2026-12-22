@@ -30,6 +30,7 @@ class _CacheApplication:
         Returns
         -------
         None
+            Initialize ``basePath`` on the instance.
         """
         self.basePath = base_path
 
@@ -65,6 +66,7 @@ class TestCacheManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for contract in (ICacheManager, ICacheRepository, IFileBasedCache):
             for name, method in vars(contract).items():

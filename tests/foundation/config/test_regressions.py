@@ -48,6 +48,11 @@ class _ExtendedMailers(Mailers):
     def toDict(self) -> dict[str, object]:
         """Reject serialization when only declared mailer names are needed.
 
+        Returns
+        -------
+        dict[str, object]
+            Serialized mail settings that name discovery must never request.
+
         Raises
         ------
         AssertionError

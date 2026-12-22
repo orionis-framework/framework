@@ -1,4 +1,4 @@
-"""The SQL ``VARCHAR`` type."""
+"""Represent the SQL ``VARCHAR`` type."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictVarChar[TValue = str](ColumnDefinition[TValue]):
-    """The SQL ``VARCHAR`` type."""
+    """Represent the SQL ``VARCHAR`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

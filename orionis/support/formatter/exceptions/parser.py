@@ -27,7 +27,7 @@ class ExceptionParser(IExceptionParser):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Capture the traceback, exception type, and code without frame locals.
         """
         tb = traceback.TracebackException.from_exception(
             exception,

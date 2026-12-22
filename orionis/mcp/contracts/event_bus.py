@@ -25,9 +25,9 @@ class IMcpEventBus(ABC):
         Parameters
         ----------
         server : type
-            Value supplied for ``server``.
+            Server declaration that scopes this subscription or notification.
         filters : orionis.mcp.protocol.requests.SubscriptionFilter
-            Value supplied for ``filters``.
+            Notification kinds and resource URIs requested by the client.
 
         Returns
         -------
@@ -43,16 +43,16 @@ class IMcpEventBus(ABC):
         Parameters
         ----------
         server : type
-            Value supplied for ``server``.
+            Server declaration whose listeners receive the notification.
         method : str
-            Value supplied for ``method``.
+            MCP notification method to match against subscription filters.
         uri : str | None
-            Value supplied for ``uri``.
+            Updated resource URI, or None for a catalog change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Only matching listeners are eligible for the notification.
         """
 
     @abstractmethod
@@ -63,5 +63,5 @@ class IMcpEventBus(ABC):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The bus stops admitting subscriptions and wakes active readers.
         """

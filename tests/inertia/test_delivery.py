@@ -20,7 +20,13 @@ class DeliveryTests(unittest.IsolatedAsyncioTestCase):
     """Do not expose a provisional payload until its unique claim succeeds."""
 
     def setUp(self) -> None:
-        """Use a scoped session and an asynchronous storage double."""
+        """Use a scoped session and an asynchronous storage double.
+
+        Returns
+        -------
+        None
+            Initialize the request session and test store.
+        """
         self.store = SimpleNamespace(
             peek=AsyncMock(), claim=AsyncMock(return_value=True),
         )
@@ -41,13 +47,25 @@ class DeliveryTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def testDeniedBeforeTerminal(self) -> None:
-        """Reject an early middleware lookup and leave the transfer untouched."""
+        """Reject an early middleware lookup and leave the transfer untouched.
+
+        Returns
+        -------
+        None
+            Check that the blocked lookup leaves the transfer pending.
+        """
         self.assertFalse(await self.visit.read())
         self.store.peek.assert_not_awaited()
         self.assertEqual(self.visit.publicUrl(), "/sub/reports")
 
     async def testFinalResponse(self) -> None:
-        """Reject a copied, failed or unclaimed page before sending its body."""
+        """Reject a copied, failed or unclaimed page before sending its body.
+
+        Returns
+        -------
+        None
+            Verify that only the claimed final page can deliver its body.
+        """
         visit = self.visit
         visit.authorized = True
         visit.pending = "pending"
@@ -71,7 +89,13 @@ class DeliveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(repeated.getBody())
 
     def testBags(self) -> None:
-        """Prefer default field errors and reject prototype keys and raw objects."""
+        """Prefer default field errors and reject prototype keys and raw objects.
+
+        Returns
+        -------
+        None
+            Check error selection and rejection of unsafe bag data.
+        """
         visit = self.visit
         visit.request.headers["x-inertia-error-bag"] = "new"
         visit.addErrors({"id": "invalid"}, bag="edit")
@@ -88,7 +112,13 @@ class PersistenceFailureTests(unittest.IsolatedAsyncioTestCase):
     """Exercise dispatch before and after the guarded persistence boundary."""
 
     def setUp(self) -> None:
-        """Control failures without connecting to a real session backend."""
+        """Control failures without connecting to a real session backend.
+
+        Returns
+        -------
+        None
+            Initialize the delivery lifecycle with a controllable session backend.
+        """
         self.session = object()
         self.request = SimpleNamespace(
             headers={},
@@ -128,7 +158,13 @@ class PersistenceFailureTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def testInterruptions(self) -> None:
-        """Abort a cancelled visit or debug dump and propagate the interruption."""
+        """Abort a cancelled visit or debug dump and propagate the interruption.
+
+        Returns
+        -------
+        None
+            Verify that interrupted requests abort the transfer and propagate.
+        """
         for error in (asyncio.CancelledError(), HttpDump(Mock())):
             with (
                 patch.object(PageRuntime, "_run", side_effect=error),
@@ -141,7 +177,13 @@ class PersistenceFailureTests(unittest.IsolatedAsyncioTestCase):
         self.catch.exception.assert_not_awaited()
 
     async def testStoreUnavailable(self) -> None:
-        """Withhold provisional responses and avoid committing after failed startup."""
+        """Withhold provisional responses and avoid committing after failed startup.
+
+        Returns
+        -------
+        None
+            Check that failed session startup prevents delivery and commit.
+        """
         self.sessions.startPage.side_effect = OSError("unavailable")
         unavailable = await self.runtime.dispatch(None, self.request, self.resolved)
         self.assertEqual(unavailable.getStatusCode(), 503)
@@ -158,7 +200,13 @@ class PersistenceFailureTests(unittest.IsolatedAsyncioTestCase):
         self.sessions.abort.assert_awaited_once_with(self.session)
 
     async def testFailureAfterCommit(self) -> None:
-        """Keep the committed cookie while dropping data and avoiding a second abort."""
+        """Keep the committed cookie while dropping data and avoiding a second abort.
+
+        Returns
+        -------
+        None
+            Check that cleanup preserves the committed cookie and runs only once.
+        """
         original = Response(b"provisional")
         original.setHeader("Set-Cookie", "sessionid=rotated")
         with (

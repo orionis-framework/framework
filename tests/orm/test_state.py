@@ -26,6 +26,7 @@ class TestModelState(TestCase):
         Returns
         -------
         _Note
+            A note loaded as an existing row with ID 1 and a null body.
         """
         return _Note._newFromDatabase({"id": 1, "title": "a", "body": None})
 

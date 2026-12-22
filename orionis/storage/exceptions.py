@@ -8,28 +8,28 @@ from __future__ import annotations
 
 
 class StorageException(Exception):
-    """Base exception for all storage-related errors."""
+    """Represent storage failures."""
 
 
 class DiskNotFoundException(StorageException):
-    """Raised when a disk is not defined in the filesystems configuration."""
+    """Report a disk missing from the filesystem configuration."""
 
 
 class DriverNotSupportedException(StorageException):
-    """Raised when a disk references a driver without an implementation."""
+    """Report an unsupported storage driver."""
 
 
 class MissingStorageDependencyException(StorageException):
-    """Raised when a driver requires an optional package that is not installed."""
+    """Report a missing optional dependency for a storage driver."""
 
 
 class StoragePathException(StorageException):
-    """Raised when a storage path is malformed or escapes the disk root."""
+    """Report a malformed path or an attempt to leave the disk root."""
 
 
 class StorageFileNotFoundException(StorageException):
-    """Raised when a file does not exist on the target disk."""
+    """Report a file missing from the target disk."""
 
 
 class UnsupportedStorageOperationException(StorageException):
-    """Raised when a driver cannot perform the requested operation."""
+    """Report an operation unsupported by the storage driver."""

@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC003
 # Public invocation plans and their dependency annotations are inspected at runtime.
-"""A reusable unbound handler plan; payloads never become keyword mappings."""
+"""Plan handler invocation without unpacking the payload into keyword arguments."""
 
 import inspect
 import sys
@@ -16,7 +16,7 @@ from orionis.container.contracts.container import IContainer
 
 @dataclass(frozen=True, slots=True)
 class _Parameter:
-    """One compile-time classified argument, with no request references."""
+    """Classify a handler argument at compile time without retaining a request."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
@@ -115,7 +115,7 @@ def _classify(
 
 @dataclass(frozen=True, slots=True)
 class McpInvoker:
-    """A reusable unbound handler plan; payloads never become keyword mappings."""
+    """Plan handler invocation without unpacking the payload into keyword arguments."""
 
     function: Callable[..., object]
     """Unbound handler function executed by the invocation plan."""
@@ -142,13 +142,13 @@ class McpInvoker:
         definition : type
             Class declaration whose metadata is being inspected.
         method : str
-            Value supplied for ``method``.
+            Handler method whose signature determines argument binding.
         payload_type : object
-            Value supplied for ``payload_type``.
+            Declared input type for a tool payload, if present.
         argument_names : tuple[str, ``...``]
-            Value supplied for ``argument_names``.
+            Prompt arguments the client may supply by name.
         uri_names : tuple[str, ``...``]
-            Value supplied for ``uri_names``.
+            Variable names extracted from the resource URI template.
 
         Returns
         -------
@@ -247,7 +247,7 @@ class McpInvoker:
         Parameters
         ----------
         parameter : orionis.mcp.invoker._Parameter
-            Value supplied for ``parameter``.
+            Compiled binding identifying the parameter and its value source.
         app : orionis.container.contracts.container.IContainer
             Application container supplying configuration and dependencies.
         request : orionis.mcp.McpRequest
@@ -291,7 +291,7 @@ class McpInvoker:
         Parameters
         ----------
         parameter : orionis.mcp.invoker._Parameter
-            Value supplied for ``parameter``.
+            Compiled binding identifying the parameter and its value source.
         request : orionis.mcp.McpRequest
             Current request and its trusted execution context.
         payload : object

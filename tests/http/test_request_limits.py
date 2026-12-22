@@ -212,6 +212,11 @@ class TestKernelBodyLimits(TestCase):
             *_args : object
                 Adapter, response, and transport arguments.
 
+            Returns
+            -------
+            None
+                Raise ``OSError`` instead of returning a value.
+
             Raises
             ------
             OSError

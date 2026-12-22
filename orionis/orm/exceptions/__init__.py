@@ -4,31 +4,31 @@ from __future__ import annotations
 
 
 class OrmException(Exception):
-    """Base exception for all ORM-related errors."""
+    """Represent ORM failures."""
 
 
 class OrmConfigurationException(OrmException):
-    """Raised when the ORM is used before its wiring is complete."""
+    """Report use of the ORM before initialization completes."""
 
 
 class ModelNotFoundException(OrmException):
-    """Raised when a model lookup that must succeed finds no records."""
+    """Report a required model lookup that found no records."""
 
 
 class MassAssignmentException(OrmException):
-    """Raised when a mass assignment violates the fillable/guarded rules."""
+    """Report a bulk assignment that violates the model's assignment rules."""
 
 
 class InvalidQueryException(OrmException):
-    """Raised when a query builder call receives invalid arguments."""
+    """Report invalid query builder arguments."""
 
 
 class RelationNotFoundException(OrmException):
-    """Raised when a relationship name cannot be resolved on a model."""
+    """Report a relationship name that the model cannot resolve."""
 
 
 class ScopeNotFoundException(OrmException):
-    """Raised when a query scope name is not declared by the model."""
+    """Report a query scope missing from the model."""
 
 
 __all__ = [

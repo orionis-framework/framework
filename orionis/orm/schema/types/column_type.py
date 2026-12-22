@@ -1,4 +1,4 @@
-"""Logical column types understood by the Orionis SQL compiler."""
+"""List the logical column types supported by the Orionis SQL compiler."""
 
 from __future__ import annotations
 from enum import StrEnum
@@ -6,7 +6,7 @@ from enum import StrEnum
 
 class ColumnType(StrEnum):
     """
-    Logical column types understood by the Orionis SQL compiler.
+    List the logical column types supported by the Orionis SQL compiler.
 
     Each member is mapped internally to the corresponding engine type by
     the database layer; models never interact with SQL types directly.

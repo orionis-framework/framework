@@ -1,10 +1,10 @@
-"""Base class for asynchronous application database seeders."""
+"""Define the base class for asynchronous database seeders."""
 
 from abc import ABC, abstractmethod
 
 
 class Seeder(ABC):
-    """Base class for asynchronous application database seeders."""
+    """Define the base class for asynchronous database seeders."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

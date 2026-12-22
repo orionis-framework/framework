@@ -50,6 +50,8 @@ class FakeApp(Container):
 
         Parameters
         ----------
+        cls : type
+            Application class to instantiate without reusing a singleton.
         settings : dict | None, optional
             Settings consumed during initialization.
         base_path : Path | None, optional
@@ -244,6 +246,7 @@ class RecordJob(BaseJob):
         Returns
         -------
         None
+            Initialize ``value`` on the instance.
         """
         self.value = value
 
@@ -267,6 +270,7 @@ class RecordJob(BaseJob):
         Returns
         -------
         None
+            Record the result in ``state.events``.
         """
         state.events.append((self.value, context.queue, context.attempts, service))
         state.active += 1
@@ -299,9 +303,15 @@ class FailJob(RecordJob):
         state : State
             Shared observation collector.
 
+        Returns
+        -------
+        None
+            Raise ``ValueError`` instead of returning a value.
+
         Raises
         ------
         ValueError
+            After recording the unsuccessful job attempt.
         """
         await super().handle(context, service, state)
         message = "Application job failure"
@@ -333,6 +343,7 @@ class ReleaseJob(RecordJob):
         Returns
         -------
         None
+            Retain the call for later assertions.
         """
         await super().handle(context, service, state)
         if context.attempts == 1:
@@ -364,6 +375,7 @@ class GateJob(RecordJob):
         Returns
         -------
         None
+            No return value.
         """
         state.entered.set()
         await state.gate.wait()
@@ -397,6 +409,7 @@ class MemoryDriver(IQueueDriver):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.serializer = serializer
         self.entries: dict[str, Entry] = {}
@@ -1070,6 +1083,7 @@ class TestWorker(TestCase):
             Returns
             -------
             bool
+                The original stop waiter's decision after polling begins.
             """
             polling.set()
             return await wait_for_stop()

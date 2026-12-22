@@ -24,7 +24,6 @@ from orionis.mcp.protocol.metadata import (
     ToolMetadata,
 )
 from orionis.mcp.protocol.metavalidation import validate_metadata
-from orionis.mcp.protocol.validation import validate_json
 from orionis.mcp.server.catalog import ToolCatalog
 from orionis.mcp.server.extension import McpExtension
 from orionis.mcp.server.primitives import Primitive, Prompt, Resource, Server, Tool
@@ -62,7 +61,7 @@ _CORE_METHODS = frozenset(
 
 
 class _SearchPayload(msgspec.Struct, forbid_unknown_fields=True):
-    """Bounded searchable catalog arguments."""
+    """Bound the arguments for a catalog search."""
 
     query: Annotated[str, msgspec.Meta(max_length=4096)] = ""
     """Query identifier: ``''``."""
@@ -71,7 +70,7 @@ class _SearchPayload(msgspec.Struct, forbid_unknown_fields=True):
 
 
 class _CatalogCall(msgspec.Struct, forbid_unknown_fields=True):
-    """An independent catalog invocation, with no Python call kwargs."""
+    """Describe a catalog invocation without passing Python keyword arguments."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
@@ -88,7 +87,7 @@ class _ExecutePayload(msgspec.Struct, forbid_unknown_fields=True):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CompiledPrimitive:
-    """Unbound declaration metadata, with no identity or per-call service instance."""
+    """Keep declaration metadata independent of identity and per-call services."""
 
     definition: type[Primitive]
     """Original declaration from which runtime metadata was compiled."""
@@ -139,7 +138,7 @@ class CompiledPrimitive:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CompiledCatalog:
-    """One hidden catalog and its deterministic boot-time lexical index."""
+    """Index a hidden catalog deterministically at startup."""
 
     tools: Mapping[str, CompiledPrimitive]
     """Tool declarations available through this server or catalog."""
@@ -153,7 +152,7 @@ class CompiledCatalog:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CompiledMcpServer:
-    """A definition reusable by every request, worker and supported transport."""
+    """Share a compiled definition across requests, workers and transports."""
 
     definition: type[Server]
     """Original declaration from which runtime metadata was compiled."""
@@ -209,16 +208,18 @@ def _validate_static_metadata(metadata: dict[str, object], kind: type) -> None:
     metadata : dict[str, object]
         Metadata associated with the current operation.
     kind : type
-        Value supplied for ``kind``.
+        Expected primitive family, such as a tool, resource or prompt.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The declaration matches its primitive metadata schema.
     """
     expected = {Tool: ToolMetadata, Resource: ResourceMetadata, Prompt: PromptMetadata}
     msgspec.convert(msgspec.to_builtins(metadata), type=expected[kind], strict=True)
     if "_meta" in metadata:
+        from orionis.mcp.protocol.validation import validate_json  # noqa: PLC0415
+
         validate_metadata(metadata["_meta"], allow_reserved=False)
         validate_json(metadata["_meta"])
 
@@ -235,7 +236,7 @@ def _extend_metadata(
     metadata : dict[str, object]
         Metadata associated with the current operation.
     extensions : tuple[orionis.mcp.McpExtension, ``...``]
-        Value supplied for ``extensions``.
+        Server extensions applied when compiling primitive metadata.
 
     Returns
     -------
@@ -311,7 +312,7 @@ def _metadata(definition: type[Primitive], name: str) -> dict[str, object]:
     definition : type[orionis.mcp.server.primitives.Primitive]
         Class declaration whose metadata is being inspected.
     name : str
-        Value supplied for ``name``.
+        Public identifier exposed by the compiled primitive.
 
     Returns
     -------
@@ -337,7 +338,7 @@ def _hook(definition: type, method: str) -> McpInvoker | None:
     definition : type
         Class declaration whose metadata is being inspected.
     method : str
-        Value supplied for ``method``.
+        Name of the optional handler hook to compile.
 
     Returns
     -------
@@ -406,21 +407,21 @@ class _Compiler:
         Parameters
         ----------
         extensions : tuple[orionis.mcp.McpExtension, ``...``]
-            Value supplied for ``extensions``.
+            Server extensions applied when compiling primitive metadata.
         cache : orionis.mcp.CacheHint
-            Value supplied for ``cache``.
+            Default cache hints inherited from the server declaration.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The compiler starts with a fresh per-server schema cache.
         """
         self.schemas: dict[tuple[object, bool], dict[str, object]] = {}
         """Schema definitions collected during compilation."""
         self.extensions = extensions
-        """Value supplied for ``extensions``."""
+        """Server extensions applied when compiling primitive metadata."""
         self.cache = cache
-        """Value supplied for ``cache``."""
+        """Default cache hints inherited from the server declaration."""
 
     def schema(self, annotation: object, *, input_schema: bool) -> dict[str, object]:
         """
@@ -431,7 +432,7 @@ class _Compiler:
         annotation : object
             Native type annotation to inspect or validate.
         input_schema : bool
-            Value supplied for ``input_schema``.
+            Select the input representation instead of the output shape.
 
         Returns
         -------
@@ -456,7 +457,7 @@ class _Compiler:
         definition : type[orionis.mcp.server.primitives.Primitive]
             Class declaration whose metadata is being inspected.
         kind : type[orionis.mcp.server.primitives.Primitive]
-            Value supplied for ``kind``.
+            Expected primitive family, such as a tool, resource or prompt.
 
         Returns
         -------
@@ -677,11 +678,11 @@ class _Compiler:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Public name of the generated catalog tool.
         kind : typing.Literal['``search``', '``execute``']
-            Value supplied for ``kind``.
+            Catalog operation implemented by the generated tool.
         catalog : int
-            Value supplied for ``catalog``.
+            Index of the tool catalog that owns the operation.
 
         Returns
         -------
@@ -726,16 +727,16 @@ def _insert(
     Parameters
     ----------
     registry : dict[str, orionis.mcp.server.compiler.CompiledPrimitive]
-        Value supplied for ``registry``.
+        Compiled primitives indexed by name or resource URI.
     key : str
-        Value supplied for ``key``.
+        Unique name or URI used to look up the primitive.
     primitive : orionis.mcp.server.compiler.CompiledPrimitive
         Compiled tool, resource or prompt declaration.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The new identifier maps to exactly one compiled primitive.
     """
     if key in registry:
         message = f"Duplicate MCP primitive identifier {key!r}."
@@ -785,7 +786,7 @@ def _ordered(registry: dict[str, CompiledPrimitive]) -> dict[str, CompiledPrimit
     Parameters
     ----------
     registry : dict[str, orionis.mcp.server.compiler.CompiledPrimitive]
-        Value supplied for ``registry``.
+        Compiled primitives indexed by name or resource URI.
 
     Returns
     -------
@@ -809,9 +810,9 @@ def _tool_registry(
     Parameters
     ----------
     compiler : orionis.mcp.server.compiler._Compiler
-        Value supplied for ``compiler``.
+        Compiler that shares schema snapshots across the server.
     entries : tuple[object, ``...``]
-        Value supplied for ``entries``.
+        Declared tool classes and tool catalogs.
 
     Returns
     -------
@@ -864,9 +865,9 @@ def _resource_registry(
     Parameters
     ----------
     compiler : orionis.mcp.server.compiler._Compiler
-        Value supplied for ``compiler``.
+        Compiler that shares schema snapshots across the server.
     entries : tuple[type[orionis.mcp.Resource], ``...``]
-        Value supplied for ``entries``.
+        Resource classes declaring fixed URIs or URI templates.
 
     Returns
     -------
@@ -911,13 +912,13 @@ def _capabilities(
     definition : type[orionis.mcp.Server]
         Class declaration whose metadata is being inspected.
     tools : collections.abc.Mapping[str, orionis.mcp.server.compiler.CompiledPrimitive]
-        Value supplied for ``tools``.
+        Compiled tools exposed by the server.
     resources : Mapping[str, CompiledPrimitive]
-        Value supplied for ``resources``.
+        Resources indexed by their fixed URIs.
     prompts : Mapping[str, CompiledPrimitive]
-        Value supplied for ``prompts``.
+        Compiled prompts indexed by public name.
     templates : tuple[orionis.mcp.server.compiler.CompiledPrimitive, ``...``]
-        Value supplied for ``templates``.
+        Resource templates available for URI matching.
 
     Returns
     -------
@@ -1097,7 +1098,7 @@ def validate_prompt_arguments(
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The arguments match the prompt declaration.
     """
     names = {item.name for item in primitive.prompt_arguments}
     if set(arguments) - names or any(

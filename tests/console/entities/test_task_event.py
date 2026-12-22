@@ -21,7 +21,7 @@ class TestTaskEventEntity(TestCase):
         ----------
         code : int, optional
             Event code. Defaults to TaskEventEnum.EXECUTED.
-        **kwargs
+        **kwargs : object
             Additional field overrides.
 
         Returns

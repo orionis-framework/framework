@@ -85,6 +85,7 @@ class _RecordingConnection:
         Returns
         -------
         None
+            Initialize ``delegate`` and ``queries`` on the instance.
         """
         self.delegate = delegate
         self.queries: list[str] = []
@@ -138,6 +139,7 @@ class _CatalogConnection:
         Returns
         -------
         None
+            Initialize ``rows`` and ``queries`` on the instance.
         """
         self.rows = [{"name": name}]
         self.queries: list[str] = []
@@ -183,6 +185,7 @@ class _FailingMetadataConnection:
         Returns
         -------
         None
+            Initialize ``failure`` on the instance.
         """
         self.failure = failure
 
@@ -199,6 +202,11 @@ class _FailingMetadataConnection:
             SQL statement that would be executed.
         _bindings : dict[str, object] | None, optional
             Bound SQL parameters.
+
+        Returns
+        -------
+        list[dict[str, object]]
+            Catalog rows that the failing driver cannot supply.
 
         Raises
         ------

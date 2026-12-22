@@ -50,6 +50,7 @@ def verify_equal(actual: object, expected: object, message: str) -> None:
     Returns
     -------
     None
+        No return value.
     """
     if actual != expected:
         error = f"{message}: expected {expected!r}, received {actual!r}."
@@ -161,6 +162,7 @@ async def call_command(app: Application, *arguments: str) -> None:
     Returns
     -------
     None
+        No return value.
     """
     result = await app.handleCommand(["reactor", *arguments])
     verify_equal(result, 0, f"Reactor command {' '.join(arguments)}")
@@ -179,6 +181,7 @@ async def verify_transactions(app: Application, manager: IQueueManager) -> None:
     Returns
     -------
     None
+        No return value.
     """
     databases = await app.make(IConnectionManager)
     connection = databases.connection()
@@ -244,6 +247,7 @@ async def verify_success(
     Returns
     -------
     None
+        No return value.
     """
     await Queue.dispatch(create_job(1)).onConnection(driver_name).onQueue("high")
     await Queue.dispatch(create_job(2))
@@ -322,6 +326,7 @@ async def verify_failures(
     Returns
     -------
     None
+        No return value.
     """
     repository = await manager.failed()
     original_job_id = await Queue.dispatch(create_job(101, fail=True))

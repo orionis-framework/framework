@@ -65,6 +65,7 @@ class _Handler(BaseExceptionHandler):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         super().__init__(MagicMock(), app)
         self.failures = []
@@ -88,6 +89,7 @@ class _Handler(BaseExceptionHandler):
         Returns
         -------
         FailureHandling
+            A plan with deferred presentation and reporting when the context permits it.
         """
         self.failures.append((exception, context))
         return FailureHandling(
@@ -110,6 +112,7 @@ class _Handler(BaseExceptionHandler):
         Returns
         -------
         None
+            Record the result in ``self.reports``.
         """
         self.reports.append(exception)
 
@@ -126,6 +129,7 @@ class _Handler(BaseExceptionHandler):
         Returns
         -------
         None
+            Record the result in ``self.results``.
         """
         self.results.append((value, context))
 
@@ -135,12 +139,14 @@ class _Handler(BaseExceptionHandler):
         Parameters
         ----------
         flow : str
+            Execution flow that determines whether to keep the HTTP response.
         request : object
             Request received by the handler.
 
         Returns
         -------
         object
+            The supplied request for HTTP flows or None for other protocols.
         """
         return request if flow == "http" else None
 
@@ -154,6 +160,7 @@ class _FailingContractHandler(IBaseExceptionHandler):
         Returns
         -------
         None
+            Initialize ``calls`` and ``failure`` on the instance.
         """
         self.calls = []
         self.failure = ValueError("policy")
@@ -163,7 +170,7 @@ class _FailingContractHandler(IBaseExceptionHandler):
         exception: BaseException,
         context: FailureContext,
     ) -> FailureHandling | None:
-        """Select or fail the configured exception policy for this scenario.
+        """Raise the configured exception policy failure.
 
         Parameters
         ----------
@@ -171,6 +178,11 @@ class _FailingContractHandler(IBaseExceptionHandler):
             Original exception supplied to the callback.
         context : FailureContext
             Immutable failure metadata supplied by the runtime.
+
+        Returns
+        -------
+        FailureHandling | None
+            Policy decision withheld when the hook fails.
 
         Raises
         ------
@@ -197,6 +209,7 @@ class _FailingContractHandler(IBaseExceptionHandler):
         Returns
         -------
         FailureHandling | None
+            None because this result needs no deferred handling.
         """
         return None
 
@@ -210,6 +223,7 @@ class _App(Container):
         Returns
         -------
         None
+            Initialize ``handler`` and ``resolved_scopes`` on the instance.
         """
         super().__init__()
         self.handler = _Handler(self)
@@ -221,6 +235,7 @@ class _App(Container):
         Returns
         -------
         _Handler
+            The application's handler after recording the current scope.
         """
         self.resolved_scopes.append(self.getCurrentScope())
         return self.handler
@@ -232,10 +247,12 @@ def _runtime(*, active: bool = True) -> tuple[_App, FailureRuntime, object]:
     Parameters
     ----------
     active : bool
+        Whether to activate the isolated failure runtime.
 
     Returns
     -------
     tuple[_App, FailureRuntime, object]
+        The isolated application, failure runtime, and lifecycle owner.
     """
     app = object.__new__(_App)
     app.__init__()
@@ -256,6 +273,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, owner = _runtime(active=False)
         error = ValueError("before")
@@ -272,6 +290,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, first = _runtime()
         second = object()
@@ -287,6 +306,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         cause = KeyError("cause")
@@ -310,6 +330,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError("invalid input")
@@ -325,6 +346,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         receipt = await capture_result(1, app=app, flow="cli")
@@ -341,6 +363,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError("original")
@@ -352,6 +375,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             ----------
             exception : BaseException
                 Original exception supplied to the callback.
+
+            Returns
+            -------
+            None
+                Raise ``OSError`` instead of returning a value.
 
             Raises
             ------
@@ -380,6 +408,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -397,6 +426,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 Original exception supplied to the callback.
             context : FailureContext
                 Immutable failure metadata supplied by the runtime.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------
@@ -428,6 +462,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
 
@@ -442,6 +477,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             await capture(RuntimeError("reporter"), app=app)
 
@@ -456,6 +492,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         runtime.timeout = 0.01
@@ -472,6 +509,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             try:
                 await asyncio.Event().wait()
@@ -493,6 +531,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, _ = _runtime()
         entered = asyncio.Event()
@@ -508,6 +547,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await asyncio.Event().wait()
@@ -527,6 +567,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         for error in (
@@ -544,6 +585,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         group = ExceptionGroup(
@@ -561,6 +603,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -580,6 +623,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -594,6 +638,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -614,6 +659,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -629,6 +675,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             with operation(app, correlation_id=identifier, isolated=True):
                 await asyncio.sleep(0)
@@ -649,6 +696,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         with operation(app) as boundary:
@@ -663,6 +711,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         first, _, _ = _runtime()
         second, _, _ = _runtime()
@@ -680,6 +729,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -695,6 +745,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _, runtime, _ = _runtime()
         completed = asyncio.create_task(asyncio.sleep(0))
@@ -737,6 +788,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -754,6 +806,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -771,6 +824,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError("shared worker failure")
@@ -803,6 +857,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``submitted``.
             """
             try:
                 start.wait(timeout=1)
@@ -845,6 +900,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = object.__new__(_App)
         app.__init__()
@@ -864,6 +920,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         source = {"job": "42", "access_token": "sensitive", "request": object()}
         context = FailureContext(metadata=source)
@@ -880,6 +937,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -895,6 +953,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         first, _, _ = _runtime()
         second, _, _ = _runtime()
@@ -912,6 +971,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         primary = ValueError()
@@ -931,6 +991,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError()
@@ -949,12 +1010,18 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, runtime, _ = _runtime()
         error = ValueError("task")
 
         async def fail() -> None:
             """Raise the original exception from a supervised task.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -981,18 +1048,20 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         entered = asyncio.Event()
         error = OSError("cleanup")
 
         async def wait() -> None:
-            """Raise the cleanup error when the supervised task is cancelled.
+            """
+            Raise the cleanup error when the supervised task is cancelled.
 
             Returns
             -------
             None
-
+                No return value.
 
             Raises
             ------
@@ -1021,6 +1090,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``LoggingDeliveryError``.
         """
         app, runtime, _ = _runtime()
         release = threading.Event()
@@ -1036,6 +1106,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 ----------
                 record : logging.LogRecord
                     Native log record delivered to the sink.
+
+                Returns
+                -------
+                None
+                    Propagate the exception to the caller.
 
                 Raises
                 ------
@@ -1067,6 +1142,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         log = MagicMock(spec=ILogger)
@@ -1085,6 +1161,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = OSError("write failed")
@@ -1106,6 +1183,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError()
@@ -1122,6 +1200,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         leaves = [ValueError("first"), OSError("second")]
@@ -1153,6 +1232,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError("reported")
@@ -1216,6 +1296,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         original = ValueError("reported")
@@ -1265,6 +1346,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         with operation(app) as boundary:
@@ -1283,6 +1365,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, owner = _runtime()
         self.assertTrue(runtime.hasOwner(owner))
@@ -1306,6 +1389,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _, runtime, _ = _runtime()
         owner = object()
@@ -1324,6 +1408,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         error = ValueError("same")
@@ -1344,6 +1429,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         active, _, _ = _runtime()
         inactive, _, _ = _runtime(active=False)
@@ -1361,6 +1447,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         active, _, _ = _runtime()
         inactive, runtime, _ = _runtime(active=False)
@@ -1378,6 +1465,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         receipts = []
@@ -1393,6 +1481,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``receipts``.
             """
             receipts.append(await capture_nowait(OSError(), app=app))
 
@@ -1412,6 +1501,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         errors = []
@@ -1430,6 +1520,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``errors``.
                 """
                 error = OSError("rotation")
                 errors.append(error)
@@ -1448,6 +1539,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             handler.handle(logging.LogRecord("test", 40, "", 1, "error", (), None))
 
@@ -1471,6 +1563,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, _ = _runtime()
         original = ValueError("application")
@@ -1479,7 +1572,8 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             """Implement ``logging.Handler`` with ``emit``."""
 
             def emit(self, record: logging.LogRecord) -> None:
-                """Inject the configured failure into native logging delivery.
+                """
+                Inject the configured failure into native logging delivery.
 
                 Parameters
                 ----------
@@ -1489,7 +1583,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 Returns
                 -------
                 None
-
+                    No return value.
 
                 Raises
                 ------
@@ -1520,6 +1614,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             handler.handle(logging.LogRecord("test", 40, "", 1, "error", (), None))
 
@@ -1538,6 +1633,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, runtime, _ = _runtime()
         error = ValueError("owned task")
@@ -1553,12 +1649,18 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             await runtime.drain()
             await runtime.shutdown()
 
         async def fail() -> None:
             """Raise the original exception from a supervised task.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
@@ -1586,6 +1688,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``LoggingDeliveryError``.
         """
         app, runtime, _ = _runtime()
         flush_error = OSError("flush")
@@ -1597,12 +1700,13 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             broken = True
 
             def flush(self) -> None:
-                """Raise the configured flush error while the sink is broken.
+                """
+                Raise the configured flush error while the sink is broken.
 
                 Returns
                 -------
                 None
-
+                    No return value.
 
                 Raises
                 ------
@@ -1613,12 +1717,13 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     raise flush_error
 
             def close(self) -> None:
-                """Close the sink and raise its configured cleanup error once.
+                """
+                Close the sink and raise its configured cleanup error once.
 
                 Returns
                 -------
                 None
-
+                    Update ``broken`` on the test double.
 
                 Raises
                 ------
@@ -1646,6 +1751,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, owner = _runtime()
         runtime.beginClosing(owner)
@@ -1668,6 +1774,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``LoggingDeliveryError``.
         """
         app, runtime, _ = _runtime()
         error = OSError("write")
@@ -1688,6 +1795,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, owner = _runtime()
         entered = threading.Event()
@@ -1756,6 +1864,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -1776,7 +1885,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 exception: BaseException,
                 context: FailureContext,
             ) -> FailureHandling | None:
-                """Select or fail the configured exception policy for this scenario.
+                """Reject the exception while applying the failure policy.
 
                 Parameters
                 ----------
@@ -1784,6 +1893,11 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     Original exception supplied to the callback.
                 context : FailureContext
                     Immutable failure metadata supplied by the runtime.
+
+                Returns
+                -------
+                FailureHandling | None
+                    Policy decision withheld when the hook fails.
 
                 Raises
                 ------
@@ -1821,6 +1935,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         logger = MagicMock(spec=ILogger)
@@ -1856,6 +1971,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         contexts = []
@@ -1896,6 +2012,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 self.assertIsNotNone(selected)
 
@@ -1939,6 +2056,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         events = []
@@ -1974,6 +2092,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     Returns
                     -------
                     None
+                        Record the result in ``logs``.
                     """
                     logs.append(exception)
 
@@ -2006,6 +2125,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     Returns
                     -------
                     None
+                        Record the result in ``logs``.
                     """
                     logs.append(value)
 
@@ -2028,6 +2148,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError("late child callback")
@@ -2057,6 +2178,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, runtime, _ = _runtime()
         error = ValueError("cancelled callback")
@@ -2087,6 +2209,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         error = ValueError("cancelled worker callback")
@@ -2098,6 +2221,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``submitted``.
             """
             future = capture_nowait(error)
             future.cancel()
@@ -2136,6 +2260,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         runtime.timeout = 0.01
@@ -2153,6 +2278,8 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             BaseExceptionHandler
+                Handler construction waits for cancellation and signals completion on
+                exit.
             """
             try:
                 await asyncio.Event().wait()
@@ -2177,6 +2304,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
@@ -2217,6 +2345,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for capture_function, value in ((capture, ValueError()), (capture_result, 1)):
             with self.subTest(hook=capture_function.__name__):
@@ -2241,6 +2370,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     try:
                         await asyncio.Event().wait()
@@ -2266,6 +2396,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         runtime.handler = None
@@ -2295,6 +2426,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
@@ -2313,6 +2445,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, runtime, _ = _runtime()
         runtime.handler = _FailingContractHandler()
@@ -2330,6 +2463,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             BaseExceptionHandler
+                Construction signals entry and waits for cancellation before cleanup.
             """
             try:
                 entered.set()
@@ -2355,6 +2489,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         for stage in ("hook", "resolution", "fallback", "logging", "presentation"):
             with self.subTest(stage=stage):
@@ -2396,6 +2531,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     task = asyncio.current_task()
                     task.cancel("previous")
@@ -2430,6 +2566,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, runtime, _ = _runtime()
         app.handler.handleFailure = AsyncMock(return_value=None)
@@ -2440,6 +2577,7 @@ class TestFailureRuntime(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             task = asyncio.current_task()
             task.cancel("pending")

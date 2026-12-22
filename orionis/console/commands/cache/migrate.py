@@ -3,7 +3,6 @@
 """Create the configured framework cache tables without removing data."""
 
 from orionis.cache.exceptions import CacheStoreException
-from orionis.cache.stores.database import DatabaseCacheBackend
 from orionis.console.base.command import BaseCommand
 from orionis.database.contracts.connection_manager import IConnectionManager
 from orionis.database.exceptions import DatabaseException
@@ -46,6 +45,8 @@ class CacheMigrateCommand(BaseCommand):
             if app.config("cache.stores.database") is None:
                 message = "Database cache store is not configured."
                 raise CacheStoreException(message)
+            from orionis.cache.stores.database import DatabaseCacheBackend  # noqa: PLC0415
+
             backend = DatabaseCacheBackend(
                 manager.connection(app.config("cache.stores.database.connection")),
                 table=app.config("cache.stores.database.table") or "cache",

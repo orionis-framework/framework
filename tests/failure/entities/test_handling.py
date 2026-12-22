@@ -20,6 +20,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         entered = asyncio.Event()
         release = asyncio.Event()
@@ -30,6 +31,7 @@ class TestFailureHandling(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await release.wait()
@@ -61,6 +63,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = object()
         presentation = AsyncMock(return_value=response)
@@ -80,6 +83,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         error = OSError("logger")
         logging = AsyncMock(side_effect=error)
@@ -102,6 +106,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         entered = asyncio.Event()
 
@@ -111,6 +116,7 @@ class TestFailureHandling(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await asyncio.Event().wait()
@@ -138,6 +144,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         handling = FailureHandling()
         await handling.complete()
@@ -152,6 +159,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         entered = asyncio.Event()
         release = asyncio.Event()
@@ -162,6 +170,7 @@ class TestFailureHandling(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await release.wait()
@@ -194,6 +203,7 @@ class TestFailureHandling(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for error in (OSError("presentation"), asyncio.CancelledError()):
             with self.subTest(error=type(error)):

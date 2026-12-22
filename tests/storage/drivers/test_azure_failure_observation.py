@@ -21,6 +21,7 @@ class TestAzureFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -50,6 +51,7 @@ class TestAzureFailureObservation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)

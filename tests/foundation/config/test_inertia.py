@@ -14,7 +14,13 @@ class TestInertiaConfig(ConfigurationTestCase):
     """Keep the application template, environment and native configuration aligned."""
 
     def testOptionsAndDefaults(self) -> None:
-        """Expose every typed setting with safe defaults before HTTP activation."""
+        """Expose every typed setting with safe defaults before HTTP activation.
+
+        Returns
+        -------
+        None
+            Verify the Inertia defaults before enabling the page adapter.
+        """
         self.environment.values["APP_KEY"] = b"x" * 32
         values = InertiaConfig().toDict()
         self.assertEqual(set(values), set(InertiaOptions.__annotations__))
@@ -28,7 +34,13 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertFalse(values["live"])
 
     def testEnvironmentAndRoundTrip(self) -> None:
-        """Use the same environment keys in the built-in and editable sections."""
+        """Use the same environment keys in the built-in and editable sections.
+
+        Returns
+        -------
+        None
+            Compare the restored configuration with the environment overrides.
+        """
         self.environment.values["APP_KEY"] = b"x" * 32
         expected = {
             "entry": "resources/js/app.tsx",
@@ -58,7 +70,13 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertEqual(get_core_config_mapping()["inertia"], expected)
 
     def testUnsafeOrInconsistentSettings(self) -> None:
-        """Reject malformed roots, ambiguous redirects and invalid resource limits."""
+        """Reject malformed roots, ambiguous redirects and invalid resource limits.
+
+        Returns
+        -------
+        None
+            Check that invalid roots, redirects and limits fail during configuration.
+        """
         for values in (
             {"root_id": "unsafe id"},
             {"ssr_required": True},
@@ -79,7 +97,13 @@ class TestInertiaConfig(ConfigurationTestCase):
                 InertiaConfig(**values)
 
     def testCustomSettingsSurviveDiscovery(self) -> None:
-        """Preserve older plugin options when no native page adapter is enabled."""
+        """Preserve older plugin options when no native page adapter is enabled.
+
+        Returns
+        -------
+        None
+            Verify that discovery retains the existing plugin settings.
+        """
         self.environment.values["APP_KEY"] = b"x" * 32
         sections = get_core_config_mapping({"inertia": {"root_template": "legacy"}})
         self.assertEqual(sections["inertia"]["root_template"], "legacy")

@@ -30,7 +30,15 @@ class Action:
 
 
 def _lookup(parent: object, name: str) -> object:
-    """Traverse qualified names without invoking descriptors.
+    """
+    Traverse qualified names without invoking descriptors.
+
+    Parameters
+    ----------
+    parent : object
+        Object on which to look up the next attribute.
+    name : str
+        Attribute name from the qualified action path.
 
     Returns
     -------
@@ -46,7 +54,13 @@ def _lookup(parent: object, name: str) -> object:
 
 
 def unwrap_annotation(annotation: object) -> object:
-    """Remove descriptive extras when classifying a transport type.
+    """
+    Remove descriptive extras when classifying a transport type.
+
+    Parameters
+    ----------
+    annotation : object
+        Python annotation declared by the action.
 
     Returns
     -------
@@ -59,7 +73,13 @@ def unwrap_annotation(annotation: object) -> object:
 
 
 def inspect_action(route: CompiledRoute) -> Action:
-    """Resolve a trusted action and retain both Python and container signatures.
+    """
+    Resolve a trusted action and retain both Python and container signatures.
+
+    Parameters
+    ----------
+    route : CompiledRoute
+        Compiled route whose contract is being inspected.
 
     Returns
     -------
@@ -111,7 +131,17 @@ def inspect_action(route: CompiledRoute) -> Action:
 
 
 def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> None:
-    """Verify keyword binding and the concrete converter type for each token.
+    """
+    Verify keyword binding and the concrete converter type for each token.
+
+    Parameters
+    ----------
+    item : Operation
+        Operation whose path and inputs must match the action.
+    action : Action
+        Resolved action and its inspected signatures.
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
 
     Returns
     -------
@@ -148,7 +178,17 @@ def input_models(
     action: Action,
     diagnostics: Diagnostics,
 ) -> list[type]:
-    """Select only outstanding schema arguments the container would populate.
+    """
+    Select only outstanding schema arguments the container would populate.
+
+    Parameters
+    ----------
+    item : Operation
+        Operation whose path and inputs must match the action.
+    action : Action
+        Resolved action and its inspected signatures.
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
 
     Returns
     -------

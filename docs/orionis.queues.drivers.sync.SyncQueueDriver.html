@@ -590,7 +590,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SyncQueueDriver</span>(<a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.drivers.sync.SyncQueueDriver.__init__">SyncQueueDriver(app, serializer, connection, failed_resolver, ...)</a></code></p><p><a href="classIndex.html#orionis.queues.drivers.sync.SyncQueueDriver">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SyncQueueDriver</span>(<a href="orionis.queues.contracts.driver.IQueueDriver.html" class="internal-link" title="orionis.queues.contracts.driver.IQueueDriver">IQueueDriver</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.queues.drivers.sync.SyncQueueDriver.__init__">SyncQueueDriver(app, serializer, connection, failed_resolver, ...)</a></code></p><p><a href="classIndex.html#orionis.queues.drivers.sync.SyncQueueDriver">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -692,7 +692,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">serializer: <code><a href="orionis.queues.contracts.serializer.IJobSerializer.html" class="internal-link" title="orionis.queues.contracts.serializer.IJobSerializer">IJobSerializer</a></code>, </span><span class="rst-sig-param">connection: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">failed_resolver: <code><a href="orionis.queues.worker.html#FailedResolver" class="internal-link" title="orionis.queues.worker.FailedResolver">FailedResolver</a></code>, </span><span class="rst-sig-param">retry_after: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> = 90.0</span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L24">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L24">
 
       (source)
     </a>
@@ -704,7 +704,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Prepare immediate execution without a durable backend.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">app:</span><code><a href="orionis.IApplication.html" class="internal-link">orionis.IApplication</a></code></td><td class="fieldArgDesc">Existing application container.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">serializer:</span><code><a href="orionis.queues.contracts.serializer.IJobSerializer.html" class="internal-link">orionis.queues.contracts.serializer.IJobSerializer</a></code></td><td class="fieldArgDesc">Registered job serializer.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical connection name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">failed<wbr></wbr>_resolver:</span><code><a href="orionis.queues.worker.html#FailedResolver" class="internal-link">orionis.queues.worker.FailedResolver</a></code></td><td class="fieldArgDesc">Resolver called only on terminal failure.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">retry<wbr></wbr>_after:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <em>optional</em></code></td><td class="fieldArgDesc">Execution lease used by the shared pipeline.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Prepare immediate execution without a durable backend.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">app:</span><code><a href="orionis.IApplication.html" class="internal-link">orionis.IApplication</a></code></td><td class="fieldArgDesc">Existing application container.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">serializer:</span><code><a href="orionis.queues.contracts.serializer.IJobSerializer.html" class="internal-link">orionis.queues.contracts.serializer.IJobSerializer</a></code></td><td class="fieldArgDesc">Registered job serializer.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">connection:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Logical connection name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">failed<wbr></wbr>_resolver:</span><code><a href="orionis.queues.worker.html#FailedResolver" class="internal-link">orionis.queues.worker.FailedResolver</a></code></td><td class="fieldArgDesc">Resolver called only on terminal failure.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">retry<wbr></wbr>_after:</span><code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a>, <em>optional</em></code></td><td class="fieldArgDesc">Execution lease used by the shared pipeline.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Create the immediate worker and its in-memory registry of active jobs.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -719,7 +719,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">clear</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L207">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L207">
 
       (source)
     </a>
@@ -746,7 +746,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">close</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L224">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L224">
 
       (source)
     </a>
@@ -773,7 +773,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">reserved: <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L173">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L173">
 
       (source)
     </a>
@@ -800,7 +800,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">push</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">envelope: <code>JobEnvelope</code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> = 0.0</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L73">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L73">
 
       (source)
     </a>
@@ -827,7 +827,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">release</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">reserved: <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a></code>, </span><span class="rst-sig-param">delay: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code> = 0.0</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L148">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L148">
 
       (source)
     </a>
@@ -854,7 +854,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">reserve</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">queues: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">retry_after: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></span>) -&gt; <code><a href="orionis.queues.entities.reserved_job.ReservedJob.html" class="internal-link" title="orionis.queues.entities.reserved_job.ReservedJob">ReservedJob</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L125">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L125">
 
       (source)
     </a>
@@ -881,7 +881,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">size</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">queue: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L190">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L190">
 
       (source)
     </a>
@@ -907,7 +907,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L21">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L21">
 
       (source)
     </a>
@@ -934,7 +934,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_active</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L53">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L53">
 
       (source)
     </a>
@@ -961,7 +961,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L55">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L55">
 
       (source)
     </a>
@@ -988,7 +988,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_retry_after</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L59">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L59">
 
       (source)
     </a>
@@ -1015,7 +1015,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_serializer</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L57">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L57">
 
       (source)
     </a>
@@ -1042,7 +1042,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_worker</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/queues/drivers/sync.py#L61">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/queues/drivers/sync.py#L61">
 
       (source)
     </a>
@@ -1068,7 +1068,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -38,7 +38,7 @@ class McpStartCommand(BaseCommand):
         Parameters
         ----------
         manager : orionis.mcp.contracts.manager.IMcpManager
-            Value supplied for ``manager``.
+            MCP service that starts the selected local STDIO server.
 
         Returns
         -------

@@ -1,6 +1,6 @@
 # Resolve public annotations at runtime and accept arbitrary column defaults.
 # ruff: noqa: ANN401, TC001, TC003
-"""Framework-agnostic description of a database column."""
+"""Describe a column independently of the database framework."""
 
 from __future__ import annotations
 import operator
@@ -35,7 +35,7 @@ _DEFAULT_OPTION_VALUES: tuple[Any, ...] = _OPTION_GETTER(ColumnOptions())
 
 class ColumnDefinition[TValue = Any]:
     """
-    Framework-agnostic description of a database column.
+    Describe a column independently of the database framework.
 
     Column types such as :class:`orionis.orm.schema.types.Integer` or
     :class:`orionis.orm.schema.types.String` subclass this definition and
@@ -94,7 +94,15 @@ class ColumnDefinition[TValue = Any]:
         # ModelMeta removes declarations. Model attributes expose the stored
         # value, or None for a declared column that has not been populated.
         def __get__(self, instance: Model, owner: type[Model]) -> TValue | None:
-            """Read the model attribute through its configured accessor or cast.
+            """
+            Read the model attribute through its configured accessor or cast.
+
+            Parameters
+            ----------
+            instance : Model
+                Model instance that owns this attribute.
+            owner : type[Model]
+                Model class on which the descriptor was accessed.
 
             Returns
             -------
@@ -104,7 +112,15 @@ class ColumnDefinition[TValue = Any]:
             ...
 
         def __set__(self, instance: Model, value: object) -> None:
-            """Accept input for the model's configured mutator and cast.
+            """
+            Accept input for the model's configured mutator and cast.
+
+            Parameters
+            ----------
+            instance : Model
+                Model instance that owns this attribute.
+            value : object
+                Incoming attribute value before conversion.
 
             Returns
             -------

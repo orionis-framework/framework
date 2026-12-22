@@ -1,6 +1,6 @@
 # ruff: noqa: SLF001, TC003
 # Retain parent connection ownership, dynamic results, and runtime annotations.
-"""Base class for every query builder bound to a parent model instance."""
+"""Bind relationship query builders to a parent model instance."""
 
 import orionis.orm as _orm
 from contextvars import ContextVar
@@ -41,7 +41,7 @@ class Relation[TRelated: _orm.Model, TResult = Any](
     IRelation[TRelated, TResult],
 ):
     """
-    Base class for every query builder bound to a parent model instance.
+    Bind relationship query builders to a parent model instance.
 
     A relationship is a regular :class:`orionis.orm.query.ModelQueryBuilder` targeting
     the

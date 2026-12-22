@@ -31,6 +31,7 @@ class TestTranslationLoadingRegressions(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self._directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -44,6 +45,7 @@ class TestTranslationLoadingRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``InvalidLocaleException``.
         """
         outside = self._directory / "outside.json"
         outside.write_text('{"message": "outside fixture"}', encoding="utf-8")
@@ -67,6 +69,7 @@ class TestTranslationLoadingRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TranslationException``.
         """
         outside = self._directory / "external"
         outside.mkdir()
@@ -90,6 +93,7 @@ class TestTranslationLoadingRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for constructor, parameter, expected in (
             (TranslationLoader.__init__, "path", Path),
@@ -104,6 +108,7 @@ class TestTranslationLoadingRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TranslationFileNotFoundException``.
         """
         (self._root / "en.json").write_text("{}", encoding="utf-8")
         with (

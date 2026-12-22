@@ -24,6 +24,7 @@ class TestInitializationConcurrency(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first_assignment = threading.Event()
         second_finished = threading.Event()

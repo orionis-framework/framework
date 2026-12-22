@@ -98,18 +98,18 @@ class McpProtocolResponse(Response):
         Parameters
         ----------
         content : bytes
-            Value supplied for ``content``.
+            Preencoded MCP response bytes.
         status_code : int
-            Value supplied for ``status_code``.
+            HTTP status returned with the protocol payload.
         headers : collections.abc.Mapping[str, str] | None
-            Value supplied for ``headers``.
+            Additional HTTP fields sent with the MCP response.
         media_type : str
-            Value supplied for ``media_type``.
+            Content type identifying the encoded response format.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The response retains the encoded payload and protocol headers.
         """
         super().__init__(
             content=content,
@@ -128,9 +128,9 @@ def origin_allowed(headers: Headers, origins: frozenset[str]) -> bool:
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields used to check the Origin header.
     origins : frozenset[str]
-        Value supplied for ``origins``.
+        Origins explicitly permitted to call the MCP server.
 
     Returns
     -------
@@ -148,7 +148,7 @@ def _error(status: int) -> McpProtocolResponse:
     Parameters
     ----------
     status : int
-        Value supplied for ``status``.
+        HTTP error status used to choose the public reason phrase.
 
     Returns
     -------
@@ -198,7 +198,7 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The policy retains the configured set of permitted origins.
         """
         self._app = app
         """Application container supplying configuration and dependencies."""
@@ -212,7 +212,7 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         Parameters
         ----------
         adapter : orionis.http.adapters.request.contracts.transport.TransportAdapter
-            Value supplied for ``adapter``.
+            HTTP transport adapter exposing the incoming request headers.
 
         Returns
         -------
@@ -228,7 +228,7 @@ class McpHttpPolicy(IHttpEndpointPolicy):
         Parameters
         ----------
         response : orionis.http.Response
-            Value supplied for ``response``.
+            HTTP response to check before sending it to the MCP client.
 
         Returns
         -------

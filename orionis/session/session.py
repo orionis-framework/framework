@@ -1,6 +1,6 @@
 # ruff: noqa: A002, ANN401, TC003
 # Preserve the public id keyword, arbitrary payloads, and runtime type annotations.
-"""Runtime representation of a single HTTP session."""
+"""Represent a single HTTP session at runtime."""
 
 from __future__ import annotations
 import secrets
@@ -28,7 +28,7 @@ _IMMUTABLE_VALUE_TYPES = frozenset({type(None), bool, bytes, float, int, str})
 
 class Session(ISession):
     """
-    Runtime representation of a single HTTP session.
+    Represent a single HTTP session at runtime.
 
     The session is **lazy**: no identifier is generated and no record is
     persisted until the application writes a value via

@@ -142,7 +142,13 @@ def _normalize_docs_path(path: str | None) -> str | None:
 
 
 def _has_core_config(sections: object) -> bool:
-    """Check whether a cached configuration uses the current built-in sections.
+    """
+    Check whether a cached configuration uses the current built-in sections.
+
+    Parameters
+    ----------
+    sections : object
+        Configuration sections restored from the bootstrap cache.
 
     Returns
     -------
@@ -477,12 +483,6 @@ class Application(Container, IApplication):
     """
     Configure the container and serve requests within one worker event loop.
 
-    Notes
-    -----
-    Concurrent tasks share kernel initialization and provider startup locks.
-    Mutable application state is not synchronized across threads or event loops.
-    Python and RSGI special methods retain their protocol-defined names.
-
     Attributes
     ----------
     __start_at
@@ -550,6 +550,12 @@ class Application(Container, IApplication):
         Compiled invalidation paths files produced by ``set``.
     _Application__initialized
         Mark the Application as initialized to enforce singleton behavior.
+
+    Notes
+    -----
+    Concurrent tasks share kernel initialization and provider startup locks.
+    Mutable application state is not synchronized across threads or event loops.
+    Python and RSGI special methods retain their protocol-defined names.
     """
 
     # --- ASGI Application Handling ---
@@ -2690,11 +2696,11 @@ class Application(Container, IApplication):
             MCP registration files loaded before HTTP or CLI startup.
         websocket : str | list[str] | None, optional
             WebSocket and Hub route files using the web middleware profile.
-        inertia : str | list[str] | None, optional
-            Dedicated HTTP page and action files. Omit to disable Inertia.
         docs : str | None, optional
             Static path for public API documentation, such as ``"/docs"``.
             Omit this option or pass ``None`` to keep the route disabled.
+        inertia : str | list[str] | None, optional
+            Dedicated HTTP page and action files. Omit to disable Inertia.
 
         Returns
         -------
@@ -2787,7 +2793,15 @@ class Application(Container, IApplication):
         paths: str | list[str],
         *other_routes: list[Path],
     ) -> list[Path]:
-        """Resolve page files and verify that no other route group uses them.
+        """
+        Resolve page files and verify that no other route group uses them.
+
+        Parameters
+        ----------
+        paths : str or list[str]
+            Inertia route files relative to the application root.
+        *other_routes : list[``Path``]
+            Resolved paths already registered under other route groups.
 
         Returns
         -------

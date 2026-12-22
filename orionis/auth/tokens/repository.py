@@ -50,8 +50,10 @@ class AccessTokenRepository(IAccessTokenRepository):
     single indexed lookup on that digest, so no plain text secret ever
     needs to be compared.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Issuance uses a unique digest, with an optional ID lookup for drivers
     that do not return generated keys. Revocation and usage confirmation
     use conditional updates. Usage cannot reactivate a revoked token;
@@ -402,7 +404,13 @@ class AccessTokenRepository(IAccessTokenRepository):
 
 
 def _epoch_microseconds(value: datetime) -> int:
-    """Represent an instant exactly even when its local clock hour repeats.
+    """
+    Represent an instant exactly even when its local clock hour repeats.
+
+    Parameters
+    ----------
+    value : datetime
+        Timestamp whose instant is measured from the Unix epoch.
 
     Returns
     -------

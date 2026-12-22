@@ -1,4 +1,4 @@
-"""Immutable value object describing a foreign key reference."""
+"""Describe an immutable foreign key reference."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ _REFERENCE_PARTS: int = 2
 @dataclass(frozen=True, slots=True)
 class ForeignReference:
     """
-    Immutable value object describing a foreign key reference.
+    Describe an immutable foreign key reference.
 
     Attributes
     ----------

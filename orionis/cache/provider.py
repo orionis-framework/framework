@@ -1,5 +1,5 @@
 # ruff: noqa: PLC0415
-"""Service provider for the Orionis cache system."""
+"""Register the Orionis cache services."""
 
 from orionis.cache.contracts.cache_manager import ICacheManager
 from orionis.container.providers.deferrable_provider import DeferrableProvider
@@ -9,7 +9,7 @@ from orionis.support.facades.cache import Cache as CacheFacade
 
 class CacheProvider(ServiceProvider, DeferrableProvider):
     """
-    Service provider for the Orionis cache system.
+    Register the Orionis cache services.
 
     Binds :class:`orionis.cache.contracts.ICacheManager` to
     :class:`orionis.cache.CacheManager` as a singleton

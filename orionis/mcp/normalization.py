@@ -60,7 +60,7 @@ def response_items(result: object) -> tuple[McpResponse, ...]:
     Parameters
     ----------
     result : object
-        Value supplied for ``result``.
+        Handler output to normalize into explicit MCP responses.
 
     Returns
     -------
@@ -95,7 +95,7 @@ async def tool_result(
     primitive : orionis.mcp.server.compiler.CompiledPrimitive
         Compiled tool, resource or prompt declaration.
     responses : tuple[orionis.mcp.McpResponse, ``...``]
-        Value supplied for ``responses``.
+        Ordered response blocks returned by the handler.
 
     Returns
     -------
@@ -166,9 +166,9 @@ def prompt_result(
     Parameters
     ----------
     description : str
-        Value supplied for ``description``.
+        Prompt description included with the generated messages.
     responses : tuple[orionis.mcp.McpResponse, ``...``]
-        Value supplied for ``responses``.
+        Ordered response blocks returned by the handler.
 
     Returns
     -------
@@ -202,9 +202,9 @@ def resource_result(
     request : orionis.mcp.McpRequest
         Current request and its trusted execution context.
     responses : tuple[orionis.mcp.McpResponse, ``...``]
-        Value supplied for ``responses``.
+        Ordered response blocks returned by the handler.
     cache : orionis.mcp.normalization.CacheOptions
-        Value supplied for ``cache``.
+        Lifetime and visibility hints attached to the resource result.
 
     Returns
     -------
@@ -248,7 +248,7 @@ def _metadata(responses: tuple[McpResponse, ...]) -> dict[str, object]:
     Parameters
     ----------
     responses : tuple[orionis.mcp.McpResponse, ``...``]
-        Value supplied for ``responses``.
+        Ordered response blocks returned by the handler.
 
     Returns
     -------
@@ -276,11 +276,11 @@ def progress_params(
     Parameters
     ----------
     update : orionis.mcp.responses.Progress
-        Value supplied for ``update``.
+        Progress report emitted by the running handler.
     token : str | int
-        Value supplied for ``token``.
+        Client token that correlates notifications with this operation.
     previous : float
-        Value supplied for ``previous``.
+        Last progress value emitted for the same operation.
 
     Returns
     -------

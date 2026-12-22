@@ -41,9 +41,15 @@ async def forbid_transport(_config: object) -> None:
     _config : object
         Configuration passed to the guarded transport factory.
 
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
+
     Raises
     ------
     AssertionError
+        If a simulated request attempts to allocate a network pool.
     """
     msg = "Unexpected network transport"
     raise AssertionError(msg)
@@ -68,6 +74,7 @@ class _Application:
         Returns
         -------
         dict
+            The test client's outbound profiles, timeouts, and request size limit.
         """
         if key != "http_client":
             raise KeyError(key)
@@ -94,13 +101,20 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.manager = HttpManager(_Application())
         self.crm = self.manager.client("crm")
         self.url = "https://crm.example/people"
 
     async def testLimitResponsePerAttempt(self) -> None:
-        """Narrow the byte ceiling without mutating the profile or widening a chain."""
+        """Narrow the byte ceiling without mutating the profile or widening a chain.
+
+        Returns
+        -------
+        None
+            Verify per-attempt limits, immutable profiles and invalid limit rejection.
+        """
         fixtures = {("GET", self.url): self.manager.response(b"abc")}
         restricted = self.crm.maxResponseBytes(2)
         async with self.manager.fake(fixtures):
@@ -120,6 +134,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         manager = self.manager
         for method in ("post", "put", "patch", "delete", "options", "head", "get"):
@@ -164,6 +179,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         url = self.url + "?page=2"
         fixtures = {("QUERY", url): self.manager.response([])}
@@ -193,6 +209,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpRequestException``.
         """
         async with self.manager.fake({}) as fake:
             for options in (
@@ -216,6 +233,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpDestinationException``.
         """
         self.assertEqual(
             origin("HTTPS://café.example:443"), "https://xn--caf-dma.example",
@@ -234,6 +252,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpDestinationException``.
         """
         for host in ("192.0.2.10", "[::1]"):
             with self.subTest(host=host):
@@ -264,6 +283,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         mutable = {"X-Integration": "original", "accept": "text/plain"}
         base = (
@@ -310,6 +330,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpDestinationException``.
         """
         with replace_attribute(http_module, "create_transport", forbid_transport):
             async with self.manager.fake({}) as fake:
@@ -345,6 +366,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpRequestException``.
         """
         async with self.manager.fake({}) as fake:
             for options in (
@@ -410,6 +432,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpClosedException``.
         """
         release = asyncio.Event()
 
@@ -442,6 +465,8 @@ class TestRequestPipeline(TestCase):
                     Returns
                     -------
                     object
+                        The decoded people payload visible only inside this child's fake
+                        scope.
                     """
                     async with self.manager.fake(
                         {("GET", self.url): self.manager.response(n)},
@@ -466,6 +491,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         started, resume = asyncio.Event(), asyncio.Event()
 
@@ -513,6 +539,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpDestinationException``.
         """
         async with self.manager.fake(
             {("GET", self.url): self.manager.response(body=True)},
@@ -534,6 +561,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpDestinationException``.
         """
         for options in (
             {"json": "sentinel\ud800"},
@@ -555,6 +583,7 @@ class TestRequestPipeline(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTransportException``.
         """
         responses = [self.manager.response(status=503), HttpTransportException("read")]
         async with self.manager.fake({("GET", self.url): responses}) as fake:

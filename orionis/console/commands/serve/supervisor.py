@@ -62,6 +62,11 @@ def shutdown_signals(stop: asyncio.Event, force: asyncio.Event) -> Generator[Non
             Terminal signal number.
         _frame : FrameType or None
             Interrupted stack frame.
+
+        Returns
+        -------
+        None
+            Schedule the shutdown request on the serving loop.
         """
         loop.call_soon_threadsafe(request_stop)
 
@@ -70,6 +75,11 @@ def shutdown_signals(stop: asyncio.Event, force: asyncio.Event) -> Generator[Non
         Escalate a repeated interrupt after requesting graceful shutdown.
 
         Signal callbacks run in delivery order on the serving loop.
+
+        Returns
+        -------
+        None
+            Set the graceful or forced shutdown event.
         """
         (force if stop.is_set() else stop).set()
 
@@ -184,6 +194,11 @@ async def _run_child(
             Reload signal received by the launcher.
         _frame : FrameType or None
             Interrupted stack frame.
+
+        Returns
+        -------
+        None
+            Signal the active supervisor to reload the workers.
         """
         if process is not None and not stop.is_set():
             with suppress(ProcessLookupError):

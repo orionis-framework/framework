@@ -56,7 +56,8 @@ class _UnexpectedCall:
     calls: int = 0
 
     def __call__(self, *_args: object, **_kwargs: object) -> Never:
-        """Count an unexpected invocation before raising its assertion failure.
+        """
+        Count an unexpected invocation before raising its assertion failure.
 
         Parameters
         ----------
@@ -68,7 +69,7 @@ class _UnexpectedCall:
         Returns
         -------
         Never
-
+            An assertion failure follows every unexpected invocation.
 
         Raises
         ------
@@ -86,6 +87,11 @@ def _dump_path(path: str) -> Response:
     ----------
     path : str
         Request path used as the request-local isolation marker.
+
+    Returns
+    -------
+    Response
+        Response superseded by the request-path dump.
 
     Raises
     ------
@@ -191,6 +197,11 @@ class _DumpController:
 
     def showFrozen(self) -> Response:
         """Capture a dump snapshot before ``finally`` mutates the input.
+
+        Returns
+        -------
+        Response
+            Response superseded by the frozen dump.
 
         Raises
         ------
@@ -758,7 +769,8 @@ class TestHttpDebugDumper(TestCase):
         kernel, _app, catch = await self._boot()
 
         def fail_render(*_args: object, **_kwargs: object) -> Never:
-            """Fail HTML fragment rendering with the expected error.
+            """
+            Fail HTML fragment rendering with the expected error.
 
             Parameters
             ----------
@@ -770,7 +782,7 @@ class TestHttpDebugDumper(TestCase):
             Returns
             -------
             Never
-
+                A value error interrupts rendering of the HTML dump fragment.
 
             Raises
             ------
@@ -830,7 +842,8 @@ class TestHttpDebugDumper(TestCase):
         kernel, _app, catch = await self._boot()
 
         async def fail_page(*_args: object, **_kwargs: object) -> Never:
-            """Fail asynchronous dump-page rendering with the expected error.
+            """
+            Fail asynchronous dump-page rendering with the expected error.
 
             Parameters
             ----------
@@ -842,7 +855,7 @@ class TestHttpDebugDumper(TestCase):
             Returns
             -------
             Never
-
+                A value error interrupts rendering of the asynchronous dump page.
 
             Raises
             ------

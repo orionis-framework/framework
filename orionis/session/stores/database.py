@@ -1,7 +1,7 @@
 # ruff: noqa: PLC0415, SLF001, TC001
 # Keep connection hints available and defer failure-runtime imports.
 
-"""Session store that persists each session as a row in a database table."""
+"""Persist each session as a row in a database table."""
 
 import asyncio
 import time
@@ -75,7 +75,7 @@ def _build_sessions_table(table: str) -> TableDefinition:
 
 class DatabaseSessionStore(_GuardedStore):
     """
-    Session store that persists each session as a row in a database table.
+    Persist each session as a row in a database table.
 
     Mirrors :class:`orionis.cache.stores.database.DatabaseCacheBackend`:
     records live in a dedicated table (``id`` / ``payload`` /

@@ -1,7 +1,7 @@
 # ruff: noqa: ANN401, PLC0415, SIM115, TC003
 # Keep optional SDK payloads dynamic and defer failure-runtime imports.
 # Preserve temporary-buffer ownership and runtime reflection of public annotations.
-"""Storage driver backed by Azure Blob Storage."""
+"""Store files in Azure Blob Storage."""
 
 from __future__ import annotations
 import asyncio
@@ -45,7 +45,7 @@ _CHUNK_SIZE: int = 64 * 1024
 
 class AzureStorageDriver(IStorageDriver):
     """
-    Storage driver backed by Azure Blob Storage.
+    Store files in Azure Blob Storage.
 
     Uses the official Azure SDK for Python (``azure-storage-blob``),
     which is an **optional dependency**: it is not installed with the

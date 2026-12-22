@@ -57,9 +57,9 @@ class StandardReader:
             If no event loop is running in the calling thread.
         """
         self._stream = stream
-        """Value supplied for ``stream``."""
+        """Binary input stream used for bounded line reads."""
         self._limit = limit
-        """Value supplied for ``limit``."""
+        """Maximum request size in bytes before the line terminator."""
         self._loop = asyncio.get_running_loop()
         """Loop produced by ``asyncio.get_running_loop``."""
         self._runtime = runtime if runtime is not None else get_runtime()
@@ -302,7 +302,7 @@ class StandardWriter:
             If no event loop is running in the calling thread.
         """
         self._stream = stream
-        """Value supplied for ``stream``."""
+        """Binary output stream that receives complete protocol frames."""
         self._loop = asyncio.get_running_loop()
         """Loop produced by ``asyncio.get_running_loop``."""
         self._runtime = runtime if runtime is not None else get_runtime()

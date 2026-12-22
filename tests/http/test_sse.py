@@ -87,6 +87,11 @@ class _FailingIterable(_AsyncEvents):
     def __aiter__(self) -> _AsyncEvents:
         """Raise before an iterator can be attached to the response.
 
+        Returns
+        -------
+        _AsyncEvents
+            Event iterator unavailable when startup fails.
+
         Raises
         ------
         RuntimeError
@@ -121,12 +126,13 @@ class _ClosingEvents(_AsyncEvents):
         self.close_error = close_error
 
     async def aclose(self) -> None:
-        """Hold cleanup open until the test releases it.
+        """
+        Hold cleanup open until the test releases it.
 
         Returns
         -------
         None
-
+            Update ``closed`` on the test double.
 
         Raises
         ------

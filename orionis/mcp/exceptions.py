@@ -27,28 +27,28 @@ class McpProtocolException(Exception):
         Parameters
         ----------
         code : int
-            Value supplied for ``code``.
+            JSON-RPC error code sent to the client.
         message : str
-            Value supplied for ``message``.
+            Public error description safe to include in the response.
         status : int
-            Value supplied for ``status``.
+            HTTP status associated with the protocol error.
         data : object
-            Value supplied for ``data``.
+            Optional public details included in the JSON-RPC error object.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The exception retains the public error fields for serialization.
         """
         super().__init__(message)
         self.code = code
-        """Value supplied for ``code``."""
+        """JSON-RPC error code sent to the client."""
         self.message = message
-        """Value supplied for ``message``."""
+        """Public error description safe to include in the response."""
         self.status = status
-        """Value supplied for ``status``."""
+        """HTTP status associated with the protocol error."""
         self.data = data
-        """Value supplied for ``data``."""
+        """Optional public details included in the JSON-RPC error object."""
 
 
 class McpInvalidParams(McpProtocolException):
@@ -69,14 +69,14 @@ class McpInvalidParams(McpProtocolException):
         Parameters
         ----------
         message : str
-            Value supplied for ``message``.
+            Public error description safe to include in the response.
         data : object
-            Value supplied for ``data``.
+            Optional public details included in the JSON-RPC error object.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The exception uses JSON-RPC error code -32602.
         """
         super().__init__(-32602, message, data=data)
 
@@ -94,6 +94,6 @@ class McpAuthorizationException(McpProtocolException):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The public response reports access denied with HTTP status 403.
         """
         super().__init__(-32602, "Access denied", status=403)

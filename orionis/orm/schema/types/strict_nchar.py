@@ -1,4 +1,4 @@
-"""The SQL ``NCHAR`` type."""
+"""Represent the SQL ``NCHAR`` type."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictNChar[TValue = str](ColumnDefinition[TValue]):
-    """The SQL ``NCHAR`` type."""
+    """Represent the SQL ``NCHAR`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

@@ -197,6 +197,13 @@ class PendingView(_FlashData):
             """
             Append a response header after rendering.
 
+            Parameters
+            ----------
+            key : str
+                Name of the header to append.
+            value : str
+                Additional value for the response header.
+
             Returns
             -------
             Self
@@ -208,6 +215,13 @@ class PendingView(_FlashData):
             """
             Replace a response header after rendering.
 
+            Parameters
+            ----------
+            key : str
+                Name of the header to replace.
+            value : str
+                Replacement value for the response header.
+
             Returns
             -------
             Self
@@ -218,6 +232,11 @@ class PendingView(_FlashData):
         def removeHeader(self, key: str) -> Self:
             """
             Remove a response header after rendering.
+
+            Parameters
+            ----------
+            key : str
+                Name of the response header to remove.
 
             Returns
             -------
@@ -243,6 +262,29 @@ class PendingView(_FlashData):
             """
             Set one cookie on the rendered response.
 
+            Parameters
+            ----------
+            key : str
+                Cookie name.
+            value : str, optional
+                Value to store in the cookie.
+            max_age : int or None, optional
+                Lifetime of the cookie in seconds.
+            expires : datetime or str or int or None, optional
+                Expiration date or relative lifetime of the cookie.
+            path : str or None, optional
+                URL path that scopes the cookie.
+            domain : str or None, optional
+                Domain that receives the cookie.
+            secure : bool, optional
+                Whether the browser must use a secure connection.
+            http_only : bool, optional
+                Whether to prevent client scripts from reading the cookie.
+            same_site : str or None, optional
+                Policy for sending the cookie with cross-site requests.
+            partitioned : bool, optional
+                Whether to partition the cookie by top-level site.
+
             Returns
             -------
             Self
@@ -255,6 +297,11 @@ class PendingView(_FlashData):
         def withCookies(self, cookies: Mapping[str, str | Mapping[str, Any]]) -> Self:
             """
             Set the supplied cookies on the rendered response.
+
+            Parameters
+            ----------
+            cookies : Mapping
+                Cookie names mapped to values or option dictionaries.
 
             Returns
             -------
@@ -272,6 +319,15 @@ class PendingView(_FlashData):
         ) -> Self:
             """
             Expire a cookie on the rendered response.
+
+            Parameters
+            ----------
+            key : str
+                Name of the cookie to expire.
+            path : str, optional
+                Path used when the cookie was set.
+            domain : str or None, optional
+                Domain that receives the cookie.
 
             Returns
             -------

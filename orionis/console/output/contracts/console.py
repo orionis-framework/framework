@@ -337,15 +337,15 @@ class IConsole(ABC):
         """
         Clear the console screen.
 
-        Notes
-        -----
-        Emite códigos de escape ANSI para limpiar la pantalla y mover el
-        cursor al origen, evitando el overhead de lanzar un subproceso.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Emite códigos de escape ANSI para limpiar la pantalla y mover el
+        cursor al origen, evitando el overhead de lanzar un subproceso.
         """
 
     @abstractmethod
@@ -353,15 +353,15 @@ class IConsole(ABC):
         """
         Clear the current line in the console.
 
-        Notes
-        -----
-        Move the cursor to the start of the line and overwrite it with a space.
-        Return the cursor to the beginning.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Move the cursor to the start of the line and overwrite it with a space.
+        Return the cursor to the beginning.
         """
 
     @abstractmethod
@@ -369,14 +369,14 @@ class IConsole(ABC):
         """
         Print a horizontal line in the console.
 
-        Notes
-        -----
-        Outputs a newline character as a visual separator.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Outputs a newline character as a visual separator.
         """
 
     @abstractmethod
@@ -389,15 +389,15 @@ class IConsole(ABC):
         count : int, optional
             Number of new lines to print (default is 1).
 
-        Raises
-        ------
-        ValueError
-            If count is less than or equal to 0.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Raises
+        ------
+        ValueError
+            If count is less than or equal to 0.
         """
 
     @abstractmethod
@@ -513,15 +513,15 @@ class IConsole(ABC):
         rows : list of list of str
             Table rows, each as a list of column values.
 
-        Raises
-        ------
-        ValueError
-            If headers or rows are empty.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Raises
+        ------
+        ValueError
+            If headers or rows are empty.
 
         Notes
         -----
@@ -593,14 +593,14 @@ class IConsole(ABC):
         exception : Exception
             Exception to display.
 
-        Notes
-        -----
-        Shows exception type, message, and stack trace using rich formatting.
-
         Returns
         -------
         None
             This method does not return any value.
+
+        Notes
+        -----
+        Shows exception type, message, and stack trace using rich formatting.
         """
 
     @abstractmethod

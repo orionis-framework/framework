@@ -14,14 +14,17 @@ from orionis.hashing.exceptions import HashDriverNotSupportedException
 
 
 class HashManager(IHashManager):
-    """Expose an algorithm-agnostic hashing API.
+    """
+    Expose an algorithm-agnostic hashing API.
 
     Resolve the configured password hashing driver and delegate every
     operation to it, so application code never depends on a concrete
     algorithm.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     No locks are used. The only mutable state is the driver cache, written
     the first time a driver is resolved: a concurrent first resolution from
     several threads may build the same driver twice, and the last write

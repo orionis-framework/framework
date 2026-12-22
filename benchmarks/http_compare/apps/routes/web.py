@@ -1,9 +1,18 @@
+"""Register the public Orionis benchmark route at ``GET /``."""
+
 from orionis.http import PlainTextResponse
 from orionis.support.facades import Route
 
 
 async def hello() -> PlainTextResponse:  # NOSONAR(S7503)
-    """Return the fixed bytes in a separate plain-text response per request."""
+    """
+    Serve the fixed greeting as bytes through Orionis.
+
+    Returns
+    -------
+    PlainTextResponse
+        A fresh response containing the eleven bytes of ``Hello World``.
+    """
     return PlainTextResponse(b"Hello World")
 
 

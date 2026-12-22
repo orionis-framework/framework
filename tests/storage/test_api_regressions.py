@@ -69,6 +69,7 @@ class _BlockedUpload(HttpUpload):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         super().__init__("payload.txt", "text/plain")
         self.phase = phase
@@ -83,6 +84,7 @@ class _BlockedUpload(HttpUpload):
         Returns
         -------
         None
+            No return value.
         """
         self.entered.set()
         if not self.release.wait(5):
@@ -125,6 +127,7 @@ class _BlockedUpload(HttpUpload):
         Returns
         -------
         None
+            No return value.
         """
         if self.phase == "close":
             self._wait()
@@ -140,6 +143,7 @@ class _TrackedUpload(HttpUpload):
         Returns
         -------
         None
+            Initialize ``iterator`` and ``iterator_closed`` on the instance.
         """
         super().__init__("payload.txt", "text/plain")
         self.iterator = None
@@ -191,6 +195,7 @@ class _RejectingDriver(MemoryStorageDriver):
         Returns
         -------
         None
+            Initialize ``error`` and ``stream`` on the instance.
         """
         super().__init__()
         self.error = error
@@ -213,9 +218,15 @@ class _RejectingDriver(MemoryStorageDriver):
         visibility : str | None
             Visibility requested by the caller.
 
+        Returns
+        -------
+        None
+            Propagate the exception to the caller.
+
         Raises
         ------
         BaseException
+            After consuming the first chunk from the caller's producer.
         """
         self.target = (path, visibility)
         self.stream = aiter(stream)
@@ -232,6 +243,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for phase in ("read", "stream", "close"):
             with self.subTest(phase=phase):
@@ -261,6 +273,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         source = _TrackedUpload()
         error = OSError("destination failed")
@@ -287,6 +300,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -302,9 +316,15 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
             _handle : BinaryIO
                 Live handle supplied by the stream.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                When persistence fails before the handle is closed.
             """
             raise flush_error
 
@@ -324,6 +344,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StoragePathException``.
         """
         for name in (".", ".."):
             with self.subTest(name=name):
@@ -347,6 +368,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         manager = _manager()
         barrier = Barrier(2)
@@ -387,6 +409,7 @@ class TestStorageApiRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for klass in (
             StorageManager,

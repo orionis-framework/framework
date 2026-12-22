@@ -1321,7 +1321,7 @@ class EventStreamResponse(StreamingResponse):
 
         Parameters
         ----------
-        content
+        content : ``AsyncIterable`` or ``Iterable``
             Events or strings, each encoded only when the transport requests it.
         status_code : orionis.http.enums.HTTPStatus | int, optional
             HTTP status code for the response.

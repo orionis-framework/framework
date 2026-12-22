@@ -32,11 +32,14 @@ class _CompleteEnv(IEnv):
         Parameters
         ----------
         key : str
+            Environment variable requested by the caller.
         default : object | None
+            Fallback returned when the variable is absent.
 
         Returns
         -------
         object
+            The fallback supplied by the caller, regardless of the variable name.
         """
         return default
 
@@ -54,13 +57,18 @@ class _CompleteEnv(IEnv):
         Parameters
         ----------
         key : str
+            Environment variable being assigned.
         value : object
+            Value assigned to the environment variable.
         type_hint : str | EnvironmentValueType | None
+            Target type for conversion before assignment.
         only_os : bool
+            Whether to limit the assignment to the process environment.
 
         Returns
         -------
         bool
+            True to acknowledge the simulated environment assignment.
         """
         return True
 
@@ -71,11 +79,14 @@ class _CompleteEnv(IEnv):
         Parameters
         ----------
         key : str
+            Environment variable to remove.
         only_os : bool
+            Whether to remove only the process environment entry.
 
         Returns
         -------
         bool
+            True to acknowledge the simulated removal.
         """
         return True
 
@@ -86,6 +97,7 @@ class _CompleteEnv(IEnv):
         Returns
         -------
         dict[str, Any]
+            An empty mapping because the stub defines no variables.
         """
         return {}
 
@@ -96,6 +108,7 @@ class _CompleteEnv(IEnv):
         Returns
         -------
         bool
+            True to signal a successful simulated reload.
         """
         return True
 
@@ -112,11 +125,14 @@ class _IncompleteEnv(IEnv):
         Parameters
         ----------
         key : str
+            Variable name supplied to the environment lookup.
         default : object | None
+            Fallback supplied for a missing variable.
 
         Returns
         -------
         object
+            The fallback supplied by the caller, regardless of the variable name.
         """
         return default
 

@@ -137,6 +137,7 @@ class TestApplicationSchemas(TestCase):
         Returns
         -------
         set[str]
+            Application table names excluding SQLite's internal tables.
         """
         rows = await self.connection.select(
             "SELECT name FROM sqlite_master "

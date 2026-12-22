@@ -92,6 +92,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         ancestors = [base.__name__ for base in CoreTestCase.__mro__]
         self.assertIn("IsolatedAsyncioTestCase", ancestors)
@@ -105,6 +106,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         ancestors = [base.__name__ for base in CoreTestCase.__mro__]
         self.assertIn("TestCase", ancestors)
@@ -131,6 +133,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(TestCase, CoreTestCase)
         self.assertIs(PackageTestCase, CoreTestCase)
@@ -144,6 +147,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(_DEFAULT_PATTERN, re.Pattern)
         self.assertEqual(_DEFAULT_PATTERN.pattern, fnmatch.translate("test*"))
@@ -157,6 +161,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            Check the identity of ``pattern``.
         """
         pattern = contextvars.Context().run(_METHOD_PATTERN.get)
         self.assertIs(pattern, _DEFAULT_PATTERN)
@@ -170,6 +175,7 @@ class TestTestCaseDefinition(TestCase):
         Returns
         -------
         None
+            Check the value of ``_LIFECYCLE_HOOKS`` against the expected result.
         """
         self.assertEqual(_LIFECYCLE_HOOKS, _EXPECTED_HOOKS)
 
@@ -186,6 +192,7 @@ class TestTestCaseMethodPattern(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         CoreTestCase.setMethodPattern("check*")
         self.assertIsNotNone(_METHOD_PATTERN.get().match("checkSomething"))
@@ -200,6 +207,7 @@ class TestTestCaseMethodPattern(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         CoreTestCase.setMethodPattern("verify_*")
         self.assertIsInstance(_METHOD_PATTERN.get(), re.Pattern)
@@ -214,6 +222,7 @@ class TestTestCaseMethodPattern(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         CoreTestCase.setMethodPattern("check*")
         CoreTestCase.setMethodPattern("test*")
@@ -229,6 +238,7 @@ class TestTestCaseMethodPattern(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def _configure() -> str:
@@ -256,6 +266,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         calls = []
 
@@ -273,6 +284,7 @@ class TestTestCaseWrapping(TestCase):
                 Returns
                 -------
                 None
+                    Check that ``app`` is an instance of ``IApplication``.
                 """
                 self.assertIsInstance(app, IApplication)
                 calls.append(app)
@@ -295,6 +307,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertIn("testProbe", probe.__dict__)
@@ -309,6 +322,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertEqual(probe.testProbe.__name__, "_probe_method")
@@ -323,6 +337,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         self.assertEqual(await probe.testProbe(), _PROBE_RESULT)
@@ -335,6 +350,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("checkProbe", _probe_method)("checkProbe")
         self.assertNotIn("checkProbe", probe.__dict__)
@@ -349,6 +365,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         CoreTestCase.setMethodPattern("*")
         probe = _make_probe("_probe", _probe_method)("_probe")
@@ -363,6 +380,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         CoreTestCase.setMethodPattern("set*")
         probe = _make_probe("setUp", _probe_method)("setUp")
@@ -377,6 +395,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testValue", 7)("testValue")
         self.assertNotIn("testValue", probe.__dict__)
@@ -391,6 +410,7 @@ class TestTestCaseWrapping(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testProbe", _probe_method)()
         self.assertNotIn("testProbe", probe.__dict__)
@@ -432,6 +452,7 @@ class TestTestCaseResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("testProbe", _probe_method)("testProbe")
         wrapped = probe._resolveTest(_probe_method)
@@ -446,6 +467,7 @@ class TestTestCaseResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = _make_probe("checkProbe", _probe_method)("checkProbe")
         wrapped = probe._resolveTest(probe.checkProbe)

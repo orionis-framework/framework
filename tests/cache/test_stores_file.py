@@ -536,10 +536,12 @@ class TestFileCacheBackendConcurrency(TestCase):
             Parameters
             ----------
             index : int
+                Index identifying the competing cache writer.
 
             Returns
             -------
             bool
+                True if this attempt creates the sole entry for the key.
             """
             try:
                 return await self._backend.add("only-once", index)
@@ -633,6 +635,7 @@ class TestFileCacheBackendConcurrency(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             staged.set()
             if not resume.wait(timeout=5):

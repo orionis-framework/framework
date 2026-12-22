@@ -19,6 +19,7 @@ class TestICatchContract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertEqual(ICatch.__abstractmethods__, frozenset({"exception"}))
         incomplete = type("IncompleteCatch", (ICatch,), {})
@@ -35,6 +36,7 @@ class TestICatchContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = object.__new__(Container)
         Container.__init__(app)
@@ -46,6 +48,7 @@ class TestICatchContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in ("capture", "exception"):
             with self.subTest(method=name):

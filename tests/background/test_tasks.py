@@ -14,6 +14,7 @@ def noop() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -29,6 +30,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(BackgroundTasks().tasks, [])
 
@@ -41,6 +43,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(BackgroundTasks(None).tasks, [])
 
@@ -53,6 +56,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(BackgroundTasks([]).tasks, [])
 
@@ -65,6 +69,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            Check the value of ``collection.tasks`` against the expected result.
         """
         first = BackgroundTask(noop)
         second = BackgroundTask(noop)
@@ -81,6 +86,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            Check that ``collection.tasks`` is an instance of ``list``.
         """
         collection = BackgroundTasks((BackgroundTask(noop),))
 
@@ -95,6 +101,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(collection.tasks)`` against the expected result.
         """
         provided = [BackgroundTask(noop)]
 
@@ -111,6 +118,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         collection = BackgroundTasks()
 
@@ -126,6 +134,7 @@ class TestBackgroundTasksInitialization(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(hasattr(BackgroundTasks(), "__dict__"))
 
@@ -142,6 +151,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(collection.tasks)`` against the expected result.
         """
         collection = BackgroundTasks()
 
@@ -158,6 +168,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         collection = BackgroundTasks()
 
@@ -173,6 +184,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         collection = BackgroundTasks()
 
@@ -187,6 +199,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[int, int]] = []
 
@@ -196,11 +209,14 @@ class TestBackgroundTasksAddTask(TestCase):
             Parameters
             ----------
             first : int
+                First integer passed to the task.
             second : int
+                Second integer passed to the task.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((first, second))
 
@@ -218,6 +234,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            Check the value of ``received`` against the expected result.
         """
         received: list[tuple[str, int]] = []
 
@@ -227,11 +244,14 @@ class TestBackgroundTasksAddTask(TestCase):
             Parameters
             ----------
             name : str
+                Name recorded by the callback.
             value : int
+                Integer associated with the recorded name.
 
             Returns
             -------
             None
+                Record the result in ``received``.
             """
             received.append((name, value))
 
@@ -249,6 +269,7 @@ class TestBackgroundTasksAddTask(TestCase):
         Returns
         -------
         None
+            Check the value of ``calls`` against the expected result.
         """
         calls: list[int] = []
 
@@ -258,6 +279,7 @@ class TestBackgroundTasksAddTask(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -279,6 +301,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[int] = []
 
@@ -288,6 +311,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(1)
 
@@ -297,6 +321,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(2)
 
@@ -306,6 +331,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(3)
 
@@ -325,6 +351,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[str] = []
 
@@ -334,6 +361,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("entry")
 
@@ -352,6 +380,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsNone(await BackgroundTasks().run())
 
@@ -364,6 +393,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[int] = []
 
@@ -373,6 +403,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(1)
 
@@ -388,6 +419,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[str] = []
 
@@ -397,6 +429,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("sync")
 
@@ -406,6 +439,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("async")
 
@@ -424,6 +458,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[str] = []
 
@@ -433,6 +468,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("inner")
 
@@ -442,6 +478,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("outer")
 
@@ -460,6 +497,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[str] = []
 
@@ -469,6 +507,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("inner")
 
@@ -488,6 +527,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         results: list[int] = []
 
@@ -497,11 +537,17 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(1)
 
         def failing() -> None:
             """Raise an error during task execution.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------
@@ -517,6 +563,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append(3)
 
@@ -539,6 +586,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``len(calls)`` against the expected result.
         """
         calls: list[int] = []
 
@@ -548,6 +596,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(1)
 
@@ -566,6 +615,7 @@ class TestBackgroundTasksExecution(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results: list[str] = []
 
@@ -575,6 +625,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("first")
 
@@ -584,6 +635,7 @@ class TestBackgroundTasksExecution(TestCase):
             Returns
             -------
             None
+                Record the result in ``results``.
             """
             results.append("second")
 
@@ -607,6 +659,7 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(BackgroundTasks, BackgroundTask))
         self.assertIsInstance(BackgroundTasks(), BackgroundTask)
@@ -620,6 +673,7 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(BackgroundTasks(), IBackgroundTask)
 
@@ -632,5 +686,6 @@ class TestBackgroundTasksSubstitutability(TestCase):
         Returns
         -------
         None
+            Check the identity of ``BackgroundTasks.run``.
         """
         self.assertIs(BackgroundTasks.run, BackgroundTask.run)

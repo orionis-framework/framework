@@ -1,4 +1,4 @@
-"""Accumulator of ON conditions for a join declared with a callback."""
+"""Collect ON conditions for a join declared through a callback."""
 
 from __future__ import annotations
 from typing import Self
@@ -7,7 +7,7 @@ from orionis.orm.query.expressions import JoinCondition
 
 class JoinClause:
     """
-    Accumulator of ON conditions for a join declared with a callback.
+    Collect ON conditions for a join declared through a callback.
 
     Handed to the callback form of the join helpers so several ON
     conditions can be combined, mirroring the fluent join syntax of

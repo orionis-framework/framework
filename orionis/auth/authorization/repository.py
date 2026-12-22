@@ -45,8 +45,10 @@ class DatabasePermissionRepository(IPermissionRepository):
     UNION statement, once per request. No intermediate role-ID list can
     become stale between separate reads. Later checks use the snapshot.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The repository is stateless and safe to register as a singleton. It
     only issues read queries, so concurrent calls never interfere.
     """

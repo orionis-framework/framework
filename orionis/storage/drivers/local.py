@@ -1,6 +1,6 @@
 # ruff: noqa: ARG002, PLC0415, TC003
 # Keep runtime annotations, optional failure imports and the shared driver signature.
-"""Storage driver backed by the local filesystem."""
+"""Store files on the local filesystem."""
 
 from __future__ import annotations
 import asyncio
@@ -100,7 +100,7 @@ def _raise_walk_error(error: OSError) -> NoReturn:
 
 class LocalStorageDriver(IStorageDriver):
     """
-    Storage driver backed by the local filesystem.
+    Store files on the local filesystem.
 
     Every path is resolved inside the configured *root* directory. Content
     and metadata I/O runs on worker threads via :func:`asyncio.to_thread`,
@@ -513,7 +513,6 @@ class LocalStorageDriver(IStorageDriver):
         target : str
             Canonical root-relative destination path.
 
-
         Returns
         -------
         None
@@ -539,7 +538,6 @@ class LocalStorageDriver(IStorageDriver):
             Canonical root-relative source path.
         target : str
             Canonical root-relative destination path.
-
 
         Returns
         -------
@@ -1007,7 +1005,6 @@ class LocalStorageDriver(IStorageDriver):
         target : str
             Root-relative destination path.
 
-
         Returns
         -------
         None
@@ -1036,7 +1033,6 @@ class LocalStorageDriver(IStorageDriver):
             Root-relative path of the existing file.
         target : str
             Root-relative destination path.
-
 
         Returns
         -------
@@ -1168,7 +1164,6 @@ class LocalStorageDriver(IStorageDriver):
             Root-relative file path.
         visibility : str
             Target visibility (``'public'`` or ``'private'``).
-
 
         Returns
         -------

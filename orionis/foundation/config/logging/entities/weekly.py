@@ -64,11 +64,6 @@ class Weekly(BaseEntity):
         """
         Validate and normalize the Weekly configuration after initialization.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.logging.Weekly
-            The instance of the Weekly configuration.
-
         Returns
         -------
         None

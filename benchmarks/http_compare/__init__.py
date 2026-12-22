@@ -1,1 +1,1 @@
-"""Comparable Hello World applications and an automated HTTP benchmark."""
+"""Compare HTTP throughput and latency for a fixed plain-text response."""

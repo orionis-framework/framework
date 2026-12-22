@@ -94,15 +94,15 @@ class Configuration(BaseEntity):
     mcp : orionis.mcp.config.McpConfig | dict, optional
         MCP protocol limits and trusted browser origins.
 
-    Raises
-    ------
-    TypeError
-        If any configuration section is initialized with an invalid type.
-
     Returns
     -------
     None
         This class does not return a value upon instantiation.
+
+    Raises
+    ------
+    TypeError
+        If any configuration section is initialized with an invalid type.
     """
 
     app: App | dict = field(

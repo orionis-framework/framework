@@ -124,7 +124,13 @@ class _SQLiteUntypedColumn(NullType):
     """Bind Python temporal objects to columns whose SQL type is unknown."""
 
     def _bindValue(self, _dialect: Any) -> Callable[[Any], Any]:
-        """Use the same wire format as SQLite's typed date and time bindings.
+        """
+        Use the same wire format as SQLite's typed date and time bindings.
+
+        Parameters
+        ----------
+        _dialect : Any
+            SQLAlchemy dialect supplied by the driver.
 
         Returns
         -------
@@ -132,6 +138,19 @@ class _SQLiteUntypedColumn(NullType):
             A parameter converter for the current SQLite dialect.
         """
         def bind(value: Any) -> Any:
+            """
+            Format temporal values for an SQLite parameter.
+
+            Parameters
+            ----------
+            value : Any
+                Date, time or other literal passed to SQLite.
+
+            Returns
+            -------
+            Any
+                An ISO string for a date or time, or the unmodified value.
+            """
             if isinstance(value, datetime):
                 local = cast_datetime(value).replace(tzinfo=None)
                 return local.isoformat(sep=" ", timespec="microseconds")
@@ -144,7 +163,15 @@ class _SQLiteUntypedColumn(NullType):
         return bind
 
     def _comparisonType(self, op: Any, value: Any) -> TypeEngine:
-        """Compare Python temporal parameters using their local representation.
+        """
+        Compare Python temporal parameters using their local representation.
+
+        Parameters
+        ----------
+        op : Any
+            SQLAlchemy operator for the comparison.
+        value : Any
+            Python operand on the other side of the comparison.
 
         Returns
         -------
@@ -168,7 +195,15 @@ class _ApplicationTemporal(TypeDecorator):
     """Include the decorated type and immutable storage rule in statement caching."""
 
     def __init__(self, impl: TypeEngine, storage: DateTimeStorage) -> None:
-        """Retain the native SQL type with its precision and dialect variants.
+        """
+        Retain the native SQL type with its precision and dialect variants.
+
+        Parameters
+        ----------
+        impl : ``TypeEngine``
+            Underlying SQLAlchemy type, including its precision.
+        storage : DateTimeStorage
+            Temporal conversion policy of the model column.
 
         Returns
         -------
@@ -182,7 +217,15 @@ class _ApplicationTemporal(TypeDecorator):
         """Column policy governing timezone, cast and representation."""
 
     def _bindValue(self, value: Any, dialect: Any) -> Any:
-        """Normalize literal, statement and executemany parameters at execution.
+        """
+        Normalize literal, statement and executemany parameters at execution.
+
+        Parameters
+        ----------
+        value : Any
+            Python value to encode for the database driver.
+        dialect : Any
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -199,7 +242,15 @@ class _ApplicationTemporal(TypeDecorator):
         return local
 
     def _readValue(self, value: Any, _dialect: Any) -> Any:
-        """Interpret temporal driver values in the application's configured zone.
+        """
+        Interpret temporal driver values in the application's configured zone.
+
+        Parameters
+        ----------
+        value : Any
+            Raw column value returned by the driver.
+        _dialect : Any
+            SQLAlchemy dialect supplied by the driver.
 
         Returns
         -------
@@ -209,7 +260,15 @@ class _ApplicationTemporal(TypeDecorator):
         return self.storage.cast(value) if value is not None else None
 
     def _comparisonType(self, op: Any, value: Any) -> TypeEngine:
-        """Apply the same storage policy to comparisons and preserve text patterns.
+        """
+        Apply the same storage policy to comparisons and preserve text patterns.
+
+        Parameters
+        ----------
+        op : Any
+            SQLAlchemy operator for the comparison.
+        value : Any
+            Python operand on the other side of the comparison.
 
         Returns
         -------
@@ -396,7 +455,13 @@ class SQLCompiler:
     def reflectionSources(
         self, plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
     ) -> tuple[tuple[str, str | None], ...]:
-        """Find name-only sources referenced by a query and its nested plans.
+        """
+        Find name-only sources referenced by a query and its nested plans.
+
+        Parameters
+        ----------
+        plan : SelectPlan, InsertPlan, UpdatePlan or DeletePlan
+            Query plan whose table references are being collected.
 
         Returns
         -------
@@ -425,7 +490,15 @@ class SQLCompiler:
     def _appendPlanSources(
         plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan, pending: list[Any],
     ) -> None:
-        """Add the plan's table and nested query expressions to the traversal.
+        """
+        Add the plan's table and nested query expressions to the traversal.
+
+        Parameters
+        ----------
+        plan : SelectPlan, InsertPlan, UpdatePlan or DeletePlan
+            Query plan whose table references are being collected.
+        pending : list[``Any``]
+            Traversal stack to extend with nested query expressions.
 
         Returns
         -------
@@ -447,10 +520,18 @@ class SQLCompiler:
     def forConnection(
         self, connection: SqlConnection, sources: tuple[tuple[str, str | None], ...],
     ) -> SQLCompiler:
-        """Reflect name-only query sources on the connection executing the plan.
+        """
+        Reflect name-only query sources on the connection executing the plan.
 
         The live checkout identifies the visible namespace, including temporary
         tables. Missing catalog entries are retried on the next query.
+
+        Parameters
+        ----------
+        connection : ``SqlConnection``
+            Connection used for the current statement.
+        sources : tuple of tuple
+            Table and optional schema names to reflect.
 
         Returns
         -------
@@ -488,7 +569,17 @@ class SQLCompiler:
         self, catalog: ReflectedColumns, declared: TableDefinition | None,
         dialect: Dialect,
     ) -> list[SqlColumn]:
-        """Build physical temporal columns and retain compatible declared adapters.
+        """
+        Build physical temporal columns and retain compatible declared adapters.
+
+        Parameters
+        ----------
+        catalog : ReflectedColumns
+            Columns and physical types reported by the database.
+        declared : TableDefinition or None
+            Declared table metadata, if the source has a model.
+        dialect : ``Dialect``
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -519,7 +610,19 @@ class SQLCompiler:
         self, name: str, declared: ColumnDefinition, column_type: TypeEngine,
         dialect: Dialect,
     ) -> SqlColumn:
-        """Restore model options when the physical type accepts its declared adapter.
+        """
+        Restore model options when the physical type accepts its declared adapter.
+
+        Parameters
+        ----------
+        name : str
+            Physical column name from the catalog.
+        declared : ColumnDefinition
+            Model column whose type and options may be retained.
+        column_type : ``TypeEngine``
+            SQLAlchemy type obtained through reflection.
+        dialect : ``Dialect``
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -535,7 +638,17 @@ class SQLCompiler:
     def _matchesPhysicalType(
         candidate: TypeEngine, physical: str, dialect: Dialect,
     ) -> bool:
-        """Compare a declared SQL type with the engine's native catalog spelling.
+        """
+        Compare a declared SQL type with the engine's native catalog spelling.
+
+        Parameters
+        ----------
+        candidate : ``TypeEngine``
+            SQL type declared by the model.
+        physical : str
+            Native type name returned by the catalog.
+        dialect : ``Dialect``
+            SQLAlchemy dialect of the active connection.
 
         Returns
         -------
@@ -1054,7 +1167,15 @@ class SQLCompiler:
         return join.alias or join.table.name, self._readSource(join.table, join.alias)
 
     def _readSource(self, definition: TableDefinition, alias: str | None) -> SqlSource:
-        """Resolve a table or typed partial projection for a SELECT source.
+        """
+        Resolve a table or typed partial projection for a SELECT source.
+
+        Parameters
+        ----------
+        definition : TableDefinition
+            Table definition used to resolve the projection.
+        alias : str or None
+            Optional name of the table within this query.
 
         Returns
         -------
@@ -1262,7 +1383,13 @@ class SQLCompiler:
         return sqlalchemy.select(default)
 
     def _wildcardColumns(self, source: SqlSource) -> list[SqlColumn] | None:
-        """Expand SQL star in physical order when every source exposes its fields.
+        """
+        Expand SQL star in physical order when every source exposes its fields.
+
+        Parameters
+        ----------
+        source : SqlSource
+            Source whose columns the wildcard selects.
 
         Returns
         -------
@@ -1336,7 +1463,7 @@ class SQLCompiler:
             Sources indexed by alias or logical table name.
         default : typing.Any
             Fallback source for unqualified column names.
-        entry
+        entry : str | SubQueryColumn | RawExpression
             Column reference, correlated scalar subquery, or trusted SQL fragment.
 
         Returns
@@ -1507,7 +1634,17 @@ class SQLCompiler:
 
     @staticmethod
     def _mixedInsertTable(table: Table, names: set[str], logical_name: str) -> Table:
-        """Supply SQL DEFAULT for absent Redshift cells in one atomic INSERT.
+        """
+        Supply SQL DEFAULT for absent Redshift cells in one atomic INSERT.
+
+        Parameters
+        ----------
+        table : ``Table``
+            Insert target with its original column definitions.
+        names : set[str]
+            Column names participating in the batch.
+        logical_name : str
+            Table name used to resolve the insert target.
 
         Returns
         -------
@@ -2186,7 +2323,7 @@ class SQLCompiler:
             Source lookup supplied unchanged to each clause compiler.
         default : typing.Any
             Fallback source supplied to the clause compiler.
-        clauses
+        clauses : Sequence[WhereClause] | Sequence[JoinCondition]
             Conditions to compile and combine in their declared order.
 
         Returns
@@ -2442,7 +2579,17 @@ class SQLCompiler:
     def _compareColumns(
         comparator: Callable, left: ColumnElement, right: ColumnElement,
     ) -> ColumnElement:
-        """Compare two zoned instants, or let SQL compare their native types.
+        """
+        Compare two zoned instants, or let SQL compare their native types.
+
+        Parameters
+        ----------
+        comparator : ``Callable``
+            SQL operator used to compare the two columns.
+        left : ``ColumnElement``
+            Column on the left side of the expression.
+        right : ``ColumnElement``
+            Column on the right side of the expression.
 
         Returns
         -------

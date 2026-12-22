@@ -35,10 +35,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested while resolving the model connection.
 
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",

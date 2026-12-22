@@ -51,6 +51,7 @@ class _Identity:
         Parameters
         ----------
         identifier : int
+            Identifier returned by the identity contract.
 
         Returns
         -------
@@ -65,6 +66,7 @@ class _Identity:
         Returns
         -------
         str
+            The field name ``identifier`` used for authentication.
         """
         return "identifier"
 
@@ -74,6 +76,7 @@ class _Identity:
         Returns
         -------
         object
+            The identifier assigned to the test identity.
         """
         return self.identifier
 
@@ -83,6 +86,7 @@ class _Identity:
         Returns
         -------
         str
+            An empty string because this identity has no password hash.
         """
         return ""
 
@@ -104,7 +108,9 @@ class _CountingRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
+            Permission names granted by the repository.
         roles : tuple[str, ...]
+            Role names assigned by the repository.
         gate : asyncio.Event | None
             Event that releases a pending lookup, or no suspension when absent.
 
@@ -128,10 +134,12 @@ class _CountingRepository:
         Parameters
         ----------
         authorizable : object
+            Identity whose authorization data is requested.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
+            Permission and role sets available after the optional gate opens.
         """
         self.calls += 1
         self.entered.set()
@@ -554,7 +562,9 @@ class TestAuthenticationContextBinding(_ScopelessTestCase):
             Parameters
             ----------
             name : str
+                Label distinguishing concurrent request scopes.
             identifier : int
+                Identity identifier bound to the isolated request.
 
             Returns
             -------
@@ -626,6 +636,7 @@ class TestAuthenticationContextBinding(_ScopelessTestCase):
             Parameters
             ----------
             identifier : int
+                Identity identifier bound to the isolated request.
 
             Returns
             -------

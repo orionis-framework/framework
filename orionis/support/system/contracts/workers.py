@@ -23,15 +23,15 @@ class IWorkers(ABC):
         None
             No return value.
 
-        Notes
-        -----
-        Changing the RAM allocation per worker affects every subsequent call
-        to calculate(). No instantiation is required.
-
         Raises
         ------
         ValueError
             If the budget is not finite, positive, or at least one byte.
+
+        Notes
+        -----
+        Changing the RAM allocation per worker affects every subsequent call
+        to calculate(). No instantiation is required.
         """
 
     @classmethod

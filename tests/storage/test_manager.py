@@ -45,7 +45,9 @@ class _StubApp:
         Parameters
         ----------
         base_path : Path
+            Root used to resolve application storage paths.
         config : object
+            Filesystem settings exposed by the application.
 
         Returns
         -------
@@ -102,7 +104,9 @@ class _FakeUpload:
         Parameters
         ----------
         filename : str
+            Original name of the uploaded file.
         data : bytes
+            Bytes returned by the uploaded file double.
 
         Returns
         -------
@@ -620,10 +624,12 @@ class TestStorageManagerExtension(TestCase):
             Parameters
             ----------
             config : object
+                Disk settings recorded by the memory driver factory.
 
             Returns
             -------
             MemoryStorageDriver
+                A fresh in-memory storage driver after recording its configuration.
             """
             received.append(config)
             return MemoryStorageDriver()

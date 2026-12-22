@@ -56,6 +56,7 @@ class _Application:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.basePath = base_path
         self.compiled = False

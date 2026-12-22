@@ -52,17 +52,17 @@ class _EventFrames(AsyncClosable):
         source : collections.abc.AsyncIterator[bytes]
             Source whose values or lifecycle are consumed by this operation.
         release : collections.abc.Callable[[], None]
-            Value supplied for ``release``.
+            Callback that frees the admission slot when the stream closes.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The stream owns the iterator and its admission slot.
         """
         self._source: AsyncIterator[bytes] | None = source
         """Source whose values or lifecycle are consumed by this operation."""
         self._release = release
-        """Value supplied for ``release``."""
+        """Callback that frees the admission slot when the stream closes."""
 
     def __aiter__(self) -> Self:
         """
@@ -100,7 +100,7 @@ class _EventFrames(AsyncClosable):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The producer closes and the admission slot becomes available.
         """
         source, self._source = self._source, None
         if source is None:
@@ -189,12 +189,12 @@ class McpHttpTransport:
         config : orionis.mcp.config.McpConfig
             Validated configuration controlling this component.
         bus : orionis.mcp.contracts.event_bus.IMcpEventBus
-            Value supplied for ``bus``.
+            Shared event bus for HTTP subscriptions.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The transport is ready to dispatch requests for this server.
         """
         self._app = app
         """Application owning runtime failure reporting."""
@@ -216,7 +216,7 @@ class McpHttpTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The active request count decreases by one.
         """
         self._active -= 1
 
@@ -232,7 +232,7 @@ class McpHttpTransport:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The request passes the origin and media type checks.
         """
         headers = request.headers
         if not origin_allowed(headers, self._origins):
@@ -279,7 +279,7 @@ class McpHttpTransport:
         request : orionis.http.Request
             Current request and its trusted execution context.
         envelope : orionis.mcp.protocol.requests.JsonRpcRequest
-            Value supplied for ``envelope``.
+            Decoded JSON-RPC request containing the method and parameters.
 
         Returns
         -------
@@ -504,7 +504,7 @@ class McpHttpTransport:
         exception : orionis.mcp.exceptions.McpProtocolException
             Exception being inspected or reported.
         request_id : str | int | ``msgspec.UnsetType``
-            Value supplied for ``request_id``.
+            Identifier to echo in the error response, if available.
 
         Returns
         -------

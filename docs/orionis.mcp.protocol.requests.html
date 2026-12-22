@@ -3135,7 +3135,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/protocol/requests.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/protocol/requests.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -3153,62 +3153,62 @@
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.CallToolParams.html" class="internal-link" title="orionis.mcp.protocol.requests.CallToolParams"><wbr></wbr>Call<wbr></wbr>Tool<wbr></wbr>Params</a></code></td>
-    <td>Client-controlled tool payload, separate from DI.</td>
+    <td>Keep client-supplied tool arguments separate from injected dependencies.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.CancelledParams.html" class="internal-link" title="orionis.mcp.protocol.requests.CancelledParams"><wbr></wbr>Cancelled<wbr></wbr>Params</a></code></td>
-    <td>STDIO cancellation notification parameters.</td>
+    <td>Identify the operation to cancel over STDIO.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.CompleteParams.html" class="internal-link" title="orionis.mcp.protocol.requests.CompleteParams"><wbr></wbr>Complete<wbr></wbr>Params</a></code></td>
-    <td>Typed completion reference and context.</td>
+    <td>Combine the typed completion reference with its context.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.CompletionArgument.html" class="internal-link" title="orionis.mcp.protocol.requests.CompletionArgument"><wbr></wbr>Completion<wbr></wbr>Argument</a></code></td>
-    <td>One incomplete argument.</td>
+    <td>Identify the argument being completed.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.CompletionContext.html" class="internal-link" title="orionis.mcp.protocol.requests.CompletionContext"><wbr></wbr>Completion<wbr></wbr>Context</a></code></td>
-    <td>Previously completed arguments.</td>
+    <td>Supply arguments completed earlier.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.GetPromptParams.html" class="internal-link" title="orionis.mcp.protocol.requests.GetPromptParams"><wbr></wbr>Get<wbr></wbr>Prompt<wbr></wbr>Params</a></code></td>
-    <td>String-valued prompt arguments.</td>
+    <td>Map prompt argument names to string values.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.InputResponseParams.html" class="internal-link" title="orionis.mcp.protocol.requests.InputResponseParams"><wbr></wbr>Input<wbr></wbr>Response<wbr></wbr>Params</a></code></td>
-    <td>Explicit state and client inputs for an MRTR retry.</td>
+    <td>Carry client input and explicit state for an MRTR retry.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.JsonRpcRequest.html" class="internal-link" title="orionis.mcp.protocol.requests.JsonRpcRequest"><wbr></wbr>Json<wbr></wbr>Rpc<wbr></wbr>Request</a></code></td>
-    <td>A request or notification, with lazily decoded parameters.</td>
+    <td>Represent a request or notification with lazily decoded parameters.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.ListenParams.html" class="internal-link" title="orionis.mcp.protocol.requests.ListenParams"><wbr></wbr>Listen<wbr></wbr>Params</a></code></td>
-    <td>A filter belonging to one long-lived request.</td>
+    <td>Limit notifications for one long-lived request.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.PaginatedParams.html" class="internal-link" title="orionis.mcp.protocol.requests.PaginatedParams"><wbr></wbr>Paginated<wbr></wbr>Params</a></code></td>
-    <td>An opaque stateless cursor.</td>
+    <td>Represent an opaque cursor for stateless pagination.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.PromptReference.html" class="internal-link" title="orionis.mcp.protocol.requests.PromptReference"><wbr></wbr>Prompt<wbr></wbr>Reference</a></code></td>
-    <td>Reference a prompt for completion.</td>
+    <td>Identify a prompt for completion.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.ReadResourceParams.html" class="internal-link" title="orionis.mcp.protocol.requests.ReadResourceParams"><wbr></wbr>Read<wbr></wbr>Resource<wbr></wbr>Params</a></code></td>
-    <td>The requested resource URI.</td>
+    <td>Identify the requested resource URI.</td>
   </tr><tr class="class">
 
     <td>Class</td>
@@ -3218,17 +3218,17 @@
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.RequestParams.html" class="internal-link" title="orionis.mcp.protocol.requests.RequestParams"><wbr></wbr>Request<wbr></wbr>Params</a></code></td>
-    <td>Common metadata, retained verbatim including extension keys.</td>
+    <td>Preserve metadata and extension keys verbatim.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.ResourceTemplateReference.html" class="internal-link" title="orionis.mcp.protocol.requests.ResourceTemplateReference"><wbr></wbr>Resource<wbr></wbr>Template<wbr></wbr>Reference</a></code></td>
-    <td>Reference an RFC 6570 resource template for completion.</td>
+    <td>Identify an RFC 6570 resource template for completion.</td>
   </tr><tr class="class">
 
     <td>Class</td>
     <td><code><a href="orionis.mcp.protocol.requests.SubscriptionFilter.html" class="internal-link" title="orionis.mcp.protocol.requests.SubscriptionFilter"><wbr></wbr>Subscription<wbr></wbr>Filter</a></code></td>
-    <td>Explicit opt-in to server change notifications.</td>
+    <td>Opt in to notifications of server changes.</td>
   </tr><tr class="typealias">
 
     <td>Type Alias</td>
@@ -3265,7 +3265,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">LoggingLevel</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/protocol/requests.py#L16">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/protocol/requests.py#L16">
 
       (source)
     </a>
@@ -3300,7 +3300,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">Metadata</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/protocol/requests.py#L14">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/protocol/requests.py#L14">
 
       (source)
     </a>
@@ -3327,7 +3327,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">RequestId</span>: <code><a href="https://docs.python.org/3/library/typing.html#typing.TypeAlias" class="intersphinx-link">typing.TypeAlias</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/protocol/requests.py#L12">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/protocol/requests.py#L12">
 
       (source)
     </a>
@@ -3353,7 +3353,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

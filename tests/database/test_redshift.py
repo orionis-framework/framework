@@ -1016,7 +1016,8 @@ class TestThreadedRedshiftConnection(TestCase):
                 if control == "begin":
 
                     def fail_begin(_raw: object) -> Never:
-                        """Simulate a driver failure while beginning a transaction.
+                        """
+                        Simulate a driver failure while beginning a transaction.
 
                         Parameters
                         ----------
@@ -1026,7 +1027,7 @@ class TestThreadedRedshiftConnection(TestCase):
                         Returns
                         -------
                         Never
-
+                            A driver error prevents the transaction from starting.
 
                         Raises
                         ------
@@ -1048,7 +1049,8 @@ class TestThreadedRedshiftConnection(TestCase):
                         raw: object,
                         callback: Callable[[object], object] = original,
                     ) -> Never:
-                        """Raise a driver error after completing transaction control.
+                        """
+                        Raise a driver error after completing transaction control.
 
                         Parameters
                         ----------
@@ -1061,7 +1063,8 @@ class TestThreadedRedshiftConnection(TestCase):
                         Returns
                         -------
                         Never
-
+                            The driver raises an error after the transaction callback
+                            runs.
 
                         Raises
                         ------
@@ -1112,7 +1115,8 @@ class TestThreadedRedshiftConnection(TestCase):
                     raw: object,
                     callback: Callable[[object], object] = original,
                 ) -> Never:
-                    """Simulate a driver failure after manual transaction control.
+                    """
+                    Simulate a driver failure after manual transaction control.
 
                     Parameters
                     ----------
@@ -1124,7 +1128,8 @@ class TestThreadedRedshiftConnection(TestCase):
                     Returns
                     -------
                     Never
-
+                        An error carrying the private driver payload follows the manual
+                        operation.
 
                     Raises
                     ------

@@ -51,8 +51,10 @@ class ViewServiceProvider(ServiceProvider):
     """
     Register and boot the view system into the application container.
 
-    Registration phase
-    ------------------
+    Notes
+    -----
+    **Registration phase**
+
     Binds :class:`orionis.view.contracts.environment.IViewEnvironment` →
     :class:`orionis.view.environment.ViewEnvironment`,
     :class:`orionis.view.contracts.engine.IViewEngine` →
@@ -60,8 +62,8 @@ class ViewServiceProvider(ServiceProvider):
     :class:`orionis.view.contracts.factory.IViewFactory` →
     :class:`orionis.view.factory.ViewFactory` as singletons.
 
-    Boot phase
-    ----------
+    **Boot phase**
+
     Registers template globals, filters, and extensions with the
     :class:`orionis.view.environment.ViewEnvironment` singleton, then pins the ``View``
     facade for zero-resolution access on the hot path.

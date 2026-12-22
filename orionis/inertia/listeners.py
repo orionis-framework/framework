@@ -126,6 +126,15 @@ def extract_live(values: dict) -> dict:
         """
         Unwrap nested mappings without modifying shared definitions.
 
+        Parameters
+        ----------
+        group : dict
+            Nested listener definitions at this level.
+        prefix : str
+            Dotted path of the enclosing group.
+        depth : int
+            Current nesting level of the listener definitions.
+
         Returns
         -------
         None

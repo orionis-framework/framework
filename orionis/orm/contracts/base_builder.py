@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, TC001, TC003
-"""Contract of the query language shared by every Orionis builder."""
+"""Define the query operations shared by all Orionis builders."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -14,7 +14,7 @@ from orionis.support.types.collection import Collection
 
 class IQueryBuilderBase(ABC):
     """
-    Contract of the query language shared by every Orionis builder.
+    Define the query operations shared by all Orionis builders.
 
     It declares the fluent clause surface (projection, conditions,
     joins, grouping, ordering, paging, locking, unions) and the
@@ -1327,7 +1327,7 @@ class IQueryBuilderBase(ABC):
     @abstractmethod
     async def update(self: Self, values: dict[str, Any]) -> int:
         """
-        Mass update the rows matched by the query.
+        Update all rows matched by the query.
 
         Parameters
         ----------

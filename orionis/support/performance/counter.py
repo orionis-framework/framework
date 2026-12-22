@@ -152,15 +152,15 @@ class PerformanceCounter(IPerformanceCounter):
         """
         Return the elapsed time in seconds between the last start and stop calls.
 
-        Raises
-        ------
-        ValueError
-            If the counter has not been started and stopped properly.
-
         Returns
         -------
         float
             Elapsed time in seconds as a float.
+
+        Raises
+        ------
+        ValueError
+            If the counter has not been started and stopped properly.
         """
         # Ensure the counter has been started and stopped before returning elapsed time
         diff = self._diff_time

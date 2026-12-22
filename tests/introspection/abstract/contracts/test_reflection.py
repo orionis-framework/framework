@@ -19,6 +19,7 @@ class _Target(ABC):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -31,6 +32,7 @@ class _Partial(IReflectionAbstract):
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -43,6 +45,7 @@ class TestIReflectionAbstract(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertTrue(issubclass(IReflectionAbstract, ABC))
         self.assertTrue(inspect.isabstract(IReflectionAbstract))
@@ -57,6 +60,8 @@ class TestIReflectionAbstract(TestCase):
         Returns
         -------
         None
+            Check the value of ``IReflectionAbstract.__abstractmethods__`` against the
+            expected result.
         """
         expected = {
             "getClass",
@@ -129,6 +134,7 @@ class TestIReflectionAbstract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(inspect.isabstract(ReflectionAbstract))
         reflected = ReflectionAbstract(_Target)
@@ -140,6 +146,7 @@ class TestIReflectionAbstract(TestCase):
         Returns
         -------
         None
+            Check the value of ``actual`` against the expected result.
         """
         for name in sorted(IReflectionAbstract.__abstractmethods__):
             with self.subTest(method=name):

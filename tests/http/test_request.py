@@ -48,6 +48,7 @@ class _StubRSGIAdapter:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self._scope = scope
         self._headers = Headers(raw_headers)
@@ -128,6 +129,7 @@ def make_receive(body: bytes) -> Callable[[], Coroutine[Any, Any, dict[str, Any]
         Returns
         -------
         dict[str, Any]
+            A final ASGI request event containing the complete body.
         """
         return {"type": "http.request", "body": body, "more_body": False}
 
@@ -1707,10 +1709,12 @@ class TestRequestPayloadDispatch(TestCase):
             Parameters
             ----------
             raw : bytes
+                Encoded request body supplied to the custom decoder.
 
             Returns
             -------
             dict[str, str]
+                A mapping with the decoded body under the key ``decoded``.
             """
             return {"decoded": raw.decode()}
 

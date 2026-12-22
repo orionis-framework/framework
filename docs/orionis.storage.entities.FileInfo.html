@@ -572,11 +572,11 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FileInfo</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L21" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.storage.entities.FileInfo">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FileInfo</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L27" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.storage.entities.FileInfo">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
-          <div><p>Immutable snapshot of a stored file's metadata.</p>
+          <div><p>Capture immutable metadata for a stored file.</p>
 <p>Instances are produced by storage drivers and returned by
 <tt class="rst-docutils rst-literal">await file.info()</tt>. All values reflect the state of the file at
 the moment the snapshot was taken.</p>
@@ -658,7 +658,7 @@ the moment the snapshot was taken.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L73">
 
       (source)
     </a>
@@ -684,7 +684,7 @@ the moment the snapshot was taken.</p>
   <div class="functionHeader">
 
     <span class="py-defname">checksum</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L64">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L70">
 
       (source)
     </a>
@@ -711,7 +711,7 @@ the moment the snapshot was taken.</p>
   <div class="functionHeader">
 
     <span class="py-defname">createdAt</span>: <code>datetime.datetime | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L62">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L68">
 
       (source)
     </a>
@@ -739,7 +739,7 @@ cannot provide it.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">etag</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L63">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L69">
 
       (source)
     </a>
@@ -767,7 +767,7 @@ or <tt class="rst-docutils rst-literal">None</tt> when unavailable.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">lastModified</span>: <code><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime" class="intersphinx-link">datetime.datetime</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L59">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L65">
 
       (source)
     </a>
@@ -794,7 +794,7 @@ or <tt class="rst-docutils rst-literal">None</tt> when unavailable.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">mimeType</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L61">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L67">
 
       (source)
     </a>
@@ -821,7 +821,7 @@ or <tt class="rst-docutils rst-literal">None</tt> when unavailable.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L57">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L63">
 
       (source)
     </a>
@@ -848,7 +848,7 @@ or <tt class="rst-docutils rst-literal">None</tt> when unavailable.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">size</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L64">
 
       (source)
     </a>
@@ -875,7 +875,7 @@ or <tt class="rst-docutils rst-literal">None</tt> when unavailable.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">url</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L65">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L71">
 
       (source)
     </a>
@@ -903,7 +903,7 @@ expose URLs.</p></div>
   <div class="functionHeader">
 
     <span class="py-defname">visibility</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/storage/entities/file_info.py#L60">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/storage/entities/file_info.py#L66">
 
       (source)
     </a>
@@ -929,7 +929,7 @@ expose URLs.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

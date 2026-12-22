@@ -117,11 +117,12 @@ class _Consumer:
         Parameters
         ----------
         manager : IMcpManager
-            Value supplied for ``manager``.
+            MCP manager injected into the integration fixture.
 
         Returns
         -------
         None
+            Initialize ``manager`` on the instance.
         """
         self.manager = manager
 
@@ -134,14 +135,14 @@ def _application(root: Path, ai: str | None = None):
     Parameters
     ----------
     root : Path
-        Value supplied for ``root``.
+        Base directory for the isolated application.
     ai : str | None
-        Value supplied for ``ai``.
+        Optional AI route file registered at startup.
 
     Returns
     -------
-    object
-        Return the result produced by ``_application``.
+    tuple[Application, McpProvider]
+        The isolated application and its registered MCP provider.
     """
     token = set_current_scope(None)
     try:
@@ -169,12 +170,12 @@ def _facades(app):
     Parameters
     ----------
     app : object
-        Value supplied for ``app``.
+        Application shared by the routing and MCP facades.
 
     Returns
     -------
-    object
-        Return the result produced by ``_facades``.
+    ExitStack
+        A context stack that restores both facade bindings and the previous scope.
     """
     stack = ExitStack()
     stack.callback(reset_scope, set_current_scope(None))
@@ -261,6 +262,7 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
+            Fail unless the operation raises ``KeyError``.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -292,6 +294,7 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
+            No return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -374,6 +377,7 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -399,6 +403,7 @@ print("MCP runtime annotations resolved")
         Returns
         -------
         None
+            Fail unless the operation raises ``StopAsyncIteration``.
         """
         with tempfile.TemporaryDirectory() as directory:
             app, provider = _application(Path(directory))
@@ -432,6 +437,7 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``FileExistsError``.
         """
         self.assertIn(McpProvider, get_core_providers_mapping())
         self.assertEqual(
@@ -458,6 +464,7 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         binary = BytesIO()
         output = TextIOWrapper(binary, encoding="utf-8")
@@ -483,6 +490,7 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         output = StringIO()
         with redirect_stdout(output), protocol_stdio(["reactor", "mcp:list"]):
@@ -557,6 +565,7 @@ class TestMcpCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         bootstrap = root / "bootstrap"

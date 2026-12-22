@@ -26,7 +26,13 @@ _TTL = 300
 
 
 def _local(request: Request) -> bool:
-    """Require both a local connection and a local host for diagnostic access.
+    """
+    Require both a local connection and a local host for diagnostic access.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
 
     Returns
     -------
@@ -43,7 +49,13 @@ def _local(request: Request) -> bool:
 
 
 def _session(request: Request) -> bytes:
-    """Use only a non-reversible session reference as the in-memory owner.
+    """
+    Use only a non-reversible session reference as the in-memory owner.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
 
     Returns
     -------
@@ -54,7 +66,13 @@ def _session(request: Request) -> bytes:
 
 
 def _kind(visit: Visit) -> str:
-    """Classify the request according to the DevTools protocol.
+    """
+    Classify the request according to the DevTools protocol.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
 
     Returns
     -------
@@ -75,7 +93,15 @@ def _kind(visit: Visit) -> str:
 
 
 def _correlation(request: Request, field: str) -> str | None:
-    """Keep bounded correlation identifiers independent from authorization.
+    """
+    Keep bounded correlation identifiers independent from authorization.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
+    field : str
+        DevTools correlation field to read from the request headers.
 
     Returns
     -------
@@ -104,7 +130,13 @@ class DevTools:
         """Expiry, session digest and sanitized metadata indexed by entry ID."""
 
     def begin(self, visit: Visit) -> None:
-        """Emit discovery markup only for eligible local page requests.
+        """
+        Emit discovery markup only for eligible local page requests.
+
+        Parameters
+        ----------
+        visit : Visit
+            Current page visit and its request state.
 
         Returns
         -------
@@ -137,7 +169,15 @@ class DevTools:
             self._entries.pop(key)
 
     def record(self, visit: Visit, response: Response) -> None:
-        """Record metadata only, omitting URL queries, payloads and credentials.
+        """
+        Record metadata only, omitting URL queries, payloads and credentials.
+
+        Parameters
+        ----------
+        visit : Visit
+            Current page visit and its request state.
+        response : Response
+            HTTP response produced for the current visit.
 
         Returns
         -------
@@ -194,7 +234,15 @@ class DevTools:
         self._entries[key] = (monotonic() + _TTL, _session(request), entry)
 
     def lookup(self, request: Request, key: str | None = None) -> Response:
-        """Require the original local session even when an ID is known.
+        """
+        Require the original local session even when an ID is known.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming HTTP request being processed.
+        key : str or None, optional
+            Entry identifier, or None to list recent summaries.
 
         Returns
         -------
@@ -220,7 +268,13 @@ class DevTools:
 
 
 def entries(request: Request) -> Response:
-    """Return diagnostic summaries for the calling developer.
+    """
+    Return diagnostic summaries for the calling developer.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
 
     Returns
     -------
@@ -231,7 +285,15 @@ def entries(request: Request) -> Response:
 
 
 def entry(request: Request, entry_id: str) -> Response:
-    """Return one diagnostic record for the calling developer.
+    """
+    Return one diagnostic record for the calling developer.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
+    entry_id : str
+        Identifier of the diagnostic record to retrieve.
 
     Returns
     -------

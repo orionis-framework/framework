@@ -96,6 +96,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         directory = self.enterContext(TemporaryDirectory())
         marker = "controlled-private-driver-payload"
@@ -134,9 +135,15 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                         callback : collections.abc.Callable[[object], object]
                             Original rollback operation captured for this driver.
 
+                        Returns
+                        -------
+                        None
+                            Raise ``SQLAlchemyError`` instead of returning a value.
+
                         Raises
                         ------
                         SQLAlchemyError
+                            After the driver completes its rollback.
                         """
                         callback(raw)
                         raise SQLAlchemyError(marker)
@@ -172,6 +179,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for requested, registered in (("Reporting", "Reporting"), ("SQLITE", "sqlite")):
             with self.subTest(requested=requested, registered=registered):
@@ -194,6 +202,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         configuration = {
             "default": "local",
@@ -221,10 +230,12 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                 name : str
                     Name used to identify the requested resource.
                 default : IConnection | None
+                    Fallback connection returned for a missing entry.
 
                 Returns
                 -------
                 IConnection | None
+                    The cached connection or fallback observed before synchronization.
                 """
                 nonlocal reads
                 value = super().get(name, default)
@@ -259,6 +270,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         configuration = {
             "default": "first",
@@ -288,6 +300,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                Record the result in ``visited``.
             """
             name = connection.getName()
             visited.append(name)
@@ -312,6 +325,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         body_error = ValueError("controlled transaction body failure")
         rollback_error = RuntimeError("controlled rollback failure")
@@ -320,9 +334,15 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         async def rollback() -> None:
             """Reject cleanup transferred out of the public transaction's owner.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                When rollback reports the configured cleanup failure.
             """
             self.assertIs(asyncio.current_task(), owner)
             raise rollback_error
@@ -349,6 +369,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         worker = ThreadedWorker()
         entered, release = Event(), Event()
@@ -359,6 +380,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             Returns
             -------
             str
+                The marker ``completed`` once the worker is released.
             """
             entered.set()
             if not release.wait(5):
@@ -387,6 +409,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         worker = ThreadedWorker()
         entered, release = Event(), Event()
@@ -399,6 +422,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             Returns
             -------
             object
+                The controlled resource once the acquisition barrier opens.
             """
             entered.set()
             if not release.wait(5):
@@ -430,6 +454,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         entered, release = Event(), Event()
 
@@ -439,6 +464,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             if not release.wait(5):
@@ -466,6 +492,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         body_error = ValueError("controlled materialization failure")
         close_error = RuntimeError("controlled cursor close failure")
@@ -491,6 +518,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         marker = "controlled-private-database-binding"
         failure = OperationalError(
@@ -522,6 +550,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         marker = "controlled-private-cleanup-binding"
         body_error = ValueError("controlled query processing failure")
@@ -567,6 +596,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TransactionException``.
         """
         for action in ("begin", "commit", "rollback"):
             with self.subTest(action=action):
@@ -606,6 +636,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``expected``.
         """
         app, runtime, handler = activate_runtime()
         self.addAsyncCleanup(runtime.shutdown)
@@ -667,6 +698,7 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         with self.subTest(function="_wait_for_completion"):
             self.assertIn("return", get_type_hints(_wait_for_completion))

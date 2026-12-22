@@ -24,11 +24,12 @@ class _RequestSnapshot:
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Request injected into the current invocation scope.
 
         Returns
         -------
         None
+            Initialize ``request`` on the instance.
         """
         self.request = request
 
@@ -45,11 +46,12 @@ class _AuthorizedResource(Resource):
         Parameters
         ----------
         snapshot : _RequestSnapshot
-            Value supplied for ``snapshot``.
+            Dependency holding the request captured during construction.
 
         Returns
         -------
         None
+            Initialize ``snapshot`` on the instance.
         """
         self.snapshot = snapshot
 
@@ -59,12 +61,12 @@ class _AuthorizedResource(Resource):
         Parameters
         ----------
         request : McpRequest
-            Value supplied for ``request``.
+            Request whose resource URI and identifier must match the scoped snapshot.
 
         Returns
         -------
         bool
-            Return the result produced by ``authorize``.
+            Whether both injection paths expose the same request and user identifier.
         """
         return (
             self.snapshot.request is request
@@ -77,8 +79,8 @@ class _AuthorizedResource(Resource):
 
         Returns
         -------
-        object
-            Return the result produced by ``handle``.
+        McpResponse
+            Text response produced by a direct resource read.
         """
         return McpResponse.text("allowed")
 
@@ -118,7 +120,7 @@ class _RawProgress(Tool[_ProgressInput]):
         Parameters
         ----------
         payload : _ProgressInput
-            Value supplied for ``payload``.
+            Selector for the malformed progress update to emit.
 
         Yields
         ------
@@ -165,6 +167,7 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
@@ -176,6 +179,7 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         stream = self.client.stream(
             "subscriptions/listen",
@@ -201,6 +205,7 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for variant in range(3):
             with self.subTest(variant=variant):
@@ -221,6 +226,7 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await self.client.request(
             "tools/call",
@@ -242,6 +248,7 @@ class TestAuditEdges(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = _Source()
         source.release.clear()

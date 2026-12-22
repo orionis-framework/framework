@@ -10,7 +10,7 @@ import msgspec
 
 
 class Annotations(msgspec.Struct, frozen=True, kw_only=True):
-    """Optional audience, priority and modification hints."""
+    """Describe audience, priority and modification hints."""
 
     audience: tuple[Literal["user", "assistant"], ...] | msgspec.UnsetType = (
         msgspec.UNSET
@@ -20,7 +20,7 @@ class Annotations(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Content(msgspec.Struct, frozen=True, kw_only=True):
-    """Common content metadata."""
+    """Describe metadata common to MCP content."""
 
     meta: dict[str, object] | msgspec.UnsetType = msgspec.field(
         name="_meta",
@@ -31,14 +31,14 @@ class Content(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class TextContent(Content, tag="text", kw_only=True, frozen=True):
-    """UTF-8 text content."""
+    """Represent UTF-8 text content."""
 
     text: str
     """Text content carried by this protocol value."""
 
 
 class ImageContent(Content, tag="image", kw_only=True, frozen=True):
-    """Base64-encoded image content."""
+    """Represent a base64-encoded image."""
 
     data: str
     """Decoded content carried by this message or request."""
@@ -47,7 +47,7 @@ class ImageContent(Content, tag="image", kw_only=True, frozen=True):
 
 
 class AudioContent(Content, tag="audio", kw_only=True, frozen=True):
-    """Base64-encoded audio content."""
+    """Represent base64-encoded audio."""
 
     data: str
     """Decoded content carried by this message or request."""
@@ -56,7 +56,7 @@ class AudioContent(Content, tag="audio", kw_only=True, frozen=True):
 
 
 class TextResourceContents(msgspec.Struct, frozen=True, kw_only=True):
-    """Text at an explicit resource URI."""
+    """Associate text with a resource URI."""
 
     uri: str
     """Resource URI identifying the requested or returned content."""
@@ -71,7 +71,7 @@ class TextResourceContents(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class BlobResourceContents(msgspec.Struct, frozen=True, kw_only=True):
-    """Binary resource encoded once as base64."""
+    """Represent a binary resource encoded once in base64."""
 
     uri: str
     """Resource URI identifying the requested or returned content."""
@@ -86,14 +86,14 @@ class BlobResourceContents(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class EmbeddedResource(Content, tag="resource", kw_only=True, frozen=True):
-    """A resource embedded in tool or prompt content."""
+    """Embed a resource in tool or prompt content."""
 
     resource: TextResourceContents | BlobResourceContents
     """Embedded resource contents included in the response."""
 
 
 class ResourceLink(Content, tag="resource_link", kw_only=True, frozen=True):
-    """A discoverable resource reference, without reading its bytes."""
+    """Describe a discoverable resource without reading its contents."""
 
     name: str
     """Name identifying this declaration within its containing registry."""
@@ -116,7 +116,7 @@ ResourceLink``.
 
 
 class PromptMessage(msgspec.Struct, frozen=True):
-    """One prompt message with a protocol-defined role."""
+    """Associate a prompt message with its protocol role."""
 
     role: Literal["user", "assistant"]
     """Role assigned to this message in the conversation."""

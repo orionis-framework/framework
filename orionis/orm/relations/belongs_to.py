@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC003
 # Resolve model and collection annotations through the lazy public package.
-"""Inverse relationship: the foreign key lives on the parent row."""
+"""Define an inverse relationship with the foreign key on the parent."""
 
 from collections.abc import Sequence
 import orionis.orm as _orm
@@ -11,7 +11,7 @@ from orionis.support.types.collection import Collection
 
 class BelongsToRelation[TRelated: _orm.Model](Relation[TRelated, TRelated | None]):
     """
-    Inverse relationship: the foreign key lives on the parent row.
+    Define an inverse relationship with the foreign key on the parent.
 
     Mirrors Eloquent's ``BelongsTo``: for instance ``Post belongsTo
     User``, where ``posts.user_id`` points back at ``users.id``. Unlike

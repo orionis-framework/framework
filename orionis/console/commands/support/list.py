@@ -6,6 +6,7 @@ from rich.console import Console
 from rich.panel import Panel
 from orionis.console.base.command import BaseCommand
 from orionis.console.core.contracts.reactor import IReactor
+from orionis.console.core.reactor import _command_labels
 
 # Show usage, an example, and the available command list heading.
 _USAGE_HEADER: str = (
@@ -48,7 +49,7 @@ class HelpCommand(BaseCommand):
         Parameters
         ----------
         reactor : orionis.console.core.contracts.reactor.IReactor
-            Reactor instance providing command metadata via ``info()`` method.
+            Reactor providing the visible command signatures and descriptions.
         console : orionis.console.Console
             Rich console instance for output.
 
@@ -57,18 +58,8 @@ class HelpCommand(BaseCommand):
         None
             This method outputs help information to the console and returns None.
         """
-        # Get the commands registered with the reactor.
-        commands = await reactor.info()
-
-        # Collect command labels and determine the width used to align them.
-        pairs: list[tuple[str, str]] = []
-        max_sig_len: int = 0
-        for cmd in commands:
-            sig: str = cmd["signature"]
-            desc: str = cmd["description"]
-            pairs.append((sig, desc))
-            sig_len = len(sig)
-            max_sig_len = max(max_sig_len, sig_len)
+        pairs = await _command_labels(reactor)
+        max_sig_len = max((len(sig) for sig, _ in pairs), default=0)
 
         # Format one aligned help row for each registered command.
         rows: list[str] = [

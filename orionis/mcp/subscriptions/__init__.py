@@ -1,1 +1,1 @@
-"""Bounded request-scoped notification delivery."""
+"""Limit notification delivery to the current request."""

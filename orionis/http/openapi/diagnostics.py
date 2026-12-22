@@ -25,7 +25,13 @@ class Diagnostics:
     """Collect errors, uncertainties and information for one build."""
 
     def __init__(self, *, strict: bool) -> None:
-        """Select the severity of unresolved facts.
+        """
+        Select the severity of unresolved facts.
+
+        Parameters
+        ----------
+        strict : bool
+            Whether to treat uncertain findings as errors instead of warnings.
 
         Returns
         -------
@@ -45,7 +51,19 @@ class Diagnostics:
         *,
         severity: str = "error",
     ) -> None:
-        """Record a finding without interpolating input data or exceptions.
+        """
+        Record a finding without interpolating input data or exceptions.
+
+        Parameters
+        ----------
+        route : CompiledRoute or None
+            Affected route, or None for a document-wide finding.
+        code : str
+            Stable identifier for the diagnostic.
+        message : str
+            Explanation recorded in the private build report.
+        severity : str, optional
+            Reporting level before applying strict mode.
 
         Returns
         -------

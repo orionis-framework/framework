@@ -35,13 +35,16 @@ _HASH_PATTERN = re.compile(
 
 
 class BcryptHasher(IHasher):
-    """Hash passwords with bcrypt.
+    """
+    Hash passwords with bcrypt.
 
     Kept for interoperability with existing applications that already
     store bcrypt hashes.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     A short lock protects parameter snapshots and cache publication. Backend
     construction and hashing run outside the lock. An operation already using
     the previous cost can finish after a setter, but cannot restore that cost

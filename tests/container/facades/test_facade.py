@@ -25,6 +25,7 @@ class _DummyService:
         Returns
         -------
         str
+            The greeting ``hello`` from the dummy service.
         """
         return "hello"
 
@@ -39,6 +40,7 @@ class _ConcreteFacade(Facade):
         Returns
         -------
         str
+            The accessor key used to request the dummy service.
         """
         return _ACCESSOR
 
@@ -69,6 +71,7 @@ class _BootedApp:
         Parameters
         ----------
         _key : object
+            Service key supplied to the resolver.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -77,6 +80,7 @@ class _BootedApp:
         Returns
         -------
         _DummyService
+            A new dummy service independent of the requested key.
         """
         return _DummyService()
 
@@ -100,6 +104,7 @@ class _CapturingApp:
         Parameters
         ----------
         key : object
+            Service key supplied to the resolver.
         *args : object
             Arguments passed to the wrapped callable.
         **kwargs : object
@@ -108,6 +113,7 @@ class _CapturingApp:
         Returns
         -------
         _DummyService
+            A fresh dummy service after capturing the forwarded arguments.
         """
         _CapturingApp.captured_key = key
         _CapturingApp.captured_args = args
@@ -130,6 +136,7 @@ class _FacadeStateTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         self.enterContext(

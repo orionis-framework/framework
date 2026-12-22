@@ -17,8 +17,10 @@ class PolicyRegistry:
     request that needed it. The lookup cache holds resource classes weakly;
     only explicit registrations retain their resource and policy classes.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     Registration happens during application boot. The lookup cache is a
     pure function of the registry, so a concurrent first lookup may
     compute the same value twice without any observable difference.

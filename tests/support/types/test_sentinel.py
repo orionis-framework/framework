@@ -198,10 +198,12 @@ class TestMissingSentinel(TestCase):
             Parameters
             ----------
             value : object
+                Argument compared by identity with the missing sentinel.
 
             Returns
             -------
             object
+                True only when the argument is the missing-value sentinel itself.
             """
             return value is MISSING
 
@@ -226,10 +228,12 @@ class TestMissingSentinel(TestCase):
             Parameters
             ----------
             value : object
+                Argument compared by identity with the missing sentinel.
 
             Returns
             -------
             object
+                True only when the argument is the missing-value sentinel itself.
             """
             return value is MISSING
 

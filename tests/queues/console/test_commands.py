@@ -52,6 +52,7 @@ class _RecordedOutput:
         Returns
         -------
         None
+            Record the result in ``self.messages``.
         """
         self.messages.append(("info", message, timestamp))
 
@@ -68,6 +69,7 @@ class _RecordedOutput:
         Returns
         -------
         None
+            Record the result in ``self.messages``.
         """
         self.messages.append(("success", message, timestamp))
 
@@ -84,6 +86,7 @@ class _RecordedOutput:
         Returns
         -------
         None
+            Record the result in ``self.messages``.
         """
         self.messages.append(("error", message, timestamp))
 
@@ -373,6 +376,7 @@ class _Application:
         Returns
         -------
         None
+            Initialize ``basePath`` on the instance.
         """
         self.basePath = Path(directory)
         self.path("app_console_commands").mkdir(parents=True)

@@ -20,6 +20,7 @@ class _CounterTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         clock = SimpleNamespace(perf_counter=partial(next, count(0.0, 0.25)))
         self.enterContext(patch("orionis.support.performance.counter.time", clock))
@@ -112,6 +113,7 @@ class TestPerformanceCounterSync(_CounterTestCase):
         Returns
         -------
         None
+            No return value.
         """
         with patch("orionis.support.performance.counter.time", time):
             counter = PerformanceCounter().start().stop()
@@ -398,6 +400,7 @@ class TestPerformanceCounterSync(_CounterTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         counter = PerformanceCounter()
         original = ValueError("counter body")
@@ -700,6 +703,7 @@ class TestPerformanceCounterAsync(_CounterTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         counter = PerformanceCounter()
         original = ValueError("counter body")

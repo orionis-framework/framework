@@ -41,8 +41,11 @@ class _StubApp:
         Parameters
         ----------
         abstract : object
+            Logger contract exposed by the binding.
         concrete : object
+            Implementation registered as a singleton.
         alias : str | None
+            Optional name for resolving the logger.
 
         Returns
         -------

@@ -42,6 +42,7 @@ class TestMailManager(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -218,11 +219,14 @@ class TestMailManager(TestCase):
             Parameters
             ----------
             _app : object
+                Application supplied to the invalid transport factory.
             _config : object
+                Transport configuration supplied by the mail manager.
 
             Returns
             -------
             None
+                No return value.
             """
             return
 
@@ -328,10 +332,12 @@ class TestMailManager(TestCase):
         Parameters
         ----------
         path : Path
+            Path to the stored message whose sender is inspected.
 
         Returns
         -------
         str
+            The parsed sender header from the stored MIME message.
         """
         parsed = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
         return str(parsed["From"])

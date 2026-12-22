@@ -27,19 +27,19 @@ class _Listener:
         Parameters
         ----------
         server : type
-            Value supplied for ``server``.
+            Server declaration that scopes this subscription or notification.
         filters : orionis.mcp.protocol.requests.SubscriptionFilter
-            Value supplied for ``filters``.
+            Notification kinds and resource URIs requested by the client.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The listener starts with an empty notification queue.
         """
         self.server = server
-        """Value supplied for ``server``."""
+        """Server declaration that scopes this subscription or notification."""
         self.filters = filters
-        """Value supplied for ``filters``."""
+        """Notification kinds and resource URIs requested by the client."""
         self.pending: OrderedDict[Change, None] = OrderedDict()
         """Work that has been admitted and is awaiting completion."""
         self.ready = asyncio.Event()
@@ -54,9 +54,9 @@ class _Listener:
         Parameters
         ----------
         method : str
-            Value supplied for ``method``.
+            MCP notification method to match against subscription filters.
         uri : str | None
-            Value supplied for ``uri``.
+            Updated resource URI, or None for a catalog change.
 
         Returns
         -------
@@ -89,14 +89,14 @@ class InMemoryMcpEventBus(IMcpEventBus):
         Parameters
         ----------
         buffer_size : int
-            Value supplied for ``buffer_size``.
+            Maximum number of distinct pending changes per listener.
         max_listeners : int
-            Value supplied for ``max_listeners``.
+            Maximum number of simultaneous subscriptions.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The bus starts with bounded queues and no active listeners.
         """
         if type(buffer_size) is not int or type(max_listeners) is not int:
             error = "Subscription limits must be integers"
@@ -105,9 +105,9 @@ class InMemoryMcpEventBus(IMcpEventBus):
             error = "Subscription limits must be positive"
             raise ValueError(error)
         self._size = buffer_size
-        """Value supplied for ``buffer_size``."""
+        """Maximum number of distinct pending changes per listener."""
         self._max_listeners = max_listeners
-        """Value supplied for ``max_listeners``."""
+        """Maximum number of simultaneous subscriptions."""
         self._listeners: set[_Listener] = set()
         """Listeners produced by ``set``."""
         self._closed = False
@@ -136,9 +136,9 @@ class InMemoryMcpEventBus(IMcpEventBus):
         Parameters
         ----------
         server : type
-            Value supplied for ``server``.
+            Server declaration that scopes this subscription or notification.
         filters : orionis.mcp.protocol.requests.SubscriptionFilter
-            Value supplied for ``filters``.
+            Notification kinds and resource URIs requested by the client.
 
         Returns
         -------
@@ -162,16 +162,16 @@ class InMemoryMcpEventBus(IMcpEventBus):
         Parameters
         ----------
         server : type
-            Value supplied for ``server``.
+            Server declaration whose listeners receive the notification.
         method : str
-            Value supplied for ``method``.
+            MCP notification method to match against subscription filters.
         uri : str | None
-            Value supplied for ``uri``.
+            Updated resource URI, or None for a catalog change.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Only matching listeners are eligible for the notification.
         """
         change = (method, uri)
         for listener in self._listeners:
@@ -197,12 +197,12 @@ class InMemoryMcpEventBus(IMcpEventBus):
         Parameters
         ----------
         listener : orionis.mcp.subscriptions.event_bus._Listener
-            Value supplied for ``listener``.
+            Subscription whose queue and registration must be released.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The listener leaves the registry and its waiting reader wakes.
         """
         self._listeners.discard(listener)
         listener.pending.clear()
@@ -216,7 +216,7 @@ class InMemoryMcpEventBus(IMcpEventBus):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The bus stops admitting subscriptions and wakes active readers.
         """
         self._closed = True
         for listener in self._listeners:
@@ -226,7 +226,7 @@ class InMemoryMcpEventBus(IMcpEventBus):
 
 
 class _Subscription(AsyncClosable):
-    """An explicitly closable iterator, including before first iteration."""
+    """Allow explicit closure before the first iteration."""
 
     __slots__ = ("_bus", "_listener")
     """Declare the instance attribute slots reserved by this class."""
@@ -238,19 +238,19 @@ class _Subscription(AsyncClosable):
         Parameters
         ----------
         bus : orionis.mcp.subscriptions.event_bus.InMemoryMcpEventBus
-            Value supplied for ``bus``.
+            Event bus responsible for releasing the registration.
         listener : orionis.mcp.subscriptions.event_bus._Listener
-            Value supplied for ``listener``.
+            Listener registration owned by the subscription iterator.
 
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The iterator owns the registration until it closes.
         """
         self._bus = bus
-        """Value supplied for ``bus``."""
+        """Event bus responsible for releasing the registration."""
         self._listener = listener
-        """Value supplied for ``listener``."""
+        """Listener registration owned by the subscription iterator."""
 
     def __aiter__(self) -> AsyncIterator[Change]:
         """
@@ -292,6 +292,6 @@ class _Subscription(AsyncClosable):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            The iterator releases its listener registration.
         """
         self._bus.remove(self._listener)

@@ -161,11 +161,6 @@ class IContainer(ABC):
         """
         Begin a new scope context manager for scoped services.
 
-        Parameters
-        ----------
-        self : orionis.container.container.Container
-            The container instance.
-
         Returns
         -------
         orionis.container.context.manager.ScopeManager
@@ -176,11 +171,6 @@ class IContainer(ABC):
     def getCurrentScope(self) -> ScopeManager | None:
         """
         Get the current active scope context for scoped services.
-
-        Parameters
-        ----------
-        self : orionis.container.container.Container
-            The container instance.
 
         Returns
         -------

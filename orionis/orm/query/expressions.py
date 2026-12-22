@@ -31,7 +31,7 @@ SUPPORTED_OPERATORS: frozenset[str] = frozenset(
 
 
 class WhereType(StrEnum):
-    """Kinds of where clauses supported by the query language."""
+    """List the supported WHERE clause types."""
 
     BASIC = "basic"
     """Basic identifier: ``basic``."""
@@ -88,7 +88,7 @@ COLUMNLESS_WHERE_TYPES: frozenset[WhereType] = frozenset(
 
 
 class LockMode(StrEnum):
-    """Row locking modes supported by select plans."""
+    """Describe row locking modes for select plans."""
 
     UPDATE = "update"
     """Update identifier: ``update``."""
@@ -138,7 +138,7 @@ class JoinType(StrEnum):
 @dataclass(slots=True, frozen=True)
 class RawExpression:
     """
-    Developer-authored SQL fragment with its bound parameters.
+    Pair a developer-supplied SQL fragment with its bound parameters.
 
     The fragment itself is never built from user input by the builder;
     every value must travel through ``bindings`` so the driver escapes
@@ -163,7 +163,7 @@ class RawExpression:
 @dataclass(slots=True, frozen=True)
 class SubQueryColumn:
     """
-    Scalar subquery projected as a single aliased column.
+    Project a scalar subquery as a single aliased column.
 
     Attributes
     ----------
@@ -180,7 +180,7 @@ class SubQueryColumn:
 @dataclass(slots=True)
 class WhereClause:
     """
-    Single filtering condition inside a query plan.
+    Describe a filter in a query plan.
 
     Attributes
     ----------
@@ -212,7 +212,7 @@ class WhereClause:
 @dataclass(slots=True)
 class OrderClause:
     """
-    Single ordering rule inside a query plan.
+    Describe an ordering rule in a query plan.
 
     Attributes
     ----------
@@ -246,7 +246,7 @@ class AggregateClause:
 @dataclass(slots=True)
 class JoinCondition:
     """
-    Single ON condition comparing two column references.
+    Compare two column references in a JOIN condition.
 
     Both sides may be qualified as ``"table.column"`` to disambiguate
     across the tables participating in the query; an unqualified side
@@ -274,7 +274,7 @@ class JoinCondition:
 @dataclass(slots=True)
 class JoinExpression:
     """
-    Single JOIN source attached to a select plan.
+    Describe a JOIN source in a select plan.
 
     Attributes
     ----------
@@ -317,7 +317,7 @@ class UnionClause:
 @dataclass(slots=True)
 class SelectPlan:
     """
-    Complete, engine-agnostic description of a SELECT query.
+    Describe a SELECT query independently of the database engine.
 
     Attributes
     ----------
@@ -402,7 +402,7 @@ class SelectPlan:
 @dataclass(slots=True)
 class InsertPlan:
     """
-    Engine-agnostic description of an INSERT statement.
+    Describe an INSERT statement independently of the database engine.
 
     Attributes
     ----------
@@ -419,7 +419,7 @@ class InsertPlan:
 @dataclass(slots=True)
 class UpdatePlan:
     """
-    Engine-agnostic description of an UPDATE statement.
+    Describe an UPDATE statement independently of the database engine.
 
     Attributes
     ----------
@@ -439,7 +439,7 @@ class UpdatePlan:
 @dataclass(slots=True)
 class DeletePlan:
     """
-    Engine-agnostic description of a DELETE statement.
+    Describe a DELETE statement independently of the database engine.
 
     Attributes
     ----------

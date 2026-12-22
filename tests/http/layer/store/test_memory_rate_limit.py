@@ -21,6 +21,7 @@ class _Clock:
         Parameters
         ----------
         now : float
+            Initial time used for rate-limit windows.
 
         Returns
         -------

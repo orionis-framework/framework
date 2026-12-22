@@ -1,4 +1,4 @@
-"""Refers to the return type of the ``MATCH`` operator."""
+"""Represent the result type of the ``MATCH`` operator."""
 
 from __future__ import annotations
 from typing import Any
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class MatchType[TValue = Any](ColumnDefinition[TValue]):
-    """Refers to the return type of the ``MATCH`` operator."""
+    """Represent the result type of the ``MATCH`` operator."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

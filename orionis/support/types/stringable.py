@@ -1723,11 +1723,6 @@ class Stringable(str):
         """
         Remove all non-numeric characters from the string.
 
-        Parameters
-        ----------
-        self : orionis.support.types.Stringable
-            The current string instance.
-
         Returns
         -------
         orionis.support.types.Stringable
@@ -2054,11 +2049,6 @@ class Stringable(str):
     def ucsplit(self: Self) -> list[str]:
         """
         Split the string by uppercase characters.
-
-        Parameters
-        ----------
-        self : orionis.support.types.Stringable
-            The current string instance.
 
         Returns
         -------

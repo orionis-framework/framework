@@ -13,10 +13,12 @@ def _make_resolver(at_time: time | None = None) -> DailySuffixResolver:
     Parameters
     ----------
     at_time : time | None
+        Local time of day at which rotation should occur.
 
     Returns
     -------
     DailySuffixResolver
+        A UTC resolver for the configured daily rotation time.
     """
     resolver = DailySuffixResolver(at_time=at_time)
     resolver.tz = UTC

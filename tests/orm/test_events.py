@@ -24,10 +24,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested while resolving the model connection.
 
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",
@@ -65,10 +67,12 @@ class Account(Model):
         Parameters
         ----------
         value : object
+            Stored attribute value ignored in favor of the account name fields.
 
         Returns
         -------
         str
+            The stored first and last names joined by a space.
         """
         first = self._attributes.get("first_name")
         last = self._attributes.get("last_name")
@@ -80,10 +84,12 @@ class Account(Model):
         Parameters
         ----------
         value : object
+            Role value read from the model attributes.
 
         Returns
         -------
         str
+            The uppercase role or an empty string when the value is None.
         """
         return str(value).upper() if value is not None else ""
 
@@ -93,10 +99,12 @@ class Account(Model):
         Parameters
         ----------
         value : object
+            Plain value passed to the custom attribute mutator.
 
         Returns
         -------
         str
+            The reversed text assigned to the model's secret attribute.
         """
         return str(value)[::-1]
 
@@ -107,10 +115,12 @@ class Account(Model):
         Parameters
         ----------
         query : object
+            Query builder receiving the active-account filter.
 
         Returns
         -------
         object
+            The query restricted to active accounts.
         """
         return query.where("active", True)
 
@@ -121,11 +131,14 @@ class Account(Model):
         Parameters
         ----------
         query : object
+            Query builder receiving the role constraint.
         role : str
+            Role name required by the scope.
 
         Returns
         -------
         object
+            The query restricted to accounts with the specified role.
         """
         return query.where("role", role)
 
@@ -306,6 +319,7 @@ class TestModelEvents(_ModelFeatureTestCase):
             Parameters
             ----------
             model : Account
+                Account supplied by the model event.
 
             Returns
             -------
@@ -355,6 +369,7 @@ class TestModelEvents(_ModelFeatureTestCase):
                 Parameters
                 ----------
                 _model : Account
+                    Account awaiting insertion.
 
                 Returns
                 -------
@@ -369,6 +384,7 @@ class TestModelEvents(_ModelFeatureTestCase):
                 Parameters
                 ----------
                 _model : Account
+                    Account supplied after insertion.
 
                 Returns
                 -------
@@ -485,6 +501,7 @@ class TestModelEventInheritance(TestCase):
             Parameters
             ----------
             record : Model
+                Saved model whose class receives the additional listener.
 
             Returns
             -------

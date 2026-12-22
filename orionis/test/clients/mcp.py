@@ -31,7 +31,7 @@ class RpcError(TypedDict):
 
 
 class RpcSuccess(TypedDict):
-    """Successful JSON-RPC response."""
+    """Represent a successful JSON-RPC response."""
 
     jsonrpc: Literal["2.0"]
     """JSON-RPC wire protocol version."""
@@ -42,7 +42,7 @@ class RpcSuccess(TypedDict):
 
 
 class RpcFailure(TypedDict):
-    """JSON-RPC error response, optionally identifying its request."""
+    """Describe a JSON-RPC error with an optional request identifier."""
 
     jsonrpc: Literal["2.0"]
     """JSON-RPC wire protocol version."""
@@ -53,7 +53,7 @@ class RpcFailure(TypedDict):
 
 
 class RpcNotification(TypedDict):
-    """Out-of-band message emitted before the final response."""
+    """Represent a message emitted before the final response."""
 
     jsonrpc: Literal["2.0"]
     """JSON-RPC wire protocol version."""
@@ -64,12 +64,12 @@ class RpcNotification(TypedDict):
 
 
 class EmptyResponse(TypedDict):
-    """No final response arrived on the stream."""
+    """Report a stream that ended without a final response."""
 
 
 @dataclass(frozen=True, slots=True)
 class McpTestResponse:
-    """Decoded result and notifications from a complete wire round trip."""
+    """Collect the decoded result and notifications from a complete exchange."""
 
     message: RpcSuccess | RpcFailure | EmptyResponse
     """Final decoded JSON-RPC response, or an empty mapping when none arrived."""

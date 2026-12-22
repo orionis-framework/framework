@@ -58,6 +58,11 @@ def _make_case(*, module: str | None = None) -> CoreTestCase:
 def _raise_failure() -> None:
     """Raise an assertion error from a known source line.
 
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
+
     Raises
     ------
     AssertionError
@@ -70,6 +75,11 @@ def _raise_failure() -> None:
 
 def _raise_error() -> None:
     """Raise a runtime error from a known source line.
+
+    Returns
+    -------
+    None
+        Raise ``RuntimeError`` instead of returning a value.
 
     Raises
     ------
@@ -206,6 +216,7 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         ancestors = [base.__name__ for base in TestResultProcessor.__mro__]
         self.assertIn("TestResult", ancestors)
@@ -219,6 +230,7 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(self._makeProcessor().getTestResults(), [])
 
@@ -231,6 +243,7 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         self.assertIs(processor.getTestResults(), processor.getTestResults())
@@ -244,6 +257,8 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
         Returns
         -------
         None
+            Check the value of ``processor._TestResultProcessor__print_verbosity``
+            against the expected result.
         """
         for verbosity in (0, 1, 2):
             processor = TestResultProcessor(verbosity=verbosity)
@@ -261,6 +276,7 @@ class TestTestResultProcessorDefinition(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         quiet = self._makeProcessor(verbosity=0)
         verbose = TestResultProcessor(verbosity=2)
@@ -279,6 +295,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         result = self._addSuccess(processor)
@@ -294,6 +311,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertEqual(result.class_name, "_ProbeCase")
@@ -310,6 +328,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertIsNone(result.error_message)
@@ -326,6 +345,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addSuccess(self._makeProcessor())
         self.assertGreaterEqual(result.execution_time, 0.0)
@@ -339,6 +359,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         result = self._addOutcome(processor, errored=False)
@@ -354,6 +375,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addOutcome(self._makeProcessor(), errored=False)
         self.assertEqual(result.error_message, "probe failure")
@@ -369,6 +391,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addOutcome(self._makeProcessor(), errored=False)
         self.assertIsNotNone(result.line_no)
@@ -380,6 +403,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -405,6 +429,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         result = self._addOutcome(processor, errored=True)
@@ -421,6 +446,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -438,6 +464,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            Check the value of ``statuses`` against the expected result.
         """
         processor = self._makeProcessor()
         self._addSuccess(processor)
@@ -458,6 +485,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -481,6 +509,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addOutcome(
             self._makeProcessor(),
@@ -500,6 +529,7 @@ class TestTestResultProcessorOutcomes(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         processor = self._makeProcessor()
         case = _make_case()
@@ -523,6 +553,7 @@ class TestTestResultProcessorDefaultRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._addSuccess(self._makeProcessor())
         self.assertEqual(self._output(), "")
@@ -540,6 +571,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._addSuccess(self._makeProcessor(verbosity=0))
         self.assertEqual(self._output(), "")
@@ -552,6 +584,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addSuccess(self._makeProcessor(verbosity=1))
         output = self._output()
@@ -568,6 +601,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._addSuccess(self._makeProcessor(width=40, verbosity=1))
         output = self._output()
@@ -582,6 +616,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._addSuccess(self._makeProcessor(verbosity=2))
         output = self._output()
@@ -599,6 +634,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._addOutcome(self._makeProcessor(verbosity=2), errored=False)
         output = self._output()
@@ -616,6 +652,7 @@ class TestTestResultProcessorRendering(_ProcessorTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._addOutcome(self._makeProcessor(verbosity=2), errored=True)
         output = self._output()

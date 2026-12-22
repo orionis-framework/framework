@@ -25,6 +25,7 @@ def _view_handler() -> None:
     Returns
     -------
     None
+        No return value.
     """
 
 
@@ -37,6 +38,7 @@ class _InvokableController:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -49,6 +51,7 @@ class _RegularController:
         Returns
         -------
         None
+            No return value.
         """
 
     def index(self) -> None:
@@ -57,6 +60,7 @@ class _RegularController:
         Returns
         -------
         None
+            No return value.
         """
 
 
@@ -73,7 +77,9 @@ class _MW1(BaseMiddleware):
         Parameters
         ----------
         _request : Request
+            Request passed through the middleware.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation for the next middleware or route handler.
 
         Returns
         -------
@@ -96,7 +102,9 @@ class _MW2(BaseMiddleware):
         Parameters
         ----------
         _request : Request
+            Request passed through the middleware.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation for the next middleware or route handler.
 
         Returns
         -------

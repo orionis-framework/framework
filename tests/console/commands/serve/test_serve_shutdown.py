@@ -61,6 +61,7 @@ def interrupt_server(pid: int) -> None:
     Returns
     -------
     None
+        No return value.
     """
     if os.name == "nt":
         subprocess.run(
@@ -217,6 +218,7 @@ class TestServeShutdown(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory(prefix="orionis shutdown ") as temporary:
             base = Path(temporary)

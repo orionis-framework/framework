@@ -13,7 +13,7 @@ from the repository root first. From `tests/inertia/browser` run
 ```sh
 npm ci
 npm run clients
-npx playwright install --with-deps --only-shell chromium firefox webkit
+npx playwright install --with-deps chromium firefox webkit
 npm run check
 npm run build
 npm run build:ssr
@@ -23,7 +23,8 @@ npm run test:ssr
 npm run test:dev
 ```
 
-On Windows omit `--with-deps`. Leave loopback ports 18745 (Orionis),
+On Windows omit `--with-deps`. Add `--only-shell` if you plan to skip the
+DevTools extension check. Leave loopback ports 18745 (Orionis),
 5173 (Vite) and 13714 (private renderer) free. Modes run sequentially and
 do not reuse listeners. The client build is required before the production
 browser tests and the SSR bundle before the renderer and hydration tests.
@@ -44,7 +45,10 @@ node run.mjs dev --project="*-dev-webkit"
 
 Both SSR modes start the selected adapter through `npm run ssr`. Node
 preloads `ssr-production.mjs` before importing the Vite bundle so external
-dependencies see `NODE_ENV=production`. Vite development mode runs separately.
+dependencies see `NODE_ENV=production`. The SSR application checks the
+renderer through the Orionis HTTP client at startup. This initializes the
+transport before the first timed render and fails startup if the renderer
+is unavailable. Vite development mode runs separately.
 The Node 24 renderer uses V8's `--optimize-for-size` option to favor lower
 memory use. To compare with V8 defaults under a separate supervisor,
 run `node --import ../ssr-production.mjs storage/inertia/ssr/server.mjs`
@@ -75,6 +79,27 @@ videos and screenshots because a trace could contain one-time redirects,
 headers or session data. Keep logs containing private values out of CI.
 
 ## Additional browser checks
+
+The framework's `.github/workflows/test.yml` runs the browser suite for
+each adapter on Linux and Windows. The Linux web integration job checks
+Swagger UI, Live and the DevTools extension separately.
+
+To reproduce the Vue job, set `ADAPTER` to `vue` in your shell and run the
+following commands from this directory. Replace `vue` with `react` or
+`svelte` in the variable and commands to test another adapter.
+
+```sh
+npm ci
+npx playwright install --with-deps --only-shell chromium firefox webkit
+npm --prefix vue ci
+npm --prefix vue run check
+npm --prefix vue run build
+npm --prefix vue run build:ssr
+npm run test:renderer
+npm test
+npm run test:ssr
+npm run test:dev
+```
 
 For the [distributed Live test](specs/live.spec.mjs), start an isolated,
 empty Redis server on loopback and set `LIVE_REDIS_PORT` to its port.

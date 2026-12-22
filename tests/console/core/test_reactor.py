@@ -138,6 +138,7 @@ class TestReactor(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         (
             self.reactor,

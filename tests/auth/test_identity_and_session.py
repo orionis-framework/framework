@@ -47,6 +47,7 @@ class _StubApp:
         Parameters
         ----------
         config : dict[str, Any]
+            Nested settings exposed by the application double.
 
         Returns
         -------
@@ -61,10 +62,12 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
+            Dotted setting path or None for the complete configuration.
 
         Returns
         -------
         Any
+            The configuration tree, the requested value, or None for a missing key.
         """
         if key is None:
             return self._config
@@ -89,6 +92,7 @@ def build_app(**auth: object) -> _StubApp:
     Returns
     -------
     _StubApp
+        An application configured for account authentication against SQLite.
     """
     identity = {
         "model": f"{__name__}.Account",
@@ -126,6 +130,7 @@ def accounts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        The accounts schema with an auto-incrementing primary key.
     """
     columns = {
         "id": BigInteger().primary().autoIncrement(),
@@ -144,10 +149,12 @@ def fake_request(session: Session | None) -> SimpleNamespace:
     Parameters
     ----------
     session : Session | None
+        Session attached to the request state.
 
     Returns
     -------
     SimpleNamespace
+        A request whose state carries the session when one was supplied.
     """
     state = SimpleNamespace()
     if session is not None:
@@ -177,12 +184,14 @@ class _RecordingHasher:
         Parameters
         ----------
         value : str
+            Plain text passed to the hashing service.
         **_ : object
             Arguments forwarded to the wrapped callable.
 
         Returns
         -------
         str
+            The input prefixed with ``hashed:`` to simulate a password digest.
         """
         self.hashed.append(value)
         return f"hashed:{value}"
@@ -193,11 +202,14 @@ class _RecordingHasher:
         Parameters
         ----------
         value : str
+            Plain text supplied for verification.
         hashed : str
+            Stored marker used for the comparison.
 
         Returns
         -------
         bool
+            True when the hash matches the marker for the supplied value.
         """
         self.checked.append((value, hashed))
         return hashed == f"hashed:{value}"
@@ -225,11 +237,14 @@ class _ThreadRecordingArgon2(Argon2Hasher):
         Parameters
         ----------
         value : str
+            Plain text supplied for verification.
         hashed : str
+            Stored marker used for the comparison.
 
         Returns
         -------
         bool
+            The verification result from the parent hasher on the recorded thread.
         """
         self.thread_ids.append(threading.get_ident())
         return super()._check(value, hashed)
@@ -246,7 +261,14 @@ class _InputRejectingHasher(_RecordingHasher):
         Parameters
         ----------
         value : str
+            Submitted password.
         hashed : str
+            Stored hash for the simulated comparison.
+
+        Returns
+        -------
+        bool
+            Verification result, unavailable when the backend rejects its input.
 
         Raises
         ------

@@ -33,14 +33,14 @@ class IProgressBar(ABC):
         increment : int, optional
             Value by which to increase the progress. Default is 1.
 
-        Notes
-        -----
-        Progress will not exceed the total value.
-
         Returns
         -------
         None
             This method does not return a value.
+
+        Notes
+        -----
+        Progress will not exceed the total value.
         """
 
     @abstractmethod

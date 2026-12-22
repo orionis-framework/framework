@@ -137,10 +137,12 @@ class _RecordingEngine:
         Parameters
         ----------
         content : str
+            Rendered markup returned by the view engine.
 
         Returns
         -------
         None
+            Initialize ``content`` and ``calls`` on the instance.
         """
         self.content = content
         self.calls: list[tuple[str, dict[str, object]]] = []
@@ -151,11 +153,14 @@ class _RecordingEngine:
         Parameters
         ----------
         template : str
+            Template requested by the response service.
         context : dict[str, object]
+            Variables supplied to the template renderer.
 
         Returns
         -------
         str
+            The configured template content after recording the render call.
         """
         self.calls.append((template, context))
         return self.content
@@ -170,10 +175,12 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         content : bytes
+            UTF-8 page bytes passed to the HTML parser.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         super().__init__(convert_charrefs=True)
         self.tags: list[str] = []
@@ -196,11 +203,14 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         tag : str
+            Opening tag name.
         attrs : list[tuple[str, str | None]]
+            HTML attributes used to identify the current element.
 
         Returns
         -------
         None
+            Record the result in ``self.tags``.
         """
         self.tags.append(tag)
         classes = (dict(attrs).get("class") or "").split()
@@ -217,10 +227,12 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         tag : str
+            Closing tag that ends the current parsing context.
 
         Returns
         -------
         None
+            No return value.
         """
         if tag in {"div", "p"}:
             self._in_description = False
@@ -235,10 +247,12 @@ class _ErrorPage(HTMLParser):
         Parameters
         ----------
         data : str
+            Text fragment emitted by the HTML parser.
 
         Returns
         -------
         None
+            Record the result in ``self.description``.
         """
         if self._in_description:
             self.description.append(data)
@@ -482,7 +496,13 @@ class TestDefaultResponseCache(TestCase):
             self.assertEqual(result.getHeader("cache-control"), ["custom"])
 
     async def testApplicationFaviconFormatsUseTheSameEndpoint(self) -> None:
-        """Serve the site's icon with its original format for the documentation logo."""
+        """Serve the site's icon with its original format for the documentation logo.
+
+        Returns
+        -------
+        None
+            Check each icon's media type and contents at the shared URL.
+        """
         for extension, mime in (
             ("ico", "image/x-icon"),
             ("svg", "image/svg+xml"),

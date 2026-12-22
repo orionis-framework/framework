@@ -20,6 +20,7 @@ class TestCancelledFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, handler = activate_runtime()
         error = OSError("late database failure")
@@ -41,6 +42,7 @@ class TestCancelledFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, handler = activate_runtime()
         error = RuntimeError("late resource cleanup")
@@ -63,6 +65,7 @@ class TestCancelledFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, handler = activate_runtime()
         error = RuntimeError("late owned work")
@@ -83,6 +86,7 @@ class TestCancelledFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, _, handler = activate_runtime()
         error = RuntimeError("stop callback")
@@ -91,9 +95,15 @@ class TestCancelledFailureObservation(TestCase):
         def stop() -> None:
             """Raise the fixture error while stopping cancelled work.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                When the cancelled operation fails during shutdown.
             """
             raise error
 
@@ -114,6 +124,7 @@ class TestCancelledFailureObservation(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         future = asyncio.get_running_loop().create_future()
         reporting = asyncio.Event()
@@ -121,9 +132,15 @@ class TestCancelledFailureObservation(TestCase):
         def stop() -> None:
             """Raise the fixture error while stopping cancelled work.
 
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
+
             Raises
             ------
             RuntimeError
+                When the cancelled operation fails during shutdown.
             """
             message = "stop callback failed"
             raise RuntimeError(message)
@@ -141,6 +158,7 @@ class TestCancelledFailureObservation(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             reporting.set()
             await asyncio.Event().wait()

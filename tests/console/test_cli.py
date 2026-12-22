@@ -432,6 +432,7 @@ class TestInstalledCli(TestCase):
         Returns
         -------
         None
+            Prepare ``root`` for the test.
         """
         temporary = tempfile.TemporaryDirectory(prefix="orionis installed cli ")
         self.addCleanup(temporary.cleanup)
@@ -477,6 +478,7 @@ class TestInstalledCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         tests = self.root / "tests"
         tests.mkdir()
@@ -510,6 +512,7 @@ class TestInstalledCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for relative in ("tests/framework_cli.py", "orionis/console/cli.py", "reactor"):
             target = self.root / relative
@@ -563,6 +566,7 @@ class TestInstalledCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for relative in ("tests/framework_cli.py", "orionis/console/cli.py"):
             target = self.root / relative
@@ -581,6 +585,7 @@ class TestInstalledCli(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = self._runInstalled("serve", "--help")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

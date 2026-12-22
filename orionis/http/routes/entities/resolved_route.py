@@ -37,7 +37,7 @@ class ResolvedRoute:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Replace the supplied parameters with a read-only snapshot.
         """
         params = MappingProxyType(dict(self.params)) if self.params else _EMPTY_PARAMS
         object.__setattr__(self, "params", params)
@@ -57,7 +57,7 @@ class ResolvedRoute:
         Parameters
         ----------
         route : orionis.http.routes.entities.compiled_route.CompiledRoute
-            Value supplied for ``route``.
+            Compiled route matched by the resolver for these parameters.
         params : dict[str, typing.Any]
             Parameters decoded for the requested operation.
 

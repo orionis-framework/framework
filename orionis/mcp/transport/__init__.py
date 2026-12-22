@@ -1,1 +1,1 @@
-"""Native transport bindings for the MCP dispatcher."""
+"""Connect native transports to the MCP dispatcher."""

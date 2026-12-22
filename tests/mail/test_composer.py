@@ -74,10 +74,12 @@ class ViewApplication:
         Parameters
         ----------
         path : Path
+            Temporary root containing the view templates.
 
         Returns
         -------
         None
+            Initialize ``base_path`` on the instance.
         """
         self.base_path = path
 
@@ -88,6 +90,7 @@ class ViewApplication:
         Returns
         -------
         Path
+            The temporary application root used to locate view files.
         """
         return self.base_path
 
@@ -97,10 +100,13 @@ class ViewApplication:
         Parameters
         ----------
         key : str
+            Template loader setting requested by the composer.
 
         Returns
         -------
         object
+            View settings with the temporary template directory and autoescaping
+            enabled.
 
         Raises
         ------
@@ -128,11 +134,14 @@ class MailApplication(ViewApplication):
         Parameters
         ----------
         path : Path
+            Temporary application root for mail templates.
         config : object
+            Mail settings exposed to the composer.
 
         Returns
         -------
         None
+            Initialize ``mail_config`` and ``resolved`` on the instance.
         """
         super().__init__(path)
         self.mail_config = config
@@ -144,10 +153,12 @@ class MailApplication(ViewApplication):
         Parameters
         ----------
         key : str
+            Configuration section requested during mail preparation.
 
         Returns
         -------
         object
+            The configured mail section or the parent application's view settings.
         """
         return self.mail_config if key == "mail" else super().config(key)
 
@@ -157,10 +168,12 @@ class MailApplication(ViewApplication):
         Parameters
         ----------
         contract : type
+            Service type requested by the transport factory.
 
         Returns
         -------
         object
+            A new instance of the recorded extension dependency.
         """
         self.resolved.append(contract)
         return contract()
@@ -177,6 +190,7 @@ class RenderingEngine:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.failure: Exception | None = None
         self.rendered: object = "rendered"
@@ -188,11 +202,14 @@ class RenderingEngine:
         Parameters
         ----------
         template : str
+            Mail template selected for rendering.
         data : dict[str, object]
+            Variables passed to the mail template.
 
         Returns
         -------
         object
+            The configured template output unless rendering raises the preset failure.
 
         Raises
         ------
@@ -216,6 +233,7 @@ class MemoryStorage:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.disks = {
             "local": Disk("local", MemoryStorageDriver()),
@@ -230,10 +248,12 @@ class MemoryStorage:
         Parameters
         ----------
         name : str | None
+            Disk name or None to select the default disk.
 
         Returns
         -------
         Disk
+            The selected storage disk, falling back to the default when unnamed.
         """
         self.selected.append(name)
         return self.disks[name or self.default_disk]
@@ -258,6 +278,7 @@ class RemoteStream:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.close_error = False
         self.closed = 0
@@ -274,6 +295,7 @@ class RemoteStream:
         Returns
         -------
         Self
+            The opened remote stream after the release gate allows access.
 
         Raises
         ------
@@ -293,6 +315,7 @@ class RemoteStream:
         Returns
         -------
         object
+            The configured remote payload unless the simulated read is denied.
 
         Raises
         ------
@@ -310,6 +333,7 @@ class RemoteStream:
         Returns
         -------
         None
+            Update ``closed`` on the test double.
 
         Raises
         ------
@@ -333,6 +357,7 @@ class RemoteStorage:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.metadata_calls = 0
         self.mime_type: str | None = None
@@ -346,10 +371,12 @@ class RemoteStorage:
         Parameters
         ----------
         name : str | None
+            Disk name or None to select the default disk.
 
         Returns
         -------
         Self
+            The same storage double after recording the disk selection.
         """
         self.selected.append(name)
         return self
@@ -360,10 +387,12 @@ class RemoteStorage:
         Parameters
         ----------
         path : str
+            Normalized path relative to the selected disk.
 
         Returns
         -------
         Self
+            The same storage double after recording the logical file path.
         """
         self.paths.append(path)
         return self
@@ -374,6 +403,7 @@ class RemoteStorage:
         Returns
         -------
         str | None
+            The backend's MIME type or None when metadata is absent.
 
         Raises
         ------
@@ -392,10 +422,12 @@ class RemoteStorage:
         Parameters
         ----------
         mode : str
+            Access mode requested for the attachment stream.
 
         Returns
         -------
         RemoteStream
+            The prepared remote stream for binary reading.
 
         Raises
         ------
@@ -419,6 +451,7 @@ class RecordingDelivery:
         Returns
         -------
         None
+            Initialize ``messages`` on the instance.
         """
         self.messages: list[
             tuple[str | None, Envelope, Content, tuple[Attachment, ...]]
@@ -436,13 +469,18 @@ class RecordingDelivery:
         Parameters
         ----------
         mailer : str | None
+            Optional mailer selected for delivery.
         envelope : Envelope
+            Addressing and subject information for the message.
         content : Content
+            Message body and template declaration.
         attachments : tuple[Attachment, ...]
+            Attachments queued for message preparation.
 
         Returns
         -------
         MailResult
+            A stored-mail result identifying the declared envelope recipients.
         """
         self.messages.append((mailer, envelope, content, attachments))
         await asyncio.sleep(0)
@@ -466,6 +504,7 @@ class RecordingTransport(IMailTransport):
         Returns
         -------
         None
+            Initialize ``messages`` on the instance.
         """
         self.messages: list[PreparedMail] = []
 
@@ -481,12 +520,16 @@ class RecordingTransport(IMailTransport):
         Parameters
         ----------
         message : PreparedMail
+            Fully prepared message to record.
         mailer : str
+            Selected mailer name.
         driver : str
+            Transport driver selected for delivery.
 
         Returns
         -------
         MailResult
+            A stored-mail result with the prepared message's recipients.
         """
         self.messages.append(message)
         return MailResult(
@@ -509,6 +552,7 @@ class RecordingFactory:
         Returns
         -------
         None
+            Initialize ``configs`` and ``transports`` on the instance.
         """
         self.configs: list[object] = []
         self.transports: list[RecordingTransport] = []
@@ -519,11 +563,14 @@ class RecordingFactory:
         Parameters
         ----------
         app : object
+            Application container used to resolve transport services.
         config : object
+            Settings for the selected transport.
 
         Returns
         -------
         IMailTransport
+            The container-resolved transport recorded for this configuration.
         """
         self.configs.append(config)
         transport = await app.make(RecordingTransport)
@@ -540,6 +587,7 @@ class TestMailComposer(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -713,6 +761,7 @@ class TestMailComposerStorageAttachments(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.storage = RemoteStorage()
         self.composer = MailComposer(
@@ -735,6 +784,7 @@ class TestMailComposerStorageAttachments(TestCase):
         Returns
         -------
         PreparedMail
+            A prepared message with the private PDF attachment and requested options.
         """
         return await self.composer.prepare(
             self.envelope,
@@ -938,6 +988,7 @@ class TestMailComposerGuards(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.view = RenderingEngine()
         self.composer = MailComposer(

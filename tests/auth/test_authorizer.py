@@ -31,6 +31,7 @@ class _Identity:
         Parameters
         ----------
         identifier : int
+            Identifier returned by the identity contract.
 
         Returns
         -------
@@ -45,6 +46,7 @@ class _Identity:
         Returns
         -------
         str
+            The field name ``identifier`` used for authentication.
         """
         return "identifier"
 
@@ -54,6 +56,7 @@ class _Identity:
         Returns
         -------
         object
+            The identifier assigned to the test identity.
         """
         return self.identifier
 
@@ -63,6 +66,7 @@ class _Identity:
         Returns
         -------
         str
+            An empty string because this identity has no password hash.
         """
         return ""
 
@@ -82,7 +86,9 @@ class _StaticRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
+            Permission names granted by the repository.
         roles : tuple[str, ...]
+            Role names assigned by the repository.
 
         Returns
         -------
@@ -101,10 +107,12 @@ class _StaticRepository:
         Parameters
         ----------
         authorizable : object
+            Identity whose authorization data is requested.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
+            Immutable sets of permission names and role names, in that order.
         """
         return frozenset(self.permissions), frozenset(self.roles)
 
@@ -130,10 +138,12 @@ class _StubApp:
         Parameters
         ----------
         target : type
+            Policy class requested by the authorizer.
 
         Returns
         -------
         object
+            A new instance of the recorded policy class.
         """
         self.built.append(target)
         return target()
@@ -150,6 +160,7 @@ class _Post:
         Parameters
         ----------
         owner_id : int
+            Identifier of the account that owns the post.
 
         Returns
         -------
@@ -176,11 +187,14 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity requesting the update.
         post : _Post
+            Post whose owner is checked.
 
         Returns
         -------
         bool
+            True when the authenticated identity owns the post.
         """
         return post.owner_id == identity.getAuthIdentifier()
 
@@ -190,11 +204,14 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity requesting creation.
         resource : object
+            Resource covered by the creation policy.
 
         Returns
         -------
         bool
+            True for every authenticated identity.
         """
         return True
 
@@ -204,11 +221,14 @@ class _PostPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity requesting archival.
         post : _Post
+            Post selected for archival.
 
         Returns
         -------
         bool
+            True because the synchronous archive policy grants access.
         """
         return True
 
@@ -224,11 +244,14 @@ class _SuperPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity evaluated by the policy hook.
         ability : str
+            Ability requested before the policy method runs.
 
         Returns
         -------
         bool | None
+            True to authorize the action before evaluating its policy method.
         """
         return True
 
@@ -244,11 +267,14 @@ class _DenyingPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity evaluated by the policy hook.
         ability : str
+            Ability requested before the policy method runs.
 
         Returns
         -------
         bool | None
+            False to reject the action before evaluating its policy method.
         """
         return False
 
@@ -258,11 +284,14 @@ class _DenyingPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity passed to the update policy.
         post : _Post
+            Post targeted by the update.
 
         Returns
         -------
         bool
+            True if the update method runs despite the denying hook.
         """
         return True
 
@@ -278,11 +307,14 @@ class _UnclearPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity passed to the update policy.
         post : _Post
+            Post targeted by the update.
 
         Returns
         -------
         str
+            The string ``denied``, a truthy value that must not grant access.
         """
         return "denied"
 
@@ -298,6 +330,7 @@ class _InjectedPolicy(Policy):
         Parameters
         ----------
         context : IAuthenticationContext
+            Authentication context injected into the policy.
 
         Returns
         -------
@@ -312,11 +345,14 @@ class _InjectedPolicy(Policy):
         Parameters
         ----------
         identity : object
+            Identity requesting the update.
         post : _Post
+            Post whose owner is checked.
 
         Returns
         -------
         bool
+            True when both identity sources match the post owner.
         """
         return (
             self.context.identifier() == post.owner_id
@@ -334,12 +370,16 @@ def authenticated(
     Parameters
     ----------
     permissions : tuple[str, ...]
+        Permissions assigned to the authenticated identity.
     roles : tuple[str, ...]
+        Roles assigned to the authenticated identity.
     abilities : tuple[str, ...] | None
+        Token abilities that restrict the authorization check.
 
     Returns
     -------
     AuthenticationContext
+        A session context with the supplied abilities, permissions, and roles.
     """
     return AuthenticationContext(
         identity=_Identity(),
@@ -828,6 +868,7 @@ class TestAuthorizer(TestCase):
             Parameters
             ----------
             identifier : int
+                Identity identifier bound to the isolated request.
 
             Returns
             -------

@@ -23,12 +23,16 @@ def _make_task(signature="test:sig", args=None, purpose=None):
     Parameters
     ----------
     signature : object
+        Command signature to schedule.
     args : object
+        Arguments supplied to the scheduled command.
     purpose : object
+        Description of the task's purpose.
 
     Returns
     -------
     object
+        A scheduled task with the requested signature, arguments, and purpose.
     """
     return Task(signature=signature, args=args, purpose=purpose)
 
@@ -52,6 +56,7 @@ class TestTask(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -79,6 +84,7 @@ class TestTask(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -109,6 +115,7 @@ class TestTask(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -131,6 +138,7 @@ class TestTask(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         zone = ZoneInfo("America/New_York")
         with patch.object(DateTime, "getZoneInfo", return_value=zone):
@@ -1116,10 +1124,12 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
+                    Notification emitted when a task is added.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         task = _make_task()
@@ -1151,10 +1161,12 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
+                    Notification emitted when a task is added.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             def onTaskExecuted(self, event):
@@ -1163,10 +1175,12 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
+                    Notification emitted after the scheduled task runs.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
             def onTaskError(self, event):
@@ -1175,10 +1189,12 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
+                    Notification containing the task execution error.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         task = _make_task()
@@ -1211,10 +1227,12 @@ class TestTask(TestCase):
                 Parameters
                 ----------
                 event : object
+                    Notification emitted when a task is added.
 
                 Returns
                 -------
                 None
+                    No return value.
                 """
 
         task = _make_task()

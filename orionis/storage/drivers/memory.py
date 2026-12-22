@@ -1,5 +1,5 @@
 # ruff: noqa: ARG002, TC003
-"""Storage driver keeping every object in process memory."""
+"""Keep stored objects in process memory."""
 
 from __future__ import annotations
 import asyncio
@@ -60,7 +60,7 @@ class _MemoryEntry:
 
 class MemoryStorageDriver(IStorageDriver):
     """
-    Storage driver keeping every object in process memory.
+    Keep stored objects in process memory.
 
     Designed for testing and ephemeral workloads: it implements the
     full driver contract over plain dictionaries, enabling fakes such
@@ -69,8 +69,10 @@ class MemoryStorageDriver(IStorageDriver):
     explicitly through
     :meth:`orionis.storage.drivers.MemoryStorageDriver.createDirectory`.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The store is a plain dictionary mutated without locks. Every
     operation completes without awaiting midway, so concurrent tasks
     on a single event loop never observe a partial mutation. No

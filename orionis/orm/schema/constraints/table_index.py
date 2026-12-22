@@ -1,4 +1,4 @@
-"""Composite index spanning one or more columns."""
+"""Define an index spanning one or more columns."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class TableIndex:
     """
-    Composite index spanning one or more columns.
+    Define an index spanning one or more columns.
 
     Attributes
     ----------

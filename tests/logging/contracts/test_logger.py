@@ -39,6 +39,7 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         str
+            The logger name ``complete`` used by the full implementation.
         """
         return "complete"
 
@@ -48,6 +49,7 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
+            Informational text submitted to the logger.
 
         Returns
         -------
@@ -61,6 +63,7 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
+            Error text submitted to the logger.
 
         Returns
         -------
@@ -74,6 +77,7 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
+            Warning text submitted to the logger.
 
         Returns
         -------
@@ -87,6 +91,7 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
+            Debug text submitted to the logger.
 
         Returns
         -------
@@ -100,6 +105,7 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _message : str
+            Critical error text submitted to the logger.
 
         Returns
         -------
@@ -113,6 +119,7 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         logging.Logger
+            The standard logger registered as ``orionis-contract-probe``.
         """
         return logging.getLogger("orionis-contract-probe")
 
@@ -131,10 +138,12 @@ class _CompleteLogger(ILogger):
         Parameters
         ----------
         _channel_name : str
+            Name of the requested logging channel.
 
         Returns
         -------
         bool
+            True to signal that the requested channel was selected.
         """
         return True
 
@@ -153,6 +162,7 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         list[str]
+            An empty list because the stub has no configured channels.
         """
         return []
 
@@ -162,6 +172,7 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         str | None
+            None because no logging channel is active.
         """
         return None
 
@@ -171,6 +182,7 @@ class _CompleteLogger(ILogger):
         Returns
         -------
         list[str]
+            An empty list of active logging channels.
         """
         return []
 
@@ -185,6 +197,7 @@ class _IncompleteLogger(ILogger):
         Returns
         -------
         str
+            The logger name ``incomplete`` used by the partial implementation.
         """
         return "incomplete"
 

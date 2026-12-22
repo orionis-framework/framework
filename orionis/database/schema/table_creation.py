@@ -1,7 +1,7 @@
 # ruff: noqa: E402, SLF001, TC001, TC003
 # Share the schema creation boundary and expose traceback annotations at runtime.
 # Resolve the schema module after defining its context to preserve the cyclic API.
-"""Async context manager returned by ``Schema.create``."""
+"""Manage the asynchronous context returned by ``Schema.create``."""
 
 from types import TracebackType
 from orionis.database.schema.blueprint import Blueprint
@@ -9,7 +9,7 @@ from orionis.database.schema.blueprint import Blueprint
 
 class TableCreation:
     """
-    Async context manager returned by ``Schema.create``.
+    Manage the asynchronous context returned by ``Schema.create``.
 
     ``async with schema.create(name) as table:`` yields a
     :class:`orionis.database.schema.Blueprint` so columns can

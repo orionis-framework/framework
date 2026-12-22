@@ -768,9 +768,15 @@ async def failure_handler(socket: WebSocket, **_params: object) -> None:
     **_params : object
         Route parameters unused by this handler.
 
+    Returns
+    -------
+    None
+        Raise ``RuntimeError`` instead of returning a value.
+
     Raises
     ------
     RuntimeError
+        After the WebSocket has been accepted.
     """
     await socket.accept()
     error_msg = "Connection handler failed"

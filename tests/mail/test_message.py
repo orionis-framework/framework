@@ -19,6 +19,7 @@ class TestMessage(TestCase):
         Returns
         -------
         None
+            Prepare ``message`` for the test.
         """
         self.message = Message()
 

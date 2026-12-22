@@ -31,6 +31,7 @@ class _RacingManager(CacheManager):
         Returns
         -------
         None
+            Initialize ``barrier`` on the instance.
         """
         configuration = SimpleNamespace(
             default="memory",
@@ -71,6 +72,7 @@ class _UnconfirmedDatabaseLock(DatabaseCacheBackend):
         Returns
         -------
         None
+            Initialize ``owners`` and ``written`` on the instance.
         """
         self.owners = {}
         self.written = asyncio.Event()
@@ -111,6 +113,7 @@ class _UnconfirmedDatabaseLock(DatabaseCacheBackend):
         Returns
         -------
         None
+            No return value.
         """
         if self.owners.get(key) == owner:
             del self.owners[key]
@@ -125,6 +128,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         backend = build_memory()
         self.addAsyncCleanup(backend.close)
@@ -137,6 +141,7 @@ class TestCacheManagerRegressions(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append(True)
 
@@ -157,6 +162,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         manager = _RacingManager()
         with ThreadPoolExecutor(max_workers=2) as executor:
@@ -176,6 +182,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         backend = build_memory()
         self.addAsyncCleanup(backend.close)
@@ -228,6 +235,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         backend = _UnconfirmedDatabaseLock()
         lock = CacheLock(backend, "resource", timeout=1)
@@ -248,6 +256,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first = build_memory()
         second = build_memory()
@@ -277,6 +286,7 @@ class TestCacheManagerRegressions(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             waiting.set()
             await original_wait(lock)
@@ -287,6 +297,7 @@ class TestCacheManagerRegressions(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with CacheLock(first, "resource"):
                 entered.set()
@@ -310,6 +321,7 @@ class TestCacheManagerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for method in (
             CacheManager.remember,

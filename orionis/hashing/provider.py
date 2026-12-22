@@ -1,6 +1,6 @@
 # ruff: noqa: PLC0415
 # Resolve the manager implementation when its service is registered.
-"""Service provider for the Orionis hashing system."""
+"""Register the Orionis hashing services."""
 
 from orionis.container.providers.service_provider import ServiceProvider
 from orionis.hashing.contracts.hash_manager import IHashManager
@@ -9,7 +9,7 @@ from orionis.support.facades.hash import Hash as HashFacade
 
 class HashProvider(ServiceProvider):
     """
-    Service provider for the Orionis hashing system.
+    Register the Orionis hashing services.
 
     Binds :class:`orionis.hashing.contracts.IHashManager` to
     :class:`orionis.hashing.HashManager` as a singleton and

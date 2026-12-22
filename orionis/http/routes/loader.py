@@ -20,7 +20,13 @@ if TYPE_CHECKING:
 
 
 def _page_inventory(snapshot: dict) -> list:
-    """Bind each cached page declaration to a concrete action and form.
+    """
+    Bind each cached page declaration to a concrete action and form.
+
+    Parameters
+    ----------
+    snapshot : dict
+        Serialized route table from the application cache.
 
     Returns
     -------
@@ -185,7 +191,19 @@ class RouteLoader(IRouteLoader):
         *,
         diagnostics: bool,
     ) -> bool:
-        """Restore routes only when the cached endpoints and page inventory match.
+        """
+        Restore routes only when the cached endpoints and page inventory match.
+
+        Parameters
+        ----------
+        health : str
+            Configured health endpoint.
+        docs : str or None
+            Documentation endpoint, or None when disabled.
+        pages : list[str]
+            Registered Inertia page route files.
+        diagnostics : bool
+            Whether local page diagnostics are enabled.
 
         Returns
         -------

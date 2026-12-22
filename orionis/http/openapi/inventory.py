@@ -29,7 +29,15 @@ class Operation:
 
 
 def _eligible(route: CompiledRoute, audience: str) -> bool:
-    """Filter using cached primitives, without loading handlers.
+    """
+    Filter using cached primitives, without loading handlers.
+
+    Parameters
+    ----------
+    route : CompiledRoute
+        Compiled route whose contract is being inspected.
+    audience : str
+        Visibility level requested for the document.
 
     Returns
     -------
@@ -62,7 +70,13 @@ def _eligible(route: CompiledRoute, audience: str) -> bool:
 
 
 def _normalize(value: str) -> str:
-    """Normalize a derived identifier.
+    """
+    Normalize a derived identifier.
+
+    Parameters
+    ----------
+    value : str
+        Candidate operation identifier before normalization.
 
     Returns
     -------
@@ -73,7 +87,13 @@ def _normalize(value: str) -> str:
 
 
 def _operation(route: CompiledRoute) -> tuple[Operation, str]:
-    """Retain literal spans and converter names from the compiler's tokens.
+    """
+    Retain literal spans and converter names from the compiler's tokens.
+
+    Parameters
+    ----------
+    route : CompiledRoute
+        Compiled route whose contract is being inspected.
 
     Returns
     -------
@@ -106,7 +126,19 @@ def _operation(route: CompiledRoute) -> tuple[Operation, str]:
 def _report_conflict(
     diagnostics: Diagnostics, first: Operation, current: Operation, message: str,
 ) -> None:
-    """Report both operations in registration order.
+    """
+    Report both operations in registration order.
+
+    Parameters
+    ----------
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
+    first : Operation
+        Operation that first claimed the path or identifier.
+    current : Operation
+        Operation that conflicts with the earlier declaration.
+    message : str
+        Explanation recorded in the private build report.
 
     Returns
     -------
@@ -122,7 +154,17 @@ def inventory(
     audience: str,
     diagnostics: Diagnostics,
 ) -> list[Operation]:
-    """Reject ambiguous paths across verbs and duplicate operation identities.
+    """
+    Reject ambiguous paths across verbs and duplicate operation identities.
+
+    Parameters
+    ----------
+    routes : tuple of CompiledRoute
+        Compiled routes available to the document builder.
+    audience : str
+        Visibility level requested for the document.
+    diagnostics : Diagnostics
+        Collector for findings about the generated contract.
 
     Returns
     -------

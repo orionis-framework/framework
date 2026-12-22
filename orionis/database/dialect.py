@@ -529,7 +529,13 @@ def _pgsql_sync_connect_args(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def configure_session_timezone(engine: Engine) -> None:
-    """Apply the active application zone before using a pooled SQL session.
+    """
+    Apply the active application zone before using a pooled SQL session.
+
+    Parameters
+    ----------
+    engine : ``Engine``
+        SQLAlchemy engine whose pooled sessions need a time zone.
 
     Returns
     -------
@@ -547,6 +553,23 @@ def configure_session_timezone(engine: Engine) -> None:
         _record: ConnectionPoolEntry,
         _proxy: object,
     ) -> None:
+        """
+        Set the application time zone on each pooled connection checkout.
+
+        Parameters
+        ----------
+        dbapi_connection : DBAPIConnection
+            Native connection checked out of the pool.
+        _record : ConnectionPoolEntry
+            Pool entry associated with the connection.
+        _proxy : object
+            Checkout proxy supplied by SQLAlchemy.
+
+        Returns
+        -------
+        None
+            Apply the configured time zone to the database session.
+        """
         zone = DateTime.getTimezone()
         # A previous borrower can change the SQL session directly. Reapply
         # the zone on every lease even if application configuration is stable.
@@ -674,7 +697,15 @@ def _begin_sqlite_transaction(connection: SqlConnection) -> None:
 
 
 def _begin_pending_sqlite(connection: SqlConnection, *_details: object) -> None:
-    """Start an explicit SQLite transaction before its first cursor operation.
+    """
+    Start an explicit SQLite transaction before its first cursor operation.
+
+    Parameters
+    ----------
+    connection : ``SqlConnection``
+        Connection used for the current statement.
+    *_details : object
+        Additional event arguments supplied by SQLAlchemy.
 
     Returns
     -------
@@ -695,7 +726,7 @@ def _begin_pending_sqlite(connection: SqlConnection, *_details: object) -> None:
 
 
 class _AsyncDBAPIClient(Protocol):
-    """Native async client whose close operation must settle after cancellation."""
+    """Keep the native async client alive until close finishes after cancellation."""
 
     async def close(self) -> None:
         """

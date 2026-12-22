@@ -1,7 +1,7 @@
 # ruff: noqa: ANN401, PLC0415, TC003
 # Keep optional SDK payloads dynamic and defer failure-runtime imports.
 # Keep public annotations available to runtime reflection.
-"""Storage driver backed by Google Cloud Storage."""
+"""Store files in Google Cloud Storage."""
 
 from __future__ import annotations
 import asyncio
@@ -56,7 +56,7 @@ _ACL_MAP: dict[str, str] = {
 
 class GoogleStorageDriver(IStorageDriver):
     """
-    Storage driver backed by Google Cloud Storage.
+    Store files in Google Cloud Storage.
 
     Uses the official Google Cloud client library
     (``google-cloud-storage``), which is an **optional dependency**:

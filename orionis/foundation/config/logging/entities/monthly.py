@@ -66,11 +66,6 @@ class Monthly(BaseEntity):
         """
         Validate and normalize attributes after dataclass initialization.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.logging.Monthly
-            Instance of the Monthly configuration entity.
-
         Returns
         -------
         None

@@ -180,6 +180,7 @@ class TestRuleContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for owner in (IRule, Rule):
             for name, result in (

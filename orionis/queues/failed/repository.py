@@ -48,7 +48,7 @@ class DatabaseFailedJobRepository(_DatabaseStorage, IFailedJobRepository):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Prepare the failed jobs table definition and its initialization lock.
         """
         self._connection = connection
         """Shared framework connection used for failure persistence."""

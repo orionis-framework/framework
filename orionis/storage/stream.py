@@ -1,6 +1,6 @@
 # ruff: noqa: TC003
 # Keep callable, binary-handle and traceback annotations available at runtime.
-"""Asynchronous wrapper around a lazily opened binary handle."""
+"""Provide asynchronous access to a lazily opened binary file."""
 
 from __future__ import annotations
 import asyncio
@@ -15,7 +15,7 @@ from orionis.support.concurrency import complete_on_cancel
 
 class AsyncStream(IStorageStream):
     """
-    Asynchronous wrapper around a lazily opened binary handle.
+    Provide asynchronous access to a lazily opened binary file.
 
     The underlying handle is produced by *opener* on first use (or on
     ``__aenter__``) and every blocking operation is executed on a

@@ -13,11 +13,14 @@ def public_signatures(path: Path, class_name: str) -> dict:
     Parameters
     ----------
     path : Path
+        Python source or stub file to inspect.
     class_name : str
+        Name of the class whose public methods are compared.
 
     Returns
     -------
     dict
+        Public method names mapped to their parsed signatures and return annotations.
     """
     tree = ast.parse(path.read_text(encoding="utf-8"))
     definition = next(

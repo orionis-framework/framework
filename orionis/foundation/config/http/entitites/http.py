@@ -110,15 +110,15 @@ class HTTP(BaseEntity):
         Convert dict values to their corresponding
         entity instances when provided as plain dicts.
 
-        Raises
-        ------
-        TypeError
-            If any field has an unexpected type.
-
         Returns
         -------
         None
             Validate and coerce all composite fields.
+
+        Raises
+        ------
+        TypeError
+            If any field has an unexpected type.
         """
         super().__post_init__()
         if not isinstance(self.monitor_disconnects, bool):
@@ -146,16 +146,16 @@ class HTTP(BaseEntity):
 
         Coerce a dict to ``HTTPProxies`` if needed.
 
+        Returns
+        -------
+        None
+            Validate the ``proxies`` field.
+
         Raises
         ------
         TypeError
             If the value is not an ``HTTPProxies``
             or dict.
-
-        Returns
-        -------
-        None
-            Validate the ``proxies`` field.
         """
         if not isinstance(
             self.proxies,
@@ -179,16 +179,16 @@ class HTTP(BaseEntity):
 
         Coerce a dict to ``HTTPSecurity`` if needed.
 
+        Returns
+        -------
+        None
+            Validate the ``security`` field.
+
         Raises
         ------
         TypeError
             If the value is not an ``HTTPSecurity``
             or dict.
-
-        Returns
-        -------
-        None
-            Validate the ``security`` field.
         """
         if not isinstance(
             self.security,
@@ -213,16 +213,16 @@ class HTTP(BaseEntity):
 
         Coerce a dict to ``HTTPRateLimit`` if needed.
 
+        Returns
+        -------
+        None
+            Validate the ``rate_limit`` field.
+
         Raises
         ------
         TypeError
             If the value is not an ``HTTPRateLimit``
             or dict.
-
-        Returns
-        -------
-        None
-            Validate the ``rate_limit`` field.
         """
         if not isinstance(
             self.rate_limit,
@@ -248,16 +248,16 @@ class HTTP(BaseEntity):
 
         Coerce a dict to ``Cors`` if needed.
 
+        Returns
+        -------
+        None
+            Validate the ``cors`` field.
+
         Raises
         ------
         TypeError
             If the value is not a ``Cors``
             or dict.
-
-        Returns
-        -------
-        None
-            Validate the ``cors`` field.
         """
         if not isinstance(self.cors, (Cors, dict)):
             error_msg = "Invalid type for 'cors': expected a Cors instance or dict."
@@ -276,16 +276,16 @@ class HTTP(BaseEntity):
 
         Coerce a dict to ``HTTPCsrf`` if needed.
 
+        Returns
+        -------
+        None
+            Validate the ``csrf`` field.
+
         Raises
         ------
         TypeError
             If the value is not an ``HTTPCsrf``
             or dict.
-
-        Returns
-        -------
-        None
-            Validate the ``csrf`` field.
         """
         if not isinstance(self.csrf, (HTTPCsrf, dict)):
             error_msg = (

@@ -97,6 +97,7 @@ class _DescriptorOwner:
         Returns
         -------
         int
+            The original descriptor's sentinel value of 1.
         """
         return 1
 
@@ -174,6 +175,7 @@ class TestTemporaryAttributeReplacement(TestCase):
             Returns
             -------
             int
+                The replacement descriptor's sentinel value of 2.
             """
             return 2
 

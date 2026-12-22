@@ -27,6 +27,7 @@ class _CountingBuffer(bytearray):
         Returns
         -------
         None
+            Initialize ``paddingReads`` on the instance.
         """
         super().__init__()
         self.paddingReads = 0
@@ -37,10 +38,12 @@ class _CountingBuffer(bytearray):
         Parameters
         ----------
         key : int | slice
+            Byte offset or slice requested by the multipart parser.
 
         Returns
         -------
         int | bytearray
+            The requested byte or slice, with individual padding reads counted.
         """
         value = super().__getitem__(key)
         if isinstance(key, int) and value in (32, 9):
@@ -122,12 +125,16 @@ def upload_factory(
         Parameters
         ----------
         _filename : str
+            Original file name supplied by the multipart parser.
         _content_type : str | None
+            Media type reported for the upload part.
         _memory_threshold : int
+            Byte limit before an upload spills to disk.
 
         Returns
         -------
         UploadedFile
+            The same uploaded file tracked by the lifecycle assertions.
         """
         return upload
 
@@ -277,6 +284,7 @@ class TestMultipartStreaming(TestCase):
             Yields
             ------
             AsyncIterator[bytes]
+                Fixed-size preamble chunks followed by the multipart body.
             """
             for _ in range(100):
                 yield b"x" * 1024
@@ -417,6 +425,7 @@ class TestMultipartStreaming(TestCase):
             Yields
             ------
             AsyncIterator[bytes]
+                A partial multipart upload with file headers before cancellation.
 
             Raises
             ------
@@ -475,11 +484,14 @@ class TestMultipartStreaming(TestCase):
             Parameters
             ----------
             _file : UploadedFile
+                Upload handle passed to the write worker.
             chunk : bytes | bytearray | memoryview
+                Payload bytes delivered by this write.
 
             Returns
             -------
             None
+                Record the result in ``writer_threads``.
             """
             writer_threads.append(get_ident())
             original_write(chunk)
@@ -520,11 +532,14 @@ class TestMultipartStreaming(TestCase):
             Parameters
             ----------
             _file : UploadedFile
+                Upload handle passed to the write worker.
             chunk : bytes | bytearray | memoryview
+                Payload bytes delivered by this write.
 
             Returns
             -------
             None
+                Resume after the wait completes.
             """
             started.set()
             release.wait(5)
@@ -572,6 +587,11 @@ class TestMultipartStreaming(TestCase):
 
         def fail_after_release() -> None:
             """Wait at the cancellation barrier and then fail in the worker.
+
+            Returns
+            -------
+            None
+                Raise ``RuntimeError`` instead of returning a value.
 
             Raises
             ------

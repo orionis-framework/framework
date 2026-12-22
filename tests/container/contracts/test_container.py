@@ -42,9 +42,13 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
+            Service contract used as the binding key.
         _instance : object
+            Prebuilt service instance supplied for registration.
         _alias : str | None
+            Optional alternative name for the binding.
         _override : bool
+            Whether an existing registration may be replaced.
 
         Returns
         -------
@@ -66,9 +70,13 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
+            Service contract used as the binding key.
         _concrete : object
+            Implementation used to construct the service.
         _alias : str | None
+            Optional alternative name for the binding.
         _override : bool
+            Whether an existing registration may be replaced.
 
         Returns
         -------
@@ -90,9 +98,13 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
+            Service contract used as the binding key.
         _concrete : object
+            Implementation used to construct the service.
         _alias : str | None
+            Optional alternative name for the binding.
         _override : bool
+            Whether an existing registration may be replaced.
 
         Returns
         -------
@@ -114,9 +126,13 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _abstract : object
+            Service contract used as the binding key.
         _concrete : object
+            Implementation used to construct the service.
         _alias : str | None
+            Optional alternative name for the binding.
         _override : bool
+            Whether an existing registration may be replaced.
 
         Returns
         -------
@@ -131,6 +147,7 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _key : object
+            Service identifier to look up in the registry.
 
         Returns
         -------
@@ -165,6 +182,7 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _key : object
+            Service key supplied to the resolver.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -183,6 +201,7 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _target : object
+            Type to instantiate through the container.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -201,6 +220,7 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _fn : object
+            Callable submitted for dependency injection.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -225,7 +245,9 @@ class _ConcreteContainer(IContainer):
         Parameters
         ----------
         _instance : object
+            Object receiving the method call.
         _name : str
+            Method name requested by the caller.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object

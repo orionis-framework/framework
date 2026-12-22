@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC003
 # Retain runtime annotations and dynamic attribute values.
-"""Lifecycle event behavior shared by every model."""
+"""Manage lifecycle events shared by all models."""
 
 from __future__ import annotations
 import inspect
@@ -24,7 +24,7 @@ _HALTABLE_EVENTS: frozenset[str] = frozenset(
 
 class EventsMixin:
     """
-    Lifecycle event behavior shared by every model.
+    Manage lifecycle events shared by all models.
 
     Listeners are registered per model class and inherited by its
     subclasses. Listeners of the "before" events (``saving``,

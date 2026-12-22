@@ -1,4 +1,4 @@
-"""Persistent representation of a single session."""
+"""Represent a persisted session."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from orionis.support import facades
 @dataclass(slots=True)
 class SessionRecord:
     """
-    Persistent representation of a single session.
+    Represent a persisted session.
 
     This object is the sole exchange currency between the
     ``SessionManager`` and any ``ISessionStore`` implementation.

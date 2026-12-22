@@ -22,6 +22,7 @@ class TestSupportTypeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = DotDict()
         default = {"nested": []}
@@ -34,6 +35,7 @@ class TestSupportTypeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         shared = [{"value": []}]
         source = DotDict(first=shared, second=shared)
@@ -49,6 +51,7 @@ class TestSupportTypeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = DotDict()
         source["self"] = source
@@ -61,6 +64,7 @@ class TestSupportTypeRegressions(TestCase):
         Returns
         -------
         None
+            Check the identity of ``result``.
         """
         for operation in (copy.copy, copy.deepcopy, pickle.dumps):
             with self.subTest(operation=operation.__name__):
@@ -75,5 +79,6 @@ class TestSupportTypeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIn("selector", get_type_hints(unique_items))

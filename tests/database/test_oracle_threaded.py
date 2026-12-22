@@ -27,6 +27,7 @@ class TestThreadedOracle(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         directory = self.enterContext(TemporaryDirectory())
         path = (Path(directory) / "items.sqlite").as_posix()
@@ -54,6 +55,7 @@ class TestThreadedOracle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         items = self.gateway.connection("local").table("items")
         async with self.connection.transaction():
@@ -76,6 +78,7 @@ class TestThreadedOracle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         table = Table("items", MetaData(), Column("id", Integer, primary_key=True))
         async with ThreadedEngine(self.engine, "local").begin() as connection:
@@ -91,6 +94,7 @@ class TestThreadedOracle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``QueryException``.
         """
 
         def driver_failure(*_args: object) -> Never:
@@ -104,6 +108,8 @@ class TestThreadedOracle(TestCase):
             Returns
             -------
             Never
+                A database error wrapping the nested Oracle failures interrupts the
+                call.
             """
             failure = RuntimeError(SimpleNamespace(full_code="DPY-6005", dsn="private"))
             failure.__cause__ = RuntimeError(
@@ -134,6 +140,7 @@ class TestThreadedOracle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         started, release, rolled_back = Event(), Event(), Event()
 
@@ -148,6 +155,7 @@ class TestThreadedOracle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             started.set()
             if not release.wait(5):
@@ -163,6 +171,7 @@ class TestThreadedOracle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with self.connection.transaction():
                 await self.connection.execute(

@@ -155,6 +155,7 @@ class TestOutboundBootstrap(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = """from dataclasses import dataclass, field
 from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
@@ -204,6 +205,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(BootstrapHttpClient().toDict(), HttpClientConfig().toDict())
         self.assertEqual(Configuration().http_client, HttpClientConfig())
@@ -297,6 +299,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            No return value.
         """
         for policy in (HttpClientConfig, BootstrapHttpClient):
             with self.subTest(policy=policy.__name__):
@@ -322,6 +325,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpConfigurationException``.
         """
         for values in (
             {"unsupported": True},
@@ -367,6 +371,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpConfigurationException``.
         """
 
         def unexpected_transport(_config: HttpClientConfig) -> Never:
@@ -381,6 +386,7 @@ class LocalHttp(HttpClientConfig):
             Returns
             -------
             Never
+                Any attempt to open a real transport fails the fake-only test.
             """
             self.fail("A fake-only integration must not open a network transport.")
 
@@ -436,6 +442,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            No return value.
         """
         for removed in ("config", "provider"):
             with (
@@ -481,6 +488,7 @@ class LocalHttp(HttpClientConfig):
         Returns
         -------
         None
+            No return value.
         """
         stub = Path(http_facade.__file__).with_suffix(".pyi")
         declaration = next(
@@ -488,7 +496,13 @@ class LocalHttp(HttpClientConfig):
             for node in ast.parse(stub.read_text(encoding="utf-8")).body
             if isinstance(node, ast.ClassDef)
         )
-        for method in declaration.body:
+        self.assertIsNotNone(ast.get_docstring(declaration))
+        methods = [
+            member for member in declaration.body
+            if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
+        self.assertTrue(methods)
+        for method in methods:
             with self.subTest(method=method.name):
                 target = getattr(
                     Http

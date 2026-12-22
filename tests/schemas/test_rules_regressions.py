@@ -41,6 +41,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for rule, valid in (
             (Integer(), "123"),
@@ -58,6 +59,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         rule = MaxDigits(8)
         for value in ("abc", "12.34", "+-12", "-+12", " 123", "²"):
@@ -72,6 +74,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         value = 10**5000
         self.assertTrue(await MaxDigits(5001).enforce("value", value, object()))
@@ -84,6 +87,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for suffix in ("ß", "\u017f"):
             with self.subTest(suffix=suffix):
@@ -97,6 +101,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         owner = SimpleNamespace(limit=Decimal(1))
         above = Decimal("1.000000000000000000001")
@@ -117,6 +122,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         upload = UploadedFile("closed.txt", "text/plain")
         upload.write(b"content")
@@ -129,6 +135,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         loop = asyncio.get_running_loop()
         started = asyncio.Event()
@@ -141,6 +148,7 @@ class TestRulesRegressions(TestCase):
             Returns
             -------
             bytes
+                The upload bytes available once the reader is released.
             """
             loop.call_soon_threadsafe(started.set)
             try:
@@ -171,6 +179,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         png = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR"
         webp = b"RIFF" + struct.pack("<I", 22) + b"WEBP"
@@ -200,6 +209,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         bitmap = b"BM" + b"\x00" * 12 + struct.pack("<IHHHH", 12, 2, 3, 1, 24)
         webp = (
@@ -224,6 +234,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for rule in (
             After("2024-01-01"),
@@ -241,6 +252,7 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for name in ("ratio", "min_ratio", "max_ratio"):
             for value in (float("nan"), float("inf"), "NaN"):
@@ -256,5 +268,6 @@ class TestRulesRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(await Json().enforce("value", '"\ud800"', object()))

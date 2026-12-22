@@ -2,6 +2,11 @@
 
 Use the schema service for table creation and removal. A model declares metadata independently of its physical table. Both the fluent declaration and a versioned `TableDefinition` reach the same connection and SQL compiler. See the [API reference](api-reference.md) for signatures and public imports.
 
+The application registers the schema service on first resolution. Use the
+`Schema` facade or `await app.make(ISchema)`. Before the first resolution,
+`app.bound(ISchema)` can return `False`. Each resolution creates a fresh
+instance so connection choices stay local to each operation.
+
 ## Declare a table in a booted application
 
 Import the `Schema` facade from `orionis.support.facades`. Use `async with Schema.create(name)` to resolve the service, collect declarations in a `Blueprint`, and apply DDL when the body exits successfully. An exception in the body propagates and discards that declaration. A `TableCreation` context rejects overlapping entries with `RuntimeError`. Reentering it after exit starts a fresh declaration.

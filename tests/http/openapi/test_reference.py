@@ -16,7 +16,13 @@ class _Settings:
     """Expose only the effective application settings used by the reference."""
 
     def __init__(self) -> None:
-        """Start in local development with a hostile application title."""
+        """Start in local development with a hostile application title.
+
+        Returns
+        -------
+        None
+            Initialize the settings used to check title escaping.
+        """
         self.env = "development"
         self.name = "Inventory </title><script>unsafe()</script>"
         self.version = "1.2.0"
@@ -24,7 +30,18 @@ class _Settings:
         self.cookie = "initial_session"
 
     def config(self, key: str) -> object:
-        """Read a nonsecret setting without any application services."""
+        """Read a nonsecret setting without any application services.
+
+        Parameters
+        ----------
+        key : str
+            Application, documentation or session setting to look up.
+
+        Returns
+        -------
+        object
+            The selected configuration value or None when absent.
+        """
         return {
             "openapi": self.openapi,
             "session.cookie": self.cookie,
@@ -40,7 +57,13 @@ class TestReference(TestCase):
     """Keep live route descriptions independent of requests and private reports."""
 
     async def testConcurrentBuildAndAudienceIsolation(self) -> None:
-        """Generate once, escape script delimiters and separate public responses."""
+        """Generate once, escape script delimiters and separate public responses.
+
+        Returns
+        -------
+        None
+            Check build reuse, escaped markup and audience-specific output.
+        """
         settings = _Settings()
         note = "</script><script>unsafe()</script>"
         routes = [
@@ -56,7 +79,20 @@ class TestReference(TestCase):
         original = builder.build_document
 
         def record(*args: object, **kwargs: object) -> object:
-            """Count actual invocations of the document builder."""
+            """Count actual invocations of the document builder.
+
+            Parameters
+            ----------
+            *args : object
+                Positional arguments forwarded to the document builder.
+            **kwargs : object
+                Named options forwarded to the document builder.
+
+            Returns
+            -------
+            object
+                The original builder's document after recording the invocation.
+            """
             builds.append(kwargs["audience"])
             return original(*args, **kwargs)
 
@@ -83,7 +119,13 @@ class TestReference(TestCase):
             self.assertEqual(builds, ["internal", "public"])
 
     async def testVersionChangeRefreshesTheCachedDocument(self) -> None:
-        """Expose the effective application version on every schema revision."""
+        """Expose the effective application version on every schema revision.
+
+        Returns
+        -------
+        None
+            Compare the served version before and after a configuration change.
+        """
         settings = _Settings()
         viewer = reference.RouteReference(settings, {})
         first = json.loads((await viewer.response()).getBody())
@@ -100,7 +142,13 @@ class TestReference(TestCase):
         self.assertIn(b"Documentos", reference.swagger_ui(settings).getBody())
 
     async def testNestedMetadataAndSpecificationArePartOfTheCacheKey(self) -> None:
-        """Preserve valid operations across version and nested configuration edits."""
+        """Preserve valid operations across version and nested configuration edits.
+
+        Returns
+        -------
+        None
+            Check that metadata edits invalidate the cached document.
+        """
         settings = _Settings()
         contact = {"name": "Support"}
         settings.openapi = {
@@ -129,7 +177,13 @@ class TestReference(TestCase):
         )
 
     async def testInvalidRuntimeMetadataWithholdsCachedAndSensitiveData(self) -> None:
-        """Allow public contact mail only and fail closed on malformed live edits."""
+        """Allow public contact mail only and fail closed on malformed live edits.
+
+        Returns
+        -------
+        None
+            Check that a malformed edit cannot expose a previously cached schema.
+        """
         settings = _Settings()
         viewer = reference.RouteReference(settings, {})
         self.assertEqual((await viewer.response()).getStatusCode(), 200)
@@ -153,7 +207,13 @@ class TestReference(TestCase):
         self.assertEqual(document["info"]["summary"], "Back online")
 
     async def testRebuildRetainsTheBootedSecurityConfiguration(self) -> None:
-        """Use a single guard snapshot until the router is bound again."""
+        """Use a single guard snapshot until the router is bound again.
+
+        Returns
+        -------
+        None
+            Verify that regenerating the schema preserves the bound guard settings.
+        """
         settings = _Settings()
         route = api("GET", "/profile").document(security=({"session": ()},))
         table, _ = RouteCompiler().compile([route.export()], None)
@@ -170,12 +230,36 @@ class TestReference(TestCase):
         self.assertEqual(scheme["name"], "next_session")
 
     async def testCacheHitSkipsValidationAndTransientFailuresRetry(self) -> None:
-        """Retry a failed worker call and bypass validation on subsequent hits."""
+        """Retry a failed worker call and bypass validation on subsequent hits.
+
+        Returns
+        -------
+        None
+            Check recovery after a failed build and reuse of the valid result.
+        """
         settings = _Settings()
         viewer = reference.RouteReference(settings, {})
 
         def fail(*_args: object, **_kwargs: object) -> None:
-            """Raise before constructing the specification."""
+            """Raise before constructing the specification.
+
+            Parameters
+            ----------
+            *_args : object
+                Ignored document generation arguments.
+            **_kwargs : object
+                Ignored document generation options.
+
+            Returns
+            -------
+            None
+                Raise ``OSError`` instead of returning a value.
+
+            Raises
+            ------
+            OSError
+                On every build attempt made through this stub.
+            """
             raise OSError
 
         with replace_attribute(reference, "_generate", fail):
@@ -187,7 +271,13 @@ class TestReference(TestCase):
         self.assertIs(result.getBody(), cached.getBody())
 
     async def testSensitiveApplicationNameIsNotIncludedInThePage(self) -> None:
-        """Withhold private titles from the HTML shell as well as the JSON."""
+        """Withhold private titles from the HTML shell as well as the JSON.
+
+        Returns
+        -------
+        None
+            Verify that private names appear in neither HTML nor JSON.
+        """
         settings = _Settings()
         settings.name = "Bearer private_canary"
         self.assertNotIn(b"private_canary", reference.swagger_ui(settings).getBody())
@@ -196,7 +286,13 @@ class TestReference(TestCase):
         self.assertNotIn(b"private_canary", response.getBody())
 
     async def testEmptyPublicInventoryAndBlockedContract(self) -> None:
-        """Do not use the internal audience as a fallback for empty or invalid data."""
+        """Keep an empty or invalid public document isolated from internal routes.
+
+        Returns
+        -------
+        None
+            Check that the public endpoint never serves an internal document.
+        """
         settings = _Settings()
         settings.env = "production"
         hidden = api("GET", "/private").export()

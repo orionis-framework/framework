@@ -8,7 +8,7 @@ import json
 import socket
 import sqlite3
 from pathlib import Path
-from typing import Annotated, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, NotRequired, TypedDict
 import msgspec
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
@@ -49,7 +49,7 @@ from tests.http.test_support import replace_attribute
 
 
 class PreviewIn(Schema, rename="camel", forbid_unknown_fields=True):
-    """Internal input details must never be published."""
+    """Keep internal input details out of the public contract."""
 
     display_name: Field[
         str, MinLength(3), Description("Nombre visible"), Examples(["Ana"]),
@@ -86,7 +86,23 @@ class Wire(msgspec.Struct):
 
 
 def echo(payload: Wire) -> Wire:
-    """Reuse one type in both directions without calling the handler."""
+    """Reuse one type in both directions without calling the handler.
+
+    Parameters
+    ----------
+    payload : Wire
+        Body model shared by the reader and response.
+
+    Returns
+    -------
+    Wire
+        The declared wire model for the response.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
@@ -94,11 +110,40 @@ class PreviewController(BaseController):
     """Fail the test if the schema builder attempts to instantiate a controller."""
 
     def __init__(self) -> None:
-        """Guard the boundary between reflection and action execution."""
+        """Guard the boundary between reflection and action execution.
+
+        Returns
+        -------
+        None
+            Raise ``AssertionError`` instead of returning a value.
+
+        Raises
+        ------
+        AssertionError
+            If schema inspection constructs the controller.
+        """
         raise AssertionError
 
     async def preview(self, company_id: int, payload: PreviewIn) -> PreviewOut:
-        """Expose a direct typed response without handling a request."""
+        """Expose a direct typed response without handling a request.
+
+        Parameters
+        ----------
+        company_id : int
+            Company identifier captured from the path.
+        payload : PreviewIn
+            Preview request body injected by the container.
+
+        Returns
+        -------
+        PreviewOut
+            The preview type exposed through the controller signature.
+
+        Raises
+        ------
+        AssertionError
+            If schema inspection executes the handler.
+        """
         raise AssertionError
 
 
@@ -128,34 +173,117 @@ class SharedInput(Schema):
 
 
 def shared(a: InputA, b: InputB) -> dict:
-    """Exercise two consumers of the same request."""
+    """Exercise two consumers of the same request.
+
+    Parameters
+    ----------
+    a : InputA
+        Reader for the name field.
+    b : InputB
+        Reader for the age field.
+
+    Returns
+    -------
+    dict
+        The declared JSON result for both input readers.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def with_secret() -> SecretModel:
-    """Advertise an unsafe nested example to exercise the publication gate."""
+    """Advertise an unsafe nested example to exercise the publication gate.
+
+    Returns
+    -------
+    SecretModel
+        The response schema containing the prohibited sample.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def flagged() -> Annotated[
     dict, msgspec.Meta(extra_json_schema={"$ref": "https://outside.invalid"}),
 ]:
-    """Try to override a direct schema through a return annotation."""
+    """Try to override a direct schema through a return annotation.
+
+    Returns
+    -------
+    dict
+        A mapping annotated with an external schema reference.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def loose() -> dict:
-    """Return an unstructured mapping with an optional documented shape."""
+    """Return an unstructured mapping with an optional documented shape.
+
+    Returns
+    -------
+    dict
+        A mapping whose fields may be refined by the route declaration.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def deferred(key: "str" = "first") -> dict:
-    """Use string annotations even when the path replaces a default."""
+    """Use string annotations even when the path replaces a default.
+
+    Parameters
+    ----------
+    key : str, optional
+        Path value that replaces the handler's default key.
+
+    Returns
+    -------
+    dict
+        The declared JSON response for the path binding probe.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
-def unresolved() -> "MissingReturn":  # noqa: F821 - deliberately unavailable model
-    """Refer to a type that cannot be imported."""
+if TYPE_CHECKING:
+    class MissingReturn:
+        """Represent a return type unavailable at runtime."""
+
+
+def unresolved() -> "MissingReturn":
+    """Refer to a type that cannot be imported.
+
+    Returns
+    -------
+    MissingReturn
+        The intentionally unresolved return annotation.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
@@ -167,16 +295,64 @@ class Actions:
 
         @classmethod
         def byId(cls, item: int) -> "PreviewOut":
-            """Resolve a class method without constructing its owner."""
+            """Resolve a class method without constructing its owner.
+
+            Parameters
+            ----------
+            item : int
+                Numeric identifier captured from the route.
+
+            Returns
+            -------
+            PreviewOut
+                The return type declared on the bound class method.
+
+            Raises
+            ------
+            AssertionError
+                If schema inspection executes the handler.
+            """
             raise AssertionError
 
         @staticmethod
         def bySlug(item: str) -> Annotated[dict[str, int], "private"]:
-            """Resolve a static method without discarding its first argument."""
+            """Resolve a static method without discarding its first argument.
+
+            Parameters
+            ----------
+            item : str
+                Item slug captured from the route.
+
+            Returns
+            -------
+            dict[str, int]
+                The annotated integer mapping exposed by the static method.
+
+            Raises
+            ------
+            AssertionError
+                If schema inspection executes the handler.
+            """
             raise AssertionError
 
     def __call__(self, **values: object) -> dict:
-        """Accept all named route variables without executing the action."""
+        """Accept all named route variables without executing the action.
+
+        Parameters
+        ----------
+        **values : object
+            Route variables supplied by name.
+
+        Returns
+        -------
+        dict
+            The declared mapping response of the callable instance.
+
+        Raises
+        ------
+        AssertionError
+            If schema inspection executes the handler.
+        """
         raise AssertionError
 
 
@@ -186,12 +362,41 @@ class PolicyController:
     http_protocol_policy = object
 
     def handle(self) -> dict:
-        """Provide a static endpoint policy marker."""
+        """Provide a static endpoint policy marker.
+
+        Returns
+        -------
+        dict
+            The mapping advertised by the policy-bearing endpoint.
+
+        Raises
+        ------
+        AssertionError
+            If schema inspection executes the handler.
+        """
         raise AssertionError
 
 
 def forbidden(*args: object, **kwargs: object) -> None:
-    """Fail on any attempt to use an application service during schema generation."""
+    """Fail on any attempt to use an application service during schema generation.
+
+    Parameters
+    ----------
+    *args : object
+        Arguments passed to the forbidden service.
+    **kwargs : object
+        Keyword arguments passed to the forbidden service.
+
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection attempts to call the service.
+    """
     raise AssertionError
 
 
@@ -199,7 +404,25 @@ class DynamicGuard:
     """Fail if a descriptor on an authentication middleware is evaluated."""
 
     def __get__(self, instance: object, owner: type) -> str:
-        """Report unexpected evaluation of application code."""
+        """Report unexpected evaluation of application code.
+
+        Parameters
+        ----------
+        instance : object
+            Middleware instance receiving the descriptor lookup.
+        owner : type
+            Middleware class declaring the guard.
+
+        Returns
+        -------
+        str
+            The guard name that static inspection must never resolve.
+
+        Raises
+        ------
+        AssertionError
+            If the middleware guard is evaluated.
+        """
         raise AssertionError
 
 
@@ -215,11 +438,38 @@ class Settings:
     routeHealthCheck = "/up"  # noqa: N815 - application protocol
 
     def __init__(self, *, jwt: bool = False) -> None:
-        """Configure an optional JWT deployment."""
+        """Configure an optional JWT deployment.
+
+        Parameters
+        ----------
+        jwt : bool, optional
+            Whether to advertise an enabled JWT guard.
+
+        Returns
+        -------
+        None
+            Store the JWT availability flag for later configuration reads.
+        """
         self.jwt = jwt
 
     def config(self, key: str) -> object:
-        """Restrict reads to selected nonsecret settings."""
+        """Restrict reads to selected nonsecret settings.
+
+        Parameters
+        ----------
+        key : str
+            Configuration path for the session cookie or a guard setting.
+
+        Returns
+        -------
+        object
+            The selected session or guard setting.
+
+        Raises
+        ------
+        KeyError
+            If the reader requests an unexpected setting.
+        """
         return {
             "session.cookie": "test_session",
             "auth.default": "session",
@@ -229,32 +479,126 @@ class Settings:
 
 
 def manual(request: Request, page: int = 1) -> JSONResponse:
-    """Keep both service and default arguments out of the parameter list."""
+    """Keep both service and default arguments out of the parameter list.
+
+    Parameters
+    ----------
+    request : Request
+        Request supplied by the container.
+    page : int, optional
+        Default page used when the caller omits a value.
+
+    Returns
+    -------
+    JSONResponse
+        The declared response class for the manually documented action.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def typed(payload: PreviewIn) -> PreviewOut:
-    """Declare one injected body."""
+    """Declare one injected body.
+
+    Parameters
+    ----------
+    payload : PreviewIn
+        Preview fields injected from the request body.
+
+    Returns
+    -------
+    PreviewOut
+        The declared output model for the preview.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def multiple(first: PreviewIn, second: PreviewOut) -> dict:
-    """Accept two injected inputs from the same reader."""
+    """Accept two injected inputs from the same reader.
+
+    Parameters
+    ----------
+    first : PreviewIn
+        First model expected from the request data.
+    second : PreviewOut
+        Second model expected from the same data.
+
+    Returns
+    -------
+    dict
+        The JSON result declared for the two readers.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def missing(identifier: int) -> dict:
-    """Accept a scalar that the route must provide."""
+    """Accept a scalar that the route must provide.
+
+    Parameters
+    ----------
+    identifier : int
+        Required scalar expected from a route binding.
+
+    Returns
+    -------
+    dict
+        The mapping declared for the scalar binding check.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def mapping() -> dict[str, int]:
-    """Provide a typed dictionary success."""
+    """Provide a typed dictionary success.
+
+    Returns
+    -------
+    dict[str, int]
+        The declared mapping from strings to integers.
+
+    Raises
+    ------
+    AssertionError
+        If schema inspection executes the handler.
+    """
     raise AssertionError
 
 
 def api(method: str, path: str, handler: object = mapping) -> FluentRoute:
-    """Create an application action in the API profile."""
+    """Create an application action in the API profile.
+
+    Parameters
+    ----------
+    method : str
+        HTTP method to register.
+    path : str
+        Path template to compile.
+    handler : object, optional
+        Callable or controller descriptor for the operation.
+
+    Returns
+    -------
+    FluentRoute
+        An API route ready for metadata and middleware declarations.
+    """
     return FluentRoute(method, path, handler)._kind("api")
 
 
@@ -263,7 +607,22 @@ def contract(
     public: bool = False,
     jwt: bool = False,
 ) -> BuildResult:
-    """Build from compiled test routes using only the declared settings."""
+    """Build from compiled test routes using only the declared settings.
+
+    Parameters
+    ----------
+    *routes : FluentRoute
+        Route declarations to compile together.
+    public : bool, optional
+        Whether to exclude operations outside the public audience.
+    jwt : bool, optional
+        Whether the test application enables the JWT guard.
+
+    Returns
+    -------
+    BuildResult
+        The projected document and the builder's private diagnostics.
+    """
     table, _ = RouteCompiler().compile([route.export() for route in routes], None)
     return build_document(
         table,
@@ -277,7 +636,13 @@ class TestContract(TestCase):
     """Check OpenAPI shape, correspondence and publication gates."""
 
     def testReuseModelWithDifferentEncodedResponseShape(self) -> None:
-        """Check required fields against native decoding and actual JSON bytes."""
+        """Check required fields against native decoding and actual JSON bytes.
+
+        Returns
+        -------
+        None
+            Compare input requirements with the serialized response fields.
+        """
         result = contract(
             api("POST", "/echo", echo).document(visibility="public", security=()),
             public=True,
@@ -300,7 +665,13 @@ class TestContract(TestCase):
             msgspec.json.decode(body, type=Wire)
 
     def testProtectPrivateDiagnosticsAsWellAsTheContract(self) -> None:
-        """Reject unsafe samples without repeating secrets in actionable findings."""
+        """Reject unsafe samples without repeating secrets in actionable findings.
+
+        Returns
+        -------
+        None
+            Check that neither the document nor the report contains the secret.
+        """
         for route in (
             api("GET", "/p/api_key=SECRET_CANARY", manual),
             api("GET", "/p").document(
@@ -329,7 +700,13 @@ class TestContract(TestCase):
             self.assertNotIn("secret_canary", json.dumps(result.document).lower())
 
     def testRetainReturnMetadataAndRefineUnstructuredJson(self) -> None:
-        """Reject injected schema keywords and allow documented dictionary fields."""
+        """Reject injected schema keywords and allow documented dictionary fields.
+
+        Returns
+        -------
+        None
+            Verify the metadata rejection and the refined dictionary schema.
+        """
         unsafe = contract(api("GET", "/unsafe", flagged))
         self.assertIn("OAS007", {issue["code"] for issue in unsafe.report})
         route = api("GET", "/tags", loose).document(
@@ -347,7 +724,13 @@ class TestContract(TestCase):
         validator().validate(result.document)
 
     def testPreviewMatchesReviewedContractWithAndWithoutCache(self) -> None:
-        """Freeze the typed example and validate its schema using offline resources."""
+        """Freeze the typed example and validate its schema using offline resources.
+
+        Returns
+        -------
+        None
+            Compare both generated documents with the validated fixture.
+        """
         app = Settings()
         router = Router(app)
         router._setKind("api")
@@ -397,7 +780,13 @@ class TestContract(TestCase):
             validator().validate(result.document)
 
     def testQueryMediaAndManualInputs(self) -> None:
-        """Support explicit query arrays, examples, response headers and null."""
+        """Support explicit query arrays, examples, response headers and null.
+
+        Returns
+        -------
+        None
+            Check the emitted parameter styles, media, samples and response headers.
+        """
         route = api("QUERY", "/search", manual).document(
             parameters=(
                 ParameterSpec("query", "tag", list[str], required=False),
@@ -442,7 +831,13 @@ class TestContract(TestCase):
         self.assertNotIn("content", op["responses"]["204"])
 
     def testMultipartFileAndOptionalRepeatedFields(self) -> None:
-        """Project uploads only for multipart input and preserve required names."""
+        """Project uploads only for multipart input and preserve required names.
+
+        Returns
+        -------
+        None
+            Verify the multipart encoding and required input fields.
+        """
         mime = "multipart/form-data"
         route = api("POST", "/attachments", manual).document(
             body=BodySpec(content={mime: MediaSpec(UploadForm)}),
@@ -474,7 +869,13 @@ class TestContract(TestCase):
         self.assertTrue(contract(route, json_input).has_errors)
 
     def testConvertersAndStableIdentity(self) -> None:
-        """Document all path tokens and preserve every distinct HTTP method."""
+        """Document all path tokens and preserve every distinct HTTP method.
+
+        Returns
+        -------
+        None
+            Check the path schemas and the uniqueness of the operation IDs.
+        """
         get = api("GET", "/file/{item:int}", [Actions.Nested, "byId"]).name("file.get")
         post = api("POST", "/file/{item:slug}", [Actions.Nested, "bySlug"])
         compound = api("PATCH", "/file/{id:uuid}.{ext}", Actions).document(
@@ -500,7 +901,13 @@ class TestContract(TestCase):
         self.assertNotIn("private", json.dumps(one.document))
 
     def testBoundAndUnboundActionsKeepDistinctSignatures(self) -> None:
-        """Require an unbound receiver even after inspecting the bound method."""
+        """Require an unbound receiver even after inspecting the bound method.
+
+        Returns
+        -------
+        None
+            Check that reflected receivers match each registration style.
+        """
         bound = api(
             "POST", "/bound/{company_id:int}", [PreviewController, "preview"],
         ).document(visibility="public", security=())
@@ -513,12 +920,29 @@ class TestContract(TestCase):
         self.assertEqual([entry["code"] for entry in result.report], ["OAS003"])
 
     def testSharedStaticFunctionIsInspectedOnce(self) -> None:
-        """Resolve a directly registered static function once across HTTP methods."""
+        """Resolve a directly registered static function once across HTTP methods.
+
+        Returns
+        -------
+        None
+            Verify that both methods share one signature lookup.
+        """
         calls = []
         inspect = builder.inspect_action
 
         def record(route: CompiledRoute) -> Action:
-            """Count uncached signature resolutions."""
+            """Count uncached signature resolutions.
+
+            Parameters
+            ----------
+            route : CompiledRoute
+                Compiled route whose action signature is inspected.
+
+            Returns
+            -------
+            Action
+                The signature information resolved by the original inspector.
+            """
             calls.append(route)
             return inspect(route)
 
@@ -533,7 +957,13 @@ class TestContract(TestCase):
         self.assertEqual(set(result.document["paths"]["/file/{item}"]), {"get", "post"})
 
     def testNoAutomaticWebOrHiddenImports(self) -> None:
-        """Do not load private actions or traverse their types in a public contract."""
+        """Exclude private actions and their types from public inspection.
+
+        Returns
+        -------
+        None
+            Check that generating the contract leaves hidden modules unloaded.
+        """
         selected = api("GET", "/robots.txt").document(visibility="public", security=())
         hidden = api("POST", "/secret", typed).document(
             visibility="hidden",
@@ -562,7 +992,13 @@ class TestContract(TestCase):
         self.assertNotIn("secret", json.dumps(result.document))
 
     def testHardErrorsAndStrictGaps(self) -> None:
-        """Reject conflicts without converting missing evidence to invented facts."""
+        """Reject conflicts without converting missing evidence to invented facts.
+
+        Returns
+        -------
+        None
+            Compare diagnostic severities under normal and strict generation.
+        """
         cases = (
             (
                 "OAS001",
@@ -682,7 +1118,13 @@ class TestContract(TestCase):
         self.assertEqual(empty.document["paths"], {})
 
     def testBuildingNeverExecutesServicesOrGuardDescriptors(self) -> None:
-        """Block application I/O and dependency resolution during inspection."""
+        """Block application I/O and dependency resolution during inspection.
+
+        Returns
+        -------
+        None
+            Verify that schema inspection avoids application side effects.
+        """
         route = api("POST", "/preview/{company_id:int}", [PreviewController, "preview"])
         dynamic = api("GET", "/private").middleware(CustomAuthentication)
         for owner, name in (
@@ -701,7 +1143,13 @@ class TestContract(TestCase):
         self.assertIn("OAS006", {issue["code"] for issue in result.report})
 
     def testEffectiveAuthentication(self) -> None:
-        """Separate guest identity resolution from required access and JWT selection."""
+        """Separate guest identity resolution from required access and JWT selection.
+
+        Returns
+        -------
+        None
+            Check the security requirements against the configured guards.
+        """
         for middleware in (
             AuthenticateMiddleware,
             RequireRoleMiddleware,
@@ -747,7 +1195,13 @@ class TestContract(TestCase):
             )
 
     def testPolicyIsSharedByPath(self) -> None:
-        """Do not infer a native validation response across a custom policy."""
+        """Skip native validation inference when a path has a custom policy.
+
+        Returns
+        -------
+        None
+            Verify that the builder omits the inferred validation response.
+        """
         hidden = api("GET", "/p", [PolicyController, "handle"]).document(
             visibility="hidden",
         )
@@ -757,7 +1211,13 @@ class TestContract(TestCase):
         self.assertNotIn("422", result.document["paths"]["/p"]["post"]["responses"])
 
     def testProjectionBlocksNestedSecretsAndInvalidPaths(self) -> None:
-        """Keep credentials and invalid paths out of contracts and report messages."""
+        """Keep credentials and invalid paths out of contracts and report messages.
+
+        Returns
+        -------
+        None
+            Check rejection without exposing private route data.
+        """
         for route in (
             api("GET", "/a", with_secret),
             api("GET", "/b").document(summary="Cookie: sid=do_not_publish"),
@@ -775,7 +1235,13 @@ class TestContract(TestCase):
         self.assertIn("OAS005", {d["code"] for d in unknown.report})
 
     def testExplicitSharedBodyMustSatisfyBothReaders(self) -> None:
-        """Permit one object only when both readers accept its structural fields."""
+        """Permit one object only when both readers accept its structural fields.
+
+        Returns
+        -------
+        None
+            Check that the shared declaration covers both injected schemas.
+        """
         for model in (InputA, SharedInput):
             route = api("POST", "/shared", shared).document(
                 body=BodySpec(content={"application/json": MediaSpec(model)}),
@@ -791,7 +1257,13 @@ class TestContract(TestCase):
         validator().validate(result.document)
 
     def testWebValidationIsDistinctFromSuccessfulRedirection(self) -> None:
-        """Require the browser and JSON validation variants on a web profile."""
+        """Require the browser and JSON validation variants on a web profile.
+
+        Returns
+        -------
+        None
+            Compare documented validation errors with the redirect response.
+        """
         route = FluentRoute("POST", "/form", typed)
         route.document(
             visibility="public",
@@ -826,7 +1298,13 @@ class TestContract(TestCase):
         )
 
     def testSamePathExcludedControllerDoesNotAffectCachedSchema(self) -> None:
-        """Use a policy marker without resolving another hidden action on cache hits."""
+        """Use a policy marker without resolving another hidden action on cache hits.
+
+        Returns
+        -------
+        None
+            Check that the cached operation does not inspect the hidden controller.
+        """
         for owner, method, blocked in (
             (PreviewController, "preview", False),
             (PolicyController, "handle", True),

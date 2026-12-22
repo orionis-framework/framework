@@ -46,7 +46,9 @@ class _StubApp:
         Parameters
         ----------
         root : str
+            Root directory for resolving log paths.
         settings : dict
+            Logging configuration exposed by the application.
 
         Returns
         -------
@@ -64,10 +66,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Logging configuration key requested by the logger.
 
         Returns
         -------
         dict
+            The logger settings for the logging key or an empty mapping otherwise.
 
         Raises
         ------
@@ -84,10 +88,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Application directory alias to resolve.
 
         Returns
         -------
         str
+            The application root or a path beneath it for the requested alias.
 
         Raises
         ------
@@ -105,11 +111,14 @@ def _channel(level: object = logging.INFO, path: str = _STACK_PATH) -> dict:
     Parameters
     ----------
     level : object
+        Minimum severity accepted by the channel.
     path : str
+        Destination file for the channel.
 
     Returns
     -------
     dict
+        A channel definition containing the log path and severity level.
     """
     return {"path": path, "level": level}
 
@@ -125,12 +134,16 @@ def _make_app(
     Parameters
     ----------
     root : str
+        Root directory for the application's log paths.
     default : str
+        Channel selected when the caller omits a name.
     channels : dict | None
+        Channel definitions indexed by name.
 
     Returns
     -------
     _StubApp
+        An application double with the selected default channel and channel map.
     """
     if channels is None:
         channels = {"stack": _channel()}
@@ -156,6 +169,7 @@ class _LoggerFixture(TestCase):
         Returns
         -------
         None
+            Prepare ``_standard_logger`` for the test.
         """
         super().setUp()
         self._standard_logger = logging.Logger(_LOGGER_NAME)
@@ -173,6 +187,7 @@ class _LoggerFixture(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with ExitStack() as cleanup:
             for handler in self._standard_logger.handlers[:]:
@@ -341,6 +356,7 @@ class TestLoggerMessages(_LoggerFixture):
         Returns
         -------
         str
+            The UTF-8 text written to the default stack log.
         """
         path = Path(self._tmp.name) / "storage" / "logs" / "stack.log"
         return path.read_text(encoding="utf-8")
@@ -542,6 +558,7 @@ class TestLoggerFormatter(_LoggerFixture):
         Returns
         -------
         None
+            No return value.
         """
         logger = Logger(
             _make_app(
@@ -925,10 +942,12 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Parameters
         ----------
         level : object
+            Minimum severity for the configured logging channels.
 
         Returns
         -------
         Logger
+            A logger with stack and daily channels under the temporary root.
         """
         channels = {
             "stack": _channel(),
@@ -942,6 +961,7 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Returns
         -------
         Logger
+            A logger whose daily channel omits the severity level.
         """
         channels = {"stack": _channel(), "daily": {"path": _DAILY_PATH}}
         return Logger(_make_app(self._tmp.name, channels=channels))
@@ -971,6 +991,7 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Returns
         -------
         None
+            No return value.
         """
         logger = self._makeLogger()
         try:
@@ -988,6 +1009,7 @@ class TestLoggerSwitchChannel(_LoggerFixture):
         Returns
         -------
         None
+            No return value.
         """
         logger = self._makeLogger()
         original = OSError("cached sink close")

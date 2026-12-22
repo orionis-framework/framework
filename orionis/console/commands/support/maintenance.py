@@ -7,7 +7,6 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import sleep
 from typing import ClassVar
-from filelock import FileLock
 from orionis.console.base.command import BaseCommand
 from orionis.console.output.console import Console
 from orionis.foundation.contracts.application import IApplication
@@ -42,6 +41,8 @@ class MaintenanceModeCommand(BaseCommand):
         int
             Zero when the state is written; one when the write fails.
         """
+        from filelock import FileLock  # noqa: PLC0415
+
         state_file = app.path("storage_framework") / "maintenance"
         temporary_file: Path | None = None
         try:

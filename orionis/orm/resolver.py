@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Retain runtime annotations and dynamic attribute values.
-"""Static bridge between the ORM and the database connection manager."""
+"""Connect the ORM to the database connection manager."""
 
 from __future__ import annotations
 from typing import ClassVar
@@ -12,7 +12,7 @@ from orionis.database.contracts.connection_manager import IConnectionManager
 
 class ConnectionResolver:
     """
-    Static bridge between the ORM and the database connection manager.
+    Connect the ORM to the database connection manager.
 
     The database service provider installs the manager here during boot;
     models and query builders resolve their connections through this

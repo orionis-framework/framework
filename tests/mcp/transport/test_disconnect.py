@@ -20,6 +20,7 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
+            Initialize ``started`` and ``cleaned`` on the instance.
         """
         self.started = asyncio.Event()
         self.cleaned = asyncio.Event()
@@ -30,6 +31,7 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         None
+            No return value.
         """
 
     def disconnectPaths(self) -> frozenset[str]:
@@ -38,7 +40,7 @@ class _PolicyKernel(IKernelHTTP):
         Returns
         -------
         frozenset[str]
-            Return the result produced by ``disconnectPaths``.
+            The MCP endpoint selected for per-path disconnect monitoring.
         """
         return frozenset({"/mcp"})
 
@@ -48,15 +50,16 @@ class _PolicyKernel(IKernelHTTP):
         Parameters
         ----------
         _scope : object
-            Value supplied for ``_scope``.
+            ASGI scope supplied to the suspended handler.
         receive : object
-            Value supplied for ``receive``.
+            Callable used to consume the incoming request body.
         _send : object
-            Value supplied for ``_send``.
+            Response sender left unused while the handler waits for cancellation.
 
         Returns
         -------
         None
+            No return value.
         """
         await receive()
         self.started.set()
@@ -71,13 +74,14 @@ class _PolicyKernel(IKernelHTTP):
         Parameters
         ----------
         _scope : object
-            Value supplied for ``_scope``.
+            RSGI request scope supplied by the application.
         _protocol : object
-            Value supplied for ``_protocol``.
+            Buffered transport held until cancellation.
 
         Returns
         -------
         None
+            No return value.
         """
         self.started.set()
         try:
@@ -94,8 +98,8 @@ class TestProtocolDisconnect(TestCase):
 
         Returns
         -------
-        object
-            Return the result produced by ``application``.
+        tuple[Application, _PolicyKernel]
+            The initialized application and its active disconnect-aware kernel.
         """
         application = object.__new__(Application)
         application.__init__()
@@ -118,6 +122,7 @@ class TestProtocolDisconnect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         application, kernel = await self.application()
         messages = asyncio.Queue()
@@ -129,11 +134,12 @@ class TestProtocolDisconnect(TestCase):
             Parameters
             ----------
             _message : object
-                Value supplied for ``_message``.
+                Unexpected response frame emitted after cancellation.
 
             Returns
             -------
             None
+                Retain the call for later assertions.
             """
             self.fail("A cancelled buffered request must not send a response")
 
@@ -155,6 +161,7 @@ class TestProtocolDisconnect(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         application, kernel = await self.application()
         disconnected = asyncio.Event()

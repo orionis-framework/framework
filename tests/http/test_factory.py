@@ -41,6 +41,7 @@ class _Money:
         Returns
         -------
         None
+            Initialize ``amount`` on the instance.
         """
         self.amount = amount
 
@@ -63,6 +64,7 @@ class _StubPendingView:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.template = template
         self.context = context
@@ -131,6 +133,7 @@ class TestResponseFactoryView(TestCase):
         Returns
         -------
         None
+            Prepare ``_original_facade`` for the test.
         """
         _StubViewFacade.calls = []
         self._original_facade = factory_module.View
@@ -144,6 +147,7 @@ class TestResponseFactoryView(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         factory_module.View = self._original_facade
 
@@ -437,6 +441,7 @@ class _FileFactoryTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self._tmp = TemporaryDirectory()
         self._file = Path(self._tmp.name) / "report.txt"
@@ -450,6 +455,7 @@ class _FileFactoryTestCase(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         self._tmp.cleanup()
 

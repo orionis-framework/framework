@@ -21,22 +21,66 @@ broker = Redis(
 
 
 def room_for(organization: str) -> str:
-    """Return a public room name independent of the session cookie."""
+    """Return a public room name independent of the session cookie.
+
+    Parameters
+    ----------
+    organization : str
+        Organization and cohort assigned to the browser.
+
+    Returns
+    -------
+    str
+        The room identifier derived from the test namespace and organization.
+    """
     return uuid5(NAMESPACE_URL, f"{PREFIX}/{organization}").hex[:24]
 
 
 def topic(room: str) -> str:
-    """Isolate all Pub/Sub channels for this test run."""
+    """Isolate all Pub/Sub channels for this test run.
+
+    Parameters
+    ----------
+    room : str
+        Public identifier of the room to isolate.
+
+    Returns
+    -------
+    str
+        The Redis channel scoped to the run and room.
+    """
     return f"{PREFIX}:updates:{room}"
 
 
 def grant(connection: str) -> str:
-    """Find a server-owned membership by test connection ID."""
+    """Find a server-owned membership by test connection ID.
+
+    Parameters
+    ----------
+    connection : str
+        Server-issued connection identifier.
+
+    Returns
+    -------
+    str
+        The Redis key holding the connection's membership.
+    """
     return f"{PREFIX}:grant:{connection}"
 
 
 async def member(request: Request) -> tuple[str, str] | None:
-    """Reject expired memberships and other organizations' channels."""
+    """Reject expired memberships and other organizations' channels.
+
+    Parameters
+    ----------
+    request : Request
+        Request carrying the session's connection identifier.
+
+    Returns
+    -------
+    tuple[str, str] | None
+        The connection and organization, or None for an invalid membership.
+    """
     connection = request.state.session.get("connection")
     if not connection:
         return None
@@ -50,5 +94,16 @@ async def member(request: Request) -> tuple[str, str] | None:
 
 
 async def revision(room: str) -> int:
-    """Read authoritative state even after a disconnect."""
+    """Read authoritative state even after a disconnect.
+
+    Parameters
+    ----------
+    room : str
+        Public identifier of the room to query.
+
+    Returns
+    -------
+    int
+        The current revision, initially zero for an inactive room.
+    """
     return int(await broker.get(topic(room)) or 0)

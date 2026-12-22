@@ -18,7 +18,7 @@ class Rule(IRule):
         Parameters
         ----------
         cls : type
-            Subclass being initialized.
+            Rule subclass being initialized.
         **kwargs : object
             Class options forwarded to the next base class.
 

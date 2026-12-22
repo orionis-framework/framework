@@ -24,7 +24,13 @@ _MAX_SELECTOR = 128
 
 
 def form_schema(action: Callable) -> type[Schema]:
-    """Resolve the single input schema for a validation-only action at boot.
+    """
+    Resolve the single input schema for a validation-only action at boot.
+
+    Parameters
+    ----------
+    action : Callable
+        Page action whose signature declares the form input.
 
     Returns
     -------
@@ -43,7 +49,13 @@ def form_schema(action: Callable) -> type[Schema]:
 
 
 def _errors(error: ValidationException) -> dict[str, list[str]]:
-    """Project validation failures to public messages, never submitted input.
+    """
+    Project validation failures to public messages, never submitted input.
+
+    Parameters
+    ----------
+    error : ValidationException
+        Validation failure containing the field errors.
 
     Returns
     -------
@@ -61,12 +73,20 @@ def _errors(error: ValidationException) -> dict[str, list[str]]:
 
 
 def invalid(visit: Visit, error: ValidationException) -> Response:
-    """Deliver errors by redirect to an authorized local page.
+    """
+    Redirect validation errors to a registered local GET page.
+
+    Parameters
+    ----------
+    visit : Visit
+        Current page visit and its request state.
+    error : ValidationException
+        Validation failure containing the field errors.
 
     Returns
     -------
     Response
-        A 303 redirect to the form's authorized GET destination.
+        A 303 redirect to the form's registered GET destination.
     """
     path = visit.returnPath()
     if not page_target(visit, path):
@@ -77,7 +97,15 @@ def invalid(visit: Visit, error: ValidationException) -> Response:
 
 
 async def probe(request: Request, schema: type[Schema] | None) -> Response:
-    """Run the same parser and rules as DI after auth, without invoking the action.
+    """
+    Run the same parser and rules as DI after auth, without invoking the action.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming HTTP request being processed.
+    schema : type[Schema] or None
+        Input schema selected for validation.
 
     Returns
     -------

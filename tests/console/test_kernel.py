@@ -35,6 +35,7 @@ class _RecordingReactor:
         Returns
         -------
         None
+            Initialize ``calls`` and ``exit_code`` on the instance.
         """
         self.calls: list[tuple[str, list[str] | None]] = []
         self.exit_code = exit_code
@@ -80,6 +81,7 @@ class _StubApp:
         Returns
         -------
         None
+            Initialize ``reactor`` and ``requested`` on the instance.
         """
         self.reactor = reactor
         self.requested: list[object] = []

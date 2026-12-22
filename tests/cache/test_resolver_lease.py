@@ -51,6 +51,7 @@ class _Backend:
         key : str
             Cache or lease key to access.
         value : str
+            Ownership token stored while the lease is held.
         ttl : float
             Entry lifetime in seconds.
 

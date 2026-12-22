@@ -1699,6 +1699,7 @@ class TestCollectionRuntimeContract(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for owner in (ICollection, Collection):
             for name, method in vars(owner).items():

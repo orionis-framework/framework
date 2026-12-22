@@ -54,11 +54,6 @@ class Database(BaseEntity):
         is an instance of Connections or a dictionary. Raises an
         exception if validation fails.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.database.Database
-            The instance of the Database class.
-
         Returns
         -------
         None

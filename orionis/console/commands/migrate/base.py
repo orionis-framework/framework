@@ -1,4 +1,4 @@
-"""Base class shared by every migration console command."""
+"""Share setup and execution rules across migration commands."""
 
 from typing import ClassVar
 from orionis.console.args.argument import Argument
@@ -9,7 +9,7 @@ from orionis.database.migrations.events import MigrationEvents
 
 class MigrationCommand(BaseCommand):
     """
-    Base class shared by every migration console command.
+    Share setup and execution rules across migration commands.
 
     It centralizes the pieces all of them repeat: the ``--database``
     option selecting the target connection and the wiring that renders

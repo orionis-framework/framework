@@ -4,7 +4,7 @@
 
 import argparse
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 from orionis.cache.contracts.file_based_cache import IFileBasedCache
@@ -168,6 +168,20 @@ class Loader(ILoader):
         # Load the command corresponding to the given signature
         await self.__load(signature)
         return self.__commands.get(signature)
+
+    async def _commandLabels(self) -> Iterable[tuple[str, str]]:
+        """Read command labels without resolving handlers or argument types.
+
+        Returns
+        -------
+        collections.abc.Iterable[tuple[str, str]]
+            Signature and description pairs after application overrides.
+        """
+        await self.__loadMetadata()
+        return (
+            (entry["signature"], entry["description"])
+            for entry in self.__metadata.values()
+        )
 
     async def all(self) -> dict[str, Command]:
         """

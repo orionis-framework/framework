@@ -1,5 +1,5 @@
 # ruff: noqa: PLC0415
-"""Service provider for the Orionis storage system."""
+"""Register the Orionis storage services."""
 
 from __future__ import annotations
 from orionis.container.providers.deferrable_provider import DeferrableProvider
@@ -10,7 +10,7 @@ from orionis.support.facades.storage import Storage as StorageFacade
 
 class StorageProvider(ServiceProvider, DeferrableProvider):
     """
-    Service provider for the Orionis storage system.
+    Register the Orionis storage services.
 
     Binds :class:`orionis.storage.contracts.IStorageManager` to
     :class:`orionis.storage.StorageManager` as a

@@ -33,6 +33,7 @@ class _StubApp:
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",
@@ -52,6 +53,7 @@ def _users_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        The users table definition shared by the raw query tests.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -69,6 +71,7 @@ def _posts_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        The posts table definition used to join posts to users.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),

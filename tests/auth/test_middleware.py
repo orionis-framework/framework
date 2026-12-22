@@ -45,6 +45,7 @@ class _Identity:
         Parameters
         ----------
         identifier : int
+            Identifier returned by the identity contract.
 
         Returns
         -------
@@ -59,6 +60,7 @@ class _Identity:
         Returns
         -------
         str
+            The field name ``identifier`` used for authentication.
         """
         return "identifier"
 
@@ -68,6 +70,7 @@ class _Identity:
         Returns
         -------
         object
+            The identifier assigned to the test identity.
         """
         return self.identifier
 
@@ -77,6 +80,7 @@ class _Identity:
         Returns
         -------
         str
+            An empty string because this identity has no password hash.
         """
         return ""
 
@@ -92,7 +96,9 @@ class _StaticGuard:
         Parameters
         ----------
         name : str
+            Guard name exposed to the manager.
         result : GuardResult | None
+            Identity resolution result returned on each call.
 
         Returns
         -------
@@ -110,6 +116,7 @@ class _StaticGuard:
         Returns
         -------
         str
+            The name assigned to this guard at construction.
         """
         return self._name
 
@@ -119,10 +126,12 @@ class _StaticGuard:
         Parameters
         ----------
         request : object
+            Request whose guard resolution is recorded.
 
         Returns
         -------
         GuardResult | None
+            The preset guard result or None for an unauthenticated request.
         """
         self.calls += 1
         return self._result
@@ -139,6 +148,7 @@ class _StubManager:
         Parameters
         ----------
         guards : dict[str | None, _StaticGuard]
+            Guard instances indexed by their registered names.
 
         Returns
         -------
@@ -154,10 +164,12 @@ class _StubManager:
         Parameters
         ----------
         name : str | None
+            Guard name or None to request the default guard.
 
         Returns
         -------
         _StaticGuard
+            The registered guard matching the requested name.
         """
         self.requested.append(name)
         return self.guards[name]
@@ -178,7 +190,9 @@ class _StaticRepository:
         Parameters
         ----------
         permissions : tuple[str, ...]
+            Permission names granted by the repository.
         roles : tuple[str, ...]
+            Role names assigned by the repository.
 
         Returns
         -------
@@ -197,10 +211,12 @@ class _StaticRepository:
         Parameters
         ----------
         authorizable : object
+            Identity whose authorization data is requested.
 
         Returns
         -------
         tuple[frozenset[str], frozenset[str]]
+            Immutable sets of permission names and role names, in that order.
         """
         return frozenset(self.permissions), frozenset(self.roles)
 
@@ -220,7 +236,9 @@ class _StubApp:
         Parameters
         ----------
         redirect_to : str | None
+            Destination for unauthenticated visitors.
         home : str | None
+            Destination for users who are already signed in.
 
         Returns
         -------
@@ -236,6 +254,7 @@ class _StubApp:
         Parameters
         ----------
         key : str | None
+            Authentication setting requested by the middleware.
 
         Returns
         -------
@@ -260,6 +279,7 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         verdict : bool
+            Authorization decision returned by the test policy.
 
         Returns
         -------
@@ -275,11 +295,14 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
+            Current authentication context under evaluation.
         permission : str
+            Permission required for access.
 
         Returns
         -------
         bool
+            The preset decision for the recorded permission.
         """
         self.calls.append(("can", permission))
         return self.verdict
@@ -290,11 +313,14 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
+            Current authentication context under evaluation.
         permissions : object
+            Permissions of which at least one must be granted.
 
         Returns
         -------
         bool
+            The preset decision for the recorded any-permission check.
         """
         self.calls.append(("canAny", tuple(permissions)))
         return self.verdict
@@ -305,11 +331,14 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
+            Current authentication context under evaluation.
         permissions : object
+            Permissions that must all be granted.
 
         Returns
         -------
         bool
+            The preset decision for the recorded all-permissions check.
         """
         self.calls.append(("canAll", tuple(permissions)))
         return self.verdict
@@ -320,11 +349,14 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
+            Current authentication context under evaluation.
         role : str
+            Role required for access.
 
         Returns
         -------
         bool
+            The preset membership decision for the recorded role.
         """
         self.calls.append(("hasRole", role))
         return self.verdict
@@ -340,12 +372,16 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         context : object
+            Current authentication context under evaluation.
         ability : str
+            Policy action requested by the caller.
         resource : object
+            Resource governed by the policy.
 
         Returns
         -------
         bool
+            The preset policy decision for the recorded ability and resource.
         """
         self.calls.append(("allows", (ability, resource)))
         return self.verdict
@@ -356,7 +392,9 @@ class _RecordingAuthorizer:
         Parameters
         ----------
         resource : type
+            Resource type covered by the policy.
         policy : type
+            Policy type registered for the resource.
 
         Returns
         -------
@@ -378,11 +416,14 @@ def web_request(*, wants_json: bool = False, ajax: bool = False) -> SimpleNamesp
     Parameters
     ----------
     wants_json : bool
+        Whether content negotiation selects JSON.
     ajax : bool
+        Whether the request identifies itself as asynchronous.
 
     Returns
     -------
     SimpleNamespace
+        A request with configurable JSON and AJAX detection.
     """
     return SimpleNamespace(
         state=SimpleNamespace(),
@@ -397,6 +438,7 @@ async def call_next() -> str:
     Returns
     -------
     str
+        The marker ``handled`` when middleware passes control to the route.
     """
     return "handled"
 
@@ -639,6 +681,7 @@ class TestAuthenticateMiddleware(TestCase):
             Returns
             -------
             PlainTextResponse
+                A plain-text response containing the marker ``handled``.
             """
             return PlainTextResponse("handled")
 
@@ -677,6 +720,7 @@ class TestAuthenticateMiddleware(TestCase):
             Returns
             -------
             PlainTextResponse
+                A plain-text response containing the marker ``handled``.
             """
             return PlainTextResponse("handled")
 

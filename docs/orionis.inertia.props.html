@@ -3146,7 +3146,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -3308,7 +3308,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_assign</span><span class="function-signature">(<span class="rst-sig-param">target: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L623">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L671">
 
       (source)
     </a>
@@ -3320,7 +3320,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Reconstruct selected paths without assigning through object attributes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The selected value is stored in the target mapping at the supplied
+    <div><p>Reconstruct selected paths without assigning through object attributes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">target:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Destination mapping for the selected properties.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Resolved public value to store at the specified path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The selected value is stored in the target mapping at the supplied
 dotted path.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3336,7 +3336,7 @@ dotted path.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_branches</span><span class="function-signature">(<span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L395">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L423">
 
       (source)
     </a>
@@ -3348,7 +3348,7 @@ dotted path.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Precompute requested branches to recognize atomic provider values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Every strict ancestor of the selected dotted paths.</td></tr></table></div>
+    <div><p>Precompute requested branches to recognize atomic provider values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">keys:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Property paths selected by the client.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Every strict ancestor of the selected dotted paths.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -3363,7 +3363,7 @@ dotted path.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_claim_branches</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">leaves: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a>]</code>, </span><span class="rst-sig-param">branches: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L557">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L605">
 
       (source)
     </a>
@@ -3390,7 +3390,7 @@ dotted path.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_covers</span><span class="function-signature">(<span class="rst-sig-param">keys: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L413">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L446">
 
       (source)
     </a>
@@ -3402,7 +3402,7 @@ dotted path.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Check for the property itself or a selected ancestor.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the selection contains the given path or any of its
+    <div><p>Check for the property itself or a selected ancestor.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">keys:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Property paths selected by the client.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True if the selection contains the given path or any of its
 ancestors.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3418,7 +3418,7 @@ ancestors.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_definitions</span><span class="function-signature">(<span class="rst-sig-param">values: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L587">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L635">
 
       (source)
     </a>
@@ -3445,7 +3445,7 @@ ancestors.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_evaluate</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L738">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L831">
 
       (source)
     </a>
@@ -3457,7 +3457,7 @@ ancestors.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Invoke a selected zero-argument provider once in the owning task.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The literal value or the provider result after awaiting it when
+    <div><p>Invoke a selected zero-argument provider once in the owning task.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Literal property value or zero-argument provider.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The literal value or the provider result after awaiting it when
 needed.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3473,7 +3473,7 @@ needed.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_field</span><span class="function-signature">(<span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L639">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L696">
 
       (source)
     </a>
@@ -3485,7 +3485,7 @@ needed.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Look up an explicitly declared merge path in public DTOs.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The value reached by following the declared dictionary keys.</td></tr></table></div>
+    <div><p>Look up an explicitly declared merge path in public DTOs.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Public property value returned by the provider.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted field path used for merging or matching.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The value reached by following the declared dictionary keys.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -3500,7 +3500,7 @@ needed.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_leaves</span><span class="function-signature">(<span class="rst-sig-param">group: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L538">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L578">
 
       (source)
     </a>
@@ -3512,7 +3512,7 @@ needed.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Expand declared subtrees without evaluating application providers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a>]</code></td><td class="fieldArgDesc">The complete dotted path and its unevaluated declaration.</td></tr></table></div>
+    <div><p>Expand declared subtrees without evaluating application providers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">group:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Mapping of page and shared property declarations.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prefix:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Dotted path of the enclosing group.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a>]</code></td><td class="fieldArgDesc">The complete dotted path and its unevaluated declaration.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -3527,7 +3527,7 @@ needed.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_merge_metadata</span><span class="function-signature">(<span class="rst-sig-param">meta: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">prop: <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">select: <code><a href="orionis.inertia.props._Selection.html" class="internal-link" title="orionis.inertia.props._Selection">_Selection</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L682">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L753">
 
       (source)
     </a>
@@ -3539,7 +3539,7 @@ needed.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Publish client-side instructions unless the root was explicitly reset.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The supplied metadata receives applicable merge paths and identity
+    <div><p>Publish client-side instructions unless the root was explicitly reset.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">meta:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Page metadata to update with client instructions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">select:</span><code><a href="orionis.inertia.props._Selection.html" class="internal-link" title="orionis.inertia.props._Selection">_Selection</a></code></td><td class="fieldArgDesc">Selection and reset rules from the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The supplied metadata receives applicable merge paths and identity
 fields.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3555,7 +3555,7 @@ fields.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_mode</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">mode: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L106">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L111">
 
       (source)
     </a>
@@ -3567,7 +3567,7 @@ fields.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Assign one visibility policy to an ordinary or decorated declaration.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">A copy with the requested visibility mode and all compatible
+    <div><p>Assign one visibility policy to an ordinary or decorated declaration.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Value or property declaration to restrict.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">mode:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Visibility policy to apply to the property.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">A copy with the requested visibility mode and all compatible
 policies preserved.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3583,7 +3583,7 @@ policies preserved.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_name</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L33">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L33">
 
       (source)
     </a>
@@ -3610,7 +3610,7 @@ policies preserved.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_prop</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L93">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L93">
 
       (source)
     </a>
@@ -3622,7 +3622,7 @@ policies preserved.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Normalize one declaration before composing its policies.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">The existing declaration, or a new declaration wrapping the
+    <div><p>Normalize one declaration before composing its policies.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Property declaration or plain value to wrap.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">The existing declaration, or a new declaration wrapping the
 supplied value.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3638,7 +3638,7 @@ supplied value.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_skip</span><span class="function-signature">(<span class="rst-sig-param">meta: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">prop: <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">select: <code><a href="orionis.inertia.props._Selection.html" class="internal-link" title="orionis.inertia.props._Selection">_Selection</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L706">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L788">
 
       (source)
     </a>
@@ -3650,7 +3650,7 @@ supplied value.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Announce once and deferred properties independently of returned values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True when selection, client reuse or deferred loading avoids
+    <div><p>Announce once and deferred properties independently of returned values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">meta:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Page metadata to update with client instructions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">select:</span><code><a href="orionis.inertia.props._Selection.html" class="internal-link" title="orionis.inertia.props._Selection">_Selection</a></code></td><td class="fieldArgDesc">Selection and reset rules from the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True when selection, client reuse or deferred loading avoids
 evaluating this value on the current visit.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3666,7 +3666,7 @@ evaluating this value on the current visit.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_strategy</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">strategy: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">match_on: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L243">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L255">
 
       (source)
     </a>
@@ -3678,7 +3678,7 @@ evaluating this value on the current visit.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Attach one consistent merge policy to the declaration.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">A copy with one merge instruction and its validated target and
+    <div><p>Attach one consistent merge policy to the declaration.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Property declaration or value to combine across visits.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">strategy:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Client merge strategy to advertise in the page metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Nested collection to merge, or None for the entire property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">match<wbr></wbr>_on:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Field path that identifies each item in the collection.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">A copy with one merge instruction and its validated target and
 identity paths.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3694,7 +3694,7 @@ identity paths.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_tokens</span><span class="function-signature">(<span class="rst-sig-param">raw: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L373">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L396">
 
       (source)
     </a>
@@ -3706,7 +3706,7 @@ identity paths.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Limit the size and depth of each CSV selector sent by the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">The distinct validated paths, or an empty set for an absent
+    <div><p>Limit the size and depth of each CSV selector sent by the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">raw:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Comma-separated selectors from a partial visit header.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">The distinct validated paths, or an empty set for an absent
 selector.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
@@ -3722,7 +3722,7 @@ selector.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_validate_merge</span><span class="function-signature">(<span class="rst-sig-param">prop: <code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L656">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L720">
 
       (source)
     </a>
@@ -3734,7 +3734,7 @@ selector.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Check merge targets before emitting any instructions to the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">A valid collection and its item identities are left unchanged.</td></tr></table></div>
+    <div><p>Check merge targets before emitting any instructions to the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Public property value returned by the provider.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">A valid collection and its item identities are left unchanged.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
 
@@ -3749,7 +3749,7 @@ selector.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">resolve_props</span><span class="function-signature long-signature">(<span class="rst-sig-param">component: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">props: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="orionis.http.payload.estructures.headers.Headers.html" class="internal-link" title="orionis.http.payload.estructures.headers.Headers">Headers</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">shared_keys: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> = ()</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L757">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L855">
 
       (source)
     </a>
@@ -3775,7 +3775,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_MAX_BYTES</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L19">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L19">
 
       (source)
     </a>
@@ -3802,7 +3802,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_MAX_DEPTH</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L17">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L17">
 
       (source)
     </a>
@@ -3829,7 +3829,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_MAX_FIELDS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L15">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L15">
 
       (source)
     </a>
@@ -3856,7 +3856,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_MAX_PROPS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L21">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L21">
 
       (source)
     </a>
@@ -3883,7 +3883,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_PREFIX</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L25">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L25">
 
       (source)
     </a>
@@ -3910,7 +3910,7 @@ selector.</td></tr></table></div>
   <div class="functionHeader">
 
     <span class="py-defname">_RESERVED</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/props.py#L23">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/props.py#L23">
 
       (source)
     </a>
@@ -3936,7 +3936,7 @@ selector.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

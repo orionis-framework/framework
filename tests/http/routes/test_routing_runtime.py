@@ -49,11 +49,14 @@ class LoaderApplicationDouble:
         Parameters
         ----------
         compiled : bool
+            Whether the loader should use the route cache.
         import_error : Exception | None
+            Failure to raise when the loader requests route files.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.compiled = compiled
         self.import_error = import_error
@@ -77,10 +80,12 @@ class LoaderApplicationDouble:
         Parameters
         ----------
         _kind : str
+            Registration group whose route paths are requested.
 
         Returns
         -------
         None
+            No return value.
 
         Raises
         ------
@@ -100,10 +105,12 @@ class LoaderRouterDouble:
         Parameters
         ----------
         fallback : tuple | None
+            Fallback descriptor exposed by the router.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.fallback = fallback
         self.exports = 0
@@ -115,10 +122,12 @@ class LoaderRouterDouble:
         Parameters
         ----------
         kind : str
+            Registration group selected by the loader.
 
         Returns
         -------
         None
+            Record the result in ``self.kinds``.
         """
         self.kinds.append(kind)
 
@@ -143,10 +152,12 @@ class RoutePersistenceDouble:
         Parameters
         ----------
         cached : dict[str, object]
+            Compiled route snapshot returned on a cache read.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.cached = cached
         self.reads = 0
@@ -169,10 +180,12 @@ class RoutePersistenceDouble:
         Parameters
         ----------
         value : dict[str, object]
+            Snapshot supplied by the loader for persistence.
 
         Returns
         -------
         None
+            Record the result in ``self.saved``.
         """
         self.saved.append(value)
 
@@ -190,11 +203,14 @@ class DoubleNextMiddleware(BaseMiddleware):
         Parameters
         ----------
         _request : Request
+            Request passed through the middleware.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation for the next middleware or route handler.
 
         Returns
         -------
         Response
+            The second invocation's response if the continuation allows reuse.
         """
         await call_next()
         return await call_next()
@@ -206,10 +222,12 @@ def item_handler(item: int) -> Response:
     Parameters
     ----------
     item : int
+        Final route parameter after middleware processing.
 
     Returns
     -------
     Response
+        A response containing the final item parameter as text.
     """
     return Response(content=str(item))
 
@@ -227,11 +245,14 @@ class RewriteParamMiddleware(BaseMiddleware):
         Parameters
         ----------
         request : Request
+            Request whose path parameter is incremented.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation that observes the updated parameter.
 
         Returns
         -------
         Response
+            The downstream response after incrementing this request's item parameter.
         """
         request.routeParams()["item"] += 1
         return await call_next()
@@ -278,6 +299,11 @@ class TestRoutingRuntime(TestCase):
 
         async def terminal() -> Response:
             """Record the terminal invocation and raise its failure.
+
+            Returns
+            -------
+            Response
+                Response withheld by the failing terminal handler.
 
             Raises
             ------
@@ -411,6 +437,7 @@ class TestRoutingCache(TestCase):
             Parameters
             ----------
             path : str
+                Qualified class path passed to the import resolver.
 
             Returns
             -------
@@ -488,6 +515,7 @@ class TestRoutingCache(TestCase):
                     Parameters
                     ----------
                     backend : RoutePersistenceDouble
+                        Cache backend bound to this loader invocation.
                     **_options : object
                         Arguments passed to the wrapped callable.
 

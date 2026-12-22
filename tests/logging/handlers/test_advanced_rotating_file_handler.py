@@ -40,6 +40,7 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         suffix : str
+            File suffix returned to the rotating handler.
 
         Returns
         -------
@@ -54,10 +55,12 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         _dt : object
+            Timestamp supplied to the fixed suffix resolver.
 
         Returns
         -------
         str
+            The current suffix used to name rotated log files.
         """
         return self.suffix
 
@@ -67,10 +70,12 @@ class _FixedSuffixResolver(SuffixResolver):
         Parameters
         ----------
         current_time : datetime
+            Reference time from which to calculate the next rotation.
 
         Returns
         -------
         datetime
+            The next rotation instant, exactly one hour after the supplied time.
         """
         return current_time + timedelta(hours=1)
 
@@ -97,6 +102,12 @@ class _ExplodingStream:
         Parameters
         ----------
         _line : str
+            Log line rejected by the failing stream.
+
+        Returns
+        -------
+        int
+            Byte count unavailable after the simulated stream failure.
 
         Raises
         ------
@@ -129,6 +140,12 @@ class _ExplodingPattern:
         Parameters
         ----------
         _name : str
+            Rotated file name presented to the matcher.
+
+        Returns
+        -------
+        None
+            Raise ``OSError`` instead of returning a value.
 
         Raises
         ------
@@ -154,16 +171,24 @@ def _make_handler(
     Parameters
     ----------
     root : str
+        Temporary application root for log files.
     resolver : SuffixResolver | None
+        Strategy that calculates the rotated file suffix.
     path_template : str
+        Path template used to locate active and rotated files.
     max_bytes : int | None
+        Optional file size threshold for rotation.
     backup_count : int
+        Number of rotated logs to retain.
     delay : bool
+        Whether to defer opening the log until the first write.
     compress_rotated : bool
+        Whether to compress logs after rotation.
 
     Returns
     -------
     AdvancedRotatingFileHandler
+        A rotating file handler rooted at the supplied application directory.
     """
     return AdvancedRotatingFileHandler(
         path_template=path_template,
@@ -182,10 +207,12 @@ def _make_record(message: str = "log record") -> LogRecord:
     Parameters
     ----------
     message : str
+        Text stored on the informational log entry.
 
     Returns
     -------
     LogRecord
+        An INFO record carrying the supplied message without exception details.
     """
     return LogRecord(
         name="tests.logging",
@@ -204,12 +231,16 @@ def _seed_file(directory: Path, name: str, mtime: float) -> Path:
     Parameters
     ----------
     directory : Path
+        Directory that receives the seeded log file.
     name : str
+        Name of the file to create.
     mtime : float
+        Modification time expressed as a Unix timestamp.
 
     Returns
     -------
     Path
+        The seeded file's path after setting its modification time.
     """
     path = directory / name
     path.write_text("seeded content", encoding="utf-8")
@@ -529,6 +560,7 @@ class TestAdvancedRotatingFileHandlerEmit(TestCase):
         Returns
         -------
         str
+            The UTF-8 contents of the active application log.
         """
         return Path(self._tmp.name, _LOG_DIR, "app_emit.log").read_text(
             encoding="utf-8",
@@ -835,10 +867,12 @@ class TestAdvancedRotatingFileHandlerCleanup(TestCase):
         Parameters
         ----------
         backup_count : int
+            Number of historical log files to keep.
 
         Returns
         -------
         AdvancedRotatingFileHandler
+            A handler with the requested retention count and automatic test cleanup.
         """
         handler = _make_handler(self._tmp.name, backup_count=backup_count)
         self.addCleanup(handler.close)

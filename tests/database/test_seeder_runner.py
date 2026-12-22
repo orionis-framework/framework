@@ -328,6 +328,7 @@ class TestSeederRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._runner._SeederRunner__discovered_cache = dict(
             sorted(
@@ -506,14 +507,17 @@ class TestSeederRunner(TestCase):
 
             Parameters
             ----------
-            _connection, _cursor, _parameters, _context, _executemany : object
-                SQLAlchemy event arguments unused by this observer.
+            _connection, _cursor : object
+                Connection and cursor supplied by SQLAlchemy.
             statement : str
                 SQL about to execute on the competing connection.
+            _parameters, _context, _executemany : object
+                Remaining event arguments unused by the observer.
 
             Returns
             -------
             None
+                Signal when the competing connection starts a write transaction.
             """
             if statement == "BEGIN IMMEDIATE":
                 attempted.set()

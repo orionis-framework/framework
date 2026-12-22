@@ -17,7 +17,13 @@ class TestTemplateWhitespace(unittest.TestCase):
     """Check cleanup of generated markup independently of the parser."""
 
     def testTrimKeepsExamplesAndAssetsIntact(self) -> None:
-        """Keep code, embedded assets, prose and line endings unchanged."""
+        """Keep code, embedded assets, prose and line endings unchanged.
+
+        Returns
+        -------
+        None
+            Compare the rewritten HTML and untouched asset with their original bytes.
+        """
         from tools.pydoctor.build import _trim_template_whitespace
 
         literal = (
@@ -482,6 +488,7 @@ class TestDocumentationSite(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         pages = {"index.html": "<p>API</p>", "sitemap.xml": ""}
         self.assertEqual(self._validateSite(pages)["errors"], [])
@@ -497,6 +504,7 @@ class TestDocumentationSite(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         from tools.pydoctor.validate import missing_artifacts
 

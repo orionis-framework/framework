@@ -37,6 +37,13 @@ def _catalog_type(kind: str, driver: str) -> ColumnDefinition | None:
     """
     Classify native temporal type names without interpreting column values.
 
+    Parameters
+    ----------
+    kind : str
+        Native column type spelling from the system catalog.
+    driver : str
+        Database driver that reported the catalog entries.
+
     Returns
     -------
     ColumnDefinition or None
@@ -68,6 +75,11 @@ def _time(*, aware: bool) -> Time:
     """
     Retain the offset flag of a reflected SQL time.
 
+    Parameters
+    ----------
+    aware : bool
+        Whether the SQL time type includes a UTC offset.
+
     Returns
     -------
     Time
@@ -81,6 +93,11 @@ def _time(*, aware: bool) -> Time:
 def _temporal_column(physical: TypeEngine) -> ColumnDefinition | None:
     """
     Choose a temporal adapter by physical SQL type.
+
+    Parameters
+    ----------
+    physical : ``TypeEngine``
+        Reflected SQL type to match to a temporal adapter.
 
     Returns
     -------
@@ -105,6 +122,15 @@ def _redshift_columns(
 ) -> ReflectedColumns:
     """
     Read the first visible table in search-path order using bound catalog values.
+
+    Parameters
+    ----------
+    connection : Connection
+        Connection used for the current statement.
+    table : str
+        Table name to look up in the database catalog.
+    schema : str or None
+        Schema name, or None to use the connection's search policy.
 
     Returns
     -------
@@ -141,6 +167,15 @@ def _sqlite_columns(
     """
     Read SQLite's declared types and wildcard visibility from its table pragma.
 
+    Parameters
+    ----------
+    connection : Connection
+        Connection used for the current statement.
+    table : str
+        Table name to look up in the database catalog.
+    schema : str or None
+        Schema name, or None to use the connection's search policy.
+
     Yields
     ------
     tuple of str, str, bool
@@ -159,6 +194,15 @@ def _oracle_columns(
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read user-generated Oracle columns, retaining NUMBER precision and scale.
+
+    Parameters
+    ----------
+    connection : Connection
+        Connection used for the current statement.
+    table : str
+        Table name to look up in the database catalog.
+    schema : str or None
+        Schema name, or None to use the connection's search policy.
 
     Yields
     ------
@@ -190,6 +234,15 @@ def _sqlserver_columns(
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read SQL Server catalog columns, including hidden and temporary columns.
+
+    Parameters
+    ----------
+    connection : Connection
+        Connection used for the current statement.
+    table : str
+        Table name to look up in the database catalog.
+    schema : str or None
+        Schema name, or None to use the connection's search policy.
 
     Yields
     ------
@@ -224,6 +277,15 @@ def _mysql_columns(
     """
     Read MySQL column types and their visibility in wildcard projections.
 
+    Parameters
+    ----------
+    connection : Connection
+        Connection used for the current statement.
+    table : str
+        Table name to look up in the database catalog.
+    schema : str or None
+        Schema name, or None to use the connection's search policy.
+
     Yields
     ------
     tuple of str, str, bool
@@ -255,6 +317,13 @@ def _catalog_columns(
 ) -> ReflectedColumns:
     """
     Collect column definitions and wildcard order in a single catalog pass.
+
+    Parameters
+    ----------
+    rows : Iterable[tuple[str, str, bool]]
+        Catalog rows containing a column name, native type and visibility flag.
+    driver : str
+        Database driver that reported the catalog entries.
 
     Returns
     -------

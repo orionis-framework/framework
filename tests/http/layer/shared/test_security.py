@@ -18,13 +18,16 @@ class _DefaultResponses:
         Parameters
         ----------
         status_code : int
+            HTTP status for the error response.
         content : str
+            Body supplied to the error response.
         **_kwargs : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         Response
+            An HTTP response with the requested error status and body.
         """
         return Response(status_code=status_code, content=content)
 

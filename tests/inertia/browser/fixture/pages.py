@@ -21,12 +21,34 @@ class Report(Schema):
 
 
 async def home(inertia: Inertia) -> Response:
-    """Render the entry page."""
+    """Render the entry page.
+
+    Parameters
+    ----------
+    inertia : Inertia
+        Page service bound to the entry request.
+
+    Returns
+    -------
+    Response
+        The initial Home page.
+    """
     return await inertia.render("Home")
 
 
 async def reports(inertia: Inertia) -> Response:
-    """Deliver a separate validation hint after the first render."""
+    """Deliver a separate validation hint after the first render.
+
+    Parameters
+    ----------
+    inertia : Inertia
+        Page service used to defer the report hint.
+
+    Returns
+    -------
+    Response
+        The Reports page with a deferred title hint.
+    """
     return await inertia.render(
         "Reports",
         {
@@ -36,12 +58,38 @@ async def reports(inertia: Inertia) -> Response:
 
 
 async def submit(payload: Report, inertia: Inertia) -> Response:
-    """Acknowledge a valid submission without writing any business data."""
+    """Acknowledge a valid submission without writing any business data.
+
+    Parameters
+    ----------
+    payload : Report
+        Validated report fields.
+    inertia : Inertia
+        Page service used to flash the confirmation.
+
+    Returns
+    -------
+    Response
+        A redirect to the reports page with a confirmation notice.
+    """
     return inertia.flash("notice", f"Received: {payload.title}").redirect("/reports")
 
 
 async def upload(request: Request, inertia: Inertia) -> Response:
-    """Read multipart data through the production parser."""
+    """Read multipart data through the production parser.
+
+    Parameters
+    ----------
+    request : Request
+        Multipart request containing the uploaded file.
+    inertia : Inertia
+        Page service used to report the upload.
+
+    Returns
+    -------
+    Response
+        A redirect carrying the uploaded file details in flash data.
+    """
     form = await request.form()
     attachment = form.files["attachment"][0]
     message = f"Uploaded {attachment.size} bytes"
@@ -49,7 +97,20 @@ async def upload(request: Request, inertia: Inertia) -> Response:
 
 
 async def activity(request: Request, inertia: Inertia) -> Response:
-    """Expose two public pages of events with an independent live field."""
+    """Expose two public pages of events with an independent live field.
+
+    Parameters
+    ----------
+    request : Request
+        Request selecting the activity batch.
+    inertia : Inertia
+        Page service used to render the scrolling activity feed.
+
+    Returns
+    -------
+    Response
+        The activity page with paginated events and live updates.
+    """
     batch = 2 if request.queryParams.get("batch") == "2" else 1
     return await inertia.render(
         "Activity",
@@ -80,7 +141,20 @@ async def activity(request: Request, inertia: Inertia) -> Response:
 
 
 async def progress(request: Request, inertia: Inertia) -> Response:
-    """Give this browser access to exactly one expiring progress channel."""
+    """Give this browser access to exactly one expiring progress channel.
+
+    Parameters
+    ----------
+    request : Request
+        Request whose session owns the progress subscription.
+    inertia : Inertia
+        Page service used to render the live activity state.
+
+    Returns
+    -------
+    Response
+        The activity page with a session-specific progress subscription.
+    """
     session = request.state.session
     room = session.get("progress_room")
     if not room:
@@ -102,7 +176,20 @@ async def progress(request: Request, inertia: Inertia) -> Response:
 
 
 async def revoke(request: Request, inertia: Inertia) -> Response:
-    """Revoke progress access without invalidating unrelated session data."""
+    """Revoke progress access without invalidating unrelated session data.
+
+    Parameters
+    ----------
+    request : Request
+        Request whose session holds the progress room.
+    inertia : Inertia
+        Page service used to return to the home page.
+
+    Returns
+    -------
+    Response
+        A home redirect after removing the session's progress room.
+    """
     request.state.session.forget("progress_room")
     return inertia.redirect("/")
 

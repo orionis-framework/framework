@@ -30,6 +30,7 @@ def route_handler() -> Response:
     Returns
     -------
     Response
+        A response containing the routing marker ``routed``.
     """
     return Response(content="routed")
 
@@ -43,6 +44,7 @@ class UserController:
         Returns
         -------
         Response
+            The terminal route response reached through the controller action.
         """
         return route_handler()
 
@@ -52,6 +54,7 @@ class UserController:
         Returns
         -------
         Response
+            The terminal route response reached through the callable instance.
         """
         return route_handler()
 
@@ -73,11 +76,14 @@ class OneMiddleware(BaseMiddleware):
         Parameters
         ----------
         request : Request
+            Request whose middleware order is recorded.
         call_next : Callable[[], Awaitable[Response]]
+            Continuation wrapped by the entry and exit markers.
 
         Returns
         -------
         Response
+            The downstream response with the middleware trace in its x-trace header.
         """
         trace = getattr(request.state, "routingTrace", None)
         if trace is None:
@@ -119,6 +125,7 @@ def make_router() -> Router:
     Returns
     -------
     Router
+        A router configured with the default health path ``/up``.
     """
     return Router(SimpleNamespace(routeHealthCheck="/up"))
 
@@ -129,11 +136,14 @@ def compile_router(router: Router, middleware: list | None = None) -> dict:
     Parameters
     ----------
     router : Router
+        Router providing the routes and fallback.
     middleware : list | None
+        Middleware applied during route compilation.
 
     Returns
     -------
     dict
+        The compiled route table built from the router's exported definitions.
     """
     exported = router.export()
     compiled, _ = RouteCompiler().compile(

@@ -80,6 +80,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AttributeError``.
         """
         marker = Coerce()
         self.assertIsInstance(marker, ValidationMetadata)
@@ -99,6 +100,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``MetadataConflictError``.
         """
         with self.assertRaises(MetadataConflictError):
 
@@ -113,6 +115,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for value in ("12", "12.0", 12):
             with self.subTest(value=value):
@@ -128,6 +131,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class EvenQuantity(Schema):
@@ -160,6 +164,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         for value in ("abc", "", "0012", "1.5", 1.5, None, True, [], {}):
             with self.subTest(value=value):
@@ -178,6 +183,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         with self.assertRaises(ValidationException) as caught:
             await Validator.validate({}, _Quantity)
@@ -189,6 +195,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Values(Schema):
@@ -218,6 +225,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         payload = {"quantity": "12"}
         self.assertIs(coerce_payload(payload, _StrictQuantity), payload)
@@ -240,6 +248,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         seen: list[tuple[object, object]] = []
 
@@ -331,6 +340,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Values(Schema):
@@ -367,6 +377,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Values(Schema):
@@ -391,6 +402,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Batch(Schema):
@@ -434,6 +446,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Values(Schema):
@@ -478,6 +491,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Values(Schema):
@@ -511,6 +525,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Outer(Schema):
@@ -539,6 +554,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class Branch(Schema):
@@ -562,6 +578,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Coerced(Schema, tag="coerced", tag_field="kind"):
@@ -602,6 +619,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         calls: list[int] = []
 
@@ -616,6 +634,7 @@ class TestCoercion(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``calls``.
                 """
                 calls.append(self.quantity)
 
@@ -641,6 +660,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Row(Schema, array_like=True, tag="row", rename="camel"):
@@ -667,6 +687,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Parent(Schema, rename="camel"):
@@ -692,6 +713,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         original = _Quantity("12")
         result = await Validator.validate(original, _Quantity)
@@ -706,6 +728,7 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         body = (
             b'--coercion\r\nContent-Disposition: form-data; name="quantity"\r\n'

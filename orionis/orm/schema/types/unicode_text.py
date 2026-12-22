@@ -1,4 +1,4 @@
-"""An unbounded-length Unicode string type, e.g. ``NCLOB``/``NTEXT``."""
+"""Store unbounded Unicode text in columns such as ``NCLOB`` or ``NTEXT``."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -7,7 +7,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class UnicodeText[TValue = str](ColumnDefinition[TValue]):
-    """An unbounded-length Unicode string type, e.g. ``NCLOB``/``NTEXT``."""
+    """Store unbounded Unicode text in columns such as ``NCLOB`` or ``NTEXT``."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

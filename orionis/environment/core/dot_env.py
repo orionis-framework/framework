@@ -51,17 +51,17 @@ class DotEnv(metaclass=Singleton):
             Path to the ``.env`` file. Defaults to ``.env`` in the current working
             directory.
 
+        Returns
+        -------
+        None
+            This method does not return a value.
+
         Raises
         ------
         OSError
             If the ``.env`` file cannot be created or accessed.
         RuntimeError
             If an unexpected error occurs during initialization.
-
-        Returns
-        -------
-        None
-            This method does not return a value.
         """
         requested_path = path or ".env"
         try:

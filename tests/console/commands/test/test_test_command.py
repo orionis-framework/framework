@@ -26,10 +26,12 @@ class _StubApp:
         Parameters
         ----------
         config : dict[str, object] | None
+            Settings exposed to the test command.
 
         Returns
         -------
         None
+            Initialize ``_config`` on the instance.
         """
         self._config: dict[str, object] = config or {}
 
@@ -39,10 +41,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Configuration path requested by the command.
 
         Returns
         -------
         object
+            The configured option or None for an unknown key.
         """
         return self._config.get(key)
 
@@ -58,10 +62,12 @@ class _RecordingEngine:
         Parameters
         ----------
         results : list[TestResult] | None
+            Execution reports returned by the test engine.
 
         Returns
         -------
         None
+            Initialize ``applied`` and ``results`` on the instance.
         """
         self.applied: dict[str, object] = {}
         self.results: list[TestResult] = results or []
@@ -72,10 +78,12 @@ class _RecordingEngine:
         Parameters
         ----------
         verbosity : int
+            Output detail level selected by the command.
 
         Returns
         -------
         Self
+            The same engine with the requested verbosity recorded.
         """
         self.applied["verbosity"] = verbosity
         return self
@@ -86,10 +94,12 @@ class _RecordingEngine:
         Parameters
         ----------
         fail_fast : bool
+            Whether the engine should stop after the first failure.
 
         Returns
         -------
         Self
+            The same engine with the fail-fast setting recorded.
         """
         self.applied["fail_fast"] = fail_fast
         return self
@@ -100,10 +110,12 @@ class _RecordingEngine:
         Parameters
         ----------
         start_dir : str
+            Root directory for test discovery.
 
         Returns
         -------
         Self
+            The same engine with the discovery directory recorded.
         """
         self.applied["start_dir"] = start_dir
         return self
@@ -114,10 +126,12 @@ class _RecordingEngine:
         Parameters
         ----------
         file_pattern : str
+            Filename pattern used during discovery.
 
         Returns
         -------
         Self
+            The same engine with the test filename pattern recorded.
         """
         self.applied["file_pattern"] = file_pattern
         return self
@@ -128,10 +142,12 @@ class _RecordingEngine:
         Parameters
         ----------
         method_pattern : str
+            Pattern used to select individual test methods.
 
         Returns
         -------
         Self
+            The same engine with the test method pattern recorded.
         """
         self.applied["method_pattern"] = method_pattern
         return self
@@ -142,6 +158,7 @@ class _RecordingEngine:
         Returns
         -------
         Self
+            The same engine with panel output disabled.
         """
         self.applied["with_panel"] = False
         return self
@@ -152,6 +169,7 @@ class _RecordingEngine:
         Returns
         -------
         None
+            No return value.
         """
         return
 
@@ -161,6 +179,7 @@ class _RecordingEngine:
         Returns
         -------
         list[TestResult]
+            The reports supplied when the recording engine was created.
         """
         return self.results
 
@@ -171,10 +190,12 @@ def _make_result(status: TestStatus) -> TestResult:
     Parameters
     ----------
     status : TestStatus
+        Outcome assigned to the generated test report.
 
     Returns
     -------
     TestResult
+        A zero-duration probe report with the requested status.
     """
     return TestResult(
         id=1,
@@ -190,10 +211,12 @@ def _make_command(arguments: dict[str, object] | None = None) -> TestCommand:
     Parameters
     ----------
     arguments : dict[str, object] | None
+        Parsed command-line options supplied to the command.
 
     Returns
     -------
     TestCommand
+        A test command initialized with the supplied arguments or an empty mapping.
     """
     command = TestCommand()
     command.setArguments(arguments or {})
@@ -334,11 +357,14 @@ class TestTestCommandOptionResolution(TestCase):
         Parameters
         ----------
         arguments : dict[str, object] | None
+            Parsed command-line options supplied to the command.
         config : dict[str, object] | None
+            Application settings used as command defaults.
 
         Returns
         -------
         dict[str, object]
+            The options recorded by the engine after command execution.
         """
         engine = _RecordingEngine([_make_result(TestStatus.PASSED)])
         await _make_command(arguments).handle(_StubApp(config), engine)

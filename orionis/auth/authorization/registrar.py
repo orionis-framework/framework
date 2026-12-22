@@ -38,8 +38,10 @@ class PermissionRegistrar:
     New roles and permissions receive matching ``created_at`` and ``updated_at``
     values from the application clock. Existing rows remain unchanged.
 
-    Concurrency
-    -----------
+    Notes
+    -----
+    **Concurrency**
+
     The registrar is stateless and safe as a singleton. Duplicate inserts
     lose against the primary or unique key and are resolved by reading the
     row that won.

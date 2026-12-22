@@ -69,6 +69,7 @@ def component_documents() -> set[str]:
     Returns
     -------
     set[str]
+        Package-relative paths of distributable Markdown and llms.txt files.
     """
     return {
         resource.relative_to(_SOURCE_PACKAGE).as_posix()
@@ -112,6 +113,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         guides = {
             resource.name: resource.read_text(encoding="utf-8")
@@ -153,6 +155,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         package = Path("orionis", "guidelines")
         expected = {
@@ -196,6 +199,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         agents = (_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         claude = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
@@ -210,6 +214,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for arguments, name in (((), _INDEX), (("CORE.md",), "CORE.md")):
             with self.subTest(guide=name):
@@ -229,6 +234,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in (
             "http/docs/llms.txt",
@@ -250,6 +256,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in (
             "MISSING.md",
@@ -273,6 +280,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         name = "http/docs/MISSING.md"
         result = read_guide(name)
@@ -289,6 +297,7 @@ class TestAgentGuidelines(unittest.TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``SystemExit``.
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)

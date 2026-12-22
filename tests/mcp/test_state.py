@@ -25,14 +25,14 @@ class _App(Container):
         Parameters
         ----------
         key : object
-            Value supplied for ``key``.
+            Application key or cipher setting to read.
         default : object
-            Value supplied for ``default``.
+            Fallback for unrecognized configuration paths.
 
         Returns
         -------
         object
-            Return the result produced by ``config``.
+            The isolated key or cipher setting, or the caller's fallback.
         """
         return {"app.key": b"1" * 32, "app.cipher": "AES-256-GCM"}.get(key, default)
 
@@ -46,11 +46,12 @@ class _Identity(IAuthenticatable):
         Parameters
         ----------
         identifier : object
-            Value supplied for ``identifier``.
+            Identity key preserved without string conversion.
 
         Returns
         -------
         None
+            Initialize ``identifier`` on the instance.
         """
         self.identifier = identifier
 
@@ -60,7 +61,7 @@ class _Identity(IAuthenticatable):
         Returns
         -------
         str
-            Return the result produced by ``getAuthIdentifierName``.
+            The name of the attribute holding the identity key.
         """
         return "identifier"
 
@@ -70,7 +71,7 @@ class _Identity(IAuthenticatable):
         Returns
         -------
         object
-            Return the result produced by ``getAuthIdentifier``.
+            The authentication identifier in its original Python type.
         """
         return self.identifier
 
@@ -80,7 +81,7 @@ class _Identity(IAuthenticatable):
         Returns
         -------
         str
-            Return the result produced by ``getAuthPassword``.
+            An empty password placeholder for the test identity.
         """
         return ""
 
@@ -94,6 +95,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.instances = dict(Container._instances)
         self.scope = ScopedContext.setCurrentScope(None)
@@ -120,6 +122,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         Container._instances.clear()
         Container._instances.update(self.instances)
@@ -131,6 +134,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         token = self.state.seal(self.request, {"step": 1, "nullable": None})
         retry = replace(
@@ -147,6 +151,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         token = self.state.seal(self.request, {"approved": True})
         retry = replace(self.request, request_state=token)
@@ -190,6 +195,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         token = self.state.seal(self.request, {"step": 1})
         payload = msgspec.json.decode(self.encrypter.decrypt(token))
@@ -209,6 +215,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``McpInvalidParams``.
         """
         token = self.state.seal(self.request, {"step": 1})
         envelope = msgspec.json.decode(base64.b64decode(token))
@@ -234,6 +241,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for ttl in (0, -1, True):
             with self.subTest(ttl=ttl), self.assertRaises(ValueError):
@@ -247,6 +255,7 @@ class TestMcpState(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
 
         class _CbcApp(_App):
@@ -258,14 +267,14 @@ class TestMcpState(TestCase):
                 Parameters
                 ----------
                 key : object
-                    Value supplied for ``key``.
+                    Configuration path intercepted for the legacy cipher check.
                 default : object
-                    Value supplied for ``default``.
+                    Fallback passed to the parent settings lookup.
 
                 Returns
                 -------
                 object
-                    Return the result produced by ``config``.
+                    The legacy cipher override or the inherited configuration value.
                 """
                 return (
                     "AES-256-CBC"

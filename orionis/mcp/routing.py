@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Native controller injection and handler reflection resolve these concrete types.
-"""An importable native HTTP handler, including after route-cache restore."""
+"""Expose the HTTP handler after fresh startup or route cache restoration."""
 
 from typing import ClassVar
 from orionis.http.request import Request
@@ -10,7 +10,7 @@ from orionis.mcp.transport.policy import McpHttpPolicy
 
 
 class McpController:
-    """An importable native HTTP handler, including after route-cache restore."""
+    """Expose the HTTP handler after fresh startup or route cache restoration."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""
@@ -25,7 +25,7 @@ class McpController:
         request : orionis.http.Request
             Current request and its trusted execution context.
         manager : orionis.mcp.contracts.manager.IMcpManager
-            Value supplied for ``manager``.
+            MCP service that dispatches requests to registered HTTP servers.
 
         Returns
         -------

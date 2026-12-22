@@ -323,6 +323,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for value in (None, False, 0, [], {}, "ok", [1, 2]):
             response = McpResponse.structured(value)
@@ -561,6 +562,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         responses = (
             McpResponse.image(b"abc", "image/png"),
@@ -585,6 +587,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with self.assertRaises(ValueError):
             McpResponse.progress(float("nan"))
@@ -595,6 +598,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         response = (
             McpResponse.text("example")
@@ -616,6 +620,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for value in (float("nan"), float("inf"), {1: "key"}, b"binary"):
             with self.subTest(value=value), self.assertRaises(ValueError):
@@ -629,6 +634,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         payload = {"name": "Caf\u00e9", "values": [1, None, False]}
         for mime_type in (
@@ -652,6 +658,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         payload = {"name": "Caf\u00e9", "binary": b"\x00\xff", "values": [None, 1]}
         for mime_type in (
@@ -678,6 +685,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for payload in (None, False, 0, 1.5, [], {}, (1, 2)):
             with self.subTest(payload=payload):
@@ -695,6 +703,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         text = msgspec.json.encode(_SERIALIZED_DATA).decode("utf-8")
         response = McpResponse.resource("docs://value", text, "application/json")
@@ -723,6 +732,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for payload in (None, False, 0, "Caf\u00e9", [1, None]):
             with self.subTest(payload=payload):
@@ -744,6 +754,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for payload in (
             float("nan"),
@@ -766,6 +777,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         for mime_type in ("text/plain", "application/xml", "application/octet-stream"):
             with self.subTest(mime_type=mime_type):
@@ -782,6 +794,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         payload = {"values": [1, None]}
         json_response = McpResponse.resource(
@@ -810,6 +823,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class _SerializationContainer(Container):
@@ -855,6 +869,7 @@ class TestResponses(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class _ScalarContainer(Container):

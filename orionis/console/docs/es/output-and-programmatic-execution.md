@@ -153,6 +153,13 @@ aceptadas o propaga un fallo de escritura. Su cola acotada descarta el
 exceso de líneas. [Salida de peticiones HTTP](../../output/http_request.py) ·
 [Registro](../../../logging/docs/es/README.md)
 
+En una terminal interactiva, la CLI muestra un indicador giratorio y una
+barra en movimiento en stderr durante el arranque. Señalan actividad sin
+estimar el porcentaje de avance. Si la terminal es estrecha, solo se muestran
+el indicador y el texto cuando caben. La CLI usa ASCII si hace falta y
+respeta `NO_COLOR`. La animación desaparece antes de la primera salida o de
+ejecutar el comando. Se omite en CI, con flujos redirigidos y con `TERM=dumb`.
+
 La CLI de MCP por stdio reserva stdout para los bytes del protocolo y
 redirige los diagnósticos de stdout a stderr durante la ejecución. El
 indicador de inicio se omite para este comando y con salida fuera de una

@@ -48,11 +48,14 @@ class _SessionApplication:
         Parameters
         ----------
         key : str
+            Session setting requested by the manager.
         default : object
+            Fallback used for an absent setting.
 
         Returns
         -------
         object
+            Session defaults merged with test overrides, or the fallback for other keys.
         """
         if key != "session":
             return default
@@ -80,11 +83,14 @@ class _SessionApplication:
         Parameters
         ----------
         _contract : type
+            Contract bound in the active request scope.
         _instance : object
+            Session supplied by the manager.
 
         Returns
         -------
         bool
+            True to confirm registration of the session binding.
         """
         return True
 
@@ -98,6 +104,7 @@ class _RecordingCatch:
         Returns
         -------
         None
+            Initialize ``handled`` on the instance.
         """
         self.handled: list[Exception] = []
 
@@ -107,11 +114,14 @@ class _RecordingCatch:
         Parameters
         ----------
         error : Exception
+            Handler exception retained for assertions.
         _request : Request
+            Request associated with the failure.
 
         Returns
         -------
         Response
+            An HTTP 500 response for the recorded exception.
         """
         self.handled.append(error)
         return Response(status_code=500)
@@ -130,11 +140,14 @@ class _Terminal:
         Parameters
         ----------
         status_code : int
+            Response status for a successful handler call.
         error : Exception | None
+            Optional failure to raise in place of the response.
 
         Returns
         -------
         None
+            Initialize ``response`` and ``error`` on the instance.
         """
         self.response = Response(status_code=status_code)
         self.error = error
@@ -145,6 +158,7 @@ class _Terminal:
         Returns
         -------
         Response
+            The preset response unless the simulated controller raises an exception.
 
         Raises
         ------
@@ -168,13 +182,18 @@ def _make_request(
     Parameters
     ----------
     session_id : str | None
+        Session identifier supplied through the cookie.
     method : str
+        HTTP verb sent through the middleware.
     path : str
+        Request path used for navigation tracking.
     headers : list[tuple[bytes, bytes]] | None
+        Additional encoded request headers.
 
     Returns
     -------
     Request
+        An HTTP request with the selected method, path, and optional session cookie.
     """
     request_headers = list(headers or [])
     if session_id is not None:
@@ -196,10 +215,12 @@ def _session_id(response: Response) -> str:
     Parameters
     ----------
     response : Response
+        Response containing the emitted session cookie.
 
     Returns
     -------
     str
+        The session identifier parsed from the response cookies.
     """
     cookies = SimpleCookie()
     for value in response.getHeader("set-cookie") or []:
@@ -238,10 +259,12 @@ async def _seed_navigation(middleware: StartSessionMiddleware) -> str:
     Parameters
     ----------
     middleware : StartSessionMiddleware
+        Session middleware that persists the original navigation.
 
     Returns
     -------
     str
+        The session ID issued for the successful visit to ``/last-good``.
     """
     response = await middleware.handle(
         _make_request(path="/last-good"),
@@ -261,13 +284,18 @@ async def _run_csrf_pipeline(
     Parameters
     ----------
     session_middleware : StartSessionMiddleware
+        Middleware that restores and saves the browser session.
     csrf_middleware : CSRFTokenMiddleware
+        Middleware that checks the submitted CSRF token.
     request : Request
+        Request sent through both middleware layers.
     terminal : Callable[[], Awaitable[Response]]
+        Handler invoked after the middleware checks succeed.
 
     Returns
     -------
     Response
+        The response after session handling and CSRF validation.
     """
 
     async def next_middleware() -> Response:
@@ -276,6 +304,7 @@ async def _run_csrf_pipeline(
         Returns
         -------
         Response
+            The CSRF middleware's rejection or the terminal handler's response.
         """
         return await csrf_middleware.handle(request, terminal)
 
@@ -296,12 +325,16 @@ class TestSessionPersistence(TestCase):
         Parameters
         ----------
         manager : SessionManager
+            Manager used to reopen the persisted session.
         response : Response
+            Response carrying the latest session cookie.
         expected : str
+            Previous URL expected as the redirect destination.
 
         Returns
         -------
         None
+            No return value.
         """
         request = _make_request(_session_id(response), method="POST", path="/submit")
         request.state.session = await manager.start(request)
@@ -497,6 +530,7 @@ class TestSessionPersistence(TestCase):
             Returns
             -------
             Response
+                An empty response after requesting session ID rotation.
             """
             rotating.state.session.regenerate()
             return Response()

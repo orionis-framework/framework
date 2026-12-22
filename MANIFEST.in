@@ -1,31 +1,10 @@
-include README.md
-include LICENCE
-include orionis/py.typed
-include orionis/metadata/icon.svg
-
-recursive-include orionis *.py *.pyi *.html *.stub
+# Discard cached SOURCES.txt entries before selecting distribution inputs.
+# setup.py adds only the configuration sources from CORE_CONFIG_SECTIONS.
+global-exclude *
+include MANIFEST.in setup.py pyproject.toml README.md LICENCE
+include orionis/py.typed orionis/metadata/icon.svg
+recursive-include orionis *.py *.pyi *.html
+include orionis/console/templates/*.stub
 include orionis/guidelines/*.md
 recursive-include orionis/*/docs *.md llms.txt
-recursive-include orionis/http/default/assets *.css *.js *.ttf *.woff *.woff2 *.ico *.png *.txt *.md
-
-exclude app/*
-exclude bootstrap/*
-exclude benchmarks/*
-exclude database/*
-exclude routes/*
-exclude storage/*
-exclude tests/*
-
-recursive-exclude app *
-recursive-exclude bootstrap *
-recursive-exclude benchmarks *
-recursive-exclude database *
-recursive-exclude routes *
-recursive-exclude storage *
-recursive-exclude tests *
-
-# Prevent stale egg-info entries from adding CI files or benchmark output.
-prune .github
-prune benchmark-*
-prune resources
-prune tools
+recursive-include orionis/http/default/assets *.css *.js *.ttf *.woff2 *.ico *.png *.txt *.md

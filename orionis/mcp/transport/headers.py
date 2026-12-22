@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Runtime callers inspect the public header-validation signature.
-"""One statically reachable argument mirrored into a lowercase HTTP header."""
+"""Mirror a statically reachable argument into a lowercase HTTP header."""
 
 from __future__ import annotations
 import base64
@@ -40,7 +40,7 @@ _NAMED_METHODS = frozenset({"tools/call", "resources/read", "prompts/get"})
 
 @dataclass(frozen=True, slots=True)
 class HeaderBinding:
-    """One statically reachable argument mirrored into a lowercase HTTP header."""
+    """Mirror a statically reachable argument into a lowercase HTTP header."""
 
     path: tuple[str, ...]
     """Field path locating the value bound to the transport header."""
@@ -82,7 +82,7 @@ def _binding(schema: Mapping[str, object], path: tuple[str, ...]) -> HeaderBindi
     schema : collections.abc.Mapping[str, object]
         Schema declaration used for conversion and validation.
     path : tuple[str, ``...``]
-        Value supplied for ``path``.
+        Property names leading from the input object to this field.
 
     Returns
     -------
@@ -113,14 +113,14 @@ def _walk_schema(
     schema : collections.abc.Mapping[str, object]
         Schema declaration used for conversion and validation.
     path : tuple[str, ``...``]
-        Value supplied for ``path``.
+        Property names leading from the input object to this field.
     bindings : list[orionis.mcp.transport.headers.HeaderBinding]
         Declared bindings associated with this operation.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The collected bindings cover the supported property paths.
     """
     for key, value in schema.items():
         if key == _ANNOTATION:
@@ -172,7 +172,7 @@ def compile_header_bindings(
     Parameters
     ----------
     input_schema : collections.abc.Mapping[str, object]
-        Value supplied for ``input_schema``.
+        Tool input schema containing header binding annotations.
 
     Returns
     -------
@@ -195,7 +195,7 @@ def _mismatch(name: str) -> McpProtocolException:
     Parameters
     ----------
     name : str
-        Value supplied for ``name``.
+        HTTP header name used for validation and error reporting.
 
     Returns
     -------
@@ -214,9 +214,9 @@ def _decode_value(value: str, name: str, *, encoded: bool) -> str:
     value : str
         Value to inspect, transform or validate.
     name : str
-        Value supplied for ``name``.
+        HTTP header name used for validation and error reporting.
     encoded : bool
-        Value supplied for ``encoded``.
+        Allow the MCP Base64 wrapper for encoded header values.
 
     Returns
     -------
@@ -243,11 +243,11 @@ def _single_header(headers: Headers, name: str, *, encoded: bool = False) -> str
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields, including repeated occurrences.
     name : str
-        Value supplied for ``name``.
+        HTTP header name used for validation and error reporting.
     encoded : bool
-        Value supplied for ``encoded``.
+        Allow the MCP Base64 wrapper for encoded header values.
 
     Returns
     -------
@@ -271,7 +271,7 @@ def _parameter(params: RequestParams | Mapping[str, object], name: str) -> objec
     params : RequestParams | Mapping[str, object]
         Parameters decoded for the requested operation.
     name : str
-        Value supplied for ``name``.
+        Parameter name to read from the JSON-RPC request.
 
     Returns
     -------
@@ -292,7 +292,7 @@ def _argument(arguments: object, path: tuple[str, ...]) -> object:
     arguments : object
         Arguments supplied for this operation.
     path : tuple[str, ``...``]
-        Value supplied for ``path``.
+        Property names leading from the input object to this field.
 
     Returns
     -------
@@ -314,7 +314,7 @@ def _matches_integer(header: str, value: object) -> bool:
     Parameters
     ----------
     header : str
-        Value supplied for ``header``.
+        Decoded header text to compare with the argument value.
     value : object
         Value to inspect, transform or validate.
 
@@ -344,9 +344,9 @@ def _matches_value(binding: HeaderBinding, header: str, value: object) -> bool:
     Parameters
     ----------
     binding : orionis.mcp.transport.headers.HeaderBinding
-        Value supplied for ``binding``.
+        Compiled mapping from an input property to its HTTP header.
     header : str
-        Value supplied for ``header``.
+        Decoded header text to compare with the argument value.
     value : object
         Value to inspect, transform or validate.
 
@@ -373,16 +373,16 @@ def _validate_binding(
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields, including repeated occurrences.
     binding : orionis.mcp.transport.headers.HeaderBinding
-        Value supplied for ``binding``.
+        Compiled mapping from an input property to its HTTP header.
     arguments : object
         Arguments supplied for this operation.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The mirrored header agrees with the corresponding argument.
     """
     value = _argument(arguments, binding.path)
     if value is None:
@@ -407,18 +407,18 @@ def _validate_standard(
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields, including repeated occurrences.
     name : str
-        Value supplied for ``name``.
+        HTTP header name used for validation and error reporting.
     expected : object
-        Value supplied for ``expected``.
+        Value required by the corresponding JSON-RPC field.
     encoded : bool
-        Value supplied for ``encoded``.
+        Allow the MCP Base64 wrapper for encoded header values.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The single required header matches its JSON-RPC counterpart.
     """
     if _single_header(headers, name, encoded=encoded) != expected:
         raise _mismatch(name)
@@ -431,14 +431,14 @@ def _validate_version(headers: Headers, metadata: object) -> None:
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields, including repeated occurrences.
     metadata : object
         Metadata associated with the current operation.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The version header agrees with the request metadata.
     """
     name = "mcp-protocol-version"
     header = _single_header(headers, name)
@@ -464,9 +464,9 @@ def validate_headers(
     Parameters
     ----------
     headers : orionis.http.payload.estructures.headers.Headers
-        Value supplied for ``headers``.
+        Incoming HTTP fields, including repeated occurrences.
     envelope : orionis.mcp.protocol.requests.JsonRpcRequest
-        Value supplied for ``envelope``.
+        JSON-RPC request whose fields must agree with HTTP metadata.
     params : RequestParams | Mapping[str, object] | None
         Parameters decoded for the requested operation.
     bindings : tuple[orionis.mcp.transport.headers.HeaderBinding, ``...``]
@@ -475,7 +475,7 @@ def validate_headers(
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The applicable metadata and argument headers agree with the body.
     """
     if envelope.id is msgspec.UNSET:
         return

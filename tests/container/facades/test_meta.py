@@ -27,6 +27,7 @@ class _DummyAsyncContext:
         Parameters
         ----------
         value : str
+            Value exposed on entering the asynchronous context.
 
         Returns
         -------
@@ -42,6 +43,7 @@ class _DummyAsyncContext:
         Returns
         -------
         str
+            The string provided when the asynchronous context was created.
         """
         return self.value
 
@@ -56,12 +58,16 @@ class _DummyAsyncContext:
         Parameters
         ----------
         exc_type : object
+            Exception type supplied when leaving the context.
         exc : object
+            Exception raised inside the context, if any.
         tb : object
+            Traceback associated with the exception.
 
         Returns
         -------
         bool
+            False so exceptions propagate out of the context.
         """
         self.exited = True
         return False
@@ -78,6 +84,7 @@ class _DummyService:
         Returns
         -------
         str
+            The greeting ``hello`` from the dummy service.
         """
         return "hello"
 
@@ -87,11 +94,14 @@ class _DummyService:
         Parameters
         ----------
         a : int
+            First integer operand.
         b : int
+            Second integer operand.
 
         Returns
         -------
         int
+            The sum of the two supplied integers.
         """
         return a + b
 
@@ -101,6 +111,7 @@ class _DummyService:
         Returns
         -------
         str
+            The marker ``awaited`` from the asynchronous service call.
         """
         return "awaited"
 
@@ -110,6 +121,7 @@ class _DummyService:
         Returns
         -------
         _DummyAsyncContext
+            A context manager that exposes the preset string on entry.
         """
         return _DummyAsyncContext(_CONTEXT_VALUE)
 
@@ -124,6 +136,7 @@ class _MetaFacade(Facade):
         Returns
         -------
         str
+            The container key ``dummy_service``.
         """
         return "dummy_service"
 
@@ -144,6 +157,7 @@ class _BootedApp:
         Parameters
         ----------
         _key : object
+            Service key supplied to the resolver.
         *_args : object
             Arguments passed to the wrapped callable.
         **_kwargs : object
@@ -152,6 +166,7 @@ class _BootedApp:
         Returns
         -------
         _DummyService
+            A new dummy service independent of the requested key.
         """
         return _DummyService()
 
@@ -172,6 +187,7 @@ class _FacadeStateTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         super().setUp()
         double = self.application_double

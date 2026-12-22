@@ -156,22 +156,23 @@ class _Wire:
         self.watcher_closed = 0
 
     def fail(self, stage: str) -> None:
-        """Raise a configured transport exception at a known boundary.
+        """
+        Raise a configured transport exception at a known boundary.
 
         Parameters
         ----------
         stage : str
             Response stage to compare with the configured failure boundary.
 
-        Raises
-        ------
-        ConnectionError
-            If the requested stage matches the configured failure stage.
-
         Returns
         -------
         None
             Leave the transport unchanged when the stage does not match.
+
+        Raises
+        ------
+        ConnectionError
+            If the requested stage matches the configured failure stage.
         """
         if self.error_stage == stage:
             raise self.error
@@ -214,17 +215,18 @@ class _Wire:
         return {"type": "http.disconnect"}
 
     async def clientDisconnect(self) -> None:
-        """Model Granian's awaitable client disconnect notification.
-
-        Raises
-        ------
-        BaseException
-            A configured receive failure, including cancellation.
+        """
+        Model Granian's awaitable client disconnect notification.
 
         Returns
         -------
         None
             Finish after the test signals client disconnection.
+
+        Raises
+        ------
+        BaseException
+            A configured receive failure, including cancellation.
         """
         self.watching.set()
         try:

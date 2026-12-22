@@ -47,6 +47,7 @@ def _make_table() -> TableDefinition:
     Returns
     -------
     TableDefinition
+        An items table with an auto-incrementing ID and a name column.
     """
     columns = {
         "id": Integer().primary().autoIncrement(),
@@ -84,10 +85,12 @@ class TestConnection(TestCase):
         Parameters
         ----------
         name : str
+            Name stored in the inserted row.
 
         Returns
         -------
         object
+            The connection's insert result for the named item.
         """
         plan = InsertPlan(table=self._table, values=[{"name": name}])
         return await self._connection.insert(plan)
@@ -225,6 +228,7 @@ class TestConnection(TestCase):
         Returns
         -------
         QueryBuilder
+            A query builder using the test's SQLite connection.
         """
         manager = Mock(spec=IConnectionManager)
         manager.connection.return_value = self._connection
@@ -236,6 +240,7 @@ class TestConnection(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self._connection.statement(
             "CREATE TABLE moments (id INTEGER, stamp DATETIME, note TEXT, untyped)",
@@ -277,6 +282,7 @@ class TestConnection(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         gateway = self._gateway()
         async with self._connection.transaction():
@@ -305,6 +311,7 @@ class TestConnection(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``QueryException``.
         """
         directory = self.enterContext(TemporaryDirectory())
         config = {
@@ -339,6 +346,7 @@ class TestConnection(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for finish in (self._connection.commit, self._connection.rollback):
             await self._connection.begin()

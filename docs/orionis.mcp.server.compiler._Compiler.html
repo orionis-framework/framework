@@ -1480,7 +1480,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_Compiler</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L396" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.mcp.server.compiler._Compiler.__init__">_Compiler(extensions, cache)</a></code></p><p><a href="classIndex.html#orionis.mcp.server.compiler._Compiler">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_Compiler</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L397" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.mcp.server.compiler._Compiler.__init__">_Compiler(extensions, cache)</a></code></p><p><a href="classIndex.html#orionis.mcp.server.compiler._Compiler">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1535,12 +1535,12 @@
 
     <td>Instance Variable</td>
     <td><code><a href="#cache" class="internal-link" title="orionis.mcp.server.compiler._Compiler.cache">cache</a></code></td>
-    <td>Value supplied for <tt class="rst-docutils rst-literal">cache</tt>.</td>
+    <td>Default cache hints inherited from the server declaration.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
     <td><code><a href="#extensions" class="internal-link" title="orionis.mcp.server.compiler._Compiler.extensions">extensions</a></code></td>
-    <td>Value supplied for <tt class="rst-docutils rst-literal">extensions</tt>.</td>
+    <td>Server extensions applied when compiling primitive metadata.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -1567,7 +1567,7 @@
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_prompt</span><span class="function-signature long-signature">(<span class="rst-sig-param">definition: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Prompt]</code>, </span><span class="rst-sig-param">primitive: <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>, </span><span class="rst-sig-param">metadata: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L630">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L631">
 
       (source)
     </a>
@@ -1594,7 +1594,7 @@
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_resource</span><span class="function-signature long-signature">(<span class="rst-sig-param">definition: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Resource]</code>, </span><span class="rst-sig-param">primitive: <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>, </span><span class="rst-sig-param">metadata: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L576">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L577">
 
       (source)
     </a>
@@ -1621,7 +1621,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">extensions: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr>McpExtension, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">cache: <code>CacheHint</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L402">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L403">
 
       (source)
     </a>
@@ -1633,7 +1633,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Use a per-compilation cache rather than growing a process-global cache.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">extensions:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="orionis.mcp.McpExtension.html" class="internal-link">orionis.mcp.McpExtension</a>, <tt class="rst-docutils rst-literal">...</tt>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">extensions</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cache:</span><code><a href="orionis.mcp.CacheHint.html" class="internal-link">orionis.mcp.CacheHint</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">cache</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Complete the documented operation without returning a value.</td></tr></table></div>
+    <div><p>Use a per-compilation cache rather than growing a process-global cache.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">extensions:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="orionis.mcp.McpExtension.html" class="internal-link">orionis.mcp.McpExtension</a>, <tt class="rst-docutils rst-literal">...</tt>]</code></td><td class="fieldArgDesc">Server extensions applied when compiling primitive metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cache:</span><code><a href="orionis.mcp.CacheHint.html" class="internal-link">orionis.mcp.CacheHint</a></code></td><td class="fieldArgDesc">Default cache hints inherited from the server declaration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The compiler starts with a fresh per-server schema cache.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1648,7 +1648,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_tool</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Tool]</code>, </span><span class="rst-sig-param">primitive: <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>, </span><span class="rst-sig-param">metadata: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L514">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L515">
 
       (source)
     </a>
@@ -1675,7 +1675,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">primitive</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">definition: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link" title="orionis.mcp.server.primitives.Primitive">Primitive</a>]</code>, </span><span class="rst-sig-param">kind: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr><a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link" title="orionis.mcp.server.primitives.Primitive">Primitive</a>]</code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L446">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L447">
 
       (source)
     </a>
@@ -1687,7 +1687,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Compile one ordinary primitive and all of its immutable handler plans.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">definition:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link">orionis.mcp.server.primitives.Primitive</a>]</code></td><td class="fieldArgDesc">Class declaration whose metadata is being inspected.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">kind:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link">orionis.mcp.server.primitives.Primitive</a>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">kind</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link">orionis.mcp.server.compiler.CompiledPrimitive</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
+    <div><p>Compile one ordinary primitive and all of its immutable handler plans.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">definition:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link">orionis.mcp.server.primitives.Primitive</a>]</code></td><td class="fieldArgDesc">Class declaration whose metadata is being inspected.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">kind:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.mcp.server.primitives.Primitive.html" class="internal-link">orionis.mcp.server.primitives.Primitive</a>]</code></td><td class="fieldArgDesc">Expected primitive family, such as a tool, resource or prompt.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link">orionis.mcp.server.compiler.CompiledPrimitive</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1702,7 +1702,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">schema</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">annotation: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">input_schema: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L425">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L426">
 
       (source)
     </a>
@@ -1714,7 +1714,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Share one schema snapshot per type and direction inside this compilation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Native type annotation to inspect or validate.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">input<wbr></wbr>_schema:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">input_schema</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
+    <div><p>Share one schema snapshot per type and direction inside this compilation.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">annotation:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Native type annotation to inspect or validate.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">input<wbr></wbr>_schema:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Select the input representation instead of the output shape.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1729,7 +1729,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">synthetic</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">kind: <code><a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">Literal</a>[<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">search</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">execute</span><span class="rst-variable-quote">'</span>]</code>, </span><span class="rst-sig-param">catalog: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>) -&gt; <code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link" title="orionis.mcp.server.compiler.CompiledPrimitive">CompiledPrimitive</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L668">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L669">
 
       (source)
     </a>
@@ -1741,7 +1741,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Describe runtime-owned catalog operations using native typed schemas.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">name</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">kind:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">typing.Literal</a>[<span class="rst-variable-string">'</span><tt class="rst-docutils rst-literal">search</tt><span class="rst-variable-string">', '</span><tt class="rst-docutils rst-literal">execute</tt><span class="rst-variable-string">'</span>]</code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">kind</tt>.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">catalog:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Value supplied for <tt class="rst-docutils rst-literal">catalog</tt>.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link">orionis.mcp.server.compiler.CompiledPrimitive</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
+    <div><p>Describe runtime-owned catalog operations using native typed schemas.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Public name of the generated catalog tool.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">kind:</span><code><a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">typing.Literal</a>[<span class="rst-variable-string">'</span><tt class="rst-docutils rst-literal">search</tt><span class="rst-variable-string">', '</span><tt class="rst-docutils rst-literal">execute</tt><span class="rst-variable-string">'</span>]</code></td><td class="fieldArgDesc">Catalog operation implemented by the generated tool.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">catalog:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></td><td class="fieldArgDesc">Index of the tool catalog that owns the operation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.mcp.server.compiler.CompiledPrimitive.html" class="internal-link">orionis.mcp.server.compiler.CompiledPrimitive</a></code></td><td class="fieldArgDesc">Result of the operation described above.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
 
@@ -1755,7 +1755,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L399">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L400">
 
       (source)
     </a>
@@ -1782,7 +1782,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">cache</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L422">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L423">
 
       (source)
     </a>
@@ -1794,7 +1794,7 @@
   </div>
   <div class="functionBody">
 
-    <div><p>Value supplied for <tt class="rst-docutils rst-literal">cache</tt>.</p></div>
+    <div><p>Default cache hints inherited from the server declaration.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1809,7 +1809,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">extensions</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L420">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L421">
 
       (source)
     </a>
@@ -1821,7 +1821,7 @@
   </div>
   <div class="functionBody">
 
-    <div><p>Value supplied for <tt class="rst-docutils rst-literal">extensions</tt>.</p></div>
+    <div><p>Server extensions applied when compiling primitive metadata.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -1836,7 +1836,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">schemas</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/mcp/server/compiler.py#L418">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/mcp/server/compiler.py#L419">
 
       (source)
     </a>
@@ -1862,7 +1862,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

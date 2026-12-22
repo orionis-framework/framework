@@ -419,6 +419,11 @@ class _RuntimeHub(Hub):
         kind : str, optional
             Requested test failure category.
 
+        Returns
+        -------
+        None
+            Raise ``ValueError`` instead of returning a value.
+
         Raises
         ------
         AuthenticationException
@@ -618,7 +623,8 @@ class TestHubRuntime(TestCase):
         created = []
 
         def reject(coroutine: CoroutineType) -> NoReturn:
-            """Capture the unadmitted invocation without running its body.
+            """
+            Capture the unadmitted invocation without running its body.
 
             Parameters
             ----------
@@ -628,7 +634,7 @@ class TestHubRuntime(TestCase):
             Returns
             -------
             NoReturn
-
+                Invocation admission raises the preset failure before execution.
 
             Raises
             ------

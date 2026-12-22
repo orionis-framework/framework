@@ -205,11 +205,6 @@ class Session(BaseEntity):
         valid string is supplied it is coerced to the corresponding
         ``SessionDriver`` member via ``object.__setattr__``.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
-
         Returns
         -------
         None
@@ -266,11 +261,6 @@ class Session(BaseEntity):
         The lifetime represents the server-side session duration in
         minutes and must be a strictly positive integer.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
-
         Returns
         -------
         None
@@ -299,11 +289,6 @@ class Session(BaseEntity):
 
         Iterate over every boolean field and raise on the first value
         that is not a ``bool`` instance.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------
@@ -335,11 +320,6 @@ class Session(BaseEntity):
         Accept a ``SameSitePolicy`` member or a plain string.  The
         stored value is always the canonical lowercase string form of
         the policy (e.g. ``"lax"``).
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------
@@ -380,11 +360,6 @@ class Session(BaseEntity):
         The cookie path must be a string that begins with ``'/'`` as
         required by RFC 6265 §4.1.1.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
-
         Returns
         -------
         None
@@ -406,11 +381,6 @@ class Session(BaseEntity):
 
         When provided the domain must be a non-empty string that does
         not begin or end with a dot and contains no consecutive dots.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------
@@ -448,11 +418,6 @@ class Session(BaseEntity):
         When provided the value must be a non-empty string pointing to
         the directory used by the file session driver.
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
-
         Returns
         -------
         None
@@ -478,11 +443,6 @@ class Session(BaseEntity):
 
         When provided the value must be a non-empty string naming a
         database connection (database driver).
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------
@@ -510,11 +470,6 @@ class Session(BaseEntity):
         When provided the value must be a non-empty string naming the
         database table used to persist session records (database driver).
 
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
-
         Returns
         -------
         None
@@ -540,11 +495,6 @@ class Session(BaseEntity):
 
         When provided the value must be a non-empty string naming a
         cache store (cache driver).
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------
@@ -572,11 +522,6 @@ class Session(BaseEntity):
         Called automatically by the dataclass machinery immediately
         after ``__init__``.  Delegates to individual field validators
         in a deterministic order.
-
-        Parameters
-        ----------
-        self : orionis.foundation.config.session.Session
-            The Session instance being validated.
 
         Returns
         -------

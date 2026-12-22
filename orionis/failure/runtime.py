@@ -557,7 +557,7 @@ class _Operation:
 
 
 class _InactiveOperation:
-    """Allocation-free context when no application observation is active."""
+    """Avoid allocating a context when application observation is inactive."""
 
     __slots__ = ()
     """The shared inactive sentinel stores no per-operation state."""

@@ -112,6 +112,7 @@ class _StubApp:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.basePath: Path = base_path
         self._storage: Path = storage
@@ -179,6 +180,7 @@ class _BareApp:
         Returns
         -------
         None
+            Initialize ``basePath`` and ``_storage`` on the instance.
         """
         self.basePath: Path = base_path
         self._storage: Path = storage
@@ -324,6 +326,7 @@ class _EngineTestCase(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self._root = Path(tempfile.mkdtemp(prefix="orionis-engine-"))
         self._suite_dir = self._root / _PACKAGE
@@ -340,6 +343,7 @@ class _EngineTestCase(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         sys.path[:] = self._sys_path
         for name in [n for n in sys.modules if n.startswith(_PACKAGE)]:
@@ -387,6 +391,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsInstance(self._makeEngine(), ITestingEngine)
 
@@ -399,6 +404,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine(
             {
@@ -420,6 +426,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertEqual(_engine_state(engine, "base_path"), self._root)
@@ -434,6 +441,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for value in (1, True, "1", "true", "True"):
             engine = self._makeEngine({"testing.fail_fast": value})
@@ -448,6 +456,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         for value in (0, False, "0", "false", "no", None):
             engine = self._makeEngine({"testing.fail_fast": value})
@@ -462,6 +471,7 @@ class TestTestingEngineConfiguration(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(_engine_state(self._makeEngine(), "with_panel"), True)
 
@@ -489,6 +499,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(_engine_state(self._makeBareEngine(), "verbosity"), 2)
 
@@ -501,6 +512,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine({"testing.verbosity": 0})
         self.assertEqual(_engine_state(engine, "verbosity"), 0)
@@ -513,6 +525,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(_engine_state(self._makeBareEngine(), "start_dir"), "tests")
 
@@ -525,6 +538,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeBareEngine()
         self.assertEqual(_engine_state(engine, "file_pattern"), "test_*.py")
@@ -538,6 +552,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeBareEngine()
         self.assertIs(_engine_state(engine, "fail_fast"), False)
@@ -552,6 +567,7 @@ class TestTestingEngineConfigurationFallbacks(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeBareEngine().setStartDir(str(self._suite_dir))
@@ -572,6 +588,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.setVerbosity(2), engine)
@@ -586,6 +603,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.setFailFast(fail_fast=True), engine)
@@ -600,6 +618,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.setStartDir("tests"), engine)
@@ -614,6 +633,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.setFilePattern("check_*.py"), engine)
@@ -628,6 +648,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.setMethodPattern("check*"), engine)
@@ -641,6 +662,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         original = _METHOD_PATTERN.get()
         self._makeEngine().setMethodPattern("check*")
@@ -654,6 +676,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         engine = self._makeEngine()
         self.assertIs(engine.withoutPanel(), engine)
@@ -668,6 +691,7 @@ class TestTestingEngineSetters(_EngineTestCase):
         Returns
         -------
         None
+            Check the identity of ``configured``.
         """
         engine = self._makeEngine()
         configured = (
@@ -690,6 +714,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.start_dir": _PACKAGE})
@@ -701,6 +726,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_custom", _CUSTOM_METHOD_SOURCE)
         original = _METHOD_PATTERN.get()
@@ -717,6 +743,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``FileNotFoundError``.
         """
         engine = self._makeEngine().setStartDir(str(self._root / "absent"))
         with self.assertRaises(FileNotFoundError):
@@ -728,6 +755,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         _write_module(self._suite_dir, "test_broken", _BROKEN_SOURCE)
@@ -742,6 +770,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         path = self._suite_dir / "notes.txt"
         path.write_text("not a test module", encoding="utf-8")
@@ -755,6 +784,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``SyntaxError``.
         """
         _write_module(self._suite_dir, "test_broken", _BROKEN_SOURCE)
         original = _METHOD_PATTERN.get()
@@ -769,6 +799,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         # Discovery canonicalizes its root, including Windows 8.3 aliases.
         blocked = (self._suite_dir / "blocked").resolve()
@@ -810,6 +841,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ImportError``.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         self._makeEngine().discover()
@@ -850,6 +882,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         self.assertEqual(self._makeEngine().discover().countTestCases(), 1)
@@ -863,6 +896,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         _write_module(self._suite_dir / "nested", "test_nested", _MIXED_SOURCE)
@@ -877,6 +911,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "helper_passing", _PASSING_SOURCE)
         self.assertEqual(self._makeEngine().discover().countTestCases(), 0)
@@ -890,6 +925,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_mixed", _MIXED_SOURCE)
         engine = self._makeEngine({"testing.method_pattern": "testAlpha*"})
@@ -936,6 +972,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(self._makeEngine().discover().countTestCases(), 0)
 
@@ -948,6 +985,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine()
@@ -965,6 +1003,7 @@ class TestTestingEngineDiscovery(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine()
@@ -983,6 +1022,7 @@ class TestTestingEngineExecution(_EngineTestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = '''import unittest
 from tests.test.core.test_engine import _RUN_CONTEXT
@@ -1008,6 +1048,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True}).withoutPanel()
@@ -1028,6 +1069,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         results = await self._makeEngine().withoutPanel().run()
@@ -1044,6 +1086,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_failing", _FAILING_SOURCE)
         results = await self._makeEngine().withoutPanel().run()
@@ -1059,6 +1102,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(await self._makeEngine().withoutPanel().run(), [])
 
@@ -1071,6 +1115,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            Check the value of ``len(second)`` against the expected result.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine().withoutPanel()
@@ -1087,6 +1132,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         silent = io.StringIO()
@@ -1109,6 +1155,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         await self._makeEngine().withoutPanel().run()
@@ -1123,6 +1170,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True})
@@ -1141,6 +1189,7 @@ class GeneratedContextCase(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _write_module(self._suite_dir, "test_passing", _PASSING_SOURCE)
         engine = self._makeEngine({"testing.cache_results": True})

@@ -2,7 +2,7 @@
 
 
 class AuthException(Exception):
-    """Base exception for every failure raised by the authentication module."""
+    """Represent authentication failures."""
 
 
 class AuthConfigurationException(AuthException):

@@ -28,7 +28,7 @@ class SampleConcrete:
         Parameters
         ----------
         x : int
-            Value supplied for ``x``.
+            Initial integer stored on the reflected instance.
 
         Returns
         -------
@@ -327,11 +327,6 @@ def _make_private_method_concrete() -> type:
 
 def _replacement_method(self: object) -> int:
     """Return a fixed integer used when injecting methods at runtime.
-
-    Parameters
-    ----------
-    self : object
-        Explicit argument named like an instance receiver.
 
     Returns
     -------

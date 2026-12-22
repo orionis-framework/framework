@@ -37,10 +37,12 @@ class AlertService:
         Parameters
         ----------
         mail : IMailManager
+            Mail manager exposed to the provider.
 
         Returns
         -------
         None
+            Initialize ``mail`` on the instance.
         """
         self.mail = mail
 
@@ -106,11 +108,14 @@ class TestMailProvider(TestCase):
                 Parameters
                 ----------
                 abstract : object
+                    Mail service contract used as the binding key.
                 concrete : object
+                    Implementation registered for the mail service.
 
                 Returns
                 -------
                 None
+                    Record the result in ``recorded``.
                 """
                 recorded.append((abstract, concrete))
 
@@ -130,6 +135,7 @@ class TestMailFacade(TestCase):
         Returns
         -------
         None
+            Prepare ``scope_token`` for the test.
         """
         self.scope_token = ScopedContext.setCurrentScope(None)
 
@@ -139,6 +145,7 @@ class TestMailFacade(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         ScopedContext.reset(self.scope_token)
 

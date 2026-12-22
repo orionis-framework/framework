@@ -39,14 +39,14 @@ def validate_meta_key(key: str, *, extension: bool = False) -> None:
     Parameters
     ----------
     key : str
-        Value supplied for ``key``.
+        Metadata key to check against the MCP naming rules.
     extension : bool
-        Value supplied for ``extension``.
+        Require a namespace prefix for an extension identifier.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The key conforms to the selected MCP naming rules.
     """
     if (
         not isinstance(key, str)
@@ -66,12 +66,12 @@ def validate_metadata(metadata: object, *, allow_reserved: bool = True) -> None:
     metadata : object
         Metadata associated with the current operation.
     allow_reserved : bool
-        Value supplied for ``allow_reserved``.
+        Permit keys in namespaces reserved by the protocol.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Metadata keys satisfy the configured namespace policy.
     """
     if not isinstance(metadata, Mapping):
         message = "MCP metadata must be an object"
@@ -109,12 +109,12 @@ def validate_client_capabilities(capabilities: Mapping[str, object]) -> None:
     Parameters
     ----------
     capabilities : collections.abc.Mapping[str, object]
-        Value supplied for ``capabilities``.
+        Feature declarations advertised by the MCP client.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Recognized client features have valid capability descriptors.
     """
     for key, children in (
         ("elicitation", ("form", "url")),
@@ -179,7 +179,7 @@ def validate_implementation(value: object) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The implementation descriptor matches the protocol schema.
     """
     msgspec.convert(value, type=ServerInfo, strict=True)
 

@@ -1,4 +1,4 @@
-"""Service provider for the Orionis localization system."""
+"""Register the Orionis localization services."""
 
 from __future__ import annotations
 from orionis.container.providers.service_provider import ServiceProvider
@@ -10,16 +10,18 @@ from orionis.support.facades.lang import Lang as LangFacade
 
 class LocalizationProvider(ServiceProvider):
     """
-    Service provider for the Orionis localization system.
+    Register the Orionis localization services.
 
-    Registration phase
-    ------------------
+    Notes
+    -----
+    **Registration phase**
+
     Binds :class:`orionis.localization.contracts.ILocalizationManager` to
     :class:`orionis.localization.LocalizationManager`
     as a singleton.
 
-    Boot phase
-    ----------
+    **Boot phase**
+
     Builds the shared translator from the application configuration,
     binds it under :class:`orionis.localization.contracts.ITranslator`, and pins the
     :class:`orionis.support.facades.Lang`

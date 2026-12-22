@@ -17,6 +17,7 @@ def _make_resolver() -> HourlySuffixResolver:
     Returns
     -------
     HourlySuffixResolver
+        A resolver that computes hourly rotation boundaries in UTC.
     """
     resolver = HourlySuffixResolver()
     resolver.tz = UTC
@@ -61,6 +62,7 @@ class TestHourlySuffixResolverSuffix(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         resolver = HourlySuffixResolver()
         resolver.tz = ZoneInfo("America/New_York")

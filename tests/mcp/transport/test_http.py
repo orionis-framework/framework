@@ -33,11 +33,12 @@ class _Input:
         Parameters
         ----------
         body : object
-            Value supplied for ``body``.
+            Payload exposed by the ASGI body reader.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.body = body
         self.reads = 0
@@ -49,7 +50,7 @@ class _Input:
         Returns
         -------
         dict[str, object]
-            Return the result produced by ``__call__``.
+            An ASGI body frame on the first read and a disconnect event thereafter.
         """
         self.reads += 1
         if self.reads == 1:
@@ -69,11 +70,12 @@ class _Messages:
         Parameters
         ----------
         messages : object
-            Value supplied for ``messages``.
+            Messages returned in order by the controlled response stream.
 
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.messages = iter(messages)
         self.closed = 0
@@ -85,7 +87,7 @@ class _Messages:
         Returns
         -------
         Self
-            Return the result produced by ``__aiter__``.
+            The same message source whose closure is tracked by the transport test.
         """
         return self
 
@@ -95,7 +97,7 @@ class _Messages:
         Returns
         -------
         bytes
-            Return the result produced by ``__anext__``.
+            The next encoded response frame from the controlled message source.
         """
         item = next(self.messages, None)
         if item is None:
@@ -111,6 +113,7 @@ class _Messages:
         Returns
         -------
         None
+            Update ``closed`` on the test double.
         """
         self.closed += 1
 
@@ -136,17 +139,18 @@ class _Dispatcher:
         Parameters
         ----------
         app : object
-            Value supplied for ``app``.
+            Shared HTTP dispatch state and configured result.
         _compiled : object
-            Value supplied for ``_compiled``.
+            Compiled server supplied by the transport.
         _config : object
-            Value supplied for ``_config``.
+            MCP settings accepted by the dispatcher.
         _bus : object
-            Value supplied for ``_bus``.
+            Event bus supplied to the dispatcher.
 
         Returns
         -------
         None
+            Initialize ``state`` on the instance.
         """
         self.state = app
 
@@ -156,12 +160,12 @@ class _Dispatcher:
         Parameters
         ----------
         request : object
-            Value supplied for ``request``.
+            JSON-RPC envelope whose method parameters are decoded.
 
         Returns
         -------
-        object
-            Return the result produced by ``decode``.
+        RequestParams
+            Method parameters validated by the production protocol decoder.
         """
         return decode_params(request)
 
@@ -171,16 +175,16 @@ class _Dispatcher:
         Parameters
         ----------
         _request : object
-            Value supplied for ``_request``.
+            Decoded request received by the dispatcher.
         _params : object
-            Value supplied for ``_params``.
+            Validated method parameters.
         **_options : object
-            Value supplied for ``_options``.
+            Additional dispatch settings accepted by the transport boundary.
 
         Returns
         -------
-        object
-            Return the result produced by ``dispatch``.
+        DispatchResult
+            The configured JSON or streaming response after recording the call.
         """
         self.state.calls += 1
         return self.state.result
@@ -195,6 +199,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.original = module.McpDispatcher
         module.McpDispatcher = _Dispatcher
@@ -207,6 +212,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         module.McpDispatcher = self.original
 
@@ -224,20 +230,20 @@ class TestHttpTransport(TestCase):
         Parameters
         ----------
         method : object
-            Value supplied for ``method``.
+            HTTP verb used for the transport request.
         rpc : object
-            Value supplied for ``rpc``.
+            JSON-RPC method used in the envelope and method header.
         extra : object
-            Value supplied for ``extra``.
+            Additional header pairs appended without merging duplicates.
         body : object
-            Value supplied for ``body``.
+            Raw request bytes that override the generated envelope.
         headers : object
-            Value supplied for ``headers``.
+            Header overrides, with None removing a default header.
 
         Returns
         -------
-        object
-            Return the result produced by ``request``.
+        tuple[Request, ASGITransportAdapter, _Input]
+            The request, its ASGI adapter and the instrumented body reader.
         """
         if body is None:
             body = msgspec.json.encode(
@@ -291,12 +297,12 @@ class TestHttpTransport(TestCase):
         Parameters
         ----------
         **options : object
-            Value supplied for ``options``.
+            MCP configuration overrides for the HTTP transport.
 
         Returns
         -------
         McpHttpTransport
-            Return the result produced by ``transport``.
+            An HTTP transport using the shared server and the requested limits.
         """
         return McpHttpTransport(self.state, self.compiled, McpConfig(**options), None)
 
@@ -306,6 +312,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = self.transport()
         request, _, incoming = self.request()
@@ -323,6 +330,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         configured = McpConfig(allowed_origins=["https://trusted.example"])
         transport = McpHttpTransport(self.state, self.compiled, configured, None)
@@ -348,6 +356,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = self.transport(max_request_size=10)
         request, _, _ = self.request()
@@ -369,6 +378,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = self.transport()
         request, _, _ = self.request(rpc="initialize")
@@ -391,6 +401,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = _Messages((b"", b'{"jsonrpc":"2.0","id":1,"result":{}}'))
         self.state.result = DispatchResult(source)
@@ -407,11 +418,12 @@ class TestHttpTransport(TestCase):
             Parameters
             ----------
             message : object
-                Value supplied for ``message``.
+                Outgoing ASGI response event appended to the capture list.
 
             Returns
             -------
             None
+                Record the result in ``sent``.
             """
             sent.append(message)
 
@@ -427,6 +439,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         transport = self.transport(max_concurrent_requests=1)
         source = _Messages((b"wait",))
@@ -448,11 +461,12 @@ class TestHttpTransport(TestCase):
             Parameters
             ----------
             _message : object
-                Value supplied for ``_message``.
+                Outgoing response event discarded by this sender.
 
             Returns
             -------
             None
+                Retain the call for later assertions.
             """
             return
 
@@ -470,6 +484,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         primitive = SimpleNamespace(
             mirrored_headers=compile_header_bindings(
@@ -527,6 +542,7 @@ class TestHttpTransport(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         request, _, _ = self.request(
             body=b'{"jsonrpc":"2.0","method":"notifications/custom"}',

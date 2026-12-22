@@ -18,7 +18,7 @@ class TestTaskEntity(TestCase):
 
         Parameters
         ----------
-        **kwargs
+        **kwargs : object
             Field overrides applied on top of defaults.
 
         Returns

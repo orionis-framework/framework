@@ -128,6 +128,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         rule = Empty()
         for value in _empty_values():
@@ -141,6 +142,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         rule = Empty()
         for value in _present_values():
@@ -154,6 +156,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         empty = Empty()
         no_empty = NoEmpty()
@@ -171,6 +174,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         class AmbiguousList(list[object]):
@@ -179,9 +183,15 @@ class TestEmptyRules(TestCase):
             def __bool__(self) -> bool:
                 """Reject attempts to evaluate container truthiness.
 
+                Returns
+                -------
+                bool
+                    Truth value that the rule must never query.
+
                 Raises
                 ------
                 AssertionError
+                    If the emptiness check evaluates container truthiness.
                 """
                 error_msg = "Container truthiness must not be evaluated."
                 raise AssertionError(error_msg)
@@ -202,6 +212,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for values in ([], [0]):
             iterator = iter(values)
@@ -215,6 +226,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         upload = UploadedFile(
             "payload.bin",
@@ -238,14 +250,21 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def read() -> bytes:
             """Reject unexpected reads while checking upload emptiness.
 
+            Returns
+            -------
+            bytes
+                Upload bytes that the emptiness check must never request.
+
             Raises
             ------
             AssertionError
+                If checking for an empty upload consumes its data.
             """
             error_msg = "Emptiness checks must not read uploaded files."
             raise AssertionError(error_msg)
@@ -271,6 +290,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for rule, value, code, message in (
             (Empty(), "text", "empty", "Value must be empty."),
@@ -290,6 +310,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         empty = Empty(message="Leave this blank.")
         no_empty = NoEmpty(message="Provide a value.")
@@ -320,6 +341,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name, rule in (("Empty", Empty), ("NoEmpty", NoEmpty)):
             self.assertIn(name, rules_module.__all__)
@@ -333,6 +355,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         for value in (None, " ", "\t", [], {}, 0, False):
             with self.subTest(value=value):
@@ -365,6 +388,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class NullableValue(Schema):
@@ -384,6 +408,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         for schema in (_EmptyValue, _PresentValue):
             with self.assertRaises(ValidationException) as caught:
@@ -405,6 +430,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class Child(Schema, rename="camel"):
@@ -467,6 +493,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class EmptyCount(Schema):
@@ -501,6 +528,7 @@ class TestEmptyRules(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
 
         class OppositeRules(Schema):

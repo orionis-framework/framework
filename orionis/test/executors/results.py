@@ -240,7 +240,7 @@ class TestResultProcessor(unittest.TestResult):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Append and display a result only when the subtest fails or raises an error.
         """
         super().addSubTest(test, subtest, err)
         if err is None:
@@ -272,7 +272,7 @@ class TestResultProcessor(unittest.TestResult):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Record and display the expected failure as a skipped test.
         """
         super().addExpectedFailure(test, err)
         result = self.__createTestResult(test, TestStatus.SKIPPED, err)
@@ -291,7 +291,7 @@ class TestResultProcessor(unittest.TestResult):
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Record and display the unexpected pass as a failed assertion.
         """
         super().addUnexpectedSuccess(test)
         error = AssertionError(

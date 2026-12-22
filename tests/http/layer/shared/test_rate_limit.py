@@ -68,6 +68,11 @@ class _UnavailableStore:
         _window : int
             Quota window in seconds.
 
+        Returns
+        -------
+        bool
+            Quota decision unavailable during the simulated Redis outage.
+
         Raises
         ------
         RedisConnectionError

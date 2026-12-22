@@ -1,5 +1,5 @@
 # ruff: noqa: ANN401, PLC0415, SLF001, TC001, TC003
-"""Fluent query builder bound to a model class."""
+"""Build fluent queries bound to a model class."""
 
 from collections.abc import Callable
 import asyncio
@@ -147,7 +147,7 @@ class ModelQueryBuilder[TModel: _orm.Model](
 
     def withRelations(self, *names: str) -> Self:
         """
-        Eager load the given relationships alongside the query.
+        Load the requested relationships alongside the query.
 
         Each relationship is loaded once in declaration order;
         :meth:`orionis.orm.query.ModelQueryBuilder.load` is an alias.
@@ -167,7 +167,7 @@ class ModelQueryBuilder[TModel: _orm.Model](
 
     def load(self, *names: str) -> Self:
         """
-        Eager load the given relationships.
+        Load the specified relationships eagerly.
 
         Alias of :meth:`orionis.orm.query.ModelQueryBuilder.withRelations`.
 

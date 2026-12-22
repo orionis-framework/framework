@@ -57,28 +57,28 @@ def database_error_label(error: BaseException) -> str:
 
 
 class DatabaseException(Exception):
-    """Base exception for all database-related errors."""
+    """Represent database failures."""
 
 
 class ConnectionNotFoundException(DatabaseException):
-    """Raised when a connection name is not present in the configuration."""
+    """Report a connection name missing from the configuration."""
 
 
 class MigrationNotFoundException(DatabaseException):
-    """Raised when a recorded migration has no matching migration file."""
+    """Report a recorded migration with no matching file."""
 
 
 class MissingDatabaseDependencyException(DatabaseException):
-    """Raised when a driver requires an optional package that is not installed."""
+    """Report a missing optional dependency for a database driver."""
 
 
 class QueryException(DatabaseException):
-    """Raised when a statement fails to compile or execute."""
+    """Report a failure to compile or execute a statement."""
 
 
 class TransactionException(DatabaseException):
-    """Raised when transaction control methods are used incorrectly."""
+    """Report invalid use of transaction control methods."""
 
 
 class UnsupportedDriverException(DatabaseException):
-    """Raised when a connection references a driver with no implementation."""
+    """Report a connection configured with an unsupported driver."""

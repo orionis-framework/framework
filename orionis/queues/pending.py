@@ -163,7 +163,7 @@ class PendingDispatch:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Store the job and its uniqueness options until the dispatch is awaited.
         """
         self._submit = submit
         """Manager entry point invoked only when awaited."""

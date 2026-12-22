@@ -18,7 +18,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
     origin = "http://127.0.0.1:13714"
 
     def setUp(self) -> None:
-        """Create a local outbound manager and a reference renderer response."""
+        """Create a local outbound manager and a reference renderer response.
+
+        Returns
+        -------
+        None
+            Prepare the outbound client, page payload and renderer fixture.
+        """
         self.http = HttpManager(
             SimpleNamespace(config=lambda _: {"allowed_origins": [self.origin]}),
         )
@@ -39,7 +45,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
         }
 
     async def testRendererUsesOneApprovedTarget(self) -> None:
-        """Send only the projected page and accept the matching root from the server."""
+        """Send only the projected page and accept the matching root from the server.
+
+        Returns
+        -------
+        None
+            Check the target, outbound payload and response root.
+        """
         async with self.http.fake(
             {("POST", self.url): self.http.response(self.result)},
         ) as fake:
@@ -58,7 +70,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
             )
 
     async def testHydrationPreservesJsonTypes(self) -> None:
-        """Accept JS numeric normalization but reject typed state changes."""
+        """Accept JS numeric normalization but reject typed state changes.
+
+        Returns
+        -------
+        None
+            Compare hydration values without conflating distinct JSON types.
+        """
         page = self.page | {"props": {"flags": [True, False, {"total": 1.0}]}}
         payload = json.dumps(page).encode()
         for flags, accepted in (
@@ -78,7 +96,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
                     self.assertEqual(rendered is not None, accepted)
 
     async def testSingleRootAndBootstrap(self) -> None:
-        """Reject duplicate elements in the SSR head or body with alternate markup."""
+        """Reject duplicate elements in the SSR head or body with alternate markup.
+
+        Returns
+        -------
+        None
+            Check rejection of repeated roots or bootstrap elements.
+        """
         body = self.result["body"]
         for extra in (
             "<section id='app'></section>",
@@ -102,7 +126,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
             self.assertIsNotNone(await self.renderer.render(self.payload))
 
     async def testVitePathRequiresMatchingDevelopmentOrigin(self) -> None:
-        """Select the Vite endpoint only when development and SSR explicitly match."""
+        """Select the Vite endpoint only when development and SSR explicitly match.
+
+        Returns
+        -------
+        None
+            Verify the renderer path for matching development origins.
+        """
         vite = Renderer(self.origin, http=self.http, dev_origin=self.origin)
         url = self.origin + "/__inertia_ssr"
         async with self.http.fake(
@@ -112,7 +142,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
             fake.assertSentCount(1)
 
     async def testFailureModes(self) -> None:
-        """Refuse mismatched pages, oversize responses and redirects without retry."""
+        """Refuse mismatched pages, oversize responses and redirects without retry.
+
+        Returns
+        -------
+        None
+            Check the failure response and the number of outbound attempts.
+        """
         strict = Renderer(self.origin, http=self.http, required=True)
         responses = (
             self.http.response({}, status=500),
@@ -142,7 +178,13 @@ class TestRenderer(IsolatedAsyncioTestCase):
                 fake.assertSentCount(2)
 
     async def testNoUnsafeTarget(self) -> None:
-        """Reject untrusted hosts, link-local metadata addresses and paths."""
+        """Reject untrusted hosts, link-local metadata addresses and paths.
+
+        Returns
+        -------
+        None
+            Verify that invalid destinations fail before a request is sent.
+        """
         for origin in (
             "http://169.254.169.254",
             "http://10.1.2.3",
@@ -159,12 +201,31 @@ class TestRenderer(IsolatedAsyncioTestCase):
             Renderer("http://127.0.0.1:4567", http=self.http)
 
     async def testAdmissionAndCancellation(self) -> None:
-        """Bound concurrent sends, propagate cancellation and restore admission."""
+        """Bound concurrent sends, propagate cancellation and restore admission.
+
+        Returns
+        -------
+        None
+            Check that cancellation releases capacity for later renders.
+        """
         started = asyncio.Queue()
         event = asyncio.Event()
 
         async def suspended(*_args: object, **_kwargs: object) -> None:
-            """Block until the task is explicitly cancelled."""
+            """Block until the task is explicitly cancelled.
+
+            Parameters
+            ----------
+            *_args : object
+                Positional request arguments ignored by the suspended sender.
+            **_kwargs : object
+                Request options ignored while waiting for cancellation.
+
+            Returns
+            -------
+            None
+                Signal request admission and wait for the release event.
+            """
             started.put_nowait(None)
             await event.wait()
 

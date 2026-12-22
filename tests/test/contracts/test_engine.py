@@ -22,13 +22,10 @@ _CONTRACT_METHODS: tuple[str, ...] = (
 
 
 def _noop_implementation(self: object, *_args: object, **_kwargs: object) -> object:
-    """
-    Return the instance itself, satisfying the fluent contract.
+    """Return the instance itself, satisfying the fluent contract.
 
     Parameters
     ----------
-    self : object
-        Engine double returned to satisfy the fluent contract.
     *_args : object
         Unused positional arguments accepted by contract methods.
     **_kwargs : object
@@ -74,6 +71,7 @@ class TestITestingEngineDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(ITestingEngine, ABC))
 
@@ -86,6 +84,7 @@ class TestITestingEngineDefinition(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             ITestingEngine()  # type: ignore[abstract]
@@ -99,6 +98,7 @@ class TestITestingEngineDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(
             set(ITestingEngine.__abstractmethods__),
@@ -114,6 +114,7 @@ class TestITestingEngineDefinition(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _CONTRACT_METHODS:
             self.assertIsNotNone(getattr(ITestingEngine, name).__doc__)
@@ -131,6 +132,7 @@ class TestITestingEngineImplementations(TestCase):
         Returns
         -------
         None
+            Check that ``engine`` is an instance of ``ITestingEngine``.
         """
         engine = _make_engine()()
         self.assertIsInstance(engine, ITestingEngine)
@@ -143,6 +145,7 @@ class TestITestingEngineImplementations(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         for name in _CONTRACT_METHODS:
             with self.assertRaises(TypeError):
@@ -169,6 +172,7 @@ class TestITestingEngineImplementations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(issubclass(TestingEngine, ITestingEngine))
 
@@ -181,6 +185,7 @@ class TestITestingEngineImplementations(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for name in _CONTRACT_METHODS:
             self.assertIsNot(

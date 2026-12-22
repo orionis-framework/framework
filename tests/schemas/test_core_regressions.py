@@ -79,6 +79,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         child = _PositiveChild(2)
         child.amount = -1
@@ -128,6 +129,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         schema = SchemaMeta(
             "ExplicitConstraintSchema",
@@ -147,6 +149,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValidationException``.
         """
         namespace = {"__name__": __name__, "Schema": Schema}
         source = (
@@ -169,6 +172,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for function in (
             SchemaMeta._wrap,
@@ -185,6 +189,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         references = []
         for index in range(40):
@@ -201,6 +206,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         references = []
         for index in range(1100):
@@ -221,6 +227,7 @@ class TestSchemaCoreRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         references = []
         for index in range(1100):

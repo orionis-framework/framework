@@ -1,6 +1,6 @@
 # ruff: noqa: PLC0415
 # Resolve the implementation only when its service is registered.
-"""Service provider for the Orionis encryption system."""
+"""Register the Orionis encryption services."""
 
 from __future__ import annotations
 from orionis.container.providers.service_provider import ServiceProvider
@@ -10,7 +10,7 @@ from orionis.support.facades.encrypter import Crypt as CryptFacade
 
 class EncrypterProvider(ServiceProvider):
     """
-    Service provider for the Orionis encryption system.
+    Register the Orionis encryption services.
 
     Binds :class:`orionis.encrypter.contracts.IEncrypter` to
     :class:`orionis.encrypter.Encrypter` as a singleton and pins

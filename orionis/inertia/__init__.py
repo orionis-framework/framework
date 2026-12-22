@@ -41,7 +41,13 @@ _EXPORTS = {
 
 
 def __getattr__(name: str) -> object:
-    """Resolve explicit exports once per Python interpreter.
+    """
+    Resolve explicit exports once per Python interpreter.
+
+    Parameters
+    ----------
+    name : str
+        Public Inertia symbol requested by the importer.
 
     Returns
     -------

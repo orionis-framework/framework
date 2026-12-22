@@ -148,10 +148,6 @@
 
       <div>
 
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
-
 
 
 
@@ -642,10 +638,6 @@
                 <div class="expandableContent">
                     <div>
 
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
-
 
 
 
@@ -1045,7 +1037,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SessionGuard</span>(ISessionGuard): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L26" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.auth.guards.SessionGuard.__init__">SessionGuard(app, identities)</a></code></p><p><a href="classIndex.html#orionis.auth.guards.SessionGuard">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">SessionGuard</span>(ISessionGuard): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L26" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.auth.guards.SessionGuard.__init__">SessionGuard(app, identities)</a></code></p><p><a href="classIndex.html#orionis.auth.guards.SessionGuard">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1053,9 +1045,10 @@
 <p>The guard never implements its own session storage: it reads and
 writes the session started by <tt class="rst-docutils rst-literal">StartSessionMiddleware</tt> and reachable
 through <tt class="rst-docutils rst-literal">request.state.session</tt>.</p>
-<div class="rst-section" id="rst-concurrency">
-<h2 class="heading">Concurrency</h2>
-<p>The guard is stateless and safe as a singleton. All per request state
+<div class="rst-admonition rst-admonition-notes">
+<p class="rst-admonition-title rst-first">Notes</p>
+<p><strong>Concurrency</strong></p>
+<p class="rst-last">The guard is stateless and safe as a singleton. All per request state
 lives in the session object owned by the request itself.</p>
 </div>
 </div>
@@ -1161,7 +1154,7 @@ lives in the session object owned by the request itself.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__session</span><span class="function-signature">(<span class="rst-sig-param">request: <code>_http.Request</code></span>) -&gt; <code>ISession | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L272">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L274">
 
       (source)
     </a>
@@ -1189,7 +1182,7 @@ that do not start one.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">identities: <code>IIdentityProvider</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L50">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L52">
 
       (source)
     </a>
@@ -1216,7 +1209,7 @@ that do not start one.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__restoreRemembered</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>_http.Request</code></span>) -&gt; <code>GuardResult | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L180">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L182">
 
       (source)
     </a>
@@ -1243,7 +1236,7 @@ that do not start one.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">attempt</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>_http.Request</code>, </span><span class="rst-sig-param">credentials: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">remember: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>IAuthenticatable | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L134">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L136">
 
       (source)
     </a>
@@ -1272,7 +1265,7 @@ exists or the password was wrong.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">login</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>_http.Request</code>, </span><span class="rst-sig-param">identity: <code>IAuthenticatable</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L200">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L202">
 
       (source)
     </a>
@@ -1300,7 +1293,7 @@ part of the web pipeline, or the identity has no persisted key.</td></tr></table
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">logout</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>_http.Request</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L248">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L250">
 
       (source)
     </a>
@@ -1327,7 +1320,7 @@ part of the web pipeline, or the identity has no persisted key.</td></tr></table
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">resolve</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>_http.Request</code></span>) -&gt; <code>GuardResult | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L91">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L93">
 
       (source)
     </a>
@@ -1356,7 +1349,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L40">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L42">
 
       (source)
     </a>
@@ -1383,7 +1376,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__csrf_key</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L72">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L74">
 
       (source)
     </a>
@@ -1410,7 +1403,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__csrf_length</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L76">
 
       (source)
     </a>
@@ -1437,7 +1430,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__identities</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L70">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L72">
 
       (source)
     </a>
@@ -1464,7 +1457,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__password_key</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L68">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L70">
 
       (source)
     </a>
@@ -1491,7 +1484,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__remember</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L76">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L78">
 
       (source)
     </a>
@@ -1518,7 +1511,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
 
     <span class="py-defname">__session_key</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L68">
 
       (source)
     </a>
@@ -1545,7 +1538,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="functionHeader">
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
     <span class="py-defname">name</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/guards/session_guard.py#L79">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/guards/session_guard.py#L81">
 
       (source)
     </a>
@@ -1571,7 +1564,7 @@ cleaned up so the next request starts as a guest.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

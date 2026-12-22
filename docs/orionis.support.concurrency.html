@@ -2021,7 +2021,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -2101,7 +2101,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_cancel_abandoned_future</span><span class="function-signature">(<span class="rst-sig-param">future: <code><a href="https://docs.python.org/3/library/asyncio-future.html#asyncio.Future" class="intersphinx-link">asyncio.Future</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L27">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L27">
 
       (source)
     </a>
@@ -2128,7 +2128,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_reset_callback_workers</span><span class="function-signature">():</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L351">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L351">
 
       (source)
     </a>
@@ -2158,7 +2158,7 @@ with its own admission locks and creates worker threads on first use.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">close_abandoned_awaitable</span><span class="function-signature">(<span class="rst-sig-param">result: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">on_error: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[<wbr></wbr><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L52">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L52">
 
       (source)
     </a>
@@ -2189,7 +2189,7 @@ other than the owning loop already being closed.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">complete_on_cancel</span><span class="function-signature long-signature">(<span class="rst-sig-param">awaitable: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr>T]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">on_cancel: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[], <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>T</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L162">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L162">
 
       (source)
     </a>
@@ -2216,7 +2216,7 @@ other than the owning loop already being closed.</td></tr></table></div>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">threaded</span><span class="function-signature">(<span class="rst-sig-param">callback: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>P, <wbr></wbr>T]</code></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>P, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr>T]]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L371">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L371">
 
       (source)
     </a>
@@ -2244,7 +2244,7 @@ Context variables propagate; CPU-bound Python still contends for the GIL.</td></
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">wait_for_completion</span><span class="function-signature">(<span class="rst-sig-param">pending: <code><a href="https://docs.python.org/3/library/asyncio-future.html#asyncio.Future" class="intersphinx-link">asyncio.Future</a>[<wbr></wbr>T]</code></span>) -&gt; <code>T</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L114">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L114">
 
       (source)
     </a>
@@ -2276,7 +2276,7 @@ draining <tt class="rst-docutils rst-literal">pending</tt> before releasing reso
   <div class="functionHeader">
 
     <span class="py-defname">_CALLBACK_WORKERS</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/support/concurrency.py#L343">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/support/concurrency.py#L343">
 
       (source)
     </a>
@@ -2304,7 +2304,7 @@ draining <tt class="rst-docutils rst-literal">pending</tt> before releasing reso
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

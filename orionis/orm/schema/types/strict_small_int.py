@@ -1,4 +1,4 @@
-"""The SQL ``SMALLINT`` type."""
+"""Represent the SQL ``SMALLINT`` type."""
 
 from __future__ import annotations
 from orionis.orm.schema.column.definition import ColumnDefinition
@@ -6,7 +6,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class StrictSmallInt[TValue = int](ColumnDefinition[TValue]):
-    """The SQL ``SMALLINT`` type."""
+    """Represent the SQL ``SMALLINT`` type."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

@@ -21,7 +21,8 @@ _FUNCTION_NAME = re.compile(r"_{0,2}[a-z][a-z0-9_]*")
 
 
 def _raise_scan_error(error: OSError) -> NoReturn:
-    """Propagate a filesystem error from the source walker.
+    """
+    Propagate a filesystem error from the source walker.
 
     Parameters
     ----------
@@ -31,7 +32,7 @@ def _raise_scan_error(error: OSError) -> NoReturn:
     Returns
     -------
     NoReturn
-
+        The source walk stops by propagating the original filesystem error.
 
     Raises
     ------
@@ -117,6 +118,7 @@ class TestNamingConventions(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = ast.parse(
             "from html.parser import HTMLParser as Parser\n"
@@ -190,6 +192,7 @@ class TestNamingConventions(unittest.TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -239,6 +242,7 @@ class TestNamingConventions(unittest.TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AssertionError``.
         """
         for relative in (
             "orionis/real_database/allowed.py",

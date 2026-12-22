@@ -29,6 +29,7 @@ class TestLoggingHandlerRegressions(TestCase):
         Returns
         -------
         None
+            Prepare ``_root`` for the test.
         """
         super().setUp()
         self._root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -64,6 +65,7 @@ class TestLoggingHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for encoding in ("utf-16", "utf-32", "utf-8-sig"):
             with self.subTest(encoding=encoding):
@@ -82,6 +84,7 @@ class TestLoggingHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         plain = self._root / "log_fixed.log"
         plain.write_text("older", encoding="utf-8")
@@ -102,6 +105,7 @@ class TestLoggingHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         source = self._root / "collision.log"
         source.write_bytes(b"new content")
@@ -125,6 +129,7 @@ class TestLoggingHandlerRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for function, parameter, expected in (
             (AdvancedRotatingFileHandler.__init__, "suffix_resolver", SuffixResolver),

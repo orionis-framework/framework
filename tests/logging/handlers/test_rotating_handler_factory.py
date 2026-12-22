@@ -46,11 +46,14 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         channel : str
+            Log channel requested from the handler factory.
         config : dict
+            Channel settings passed to the handler factory.
 
         Returns
         -------
         Handler | None
+            The channel's handler registered for cleanup, or None if none was created.
         """
         handler = RotatingHandlerFactory.createHandler(
             channel_name=channel,
@@ -71,11 +74,14 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         channel : str
+            Log channel requested from the handler factory.
         config : dict
+            Channel settings passed to the handler factory.
 
         Returns
         -------
         AdvancedRotatingFileHandler
+            The verified rotating file handler for the selected channel.
         """
         handler = self._createHandler(channel, config)
         if not isinstance(handler, AdvancedRotatingFileHandler):
@@ -88,10 +94,12 @@ class TestRotatingHandlerFactory(TestCase):
         Parameters
         ----------
         config : dict
+            Settings used to construct the stack file handler.
 
         Returns
         -------
         FileHandler
+            The verified plain file handler for the stack channel.
         """
         handler = self._createHandler("stack", config)
         if not isinstance(handler, FileHandler):

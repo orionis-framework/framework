@@ -39,7 +39,7 @@ class _AllResolved:
         Parameters
         ----------
         dep : _AllResolved
-            Value supplied for ``dep``.
+            Constructor dependency with a fully resolved signature.
 
         Returns
         -------
@@ -58,7 +58,7 @@ class _WithDefault:
         Parameters
         ----------
         value : int
-            Value supplied for ``value``.
+            Integer with a default visible to the signature inspector.
 
         Returns
         -------
@@ -77,7 +77,7 @@ class _WithBuiltin:
         Parameters
         ----------
         name : str
-            Value supplied for ``name``.
+            Required string argument for constructor reflection.
 
         Returns
         -------
@@ -96,7 +96,7 @@ class _Unannotated:
         Parameters
         ----------
         x : object
-            Value supplied for ``x``.
+            Unannotated argument used to test unresolved dependencies.
 
         Returns
         -------
@@ -120,11 +120,11 @@ class _Mixed:
         Parameters
         ----------
         dep : _Mixed
-            Value supplied for ``dep``.
+            Service with a mix of resolvable and explicit inputs.
         name : str
-            Value supplied for ``name``.
+            Required name supplied by the caller.
         count : int
-            Value supplied for ``count``.
+            Optional integer with a declared default.
 
         Returns
         -------
@@ -163,9 +163,9 @@ class _KeywordOnly:
         Parameters
         ----------
         label : str
-            Value supplied for ``label``.
+            Required keyword-only label.
         count : int
-            Value supplied for ``count``.
+            Optional keyword-only count.
 
         Returns
         -------
@@ -188,7 +188,7 @@ class _ForwardRef:
         Parameters
         ----------
         dep : 'UnknownDependency'
-            Value supplied for ``dep``.
+            Dependency referenced by an unresolved forward annotation.
 
         Returns
         -------

@@ -1,7 +1,7 @@
 # ruff: noqa: SLF001, TC001
 # Keep public session record annotations available at runtime.
 
-"""In-process session store backed by a plain dictionary."""
+"""Store sessions in a process-local dictionary."""
 
 from copy import deepcopy, replace
 from datetime import UTC, datetime
@@ -11,7 +11,7 @@ from orionis.session.entities.record import SessionRecord
 
 class MemorySessionStore(_GuardedStore):
     """
-    In-process session store backed by a plain dictionary.
+    Store sessions in a process-local dictionary.
 
     Suitable for development and testing.  The internal dictionary is
     instance-scoped: separate instances never share state.

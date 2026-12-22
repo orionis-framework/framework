@@ -34,12 +34,14 @@ class _PausedMemoryCache(SimpleMemoryCache):
         Parameters
         ----------
         key : str
+            Cache key whose value is removed during the read.
         **kwargs : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         object
+            The value and token captured before the competing removal.
         """
         value = await super()._gets(key, **kwargs)
         self.entered.set()
@@ -288,6 +290,7 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
+                The marker ``computed`` stored on a cache miss.
             """
             calls.append(1)
             return "computed"
@@ -317,6 +320,7 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
+                The sentinel ``should not run`` if a cache hit invokes the resolver.
             """
             calls.append(1)
             return "should not run"
@@ -343,6 +347,7 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             int
+                The integer 99 supplied by the asynchronous cache resolver.
             """
             return 99
 
@@ -371,6 +376,7 @@ class TestCacheRepository(TestCase):
             Returns
             -------
             str
+                The marker ``forever`` for the entry without expiration.
             """
             calls.append(1)
             return "forever"

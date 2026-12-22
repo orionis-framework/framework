@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC001, TC003
 # Retain arbitrary template context and the public deferred-result runtime type.
-"""Contract for the view factory."""
+"""Define the view factory contract."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -13,7 +13,7 @@ from orionis.view.pending import PendingView
 
 class IViewFactory(ABC):
     """
-    Contract for the view factory.
+    Define the view factory contract.
 
     Callers receive a :class:`orionis.view.pending.PendingView` synchronously.
     Await that value to render a named template and obtain an

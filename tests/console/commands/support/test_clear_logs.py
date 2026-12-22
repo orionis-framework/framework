@@ -36,6 +36,7 @@ class _Application:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.logs_path = logs_path
         self.basePath = base_path or logs_path.parent
@@ -208,7 +209,8 @@ class TestClearLogsCommand(TestCase):
                 *args: object,
                 **kwargs: object,
             ) -> None:
-                """Raise for one log and unlink all other paths.
+                """
+                Raise for one log and unlink all other paths.
 
                 Parameters
                 ----------
@@ -222,7 +224,7 @@ class TestClearLogsCommand(TestCase):
                 Returns
                 -------
                 None
-
+                    No return value.
 
                 Raises
                 ------
@@ -285,6 +287,7 @@ class TestClearLogsCommand(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``removed``.
                 """
                 if path == log:
                     removed.append(path)

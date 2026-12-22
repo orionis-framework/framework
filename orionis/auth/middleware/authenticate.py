@@ -113,7 +113,13 @@ class AuthenticateMiddleware(ResolveIdentityMiddleware):
         return response
 
     def _browserRequest(self, request: Request) -> bool:
-        """Select the browser challenge independently of the identity check.
+        """
+        Select the browser challenge independently of the identity check.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming HTTP request being processed.
 
         Returns
         -------

@@ -31,6 +31,7 @@ class RecordingHandler:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.events = []
         self.reports = []
@@ -49,6 +50,7 @@ class RecordingHandler:
         Returns
         -------
         FailureHandling
+            A plan that logs unexpected incidents only when reporting is permitted.
         """
         self.events.append((exception, context))
 
@@ -58,6 +60,7 @@ class RecordingHandler:
             Returns
             -------
             None
+                Record the result in ``self.reports``.
             """
             self.reports.append(exception)
 
@@ -78,6 +81,7 @@ class RecordingHandler:
         Returns
         -------
         None
+            Record the result in ``self.results``.
         """
         self.results.append((value, context))
 
@@ -88,6 +92,7 @@ def reporting_application():
     Returns
     -------
     tuple
+        The application with an inactive failure runtime and its recording handler.
     """
     app = make_application()
     handler = RecordingHandler()
@@ -104,6 +109,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         error = RuntimeError("startup failed")
@@ -124,6 +130,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         app._Application__onStartup = AsyncMock()
@@ -170,22 +177,29 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         failure = RuntimeError("shutdown failed")
         app._Application__onStartup = AsyncMock()
 
         async def shutdown(**_kwargs: object):
-            """Raise ``failure`` during shutdown.
+            """Report the shutdown failure while the failure runtime is active.
 
             Parameters
             ----------
             **_kwargs : object
                 Unused keyword arguments.
 
+            Returns
+            -------
+            Never
+                The shutdown failure propagates after the active runtime captures it.
+
             Raises
             ------
             BaseException
+                After shutdown reports its failure through the active runtime.
             """
             self.assertTrue(app._failure_runtime.active)
             await capture(failure, app=app, flow="lifecycle", phase="shutdown")
@@ -211,6 +225,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         primary = ValueError("shutdown")
@@ -242,6 +257,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         entered = asyncio.Event()
@@ -261,6 +277,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             int
+                Zero for the first command once the second starts. The second raises.
             """
             if args == ["second"]:
                 entered.set()
@@ -290,22 +307,29 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, handler = reporting_application()
         startup_error = RuntimeError("kernel startup")
         request_error = ValueError("request execution")
 
         async def request(*_args: object):
-            """Raise ``request_error`` during request.
+            """Propagate the request error during HTTP dispatch.
 
             Parameters
             ----------
             *_args : object
                 Unused positional arguments.
 
+            Returns
+            -------
+            Never
+                The simulated HTTP dispatch error prevents a response.
+
             Raises
             ------
             BaseException
+                When the simulated request handler fails.
             """
             raise request_error
 
@@ -332,6 +356,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -339,16 +364,22 @@ class TestFailureLifecycle(TestCase):
         secondary = OSError("monitor failed")
 
         async def fail(error):
-            """Raise ``error`` during fail.
+            """Raise the configured application failure.
 
             Parameters
             ----------
             error : object
                 Error selected for this operation.
 
+            Returns
+            -------
+            Never
+                The configured application error terminates the operation.
+
             Raises
             ------
             BaseException
+                When the application enters the failing callback.
             """
             raise error
 
@@ -363,6 +394,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             request = asyncio.create_task(fail(primary))
             monitor = asyncio.create_task(fail(secondary))
@@ -386,6 +418,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         app._failure_runtime.handler = None
@@ -400,6 +433,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             object
+                The prepared handler after the resolution gate opens.
             """
             preparing.set()
             await release.wait()
@@ -413,9 +447,15 @@ class TestFailureLifecycle(TestCase):
             *_args : object
                 Unused positional arguments.
 
+            Returns
+            -------
+            Never
+                Each dispatch raises the next error in the configured sequence.
+
             Raises
             ------
             BaseException
+                When the current request reaches its assigned failure.
             """
             calls.append(True)
             raise failures[len(calls) - 1]
@@ -445,17 +485,24 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, handler = reporting_application()
         app.config = lambda *_args: None
         failure = RuntimeError("disconnect policy startup failed")
 
         def disconnect_paths():
-            """Raise ``failure`` during disconnect paths.
+            """Fail while disconnecting the application paths.
+
+            Returns
+            -------
+            Never
+                The path disconnection error aborts cleanup.
 
             Raises
             ------
             BaseException
+                When the application disconnects its paths.
             """
             raise failure
 
@@ -479,6 +526,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -489,11 +537,17 @@ class TestFailureLifecycle(TestCase):
         secondary = OSError("logger close failed")
 
         async def hook():
-            """Raise ``primary`` during hook.
+            """Raise the primary lifecycle hook error.
+
+            Returns
+            -------
+            Never
+                The primary lifecycle failure propagates from the hook.
 
             Raises
             ------
             BaseException
+                When the lifecycle hook encounters its primary error.
             """
             raise primary
 
@@ -516,6 +570,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         primary = ValueError("command failed")
@@ -524,11 +579,17 @@ class TestFailureLifecycle(TestCase):
         app._Application__kernel_cli = AsyncMock(side_effect=primary)
 
         async def close():
-            """Raise ``secondary`` during close.
+            """Report the secondary failure during cleanup.
+
+            Returns
+            -------
+            Never
+                The secondary failure interrupts resource cleanup.
 
             Raises
             ------
             BaseException
+                When cleanup fails while unwinding the primary error.
             """
             raise secondary
 
@@ -550,6 +611,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -562,6 +624,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append("first")
             if len(calls) == 1:
@@ -573,6 +636,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                Record the result in ``calls``.
             """
             calls.append("second")
             if len(calls) == 1:
@@ -591,6 +655,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._Application__booted = True
@@ -609,6 +674,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             RecordingHandler
+                A new handler after recording its construction scope and operation.
             """
             scopes.append((app.getCurrentScope(), current_operation()))
             return RecordingHandler()
@@ -627,6 +693,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -658,6 +725,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._Application__onStartup = AsyncMock()
@@ -672,6 +740,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             entered.set()
             await release.wait()
@@ -700,6 +769,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app.create = lambda: app
@@ -717,6 +787,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         app.create = lambda: app
@@ -742,6 +813,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             object
+                The original hook's response after the application closes.
             """
             entered.set()
             await release.wait()
@@ -754,6 +826,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             draining.set()
             await original_drain()
@@ -785,6 +858,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._Application__booted = True
@@ -806,6 +880,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
 
@@ -820,6 +895,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             self.assertFalse(app._failure_runtime.active)
 
@@ -841,6 +917,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app.create = lambda: app
@@ -851,6 +928,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             self.assertFalse(app._failure_runtime.active)
 
@@ -867,6 +945,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._failure_runtime.activate(object())
@@ -887,6 +966,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app.create = lambda: app
@@ -904,6 +984,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                Record the result in ``closed``.
             """
             entered.set()
             try:
@@ -917,6 +998,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                Record the result in ``closed``.
             """
             self.assertTrue(app._failure_runtime.active)
             closed.append("logger")
@@ -942,6 +1024,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app.create = lambda: app
@@ -962,6 +1045,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, handler = reporting_application()
         app._Application__onStartup = AsyncMock()
@@ -984,6 +1068,8 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             int
+                Zero for successful commands. The second command raises the test
+                failure.
             """
             executed.append(args[0])
             if args == ["second"]:
@@ -996,6 +1082,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             closing.set()
             await release.wait()
@@ -1022,6 +1109,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -1031,11 +1119,17 @@ class TestFailureLifecycle(TestCase):
         failure = OSError("synchronous sink close failed")
 
         async def close_logger():
-            """Raise ``failure`` during close logger.
+            """Fail while closing the application logger.
+
+            Returns
+            -------
+            Never
+                Logger shutdown raises the test failure while reporting is still active.
 
             Raises
             ------
             BaseException
+                When the logger fails during application shutdown.
             """
             self.assertTrue(app._failure_runtime.active)
             raise failure
@@ -1052,6 +1146,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._failure_runtime.activate(object())
@@ -1067,6 +1162,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._Application__onStartup = AsyncMock()
@@ -1088,6 +1184,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             int
+                Zero once both concurrent commands have entered.
             """
             entered.append(args)
             if len(entered) == 2:
@@ -1101,6 +1198,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await asyncio.sleep(0)
 
@@ -1121,6 +1219,7 @@ class TestFailureLifecycle(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _ = reporting_application()
         app._Application__onStartup = AsyncMock()
@@ -1138,6 +1237,7 @@ class TestFailureLifecycle(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             if logger.aclose.await_count == 1 and not first_draining.is_set():
                 first_draining.set()

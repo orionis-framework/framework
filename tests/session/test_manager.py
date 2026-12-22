@@ -47,10 +47,12 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key identifying the stored session.
 
         Returns
         -------
         object
+            The cached session value or None for an unknown key.
         """
         return self.data.get(key)
 
@@ -60,12 +62,16 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key under which to store the session.
         value : object
+            Session payload supplied to the cache.
         ttl : float | None
+            Lifetime in seconds or None for no expiration.
 
         Returns
         -------
         bool
+            True after storing the session value in memory.
         """
         self.data[key] = value
         return True
@@ -76,10 +82,12 @@ class _FakeCacheRepository:
         Parameters
         ----------
         key : str
+            Cache key identifying the session to remove.
 
         Returns
         -------
         bool
+            True when removal retrieves a value other than None.
         """
         return self.data.pop(key, None) is not None
 
@@ -103,10 +111,12 @@ class _FakeCacheManager:
         Parameters
         ----------
         name : str | None
+            Cache store name or None to select the default.
 
         Returns
         -------
         _FakeCacheRepository
+            The fake repository associated with the recorded store selection.
         """
         self.requested_store = name
         return self.repository
@@ -121,10 +131,12 @@ class _StubDatabaseApp:
         Parameters
         ----------
         key : str
+            Session setting requested by the manager.
 
         Returns
         -------
         dict[str, object]
+            An in-memory SQLite configuration without a table prefix.
         """
         return {
             "default": "sqlite",
@@ -182,6 +194,7 @@ class _FakeRequest:
         Parameters
         ----------
         cookies : dict[str, str] | None
+            Cookie names and values received with the request.
 
         Returns
         -------
@@ -204,11 +217,14 @@ class _RecordingCatch:
         Parameters
         ----------
         error : Exception
+            Exception raised during request processing.
         request : object
+            Request that failed in the middleware pipeline.
 
         Returns
         -------
         JSONResponse
+            An HTTP 500 JSON response with the request failure message.
         """
         return JSONResponse(content={"message": "Request failed"}, status_code=500)
 
@@ -233,7 +249,9 @@ class _FakeResponse:
         Parameters
         ----------
         name : str
+            Name of the cookie set on the response.
         value : str
+            Cookie value written by the session manager.
         **options : object
             Arguments passed to the wrapped callable.
 
@@ -250,6 +268,7 @@ class _FakeResponse:
         Parameters
         ----------
         name : str
+            Name of the cookie scheduled for removal.
         **options : object
             Arguments passed to the wrapped callable.
 
@@ -270,7 +289,9 @@ class _FakeApplication:
         Parameters
         ----------
         config : dict[str, object]
+            Session configuration exposed by the application.
         base_path : Path
+            Application root used to resolve session storage.
 
         Returns
         -------
@@ -287,11 +308,14 @@ class _FakeApplication:
         Parameters
         ----------
         key : str
+            Session setting requested by the manager.
         default : object
+            Fallback returned when the session setting is absent.
 
         Returns
         -------
         object
+            The session settings or the supplied fallback for any other key.
         """
         return self._config if key == "session" else default
 
@@ -301,13 +325,16 @@ class _FakeApplication:
         Parameters
         ----------
         abstract : object
+            Contract under which the session is registered.
         instance : object
+            Session object bound to the active request.
         **_options : object
             Arguments passed to the wrapped callable.
 
         Returns
         -------
         bool
+            True after recording the service contract and its bound instance.
         """
         self.bindings.append((abstract, instance))
         return True
@@ -322,6 +349,7 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord | None
+            Initial session record exposed by the store.
 
         Returns
         -------
@@ -339,10 +367,12 @@ class _RecordingStore:
         Parameters
         ----------
         session_id : str
+            Session identifier requested by the manager.
 
         Returns
         -------
         SessionRecord | None
+            The configured session record or None for a simulated miss.
         """
         self.read_ids.append(session_id)
         return self.record
@@ -353,6 +383,7 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord
+            New session record submitted to the store.
 
         Returns
         -------
@@ -367,10 +398,12 @@ class _RecordingStore:
         Parameters
         ----------
         record : SessionRecord
+            Session state supplied by the update operation.
 
         Returns
         -------
         bool
+            True after adding the session record to the write log.
         """
         self.written.append(record)
         return True
@@ -381,10 +414,12 @@ class _RecordingStore:
         Parameters
         ----------
         session_id : str
+            Identifier of the session to remove.
 
         Returns
         -------
         bool
+            True after recording the session ID requested for deletion.
         """
         self.deleted.append(session_id)
         return True
@@ -994,6 +1029,11 @@ class TestSessionManager(TestCase):
 
         async def controller() -> None:
             """Invalidate the active session before returning.
+
+            Returns
+            -------
+            None
+                Raise ``ValueError`` instead of returning a value.
 
             Raises
             ------

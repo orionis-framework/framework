@@ -139,6 +139,7 @@ class TestMcpTestResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AssertionError``.
         """
         for message in (
             {},
@@ -162,6 +163,7 @@ class TestMcpTestResponse(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         McpTestResponse({"result": {}}).assertOk()
 
@@ -212,6 +214,7 @@ class TestMcpTestResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AssertionError``.
         """
         for result in (
             None,

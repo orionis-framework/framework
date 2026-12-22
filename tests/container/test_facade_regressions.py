@@ -21,6 +21,7 @@ class TestFacadeRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``AttributeError``.
         """
         for facade in (Facade, ScopedFacade):
             for name in ("__no_type_check__", "__wrapped__", "__signature__"):
@@ -36,6 +37,7 @@ class TestFacadeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.addCleanup(meta._dispatcher_for.cache_clear)
         first = None
@@ -54,6 +56,7 @@ class TestFacadeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for target, parameter in (
             (Facade, "_application"),

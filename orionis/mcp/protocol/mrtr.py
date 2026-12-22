@@ -33,14 +33,14 @@ def validate_input_required(result: InputRequiredResult, request: McpRequest) ->
     Parameters
     ----------
     result : orionis.mcp.InputRequiredResult
-        Value supplied for ``result``.
+        Continuation result containing requests for additional client input.
     request : orionis.mcp.McpRequest
         Current request and its trusted execution context.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The result requests only supported client capabilities.
     """
     try:
         msgspec.convert(msgspec.to_builtins(result), type=InputRequiredResult)
@@ -57,14 +57,14 @@ def _input_requests(result: InputRequiredResult, request: McpRequest) -> None:
     Parameters
     ----------
     result : orionis.mcp.InputRequiredResult
-        Value supplied for ``result``.
+        Continuation result containing requests for additional client input.
     request : orionis.mcp.McpRequest
         Current request and its trusted execution context.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The method and requested client inputs are compatible.
     """
     if request.method not in ("tools/call", "resources/read", "prompts/get"):
         message = "This method cannot request additional input"
@@ -126,14 +126,14 @@ def _require(request: McpRequest, capability: str, feature: str | None = None) -
     request : orionis.mcp.McpRequest
         Current request and its trusted execution context.
     capability : str
-        Value supplied for ``capability``.
+        Client capability required to answer the input request.
     feature : str | None
-        Value supplied for ``feature``.
+        Optional feature within the required client capability.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The client supports the requested capability and feature.
     """
     value = request.clientCapabilities.get(capability)
     supported = isinstance(value, Mapping) and (
@@ -167,7 +167,7 @@ def _elicitation(params: dict[str, object], request: McpRequest) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The elicitation request matches a supported form or URL mode.
     """
     if params.get("mode", "form") == "url":
         value = msgspec.convert(params, type=UrlRequest, strict=True)
@@ -196,7 +196,7 @@ def _form_field(field: FormField) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Any declared choices and default match the field type.
     """
     default_type = {"string": str, "number": float, "integer": int, "boolean": bool}
     if field.type == "array":
@@ -242,7 +242,7 @@ def _sampling(params: dict[str, object], request: McpRequest) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The client supports the requested sampling features.
     """
     value = msgspec.convert(params, type=SamplingRequest, strict=True)
     _require(request, "sampling")
@@ -274,12 +274,12 @@ def _sampling_message(message: SamplingMessage) -> None:
     Parameters
     ----------
     message : orionis.mcp.protocol.input_shapes.SamplingMessage
-        Value supplied for ``message``.
+        Sampling message whose content blocks must match the protocol.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The message contains valid metadata and sampling content.
     """
     if message.meta is not msgspec.UNSET:
         validate_metadata(message.meta)
@@ -310,12 +310,12 @@ def validate_input_responses(responses: Mapping[str, object]) -> None:
     Parameters
     ----------
     responses : collections.abc.Mapping[str, object]
-        Value supplied for ``responses``.
+        Client answers keyed by the corresponding input request IDs.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Each submitted answer has a recognized response structure.
     """
     try:
         for key, original in responses.items():
@@ -342,7 +342,7 @@ def _input_response(value: dict[str, object]) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The answer satisfies the schema of its response variant.
     """
     if "action" in value:
         response = msgspec.convert(value, type=FormResult, strict=True)

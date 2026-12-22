@@ -40,6 +40,7 @@ async def _payload() -> AsyncIterator[bytes]:
     Yields
     ------
     bytes
+        A single chunk containing the fixed upload payload.
     """
     yield b"payload"
 
@@ -50,11 +51,14 @@ def _upload_driver(kind: type, upload: Callable[..., None]) -> object:
     Parameters
     ----------
     kind : type
+        Remote storage driver class to instantiate.
     upload : Callable[..., None]
+        Controlled upload function bound to the transport.
 
     Returns
     -------
     object
+        A remote driver wired to the controlled upload callback.
     """
     driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
     if kind is S3StorageDriver:
@@ -77,11 +81,14 @@ class _ClientError(Exception):
         Parameters
         ----------
         response : dict
+            Error details returned by the simulated storage service.
         operation : str
+            SDK operation associated with the error.
 
         Returns
         -------
         None
+            Initialize ``response`` on the instance.
         """
         self.response = response
         super().__init__(operation)
@@ -93,11 +100,14 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
     Parameters
     ----------
     kind : type
+        Remote object driver class to instantiate.
     objects : dict[str, bytes]
+        Object contents indexed by storage key.
 
     Returns
     -------
     object
+        A remote driver backed by the in-memory object mapping.
     """
     driver = kind(SimpleNamespace(bucket="fixture", container="fixture"))
 
@@ -112,6 +122,7 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
         Returns
         -------
         bytes
+            The stored bytes for the requested key if the object exists.
         """
         if key not in objects:
             raise _ClientError({"Error": {"Code": "NoSuchKey"}}, "fixture")
@@ -125,12 +136,14 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
         name : str
             Name used to identify the requested resource.
         data : object
+            Byte payload or readable stream supplied by the upload driver.
         **_kwargs : object
             Unused keyword arguments.
 
         Returns
         -------
         None
+            No return value.
         """
         objects[name] = data if isinstance(data, bytes) else data.read()
 
@@ -145,6 +158,7 @@ def _object_driver(kind: type, objects: dict[str, bytes]) -> object:
         Returns
         -------
         object
+            A blob double exposing the storage operations for the requested key.
         """
         return SimpleNamespace(
             name=key,
@@ -201,6 +215,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         stamp = datetime.fromisoformat("2026-11-24T04:15:00+02:00")
         cases = (
@@ -226,6 +241,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         targets = [
             function
@@ -249,6 +265,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         loop = asyncio.get_running_loop()
         for kind in _DRIVERS:
@@ -290,6 +307,7 @@ class TestRemoteRegressions(TestCase):
                     Returns
                     -------
                     None
+                        Record the result in ``_buffers``.
                     """
                     buffer = kwargs.get("data") if "data" in kwargs else args[0]
                     _buffers.append(buffer)
@@ -324,6 +342,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         original = tempfile.SpooledTemporaryFile
         for kind, helper in (
@@ -353,6 +372,7 @@ class TestRemoteRegressions(TestCase):
                     Returns
                     -------
                     BinaryIO
+                        The newly allocated spooled file recorded for resource checks.
                     """
                     buffer = original(*args, **kwargs)
                     _buffers.append(buffer)
@@ -381,6 +401,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``_ClientError``.
         """
         response = {
             "Deleted": [{"Key": "directory/good"}],
@@ -408,6 +429,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``UnsupportedStorageOperationException``.
         """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -443,6 +465,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``UnsupportedStorageOperationException``.
         """
         driver = S3StorageDriver(SimpleNamespace(bucket="fixture"))
         consumed = []
@@ -453,6 +476,7 @@ class TestRemoteRegressions(TestCase):
             Yields
             ------
             bytes
+                The upload chunk whose consumption is tracked during validation.
             """
             consumed.append(True)
             yield b"payload"
@@ -479,6 +503,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         driver = AzureStorageDriver(SimpleNamespace(container="fixture"))
         for size in (0, -1, True, 1.5):
@@ -500,6 +525,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -541,6 +567,8 @@ class TestRemoteRegressions(TestCase):
                     Returns
                     -------
                     object
+                        The shared SDK client after the overlapping factory calls
+                        rendezvous.
                     """
                     del args, kwargs
                     _calls.append(True)
@@ -583,6 +611,7 @@ class TestRemoteRegressions(TestCase):
                     Returns
                     -------
                     object
+                        The test SDK dependency registered under the requested name.
                     """
                     return _dependencies[name]
 
@@ -602,6 +631,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StorageFileNotFoundException``.
         """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -630,6 +660,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``StorageFileNotFoundException``.
         """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -646,6 +677,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         raw = BytesIO(b"first\nsecond\n")
         with functions._ModeBuffer(raw, "rb") as reader:
@@ -692,6 +724,7 @@ class TestRemoteRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         for kind in _DRIVERS:
             with self.subTest(driver=kind.__name__):
@@ -719,6 +752,7 @@ class TestRemoteRegressions(TestCase):
                     Returns
                     -------
                     None
+                        Record the result in ``_uploads``.
                     """
                     handle = kwargs["data"] if "data" in kwargs else args[0]
                     _uploads.append(handle.read())

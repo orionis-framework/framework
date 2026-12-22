@@ -27,6 +27,7 @@ class _NeedsDependency:
         Returns
         -------
         None
+            Initialize ``dependency`` on the instance.
         """
         self.dependency = dependency
 
@@ -51,6 +52,7 @@ class _NeedsPayload:
         Returns
         -------
         None
+            Initialize ``payload`` on the instance.
         """
         self.payload = payload
 
@@ -109,6 +111,7 @@ class TestExplicitInjection(TestCase):
         Returns
         -------
         None
+            Prepare ``container`` for the test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)

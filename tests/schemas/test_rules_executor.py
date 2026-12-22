@@ -148,6 +148,7 @@ class _PlanTestCase(TestCase):
         Returns
         -------
         None
+            Prepare ``_original_plans`` for the test.
         """
         self._original_plans = _PLAN_CACHE.copy()
         self.addCleanup(self._restorePlans)
@@ -158,6 +159,7 @@ class _PlanTestCase(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         _PLAN_CACHE.clear()
         _PLAN_CACHE.update(self._original_plans)

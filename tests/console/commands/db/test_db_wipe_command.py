@@ -28,6 +28,7 @@ class _ConfigApp:
         Returns
         -------
         None
+            Initialize ``_connections`` on the instance.
         """
         self._connections = connections
 
@@ -104,6 +105,11 @@ class _UnresolvedManager:
         ----------
         _name : str
             Connection name that should not be resolved.
+
+        Returns
+        -------
+        None
+            Raise ``AssertionError`` instead of returning a value.
 
         Raises
         ------

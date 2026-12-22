@@ -2,52 +2,228 @@ name: Orionis Framework - Test Suite
 
 on:
   push:
-    branches:
-      - 1.x
-  pull_request:
+    branches: ['1.x']
   workflow_dispatch:
   schedule:
     - cron: '17 7 * * 1'
 
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONIOENCODING: utf-8
+  UV_PYTHON: '3.14'
+
 jobs:
+  quality:
+    if: github.ref == 'refs/heads/1.x'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Reject local application files and private database fixtures
+        run: |
+          tracked=$(git ls-files -- app/ bootstrap/ database/ resources/ routes/ storage/ tests/real_database/)
+          if [[ -n "$tracked" ]]; then
+            echo "::error::Local application or private test files are tracked."
+            exit 1
+          fi
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.30'
+      - name: Validate GitHub Actions workflows
+        run: >-
+          docker run --rm --network none
+          --volume "$GITHUB_WORKSPACE/.github:/repo/.github:ro" --workdir /repo
+          rhysd/actionlint@sha256:ef8299f97635c4c30e2298f48f30763ab782a4ad2c95b744649439a039421e36
+          .github/workflows/*.yml
+      - &node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: uv sync --locked --extra jwt
+      - run: uv run --no-sync ruff check orionis tests benchmarks .github/scripts setup.py --statistics
+      - run: uv run --no-sync ruff check orionis tests benchmarks --select D --ignore-noqa --statistics
+      - name: Check fluent API type assertions
+        run: npx --yes pyright@1.1.414 --pythonpath .venv/bin/python tests/typing
+      - name: Build and validate the PyPI distributions
+        run: |
+          dist="$RUNNER_TEMP/distributions"
+          uv build --no-sources --out-dir "$dist"
+          uvx twine@7.0.0 check --strict "$dist"/*.tar.gz "$dist"/*.whl
+          uvx check-wheel-contents@0.6.3 "$dist"/*.whl
+
   run-tests:
+    name: Public suites (${{ matrix.os }})
+    if: github.ref == 'refs/heads/1.x'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      PYTHONIOENCODING: utf-8
-    timeout-minutes: 45
-
+    timeout-minutes: 60
     steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
+      - *checkout
+      - *uv
+      - name: Install the locked test dependencies
+        run: >-
+          uv sync --locked --extra jwt --extra oracle --extra redshift
+          --group docs --group benchmark
+      - name: Run every public suite and retain failures
+        run: >-
+          uv run --no-sync python -B .github/scripts/run_tests.py
+          --continue-on-error --windows-temp
 
-      - name: Verify the Git index excludes local application directories
-        shell: bash
+  core:
+    name: Without optional providers (${{ matrix.os }})
+    if: github.ref == 'refs/heads/1.x'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *uv
+      - id: installed
+        run: uv sync --locked
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/test_backend_lazy_imports.py
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/database/test_connection.py
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/inertia
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/session
+      - if: "!cancelled() && steps.installed.outcome == 'success'"
+        run: uv run --no-sync orionis tests --start-dir=tests/http/test_kernel.py
+
+  distributed:
+    name: Distributed storage, queues and HTTP rate limits
+    if: github.ref == 'refs/heads/1.x'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      redis: &redis
+        image: redis:7.4-alpine
+        ports: ['6379/tcp']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s
+          --health-timeout 3s --health-retries 20
+    steps:
+      - *checkout
+      - *uv
+      - id: installed
+        run: uv sync --locked --extra jwt --extra pgsql
+      - name: Check queue delivery against Redis
+        if: "!cancelled() && steps.installed.outcome == 'success'"
+        env: &queue-redis
+          ORIONIS_QUEUE_REDIS_HOST: 127.0.0.1
+          ORIONIS_QUEUE_REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
+          ORIONIS_QUEUE_REDIS_DB: '1'
+        run: uv run --no-sync orionis tests --start-dir=tests/queues/drivers/test_redis_integration.py
+      - name: Exercise Redis dispatch, failed jobs, retries and the worker CLI
+        if: "!cancelled() && steps.installed.outcome == 'success'"
+        env: *queue-redis
+        run: uv run --no-sync python -B -m tests.queues.test_integration redis
+      - name: Check HTTP rate limits against Redis
+        if: "!cancelled() && steps.installed.outcome == 'success'"
+        env:
+          ORIONIS_HTTP_REDIS_HOST: 127.0.0.1
+          ORIONIS_HTTP_REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
+          ORIONIS_HTTP_REDIS_DB: '2'
+        run: uv run --no-sync orionis tests --start-dir=tests/http/layer/store/test_redis_rate_limit_integration.py
+      - name: Race session workers on PostgreSQL, Redis and Memcached
+        if: "!cancelled() && steps.installed.outcome == 'success'"
+        env:
+          ORIONIS_SESSION_TEST_DOCKER: '1'
+        run: uv run --no-sync orionis tests --start-dir=tests/session/test_process_isolation.py
+
+  web-integration:
+    name: Swagger UI, Live and DevTools
+    if: github.ref == 'refs/heads/1.x'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      redis: *redis
+    steps:
+      - *checkout
+      - *uv
+      - run: uv sync --locked --extra jwt
+      - *node
+      - name: Install the locked browser tools and full Chromium for DevTools
+        id: playwright
+        working-directory: tests/inertia/browser
         run: |
-          tracked=$(git ls-files -- app/ bootstrap/ database/ resources/ routes/ storage/)
-          if [[ -n "$tracked" ]]; then
-            echo "Local application files found in the Git index:"
-            printf '%s\n' "$tracked"
-            exit 1
-          fi
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Load Swagger UI and submit a local API request
+        env:
+          ORIONIS_PLAYWRIGHT_CORE: ${{ github.workspace }}/tests/inertia/browser/node_modules/playwright-core
+        run: uv run --no-sync orionis tests --start-dir=tests/http/openapi/test_live_docs.py
+      - name: Build the Vue client for the cross-worker checks
+        id: vue
+        if: "!cancelled() && steps.playwright.outcome == 'success'"
+        working-directory: tests/inertia/browser
+        run: |
+          npm --prefix vue ci
+          npm --prefix vue run build
+      - name: Check Live delivery across two workers
+        if: "!cancelled() && steps.vue.outcome == 'success'"
+        working-directory: tests/inertia/browser
+        env:
+          LIVE_REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
+        run: npm run test:live
+      - name: Verify the pinned DevTools extension
+        if: "!cancelled() && steps.vue.outcome == 'success'"
+        working-directory: tests/inertia/browser
+        run: uv run --no-sync python -B devtools/run.py
 
-      - name: 🦀 Install uv
-        uses: astral-sh/setup-uv@v3
-
-      - name: 🐍 Set Python Version
-        run: uv python install 3.14
-
-      - name: 📦 Sync Dependencies
-        run: uv sync --locked --extra jwt
-
-      - name: 🔍 Lint Orionis
-        run: uv run --no-sync ruff check ./orionis/ --statistics
-
-      - name: Check public test docstrings
-        run: uv run --no-sync ruff check tests --select D --ignore-noqa --statistics
-
-      - name: 🧪 Run All Test Suites
-        run: uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp
+  browser:
+    name: Inertia ${{ matrix.adapter }} (${{ matrix.os }})
+    if: github.ref == 'refs/heads/1.x'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        adapter: [vue, react, svelte]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests/inertia/browser
+    env:
+      ADAPTER: ${{ matrix.adapter }}
+    steps:
+      - *checkout
+      - *uv
+      - *node
+      - run: uv sync --locked --extra jwt
+        working-directory: .
+      - run: npm ci
+      - run: npm --prefix ${{ matrix.adapter }} ci
+      - name: Install Playwright and Linux dependencies
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - name: Install Playwright on Windows
+        if: runner.os == 'Windows'
+        run: npx playwright install --only-shell chromium firefox webkit
+      - run: npm --prefix ${{ matrix.adapter }} run check
+      - run: npm --prefix ${{ matrix.adapter }} run build
+      - id: built
+        run: npm --prefix ${{ matrix.adapter }} run build:ssr
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:renderer
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm test
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:ssr
+      - if: "!cancelled() && steps.built.outcome == 'success'"
+        run: npm run test:dev

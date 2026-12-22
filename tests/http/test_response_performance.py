@@ -464,6 +464,11 @@ class TestResponseResources(TestCase):
             *_args : object
                 Arguments passed to the string prefix check.
 
+            Returns
+            -------
+            bool
+                Formatting decision that the optimized response path must skip.
+
             Raises
             ------
             AssertionError

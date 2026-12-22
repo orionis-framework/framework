@@ -32,6 +32,11 @@ class _UnavailableDotEnv:
     def __init__(self) -> None:
         """Raise the configured environment error during construction.
 
+        Returns
+        -------
+        None
+            Propagate the exception to the caller.
+
         Raises
         ------
         Exception

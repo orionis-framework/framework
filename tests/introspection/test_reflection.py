@@ -43,7 +43,7 @@ class _ConcreteFixture:
         Parameters
         ----------
         value : int
-            Value supplied for ``value``.
+            Integer exposed through the constructor default.
 
         Returns
         -------
@@ -440,6 +440,7 @@ class TestIsConcreteClass(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         self.assertFalse(Reflection.isConcreteClass(int))
         with self.assertRaises(TypeError):
@@ -1475,6 +1476,7 @@ class TestIsTypingConstruct(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(Reflection.isTypingConstruct(typing.Any))
 
@@ -1496,6 +1498,7 @@ class TestIsTypingConstruct(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(Reflection.isTypingConstruct(typing.Literal[1]))
 

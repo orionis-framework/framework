@@ -1,4 +1,4 @@
-"""Facade for the cache system."""
+"""Expose the cache service through a facade."""
 
 from orionis.cache.contracts.cache_manager import ICacheManager
 from orionis.container.facades.facade import Facade
@@ -6,7 +6,7 @@ from orionis.container.facades.facade import Facade
 
 class Cache(Facade):
     """
-    Facade for the cache system.
+    Expose the cache service through a facade.
 
     Proxies all calls to the bound :class:`orionis.cache.contracts.ICacheManager`
     singleton.

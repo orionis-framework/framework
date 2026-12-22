@@ -1,7 +1,7 @@
 # ruff: noqa: PLC0415, SLF001, TC001
 # Expose cache contract types to runtime dependency injection.
 
-"""Session store backed by the framework's cache system."""
+"""Store sessions in the framework cache."""
 
 from datetime import UTC, datetime
 from math import ceil
@@ -18,7 +18,7 @@ _KEY_PREFIX: str = "session:"
 
 class CacheSessionStore(_GuardedStore):
     """
-    Session store backed by the framework's cache system.
+    Store sessions in the framework cache.
 
     Persist each session as one cache entry. Truncate its remaining TTL to
     whole seconds so rounding cannot prolong the record's deadline. This can

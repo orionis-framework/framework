@@ -1,1 +1,1 @@
-"""Replaceable MCP runtime services."""
+"""Define replaceable MCP runtime services."""

@@ -17,6 +17,7 @@ class TestFreezerRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         for shared in ([1], {"value": 1}):
             for reverse in (False, True):
@@ -42,6 +43,7 @@ class TestFreezerRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         direct = {}
         direct["self"] = direct
@@ -64,6 +66,7 @@ class TestFreezerRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         original = []
         original.append(original)

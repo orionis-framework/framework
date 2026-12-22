@@ -1,6 +1,6 @@
 # ruff: noqa: ANN401, TC003
 # Accept dynamic pivot identities and retain runtime iterable annotations.
-"""Contract for a many-to-many relationship backed by a pivot table."""
+"""Define a many-to-many relationship backed by a pivot table."""
 
 from abc import abstractmethod
 from typing import Any, Self
@@ -14,7 +14,7 @@ class IBelongsToManyRelation[TRelated: _orm.Model = Any](
     IRelation[TRelated, Collection[TRelated]],
 ):
     """
-    Contract for a many-to-many relationship backed by a pivot table.
+    Define a many-to-many relationship backed by a pivot table.
 
     Extends :class:`orionis.orm.contracts.relation.IRelation` with the pivot-specific
     operations that

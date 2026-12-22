@@ -28,7 +28,9 @@ class _FakeFailure:
         Parameters
         ----------
         field : str | None
+            Field associated with the validation failure.
         message : str | None
+            Validation message to expose through flash data.
 
         Returns
         -------
@@ -52,7 +54,9 @@ class _FakeValidationException(Exception):
         Parameters
         ----------
         errors : object | None
+            Error collection supplied by the validation result.
         failure : _FakeFailure | None
+            Individual failure exposed by the validation result.
 
         Returns
         -------

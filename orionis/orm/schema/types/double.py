@@ -1,4 +1,4 @@
-"""A type for double ``FLOAT``. Typically generates ``DOUBLE``."""
+"""Store double-precision floating-point values."""
 
 from __future__ import annotations
 from decimal import Decimal
@@ -8,7 +8,7 @@ from orionis.orm.schema.types.column_type import ColumnType
 
 
 class Double[TValue = float | Decimal](ColumnDefinition[TValue]):
-    """A type for double ``FLOAT``. Typically generates ``DOUBLE``."""
+    """Store double-precision floating-point values."""
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""

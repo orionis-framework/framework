@@ -24,6 +24,7 @@ class _ConcreteDeferred(DeferrableProvider):
         Returns
         -------
         list[type | str]
+            The string service type and the provider's configured alias.
         """
         return [str, _ALIAS]
 
@@ -38,6 +39,7 @@ class _EmptyDeferred(DeferrableProvider):
         Returns
         -------
         list[type | str]
+            An empty list indicating that the provider advertises no services.
         """
         return []
 

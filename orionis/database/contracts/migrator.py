@@ -1,6 +1,6 @@
 # ruff: noqa: TC001
 # Preserve runtime annotations for migration event arguments.
-"""Contract for the database migration runner."""
+"""Define the operations of the database migration runner."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -10,7 +10,7 @@ from orionis.database.migrations.events import MigrationEvents
 
 class IMigrator(ABC):
     """
-    Contract for the database migration runner.
+    Define the operations of the database migration runner.
 
     Implementations discover migration files under the application's
     ``database/migrations`` directory, track which ones have already been

@@ -23,7 +23,17 @@ _SENSITIVE = re.compile(
 
 
 def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
-    """Detect examples under optional branches and recursive local references.
+    """
+    Detect examples under optional branches and recursive local references.
+
+    Parameters
+    ----------
+    node : object
+        Value or schema fragment to inspect for sample data.
+    components : dict
+        Component schemas used to resolve local references.
+    visited : set[str]
+        Reference paths already inspected during traversal.
 
     Returns
     -------
@@ -48,7 +58,19 @@ def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
 def _sensitive_field(
     key: str, value: object, *, example: bool, components: dict,
 ) -> bool:
-    """Detect credentials in keys and sample values under protected names.
+    """
+    Detect credentials in keys and sample values under protected names.
+
+    Parameters
+    ----------
+    key : str
+        Field name to check against protected names.
+    value : object
+        Field contents to inspect for exposed data.
+    example : bool
+        Whether the current node contains sample data.
+    components : dict
+        Component schemas used to resolve local references.
 
     Returns
     -------
@@ -66,7 +88,19 @@ def sensitive(
     data: object, *, example: bool = False, components: dict | None = None,
     public_contact: dict | None = None,
 ) -> bool:
-    """Inspect contract data and distinguish schema names from sample values.
+    """
+    Inspect contract data and distinguish schema names from sample values.
+
+    Parameters
+    ----------
+    data : object
+        Contract fragment to inspect before publication.
+    example : bool, optional
+        Whether the current node contains sample data.
+    components : dict or None, optional
+        Component schemas used to resolve local references.
+    public_contact : dict or None, optional
+        Public contact information allowed in the API metadata.
 
     Returns
     -------

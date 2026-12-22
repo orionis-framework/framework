@@ -1,6 +1,6 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
-"""Exercise shared ci runner."""
+"""Verify public suite discovery and execution in CI and local releases."""
 
 import contextlib
 import importlib.util
@@ -126,6 +126,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         target = self.repo / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -327,6 +328,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._createFile("tests/alpha/test_public.py")
         excluded = self.repo / "tests" / "real_database"
@@ -361,6 +363,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``PermissionError``.
         """
         self._createFile("tests/alpha/test_public.py")
         blocked = self.repo / "tests" / "alpha"
@@ -411,6 +414,40 @@ class TestSharedCiRunner(TestCase):
         self.assertEqual(len(self.processes.calls), 1)
         self.assertIn("FAILED: tests/alpha (exit 7)", self.errors.getvalue())
 
+    def testJobSummaryRetainsEverySuiteAfterFailures(self) -> None:
+        """Expose failed and successful suites without sharing the summary file.
+
+        Returns
+        -------
+        None
+            Check the final report and the original failing exit code.
+        """
+        summary = self.repo / "summary.md"
+        environment = {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(summary)}
+        self.processes.statuses = [7, 0, 2]
+        with patch.dict(os.environ, environment):
+            self.assertEqual(self._runSuites(continue_on_error=True), 7)
+        report = summary.read_text(encoding="utf-8")
+        self.assertIn("3 of 3 executed, 2 failed, 0 not started", report)
+        self.assertIn("`tests/alpha` | Failed (exit 7)", report)
+        self.assertIn("`tests/beta` | Passed", report)
+        self.assertIn("`tests/gamma` | Failed (exit 2)", report)
+        for _, _, env, _ in self.processes.calls:
+            self.assertNotIn("GITHUB_STEP_SUMMARY", env)
+
+    def testCliReportsIncompleteDiscovery(self) -> None:
+        """Fail before launching any suite when inventory discovery fails.
+
+        Returns
+        -------
+        None
+            Confirm an unreadable test directory prevents a partial run.
+        """
+        with patch.object(self.runner, "discover_suites", side_effect=PermissionError):
+            self.assertEqual(self._main(["--continue-on-error"]), 2)
+        self.assertIn("Unable to discover test suites", self.errors.getvalue())
+        self.assertEqual(self.processes.calls, [])
+
     def testContinueOnErrorRetainsTheFirstFailure(self) -> None:
         """
         Run remaining suites without losing an earlier failure code.
@@ -432,6 +469,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         temporary = self.repo / "Temporary files ñ"
         with (
@@ -465,6 +503,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with (
             contextlib.redirect_stdout(self.output),
@@ -487,6 +526,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with (
             patch.object(self.runner, "_short_path", side_effect=Path),
@@ -506,6 +546,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         failure = OSError("controlled subprocess startup failure")
         with (
@@ -525,6 +566,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with (
             patch.object(self.runner.sys, "platform", "linux"),
@@ -565,7 +607,7 @@ class TestSharedCiRunner(TestCase):
         self.processes.statuses = [-9]
         self.assertEqual(self._runSuites(), 1)
 
-    def testListIncludesQueuesRealtimeAndRootWithoutExecution(self) -> None:
+    def testListIncludesPublicSuitesAndRootFilesWithoutExecution(self) -> None:
         """
         List the repository inventory without launching child processes.
 
@@ -576,9 +618,10 @@ class TestSharedCiRunner(TestCase):
         """
         self.assertEqual(self._main(["--list"]), 0)
         output = self.output.getvalue()
-        self.assertIn("tests/queues", output)
-        self.assertIn("tests/realtime", output)
+        for module in ("docs", "inertia", "queues", "realtime", "session"):
+            self.assertEqual(output.splitlines().count(f"tests/{module}"), 1)
         self.assertIn("Root [tests/test_example.py]", output)
+        self.assertIn("Root [tests/test_http_compare.py]", output)
         self.assertNotIn("tests/real_database", output)
         self.assertEqual(self.processes.calls, [])
 
@@ -635,6 +678,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         temporary = self.repo / "Temporary files ñ"
         with patch.object(
@@ -656,6 +700,7 @@ class TestSharedCiRunner(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with patch.object(
             self.runner,

@@ -59,12 +59,14 @@ class _ReportingApp:
         Parameters
         ----------
         original : object
+            Original service object used for delegated calls.
         app : Application
             Application that owns the test services.
 
         Returns
         -------
         None
+            Initialize ``original`` and ``_failure_runtime`` on the instance.
         """
         self.original = original
         self._failure_runtime = app._failure_runtime
@@ -80,6 +82,7 @@ class _ReportingApp:
         Returns
         -------
         object
+            The requested service attribute from the original kernel fixture.
         """
         return getattr(self.original, name)
 
@@ -97,6 +100,7 @@ async def reporting_kernel(
     Returns
     -------
     tuple[Application, KernelHTTP, RecordingHandler, object, object]
+        The application, HTTP kernel, recording handler, responses, and catcher.
     """
     kernel, original, responses, catcher = await boot_kernel(**kwargs)
     app, handler = reporting_application()
@@ -151,7 +155,7 @@ class TestHttpFailureReporting(TestCase):
                 failure = OSError("owned cleanup failed")
 
                 def close(_request: Request, error: Exception = failure) -> None:
-                    """Raise the cleanup failure selected by this scenario.
+                    """Raise the configured cleanup failure.
 
                     Parameters
                     ----------
@@ -160,9 +164,15 @@ class TestHttpFailureReporting(TestCase):
                     error : Exception
                         Failure to propagate.
 
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
+
                     Raises
                     ------
                     Exception
+                        When request cleanup raises its configured failure.
                     """
                     raise error
 
@@ -211,6 +221,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         for fail_type, started in (
             ("http.response.start", False),
@@ -233,13 +244,18 @@ class TestHttpFailureReporting(TestCase):
                     Parameters
                     ----------
                     event : dict
+                        ASGI event sent by the application.
                     events : list
+                        List retaining the observed transport events.
                     fail_type : str
+                        Event type selected to trigger the transport failure.
                     failure : OSError
+                        Error raised for the selected event.
 
                     Returns
                     -------
                     None
+                        Record the result in ``events``.
                     """
                     events.append(event)
                     if event["type"] == fail_type:
@@ -268,6 +284,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``WebSocketDisconnected``.
         """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
@@ -299,6 +316,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for path, status in (("/web-invalid", 302), ("/api-invalid", 422)):
             with self.subTest(path=path):
@@ -324,6 +342,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for primary in (ValueError("handshake"), asyncio.CancelledError("caller")):
             with self.subTest(primary=type(primary)):
@@ -362,6 +381,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app, kernel, handler, _, _ = await reporting_kernel()
         failure = RuntimeError("before failed")
@@ -374,9 +394,15 @@ class TestHttpFailureReporting(TestCase):
             _adapter : object
                 Unused adapter required by the caller.
 
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
+
             Raises
             ------
             BaseException
+                When the pre-request hook fails before scope creation.
             """
             raise failure
 
@@ -392,6 +418,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, kernel, handler, _, catcher = await reporting_kernel()
         expected = Response(content="policy", status_code=409)
@@ -402,10 +429,12 @@ class TestHttpFailureReporting(TestCase):
             Parameters
             ----------
             response : Response
+                Response chosen by the endpoint's exception policy.
 
             Returns
             -------
             Response
+                The original response selected by the endpoint exception policy.
             """
             return response
 
@@ -430,6 +459,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
@@ -451,10 +481,17 @@ class TestHttpFailureReporting(TestCase):
                     _request : Request
                         Unused request required by the caller.
                     secondary : Exception
+                        Failure raised while releasing the request.
+
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
 
                     Raises
                     ------
                     Exception
+                        When request resources fail to close.
                     """
                     raise secondary
 
@@ -486,6 +523,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ExceptionGroup``.
         """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
@@ -503,13 +541,17 @@ class TestHttpFailureReporting(TestCase):
                     Parameters
                     ----------
                     label : str
+                        Name distinguishing the upload in cleanup assertions.
                     error : Exception | None
                         Error selected for this operation.
                     closed : list
+                        Journal recording the order of upload closure.
 
                     Returns
                     -------
                     object
+                        An upload double whose close operation can raise the supplied
+                        error.
                     """
 
                     def close() -> None:
@@ -518,6 +560,7 @@ class TestHttpFailureReporting(TestCase):
                         Returns
                         -------
                         None
+                            Record the result in ``closed``.
                         """
                         closed.append(label)
                         if error is not None:
@@ -547,10 +590,12 @@ class TestHttpFailureReporting(TestCase):
                     _request : Request
                         Unused request required by the caller.
                     form : FormData
+                        Parsed multipart data whose uploads must be released.
 
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     form.close()
 
@@ -579,6 +624,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
@@ -602,9 +648,15 @@ class TestHttpFailureReporting(TestCase):
                     error : Exception
                         Error selected for this operation.
 
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
+
                     Raises
                     ------
                     Exception
+                        When cleanup fails after request cancellation.
                     """
                     raise error
 
@@ -629,6 +681,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, _, handler, _, _ = await reporting_kernel(
             fallback=(None, fallback_function),
@@ -645,6 +698,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app, kernel, handler, _, _ = await reporting_kernel()
         kernel._KernelHTTP__request_slots = 0
@@ -659,6 +713,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for interface in ("asgi", "rsgi"):
             with self.subTest(interface=interface):
@@ -689,6 +744,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -709,6 +765,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         for chaining in ("explicit", "implicit", "suppressed"):
             with self.subTest(chaining=chaining):
@@ -738,12 +795,21 @@ class TestHttpFailureReporting(TestCase):
                     Parameters
                     ----------
                     primary : OSError
+                        Cleanup failure raised after cancellation.
                     started : asyncio.Event
+                        Signal that cleanup has started.
                     release : asyncio.Event
+                        Barrier released after cancellation.
+
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
 
                     Raises
                     ------
                     OSError
+                        After the test releases the cancelled cleanup operation.
                     """
                     started.set()
                     await release.wait()
@@ -775,6 +841,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -807,6 +874,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``OSError``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -826,6 +894,7 @@ class TestHttpFailureReporting(TestCase):
             Returns
             -------
             SimpleNamespace
+                An upload that records closure before any configured cleanup failure.
             """
 
             def close() -> None:
@@ -834,6 +903,7 @@ class TestHttpFailureReporting(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``closures``.
                 """
                 closures.append(error)
                 if error is not None:
@@ -854,11 +924,19 @@ class TestHttpFailureReporting(TestCase):
             Parameters
             ----------
             parser : MultipartStreamParser
+                Parser that owns the incomplete upload.
             form_items : list[tuple[str, object]]
+                Completed multipart entries awaiting cleanup.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
             BaseException
+                After the parser has acquired partial and completed uploads.
             """
             parser._currentPart = SimpleNamespace(is_file=True, data=current)
             form_items.extend(
@@ -891,6 +969,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``expected``.
         """
         for cancelled in (False, True):
             with self.subTest(cancelled=cancelled):
@@ -915,12 +994,21 @@ class TestHttpFailureReporting(TestCase):
                     _offset : int
                         Unused offset required by the caller.
                     primary : OSError
+                        Seek failure raised by the worker.
                     started : Event
+                        Signal that the worker entered the seek operation.
                     release : Event
+                        Barrier released after cancellation.
+
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
 
                     Raises
                     ------
                     OSError
+                        When the paused seek worker resumes after cancellation.
                     """
                     started.set()
                     release.wait(5)
@@ -932,10 +1020,17 @@ class TestHttpFailureReporting(TestCase):
                     Parameters
                     ----------
                     secondary : OSError
+                        Independent error raised while closing the file.
+
+                    Returns
+                    -------
+                    None
+                        Propagate the exception to the caller.
 
                     Raises
                     ------
                     OSError
+                        When the incomplete upload fails to close.
                     """
                     raise secondary
 
@@ -968,10 +1063,12 @@ class TestHttpFailureReporting(TestCase):
         Parameters
         ----------
         phase : str
+            Failure-reporting phase at which cancellation is requested.
 
         Returns
         -------
         None
+            Record the result in ``form_items``.
         """
         app, handler = reporting_application()
         app._failure_runtime.activate(object())
@@ -994,6 +1091,7 @@ class TestHttpFailureReporting(TestCase):
             Returns
             -------
             object
+                The original failure plan when delivery proceeds without cancellation.
             """
             handling = await original_handler(exception, context)
             if context.phase == phase:
@@ -1016,6 +1114,7 @@ class TestHttpFailureReporting(TestCase):
             Returns
             -------
             SimpleNamespace
+                An owned upload with an independently configurable close failure.
             """
 
             def close() -> None:
@@ -1024,6 +1123,7 @@ class TestHttpFailureReporting(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``closures``.
                 """
                 closures.append(name)
                 if error is not None:
@@ -1044,11 +1144,19 @@ class TestHttpFailureReporting(TestCase):
             Parameters
             ----------
             parser : MultipartStreamParser
+                Parser that owns the current upload.
             form_items : list[tuple[str, object]]
+                Completed uploads awaiting cleanup.
+
+            Returns
+            -------
+            None
+                Propagate the exception to the caller.
 
             Raises
             ------
             BaseException
+                After registering the active part and two completed uploads.
             """
             parser._currentPart = SimpleNamespace(is_file=True, data=current)
             form_items.extend([("first", first), ("second", second)])
@@ -1077,6 +1185,7 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self._assertMultipartCancellationClosesUploads("payload.parse")
 
@@ -1086,5 +1195,6 @@ class TestHttpFailureReporting(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self._assertMultipartCancellationClosesUploads("payload.cleanup")

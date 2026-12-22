@@ -172,14 +172,6 @@ class Jinja2Engine(IViewEngine):
         """
         Convert a template identifier to a Jinja2-loader-compatible path.
 
-        Rules applied in order
-        ----------------------
-        1. If the identifier already contains ``/`` it is treated as a direct
-           path and returned unchanged (except for extension injection).
-        2. Otherwise dot separators are converted to slashes.
-        3. A ``'.html'`` extension is appended when no file extension is
-           present.
-
         Parameters
         ----------
         template : str
@@ -190,6 +182,16 @@ class Jinja2Engine(IViewEngine):
         str
             Normalised template path suitable for
             ``jinja2.Environment.get_template``.
+
+        Notes
+        -----
+        **Rules applied in order**
+
+        1. If the identifier already contains ``/`` it is treated as a direct
+           path and returned unchanged (except for extension injection).
+        2. Otherwise dot separators are converted to slashes.
+        3. A ``'.html'`` extension is appended when no file extension is
+           present.
         """
         # Preserve direct paths (e.g. 'partials/nav.html')
         _path: str = template if "/" in template else template.replace(".", "/")

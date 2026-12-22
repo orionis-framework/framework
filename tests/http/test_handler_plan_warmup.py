@@ -165,6 +165,11 @@ class _DynamicConstructor:
         owner : type | None, optional
             Class receiving the descriptor access.
 
+        Returns
+        -------
+        object
+            Constructor binding that warmup must never request.
+
         Raises
         ------
         AssertionError

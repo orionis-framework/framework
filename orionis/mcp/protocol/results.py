@@ -10,7 +10,7 @@ import msgspec
 
 
 class Error(msgspec.Struct, frozen=True, kw_only=True):
-    """A safe protocol error."""
+    """Represent a protocol error safe to return to the client."""
 
     code: int
     """Machine-readable status or error code."""
@@ -20,17 +20,17 @@ class Error(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class ErrorResponse(msgspec.Struct, frozen=True, kw_only=True):
-    """An unidentifiable malformed request has an omitted ID."""
+    """Omit the ID when a malformed request cannot be identified."""
 
     error: Error
-    """First error retained while background work continues to drain."""
+    """JSON-RPC error returned to the client."""
     id: str | int | msgspec.UnsetType = msgspec.UNSET
     jsonrpc: Literal["2.0"] = "2.0"
     """Jsonrpc identifier: ``2.0``."""
 
 
 class ResultResponse(msgspec.Struct, frozen=True, kw_only=True):
-    """A response correlated with one client request."""
+    """Associate a response with one client request."""
 
     id: str | int
     """Identifier used to correlate or locate this protocol or storage record."""
@@ -41,7 +41,7 @@ class ResultResponse(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Notification(msgspec.Struct, frozen=True, kw_only=True):
-    """A server notification with no request ID."""
+    """Represent a server notification without a request ID."""
 
     method: str
     """JSON-RPC notification method sent to the client."""
@@ -52,7 +52,7 @@ class Notification(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class InputRequiredResult(msgspec.Struct, frozen=True, kw_only=True):
-    """An MRTR interim result, never a pushed JSON-RPC request."""
+    """Return an interim MRTR result within the current request."""
 
     inputRequests: dict[str, dict[str, object]] | msgspec.UnsetType = msgspec.UNSET
     requestState: str | msgspec.UnsetType = msgspec.UNSET
@@ -63,7 +63,7 @@ class InputRequiredResult(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class CompleteResult(msgspec.Struct, frozen=True, kw_only=True):
-    """Common fields of completed server results."""
+    """Describe fields common to completed server results."""
 
     meta: dict[str, object] = msgspec.field(name="_meta", default_factory=dict)
     """Meta produced by ``msgspec.field``."""
@@ -72,7 +72,7 @@ class CompleteResult(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class CacheableResult(CompleteResult, kw_only=True, frozen=True):
-    """Required, conservative client cache hints."""
+    """Specify conservative client caching requirements."""
 
     ttlMs: int = 0
     """Ttl ms value used by ``CacheableResult``."""
@@ -81,7 +81,7 @@ class CacheableResult(CompleteResult, kw_only=True, frozen=True):
 
 
 class DiscoverResult(CacheableResult, kw_only=True, frozen=True):
-    """Self-contained server discovery."""
+    """Describe the server for discovery in a single response."""
 
     supportedVersions: tuple[str, ...]
     """Protocol versions accepted by the server."""
@@ -91,7 +91,7 @@ class DiscoverResult(CacheableResult, kw_only=True, frozen=True):
 
 
 class ListToolsResult(CacheableResult, kw_only=True, frozen=True):
-    """One deterministic tool catalog page."""
+    """Return a deterministic page of tools."""
 
     tools: tuple[object, ...]
     """Tool declarations available through this server or catalog."""
@@ -99,7 +99,7 @@ class ListToolsResult(CacheableResult, kw_only=True, frozen=True):
 
 
 class ListResourcesResult(CacheableResult, kw_only=True, frozen=True):
-    """One deterministic resource page."""
+    """Return a deterministic page of resources."""
 
     resources: tuple[object, ...]
     """Resource declarations available through this server."""
@@ -107,7 +107,7 @@ class ListResourcesResult(CacheableResult, kw_only=True, frozen=True):
 
 
 class ListResourceTemplatesResult(CacheableResult, kw_only=True, frozen=True):
-    """One deterministic template page."""
+    """Return a deterministic page of templates."""
 
     resourceTemplates: tuple[object, ...]
     """Parameterized resource templates advertised by the server."""
@@ -115,7 +115,7 @@ class ListResourceTemplatesResult(CacheableResult, kw_only=True, frozen=True):
 
 
 class ListPromptsResult(CacheableResult, kw_only=True, frozen=True):
-    """One deterministic prompt page."""
+    """Return a deterministic page of prompts."""
 
     prompts: tuple[object, ...]
     """Prompt declarations available through this server."""
@@ -123,7 +123,7 @@ class ListPromptsResult(CacheableResult, kw_only=True, frozen=True):
 
 
 class CallToolResult(CompleteResult, kw_only=True, frozen=True):
-    """Content with optional structured output of any JSON type."""
+    """Combine content with optional structured JSON output."""
 
     content: tuple[object, ...]
     """Content blocks carried by this protocol value."""
@@ -132,14 +132,14 @@ class CallToolResult(CompleteResult, kw_only=True, frozen=True):
 
 
 class ReadResourceResult(CacheableResult, kw_only=True, frozen=True):
-    """Text or blob resource contents."""
+    """Represent the text or binary contents of a resource."""
 
     contents: tuple[object, ...]
     """Resource content items returned by the read operation."""
 
 
 class GetPromptResult(CompleteResult, kw_only=True, frozen=True):
-    """User and assistant prompt messages."""
+    """Group user and assistant messages for a prompt."""
 
     messages: tuple[object, ...]
     """Ordered messages supplied to or returned by the operation."""
@@ -147,7 +147,7 @@ class GetPromptResult(CompleteResult, kw_only=True, frozen=True):
 
 
 class Completion(msgspec.Struct, frozen=True, kw_only=True):
-    """At most one hundred completion values."""
+    """Limit completion suggestions to one hundred values."""
 
     values: tuple[str, ...]
     """Candidate values returned by the completion operation."""
@@ -156,7 +156,7 @@ class Completion(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class CompleteCompletionResult(CompleteResult, kw_only=True, frozen=True):
-    """A completion response."""
+    """Represent a completion response."""
 
     completion: Completion
     """Completion provider or result associated with the primitive."""

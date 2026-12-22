@@ -111,7 +111,7 @@ _RESULT_TYPES = {
 
 @dataclass(frozen=True, slots=True)
 class DispatchResult:
-    """Encoded JSON or a lazy stream of encoded notifications and final result."""
+    """Represent JSON output or a lazy stream of notifications and a final result."""
 
     body: bytes | AsyncIterator[bytes]
     """HTTP response body or encoded payload returned to the client."""

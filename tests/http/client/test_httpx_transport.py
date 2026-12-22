@@ -60,6 +60,7 @@ def _reject_task(_loop: object, _coro: object, **_kwargs: object) -> Never:
     Returns
     -------
     Never
+        The custom factory rejects the cleanup task with a runtime error.
     """
     message = "Factory refused."
     raise RuntimeError(message)
@@ -79,6 +80,7 @@ def _raise_wire_error(error: httpx.HTTPError, _request: httpx.Request) -> Never:
     Returns
     -------
     Never
+        The supplied wire error interrupts the HTTPX request.
     """
     raise error
 
@@ -97,6 +99,7 @@ class GatedStream(httpx.AsyncByteStream):
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.entered = asyncio.Event()
         self.release = asyncio.Event()
@@ -121,6 +124,7 @@ class GatedStream(httpx.AsyncByteStream):
         Returns
         -------
         None
+            Update ``closes`` on the test double.
         """
         self.closes += 1
         self.entered.set()
@@ -140,6 +144,7 @@ def _tls_contexts(directory: Path) -> tuple[ssl.SSLContext, ssl.SSLContext]:
     Returns
     -------
     tuple[ssl.SSLContext, ssl.SSLContext]
+        Server and client TLS contexts using the test's ephemeral certificate chain.
     """
     ca_key = ec.generate_private_key(ec.SECP256R1())
     leaf_key = ec.generate_private_key(ec.SECP256R1())
@@ -204,6 +209,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         await super().asyncSetUp()
         with TemporaryDirectory() as tmp:
@@ -248,6 +254,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         self.release.set()
         await self.transport.aclose()
@@ -275,6 +282,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Update ``trickle_bytes`` on the test double.
         """
         stream = len(self.connections) + 1
         done = self.connections[stream] = asyncio.Event()
@@ -330,6 +338,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         response = await read_response(
             self.transport,
@@ -372,6 +381,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``exception``.
         """
         for path, exception in (
             ("/declared", HttpSizeLimitException),
@@ -398,6 +408,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTimeoutException``.
         """
         slow = replace(self.request, url=self.base + "/slow")
         blocked = asyncio.create_task(read_response(self.transport, slow))
@@ -419,6 +430,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTimeoutException``.
         """
         slow = replace(
             self.request,
@@ -437,6 +449,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         stream = GatedStream()
         raw = httpx.Response(200, stream=stream)
@@ -465,6 +478,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         stream = GatedStream()
         stream.release.set()
@@ -487,6 +501,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTransportException``.
         """
         external = await create_transport(self.config)
         try:
@@ -505,6 +520,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         policy = {"allowed_origins": [self.base]}
         http = HttpManager(SimpleNamespace(config=lambda _: policy))
@@ -527,6 +543,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         async with await asyncio.start_server(self._serve, "127.0.0.1", 0) as server:
             port = server.sockets[0].getsockname()[1]
@@ -550,6 +567,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTimeoutException``.
         """
         configuration = {
             "allowed_origins": [self.base],
@@ -587,6 +605,7 @@ class TestOutboundWire(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         secret = "-".join(("NEVER", "PRINT", "THIS"))  # noqa: FLY002
         request = replace(

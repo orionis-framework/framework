@@ -66,6 +66,11 @@ def _unexpected_import(module: str) -> None:
     module : str
         Module requested at the wrong time.
 
+    Returns
+    -------
+    None
+        Raise ``AssertionError`` instead of returning a value.
+
     Raises
     ------
     AssertionError

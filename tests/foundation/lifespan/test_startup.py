@@ -16,7 +16,8 @@ class _ImmediateConsole(Console):
     __slots__ = ()
 
     def screen(self, *_args: object, **_kwargs: object) -> Never:
-        """Reject timed alternate-screen splash panels.
+        """
+        Reject timed alternate-screen splash panels.
 
         Parameters
         ----------
@@ -24,7 +25,6 @@ class _ImmediateConsole(Console):
             Unused positional arguments.
         **_kwargs : object
             Unused keyword arguments.
-
 
         Returns
         -------

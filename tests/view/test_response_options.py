@@ -335,11 +335,14 @@ class TestViewResponseOptions(TestCase):
                     Parameters
                     ----------
                     message : dict[str, object]
+                        ASGI response frame sent by the view.
                     journal : list[str]
+                        Ordered record of the emitted response events.
 
                     Returns
                     -------
                     None
+                        Record the result in ``journal``.
                     """
                     if message["type"] == "http.response.start":
                         self.assertEqual(message["status"], HTTPStatus.UNAUTHORIZED)
@@ -362,13 +365,18 @@ class TestViewResponseOptions(TestCase):
                     Parameters
                     ----------
                     status : int
+                        HTTP status emitted by the RSGI adapter.
                     headers : list[tuple[str, str]]
+                        Response headers carrying the view options.
                     body : bytes
+                        Encoded body of the rendered view.
                     journal : list[str]
+                        Ordered record of the response delivery.
 
                     Returns
                     -------
                     None
+                        Record the result in ``journal``.
                     """
                     self.assertEqual(status, HTTPStatus.UNAUTHORIZED)
                     self.assertIn(("cache-control", "no-store"), headers)

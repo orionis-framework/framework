@@ -36,6 +36,7 @@ class TestOutboundResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpStatusException``.
         """
         fields = (("Set-Cookie", "first"), ("set-cookie", "second"))
         for status in (100, 200, 201, 299, 302, 399, 400, 499, 500, 599):
@@ -64,6 +65,7 @@ class TestOutboundResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``KeyError``.
         """
         response = ClientResponse(200, (), b'{"data":{"id":null}}')
         self.assertIsNone(response.json("data.id", default=1))
@@ -87,6 +89,7 @@ class TestOutboundResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpSizeLimitException``.
         """
         request = PreparedRequest(
             "GET",
@@ -137,6 +140,7 @@ class TestOutboundResponse(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpTransportException``.
         """
         request = PreparedRequest(
             "GET", "https://example.test/framing", (), None, (1, 1, 1, 1), 3, "test",

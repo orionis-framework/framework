@@ -16,7 +16,18 @@ BURST = 12
 
 
 async def enter(request: Request) -> Response:
-    """Assign a seat in the isolated test run."""
+    """Assign a seat in the isolated test run.
+
+    Parameters
+    ----------
+    request : Request
+        Request whose session receives the seat assignment.
+
+    Returns
+    -------
+    Response
+        The assigned organization and worker or a conflict for a repeated join.
+    """
     session = request.state.session
     if session.has("connection"):
         return Response(status_code=409)
@@ -30,7 +41,18 @@ async def enter(request: Request) -> Response:
 
 
 async def status(request: Request) -> Response:
-    """Count actual subscribers on this member's topic only."""
+    """Count actual subscribers on this member's topic only.
+
+    Parameters
+    ----------
+    request : Request
+        Request identifying the member's session.
+
+    Returns
+    -------
+    Response
+        The room's subscriber count or a denial for an inactive membership.
+    """
     current = await member(request)
     if not current:
         return Response(status_code=403)
@@ -39,7 +61,18 @@ async def status(request: Request) -> Response:
 
 
 async def publish(request: Request) -> Response:
-    """Authorize each update using server-owned membership and sender identity."""
+    """Authorize each update using server-owned membership and sender identity.
+
+    Parameters
+    ----------
+    request : Request
+        Member request carrying the update to publish.
+
+    Returns
+    -------
+    Response
+        The resulting revision and worker or an access denial.
+    """
     current = await member(request)
     if not current:
         return Response(status_code=403)
@@ -74,7 +107,20 @@ async def publish(request: Request) -> Response:
 
 
 async def listen(connection: str, organization: str) -> AsyncIterator[ServerSentEvent]:
-    """Recheck recipients and senders before projecting one authorized value."""
+    """Recheck recipients and senders before projecting one authorized value.
+
+    Parameters
+    ----------
+    connection : str
+        Connection whose grant authorizes the subscription.
+    organization : str
+        Organization that owns the subscribed room.
+
+    Yields
+    ------
+    ServerSentEvent
+        An authorized update for the current subscriber.
+    """
     channel = topic(room_for(organization))
     async with broker.pubsub(ignore_subscribe_messages=True) as stream:
         await stream.subscribe(channel)
@@ -103,7 +149,18 @@ async def listen(connection: str, organization: str) -> AsyncIterator[ServerSent
 
 
 async def subscribe(request: Request) -> Response:
-    """Authorize subscriptions and reconnects using the server-side session."""
+    """Authorize subscriptions and reconnects using the server-side session.
+
+    Parameters
+    ----------
+    request : Request
+        Stream request carrying the room name and session cookie.
+
+    Returns
+    -------
+    Response
+        A private stream or a forbidden response for an invalid subscription.
+    """
     current = await member(request)
     if not current or not request.queryParams.get("room"):
         return Response(status_code=403)

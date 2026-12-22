@@ -26,6 +26,7 @@ class _FullProvider(ServiceProvider):
         Parameters
         ----------
         app : _FakeApp
+            Application passed to the service provider.
 
         Returns
         -------

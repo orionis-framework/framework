@@ -148,10 +148,6 @@
 
       <div>
 
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
-
 
 
 
@@ -755,10 +751,6 @@
                 <div class="expandableContent">
                     <div>
 
-          <div class="childrenKindTitle">Contents</div>
-          <ul><li><a class="rst-internal rst-reference" href="#rst-concurrency">Concurrency</a></li>
-</ul>
-
 
 
 
@@ -1056,7 +1048,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">AccessTokenRepository</span>(IAccessTokenRepository): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L44" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.auth.tokens.AccessTokenRepository.__init__">AccessTokenRepository(app, db)</a></code></p><p><a href="classIndex.html#orionis.auth.tokens.AccessTokenRepository">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">AccessTokenRepository</span>(IAccessTokenRepository): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L44" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.auth.tokens.AccessTokenRepository.__init__">AccessTokenRepository(app, db)</a></code></p><p><a href="classIndex.html#orionis.auth.tokens.AccessTokenRepository">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1065,9 +1057,10 @@
 only keeps its SHA-256 digest in a unique column. Verification is a
 single indexed lookup on that digest, so no plain text secret ever
 needs to be compared.</p>
-<div class="rst-section" id="rst-concurrency">
-<h2 class="heading">Concurrency</h2>
-<p>Issuance uses a unique digest, with an optional ID lookup for drivers
+<div class="rst-admonition rst-admonition-notes">
+<p class="rst-admonition-title rst-first">Notes</p>
+<p><strong>Concurrency</strong></p>
+<p class="rst-last">Issuance uses a unique digest, with an optional ID lookup for drivers
 that do not return generated keys. Revocation and usage confirmation
 use conditional updates. Usage cannot reactivate a revoked token;
 concurrent timestamps are last-writer-wins. Purging uses two deletes.</p>
@@ -1170,7 +1163,7 @@ concurrent timestamps are last-writer-wins. Purging uses two deletes.</p>
 
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_fromRow</span><span class="function-signature">(<span class="rst-sig-param">row: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code>AccessToken | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L260">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L262">
 
       (source)
     </a>
@@ -1197,7 +1190,7 @@ concurrent timestamps are last-writer-wins. Purging uses two deletes.</p>
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">app: <code>IApplication</code>, </span><span class="rst-sig-param">db: <code>IQueryBuilder</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L64">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L66">
 
       (source)
     </a>
@@ -1224,7 +1217,7 @@ concurrent timestamps are last-writer-wins. Purging uses two deletes.</p>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">create</span><span class="function-signature long-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">tokenable: <code>IAuthorizable</code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">abilities: <code>Iterable[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">expires_at: <code><a href="https://docs.python.org/3/library/datetime.html#module-datetime" class="intersphinx-link">datetime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>NewAccessToken</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L93">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L95">
 
       (source)
     </a>
@@ -1254,7 +1247,7 @@ cannot be recovered.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">findByPlainText</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">plain_text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>AccessToken | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L189">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L191">
 
       (source)
     </a>
@@ -1282,7 +1275,7 @@ been revoked or has already expired.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">findWithIdentity</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">plain_text: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">identities: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L221">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L223">
 
       (source)
     </a>
@@ -1309,7 +1302,7 @@ been revoked or has already expired.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">purgeExpired</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L384">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L386">
 
       (source)
     </a>
@@ -1336,7 +1329,7 @@ been revoked or has already expired.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">revoke</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">token_id: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L334">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L336">
 
       (source)
     </a>
@@ -1363,7 +1356,7 @@ been revoked or has already expired.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">revokeAll</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">tokenable: <code>IAuthorizable</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L360">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L362">
 
       (source)
     </a>
@@ -1390,7 +1383,7 @@ been revoked or has already expired.</td></tr></table></div>
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">touch</span><span class="function-signature">(<span class="rst-sig-param">self: <code>Self</code>, </span><span class="rst-sig-param">token_id: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L307">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L309">
 
       (source)
     </a>
@@ -1417,7 +1410,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L61">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L63">
 
       (source)
     </a>
@@ -1444,7 +1437,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="functionHeader">
 
     <span class="py-defname">__db</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L80">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L82">
 
       (source)
     </a>
@@ -1471,7 +1464,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="functionHeader">
 
     <span class="py-defname">__expiration</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L86">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L88">
 
       (source)
     </a>
@@ -1498,7 +1491,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="functionHeader">
 
     <span class="py-defname">__secret_bytes</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L88">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L90">
 
       (source)
     </a>
@@ -1525,7 +1518,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="functionHeader">
 
     <span class="py-defname">__table</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/auth/tokens/repository.py#L84">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/auth/tokens/repository.py#L86">
 
       (source)
     </a>
@@ -1551,7 +1544,7 @@ is the final validity check before a guard publishes identity.</td></tr></table>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

@@ -62,6 +62,7 @@ class _ProbeTransport(IHttpTransport):
         Returns
         -------
         None
+            Initialize ``close`` on the instance.
         """
         self.close = close
 
@@ -75,9 +76,15 @@ class _ProbeTransport(IHttpTransport):
         _request : PreparedRequest
             Prepared request for this attempt.
 
+        Returns
+        -------
+        AbstractAsyncContextManager[TransportResponse]
+            Transport context that a simulated request must never open.
+
         Raises
         ------
         AssertionError
+            If a resource ownership check opens a network connection.
         """
         message = "Unexpected exchange in an ownership test."
         raise AssertionError(message)
@@ -89,6 +96,7 @@ class _ProbeTransport(IHttpTransport):
         Returns
         -------
         None
+            No return value.
         """
         await self.close()
 
@@ -107,6 +115,7 @@ class Spy:
         Returns
         -------
         None
+            Initialize ``created`` and ``closed`` on the instance.
         """
         self.created = []
         self.closed = []
@@ -128,6 +137,7 @@ class Spy:
             Returns
             -------
             None
+                Record the result in ``self.closed``.
             """
             self.closed.append((transport, os.getpid(), asyncio.get_running_loop()))
 
@@ -200,6 +210,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpCapacityException``.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -213,6 +224,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             running.set()
             await finish.wait()
@@ -242,6 +254,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -300,6 +313,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpClosedException``.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -314,6 +328,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             running.set()
             try:
@@ -328,6 +343,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                Record the result in ``result``.
             """
             try:
                 await send(runtime, spy.create, callback=hold)
@@ -360,6 +376,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         runtime = HttpRuntime()
         closing = asyncio.Event()
@@ -373,6 +390,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             closing.set()
             await finish.wait()
@@ -409,6 +427,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -420,6 +439,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             async with runtime.scope("cli"):
                 await send(runtime, spy.create)
@@ -438,6 +458,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def worker() -> str:
@@ -447,6 +468,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             str
+                The worker process ID printed by the isolated interpreter.
             """
             with TemporaryDirectory() as directory:
                 return subprocess.check_output(
@@ -479,6 +501,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         runtime = HttpRuntime()
         entered, release = asyncio.Event(), asyncio.Event()
@@ -504,6 +527,7 @@ class TestHttpRuntime(TestCase):
                 Returns
                 -------
                 None
+                    Record the result in ``closed``.
                 """
                 if sequence == 0:
                     old_closed.set()
@@ -526,6 +550,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             request = runtime.reserve(4, 4, 1)
             try:
@@ -541,6 +566,7 @@ class TestHttpRuntime(TestCase):
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     if not fake:
                         await access(factory)
@@ -582,6 +608,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -599,6 +626,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             slot = runtime.reserve(4, 4, 1)
             try:
@@ -614,6 +642,7 @@ class TestHttpRuntime(TestCase):
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     await access(spy.create)
                     if block:
@@ -646,6 +675,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         runtime = HttpRuntime()
         finish = asyncio.Event()
@@ -671,6 +701,7 @@ class TestHttpRuntime(TestCase):
                 Returns
                 -------
                 None
+                    No return value.
                 """
                 if number == 0:
                     closing.set()
@@ -716,6 +747,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         runtime = HttpRuntime()
         closes = []
@@ -723,9 +755,15 @@ class TestHttpRuntime(TestCase):
         async def close() -> None:
             """Record the failed cleanup before surfacing its error.
 
+            Returns
+            -------
+            None
+                Raise ``OSError`` instead of returning a value.
+
             Raises
             ------
             OSError
+                After recording the attempted transport cleanup.
             """
             closes.append(None)
             message = "close failed"
@@ -761,6 +799,7 @@ class TestHttpRuntime(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         runtime = HttpRuntime()
         spy = Spy()
@@ -781,6 +820,7 @@ class TestHttpRuntime(TestCase):
             Returns
             -------
             Never
+                The factory raises a runtime error on every new task request.
             """
             message = "No new tasks"
             raise RuntimeError(message)
@@ -812,6 +852,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = make_application()
         runtime = runtime_for(app)
@@ -844,6 +885,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             dict[str, str]
+                The startup event followed by shutdown once the stop signal arrives.
             """
             if not ready.is_set():
                 return {"type": "lifespan.startup"}
@@ -861,6 +903,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                Record the result in ``messages``.
             """
             messages.append(message["type"])
             if message["type"] == "lifespan.startup.complete":
@@ -879,6 +922,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                Record the result in ``responses``.
             """
             responses.append(await handler())
 
@@ -908,6 +952,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for terminal in ("failure", "lifespan.disconnect", "receive_failure", "cancel"):
             with self.subTest(terminal=terminal):
@@ -925,6 +970,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            Record the result in ``acknowledged``.
         """
         app = make_application()
         runtime = runtime_for(app)
@@ -943,6 +989,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await send(runtime, spy.create)
             if terminal == "failure":
@@ -960,6 +1007,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                Record the result in ``acknowledged``.
             """
             acknowledged.append(message["type"])
             if message["type"] == "lifespan.startup.failed":
@@ -990,6 +1038,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         app = make_application()
         runtime = runtime_for(app)
@@ -1006,6 +1055,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await late.wait()
             await send(runtime, spy.create)
@@ -1061,6 +1111,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             Never
+                Startup raises a value error after opening the outbound connection pool.
             """
             await send(runtime, spy.create)
             message = "startup"
@@ -1078,6 +1129,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for app in (make_application(), reporting_application()[0]):
             app.create = lambda application=app: application
@@ -1103,6 +1155,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = make_application()
         app.config = lambda *_args: None
@@ -1121,6 +1174,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             first = await send(runtime, spy.create)
             second = await send(runtime, spy.create)
@@ -1133,6 +1187,8 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             SimpleNamespace
+                A test kernel exposing both protocol handlers and an empty disconnect
+                set.
             """
             self.assertEqual(pin.awaitCount, 1)
             return SimpleNamespace(
@@ -1154,6 +1210,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = make_application()
         runtime = runtime_for(app)
@@ -1170,6 +1227,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await send(runtime, spy.create)
 
@@ -1184,6 +1242,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await send(runtime, spy.create)
             self.assertFalse(spy.closed)
@@ -1199,6 +1258,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with asyncio.Runner() as runner:
                 loop = runner.get_loop()
@@ -1217,6 +1277,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for failure in ("startup", "serve"):
             await self._checkEmbeddedFailure(failure)
@@ -1233,6 +1294,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         app = make_application()
         runtime = runtime_for(app)
@@ -1250,6 +1312,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await send(runtime, spy.create)
             if failure == "startup":
@@ -1267,6 +1330,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             Never
+                A secondary I/O error follows the worker's final transport request.
             """
             await send(runtime, spy.create)
             message = "secondary"
@@ -1295,6 +1359,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         app = make_application()
         app.create = lambda: app
@@ -1309,6 +1374,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await send(runtime, spy.create)
             if len(spy.created) == 1:
@@ -1334,6 +1400,7 @@ class TestHttpRuntimeEntries(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``HttpClosedException``.
         """
         app = make_application()
         app.create = lambda: app
@@ -1350,6 +1417,7 @@ class TestHttpRuntimeEntries(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             await release.wait()
             await app.aclose()
@@ -1384,6 +1452,7 @@ async def receive_terminal(terminal: str, ready: asyncio.Event) -> dict[str, str
     Returns
     -------
     dict[str, str]
+        The startup event or the chosen terminal event when delivery succeeds.
     """
     if not ready.is_set():
         return {"type": "lifespan.startup"}
@@ -1402,6 +1471,7 @@ def process_probe() -> None:
     Returns
     -------
     None
+        No return value.
     """
     app = make_application()
     app.config = lambda _key: {"allowed_origins": ["https://worker.example"]}
@@ -1416,6 +1486,7 @@ def process_probe() -> None:
         Returns
         -------
         None
+            No return value.
         """
         async with runtime.starting("headless"):
             await send(runtime, spy.create)
@@ -1428,6 +1499,7 @@ def process_probe() -> None:
         Returns
         -------
         None
+            No return value.
         """
         async with runtime.ending("headless"):
             await send_worker_json(manager)
@@ -1472,6 +1544,7 @@ async def start_in_child(runtime: HttpRuntime, spy: Spy, manager: HttpManager) -
     Returns
     -------
     None
+        No return value.
     """
     async with runtime.scope("cli"):
         await send(runtime, spy.create)
@@ -1492,6 +1565,7 @@ async def send_worker_json(manager: HttpManager) -> None:
     Returns
     -------
     None
+        No return value.
     """
     url = "https://worker.example/callback"
     payload = {"pid": os.getpid()}

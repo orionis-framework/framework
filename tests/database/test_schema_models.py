@@ -206,10 +206,12 @@ class _SchemaApp:
         Parameters
         ----------
         key : str
+            Database setting requested by the connection manager.
 
         Returns
         -------
         dict
+            The default in-memory SQLite connection settings.
         """
         if key != "database":
             raise KeyError(key)

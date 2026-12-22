@@ -26,11 +26,14 @@ def make_trace(count: int = 3, source: str = "return missing_account") -> dict:
     Parameters
     ----------
     count : int
+        Number of stack frames in the captured trace.
     source : str
+        Source line associated with the failing frame.
 
     Returns
     -------
     dict
+        A simulated lookup failure with frames ordered from the failure outward.
     """
     return {
         "error_type": "LookupError",
@@ -61,10 +64,12 @@ class TestChatGPTHelp(TestCase):
         Parameters
         ----------
         url : str
+            Encoded assistance URL carrying the prompt.
 
         Returns
         -------
         str
+            The sole decoded prompt from the length-checked assistance URL.
         """
         self.assertTrue(url.isascii())
         self.assertLessEqual(len(url), CHATGPT_URL_MAX_LENGTH)
@@ -246,10 +251,12 @@ class TestChatGPTHelp(TestCase):
             Parameters
             ----------
             _parser : ExceptionParser
+                Exception parser whose normal data source is replaced.
 
             Returns
             -------
             dict
+                The captured traceback mapping used to build the assistance prompt.
             """
             return data
 

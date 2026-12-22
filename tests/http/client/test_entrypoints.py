@@ -128,6 +128,7 @@ async def _probe(mode: str, root: Path) -> None:
     Returns
     -------
     None
+        Record the result in ``attempts``.
     """
     sys.path.insert(0, str(root))
     app = _application(root)
@@ -152,6 +153,7 @@ async def _probe(mode: str, root: Path) -> None:
         Returns
         -------
         Never
+            Every recorded attempt to open an outbound socket raises an assertion.
         """
         attempts.append(1)
         message = "An outbound socket was requested."
@@ -250,6 +252,7 @@ class TestOutboundEntrypoints(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with TemporaryDirectory() as directory:
             completed = subprocess.run(
@@ -270,6 +273,7 @@ class TestOutboundEntrypoints(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._run("asgi")
 
@@ -280,6 +284,7 @@ class TestOutboundEntrypoints(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._run("direct")
 
@@ -290,6 +295,7 @@ class TestOutboundEntrypoints(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self._run("cli")
 

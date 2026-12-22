@@ -159,6 +159,11 @@ async def coroutine_raising(exception: type[BaseException], message: str) -> Non
     message : str
         Message supplied to the exception.
 
+    Returns
+    -------
+    None
+        Propagate the exception to the caller.
+
     Raises
     ------
     BaseException
@@ -169,6 +174,11 @@ async def coroutine_raising(exception: type[BaseException], message: str) -> Non
 
 async def coroutine_interrupted() -> None:
     """Emulate a ``Ctrl+C`` received while the entry point is running.
+
+    Returns
+    -------
+    None
+        Raise ``KeyboardInterrupt`` instead of returning a value.
 
     Raises
     ------
@@ -184,6 +194,7 @@ async def coroutine_pending() -> None:
     Returns
     -------
     None
+        No return value.
     """
     await asyncio.Event().wait()
 
@@ -231,6 +242,11 @@ def sync_raising(exception: type[Exception], message: str) -> None:
         Exception class to raise.
     message : str
         Message supplied to the exception.
+
+    Returns
+    -------
+    None
+        Propagate the exception to the caller.
 
     Raises
     ------
@@ -342,12 +358,13 @@ def context_cancelling_pending_task() -> asyncio.Task[None]:
 
 
 def context_with_a_closed_loop() -> None:
-    """Close an owned loop before its context can clean up.
+    """
+    Close an owned loop before its context can clean up.
 
     Returns
     -------
     None
-
+        No return value.
 
     Raises
     ------
@@ -376,6 +393,7 @@ class _MarkingLock:
         Returns
         -------
         None
+            Initialize the fixture state.
         """
         self.attribute = attribute
         self.value = value
@@ -393,6 +411,7 @@ class _MarkingLock:
         Returns
         -------
         None
+            Update ``owner`` on the test double.
         """
         self.owner = owner
 
@@ -402,6 +421,7 @@ class _MarkingLock:
         Returns
         -------
         None
+            Update ``entries`` on the test double.
         """
         self.entries += 1
         setattr(self.owner, self.attribute, self.value)
@@ -434,6 +454,7 @@ class TestRunningLoopDetection(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(Loop._getRunningLoop(), asyncio.get_running_loop())
 
@@ -446,6 +467,7 @@ class TestRunningLoopDetection(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIsNone(call_off_loop(Loop._getRunningLoop))
 
@@ -462,6 +484,7 @@ class TestLoopRunningFlag(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertTrue(Loop.isLoopRunning())
 
@@ -474,6 +497,7 @@ class TestLoopRunningFlag(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertFalse(call_off_loop(Loop.isLoopRunning))
 
@@ -487,6 +511,7 @@ class TestUvloopDetectionWhenImportable(TestCase):
         Returns
         -------
         None
+            Prepare ``module`` for the test.
         """
         self.module = new_fake_uvloop_module()
         module_patch = patch.dict(sys.modules, {"uvloop": self.module})
@@ -502,6 +527,7 @@ class TestUvloopDetectionWhenImportable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe()
         detected = probe._detectUvloop()
@@ -518,6 +544,7 @@ class TestUvloopDetectionWhenImportable(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(_IS_WIN32=True)
         self.assertIsNone(probe._detectUvloop())
@@ -533,6 +560,7 @@ class TestUvloopDetectionWhenMissing(TestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         module_patch = patch.dict(sys.modules, {"uvloop": None})
         module_patch.start()
@@ -547,6 +575,7 @@ class TestUvloopDetectionWhenMissing(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe()
         self.assertIsNone(probe._detectUvloop())
@@ -566,6 +595,7 @@ class TestUvloopDetectionCaching(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         lock = _MarkingLock("_uvloop_checked", True)
         probe = new_loop_probe(
@@ -586,6 +616,7 @@ class TestUvloopDetectionCaching(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         lock = _MarkingLock("_uvloop_checked", True)
         probe = new_loop_probe(_loop_lock=lock)
@@ -605,6 +636,7 @@ class TestRealUvloopIntegration(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         import uvloop  # pyright: ignore[reportMissingImports]
 
@@ -632,6 +664,7 @@ class TestRealUvloopIntegration(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             previous = asyncio.new_event_loop()
             asyncio.set_event_loop(previous)
@@ -653,6 +686,7 @@ class TestRealUvloopIntegration(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         import uvloop  # pyright: ignore[reportMissingImports]
 
@@ -664,6 +698,7 @@ class TestRealUvloopIntegration(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with probe.eventLoopContext() as loop:
                 self.assertIsInstance(loop, uvloop.Loop)
@@ -690,6 +725,7 @@ class TestLoopFactoryResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(
             _uvloop_checked=True,
@@ -709,6 +745,7 @@ class TestLoopFactoryResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(_IS_WIN32=True, _uvloop_checked=True)
         expected = getattr(asyncio, "ProactorEventLoop", None)
@@ -724,6 +761,7 @@ class TestLoopFactoryResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(_uvloop_checked=True)
         self.assertIsNone(probe._getLoopFactory())
@@ -738,6 +776,7 @@ class TestLoopFactoryResolution(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         lock = _MarkingLock("_uvloop_checked", True)
         probe = new_loop_probe(
@@ -759,6 +798,7 @@ class TestLoopFactoryWithoutTheProactorLoop(TestCase):
         Returns
         -------
         None
+            Prepare ``proactor`` for the test.
         """
         self.proactor = vars(asyncio).pop("ProactorEventLoop", None)
 
@@ -768,6 +808,7 @@ class TestLoopFactoryWithoutTheProactorLoop(TestCase):
         Returns
         -------
         None
+            Clean up the test fixture.
         """
         if self.proactor is not None:
             vars(asyncio)["ProactorEventLoop"] = self.proactor
@@ -781,6 +822,7 @@ class TestLoopFactoryWithoutTheProactorLoop(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(_IS_WIN32=True, _uvloop_checked=True)
         self.assertIsNone(probe._getLoopFactory())
@@ -799,6 +841,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertIs(Loop.getEventLoop(), asyncio.get_running_loop())
 
@@ -811,6 +854,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first, second = call_off_loop(acquire_thread_loop_twice)
         try:
@@ -828,6 +872,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            Check that ``first`` is a distinct object.
         """
         first = call_off_loop(acquire_thread_loop)
         second = call_off_loop(acquire_thread_loop)
@@ -845,6 +890,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         closed, replacement = call_off_loop(replace_closed_thread_loop)
         try:
@@ -863,6 +909,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         probe = new_loop_probe(
             _loop_factory_resolved=True,
@@ -881,6 +928,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def check_registration() -> None:
@@ -889,6 +937,7 @@ class TestEventLoopRetrieval(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             first = Loop.getEventLoop()
             replacement = asyncio.new_event_loop()
@@ -910,6 +959,7 @@ class TestEventLoopRetrieval(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def check_registration() -> None:
@@ -918,6 +968,7 @@ class TestEventLoopRetrieval(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             first = Loop.getEventLoop()
             asyncio.set_event_loop(None)
@@ -946,6 +997,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(call_off_loop(Loop.run, coroutine_returning(42)), 42)
 
@@ -958,6 +1010,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             Loop.run(coroutine_returning)  # type: ignore[arg-type]
@@ -973,6 +1026,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``KeyboardInterrupt``.
         """
         with self.assertRaises(KeyboardInterrupt):
             call_off_loop(Loop.run, coroutine_interrupted())
@@ -986,6 +1040,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with self.assertRaises(ValueError):
             call_off_loop(Loop.run, coroutine_raising(ValueError, "boom"))
@@ -999,6 +1054,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         self.assertTrue(Loop.isLoopRunning())
         coro = coroutine_returning("never started")
@@ -1020,6 +1076,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
 
         def check_registration() -> None:
@@ -1028,6 +1085,7 @@ class TestRunEntryPoint(TestCase):
             Returns
             -------
             None
+                Record the result in ``created``.
             """
             run = asyncio.Runner.run
             created = []
@@ -1075,6 +1133,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``exception``.
         """
 
         def check_restoration() -> None:
@@ -1083,6 +1142,7 @@ class TestRunEntryPoint(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with asyncio.Runner() as owner:
                 previous = owner.get_loop()
@@ -1111,6 +1171,7 @@ class TestRunEntryPoint(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
 
         def check_restoration() -> None:
@@ -1119,6 +1180,7 @@ class TestRunEntryPoint(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             previous = asyncio.new_event_loop()
             asyncio.set_event_loop(previous)
@@ -1130,6 +1192,7 @@ class TestRunEntryPoint(TestCase):
                     Returns
                     -------
                     None
+                        No return value.
                     """
                     previous.close()
 
@@ -1154,6 +1217,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         worker_thread = await Loop.execute(threading.get_ident)
         self.assertNotEqual(worker_thread, threading.get_ident())
@@ -1166,6 +1230,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         async def running_loop() -> asyncio.AbstractEventLoop:
@@ -1189,6 +1254,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Check the value of ``result`` against the expected result.
         """
         result = await Loop.execute(sync_joining, first="a", second="b")
         self.assertEqual(result, "a-b")
@@ -1202,6 +1268,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Check the value of ``result`` against the expected result.
         """
         result = await Loop.execute(coroutine_joining, first="a", second="b")
         self.assertEqual(result, "a-b")
@@ -1215,6 +1282,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(await Loop.execute(sync_returning_awaitable, 3), 3)
 
@@ -1224,6 +1292,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         running = asyncio.get_running_loop()
 
@@ -1257,6 +1326,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
 
         @types.coroutine
@@ -1287,6 +1357,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def values() -> Generator[str]:
@@ -1316,6 +1387,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             await Loop.execute(42)  # type: ignore[arg-type]
@@ -1329,6 +1401,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
         with self.assertRaises(ValueError):
             await Loop.execute(sync_raising, ValueError, "boom")
@@ -1341,6 +1414,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         with self.assertRaises(RuntimeError):
             await Loop.execute(coroutine_raising, RuntimeError, "boom")
@@ -1351,6 +1425,7 @@ class TestExecuteBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         marker = contextvars.ContextVar("execute-request", default="missing")
         caller_thread = threading.get_ident()
@@ -1390,6 +1465,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         loop, open_inside = call_off_loop(context_without_pending_tasks)
         self.assertTrue(open_inside)
@@ -1404,6 +1480,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         task = call_off_loop(context_cancelling_pending_task)
         self.assertTrue(task.cancelled())
@@ -1417,6 +1494,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         with self.assertRaisesRegex(RuntimeError, "closed before cleanup"):
             call_off_loop(context_with_a_closed_loop)
@@ -1430,6 +1508,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         running = asyncio.get_running_loop()
         task = asyncio.create_task(coroutine_pending())
@@ -1449,6 +1528,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def check_nested_contexts() -> None:
@@ -1457,6 +1537,7 @@ class TestEventLoopContextManager(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with Loop.eventLoopContext() as loop:
                 task = loop.create_task(coroutine_pending())
@@ -1476,6 +1557,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def check_borrowed_context() -> None:
@@ -1484,6 +1566,7 @@ class TestEventLoopContextManager(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with asyncio.Runner() as owner:
                 external = owner.get_loop()
@@ -1505,6 +1588,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def check_borrowed_context() -> None:
@@ -1513,6 +1597,7 @@ class TestEventLoopContextManager(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             retrieved = Loop.getEventLoop()
             try:
@@ -1532,6 +1617,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
 
         def check_cleanup() -> None:
@@ -1540,6 +1626,7 @@ class TestEventLoopContextManager(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             released = threading.Event()
             completed = threading.Event()
@@ -1603,6 +1690,7 @@ class TestEventLoopContextManager(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``ValueError``.
         """
 
         def check_cleanup() -> None:
@@ -1611,6 +1699,7 @@ class TestEventLoopContextManager(TestCase):
             Returns
             -------
             None
+                No return value.
             """
             with (
                 self.assertRaisesRegex(ValueError, "context failure"),
@@ -1639,6 +1728,7 @@ class TestTaskCreation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         task = Loop.createTask(coroutine_returning(5))
         self.assertIsInstance(task, asyncio.Task)
@@ -1653,6 +1743,7 @@ class TestTaskCreation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         task = Loop.createTask(
             coroutine_returning(None),
@@ -1667,6 +1758,7 @@ class TestTaskCreation(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         marker = contextvars.ContextVar("task-context", default="missing")
         observed = []
@@ -1710,6 +1802,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            Check the value of ``result`` against the expected result.
         """
         result = call_off_loop(Loop.runSync, coroutine_returning("direct"))
         self.assertEqual(result, "direct")
@@ -1723,6 +1816,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         self.assertTrue(Loop.isLoopRunning())
         coro = coroutine_returning("not consumed")
@@ -1744,6 +1838,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         with self.assertRaisesRegex(RuntimeError, "boom"):
             call_off_loop(Loop.runSync, coroutine_raising(RuntimeError, "boom"))
@@ -1754,6 +1849,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
         with self.assertRaises(TypeError):
             Loop.runSync(42)  # type: ignore[arg-type]
@@ -1764,6 +1860,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = subprocess.run(
             [sys.executable, "-B", "-c", _NESTED_SYNC_PROBE],
@@ -1783,6 +1880,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         marker = contextvars.ContextVar("sync-request", default="missing")
         caller_thread = threading.get_ident()
@@ -1813,6 +1911,7 @@ class TestRunSyncBridge(TestCase):
         Returns
         -------
         None
+            Check the value of ``results`` against the expected result.
         """
         results = await asyncio.gather(
             *(

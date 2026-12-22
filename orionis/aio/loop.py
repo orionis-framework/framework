@@ -1,7 +1,7 @@
 # ruff: noqa: BLE001, PLC0415
 # Callable dispatch preserves arbitrary results and imports optional services lazily.
 # Cleanup failures retain their identity through the cancelled caller's coordinator.
-"""Thread-safe, platform-aware asyncio event loop manager for the Orionis Framework."""
+"""Manage the asyncio event loop across threads and platforms."""
 
 from __future__ import annotations
 import asyncio
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class Loop:
     """
-    Thread-safe, platform-aware asyncio event loop manager for the Orionis Framework.
+    Manage the asyncio event loop across threads and platforms.
 
     Coordinate loop selection, execution, and resource ownership:
 

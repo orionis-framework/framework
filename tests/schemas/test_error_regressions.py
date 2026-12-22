@@ -63,6 +63,7 @@ def _cached_nested_types() -> tuple:
     Returns
     -------
     tuple
+        Weak references to the cached parent and leaf schema types.
     """
     leaf = msgspec.defstruct("_TransientLeaf", [("value", int)])
     leaf.__orionis_constraints__ = {}
@@ -77,6 +78,7 @@ def _cached_recursive_type() -> tuple:
     Returns
     -------
     tuple
+        A one-element tuple containing a weak reference to the recursive schema.
     """
 
     class Recursive(msgspec.Struct):
@@ -97,6 +99,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         first = ValidationFailure("name", "type", "Invalid name.")
         second = ValidationFailure("name", "custom", "Rejected name.")
@@ -117,6 +120,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         failure = ValidationFailure("name", "type", "Invalid name.")
         exception = ValidationException(failure, message="")
@@ -135,6 +139,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         annotations = get_type_hints(ValidationException.__init__)
         self.assertIn("failures", annotations)
@@ -146,6 +151,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert({"child": {}}, type=_RequiredBranch)
@@ -159,6 +165,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
         for pattern in ("missing required field `code`", "of length >="):
             with self.subTest(pattern=pattern):
@@ -186,6 +193,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert({"...": "invalid"}, type=_PunctuationField)
@@ -199,6 +207,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``msgspec.ValidationError``.
         """
         with self.assertRaises(msgspec.ValidationError) as raised:
             msgspec.convert(
@@ -227,6 +236,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for factory in (_cached_nested_types, _cached_recursive_type):
             with self.subTest(factory=factory.__name__):
@@ -241,6 +251,7 @@ class TestErrorRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         with (
             patch.dict(rules_executor._PLAN_CACHE, clear=True),

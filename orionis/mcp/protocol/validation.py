@@ -73,7 +73,7 @@ def validate_json(value: object) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Every nested value is representable as finite JSON data.
     """
     if value is None or type(value) in (str, int, bool):
         return
@@ -98,14 +98,14 @@ def validate_result(result: object, method: str) -> None:
     Parameters
     ----------
     result : object
-        Value supplied for ``result``.
+        Handler result to check before encoding a protocol response.
     method : str
-        Value supplied for ``method``.
+        MCP request method that determines the expected result type.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The result matches the method and its content constraints.
     """
     expected = _RESULT_TYPES.get(method)
     if expected is None and isinstance(result, CompleteResult):
@@ -137,12 +137,12 @@ def _result_payload(result: object) -> None:
     Parameters
     ----------
     result : object
-        Value supplied for ``result``.
+        Handler result to check before encoding a protocol response.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        All dynamic payload fields pass the applicable content checks.
     """
     if isinstance(result, CallToolResult):
         for item in result.content:
@@ -220,7 +220,7 @@ def _common(value: dict[str, object]) -> None:
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        Shared annotations and metadata satisfy the content rules.
     """
     common = msgspec.convert(value, type=Content, strict=True)
     if common.meta is not msgspec.UNSET:
@@ -244,12 +244,12 @@ def validate_content(content: object) -> None:
     Parameters
     ----------
     content : object
-        Value supplied for ``content``.
+        Content block to validate against the MCP wire format.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The block satisfies the rules for its declared content type.
     """
     value = _object(content)
     _common(value)
@@ -280,12 +280,12 @@ def validate_resource(content: object) -> None:
     Parameters
     ----------
     content : object
-        Value supplied for ``content``.
+        Resource contents with exactly one text or binary representation.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The resource carries one valid text or binary representation.
     """
     value = _object(content)
     if ("text" in value) == ("blob" in value):
@@ -307,12 +307,12 @@ def _message(message: object) -> None:
     Parameters
     ----------
     message : object
-        Value supplied for ``message``.
+        Prompt message containing a role and one content block.
 
     Returns
     -------
     None
-        Complete the documented operation without returning a value.
+        The prompt role and its single content block are valid.
     """
     value = _object(message)
     if value.get("role") not in ("user", "assistant"):

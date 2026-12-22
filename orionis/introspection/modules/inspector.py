@@ -158,8 +158,6 @@ class ModuleInspector:
 
         Parameters
         ----------
-        cls : type
-            Reference to the class for caching and method access.
         module_path : str or None
             Dotted path to the module (e.g., 'orionis.*.config.app.entities.app').
         class_name : str or None

@@ -1,7 +1,7 @@
 # ruff: noqa: TC001
 # Expose the session record type to runtime contract introspection.
 
-"""Contract every session backing-store must satisfy."""
+"""Define the persistence contract for session stores."""
 
 from abc import ABC, abstractmethod
 from orionis.session.entities.record import SessionRecord
@@ -9,10 +9,10 @@ from orionis.session.entities.record import SessionRecord
 
 class ISessionStore(ABC):
     """
-    Contract every session backing-store must satisfy.
+    Define the persistence contract for session stores.
 
-    Responsibilities
-    ----------------
+    Notes
+    -----
     - Persist and retrieve ``SessionRecord`` objects.
     - Remove records on demand.
     - Reject updates to absent or expired records atomically.

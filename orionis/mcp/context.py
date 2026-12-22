@@ -93,7 +93,7 @@ class McpRequest:
         Returns
         -------
         None
-            Complete the documented operation without returning a value.
+            Client mappings are stored as immutable snapshots.
         """
         for name in ("meta", "arguments", "params", "uri_variables", "input_responses"):
             object.__setattr__(self, name, freeze_json(getattr(self, name)))

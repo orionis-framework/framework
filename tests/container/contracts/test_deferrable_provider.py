@@ -18,6 +18,7 @@ class _ConcreteProvider(IDeferrableProvider):
         Returns
         -------
         list[type | str]
+            The integer service type and its probe alias.
         """
         return [int, "x-orionis-probe"]
 

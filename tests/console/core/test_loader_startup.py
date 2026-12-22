@@ -10,11 +10,16 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from io import StringIO
 from pathlib import Path
 from textwrap import dedent
 from unittest.mock import AsyncMock, Mock, patch
+from rich.console import Console
 from orionis.console.base.command import BaseCommand
+from orionis.console.commands.support.list import HelpCommand
+from orionis.console.core.contracts.reactor import IReactor
 from orionis.console.core.loader import Loader
+from orionis.console.core.reactor import Reactor
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -60,6 +65,25 @@ def command_metadata(command: type[BaseCommand]) -> dict:
         "timestamps": command.timestamps,
         "arguments": [],
     }
+
+
+async def _render_listing(reactor: IReactor) -> str:
+    """Render the built-in listing with the selected reactor.
+
+    Parameters
+    ----------
+    reactor : orionis.console.core.contracts.reactor.IReactor
+        Command registry used for this invocation.
+
+    Returns
+    -------
+    str
+        Plain text rendered by the command's Rich panel.
+    """
+    output = StringIO()
+    console = Console(file=output, width=120, color_system=None)
+    await HelpCommand().handle(reactor, console)
+    return output.getvalue()
 
 
 class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
@@ -114,8 +138,12 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                 Reactor.command("__internal__", [Handler, "hidden"])
                 """), encoding="utf-8")
             probe = dedent("""\
-                import asyncio, json, sys
+                import asyncio, json, os, sys
+                from contextlib import redirect_stdout
+                from io import StringIO
                 from pathlib import Path
+                from rich.text import Text
+                os.environ["COLUMNS"] = "120"
                 sys.path.insert(1, sys.argv[1])
                 from orionis.console.core.contracts.reactor import IReactor
                 from orionis.foundation.application import Application
@@ -130,9 +158,14 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                         reactor.command("sync_users", [Handler, "direct"])
                         names = ["app:sync_users", "app:sync-users", "sync_users",
                                  "sync-users", "route:sync_users", "__internal__"]
+                        with redirect_stdout(StringIO()) as panel:
+                            status = await app.handleCommand(["list"])
+                        labels = Text.from_ansi(panel.getvalue()).plain.split()
                         codes = [await app.handleCommand([name]) for name in names]
                         visible = {item["signature"] for item in await reactor.info()}
-                        print(json.dumps([codes, calls, sorted(set(names) & visible)]))
+                        print(json.dumps([status, codes, calls,
+                                          sorted(set(names) & visible),
+                                          sorted(set(names).intersection(labels))]))
                     finally:
                         await app.aclose()
 
@@ -143,12 +176,19 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                 cwd=root, capture_output=True, check=False, text=True, timeout=60,
             )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(result.stdout.splitlines()[-1]), [
-            [0, 0, 0, 0, 0, 0],
-            ["class underscore", "class hyphen", "direct", "route", "route", "hidden"],
-            ["app:sync-users", "app:sync_users", "route:sync_users",
-             "sync-users", "sync_users"],
+        status, codes, calls, visible, listed = json.loads(
+            result.stdout.splitlines()[-1],
+        )
+        self.assertEqual(status, 0)
+        self.assertEqual(codes, [0] * 6)
+        self.assertEqual(calls, [
+            "class underscore", "class hyphen", "direct", "route", "route", "hidden",
         ])
+        self.assertEqual(visible, [
+            "app:sync-users", "app:sync_users", "route:sync_users", "sync-users",
+            "sync_users",
+        ])
+        self.assertEqual(listed, visible)
 
     def makeLoader(self, metadata: dict | None) -> tuple[Loader, Mock]:
         """
@@ -257,6 +297,69 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
         custom.assert_not_called()
         fluent.assert_not_called()
 
+    async def testListingDefersCachedHandlersAndParsersUntilInfo(self) -> None:
+        """List visible commands without materializing unrelated cached entries.
+
+        Returns
+        -------
+        None
+            Verify sorted labels, deferred imports and complete subsequent info.
+        """
+        entry = command_metadata(StartupCommand)
+        entry["arguments"] = [{"name_or_flags": ["--count"], "type_": "builtins.int"}]
+        loader, persistence = self.makeLoader({
+            StartupCommand.signature: entry,
+            "__internal__": dict(entry, signature="__internal__"),
+            HelpCommand.signature: command_metadata(HelpCommand),
+        })
+        reactor = Reactor(Mock(), loader, Mock(), Mock(), Mock(), Mock())
+        with (
+            patch("orionis.console.core.loader.importlib", wraps=importlib) as imports,
+            patch.object(
+                loader, "_Loader__buildArgumentParser",
+                wraps=loader._Loader__buildArgumentParser,
+            ) as parser,
+        ):
+            await loader.get(HelpCommand.signature)
+            output = await _render_listing(reactor)
+            imports.import_module.assert_called_once_with(HelpCommand.__module__)
+            parser.assert_called_once()
+
+        self.assertNotIn("__internal__", output)
+        self.assertLess(output.index("list"), output.index(StartupCommand.signature))
+        self.assertIn(StartupCommand.description, output)
+        info = await reactor.info()
+        self.assertIs(await reactor.info(), info)
+        self.assertEqual([cmd["signature"] for cmd in info], ["list", "startup:cached"])
+        self.assertIs(info[1]["object"], StartupCommand)
+        self.assertEqual(info[1]["arguments"].parse_args(["--count", "3"]).count, 3)
+        self.assertEqual(await _render_listing(reactor), output)
+        persistence.get.assert_called_once_with()
+        persistence.save.assert_not_called()
+
+    async def testListingHonorsCustomReactorAndLoaderInformation(self) -> None:
+        """Keep alternate registry implementations in charge of their listing.
+
+        Returns
+        -------
+        None
+            Preserve custom ordering and support an empty loader.
+        """
+        alternate = Mock(spec=IReactor)
+        alternate.info.return_value = [
+            {"signature": "zz:last", "description": "Show first."},
+            {"signature": "aa:first", "description": "Show second."},
+        ]
+        output = await _render_listing(alternate)
+        self.assertLess(output.index("zz:last"), output.index("aa:first"))
+        alternate.info.assert_awaited_once_with()
+
+        loader = Mock(spec=Loader)
+        loader.all.return_value = {}
+        reactor = Reactor(Mock(), loader, Mock(), Mock(), Mock(), Mock())
+        self.assertIn("Available Commands", await _render_listing(reactor))
+        loader.all.assert_awaited_once_with()
+
     async def testCacheMissPreservesDiscoveryOrderAndWritesMetadata(self) -> None:
         """
         Verify discovery order and cache persistence after a miss.
@@ -323,6 +426,9 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                 side_effect=fluent_commands,
             ),
         ):
+            reactor = Reactor(Mock(), loader, Mock(), Mock(), Mock(), Mock())
+            self.assertIn("fluent", await _render_listing(reactor))
+            self.assertEqual(loader._Loader__commands, {})
             command = await loader.get(StartupCommand.signature)
             await loader.get(StartupCommand.signature)
 

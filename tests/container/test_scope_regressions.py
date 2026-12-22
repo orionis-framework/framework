@@ -39,6 +39,7 @@ class TestScopeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for replacement in (False, True):
             with self.subTest(replacement=replacement):
@@ -69,6 +70,7 @@ class TestScopeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         hints = get_type_hints(ScopeManager.__aexit__)
         self.assertIn("exc_tb", hints)
@@ -79,6 +81,7 @@ class TestScopeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for operation in ("replace", "clear", "exit"):
             with self.subTest(operation=operation):
@@ -113,6 +116,7 @@ class TestScopeRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for store_task in (False, True):
             with self.subTest(store_task=store_task):

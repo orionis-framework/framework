@@ -31,6 +31,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Prepare the fixture for each test.
         """
         self.app = FakeApp()
         self.app.instance(State, State())
@@ -53,6 +54,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self.driver.push(envelope(self.serializer, FailJob(1), tries=2))
         self.assertEqual(await self.worker.run(max_jobs=2), 2)
@@ -72,6 +74,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``RuntimeError``.
         """
         entered = 0
         barrier = asyncio.Event()
@@ -85,9 +88,16 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
             *_args : object
                 Unused positional arguments.
 
+            Returns
+            -------
+            Never
+                Each reservation raises its assigned error after the shared barrier
+                opens.
+
             Raises
             ------
             BaseException
+                When the queue driver reaches the selected failed reservation.
             """
             nonlocal entered
             index = entered
@@ -118,6 +128,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self.driver.push(envelope(self.serializer, FailJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
@@ -136,6 +147,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         await self.driver.push(envelope(self.serializer, RecordJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
@@ -154,6 +166,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``asyncio.CancelledError``.
         """
         await self.driver.push(envelope(self.serializer, GateJob(1)))
         reserved = await self.driver.reserve(("default",), 90)
@@ -173,6 +186,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.runtime._owners.clear()
         await self.driver.push(envelope(self.serializer, FailJob(1)))
@@ -207,6 +221,7 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
             Returns
             -------
             object
+                The original failure plan if observation proceeds without cancellation.
             """
             handling = await original_hook(exception, context)
             entered.set()
@@ -246,12 +261,16 @@ class TestQueueFailureObservation(IsolatedFailureTestCase):
             Parameters
             ----------
             driver : object
+                Driver that owns the reserved job.
             reservation : object
+                Reservation to return to the queue.
             delay : object
+                Seconds before the released job becomes available.
 
             Returns
             -------
             object
+                The driver's release result after the synchronization gate opens.
             """
             entered.set()
             await finish.wait()

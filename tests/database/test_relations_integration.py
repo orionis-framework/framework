@@ -30,10 +30,12 @@ class _StubApp:
         Parameters
         ----------
         key : str
+            Database setting requested by the connection manager.
 
         Returns
         -------
         dict
+            An in-memory SQLite configuration without a table prefix.
         """
         if key != "database":
             raise KeyError(key)
@@ -55,12 +57,16 @@ def _pivot_table(name: str, first: str, second: str) -> TableDefinition:
     Parameters
     ----------
     name : str
+        Name of the pivot table.
     first : str
+        First integer key column.
     second : str
+        Second integer key column.
 
     Returns
     -------
     TableDefinition
+        A pivot table with the two requested integer columns.
     """
     columns = {first: Integer(), second: Integer()}
     for key, column in columns.items():
@@ -81,6 +87,7 @@ class Team(Model):
         Returns
         -------
         HasManyRelation[Player]
+            The one-to-many relation from this team to its players.
         """
         return self.hasMany(Player)
 
@@ -90,6 +97,7 @@ class Team(Model):
         Returns
         -------
         BelongsToManyRelation[Member]
+            The many-to-many relation linking this team to its members.
         """
         return self.belongsToMany(Member)
 
@@ -110,6 +118,7 @@ class Player(Model):
         Returns
         -------
         BelongsToRelation[Team]
+            The relation from this player to its owning team.
         """
         return self.belongsTo(Team)
 
@@ -127,6 +136,7 @@ class Member(Model):
         Returns
         -------
         BelongsToManyRelation[Team]
+            The many-to-many relation linking this member to their teams.
         """
         return self.belongsToMany(Team)
 

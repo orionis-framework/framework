@@ -870,7 +870,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">PageRuntime</span>: <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L91" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.inertia.runtime.PageRuntime">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">PageRuntime</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L91" class="sourceLink">(source)</a></code></p><p><a href="classIndex.html#orionis.inertia.runtime.PageRuntime">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -992,7 +992,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_complete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">visit: <code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit">Visit</a></code>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">outcome: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L198">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L206">
 
       (source)
     </a>
@@ -1019,7 +1019,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_failure</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">visit: <code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit">Visit</a></code>, </span><span class="rst-sig-param">error: <code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L182">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L182">
 
       (source)
     </a>
@@ -1031,7 +1031,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Build the response after rolling back a failed visit.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">A page error or a normalized response from the exception handler.</td></tr></table></div>
+    <div><p>Build the response after rolling back a failed visit.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">error:</span><code><a href="https://docs.python.org/3/builtins/exceptions.html#Exception" class="intersphinx-link">Exception</a></code></td><td class="fieldArgDesc">Exception raised during the failed page visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">A page error or a normalized response from the exception handler.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -1046,7 +1046,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_run</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">kernel: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">resolved: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code>, </span><span class="rst-sig-param">visit: <code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit">Visit</a></code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L232">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L240">
 
       (source)
     </a>
@@ -1073,7 +1073,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_terminal</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">kernel: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">resolved: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code>, </span><span class="rst-sig-param">visit: <code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit">Visit</a></code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L270">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L278">
 
       (source)
     </a>
@@ -1100,7 +1100,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">dispatch</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">kernel: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">resolved: <code><a href="orionis.http.routes.entities.resolved_route.ResolvedRoute.html" class="internal-link" title="orionis.http.routes.entities.resolved_route.ResolvedRoute">ResolvedRoute</a></code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L122">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L122">
 
       (source)
     </a>
@@ -1126,7 +1126,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">app</span>: <code>IApplication</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L95">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L95">
 
       (source)
     </a>
@@ -1153,7 +1153,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">assets</span>: <code><a href="orionis.inertia.assets.Assets.html" class="internal-link" title="orionis.inertia.assets.Assets">Assets</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L101">
 
       (source)
     </a>
@@ -1180,7 +1180,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">catch</span>: <code>ICatch</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L109">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L109">
 
       (source)
     </a>
@@ -1207,7 +1207,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">config</span>: <code><a href="orionis.inertia.config.PageConfig.html" class="internal-link" title="orionis.inertia.config.PageConfig">PageConfig</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L99">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L99">
 
       (source)
     </a>
@@ -1234,7 +1234,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">handler</span>: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L113">
 
       (source)
     </a>
@@ -1261,7 +1261,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">pipeline</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L111">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L111">
 
       (source)
     </a>
@@ -1288,7 +1288,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">renderer</span>: <code><a href="orionis.inertia.ssr.Renderer.html" class="internal-link" title="orionis.inertia.ssr.Renderer">Renderer</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L117">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L117">
 
       (source)
     </a>
@@ -1315,7 +1315,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">routes</span>: <code><a href="orionis.http.routes.route_resolver.RouteResolver.html" class="internal-link" title="orionis.http.routes.route_resolver.RouteResolver">RouteResolver</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L97">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L97">
 
       (source)
     </a>
@@ -1342,7 +1342,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">schemas</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L107">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L107">
 
       (source)
     </a>
@@ -1369,7 +1369,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">sessions</span>: <code><a href="orionis.session.guarded.GuardedSessions.html" class="internal-link" title="orionis.session.guarded.GuardedSessions">GuardedSessions</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L103">
 
       (source)
     </a>
@@ -1396,7 +1396,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">shared</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L115">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L115">
 
       (source)
     </a>
@@ -1423,7 +1423,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">stacks</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L105">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L105">
 
       (source)
     </a>
@@ -1450,7 +1450,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">tools</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/inertia/runtime.py#L119">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/runtime.py#L119">
 
       (source)
     </a>
@@ -1476,7 +1476,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

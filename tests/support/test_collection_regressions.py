@@ -31,6 +31,7 @@ def _delegate(name: str) -> Callable[..., object]:
     Returns
     -------
     Callable[..., object]
+        A method forwarding the named operation to the wrapped collection.
     """
 
     def delegated(
@@ -42,8 +43,6 @@ def _delegate(name: str) -> Callable[..., object]:
 
         Parameters
         ----------
-        self : _WrappedCollection
-            Instance passed to the replacement method.
         *args : object
             Additional positional arguments accepted by the fixture.
         **kwargs : object
@@ -52,6 +51,7 @@ def _delegate(name: str) -> Callable[..., object]:
         Returns
         -------
         object
+            The wrapped collection's result for the selected operation.
         """
         return getattr(self.wrapped, name)(*args, **kwargs)
 
@@ -74,6 +74,7 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for items, key in (([], 0), ([1], 5), ({"present": 1}, "absent")):
             with self.subTest(items=items, key=key):
@@ -88,6 +89,7 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         collection = Collection([1, 2, 3])
         result = collection.random(0)
@@ -100,6 +102,7 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         result = Collection([b"one", b"two"]).mapInto(str, encoding="ascii")
         self.assertEqual(result.all(), ["one", "two"])
@@ -110,6 +113,7 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         other = _AlternativeCollection()
         other.wrapped = Collection([2, 3])
@@ -138,6 +142,7 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         for method in ("min", "max", "sum", "avg"):
             with self.subTest(method=method, key="missing"):
@@ -154,5 +159,6 @@ class TestCollectionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         self.assertEqual(Collection().groupBy("kind").all(), {})

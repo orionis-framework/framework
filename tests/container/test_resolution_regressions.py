@@ -20,6 +20,7 @@ class TestResolutionRegressions(TestCase):
         Returns
         -------
         None
+            Prepare ``container`` for the test.
         """
         super().setUp()
         token = ScopedContext.setCurrentScope(None)
@@ -36,6 +37,7 @@ class TestResolutionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
         global_service = _Service()
         scoped_service = _Service()
@@ -72,6 +74,7 @@ class TestResolutionRegressions(TestCase):
         Returns
         -------
         None
+            Fail unless the operation raises ``TypeError``.
         """
 
         def capture(value: int = 3, /, **extras: object) -> tuple[int, dict]:
@@ -130,6 +133,7 @@ class TestResolutionRegressions(TestCase):
                 Returns
                 -------
                 None
+                    Initialize ``value`` and ``extras`` on the instance.
                 """
                 self.value = value
                 self.extras = extras
@@ -144,6 +148,7 @@ class TestResolutionRegressions(TestCase):
         Returns
         -------
         None
+            No return value.
         """
 
         def positional(value: int) -> int:

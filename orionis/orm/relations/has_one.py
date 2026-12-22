@@ -1,6 +1,6 @@
 # ruff: noqa: TC001, TC003
 # Keep model and collection annotations available to runtime introspection.
-"""One-to-one relationship: the related table owns the foreign key."""
+"""Link one model to one row using the related table's foreign key."""
 
 from collections.abc import Sequence
 import orionis.orm as _orm
@@ -12,7 +12,7 @@ class HasOneRelation[TRelated: _orm.Model](
     HasOneOrManyRelation[TRelated, TRelated | None],
 ):
     """
-    One-to-one relationship: the related table owns the foreign key.
+    Link one model to one row using the related table's foreign key.
 
     Mirrors Eloquent's ``HasOne``: the parent is the "one" side (for
     instance ``User`` owning a single ``Profile``), while the foreign

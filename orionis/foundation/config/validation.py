@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from enum import Enum
     from orionis.foundation.config.queue.enums.drivers import Drivers
 
+_INERTIA_ROOT_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
+"""Allowed characters and length of the application mount ID."""
 _NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 """Compiled pattern used to recognize name pattern."""
 _TABLE_PATTERN = re.compile(r"[A-Za-z_]\w*", re.ASCII)
@@ -371,6 +373,31 @@ def validate_driver(value: object, expected: Drivers) -> None:
     if value != expected:
         error_msg = f"'driver' must be '{expected}' for this queue connection."
         raise ValueError(error_msg)
+
+
+def validate_inertia_root(root_id: str) -> None:
+    """
+    Require an unambiguous identifier shared with the frontend adapter.
+
+    Parameters
+    ----------
+    root_id : str
+        DOM identifier configured for both the renderer and browser.
+
+    Returns
+    -------
+    None
+        A valid identifier passes unchanged and requires no normalization.
+
+    Raises
+    ------
+    ValueError
+        If the identifier exceeds 64 characters or has an invalid format.
+    """
+    validate_string(root_id, "inertia.root_id")
+    if not _INERTIA_ROOT_ID.fullmatch(root_id):
+        msg = "Invalid Inertia root identifier."
+        raise ValueError(msg)
 
 
 def validate_http_origin(origin: str) -> None:

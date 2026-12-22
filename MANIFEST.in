@@ -1,6 +1,7 @@
 include README.md
 include LICENCE
 include orionis/py.typed
+include orionis/metadata/icon.svg
 
 recursive-include orionis *.py *.pyi *.html *.stub
 include orionis/guidelines/*.md

@@ -66,7 +66,7 @@ class _Declaration(msgspec.Struct, forbid_unknown_fields=True):
             if label is not None:
                 _text(label)
         for key in self.responses:
-            if key != "default" and not re.fullmatch(r"[1-5][0-9]{2}", key):
+            if key != "default" and not re.fullmatch(r"[1-5]\d{2}", key, re.ASCII):
                 message = "Expected an HTTP response status or default."
                 raise ValueError(message)
         for alternative in self.security or ():

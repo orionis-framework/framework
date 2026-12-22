@@ -120,6 +120,10 @@ class DefaultResponses(IDefaultResponses):
     """Font content type identifier: ``font/ttf``."""
     _WEB_FONT_CONTENT_TYPE: str = "font/woff2"
     """Web font content type identifier: ``font/woff2``."""
+    _CSS_CONTENT_TYPE: str = "text/css; charset=utf-8"
+    """Media type for bundled stylesheets."""
+    _JS_CONTENT_TYPE: str = "text/javascript; charset=utf-8"
+    """Media type for bundled scripts."""
     _GENERAL_CACHE_CONTROL: str = "no-cache, no-store, must-revalidate"
     """General cache control identifier: ``no-cache, no-store, must-revalidate``."""
     _NO_CACHE_HEADERS: ClassVar[dict[str, str]] = {
@@ -142,12 +146,12 @@ class DefaultResponses(IDefaultResponses):
             "x-content-type-options": "nosniff",
         }
         for name, content_type in (
-            ("default.css", "text/css; charset=utf-8"),
-            ("default.js", "text/javascript; charset=utf-8"),
-            ("openapi.css", "text/css; charset=utf-8"),
-            ("openapi.js", "text/javascript; charset=utf-8"),
-            ("swagger-ui/swagger-ui.css", "text/css; charset=utf-8"),
-            ("swagger-ui/swagger-ui-bundle.js", "text/javascript; charset=utf-8"),
+            ("default.css", _CSS_CONTENT_TYPE),
+            ("default.js", _JS_CONTENT_TYPE),
+            ("openapi.css", _CSS_CONTENT_TYPE),
+            ("openapi.js", _JS_CONTENT_TYPE),
+            ("swagger-ui/swagger-ui.css", _CSS_CONTENT_TYPE),
+            ("swagger-ui/swagger-ui-bundle.js", _JS_CONTENT_TYPE),
             (_FAVICON_NAME, "image/x-icon"),
             ("fonts/orbitron.ttf", _FONT_CONTENT_TYPE),
             ("fonts/share-tech-mono.ttf", _FONT_CONTENT_TYPE),

@@ -53,6 +53,7 @@ Desde la raíz del proyecto, lee `bootstrap/app.py` antes de cambiar sus registr
 | Registro de arranque | Uso en el punto de entrada |
 | --- | --- |
 | `withRouting(web=…, api=…)` | Archivos de rutas para endpoints HTTP. |
+| `withRouting(inertia=…)` | Archivos exclusivos para [páginas y acciones de formularios de Inertia](../../../inertia/docs/es/README.md). |
 | `withRouting(websocket=…)` | Archivos de rutas WebSocket y Hub. |
 | `withRouting(console=…)` | Archivos de rutas de consola. |
 | `withRouting(ai=…)` | Declaraciones MCP que carga su proveedor de arranque inmediato. |

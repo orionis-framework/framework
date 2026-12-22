@@ -166,13 +166,20 @@ class Security:
             Guard name or no initial identity layer.
         """
         if route.public:
-            return None
-        if route.kind == "api":
-            return route.auth_guard or self._settings.api
-        return "session"
+            guard = None
+        elif route.kind == "api":
+            guard = route.auth_guard or self._settings.api
+        else:
+            guard = "session"
+        if self._settings.api not in ("token", "jwt") or (
+            (guard == "jwt" or self._settings.api == "jwt") and not self._settings.jwt
+        ):
+            self._diagnostics.add(route, "OAS006", "Invalid or disabled API guard.")
+        return guard
 
     def _resolverGuard(
         self, layer: type, route: CompiledRoute, current: str | None,
+        *, jwt_route: bool,
     ) -> str | None:
         """Read a guard declaration without invoking application descriptors.
 
@@ -184,8 +191,12 @@ class Security:
         guard = getattr_static(layer, "guard", None)
         if guard is not None and not isinstance(guard, str):
             self._diagnostics.add(route, "OAS006", "Cannot inspect a dynamic guard.")
-            return None
-        return guard or current or self._settings.default
+            guard = None
+        else:
+            guard = guard or current or self._settings.default
+        if (guard == "jwt") != jwt_route:
+            self._diagnostics.add(route, "OAS006", "Conflicting JWT resolver.")
+        return guard
 
     def _native(self, route: CompiledRoute) -> tuple[set[str], bool, bool]:
         """Follow identity changes in effective middleware order.
@@ -197,17 +208,11 @@ class Security:
         """
         guard = self._initialGuard(route)
         jwt_route = guard == "jwt"
-        if self._settings.api not in ("token", "jwt") or (
-            (jwt_route or self._settings.api == "jwt") and not self._settings.jwt
-        ):
-            self._diagnostics.add(route, "OAS006", "Invalid or disabled API guard.")
         custom = guest = False
         required = set()
         for layer in route.compiled_middlewares:
             if issubclass(layer, ResolveIdentityMiddleware):
-                guard = self._resolverGuard(layer, route, guard)
-                if (guard == "jwt") != jwt_route:
-                    self._diagnostics.add(route, "OAS006", "Conflicting JWT resolver.")
+                guard = self._resolverGuard(layer, route, guard, jwt_route=jwt_route)
                 if (
                     issubclass(layer, AuthenticateMiddleware)
                     and getattr_static(layer, "handle") is AuthenticateMiddleware.handle
@@ -264,6 +269,30 @@ class Security:
         else:
             self._diagnostics.add(route, "OAS006", "Unknown or disabled scheme.")
 
+    def _registerAlternative(
+        self, route: CompiledRoute, alternative: dict, required: set[str],
+        *, guest: bool,
+    ) -> None:
+        """Validate one security alternative against the native middleware.
+
+        Returns
+        -------
+        None
+            Record conflicts and register the referenced schemes.
+        """
+        if not required.issubset(alternative) or (guest and alternative):
+            self._diagnostics.add(route, "OAS006", "Access contradicts middleware.")
+        if "jwt" in alternative and "token" in alternative:
+            self._diagnostics.add(
+                route, "OAS006", "Bearer schemes share one Authorization header.",
+            )
+        for name, scopes in alternative.items():
+            if scopes:
+                self._diagnostics.add(
+                    route, "OAS006", "Native schemes have no scopes.",
+                )
+            self._define(route, name)
+
     def requirements(
         self,
         route: CompiledRoute,
@@ -289,18 +318,7 @@ class Security:
                 return None, {}
             explicit = [{name: [] for name in sorted(required)}]
         for alternative in explicit or [{}]:
-            if not required.issubset(alternative) or (guest and alternative):
-                self._diagnostics.add(route, "OAS006", "Access contradicts middleware.")
-            if "jwt" in alternative and "token" in alternative:
-                self._diagnostics.add(
-                    route, "OAS006", "Bearer schemes share one Authorization header.",
-                )
-            for name, scopes in alternative.items():
-                if scopes:
-                    self._diagnostics.add(
-                        route, "OAS006", "Native schemes have no scopes.",
-                    )
-                self._define(route, name)
+            self._registerAlternative(route, alternative, required, guest=guest)
         errors = {}
         if not custom and required.intersection(("token", "jwt")):
             errors = _bearer_errors(route)

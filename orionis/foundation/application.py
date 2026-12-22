@@ -1,4 +1,4 @@
-# ruff: noqa: ANN401, BLE001, PLC0415, PLR0913, SLF001, TC001, TC003
+# ruff: noqa: ANN401, BLE001, PLC0415, PLR0913, SLF001, TC003
 # Keep runtime reflection annotations and intentionally deferred imports.
 # Keep established public and external protocol names and signatures.
 # Preserve error ownership, cleanup, and non-recursive failure reporting.
@@ -147,9 +147,15 @@ def _has_core_config(sections: object) -> bool:
     Returns
     -------
     bool
-        True when the application owns the identity used by OpenAPI.
+        True when the snapshot includes current Inertia settings and API metadata.
     """
     if not isinstance(sections, dict) or not CORE_CONFIG_SECTIONS.issubset(sections):
+        return False
+    # Older snapshots could store only a few custom page or plugin settings.
+    inertia = sections["inertia"]
+    if not isinstance(inertia, dict):
+        return False
+    if options.InertiaOptions.__annotations__.keys() - inertia.keys():
         return False
     app = sections["app"]
     openapi = sections["openapi"]
@@ -2764,21 +2770,10 @@ class Application(Container, IApplication):
             "docs": _normalize_docs_path(docs),
         }
         if inertia is not None:
-            pages = self.__resolveAndValidateRoutingFiles(
-                inertia, {_ROUTER_FACADE_MODULE}, context="inertia",
+            self.__bootstrap["routing"]["inertia"] = self.__resolveInertiaRoutes(
+                inertia, api_routers, web_routers, console_routers, ai_routers,
+                websocket_routers,
             )
-            others = [
-                *api_routers, *web_routers, *console_routers, *ai_routers,
-                *websocket_routers,
-            ]
-            if not pages or len(set(pages)) != len(pages) or set(pages) & set(others):
-                message = "Inertia requires distinct, dedicated route files."
-                raise ValueError(message)
-            for page in pages:
-                if not page.is_relative_to(self.__basePath) or not page.is_file():
-                    message = "Inertia route files must be inside the application."
-                    raise ValueError(message)
-            self.__bootstrap["routing"]["inertia"] = pages
             self.__bootstrap["page_routes"] = self.__page_routes
         else:
             self.__bootstrap.pop("page_routes", None)
@@ -2786,6 +2781,40 @@ class Application(Container, IApplication):
 
         # Return self for method chaining
         return self
+
+    def __resolveInertiaRoutes(
+        self: Self,
+        paths: str | list[str],
+        *other_routes: list[Path],
+    ) -> list[Path]:
+        """Resolve page files and verify that no other route group uses them.
+
+        Returns
+        -------
+        list[pathlib.Path]
+            Dedicated Inertia files in registration order.
+
+        Raises
+        ------
+        ValueError
+            If the page files are empty, shared, repeated or outside the project.
+        """
+        pages = self.__resolveAndValidateRoutingFiles(
+            paths, {_ROUTER_FACADE_MODULE}, context="inertia",
+        )
+        unique = set(pages)
+        if (
+            not pages
+            or len(unique) != len(pages)
+            or any(not unique.isdisjoint(group) for group in other_routes)
+        ):
+            message = "Inertia requires distinct, dedicated route files."
+            raise ValueError(message)
+        for page in pages:
+            if not page.is_relative_to(self.__basePath) or not page.is_file():
+                message = "Inertia route files must be inside the application."
+                raise ValueError(message)
+        return pages
 
     def __resolveAndValidateRoutingFiles(
         self: Self,
@@ -4269,7 +4298,8 @@ class Application(Container, IApplication):
         Parameters
         ----------
         key : str | None, optional
-            Routing type: ``api``, ``web``, ``console``, ``ai``, or ``websocket``.
+            Route group such as ``api``, ``web``, ``inertia``, ``console``, ``ai``
+            or ``websocket``.
             Use ``None`` to return the complete routing dictionary.
 
         Returns

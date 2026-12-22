@@ -13,6 +13,7 @@ import msgspec
 
 from orionis.http.client.exceptions import HttpClientException, HttpRequestException
 from orionis.http.client.urls import origin as canonical_origin
+from orionis.http.layer.shared.proxies import RFC1918_NETWORKS
 from orionis.inertia.document import RenderedPage, validate_root
 
 if TYPE_CHECKING:
@@ -20,15 +21,7 @@ if TYPE_CHECKING:
 
 _LOG = logging.getLogger(__name__)
 """Logger for bounded renderer failure categories."""
-_PRIVATE = tuple(
-    ip_network(block)
-    for block in (
-        "10.0.0.0/8",
-        "172.16.0.0/12",
-        "192.168.0.0/16",
-        "fc00::/7",
-    )
-)
+_PRIVATE = (*RFC1918_NETWORKS, ip_network("fc00::/7"))
 """Private networks eligible for a configured HTTPS renderer."""
 _MAX_HTML_BYTES = 2 * 1024 * 1024
 """Maximum renderer response size in bytes, including JSON framing."""

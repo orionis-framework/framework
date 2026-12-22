@@ -99,7 +99,7 @@ class MakeFacade(MakeStubCommand):
                 replacements=replacements,
             )
         except (OSError, TypeError, ValueError):
-            (app.basePath / implementation).unlink()
+            app.basePath.joinpath(implementation).unlink()
             raise
         return (
             ("Facade", implementation),

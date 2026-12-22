@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from zlib import crc32
 from filelock import BaseFileLock, FileLock
-from orionis.session.contracts.store import ISessionStore
+from orionis.session.contracts.store import _GuardedStore
 from orionis.session.entities.record import SessionRecord
 from orionis.session.exceptions import SessionStorageException
 from orionis.support.concurrency import complete_on_cancel
@@ -70,7 +70,7 @@ _VALID_TEMP = re.compile(r"[A-Za-z0-9_-]{1,255}\.json\.[0-9a-f]{16}\.tmp\Z")
 """Recognize staging files created by the session writer."""
 
 
-class FileSessionStore(ISessionStore):
+class FileSessionStore(_GuardedStore):
     """
     Session store that persists each session as a JSON file on disk.
 

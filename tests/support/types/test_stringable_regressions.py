@@ -47,6 +47,43 @@ class TestStringableRegressions(TestCase):
             with self.subTest(pattern=pattern, limit=limit), self.assertRaises(error):
                 value.split(pattern, limit)
 
+    def testReplaceMatchesNativeCountSemantics(self) -> None:
+        """Honor positional and keyword counts for literal and empty searches.
+
+        Returns
+        -------
+        None
+            Keep the fluent result type for all native replacement limits.
+        """
+        text = "aaaa"
+        value = Stringable(text)
+        for search in ("aa", ""):
+            for count in (-2, -1, 0, 1, 5):
+                with self.subTest(search=search, count=count):
+                    expected = text.replace(search, "x", count)
+                    result = value.replace(search, "x", count)
+                    self.assertIsInstance(result, Stringable)
+                    self.assertEqual(result, expected)
+                    self.assertEqual(value.replace(search, "x", count=count), expected)
+
+    def testReplaceLimitsEachPairAndKeepsReplacementsLiteral(self) -> None:
+        """Apply the limit per pair even when matching ignores case.
+
+        Returns
+        -------
+        None
+            Preserve literal backslashes and reject nonintegral counts.
+        """
+        value = Stringable("AaBb")
+        for count, expected in ((0, "AaBb"), (1, r"\1a!b"), (-2, r"\1\1!!")):
+            with self.subTest(count=count):
+                result = value.replace(
+                    ["a", "b"], [r"\1", "!"], count, case_sensitive=False,
+                )
+                self.assertEqual(result, expected)
+        with self.assertRaises(TypeError):
+            value.replace("a", "x", 0.5, case_sensitive=False)
+
     def testLiteralReplacementsPreserveBackslashes(self) -> None:
         """Treat literal replacements and separators as data.
 

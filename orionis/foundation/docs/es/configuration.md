@@ -17,6 +17,7 @@ Consulta el [registro de configuración integrada](../../core_config.py) para ve
 | Secciones | Responsabilidad |
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identidad, entorno, claves, mecanismos de autenticación, sesiones y hash de contraseñas. |
+| `inertia` | Entrada de Vite, manifiesto, historial, SSR y servicios opcionales de páginas. |
 | `openapi` | Versión del contrato y datos públicos de la API. Consulta [`withConfigOpenAPI()`](../../../http/docs/es/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Política HTTP de entrada, clientes salientes, opciones de protocolo y límites de tiempo real. |
 | `database`, `cache`, `queue`, `scheduler` | Persistencia, almacenes de caché, workers y estado programado. |
@@ -72,4 +73,4 @@ assert app.config("payments.receipt_limit") == 100
 
 ## Inertia v3
 
-Declara un archivo de páginas independiente con `app.withRouting(inertia="routes/pages.py")`. Conserva los registros existentes en esa llamada. Define opciones con `app.withConfigInertia(...)` antes de `create()`. Consulta [acciones y sesiones de navegador](../../../inertia/docs/es/README.md).
+Registra las páginas con `app.withRouting(inertia="routes/pages.py")`. Define las opciones en `config/inertia.py` o mediante `app.withConfigInertia(...)` antes de `create()`. Los campos del archivo tienen prioridad. Lee la configuración con `app.config("inertia")`. Consulta la [guía de páginas](../../../inertia/docs/es/README.md).

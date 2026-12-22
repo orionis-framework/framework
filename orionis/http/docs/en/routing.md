@@ -2,7 +2,7 @@
 
 The [HTTP reference](openapi.md) is disabled by default. Enable it with `docs="/docs"` or a custom static path in `withRouting()`. Use `.document()` to complete an operation's contract or set its visibility. Contract visibility is independent of `.public()`.
 
-Declare routes in the files registered by `Application.withRouting(web=..., api=..., websocket=...)`. Each argument accepts one path or a list of paths relative to the application root. The router provider binds the application router and pins the `Route` facade at boot. The route loader imports web files first, then API files, then the files configured for WebSockets. The selected file category establishes the middleware profile. A WebSocket file uses the web profile for its connection routes.
+Declare routes in the files registered by `Application.withRouting(web=..., api=..., inertia=..., websocket=...)`. Each argument accepts one path or a list of paths relative to the application root. The router provider binds the application router and pins the `Route` facade at boot. When compiling routes, the loader imports web files first, followed by API files, optional Inertia files and finally WebSocket files. Inertia actions use the web middleware profile, as do connection routes from WebSocket files.
 
 ## A small API
 
@@ -80,4 +80,4 @@ Implementation is in the [router provider](../../routes/provider.py), [route loa
 
 ## Inertia v3
 
-Declare a separate page file with `app.withRouting(inertia="routes/pages.py")`. Keep existing registrations in that call. Set options with `app.withConfigInertia(...)` before `create()`. See [page actions and browser sessions](../../../inertia/docs/en/README.md).
+Declare a separate page file with `app.withRouting(inertia="routes/pages.py")`. Keep existing registrations in that call. Each page file must be inside the application, appear only once and register at least one route. Configure pages in `config/inertia.py` or supply defaults with `app.withConfigInertia(...)` before `create()`. Fields in the file take precedence. See [page actions and browser sessions](../../../inertia/docs/en/README.md).

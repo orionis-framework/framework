@@ -19,7 +19,7 @@ from orionis.orm.query.expressions import (
 )
 from orionis.orm.schema.table import TableDefinition
 from orionis.orm.schema.types import BigInteger, String, Text
-from orionis.session.contracts.store import ISessionStore
+from orionis.session.contracts.store import _GuardedStore
 from orionis.session.entities.record import SessionRecord
 from orionis.database.contracts.connection import IConnection
 
@@ -73,7 +73,7 @@ def _build_sessions_table(table: str) -> TableDefinition:
     )
 
 
-class DatabaseSessionStore(ISessionStore):
+class DatabaseSessionStore(_GuardedStore):
     """
     Session store that persists each session as a row in a database table.
 

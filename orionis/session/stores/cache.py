@@ -8,7 +8,7 @@ from math import ceil
 from typing import Any
 from orionis.cache.contracts.cache_manager import ICacheManager
 from orionis.cache.contracts.repository import ICacheRepository
-from orionis.session.contracts.store import ISessionStore
+from orionis.session.contracts.store import _GuardedStore
 from orionis.session.entities.record import SessionRecord
 
 # Namespace prefix keeping session entries away from unrelated cache keys.
@@ -16,7 +16,7 @@ _KEY_PREFIX: str = "session:"
 """Namespace prefix keeping session entries away from unrelated cache keys."""
 
 
-class CacheSessionStore(ISessionStore):
+class CacheSessionStore(_GuardedStore):
     """
     Session store backed by the framework's cache system.
 

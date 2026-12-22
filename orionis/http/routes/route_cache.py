@@ -160,6 +160,30 @@ class RouteCache(IRouteCache):
         }
 
     @staticmethod
+    def __pageArguments(route_data: dict) -> dict:
+        """Restore the extra constructor argument that identifies a page route.
+
+        Returns
+        -------
+        dict
+            An empty mapping for ordinary routes. Pages always include
+            ``page_form``, even when the action has no form.
+
+        Raises
+        ------
+        ValueError
+            If the page marker and the presence of form metadata disagree.
+        """
+        page = route_data.get("page", False)
+        if type(page) is not bool or ("page_form" in route_data) != page:
+            message = "Inconsistent page marker in route cache."
+            raise ValueError(message)
+        if not page:
+            return {}
+        form = route_data["page_form"]
+        return {"page_form": tuple(form) if form is not None else None}
+
+    @staticmethod
     def __deserializeCompiledRoute(
         route_data: dict,
         resolved_classes: dict[str, type],
@@ -222,17 +246,10 @@ class RouteCache(IRouteCache):
         ):
             error_msg = "Cached route path does not match its static/dynamic bucket"
             raise ValueError(error_msg)
-        page = route_data.get("page", False)
-        if type(page) is not bool or ("page_form" in route_data) != page:
-            message = "Inconsistent page marker in route cache."
-            raise ValueError(message)
-        constructor = CompiledPageRoute if page else CompiledRoute
-        form = route_data.get("page_form")
+        page_arguments = RouteCache.__pageArguments(route_data)
+        constructor = CompiledPageRoute if page_arguments else CompiledRoute
         return constructor(
-            **(
-                {"page_form": tuple(form) if form is not None else None}
-                if page else {}
-            ),
+            **page_arguments,
             path=route_data["path"],
             method=route_data["method"],
             protocol=protocol,

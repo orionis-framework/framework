@@ -104,6 +104,10 @@ class PageIntegrationTests(unittest.TestCase):
         """Verify the same journey on both sides of persistent route snapshots."""
         self._exercise(("cold", "warm", "off", "on"))
 
+    def testLocalDiagnosticsRequireTheOriginalSession(self) -> None:
+        """Check the DevTools list and detail routes over ASGI and RSGI."""
+        self._exercise(("devtools",))
+
     def testMixedRoutesDispatchOnlyPages(self) -> None:
         """Keep API and web requests out of page dispatch on both transports."""
         self._exercise(("dispatch-asgi", "dispatch-rsgi"))
@@ -116,6 +120,15 @@ class PageIntegrationTests(unittest.TestCase):
         """Run clean interpreters on one disposable project and cache."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
+            if "cold" in modes:
+                config = root / "config"
+                config.mkdir()
+                template = Path(__file__).resolve().parents[2] / "config" / "inertia.py"
+                (config / "inertia.py").write_bytes(template.read_bytes())
+                (root / ".env").write_text(
+                    'INERTIA_VERSION="b17"\nINERTIA_TRANSFER_TTL=180\n',
+                    encoding="utf8",
+                )
             (root / "pages.py").write_text(_PAGES, encoding="utf8")
             (root / "api.py").write_text(_API, encoding="utf8")
             (root / "web.py").write_text(_WEB, encoding="utf8")
@@ -141,6 +154,8 @@ class PageIntegrationTests(unittest.TestCase):
                         sys.executable,
                         "-I",
                         "-B",
+                        "-X",
+                        "utf8",
                         str(Path(__file__).with_name("_journey.py").resolve()),
                         mode,
                     ],

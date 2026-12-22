@@ -65,6 +65,19 @@ def _direct(model: object) -> bool:
     )
 
 
+def _refines_mapping(annotation: object, explicit: object) -> bool:
+    """Recognize a typed schema that refines a bare dictionary annotation.
+
+    Returns
+    -------
+    bool
+        Whether the explicit type can supply the missing mapping shape.
+    """
+    return annotation is dict and (
+        is_typeddict(explicit) or get_origin(explicit) is dict
+    )
+
+
 def _covers_input(model: type, candidate: type) -> bool:
     """Prove structural coverage without instantiating either input model.
 
@@ -132,6 +145,25 @@ class OperationBuilder:
     validation: bool = False
     """Whether the native validation component is needed."""
 
+    def _inputParameter(self, param: dict) -> dict:
+        """Describe a declared query, header or cookie parameter.
+
+        Returns
+        -------
+        dict
+            Parameter with form serialization for repeated query values.
+        """
+        model = param["schema"]
+        value = {
+            "name": param["name"],
+            "in": param["location"],
+            "required": param["required"],
+            "schema": self.schemas.root(model, self.item.route),
+        }
+        if param["location"] == "query" and get_origin(model) is list:
+            value.update(style="form", explode=True)
+        return value
+
     def _parameters(self) -> list[dict]:
         """Merge path descriptions and explicit query, header or cookie parameters.
 
@@ -150,25 +182,21 @@ class OperationBuilder:
             }
             for name, kind in self.item.converters.items()
         }
-        seen = set()
+        seen = {
+            ("header", "authorization"),
+            ("header", "content-type"),
+            ("header", "accept"),
+        }
         for param in self.docs.get("parameters", ()):
             location, name = param["location"], param["name"]
             key = (location, name.lower() if location == "header" else name)
-            if key in seen or (
-                location == "header"
-                and key[1]
-                in {
-                    "authorization",
-                    "content-type",
-                    "accept",
-                }
-            ):
+            if key in seen:
                 self.diagnostics.add(route, "OAS002", "Repeated or reserved parameter.")
                 continue
             seen.add(key)
-            model = param["schema"]
             if location == "path":
                 kind = self.item.converters.get(name)
+                model = param["schema"]
                 if kind is None or model is not PARAM_TYPES[kind]["converter"]:
                     self.diagnostics.add(
                         route, "OAS002", "Path metadata conflicts with URL.",
@@ -176,14 +204,7 @@ class OperationBuilder:
                     continue
                 value = parameters[key]
             else:
-                value = {
-                    "name": name,
-                    "in": location,
-                    "required": param["required"],
-                    "schema": self.schemas.root(model, route),
-                }
-                if location == "query" and get_origin(model) is list:
-                    value.update(style="form", explode=True)
+                value = self._inputParameter(param)
                 parameters[key] = value
             if param.get("description"):
                 value["description"] = param["description"]
@@ -297,16 +318,15 @@ class OperationBuilder:
         """
         route = self.item.route
         explicit = (content or {}).get(_JSON, {}).get("schema")
+        annotation = self.action.returns
         media = response.setdefault("content", {}).setdefault(_JSON, {})
         if content is not None and set(content) != {_JSON}:
             self.diagnostics.add(route, "OAS004", "Direct results use JSON only.")
         if explicit is not None and explicit != model:
-            if self.action.returns is dict and (
-                is_typeddict(explicit) or get_origin(explicit) is dict
-            ):
+            if _refines_mapping(annotation, explicit):
                 return
             self.diagnostics.add(route, "OAS004", "Direct JSON has a different shape.")
-        media["schema"] = self.schemas.root(self.action.returns, route, output=True)
+        media["schema"] = self.schemas.root(annotation, route, output=True)
 
     def _success(self, responses: dict, model: object, *, web_redirect: bool) -> None:
         """Reconcile explicit successes with kernel JSON wrapping.

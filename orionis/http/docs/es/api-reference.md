@@ -44,6 +44,7 @@ Usa la fachada `Route` en los archivos de rutas de la aplicación. Una acción d
 ```text
 action(controller: type, handler: str) -> Self
 name(name: str) -> Self
+pageForm(*, back: str, precognition: bool = False) -> Self
 document(*, summary=None, description=None, tags=(), deprecated=None,
          operation_id=None, visibility=None, parameters=(), body=None,
          responses=None, security=None) -> Self
@@ -51,6 +52,8 @@ public(*, enabled: bool = True) -> Self
 middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
+
+Usa `.pageForm(back="/reports")` en una acción de formulario de un [archivo de rutas de Inertia](../../../inertia/docs/es/README.md). La ruta de retorno debe apuntar a una página GET local de Inertia. Activa `precognition=True` para permitir solicitudes de validación sin ejecutar la acción. Esta opción requiere exactamente un esquema de entrada tipado.
 
 Con `app.withRouting(..., docs="/docs")`, `GET /docs` abre Swagger UI y `GET /openapi.json` devuelve el contrato OpenAPI (3.2.1 por defecto o 3.1.0 según `config/openapi.py`). Si omites `docs` o usas `None`, las dos rutas quedan desactivadas. Consulta [documentación interactiva](openapi.md).
 

@@ -227,7 +227,11 @@ class BaseExceptionHandler(IBaseExceptionHandler):
         # Check whether the exact exception class is configured to be ignored.
         return type(exception) in self.dont_catch
 
-    async def __log(self, exception: BaseException) -> None:
+    async def __log(
+        self,
+        exception: BaseException,
+        log: ILogger | None = None,
+    ) -> Throwable:
         """
         Log an exception and its traceback as a single error record.
 
@@ -238,21 +242,43 @@ class BaseExceptionHandler(IBaseExceptionHandler):
         ----------
         exception : BaseException
             The exception instance that was caught.
+        log : ILogger, optional
+            Existing logger supplied by a legacy caller.
 
         Returns
         -------
-        None
-            No return value.
+        Throwable
+            The same structured exception that was logged.
         """
         # Convert the exception into a structured Throwable object
         throwable = self.toThrowable(exception)
-        log = await self.__application.make(ILogger)
+        if log is None:
+            log = await self.__application.make(ILogger)
         log.getLogger().error(
             "[%s] %s",
             throwable.classtype.__name__,
             throwable.message,
             exc_info=(type(exception), exception, throwable.traceback),
         )
+        return throwable
+
+    async def __presentCLI(
+        self,
+        exception: BaseException,
+        console: Console | None = None,
+    ) -> None:
+        """Print an exception on the supplied console or the application console.
+
+        Parameters
+        ----------
+        exception : BaseException
+            The failure selected for presentation.
+        console : Console, optional
+            Existing console supplied by a legacy caller.
+        """
+        if console is None:
+            console = await self.__application.make(Console)
+        console.exception(exception)
 
     async def __present(
         self,
@@ -279,8 +305,7 @@ class BaseExceptionHandler(IBaseExceptionHandler):
             Rendered HTTP response, or ``None`` for CLI output or an absent request.
         """
         if flow == "cli":
-            console = await self.__application.make(Console)
-            console.exception(exception)
+            await self.__presentCLI(exception)
             return None
         if flow != "http" or request is None:
             return None
@@ -373,14 +398,7 @@ class BaseExceptionHandler(IBaseExceptionHandler):
         if self.isExceptionIgnored(exception):
             return None
 
-        throwable = self.toThrowable(exception)
-        log.getLogger().error(
-            "[%s] %s",
-            throwable.classtype.__name__,
-            throwable.message,
-            exc_info=(type(exception), exception, throwable.traceback),
-        )
-        return throwable
+        return await self.__log(exception, log)
 
     async def handleCLI(
         self,
@@ -418,7 +436,7 @@ class BaseExceptionHandler(IBaseExceptionHandler):
         if self.isExceptionIgnored(exception):
             return
 
-        console.exception(exception)
+        await self.__presentCLI(exception, console)
 
     async def handleHTTP(
         self,

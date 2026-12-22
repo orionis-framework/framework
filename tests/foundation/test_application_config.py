@@ -490,7 +490,7 @@ class TestApplicationConfiguration(TestCase):
             first._Application__persistCompiledState()
             store = first._Application__compiled_state_store
             original = store.get()
-            for section in ("mail", "realtime"):
+            for section in ("inertia", "mail", "realtime"):
                 snapshot = store.get()
                 snapshot["config"].pop(section)
                 store.save(snapshot)
@@ -498,6 +498,13 @@ class TestApplicationConfiguration(TestCase):
                 app.compile(path=directory)
                 self.assertFalse(app._Application__is_compiled)
                 store.save(original)
+            snapshot = store.get()
+            snapshot["config"]["inertia"] = {"version": "legacy"}
+            store.save(snapshot)
+            app = make_application()
+            app.compile(path=directory)
+            self.assertFalse(app._Application__is_compiled)
+            store.save(original)
             snapshot = store.get()
             snapshot["config"]["app"].pop("version")
             store.save(snapshot)

@@ -103,8 +103,9 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
             (TimeoutError, False),
         ):
             prop = defer(Mock(side_effect=exception), rescue=rescue)
+            headers = _headers("field")
             with self.subTest(exception=exception), self.assertRaises(exception):
-                await resolve_props("Home", {"field": prop}, _headers("field"))
+                await resolve_props("Home", {"field": prop}, headers)
 
     async def testOnceAndDeferred(self) -> None:
         """Keep descriptors when already remembered and allow forced reloads."""
@@ -167,11 +168,13 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(ValueError):
                 wrap()
+        missing_id = merge([{"x": 3}], match_on="id")
         with self.assertRaises(ValueError):
-            await resolve_props("Home", {"a": merge([{"x": 3}], match_on="id")}, {})
+            await resolve_props("Home", {"a": missing_id}, {})
 
     async def testSelectorLimits(self) -> None:
         """Reject pathological requests before evaluating any data."""
         for selector in ("x" * 9000, "x," * 160, "a." * 19 + "x", "..", "__proto__"):
+            headers = _headers(selector)
             with self.subTest(only=selector), self.assertRaises(InvalidSelector):
-                await resolve_props("Home", {"x": 1}, _headers(selector))
+                await resolve_props("Home", {"x": 1}, headers)

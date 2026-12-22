@@ -45,6 +45,23 @@ def _has_sample(node: object, components: dict, visited: set[str]) -> bool:
     return any(_has_sample(part, components, visited) for part in node.values())
 
 
+def _sensitive_field(
+    key: str, value: object, *, example: bool, components: dict,
+) -> bool:
+    """Detect credentials in keys and sample values under protected names.
+
+    Returns
+    -------
+    bool
+        Whether the field itself exposes private information.
+    """
+    if _SECRET.search(key):
+        return True
+    if not _SENSITIVE.fullmatch(key):
+        return False
+    return (example and value is not None) or _has_sample(value, components, set())
+
+
 def sensitive(
     data: object, *, example: bool = False, components: dict | None = None,
     public_contact: dict | None = None,
@@ -58,37 +75,33 @@ def sensitive(
     """
     if isinstance(data, str):
         return bool(_SECRET.search(data))
-    if isinstance(data, dict):
-        if components is None:
-            components = data.get("components", {}).get("schemas", {})
-            public_contact = data.get("info", {}).get("contact")
-        if (
-            isinstance(data.get("name"), str)
-            and _SENSITIVE.fullmatch(data["name"])
-            and _has_sample(data.get("schema"), components, set())
-        ):
-            return True
-        for key, value in data.items():
-            # Only the validated root Info Object can opt into publishing an email.
-            if (
-                data is public_contact and key == "email"
-                and isinstance(value, str) and not _CREDENTIAL.search(value)
-            ):
-                continue
-            if _SECRET.search(key) or (
-                _SENSITIVE.fullmatch(key) and (
-                    (example and value is not None)
-                    or _has_sample(value, components, set())
-                )
-            ):
-                return True
-            if sensitive(
-                value, example=example or key == "examples", components=components,
-                public_contact=public_contact,
-            ):
-                return True
     if isinstance(data, (tuple, list)):
         return any(
             sensitive(item, example=example, components=components) for item in data
         )
+    if not isinstance(data, dict):
+        return False
+    if components is None:
+        components = data.get("components", {}).get("schemas", {})
+        public_contact = data.get("info", {}).get("contact")
+    if (
+        isinstance(data.get("name"), str)
+        and _SENSITIVE.fullmatch(data["name"])
+        and _has_sample(data.get("schema"), components, set())
+    ):
+        return True
+    for key, value in data.items():
+        # Only the validated root Info Object can opt into publishing an email.
+        if (
+            data is public_contact and key == "email"
+            and isinstance(value, str) and not _CREDENTIAL.search(value)
+        ):
+            continue
+        if _sensitive_field(
+            key, value, example=example, components=components,
+        ) or sensitive(
+            value, example=example or key == "examples", components=components,
+            public_contact=public_contact,
+        ):
+            return True
     return False

@@ -76,6 +76,18 @@ def _lease_duration(payload: bytes, default: float) -> float:
     return duration
 
 
+def _reservation_token(marker: str) -> str:
+    """Carry the unique claim on the lease independently of the job payload.
+
+    Returns
+    -------
+    str
+        A 32-character fencing token with a claim prefix and 124 random bits.
+    """
+    prefix = _UNIQUE_PREFIX if marker.startswith(_UNIQUE_PREFIX) else _PLAIN_PREFIX
+    return prefix + token_hex(16)[1:]
+
+
 def eligible_clauses(queue: str, now: float) -> list[WhereClause]:
     """
     Build predicates for an available or expired queue row.
@@ -253,11 +265,8 @@ class DatabaseQueueDriver(_DatabaseStorage, IQueueDriver):
                 attempts = row["attempts"] + 1
                 payload = bytes(row["payload"])
                 duration = _lease_duration(payload, retry_after)
-                # Preserve the 32-character fence and at least 124 random bits.
-                # Even a caller replacing ReservedJob.payload cannot skip cleanup.
                 marker = row["reservation_token"] or ""
-                held = marker.startswith(_UNIQUE_PREFIX)
-                token = (_UNIQUE_PREFIX if held else _PLAIN_PREFIX) + token_hex(16)[1:]
+                token = _reservation_token(marker)
                 now = current_time()
                 reserved_until = now + duration
                 # Acquire only if the observed row remains eligible and unchanged.

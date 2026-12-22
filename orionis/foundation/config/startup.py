@@ -10,6 +10,7 @@ from orionis.foundation.config.filesystems.entitites.filesystems import Filesyst
 from orionis.foundation.config.hashing.entities.hashing import Hashing
 from orionis.foundation.config.http.entitites.http import HTTP
 from orionis.foundation.config.http_client.entities.http_client import HttpClientConfig
+from orionis.foundation.config.inertia.entities.inertia import InertiaConfig
 from orionis.foundation.config.logging.entities.logging import Logging
 from orionis.foundation.config.mail.entities.mail import Mail
 from orionis.foundation.config.mcp.entities.mcp import McpConfig
@@ -31,6 +32,7 @@ _SECTION_MAP: tuple[tuple[str, type], ...] = (
     ("filesystems", Filesystems),
     ("http", HTTP),
     ("http_client", HttpClientConfig),
+    ("inertia", InertiaConfig),
     ("logging", Logging),
     ("mail", Mail),
     ("mcp", McpConfig),
@@ -77,6 +79,8 @@ class Configuration(BaseEntity):
         HTTP configuration settings.
     http_client : HttpClientConfig | dict, optional
         Outbound HTTP destination policy, connection pools and operation limits.
+    inertia : orionis.foundation.config.inertia.InertiaConfig | dict, optional
+        Native page assets, rendering and browser options.
     openapi : orionis.foundation.config.openapi.OpenAPIConfig | dict, optional
         OpenAPI specification revision and public API information.
     queue : orionis.foundation.config.queue.Queue | dict, optional
@@ -162,6 +166,14 @@ class Configuration(BaseEntity):
         metadata={
             "description": "Outbound HTTP integrations and resource limits.",
             "default": lambda: HttpClientConfig().toDict(),
+        },
+    )
+
+    inertia: InertiaConfig | dict = field(
+        default_factory=InertiaConfig,
+        metadata={
+            "description": "Native Inertia page configuration.",
+            "default": lambda: InertiaConfig().toDict(),
         },
     )
 

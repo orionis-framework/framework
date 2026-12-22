@@ -103,6 +103,20 @@ def _operation(route: CompiledRoute) -> tuple[Operation, str]:
     return Operation(route, path, identifier, converters), "".join(shape)
 
 
+def _report_conflict(
+    diagnostics: Diagnostics, first: Operation, current: Operation, message: str,
+) -> None:
+    """Report both operations in registration order.
+
+    Returns
+    -------
+    None
+        Record one diagnostic per conflicting route.
+    """
+    for conflict in (first, current):
+        diagnostics.add(conflict.route, "OAS001", message)
+
+
 def inventory(
     routes: tuple[CompiledRoute, ...],
     audience: str,
@@ -123,8 +137,9 @@ def inventory(
         if not _eligible(route, audience):
             continue
         item, shape = _operation(route)
+        # Unicode whitespace already includes ASCII controls 09-0D and 1C-1F.
         if not item.path.startswith("/") or re.search(
-            r"[\s?#\\\x00-\x1f\x7f]", item.path,
+            r"[\s?#\\\x00-\x08\x0e-\x1b\x7f]", item.path,
         ):
             diagnostics.add(route, "OAS002", "Invalid literal URL path.")
         previous = shapes.setdefault(shape, item)
@@ -132,15 +147,9 @@ def inventory(
         same_id = identifiers.setdefault(item.identifier, item)
         if previous.path != item.path or same_method is not item:
             other = previous if previous.path != item.path else same_method
-            for conflict in (other, item):
-                diagnostics.add(
-                    conflict.route,
-                    "OAS001",
-                    "Conflicting route templates.",
-                )
+            _report_conflict(diagnostics, other, item, "Conflicting route templates.")
         elif same_id is not item:
-            for conflict in (same_id, item):
-                diagnostics.add(conflict.route, "OAS001", "Duplicate operationId.")
+            _report_conflict(diagnostics, same_id, item, "Duplicate operationId.")
         elif not re.fullmatch(r"[A-Za-z0-9_.-]+", item.identifier):
             diagnostics.add(route, "OAS001", "Invalid operationId.")
         selected.append(item)

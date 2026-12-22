@@ -44,6 +44,7 @@ Use the `Route` facade in the application's route files. A controller action can
 ```text
 action(controller: type, handler: str) -> Self
 name(name: str) -> Self
+pageForm(*, back: str, precognition: bool = False) -> Self
 document(*, summary=None, description=None, tags=(), deprecated=None,
          operation_id=None, visibility=None, parameters=(), body=None,
          responses=None, security=None) -> Self
@@ -51,6 +52,8 @@ public(*, enabled: bool = True) -> Self
 middleware(*middleware: MiddlewareInput) -> Self
 withOutMiddleware(*middleware: MiddlewareInput) -> Self
 ```
+
+Use `.pageForm(back="/reports")` on a form action in an [Inertia route file](../../../inertia/docs/en/README.md). The return path must resolve to a local Inertia GET page. Set `precognition=True` to allow validation requests without executing the action. This requires exactly one typed input schema.
 
 With `app.withRouting(..., docs="/docs")`, `GET /docs` opens Swagger UI and `GET /openapi.json` returns the OpenAPI contract (3.2.1 by default or 3.1.0 via `config/openapi.py`). Omitting `docs` or setting it to `None` disables both routes. See [interactive API documentation](openapi.md).
 

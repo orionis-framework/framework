@@ -72,7 +72,7 @@ def back(visit: Visit, fallback: str) -> str:
             path = _internal(visit, source)
             if page_target(visit, path):
                 return path
-        except ValueError, VisitError:
+        except ValueError:
             pass
     return _internal(visit, fallback)
 
@@ -167,6 +167,25 @@ def inherit(
     return response.withBackground(original.background)
 
 
+def _redirect_target(visit: Visit, response: Response) -> str:
+    """Validate a single local redirect and preserve the application mount path.
+
+    Returns
+    -------
+    str
+        The application-relative destination used for page resolution.
+    """
+    locations = response.getHeader("location")
+    if not locations or len(locations) != 1:
+        message = "Missing or ambiguous navigation destination."
+        raise VisitError(message)
+    target = _internal(visit, locations[0])
+    base = visit.request.baseUrl.rstrip("/")
+    if urlsplit(base).path:
+        response.setHeader("Location", base + target)
+    return target
+
+
 def normalize(visit: Visit, response: Response) -> Response:
     """Normalize safe action returns and convert redirects at the web boundary.
 
@@ -189,14 +208,7 @@ def normalize(visit: Visit, response: Response) -> Response:
         status = HTTPStatus.SEE_OTHER
     if status not in _REDIRECTS or response is visit.document_redirect:
         return response
-    locations = response.getHeader("location")
-    if not locations or len(locations) != 1:
-        message = "Missing or ambiguous navigation destination."
-        raise VisitError(message)
-    target = _internal(visit, locations[0])
-    base = visit.request.baseUrl.rstrip("/")
-    if urlsplit(base).path:
-        response.setHeader("Location", base + target)
+    target = _redirect_target(visit, response)
     if not visit.inertia or status in _PRESERVED:
         return response
     if "#" in target and not visit.prefetch:

@@ -43,9 +43,12 @@ _META_FIELDS = (
 )
 """Native fields retained when comparing a schema with its extensions."""
 
+_COMMENT = "$comment"
+"""JSON Schema annotation used internally and stripped before publication."""
+
 _ANNOTATIONS = frozenset({
     "title", "description", "examples", "deprecated", "readOnly", "writeOnly",
-    "default", "$comment",
+    "default", _COMMENT,
 })
 """Permitted annotations. Remove comments and defaults before publication."""
 
@@ -207,7 +210,7 @@ def _schema_hook(annotation: type, binary_type: type | None) -> _Schema:
     if annotation is binary_type and binary_type is not None:
         return {"contentMediaType": "application/octet-stream"}
     if annotation is object:
-        return {"$comment": "Any JSON value."}
+        return {_COMMENT: "Any JSON value."}
     message = "Unsupported custom schema type."
     raise TypeError(message)
 
@@ -246,16 +249,17 @@ def _check_annotation(item: object, names: dict[str, type]) -> None:
         if key is not str:
             message = "JSON object keys must be strings."
             raise ValueError(message)
-    if isinstance(item, type) and (
-        issubclass(item, (msgspec.Struct, Enum)) or is_typeddict(item)
+    if not isinstance(item, type):
+        return
+    if not issubclass(item, (msgspec.Struct, Enum)) and not is_typeddict(item):
+        return
+    name = item.__name__
+    if (
+        not re.fullmatch(r"[a-zA-Z0-9_-]+", name)
+        or names.setdefault(name, item) is not item
     ):
-        name = item.__name__
-        if (
-            not re.fullmatch(r"[a-zA-Z0-9_-]+", name)
-            or names.setdefault(name, item) is not item
-        ):
-            message = "Schema components require distinct, portable class names."
-            raise ValueError(message)
+        message = "Schema components require distinct, portable class names."
+        raise ValueError(message)
 
 
 def _project(
@@ -297,7 +301,7 @@ def _project(
     )
     for native, additions in zip(roots[len(types):], extras, strict=True):
         validate_schema_additions(native, additions, _ANNOTATIONS)
-    if not components.keys() <= names.keys():
+    if any(name not in names for name in components):
         message = "Unsupported named component in generated schema."
         raise ValueError(message)
     return roots[:len(types)], components, names
@@ -413,7 +417,7 @@ def _clean(node: _Schema, components: _Components) -> None:
         If an annotation or reference is invalid.
     """
     node.pop("default", None)
-    node.pop("$comment", None)
+    node.pop(_COMMENT, None)
     for key, expected in (
         ("title", str), ("description", str), ("examples", list),
         ("deprecated", bool), ("readOnly", bool), ("writeOnly", bool),
@@ -512,14 +516,18 @@ def _encoded_shape(model: type, schema: _Schema) -> _Schema:
     for field in msgspec.structs.fields(model):
         if field.default is msgspec.UNSET or _allows_unset(field.type):
             continue
-        if config.omit_defaults and not field.required:
-            # Only these native collection factories produce elidable empty
-            # defaults. A custom factory is never invoked by the encoder.
-            factory = field.default_factory
-            if factory is msgspec.NODEFAULT or any(
-                factory is native for native in (list, dict, set)
-            ):
-                continue
+        # Only native collection factories produce elidable empty defaults.
+        # A custom factory is never invoked by the encoder.
+        factory = field.default_factory
+        if (
+            config.omit_defaults
+            and not field.required
+            and (
+                factory is msgspec.NODEFAULT
+                or any(factory is native for native in (list, dict, set))
+            )
+        ):
+            continue
         required.append(field.encode_name)
     return {} if required == schema["required"] else {"required": required}
 
@@ -674,7 +682,7 @@ def _valid_json(value: object) -> bool:
     if type(value) is dict:
         return all(type(k) is str and _valid_json(v) for k, v in value.items())
     if type(value) is list:
-        return all(_valid_json(item) for item in value)
+        return all(map(_valid_json, value))
     if type(value) is float:
         return math.isfinite(value)
     return value is None or type(value) in (str, int, bool)

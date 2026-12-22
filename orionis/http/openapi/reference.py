@@ -187,7 +187,8 @@ class RouteReference:
                         _generate, self._auth, self._table, snapshot,
                     )
                     self._document, self._key = document, snapshot
-            except Exception:  # noqa: BLE001 - retry transient failures, hide details
+            except Exception:  # noqa: BLE001
+                # Hide private details and allow a retry on the next request.
                 return _unavailable()
             data = self._document
         if data is None:

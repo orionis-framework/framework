@@ -211,7 +211,7 @@ async def run(mode: str) -> None:
     """Exercise both HTTP transports using a disposable application."""
     app = Application(base_path=Path.cwd())
     app.compile(path="cache")
-    app.withConfigApp(env="testing", debug=False)
+    app.withConfigApp(env="testing", debug=mode == "devtools")
     deployment = mode in {"stage", "upgrade", "rollback"}
     app.withConfigSession(driver="file" if deployment else "memory")
     app.withConfigAuth(session={"redirect_to": "/reports"})
@@ -223,9 +223,14 @@ async def run(mode: str) -> None:
     )
     if deployment:
         app.withConfigInertia(version="green" if mode == "upgrade" else "blue")
+    elif mode == "devtools":
+        app.withConfigInertia(version="b17", devtools=True)
     elif enabled:
-        app.withConfigInertia(version="b17")
+        app.withConfigInertia(version="b17" if mixed else "from-code")
     app.create()
+    if not deployment and not mixed and mode != "devtools":
+        assert app.config("inertia.version") == "b17"
+        assert app.config("inertia.transfer_ttl") == 180
     cookies = SimpleCookie()
 
     call = client(app, cookies)
@@ -235,6 +240,9 @@ async def run(mode: str) -> None:
         "x-requested-with": "XMLHttpRequest",
     }
     try:
+        if mode == "devtools":
+            await diagnostics(call, cookies)
+            return
         if mixed:
             await mixed_dispatch(call, visit, rsgi=mode == "dispatch-rsgi")
             return
@@ -257,6 +265,23 @@ async def run(mode: str) -> None:
         await authentication(call, cookies, visit)
     finally:
         await app.aclose()
+
+
+async def diagnostics(call: Call, cookies: SimpleCookie) -> None:
+    """Check that only the originating local session can read page diagnostics."""
+    host = {"host": "127.0.0.1"}
+    base = "/_inertia/devtools/entries"
+    status, headers, _ = await call("/reports", header=host)
+    assert status == 200, status
+    key = headers["x-inertia-devtools-id"]
+    status, _, body = await call(base, header=host)
+    assert status == 200 and json.loads(body)[0]["id"] == key
+    detail = f"{base}/{key}"
+    status, _, body = await call(detail, header=host, rsgi=True)
+    assert status == 200 and json.loads(body)["__meta"]["id"] == key
+    assert (await call(detail))[0] == 404
+    cookies.clear()
+    assert (await call(detail, header=host))[0] == 404
 
 
 async def representations(

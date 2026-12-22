@@ -219,10 +219,8 @@ class LocalStorageDriver(IStorageDriver):
         try:
             return Path(os.path.relpath(absolute, self._base_path)).as_posix()
         except ValueError as exc:
-            error_msg = (
-                f"Storage path [{path}] cannot be expressed relative to "
-                f"application base path [{self._base_path}]."
-            )
+            base = f"application base path [{self._base_path}]."
+            error_msg = f"Storage path [{path}] cannot be expressed relative to {base}"
             raise StoragePathException(error_msg) from exc
 
     # ── Internal helpers (synchronous, executed on worker threads) ──────────

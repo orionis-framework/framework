@@ -455,6 +455,8 @@ class TestConfigBootstrapper(unittest.TestCase):
         restored = self.base / "config"
         names = {file.stem for file in restored.glob("*.py")}
         self.assertEqual(names, CORE_CONFIG_SECTIONS)
+        inertia = Path(__file__).resolve().parents[4] / "config" / "inertia.py"
+        self.assertEqual((restored / "inertia.py").read_bytes(), inertia.read_bytes())
         self.assertEqual((restored / "app.py").read_bytes(), b"official")
         self.assertEqual(destination.read_bytes(), b"local settings")
 

@@ -53,6 +53,7 @@ From the project's root, read `bootstrap/app.py` before changing its registratio
 | Bootstrap registration | What the execution entry point uses |
 | --- | --- |
 | `withRouting(web=…, api=…)` | Route files for HTTP endpoints. |
+| `withRouting(inertia=…)` | Dedicated files for [Inertia pages and form actions](../../../inertia/docs/en/README.md). |
 | `withRouting(websocket=…)` | WebSocket and Hub route files. |
 | `withRouting(console=…)` | Console route files. |
 | `withRouting(ai=…)` | MCP declarations loaded by the eager MCP provider. |

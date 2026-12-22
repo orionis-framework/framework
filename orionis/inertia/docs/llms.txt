@@ -8,7 +8,9 @@
 - [Session concurrency](../../session/docs/en/stores-and-concurrency.md)
 
 Use `Application.withRouting(inertia="routes/pages.py")` before `create()`.
-`withConfigInertia` only supplies options. Inject `orionis.inertia.Inertia` in a
+Set `INERTIA_*` values in `.env` through `config/inertia.py`. Fields in the
+file take precedence over `withConfigInertia`. Read `app.config("inertia")`
+after startup. Inject `orionis.inertia.Inertia` in a
 page action and await `render`. Keep runtime type imports available to DI.
 Only expose public JSON projections. Authorization, session and CSRF apply to
 partial visits, prefetch and Precognition. A browser header never opts in a route.

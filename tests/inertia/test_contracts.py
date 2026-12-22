@@ -28,6 +28,15 @@ async def action() -> Response:
 class PageContractTests(unittest.TestCase):
     """Test threat boundaries without requiring Node or a browser."""
 
+    def testPageOptionsKeepTheRuntimeContract(self) -> None:
+        """Accept positional page settings and reject unknown runtime options."""
+        config = PageConfig("custom.ts", "build/manifest.json")
+        self.assertEqual(config.entry, "custom.ts")
+        self.assertEqual(config.manifest, "build/manifest.json")
+        unsupported = {"unexpected": True}
+        with self.assertRaises(TypeError):
+            PageConfig(**unsupported)
+
     def testRoutes(self) -> None:
         """Keep form and route identity through JSON and reject corrupt cache flags."""
         route = FluentRoute("POST", "/posts/{item:int}", action)._kind("inertia")
@@ -63,8 +72,10 @@ class PageContractTests(unittest.TestCase):
             ._kind("inertia")
             .pageForm(back="//evil.test"),
         ):
+            compiler = RouteCompiler()
+            exported = route.export()
             with self.assertRaises(ValueError):
-                RouteCompiler().compile([route.export()], None, [])
+                compiler.compile([exported], None, [])
 
     def testDestinations(self) -> None:
         """Reject protocol-relative, encoded and ambiguous destinations."""

@@ -134,6 +134,31 @@ def _list(chunk: dict, key: str) -> list[str]:
     return values
 
 
+def _validate_output(build: Path, name: str) -> None:
+    """Check that a public asset resolves to a file within the build directory.
+
+    Parameters
+    ----------
+    build : Path
+        Resolved root of the deployed frontend.
+    name : str
+        Safe relative path from the Vite manifest.
+
+    Raises
+    ------
+    ValueError
+        If the asset is hidden, missing or resolves outside the build.
+    """
+    actual = (build / name).resolve()
+    if (
+        not actual.is_relative_to(build)
+        or any(part.startswith(".") for part in name.split("/"))
+        or not actual.is_file()
+    ):
+        msg = "Vite asset missing or outside the build directory."
+        raise ValueError(msg)
+
+
 def _validate_outputs(build: Path, chunks: dict) -> None:
     """
     Verify static and lazy chunks once, including resolved symlink targets.
@@ -170,14 +195,7 @@ def _validate_outputs(build: Path, chunks: dict) -> None:
         ):
             name = _safe_path(path)
             if name not in seen:
-                actual = (build / name).resolve()
-                if (
-                    not actual.is_relative_to(build)
-                    or any(part.startswith(".") for part in name.split("/"))
-                    or not actual.is_file()
-                ):
-                    msg = "Vite asset missing or outside the build directory."
-                    raise ValueError(msg)
+                _validate_output(build, name)
                 seen.add(name)
         for key in (*_list(chunk, "imports"), *_list(chunk, "dynamicImports")):
             if key not in chunks:

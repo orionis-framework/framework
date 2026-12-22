@@ -2,7 +2,7 @@
 
 La [referencia HTTP](openapi.md) está desactivada por defecto. Actívala con `docs="/docs"` o una ruta fija personalizada en `withRouting()`. Usa `.document()` para completar el contrato de una operación o fijar su visibilidad. La visibilidad del contrato es independiente de `.public()`.
 
-Declara las rutas en los archivos registrados por `Application.withRouting(web=..., api=..., websocket=...)`. Cada argumento acepta un path o una lista de paths relativos a la raíz de la aplicación. El proveedor vincula el router de la aplicación y fija la fachada `Route` durante el arranque. El cargador importa primero los archivos web, después los de API y por último los configurados para WebSockets. La categoría del archivo determina el perfil de middleware. Los archivos de WebSockets usan el perfil web para sus rutas de conexión.
+Declara las rutas en los archivos registrados por `Application.withRouting(web=..., api=..., inertia=..., websocket=...)`. Cada argumento acepta una ruta o una lista de rutas relativas a la raíz de la aplicación. El proveedor vincula el router de la aplicación y fija la fachada `Route` durante el arranque. Al compilar las rutas, el cargador importa primero los archivos web, después los de API, luego los de Inertia si están configurados y por último los de WebSockets. Tanto las acciones de Inertia como las rutas de conexión de los archivos de WebSockets usan el perfil de middleware web.
 
 ## Una pequeña API
 
@@ -80,4 +80,4 @@ La implementación está en el [proveedor del router](../../routes/provider.py),
 
 ## Inertia v3
 
-Declara un archivo de páginas independiente con `app.withRouting(inertia="routes/pages.py")`. Conserva los registros existentes en esa llamada. Define opciones con `app.withConfigInertia(...)` antes de `create()`. Consulta [acciones y sesiones de navegador](../../../inertia/docs/es/README.md).
+Declara un archivo de páginas independiente con `app.withRouting(inertia="routes/pages.py")`. Conserva los registros existentes en esa llamada. Cada archivo de páginas debe estar dentro de la aplicación, aparecer una sola vez y registrar al menos una ruta. Configura las páginas en `config/inertia.py` o define valores predeterminados con `app.withConfigInertia(...)` antes de `create()`. Los campos del archivo tienen prioridad. Consulta [acciones y sesiones de navegador](../../../inertia/docs/es/README.md).

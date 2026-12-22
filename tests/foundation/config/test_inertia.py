@@ -1,0 +1,85 @@
+# ruff: noqa: PT009, PT027
+"""Check Inertia configuration independently of route registration."""
+
+from dataclasses import fields
+from config.inertia import BootstrapInertia
+from orionis.foundation.config.inertia import InertiaConfig
+from orionis.foundation.config.options import InertiaOptions
+from orionis.foundation.config.startup import Configuration
+from orionis.foundation.core_config import get_core_config_mapping
+from tests.foundation.config.test_environment import ConfigurationTestCase
+
+
+class TestInertiaConfig(ConfigurationTestCase):
+    """Keep the application template, environment and native configuration aligned."""
+
+    def testOptionsAndDefaults(self) -> None:
+        """Expose every typed setting with safe defaults before HTTP activation."""
+        self.environment.values["APP_KEY"] = b"x" * 32
+        values = InertiaConfig().toDict()
+        self.assertEqual(set(values), set(InertiaOptions.__annotations__))
+        self.assertEqual(values, BootstrapInertia().toDict())
+        self.assertEqual(values, get_core_config_mapping()["inertia"])
+        self.assertEqual(values, Configuration().inertia.toDict())
+        self.assertEqual(values["external_origins"], ())
+        self.assertIsNone(values["dev_origin"])
+        self.assertIsNone(values["ssr_url"])
+        self.assertFalse(values["devtools"])
+        self.assertFalse(values["live"])
+
+    def testEnvironmentAndRoundTrip(self) -> None:
+        """Use the same environment keys in the built-in and editable sections."""
+        self.environment.values["APP_KEY"] = b"x" * 32
+        expected = {
+            "entry": "resources/js/app.tsx",
+            "manifest": "build/client/manifest.json",
+            "dev_origin": "http://127.0.0.1:5173",
+            "root_id": "example",
+            "version": "release-5",
+            "shared": "app.pages.Shared",
+            "encrypt_history": True,
+            "preserve_big_integers": True,
+            "external_origins": ("https://example.com",),
+            "ssr_url": "http://127.0.0.1:13714",
+            "ssr_required": True,
+            "live": True,
+            "devtools": True,
+            "max_page_bytes": 2048,
+            "transfer_ttl": 45,
+        }
+        self.assertEqual(set(expected), {f.name for f in fields(InertiaConfig)})
+        self.environment.values.update(
+            {f"INERTIA_{key.upper()}": value for key, value in expected.items()},
+        )
+        self.environment.values["INERTIA_EXTERNAL_ORIGINS"] = ["https://example.com"]
+        self.assertEqual(BootstrapInertia().toDict(), expected)
+        self.assertEqual(InertiaConfig().toDict(), expected)
+        self.assertEqual(Configuration(inertia=expected).inertia.toDict(), expected)
+        self.assertEqual(get_core_config_mapping()["inertia"], expected)
+
+    def testUnsafeOrInconsistentSettings(self) -> None:
+        """Reject malformed roots, ambiguous redirects and invalid resource limits."""
+        for values in (
+            {"root_id": "unsafe id"},
+            {"ssr_required": True},
+            {"max_page_bytes": 0},
+            {"transfer_ttl": -1},
+            {"transfer_ttl": True},
+            {"live": "False"},
+            {"external_origins": ["http://example.com"]},
+            {"external_origins": ["https://example.com:0"]},
+            {"external_origins": ["https://*.example.com"]},
+            {"external_origins": ["https://user@example.com"]},
+            {"external_origins": ["https://example.com/path"]},
+        ):
+            with (
+                self.subTest(values=values),
+                self.assertRaises((TypeError, ValueError)),
+            ):
+                InertiaConfig(**values)
+
+    def testCustomSettingsSurviveDiscovery(self) -> None:
+        """Preserve older plugin options when no native page adapter is enabled."""
+        self.environment.values["APP_KEY"] = b"x" * 32
+        sections = get_core_config_mapping({"inertia": {"root_template": "legacy"}})
+        self.assertEqual(sections["inertia"]["root_template"], "legacy")

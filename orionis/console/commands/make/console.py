@@ -80,7 +80,7 @@ class MakeConsoleCommand(MakeStubCommand):
     async def handle(
         self,
         app: IApplication,
-        reactor: IReactor,
+        reactor: IReactor | None = None,
     ) -> int | None:
         """
         Validate a command signature and create its file on a worker thread.
@@ -89,8 +89,9 @@ class MakeConsoleCommand(MakeStubCommand):
         ----------
         app : orionis.IApplication
             Application that resolves the destination path.
-        reactor : orionis.console.core.contracts.reactor.IReactor
-            Registered command collection used to reject duplicate signatures.
+        reactor : orionis.console.core.contracts.reactor.IReactor, optional
+            Command registry for duplicate checks. Defaults to the registry
+            provided by the application.
 
         Returns
         -------
@@ -109,6 +110,8 @@ class MakeConsoleCommand(MakeStubCommand):
             if COMMAND_SIGNATURE.fullmatch(signature) is None:
                 error_msg = "Invalid 'signature' format. Example: app:sync_users."
                 raise ValueError(error_msg)
+            if reactor is None:
+                reactor = await app.make(IReactor)
             if await reactor.hasCommand(signature):
                 error_msg = (
                     f"A command with the signature '{signature}' already exists."

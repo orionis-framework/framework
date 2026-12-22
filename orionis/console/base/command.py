@@ -50,12 +50,24 @@ class BaseCommand(Console, IBaseCommand):
         self.__arguments__: dict[str, Any] = {}
         """Initialize internal argument storage for parsed CLI arguments."""
 
-    async def handle(self) -> None:
+    async def handle(
+        self,
+        *dependencies: object,
+        **named_dependencies: object,
+    ) -> None:
         """
         Run the main logic for the command.
 
         This method must be implemented by subclasses to define the command's
-        behavior. It is called after argument parsing and validation.
+        behavior. The container inspects the concrete method after argument
+        parsing and injects the dependencies declared by that command.
+
+        Parameters
+        ----------
+        *dependencies : object
+            Positional dependencies of the concrete command.
+        **named_dependencies : object
+            Dependencies passed by name to the concrete command.
 
         Returns
         -------

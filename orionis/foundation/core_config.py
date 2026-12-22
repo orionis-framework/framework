@@ -50,6 +50,11 @@ _CONFIG_ENTITIES: tuple[tuple[str, str, str], ...] = (
         "HttpClientConfig",
     ),
     (
+        "inertia",
+        "orionis.foundation.config.inertia.entities.inertia",
+        "InertiaConfig",
+    ),
+    (
         "logging",
         "orionis.foundation.config.logging.entities.logging",
         "Logging",

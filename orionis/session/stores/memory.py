@@ -3,14 +3,13 @@
 
 """In-process session store backed by a plain dictionary."""
 
-from copy import deepcopy
-from dataclasses import replace
+from copy import deepcopy, replace
 from datetime import UTC, datetime
-from orionis.session.contracts.store import ISessionStore
+from orionis.session.contracts.store import _GuardedStore
 from orionis.session.entities.record import SessionRecord
 
 
-class MemorySessionStore(ISessionStore):
+class MemorySessionStore(_GuardedStore):
     """
     In-process session store backed by a plain dictionary.
 

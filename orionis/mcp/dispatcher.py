@@ -5,7 +5,8 @@
 import asyncio
 import base64
 from collections.abc import AsyncIterator, Mapping
-from dataclasses import dataclass, replace
+from copy import replace
+from dataclasses import dataclass
 import inspect
 from typing import Literal, cast
 import msgspec

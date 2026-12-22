@@ -497,7 +497,7 @@ class InertiaOptions(TypedDict, total=False):
     """Request encrypted history entries in the browser."""
     preserve_big_integers: bool
     """Represent integers outside the JavaScript safe range with a BigInt marker."""
-    external_origins: list[str]
+    external_origins: tuple[str, ...] | list[str]
     """Exact HTTPS origins permitted for outgoing document navigation."""
     ssr_url: str | None
     """Trusted private origin of the optional server-side renderer."""

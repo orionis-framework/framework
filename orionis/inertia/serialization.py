@@ -109,7 +109,7 @@ class _Tree:
             msg = "Inertia page is cyclic or too deeply nested."
             raise ValueError(msg)
         self.active.add(ref)
-        if type(value) is list:
+        if isinstance(value, list):
             result = [self.visit(element) for element in value]
         else:
             result = {}

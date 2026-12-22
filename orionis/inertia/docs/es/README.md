@@ -7,9 +7,14 @@ Reserva un archivo o una lista de archivos para las páginas en la llamada actua
 ```python
 # bootstrap
 app.withRouting(web="routes/web.py", inertia="routes/pages.py")
-app.withConfigInertia(entry="resources/js/app.ts")
 app.create()
 ```
+
+Configura las páginas en `config/inertia.py`. Si falta, ejecuta `orionis bootstrap:config inertia` desde la raíz de la aplicación. El comando conserva un archivo existente. La configuración por sí sola deja el adaptador inactivo hasta que declares los archivos de páginas.
+
+El archivo usa las variables `INERTIA_*` de `.env`. Elige la entrada que Vite incluye en el manifiesto. Para React puedes usar `INERTIA_ENTRY="resources/js/app.tsx"`. Deja `INERTIA_VERSION` sin definir para calcular la versión a partir de los archivos del cliente. Para autorizar una redirección externa, indica orígenes HTTPS exactos, por ejemplo `INERTIA_EXTERNAL_ORIGINS=list:["https://example.com"]`.
+
+Puedes pasar los campos que no declara el archivo mediante `app.withConfigInertia(...)` antes de `create()`. Los campos declarados en el archivo tienen prioridad, incluso si conservan su valor predeterminado. Consulta los valores efectivos con `app.config("inertia.entry")` y `app.config("inertia.transfer_ttl")`.
 
 ```python
 # routes/pages.py
@@ -59,6 +64,16 @@ Proyecta a primitivas JSON, listas y diccionarios. Comprueba permisos antes de c
 `max_page_bytes` vale 1 MiB por defecto. Convierte identificadores grandes a texto o activa `preserve_big_integers` con un cliente compatible. Usa `encrypt_history=True` en configuración cuando proceda y `clear_history=True` en `render` al cambiar de cuenta. El historial contiene datos visibles para el cliente.
 
 ## Servicios opcionales
+
+Para SSR, configura el renderizador y autoriza su origen en el cliente HTTP.
+
+```dotenv
+INERTIA_SSR_URL="http://127.0.0.1:13714"
+INERTIA_SSR_REQUIRED=False
+HTTP_CLIENT_ALLOWED_ORIGINS=list:["http://127.0.0.1:13714"]
+```
+
+Si tus archivos de configuración no declaran estos campos, puedes configurarlos en el arranque.
 
 ```python
 origin = "http://127.0.0.1:13714"

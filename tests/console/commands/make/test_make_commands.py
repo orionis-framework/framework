@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import get_ident
 from typing import Final, get_type_hints
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from orionis.console.commands.make import _base as make_module
 from orionis.console.commands.make._base import MakeStubCommand
 from orionis.console.commands.make.console import MakeConsoleCommand
@@ -41,6 +41,7 @@ from orionis.console.commands.make.realtime import MakeRealtimeHub, MakeRealtime
 from orionis.console.commands.make.service import MakeService
 from orionis.console.commands.make.test import MakeTest
 from orionis.console.core.commands import CORE_COMMANDS
+from orionis.console.core.contracts.reactor import IReactor
 from orionis.database.contracts.migration import Migration
 from orionis.foundation.contracts.application import IApplication
 from orionis.foundation.core_paths import CORE_APP_PATHS
@@ -370,6 +371,21 @@ class TestMakeCommands(TestCase):
             self.assertIn(
                 '    description: str = "A custom console command."\n', source,
             )
+
+    async def testConsoleResolvesRegistryFromApplication(self) -> None:
+        """Reject duplicates when called with the common generator signature."""
+        reactor = _Reactor()
+        reactor.registered.add("app:sync_users")
+        command = _record_command(MakeConsoleCommand)
+        command.setArguments({"name": "sync_users", "signature": "app:sync_users"})
+        with TemporaryDirectory() as temporary:
+            app = _Application(Path(temporary))
+            resolver = AsyncMock(return_value=reactor)
+            with patch.object(_Application, "make", resolver, create=True):
+                self.assertEqual(await command.handle(app), 1)
+            resolver.assert_awaited_once_with(IReactor)
+            self.assertIn("already exists", str(command.errors[0]))
+            self.assertEqual(_get_python_sources(app.basePath), set())
 
     async def testConsoleRejectsInvalidOrRegisteredSignaturesBeforeWriting(
         self,

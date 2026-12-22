@@ -9,6 +9,7 @@ import fnmatch
 import hashlib
 import html
 import json
+import operator
 import re
 import textwrap
 import unicodedata
@@ -17,7 +18,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from datetime import datetime
 from pathlib import Path
-from typing import Self
+from typing import Self, SupportsIndex
 from orionis.support.types._html import _TagStripper
 
 # Word separators shared by camel-case and StudlyCase conversion.
@@ -347,6 +348,7 @@ class Stringable(str):
         self: Self,
         search: str | Iterable[str],
         replace: str | Iterable[str],
+        count: SupportsIndex = -1,
         *,
         case_sensitive: bool = True,
     ) -> Stringable:
@@ -359,6 +361,9 @@ class Stringable(str):
             Substring(s) to search for in the string.
         replace : str | collections.abc.Iterable[str]
             Replacement string(s) for each search substring.
+        count : typing.SupportsIndex, optional
+            Maximum replacements per search pair. Zero leaves the text
+            unchanged and negative values replace all matches.
         case_sensitive : bool, optional
             If True, perform case-sensitive replacement. Default is True.
 
@@ -367,8 +372,8 @@ class Stringable(str):
         orionis.support.types.Stringable
             A new Stringable instance with the specified replacements applied.
         """
-        # Start with the original string
-        s = self
+        limit = operator.index(count)
+        s = str(self)
 
         # Validate that search is a string or an iterable of strings
         if not isinstance(search, str) and not isinstance(search, Iterable):
@@ -387,12 +392,14 @@ class Stringable(str):
         # Replace each search substring with the corresponding replacement
         for src, rep in zip(search, replace, strict=True):
             if case_sensitive:
-                s = str(s).replace(src, rep)
-            else:
+                s = s.replace(src, rep, limit)
+            elif limit:
+                # re.sub uses zero for unlimited replacements.
                 s = re.sub(
                     re.escape(src),
                     lambda _match, rep=rep: rep,
-                    str(s),
+                    s,
+                    count=max(0, limit),
                     flags=re.IGNORECASE,
                 )
 

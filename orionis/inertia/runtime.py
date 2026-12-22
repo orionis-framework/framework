@@ -172,20 +172,28 @@ class PageRuntime:
             await self.sessions.abort(session)
             if not isinstance(error, Exception) or isinstance(error, HttpDump):
                 raise
-            if isinstance(error, (VisitError, InvalidSelector)):
-                failure = Response(status_code=400)
-            else:
-                failure = await self.catch.exception(error, request)
-            response = (
-                await error_page(visit, failure)
-                if failure.getStatusCode() >= _ERROR_STATUS
-                else normalize(visit, failure)
-            )
+            response = await self._failure(visit, error)
         else:
             response = await self._complete(visit, response, outcome)
         if self.tools:
             self.tools.record(visit, response)
         return finish(response, form=form)
+
+    async def _failure(self, visit: Visit, error: Exception) -> Response:
+        """Build the response after rolling back a failed visit.
+
+        Returns
+        -------
+        Response
+            A page error or a normalized response from the exception handler.
+        """
+        if isinstance(error, (VisitError, InvalidSelector)):
+            failure = Response(status_code=400)
+        else:
+            failure = await self.catch.exception(error, visit.request)
+        if failure.getStatusCode() >= _ERROR_STATUS:
+            return await error_page(visit, failure)
+        return normalize(visit, failure)
 
     async def _complete(
         self, visit: Visit, response: Response, outcome: str,
@@ -361,12 +369,12 @@ async def _build_stacks(
         stack = route.compiled_middlewares
         if stack not in selected:
             instances = cache.get(stack, ())
-            selected[stack] = common + tuple(
-                [
-                    await app.build(overrides[kind]) if kind in overrides else instance
-                    for kind, instance in zip(stack, instances, strict=True)
-                ],
-            )
+            middleware = list(common)
+            for kind, instance in zip(stack, instances, strict=True):
+                middleware.append(
+                    await app.build(overrides[kind]) if kind in overrides else instance,
+                )
+            selected[stack] = tuple(middleware)
         stacks[id(route)] = selected[stack]
     return stacks
 

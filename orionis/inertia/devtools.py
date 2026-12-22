@@ -219,7 +219,7 @@ class DevTools:
         )
 
 
-async def entries(request: Request) -> Response:
+def entries(request: Request) -> Response:
     """Return diagnostic summaries for the calling developer.
 
     Returns
@@ -230,7 +230,7 @@ async def entries(request: Request) -> Response:
     return request.state._page_visit.runtime.tools.lookup(request)  # noqa: SLF001
 
 
-async def entry(request: Request, entry_id: str) -> Response:
+def entry(request: Request, entry_id: str) -> Response:
     """Return one diagnostic record for the calling developer.
 
     Returns

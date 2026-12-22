@@ -7,9 +7,14 @@ Give the page router its own file or list of files in the application's existing
 ```python
 # bootstrap
 app.withRouting(web="routes/web.py", inertia="routes/pages.py")
-app.withConfigInertia(entry="resources/js/app.ts")
 app.create()
 ```
+
+Configure pages in `config/inertia.py`. If the file is missing, run `orionis bootstrap:config inertia` from the application root. The command preserves existing files. The adapter stays inactive until you register page routes.
+
+The file reads `INERTIA_*` variables from `.env`. Match the entry to the Vite manifest. For React, for example, set `INERTIA_ENTRY="resources/js/app.tsx"`. Leave `INERTIA_VERSION` unset to derive the version from the client build. For external redirects, allow exact HTTPS origins such as `INERTIA_EXTERNAL_ORIGINS=list:["https://example.com"]`.
+
+Use `app.withConfigInertia(...)` before `create()` for fields the file omits. Fields declared in the file take precedence, even when they retain their defaults. Read effective settings with `app.config("inertia.entry")` and `app.config("inertia.transfer_ttl")`.
 
 ```python
 # routes/pages.py
@@ -59,6 +64,16 @@ Project data to JSON primitives, lists and dictionaries. Resolve permissions bef
 `max_page_bytes` defaults to 1 MiB. Project large identifiers to text or enable `preserve_big_integers` with a compatible client. Set `encrypt_history=True` in configuration when needed and pass `clear_history=True` to `render` at account boundaries. Treat browser history as client-visible data.
 
 ## Optional services
+
+For SSR, configure the renderer and allow its origin in the HTTP client.
+
+```dotenv
+INERTIA_SSR_URL="http://127.0.0.1:13714"
+INERTIA_SSR_REQUIRED=False
+HTTP_CLIENT_ALLOWED_ORIGINS=list:["http://127.0.0.1:13714"]
+```
+
+If your configuration files omit those fields, you can also set them at startup.
 
 ```python
 origin = "http://127.0.0.1:13714"

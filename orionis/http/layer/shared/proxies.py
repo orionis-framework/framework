@@ -10,12 +10,16 @@ if TYPE_CHECKING:
     from ipaddress import IPv4Address, IPv6Address
     from orionis.http.adapters.request.contracts.transport import TransportAdapter
 
-# Loopback and RFC-1918 networks used to expand the 'private' shorthand.
-_PRIVATE_NETWORKS: tuple[IPv4Network, ...] = (
-    ip_network("127.0.0.0/8"),  # NOSONAR
+RFC1918_NETWORKS: tuple[IPv4Network, ...] = (
     ip_network("10.0.0.0/8"),  # NOSONAR
     ip_network("172.16.0.0/12"),  # NOSONAR
     ip_network("192.168.0.0/16"),  # NOSONAR
+)
+"""Private IPv4 address ranges shared by proxy and renderer policies."""
+
+_PRIVATE_NETWORKS: tuple[IPv4Network, ...] = (
+    ip_network("127.0.0.0/8"),  # NOSONAR
+    *RFC1918_NETWORKS,
 )
 """Loopback and RFC-1918 networks used to expand the 'private' shorthand."""
 

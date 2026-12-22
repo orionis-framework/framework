@@ -49,6 +49,7 @@ Consulta [Ciclo de vida](application-lifecycle.md) para conocer los estados de a
 | `entryPoint` | `str \| None` | Archivo del llamador registrado al crear la aplicación. |
 | `startAt` | `int` | Instante de inicialización del singleton en nanosegundos Unix. |
 | `routeHealthCheck` | `str` | Ruta de verificación de salud, con `/up` por defecto. |
+| `routePages` | `tuple[Path, ...]` | Archivos de rutas de Inertia resueltos en orden de registro. El valor predeterminado es una tupla vacía. |
 | `routeDocs` | `str` o `None` | Ruta de la [referencia HTTP](../../../http/docs/es/openapi.md), con `None` por defecto. Si omites `docs`, no se registra la ruta de documentación integrada. |
 | `compiled` | `bool` | La caché de arranque está habilitada. |
 | `compiledPath` | `Path \| None` | Directorio resuelto de la caché cuando está configurada. |
@@ -65,7 +66,7 @@ on(lifespan: Lifespan, *callbacks: Callable[..., Any] | Callable[..., Awaitable[
 withProviders(*providers: type[IServiceProvider]) -> Self
 withMiddleware(*middleware: type[IBaseMiddleware]) -> Self
 getMiddleware() -> list[type[IBaseMiddleware]]
-withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None, docs: str | None = None) -> Self
+withRouting(api: str | list[str] | None = None, web: str | list[str] | None = None, console: str | list[str] | None = None, health: str | None = None, ai: str | list[str] | None = None, *, websocket: str | list[str] | None = None, docs: str | None = None, inertia: str | list[str] | None = None) -> Self
 withExceptionHandler(handler: type[IBaseExceptionHandler]) -> Self
 async getExceptionHandler() -> IBaseExceptionHandler
 withScheduler(scheduler: type[IBaseScheduler]) -> Self
@@ -74,7 +75,9 @@ async getScheduler() -> IBaseScheduler
 
 Usa los métodos de configuración antes de crear la aplicación. `compile()` configura la caché y puede restaurar una instantánea válida. Llámalo en una sentencia separada. La instantánea restaurada aporta los registros y ajustes de arranque almacenados. Consulta [Rutas y caché](paths-and-caching.md).
 
-`withRouting()` acepta archivos para `api`, `web`, `console`, `ai` y `websocket`, además de las rutas de salud y documentación. `health=None` selecciona `/up`. El visor y el JSON están desactivados por defecto (`docs=None`). Para activar ambos, asigna al argumento por nombre `docs` una ruta fija no vacía como `"/docs"`. Tras cambiar cualquiera de estas rutas, reconstruye las cachés de arranque y de rutas y reinicia los procesos HTTP. El archivo debe cumplir la validación del runtime para su protocolo. `withExceptionHandler()` y `withScheduler()` seleccionan clases. Sus getters resuelven las instancias configuradas bajo demanda mediante el contenedor.
+`withRouting()` acepta archivos para `api`, `web`, `console`, `ai`, `websocket` e `inertia`, además de las rutas de salud y documentación. `health=None` selecciona `/up`. El visor y el JSON están desactivados por defecto (`docs=None`). Para activar ambos, asigna al argumento por nombre `docs` una ruta fija no vacía como `"/docs"`. Tras cambiar cualquiera de estas rutas, reconstruye las cachés de arranque y de rutas y reinicia los procesos HTTP. El archivo debe cumplir la validación del runtime para su protocolo. `withExceptionHandler()` y `withScheduler()` seleccionan clases. Sus getters resuelven las instancias configuradas bajo demanda mediante el contenedor.
+
+Pasa `inertia="routes/pages.py"` o una lista de archivos exclusivos para páginas en la misma llamada a `withRouting()` que el resto de las rutas. Si omites `inertia` o pasas `None`, las [páginas de Inertia](../../../inertia/docs/es/README.md) quedan desactivadas, incluso si defines opciones con `withConfigInertia()`.
 
 `on()` registra callbacks para `Lifespan.STARTUP` o `Lifespan.SHUTDOWN`. Pasa `Runtime.HTTP` o `Runtime.CLI` para un runtime específico, o deja `runtime=None` para callbacks compartidos. Los enums usan `"lifespan.startup"`, `"lifespan.shutdown"`, `"http"` y `"cli"`. Registra los hooks en cada proceso porque se guardan por separado de la instantánea compilada.
 
@@ -87,6 +90,7 @@ withConfigMcp(**mcp_config: Unpack[options.McpOptions]) -> Self
 withConfigCache(**cache_config: Unpack[options.CacheOptions]) -> Self
 withConfigHttp(**http_config: Unpack[options.HttpOptions]) -> Self
 withConfigHttpClient(**http_client_config: Unpack[options.HttpClientOptions]) -> Self
+withConfigInertia(**inertia_config: Unpack[options.InertiaOptions]) -> Self
 withConfigOpenAPI(**openapi_config: Unpack[options.OpenAPIOptions]) -> Self
 withConfigDatabase(**database_config: Unpack[options.DatabaseOptions]) -> Self
 withConfigFilesystems(**filesystems_config: Unpack[options.FilesystemsOptions]) -> Self
@@ -114,7 +118,7 @@ routingPaths(key: str) -> list[Path] | None
 
 `config()` devuelve el mapa activo. Una lectura por clave devuelve el valor o `None` si la clave falta o un nivel intermedio no es un diccionario. Un segundo argumento escribe y devuelve ese valor, incluido un `None` explícito. `resetRuntimeConfig()` restaura una copia de la configuración de arranque.
 
-`path()` devuelve un mapa de solo lectura. Un nombre desconocido devuelve `None`. `routingPaths()` devuelve una copia independiente de las rutas configuradas. La consulta por clave acepta `api`, `web`, `console`, `ai` y `websocket`. Un grupo desconocido o sin configurar devuelve `None`.
+`path()` devuelve un mapa de solo lectura. Un nombre desconocido devuelve `None`. `routingPaths()` devuelve una copia independiente de las rutas configuradas. La consulta por clave acepta `api`, `web`, `console`, `ai`, `websocket` e `inertia`. Un grupo desconocido o sin configurar devuelve `None`.
 
 ```text
 isProduction() -> bool

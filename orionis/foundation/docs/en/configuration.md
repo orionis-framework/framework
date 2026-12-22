@@ -17,6 +17,7 @@ Use the [core configuration registry](../../core_config.py) for the complete lis
 | Sections | Responsibility |
 | --- | --- |
 | `app`, `auth`, `session`, `hashing` | Identity, environment, keys, guards, sessions, and password hashing. |
+| `inertia` | Vite entry, manifest, history, SSR and optional page services. |
 | `openapi` | Contract version and public API information. See [`withConfigOpenAPI()`](../../../http/docs/en/openapi.md). |
 | `http`, `http_client`, `mcp`, `realtime` | Inbound HTTP policy, outbound clients, protocol settings, and realtime limits. |
 | `database`, `cache`, `queue`, `scheduler` | Persistence, cache stores, workers, and scheduled state. |
@@ -72,4 +73,4 @@ assert app.config("payments.receipt_limit") == 100
 
 ## Inertia v3
 
-Declare a separate page file with `app.withRouting(inertia="routes/pages.py")`. Keep existing registrations in that call. Set options with `app.withConfigInertia(...)` before `create()`. See [page actions and browser sessions](../../../inertia/docs/en/README.md).
+Register page routes with `app.withRouting(inertia="routes/pages.py")`. Configure pages in `config/inertia.py` or use `app.withConfigInertia(...)` before `create()`. Fields in the file take precedence. Read the section with `app.config("inertia")`. See the [page guide](../../../inertia/docs/en/README.md).

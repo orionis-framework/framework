@@ -64,5 +64,6 @@ class TestScroll(IsolatedAsyncioTestCase):
     async def testInvalidEnvelope(self) -> None:
         """Require a collection and explicit page metadata."""
         for value in ({}, {"data": [], "currentPage": True}, ["record"]):
+            records = scroll(value)
             with self.assertRaises((ValueError, TypeError)):
-                await resolve_props("Home", {"records": scroll(value)}, {})
+                await resolve_props("Home", {"records": records}, {})

@@ -19,16 +19,8 @@ from orionis.session.session import Session
 if TYPE_CHECKING:
     from orionis.http.request import Request
     from orionis.http.responses import Response
+    from orionis.session.contracts.store import _GuardedStore
     from orionis.session.manager import SessionManager
-    from orionis.session.stores.cache import CacheSessionStore
-    from orionis.session.stores.database import DatabaseSessionStore
-    from orionis.session.stores.file import FileSessionStore
-    from orionis.session.stores.memory import MemorySessionStore
-
-    type _GuardedStore = (
-        CacheSessionStore | DatabaseSessionStore | FileSessionStore | MemorySessionStore
-    )
-    """Native stores providing conditional session and delivery writes."""
 
 type CommitResult = Literal["unchanged", "saved", "invalidated", "revoked", "conflict"]
 """Result of the final pre-send persistence check, never a navigation control."""

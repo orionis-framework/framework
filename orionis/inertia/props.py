@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from copy import replace
+from dataclasses import dataclass
 from inspect import isawaitable
 from time import time_ns
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable, Iterator, Mapping
     from orionis.http.payload.estructures.headers import Headers
 
 _MAX_FIELDS = 128
@@ -534,6 +535,50 @@ class _Selection:
         )
 
 
+def _leaves(
+    group: Mapping[str, object],
+    prefix: str = "",
+) -> Iterator[tuple[str, Prop]]:
+    """Expand declared subtrees without evaluating application providers.
+
+    Yields
+    ------
+    tuple[str, Prop]
+        The complete dotted path and its unevaluated declaration.
+    """
+    for key, value in group.items():
+        path = _name(prefix + _name(key))
+        if type(value) is dict and value:
+            yield from _leaves(value, path + ".")
+        else:
+            yield path, _prop(value)
+
+
+def _claim_branches(
+    path: str,
+    leaves: dict[str, Prop],
+    branches: set[str],
+) -> None:
+    """Reserve each ancestor and reject declarations beneath a scalar leaf.
+
+    Parameters
+    ----------
+    path : str
+        Dotted name of the new property.
+    leaves : dict[str, Prop]
+        Properties already registered.
+    branches : set[str]
+        Paths that must remain available for nested properties.
+    """
+    ancestor = path.rpartition(".")[0]
+    while ancestor:
+        if ancestor in leaves:
+            msg = "A scalar Inertia property cannot also have children."
+            raise ValueError(msg)
+        branches.add(ancestor)
+        ancestor = ancestor.rpartition(".")[0]
+
+
 def _definitions(values: Mapping[str, object]) -> dict[str, Prop]:
     """
     Validate the declaration tree before evaluating any application code.
@@ -552,44 +597,21 @@ def _definitions(values: Mapping[str, object]) -> dict[str, Prop]:
     branches: set[str] = set()
     remembered: set[str] = set()
 
-    def visit(group: Mapping[str, object], prefix: str) -> None:
-        """
-        Expand declared subtrees, preserving provider output as atomic values.
-
-        Returns
-        -------
-        None
-            Each validated leaf is registered in the enclosing declaration
-            mapping.
-        """
-        for key, value in group.items():
-            path = _name(prefix + _name(key))
-            if type(value) is dict and value:
-                visit(value, path + ".")
-                continue
-            if path in leaves or path in branches:
-                msg = "Conflicting Inertia property paths."
+    for path, prop in _leaves(values):
+        if path in leaves or path in branches:
+            msg = "Conflicting Inertia property paths."
+            raise ValueError(msg)
+        _claim_branches(path, leaves, branches)
+        if prop.remember:
+            identity = prop.key or path
+            if identity in remembered:
+                msg = "Duplicate Inertia once key."
                 raise ValueError(msg)
-            ancestor = path.rpartition(".")[0]
-            while ancestor:
-                if ancestor in leaves:
-                    msg = "A scalar Inertia property cannot also have children."
-                    raise ValueError(msg)
-                branches.add(ancestor)
-                ancestor = ancestor.rpartition(".")[0]
-            prop = _prop(value)
-            if prop.remember:
-                identity = prop.key or path
-                if identity in remembered:
-                    msg = "Duplicate Inertia once key."
-                    raise ValueError(msg)
-                remembered.add(identity)
-            leaves[path] = prop
-            if len(leaves) > _MAX_PROPS:
-                msg = "Too many Inertia properties."
-                raise ValueError(msg)
-
-    visit(values, "")
+            remembered.add(identity)
+        leaves[path] = prop
+        if len(leaves) > _MAX_PROPS:
+            msg = "Too many Inertia properties."
+            raise ValueError(msg)
     return leaves
 
 
@@ -640,7 +662,7 @@ def _validate_merge(prop: Prop, data: object) -> None:
         msg = "An Inertia merge target must be a collection or object."
         raise TypeError(msg)
     if prop.match_on:
-        if type(target) is not list:
+        if not isinstance(target, list):
             msg = "Inertia matching requires a list."
             raise TypeError(msg)
         identities = set()

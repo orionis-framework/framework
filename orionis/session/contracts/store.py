@@ -104,3 +104,45 @@ class ISessionStore(ABC):
         None
             No return value.
         """
+
+
+class _GuardedStore(ISessionStore):
+    """Extend native stores with atomic changes for guarded browser visits."""
+
+    __slots__ = ()
+    """Keep the internal extension free of instance state."""
+
+    @abstractmethod
+    def _deliveryStore(self) -> _GuardedStore:
+        """Select storage for transient, single-use browser transfers.
+
+        Returns
+        -------
+        _GuardedStore
+            A store whose transfer records support conditional removal.
+        """
+
+    @abstractmethod
+    async def _compareAndSet(
+        self,
+        record: SessionRecord,
+        previous: SessionRecord | None,
+        *,
+        remove: bool = False,
+    ) -> bool:
+        """Require the expected state and apply a single atomic change.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            Proposed value or the record to remove.
+        previous : SessionRecord or None
+            Expected live record, or None when creating a new identifier.
+        remove : bool, optional
+            Delete the matching record.
+
+        Returns
+        -------
+        bool
+            True when the conditional operation succeeded.
+        """

@@ -177,6 +177,42 @@ class RouteLoader(IRouteLoader):
                 message = f"No page routes declared by {full_module_path}"
                 raise ValueError(message)
 
+    def __restoreRoutes(
+        self,
+        health: str,
+        docs: str | None,
+        pages: list[str],
+        *,
+        diagnostics: bool,
+    ) -> bool:
+        """Restore routes only when the cached endpoints and page inventory match.
+
+        Returns
+        -------
+        bool
+            True if the cache supplied the routes and fallback for this application.
+        """
+        if not self.__use_cache or not self.__persistence:
+            return False
+        cached = self.__persistence.get()
+        if (
+            not cached
+            or type(cached.get("version")) is not int
+            or cached["version"] != RouteCache.VERSION
+            or cached.get("health") != health
+            or "docs" not in cached
+            or cached["docs"] != docs
+            or cached.get("pages", []) != pages
+            or cached.get("diagnostics", False) != diagnostics
+        ):
+            return False
+        if pages:
+            inventory = cached.get("page_inventory")
+            if not inventory or inventory != _page_inventory(cached):
+                return False
+        self.__routes, self.__fallback = self.__cache.fromCache(cached)
+        return True
+
     def __loadRoutes(self) -> None:
         """
         Load compiled routes, using the persistent cache when available.
@@ -204,25 +240,9 @@ class RouteLoader(IRouteLoader):
         if diagnostics and (not self.__app.isDebug() or self.__app.isProduction()):
             message = "Inertia DevTools requires local debugging."
             raise ValueError(message)
-        if self.__use_cache and self.__persistence:
-            cached = self.__persistence.get()
-            if (
-                cached
-                and type(cached.get("version")) is int
-                and cached["version"] == RouteCache.VERSION
-                and cached.get("health") == health
-                and "docs" in cached
-                and cached["docs"] == docs
-                and cached.get("pages", []) == pages
-                and cached.get("diagnostics", False) == diagnostics
-                and (not pages or (
-                    cached.get("page_inventory")
-                    and cached["page_inventory"] == _page_inventory(cached)
-                ))
-            ):
-                self.__routes, self.__fallback = self.__cache.fromCache(cached)
-                self.__loaded = True
-                return
+        if self.__restoreRoutes(health, docs, pages, diagnostics=diagnostics):
+            self.__loaded = True
+            return
 
         # ── Cache miss: import → compile → persist ───────────────────────────
         try:

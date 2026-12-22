@@ -56,6 +56,7 @@ class TestDistributionContents(TestCase):
                 "setup.py", "MANIFEST.in", "pyproject.toml", "README.md", "LICENCE",
                 "orionis/__init__.py", "orionis/py.typed",
                 "orionis/foundation/core_config.py",
+                "orionis/metadata/__init__.py", "orionis/metadata/icon.svg",
                 *(f"config/{section}.py" for section in CORE_CONFIG_SECTIONS),
             ):
                 path = root / name
@@ -102,10 +103,13 @@ class TestDistributionContents(TestCase):
                 sources = [name.partition("/")[2] for name in source.getnames()]
             with ZipFile(next(dist.glob("*.whl"))) as wheel:
                 installed = wheel.namelist()
+            self.assertIn("config/inertia.py", sources)
+            self.assertIn("orionis/console/templates/config/inertia.stub", installed)
             self.assertIn("config/auth.py", sources)
             self.assertIn("orionis/console/templates/config/auth.stub", installed)
             excluded = tuple(f"{name.split('/')[0]}/" for name in project_files)
             for files in (sources, installed):
+                self.assertIn("orionis/metadata/icon.svg", files)
                 leaked = [name for name in files if name.startswith(excluded)]
                 self.assertEqual(leaked, [])
             for name in build_files:

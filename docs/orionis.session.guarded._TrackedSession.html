@@ -1,0 +1,1860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="This class">_<wbr></wbr>Tracked<wbr></wbr>Session</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.session.guarded._TrackedSession.__init__">__init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#__activate" class="internal-link" title="orionis.session.session.Session.__activate">__activate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#__mergeReservedBag" class="internal-link" title="orionis.session.session.Session.__mergeReservedBag">__merge<wbr></wbr>Reserved<wbr></wbr>Bag</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_ageFlashData" class="internal-link" title="orionis.session.session.Session._ageFlashData">_age<wbr></wbr>Flash<wbr></wbr>Data</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_markClean" class="internal-link" title="orionis.session.session.Session._markClean">_mark<wbr></wbr>Clean</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_needsPersistence" class="internal-link" title="orionis.session.session.Session._needsPersistence">_needs<wbr></wbr>Persistence</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_rotateId" class="internal-link" title="orionis.session.session.Session._rotateId">_rotate<wbr></wbr>Id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_setRenewalDeadline" class="internal-link" title="orionis.session.session.Session._setRenewalDeadline">_set<wbr></wbr>Renewal<wbr></wbr>Deadline</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#all" class="internal-link" title="orionis.session.session.Session.all">all</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#clear" class="internal-link" title="orionis.session.session.Session.clear">clear</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flash" class="internal-link" title="orionis.session.session.Session.flash">flash</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flashErrors" class="internal-link" title="orionis.session.session.Session.flashErrors">flash<wbr></wbr>Errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flashInput" class="internal-link" title="orionis.session.session.Session.flashInput">flash<wbr></wbr>Input</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#forget" class="internal-link" title="orionis.session.session.Session.forget">forget</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#get" class="internal-link" title="orionis.session.session.Session.get">get</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getErrors" class="internal-link" title="orionis.session.session.Session.getErrors">get<wbr></wbr>Errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getFlash" class="internal-link" title="orionis.session.session.Session.getFlash">get<wbr></wbr>Flash</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getOldInput" class="internal-link" title="orionis.session.session.Session.getOldInput">get<wbr></wbr>Old<wbr></wbr>Input</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getPreviousUrl" class="internal-link" title="orionis.session.session.Session.getPreviousUrl">get<wbr></wbr>Previous<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#has" class="internal-link" title="orionis.session.session.Session.has">has</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#invalidate" class="internal-link" title="orionis.session.session.Session.invalidate">invalidate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#put" class="internal-link" title="orionis.session.session.Session.put">put</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#regenerate" class="internal-link" title="orionis.session.session.Session.regenerate">regenerate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#setPreviousUrl" class="internal-link" title="orionis.session.session.Session.setPreviousUrl">set<wbr></wbr>Previous<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.session.guarded._TrackedSession.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_original" class="internal-link" title="orionis.session.guarded._TrackedSession._original">_original</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_page" class="internal-link" title="orionis.session.guarded._TrackedSession._page">_page</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_rejected" class="internal-link" title="orionis.session.guarded._TrackedSession._rejected">_rejected</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_data" class="internal-link" title="orionis.session.session.Session._data">_data</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_dirty" class="internal-link" title="orionis.session.session.Session._dirty">_dirty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_id" class="internal-link" title="orionis.session.session.Session._id">_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_invalidated" class="internal-link" title="orionis.session.session.Session._invalidated">_invalidated</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_is_new" class="internal-link" title="orionis.session.session.Session._is_new">_is<wbr></wbr>_new</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_regenerate" class="internal-link" title="orionis.session.session.Session._regenerate">_regenerate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_renew_at" class="internal-link" title="orionis.session.session.Session._renew_at">_renew<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_started" class="internal-link" title="orionis.session.session.Session._started">_started</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#dirty" class="internal-link" title="orionis.session.session.Session.dirty">dirty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#id" class="internal-link" title="orionis.session.session.Session.id">id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#invalidated" class="internal-link" title="orionis.session.session.Session.invalidated">invalidated</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#isNew" class="internal-link" title="orionis.session.session.Session.isNew">is<wbr></wbr>New</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#started" class="internal-link" title="orionis.session.session.Session.started">started</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#wantsRegenerate" class="internal-link" title="orionis.session.session.Session.wantsRegenerate">wants<wbr></wbr>Regenerate</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code><a href="orionis.session.guarded.html" class="internal-link" title="The parent of this class">guarded</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36335"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_<wbr></wbr>Tracked<wbr></wbr>Session</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__init__" class="internal-link" title="orionis.session.guarded._TrackedSession.__init__">__init__</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#__activate" class="internal-link" title="orionis.session.session.Session.__activate">__activate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#__mergeReservedBag" class="internal-link" title="orionis.session.session.Session.__mergeReservedBag">__merge<wbr></wbr>Reserved<wbr></wbr>Bag</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_ageFlashData" class="internal-link" title="orionis.session.session.Session._ageFlashData">_age<wbr></wbr>Flash<wbr></wbr>Data</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_markClean" class="internal-link" title="orionis.session.session.Session._markClean">_mark<wbr></wbr>Clean</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_needsPersistence" class="internal-link" title="orionis.session.session.Session._needsPersistence">_needs<wbr></wbr>Persistence</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_rotateId" class="internal-link" title="orionis.session.session.Session._rotateId">_rotate<wbr></wbr>Id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_setRenewalDeadline" class="internal-link" title="orionis.session.session.Session._setRenewalDeadline">_set<wbr></wbr>Renewal<wbr></wbr>Deadline</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#all" class="internal-link" title="orionis.session.session.Session.all">all</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#clear" class="internal-link" title="orionis.session.session.Session.clear">clear</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flash" class="internal-link" title="orionis.session.session.Session.flash">flash</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flashErrors" class="internal-link" title="orionis.session.session.Session.flashErrors">flash<wbr></wbr>Errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#flashInput" class="internal-link" title="orionis.session.session.Session.flashInput">flash<wbr></wbr>Input</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#forget" class="internal-link" title="orionis.session.session.Session.forget">forget</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#get" class="internal-link" title="orionis.session.session.Session.get">get</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getErrors" class="internal-link" title="orionis.session.session.Session.getErrors">get<wbr></wbr>Errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getFlash" class="internal-link" title="orionis.session.session.Session.getFlash">get<wbr></wbr>Flash</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getOldInput" class="internal-link" title="orionis.session.session.Session.getOldInput">get<wbr></wbr>Old<wbr></wbr>Input</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#getPreviousUrl" class="internal-link" title="orionis.session.session.Session.getPreviousUrl">get<wbr></wbr>Previous<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#has" class="internal-link" title="orionis.session.session.Session.has">has</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#invalidate" class="internal-link" title="orionis.session.session.Session.invalidate">invalidate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#put" class="internal-link" title="orionis.session.session.Session.put">put</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#regenerate" class="internal-link" title="orionis.session.session.Session.regenerate">regenerate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#setPreviousUrl" class="internal-link" title="orionis.session.session.Session.setPreviousUrl">set<wbr></wbr>Previous<wbr></wbr>Url</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.session.guarded._TrackedSession.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_original" class="internal-link" title="orionis.session.guarded._TrackedSession._original">_original</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_page" class="internal-link" title="orionis.session.guarded._TrackedSession._page">_page</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_rejected" class="internal-link" title="orionis.session.guarded._TrackedSession._rejected">_rejected</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_data" class="internal-link" title="orionis.session.session.Session._data">_data</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_dirty" class="internal-link" title="orionis.session.session.Session._dirty">_dirty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_id" class="internal-link" title="orionis.session.session.Session._id">_id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_invalidated" class="internal-link" title="orionis.session.session.Session._invalidated">_invalidated</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_is_new" class="internal-link" title="orionis.session.session.Session._is_new">_is<wbr></wbr>_new</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_regenerate" class="internal-link" title="orionis.session.session.Session._regenerate">_regenerate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_renew_at" class="internal-link" title="orionis.session.session.Session._renew_at">_renew<wbr></wbr>_at</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#_started" class="internal-link" title="orionis.session.session.Session._started">_started</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#dirty" class="internal-link" title="orionis.session.session.Session.dirty">dirty</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#id" class="internal-link" title="orionis.session.session.Session.id">id</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#invalidated" class="internal-link" title="orionis.session.session.Session.invalidated">invalidated</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#isNew" class="internal-link" title="orionis.session.session.Session.isNew">is<wbr></wbr>New</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#started" class="internal-link" title="orionis.session.session.Session.started">started</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.session.Session.html#wantsRegenerate" class="internal-link" title="orionis.session.session.Session.wantsRegenerate">wants<wbr></wbr>Regenerate</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36336"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId36336">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.session.guarded.GuardedSessions.html" class="internal-link" title="orionis.session.guarded.GuardedSessions"><wbr></wbr>Guarded<wbr></wbr>Sessions</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#__init__" class="internal-link" title="orionis.session.guarded.GuardedSessions.__init__">__init__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_deliveryKey" class="internal-link" title="orionis.session.guarded.GuardedSessions._deliveryKey">_delivery<wbr></wbr>Key</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_live" class="internal-link" title="orionis.session.guarded.GuardedSessions._live">_live</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_open" class="internal-link" title="orionis.session.guarded.GuardedSessions._open">_open</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_persist" class="internal-link" title="orionis.session.guarded.GuardedSessions._persist">_persist</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_reject" class="internal-link" title="orionis.session.guarded.GuardedSessions._reject">_reject</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_unchanged" class="internal-link" title="orionis.session.guarded.GuardedSessions._unchanged">_unchanged</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#abort" class="internal-link" title="orionis.session.guarded.GuardedSessions.abort">abort</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#claim" class="internal-link" title="orionis.session.guarded.GuardedSessions.claim">claim</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#commit" class="internal-link" title="orionis.session.guarded.GuardedSessions.commit">commit</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#peek" class="internal-link" title="orionis.session.guarded.GuardedSessions.peek">peek</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#publish" class="internal-link" title="orionis.session.guarded.GuardedSessions.publish">publish</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#save" class="internal-link" title="orionis.session.guarded.GuardedSessions.save">save</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#start" class="internal-link" title="orionis.session.guarded.GuardedSessions.start">start</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#startPage" class="internal-link" title="orionis.session.guarded.GuardedSessions.startPage">start<wbr></wbr>Page</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#__slots__" class="internal-link" title="orionis.session.guarded.GuardedSessions.__slots__">__slots__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_deliveries" class="internal-link" title="orionis.session.guarded.GuardedSessions._deliveries">_deliveries</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_manager" class="internal-link" title="orionis.session.guarded.GuardedSessions._manager">_manager</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_next_sweep" class="internal-link" title="orionis.session.guarded.GuardedSessions._next_sweep">_next<wbr></wbr>_sweep</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.GuardedSessions.html#_store" class="internal-link" title="orionis.session.guarded.GuardedSessions._store">_store</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.html#_DELIVERY_BYTES" class="internal-link" title="orionis.session.guarded._DELIVERY_BYTES">_DELIVERY<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.html#_SWEEP_INTERVAL" class="internal-link" title="orionis.session.guarded._SWEEP_INTERVAL">_SWEEP<wbr></wbr>_INTERVAL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.html#_GuardedStore" class="internal-link" title="orionis.session.guarded._GuardedStore">_<wbr></wbr>Guarded<wbr></wbr>Store</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.session.guarded.html#CommitResult" class="internal-link" title="orionis.session.guarded.CommitResult"><wbr></wbr>Commit<wbr></wbr>Result</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.session.html" class="internal-link" title="orionis.session">session</a></code><wbr></wbr>.<code><a href="orionis.session.guarded.html" class="internal-link" title="orionis.session.guarded">guarded</a></code><wbr></wbr>.<code><a href="orionis.session.guarded._TrackedSession.html" class="internal-link" title="orionis.session.guarded._TrackedSession">_TrackedSession</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_TrackedSession</span>(<a href="orionis.session.session.Session.html" class="internal-link" title="orionis.session.session.Session">Session</a>): <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L42" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.guarded._TrackedSession.__init__">_TrackedSession(original, page)</a></code></p><p><a href="classIndex.html#orionis.session.guarded._TrackedSession">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Retain the independently loaded record only in a protected request.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id2257">
+  
+  
+  <tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#__init__" class="internal-link" title="orionis.session.guarded._TrackedSession.__init__">__init__</a></code></td>
+    <td>Detach nested mutable values from the comparison snapshot.</td>
+  </tr><tr class="classvariable">
+    
+    <td>Class Variable</td>
+    <td><code><a href="#__slots__" class="internal-link" title="orionis.session.guarded._TrackedSession.__slots__">__slots__</a></code></td>
+    <td>Declare the instance attribute slots reserved by this class.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_original" class="internal-link" title="orionis.session.guarded._TrackedSession._original">_original</a></code></td>
+    <td>Independent state against which the next write is checked.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_page" class="internal-link" title="orionis.session.guarded._TrackedSession._page">_page</a></code></td>
+    <td>Whether this request preserves ordinary web flash.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="#_rejected" class="internal-link" title="orionis.session.guarded._TrackedSession._rejected">_rejected</a></code></td>
+    <td>Whether a failed comparison has permanently blocked this writer.</td>
+  </tr>
+</table>
+          
+            <p class="inheritedFrom">
+              Inherited from <code><a href="orionis.session.session.Session.html" class="internal-link" title="orionis.session.session.Session">Session</a></code>:
+            </p>
+            <table class="children sortable" id="id2258">
+  
+  
+  <tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#__activate" class="internal-link" title="orionis.session.session.Session.__activate">__activate</a></code></td>
+    <td>Ensure the session has an identifier and is marked active.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#__mergeReservedBag" class="internal-link" title="orionis.session.session.Session.__mergeReservedBag">__merge<wbr></wbr>Reserved<wbr></wbr>Bag</a></code></td>
+    <td>Merge <em>values</em> with the reserved bag already flashed in this request.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#_ageFlashData" class="internal-link" title="orionis.session.session.Session._ageFlashData">_age<wbr></wbr>Flash<wbr></wbr>Data</a></code></td>
+    <td>Advance the flash lifecycle: new → old; discard previous old.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#_markClean" class="internal-link" title="orionis.session.session.Session._markClean">_mark<wbr></wbr>Clean</a></code></td>
+    <td>Reset the dirty flag after a successful persistence operation.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#_needsPersistence" class="internal-link" title="orionis.session.session.Session._needsPersistence">_needs<wbr></wbr>Persistence</a></code></td>
+    <td>Check whether payload changes or the renewal deadline require a save.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#_rotateId" class="internal-link" title="orionis.session.session.Session._rotateId">_rotate<wbr></wbr>Id</a></code></td>
+    <td>Assign a fresh identifier and return the previous one.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#_setRenewalDeadline" class="internal-link" title="orionis.session.session.Session._setRenewalDeadline">_set<wbr></wbr>Renewal<wbr></wbr>Deadline</a></code></td>
+    <td>Set a renewal deadline for payloads containing immutable scalars.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#all" class="internal-link" title="orionis.session.session.Session.all">all</a></code></td>
+    <td>Return a shallow copy of the current session data.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#clear" class="internal-link" title="orionis.session.session.Session.clear">clear</a></code></td>
+    <td>Remove all data from this session.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#flash" class="internal-link" title="orionis.session.session.Session.flash">flash</a></code></td>
+    <td>Store <em>value</em> under <em>key</em> for exactly one subsequent request.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#flashErrors" class="internal-link" title="orionis.session.session.Session.flashErrors">flash<wbr></wbr>Errors</a></code></td>
+    <td>Flash validation errors for the next request.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#flashInput" class="internal-link" title="orionis.session.session.Session.flashInput">flash<wbr></wbr>Input</a></code></td>
+    <td>Flash a submitted form payload so the next request can repopulate it.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#forget" class="internal-link" title="orionis.session.session.Session.forget">forget</a></code></td>
+    <td>Remove <em>key</em> from session data (no-op when absent).</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#get" class="internal-link" title="orionis.session.session.Session.get">get</a></code></td>
+    <td>Return the value for <em>key</em>, or <em>default</em> when absent.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#getErrors" class="internal-link" title="orionis.session.session.Session.getErrors">get<wbr></wbr>Errors</a></code></td>
+    <td>Return the validation errors flashed for this request.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#getFlash" class="internal-link" title="orionis.session.session.Session.getFlash">get<wbr></wbr>Flash</a></code></td>
+    <td>Return the flash value for <em>key</em>.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#getOldInput" class="internal-link" title="orionis.session.session.Session.getOldInput">get<wbr></wbr>Old<wbr></wbr>Input</a></code></td>
+    <td>Return the value submitted for <em>key</em> in the previous request.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#getPreviousUrl" class="internal-link" title="orionis.session.session.Session.getPreviousUrl">get<wbr></wbr>Previous<wbr></wbr>Url</a></code></td>
+    <td>Return the last page the user navigated to.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#has" class="internal-link" title="orionis.session.session.Session.has">has</a></code></td>
+    <td>Return <tt class="rst-docutils rst-literal">True</tt> when <em>key</em> exists in the session data.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#invalidate" class="internal-link" title="orionis.session.session.Session.invalidate">invalidate</a></code></td>
+    <td>Mark the session for full deletion and clear in-memory data.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#put" class="internal-link" title="orionis.session.session.Session.put">put</a></code></td>
+    <td>Store <em>value</em> under <em>key</em>, activating the session on the first call.</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#regenerate" class="internal-link" title="orionis.session.session.Session.regenerate">regenerate</a></code></td>
+    <td>Request a session ID rotation (e.g. immediately after login).</td>
+  </tr><tr class="basemethod">
+    
+    <td>Method</td>
+    <td><code><a href="orionis.session.session.Session.html#setPreviousUrl" class="internal-link" title="orionis.session.session.Session.setPreviousUrl">set<wbr></wbr>Previous<wbr></wbr>Url</a></code></td>
+    <td>Remember the page the user is currently viewing.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_data" class="internal-link" title="orionis.session.session.Session._data">_data</a></code></td>
+    <td>In-memory key-value payload.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_dirty" class="internal-link" title="orionis.session.session.Session._dirty">_dirty</a></code></td>
+    <td><tt class="rst-docutils rst-literal">True</tt> when the in-memory session state must be persisted before the response is sent.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_id" class="internal-link" title="orionis.session.session.Session._id">_id</a></code></td>
+    <td>Unique session identifier; <tt class="rst-docutils rst-literal">None</tt> until first activation.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_invalidated" class="internal-link" title="orionis.session.session.Session._invalidated">_invalidated</a></code></td>
+    <td><tt class="rst-docutils rst-literal">True</tt> when the session should be fully deleted.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_is_new" class="internal-link" title="orionis.session.session.Session._is_new">_is<wbr></wbr>_new</a></code></td>
+    <td><tt class="rst-docutils rst-literal">True</tt> for sessions that were not restored from a store.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_regenerate" class="internal-link" title="orionis.session.session.Session._regenerate">_regenerate</a></code></td>
+    <td><tt class="rst-docutils rst-literal">True</tt> when the ID must be rotated before the next save.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_renew_at" class="internal-link" title="orionis.session.session.Session._renew_at">_renew<wbr></wbr>_at</a></code></td>
+    <td>Deadline for renewing an unchanged scalar payload. <tt class="rst-docutils rst-literal">None</tt> requires persistence because no deadline is known or mutable data is present.</td>
+  </tr><tr class="baseinstancevariable">
+    
+    <td>Instance Variable</td>
+    <td><code><a href="orionis.session.session.Session.html#_started" class="internal-link" title="orionis.session.session.Session._started">_started</a></code></td>
+    <td><tt class="rst-docutils rst-literal">True</tt> once the session has been activated by any write.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#dirty" class="internal-link" title="orionis.session.session.Session.dirty">dirty</a></code></td>
+    <td>Report whether changes require persistence.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#id" class="internal-link" title="orionis.session.session.Session.id">id</a></code></td>
+    <td>Return the current session identifier.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#invalidated" class="internal-link" title="orionis.session.session.Session.invalidated">invalidated</a></code></td>
+    <td>Report whether the session has been invalidated.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#isNew" class="internal-link" title="orionis.session.session.Session.isNew">is<wbr></wbr>New</a></code></td>
+    <td>Report whether the session has a new storage identity.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#started" class="internal-link" title="orionis.session.session.Session.started">started</a></code></td>
+    <td>Report whether the session has been activated.</td>
+  </tr><tr class="baseproperty">
+    
+    <td>Property</td>
+    <td><code><a href="orionis.session.session.Session.html#wantsRegenerate" class="internal-link" title="orionis.session.session.Session.wantsRegenerate">wants<wbr></wbr>Regenerate</a></code></td>
+    <td>Report whether the session requests identifier rotation.</td>
+  </tr>
+</table>
+            
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+  
+  
+  <a name="orionis.session.guarded._TrackedSession.__init__">
+    
+  </a>
+  <a name="__init__">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">original: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">page: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L47">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#__init__" title="orionis.session.guarded._TrackedSession.__init__">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.session.Session.html#__init__" class="internal-link">orionis.session.session.Session.__init__</a></code></div>
+    <div><p>Detach nested mutable values from the comparison snapshot.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">original:</span><code>SessionRecord | None</code></td><td class="fieldArgDesc">Live record, or None for an unstarted request.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">page:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Preserve classic web flash during page navigation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Initialize isolated request state and the original snapshot.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+  
+  
+  <a name="orionis.session.guarded._TrackedSession.__slots__">
+    
+  </a>
+  <a name="__slots__">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L45">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#__slots__" title="orionis.session.guarded._TrackedSession.__slots__">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.session.Session.html#__slots__" class="internal-link">orionis.session.session.Session.__slots__</a></code></div>
+    <div><p>Declare the instance attribute slots reserved by this class.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.session.guarded._TrackedSession._original">
+    
+  </a>
+  <a name="_original">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_original</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L71">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_original" title="orionis.session.guarded._TrackedSession._original">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Independent state against which the next write is checked.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.session.guarded._TrackedSession._page">
+    
+  </a>
+  <a name="_page">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_page</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L73">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_page" title="orionis.session.guarded._TrackedSession._page">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Whether this request preserves ordinary web flash.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
+  <a name="orionis.session.guarded._TrackedSession._rejected">
+    
+  </a>
+  <a name="_rejected">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">_rejected</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/guarded.py#L75">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_rejected" title="orionis.session.guarded._TrackedSession._rejected">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Whether a failed comparison has permanently blocked this writer.</p></div>
+    
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

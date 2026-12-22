@@ -264,6 +264,16 @@
         
 
         
+            <div class="itemName"><code><a href="#pageForm" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.pageForm">page<wbr></wbr>Form</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#prefix" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.prefix">prefix</a></code>
             </div>
         
@@ -433,6 +443,16 @@
         
 
         
+            <div class="itemName"><code><a href="#__page_form" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__page_form">__page<wbr></wbr>_form</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#__path" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__path">__path</a></code>
             </div>
         
@@ -515,7 +535,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId13594"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId13648"> 
                     
                 </input>
 
@@ -645,6 +665,16 @@
         
 
         
+            <div class="itemName"><code><a href="#pageForm" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.pageForm">page<wbr></wbr>Form</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#prefix" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.prefix">prefix</a></code>
             </div>
         
@@ -805,6 +835,16 @@
 
         
             <div class="itemName"><code><a href="#__name" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__name">__name</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#__page_form" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__page_form">__page<wbr></wbr>_form</a></code>
             </div>
         
 
@@ -950,7 +990,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FluentRoute</span>(<a href="orionis.http.routes.contracts.fluent.IFluentRoute.html" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute">IFluentRoute</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L26" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__init__">FluentRoute(method, path, action, view)</a></code></p><p><a href="classIndex.html#orionis.http.routes.fluent.FluentRoute">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FluentRoute</span>(<a href="orionis.http.routes.contracts.fluent.IFluentRoute.html" class="internal-link" title="orionis.http.routes.contracts.fluent.IFluentRoute">IFluentRoute</a>): <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L26" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__init__">FluentRoute(method, path, action, view)</a></code></p><p><a href="classIndex.html#orionis.http.routes.fluent.FluentRoute">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -958,7 +998,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1328">
+          <table class="children sortable" id="id1331">
   
   
   <tr class="method">
@@ -1011,6 +1051,11 @@
     <td>Method</td>
     <td><code><a href="#name" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.name">name</a></code></td>
     <td>Set the name for the route.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#pageForm" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.pageForm">page<wbr></wbr>Form</a></code></td>
+    <td>Declare the target GET and opt a page action into validation-only visits.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -1094,6 +1139,11 @@
   </tr><tr class="instancevariable">
     
     <td>Instance Variable</td>
+    <td><code><a href="#__page_form" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__page_form">__page<wbr></wbr>_form</a></code></td>
+    <td>Optional return page and validation-only flag for a form submission.</td>
+  </tr><tr class="instancevariable">
+    
+    <td>Instance Variable</td>
     <td><code><a href="#__path" class="internal-link" title="orionis.http.routes.fluent.FluentRoute.__path">__path</a></code></td>
     <td>Route path.</td>
   </tr><tr class="instancevariable">
@@ -1142,7 +1192,7 @@
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">method: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">action: <code><a href="orionis.http.routes.types.html#RouteAction" class="internal-link" title="orionis.http.routes.types.RouteAction">RouteAction</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">view: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L80">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L80">
       
       (source)
     </a>
@@ -1173,7 +1223,7 @@ has an invalid length or names a missing method.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_hub</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">hub: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Hub]</code>, </span><span class="rst-sig-param">protocol: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L221">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L223">
       
       (source)
     </a>
@@ -1200,7 +1250,7 @@ has an invalid length or names a missing method.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_kind</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">kind: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L513">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L536">
       
       (source)
     </a>
@@ -1227,7 +1277,7 @@ has an invalid length or names a missing method.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">action</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">controller: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a></code>, </span><span class="rst-sig-param">handler: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L196">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L198">
       
       (source)
     </a>
@@ -1254,7 +1304,7 @@ has an invalid length or names a missing method.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">authGuard</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">guard: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L355">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L378">
       
       (source)
     </a>
@@ -1281,7 +1331,7 @@ has an invalid length or names a missing method.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">document</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">summary: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">description: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">tags: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> = (), </span><span class="rst-sig-param">deprecated: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">operation_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">visibility: <code><a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">Literal</a>[<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">internal</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">public</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">hidden</span><span class="rst-variable-quote">'</span>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">parameters: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="orionis.http.openapi.ParameterSpec.html" class="internal-link" title="orionis.http.openapi.ParameterSpec">ParameterSpec</a>]</code> = (), </span><span class="rst-sig-param">body: <code><a href="orionis.http.openapi.BodySpec.html" class="internal-link" title="orionis.http.openapi.BodySpec">BodySpec</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">responses: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/library/typing.html#typing.Literal" class="intersphinx-link">Literal</a>[<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">default</span><span class="rst-variable-quote">'</span>], <wbr></wbr><a href="orionis.http.openapi.ResponseSpec.html" class="internal-link" title="orionis.http.openapi.ResponseSpec">ResponseSpec</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">security: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" class="intersphinx-link">Sequence</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]]] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L283">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L306">
       
       (source)
     </a>
@@ -1309,7 +1359,7 @@ of the route's middleware.</td></tr><tr><td class="fieldArgContainer"><span clas
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">export</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.http.routes.types.html#ExportedRoute" class="internal-link" title="orionis.http.routes.types.ExportedRoute">ExportedRoute</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L533">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L556">
       
       (source)
     </a>
@@ -1337,7 +1387,7 @@ The guard is <tt class="rst-docutils rst-literal">None</tt> when the route inher
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">inheritGroup</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">middleware: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>BaseMiddleware | WebSocketMiddleware], <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">without_middleware: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>BaseMiddleware | WebSocketMiddleware]]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">public: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L477">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L500">
       
       (source)
     </a>
@@ -1364,7 +1414,7 @@ The guard is <tt class="rst-docutils rst-literal">None</tt> when the route inher
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">middleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">*middleware: <code><a href="orionis.http.routes.types.html#MiddlewareInput" class="internal-link" title="orionis.http.routes.types.MiddlewareInput">MiddlewareInput</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L410">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L433">
       
       (source)
     </a>
@@ -1393,7 +1443,7 @@ Classes may be passed individually or wrapped in a
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">name</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L260">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L262">
       
       (source)
     </a>
@@ -1410,6 +1460,33 @@ Classes may be passed individually or wrapped in a
 </div><div class="basemethod">
   
   
+  <a name="orionis.http.routes.fluent.FluentRoute.pageForm">
+    
+  </a>
+  <a name="pageForm">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">pageForm</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">back: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">precognition: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L285">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#pageForm" title="orionis.http.routes.fluent.FluentRoute.pageForm">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Declare the target GET and opt a page action into validation-only visits.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">back:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Path of the GET page where validation errors are displayed.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">precognition:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Allow protected validation probes before invoking the action.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">This route, retaining its form metadata until compilation.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.http.routes.fluent.FluentRoute.prefix">
     
   </a>
@@ -1420,7 +1497,7 @@ Classes may be passed individually or wrapped in a
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">prefix</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L454">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L477">
       
       (source)
     </a>
@@ -1447,7 +1524,7 @@ Classes may be passed individually or wrapped in a
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">public</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">enabled: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L380">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L403">
       
       (source)
     </a>
@@ -1479,7 +1556,7 @@ False explicitly retains that context inside a public group.</td></tr></table><t
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">withOutMiddleware</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">*middleware: <code><a href="orionis.http.routes.types.html#MiddlewareInput" class="internal-link" title="orionis.http.routes.types.MiddlewareInput">MiddlewareInput</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">Self</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L432">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L455">
       
       (source)
     </a>
@@ -1507,7 +1584,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">_ALLOWED_METHODS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" class="intersphinx-link">frozenset</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L67">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L67">
       
       (source)
     </a>
@@ -1534,7 +1611,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__auth_guard</span>: <code>str | None</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L146">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L148">
       
       (source)
     </a>
@@ -1561,7 +1638,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__callable_handler</span>: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L139">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L139">
       
       (source)
     </a>
@@ -1588,7 +1665,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__class</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L137">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L137">
       
       (source)
     </a>
@@ -1615,7 +1692,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__documentation</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L147">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L149">
       
       (source)
     </a>
@@ -1642,7 +1719,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__handler</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L138">
       
       (source)
     </a>
@@ -1669,7 +1746,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__hub</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Hub] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L149">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L151">
       
       (source)
     </a>
@@ -1696,7 +1773,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__hub_protocol</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L150">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L152">
       
       (source)
     </a>
@@ -1723,7 +1800,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__id</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L136">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L136">
       
       (source)
     </a>
@@ -1750,7 +1827,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__kind</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L144">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L144">
       
       (source)
     </a>
@@ -1777,7 +1854,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__method</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L134">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L134">
       
       (source)
     </a>
@@ -1804,7 +1881,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>BaseMiddleware | WebSocketMiddleware]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L141">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L141">
       
       (source)
     </a>
@@ -1831,7 +1908,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__name</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L140">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L140">
       
       (source)
     </a>
@@ -1849,6 +1926,33 @@ Classes may be passed individually or wrapped in a
 </div><div class="baseinstancevariable">
   
   
+  <a name="orionis.http.routes.fluent.FluentRoute.__page_form">
+    
+  </a>
+  <a name="__page_form">
+    
+  </a>
+  <div class="functionHeader">
+    
+    <span class="py-defname">__page_form</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L145">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#__page_form" title="orionis.http.routes.fluent.FluentRoute.__page_form">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    
+    <div><p>Optional return page and validation-only flag for a form submission.</p></div>
+    
+  </div>
+</div><div class="baseinstancevariable">
+  
+  
   <a name="orionis.http.routes.fluent.FluentRoute.__path">
     
   </a>
@@ -1858,7 +1962,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L135">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L135">
       
       (source)
     </a>
@@ -1885,7 +1989,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__public</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L145">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L147">
       
       (source)
     </a>
@@ -1912,7 +2016,7 @@ Classes may be passed individually or wrapped in a
   <div class="functionHeader">
     
     <span class="py-defname">__view</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L148">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L150">
       
       (source)
     </a>
@@ -1940,7 +2044,7 @@ Python handler and <em>action</em> is not parsed.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">__without_middleware</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>BaseMiddleware | WebSocketMiddleware]]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L142">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L142">
       
       (source)
     </a>
@@ -1967,7 +2071,7 @@ Python handler and <em>action</em> is not parsed.</p></div>
   <div class="functionHeader">
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
     <span class="py-defname">id</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L184">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L186">
       
       (source)
     </a>
@@ -1994,7 +2098,7 @@ Python handler and <em>action</em> is not parsed.</p></div>
   <div class="functionHeader">
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#property" class="intersphinx-link">property</a><br /></span></div>
     <span class="py-defname">path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/routes/fluent.py#L172">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/routes/fluent.py#L174">
       
       (source)
     </a>
@@ -2020,7 +2124,7 @@ Python handler and <em>action</em> is not parsed.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

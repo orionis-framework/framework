@@ -184,6 +184,26 @@
         
 
         
+            <div class="itemName"><code><a href="#_compareAndSet" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareAndSet">_compare<wbr></wbr>And<wbr></wbr>Set</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_compareLocked" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareLocked">_compare<wbr></wbr>Locked</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#_deleteFile" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteFile">_delete<wbr></wbr>File</a></code>
             </div>
         
@@ -195,6 +215,16 @@
 
         
             <div class="itemName"><code><a href="#_deleteStaleTemp" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteStaleTemp">_delete<wbr></wbr>Stale<wbr></wbr>Temp</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_deliveryStore" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deliveryStore">_delivery<wbr></wbr>Store</a></code>
             </div>
         
 
@@ -435,11 +465,11 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId35895"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36391"> 
                     
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId35895">
+                <label class="lbl-toggle" for="expandableItemId36391">
                     
                     
                 </label>
@@ -514,7 +544,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId35896"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36392"> 
                     
                 </input>
 
@@ -564,6 +594,26 @@
         
 
         
+            <div class="itemName"><code><a href="#_compareAndSet" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareAndSet">_compare<wbr></wbr>And<wbr></wbr>Set</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_compareLocked" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareLocked">_compare<wbr></wbr>Locked</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="#_deleteFile" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteFile">_delete<wbr></wbr>File</a></code>
             </div>
         
@@ -575,6 +625,16 @@
 
         
             <div class="itemName"><code><a href="#_deleteStaleTemp" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteStaleTemp">_delete<wbr></wbr>Stale<wbr></wbr>Temp</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_deliveryStore" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deliveryStore">_delivery<wbr></wbr>Store</a></code>
             </div>
         
 
@@ -962,7 +1022,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FileSessionStore</span>(ISessionStore): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L73" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.file.FileSessionStore.__init__">FileSessionStore(directory)</a></code></p><p><a href="classIndex.html#orionis.session.stores.file.FileSessionStore">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">FileSessionStore</span>(<a href="orionis.session.contracts.ISessionStore.html" class="internal-link" title="orionis.session.contracts.ISessionStore">ISessionStore</a>): <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L73" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.file.FileSessionStore.__init__">FileSessionStore(directory)</a></code></p><p><a href="classIndex.html#orionis.session.stores.file.FileSessionStore">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -986,7 +1046,7 @@ must be JSON-compatible, and expiration is represented as a UTC timestamp.</p>
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id2227">
+          <table class="children sortable" id="id2271">
   
   
   <tr class="staticmethod">
@@ -1001,6 +1061,16 @@ must be JSON-compatible, and expiration is represented as a UTC timestamp.</p>
     <td>Resolve the storage directory and create it when missing.</td>
   </tr><tr class="method">
     
+    <td>Async Method</td>
+    <td><code><a href="#_compareAndSet" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareAndSet">_compare<wbr></wbr>And<wbr></wbr>Set</a></code></td>
+    <td>Create a missing record or change a matching live record atomically.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_compareLocked" class="internal-link" title="orionis.session.stores.file.FileSessionStore._compareLocked">_compare<wbr></wbr>Locked</a></code></td>
+    <td>Perform comparison and publication under one cross-process stripe.</td>
+  </tr><tr class="method">
+    
     <td>Method</td>
     <td><code><a href="#_deleteFile" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteFile">_delete<wbr></wbr>File</a></code></td>
     <td>Unlink <em>path</em>, silently ignoring a missing-file error.</td>
@@ -1009,6 +1079,11 @@ must be JSON-compatible, and expiration is represented as a UTC timestamp.</p>
     <td>Method</td>
     <td><code><a href="#_deleteStaleTemp" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deleteStaleTemp">_delete<wbr></wbr>Stale<wbr></wbr>Temp</a></code></td>
     <td>Remove stale staging data after its session writer releases ownership.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#_deliveryStore" class="internal-link" title="orionis.session.stores.file.FileSessionStore._deliveryStore">_delivery<wbr></wbr>Store</a></code></td>
+    <td>Select the isolated page delivery store at HTTP startup.</td>
   </tr><tr class="method">
     
     <td>Method</td>
@@ -1130,7 +1205,7 @@ must be JSON-compatible, and expiration is represented as a UTC timestamp.</p>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_tempPath</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L256">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L256">
       
       (source)
     </a>
@@ -1159,7 +1234,7 @@ same session never share a staging file, and still ending in
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">directory: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L103">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L103">
       
       (source)
     </a>
@@ -1176,6 +1251,60 @@ same session never share a staging file, and still ending in
 </div><div class="basemethod">
   
   
+  <a name="orionis.session.stores.file.FileSessionStore._compareAndSet">
+    
+  </a>
+  <a name="_compareAndSet">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_compareAndSet</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code>, </span><span class="rst-sig-param">previous: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">remove: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L626">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_compareAndSet" title="orionis.session.stores.file.FileSessionStore._compareAndSet">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Create a missing record or change a matching live record atomically.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></td><td class="fieldArgDesc">Proposed record, or existing record on removal.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">previous:</span><code>SessionRecord | None</code></td><td class="fieldArgDesc">Independent snapshot read at request start, None to require absence.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">remove:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Remove the matched record instead of storing the replacement.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the operation acquired the requested state.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.session.stores.file.FileSessionStore._compareLocked">
+    
+  </a>
+  <a name="_compareLocked">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_compareLocked</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code>, </span><span class="rst-sig-param">previous: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">remove: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L578">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_compareLocked" title="orionis.session.stores.file.FileSessionStore._compareLocked">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Perform comparison and publication under one cross-process stripe.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></td><td class="fieldArgDesc">Target record to write or remove.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">previous:</span><code>SessionRecord | None</code></td><td class="fieldArgDesc">Expected record, None for conditional creation.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">remove:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Delete the matching record instead of updating it.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the change was applied.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.session.stores.file.FileSessionStore._deleteFile">
     
   </a>
@@ -1186,7 +1315,7 @@ same session never share a staging file, and still ending in
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deleteFile</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L365">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L365">
       
       (source)
     </a>
@@ -1213,7 +1342,7 @@ same session never share a staging file, and still ending in
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deleteStaleTemp</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">stale_before: <code><a href="https://docs.python.org/3/builtins/functions.html#float" class="intersphinx-link">float</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L459">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L459">
       
       (source)
     </a>
@@ -1230,6 +1359,33 @@ same session never share a staging file, and still ending in
 </div><div class="basemethod">
   
   
+  <a name="orionis.session.stores.file.FileSessionStore._deliveryStore">
+    
+  </a>
+  <a name="_deliveryStore">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_deliveryStore</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.session.stores.file.FileSessionStore.html" class="internal-link" title="orionis.session.stores.file.FileSessionStore">FileSessionStore</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L616">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_deliveryStore" title="orionis.session.stores.file.FileSessionStore._deliveryStore">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Select the isolated page delivery store at HTTP startup.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.session.stores.file.FileSessionStore.html" class="internal-link" title="orionis.session.stores.file.FileSessionStore">FileSessionStore</a></code></td><td class="fieldArgDesc">Dedicated storage or a store supporting a disjoint key prefix.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+  
+  
   <a name="orionis.session.stores.file.FileSessionStore._deserialize">
     
   </a>
@@ -1240,7 +1396,7 @@ same session never share a staging file, and still ending in
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deserialize</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">raw: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L200">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L200">
       
       (source)
     </a>
@@ -1272,7 +1428,7 @@ mismatch or missing field is treated as corruption.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_gcSweep</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L479">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L479">
       
       (source)
     </a>
@@ -1304,7 +1460,7 @@ session lock before checking their age and removing them.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_lock</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code>BaseFileLock</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L135">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L135">
       
       (source)
     </a>
@@ -1331,7 +1487,7 @@ session lock before checking their age and removing them.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_path</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L155">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L155">
       
       (source)
     </a>
@@ -1358,7 +1514,7 @@ session lock before checking their age and removing them.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_readFile</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L237">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L237">
       
       (source)
     </a>
@@ -1385,7 +1541,7 @@ session lock before checking their age and removing them.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_readRecord</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L386">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L386">
       
       (source)
     </a>
@@ -1415,7 +1571,7 @@ eviction of an expired or corrupt file happen in a single hop.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_replace</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">tmp: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L318">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L318">
       
       (source)
     </a>
@@ -1446,7 +1602,7 @@ same destination.  POSIX never reaches the retry branch.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_serialize</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L179">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L179">
       
       (source)
     </a>
@@ -1473,7 +1629,7 @@ same destination.  POSIX never reaches the retry branch.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_updateRecord</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L437">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L437">
       
       (source)
     </a>
@@ -1500,7 +1656,7 @@ same destination.  POSIX never reaches the retry branch.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_writeFile</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">content: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L275">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L275">
       
       (source)
     </a>
@@ -1531,7 +1687,7 @@ A failed write removes its own staging file before propagating.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_writeRecord</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L418">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L418">
       
       (source)
     </a>
@@ -1558,7 +1714,7 @@ A failed write removes its own staging file before propagating.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L578">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L653">
       
       (source)
     </a>
@@ -1569,7 +1725,7 @@ A failed write removes its own staging file before propagating.</p>
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#delete" class="internal-link">orionis.session.contracts.ISessionStore.delete</a></code></div>
     <div><p>Remove the session file for <em>session_id</em> (no-op when absent).</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">session<wbr></wbr>_id:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Unique session identifier to remove.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True only when a session file was deleted.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1585,7 +1741,7 @@ A failed write removes its own staging file before propagating.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">gc</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L595">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L670">
       
       (source)
     </a>
@@ -1596,7 +1752,7 @@ A failed write removes its own staging file before propagating.</p>
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#gc" class="internal-link">orionis.session.contracts.ISessionStore.gc</a></code></div>
     <div><p>Remove all expired, corrupt, or incomplete session files.</p>
 <p>The directory scan runs on a thread-pool worker so it never
 blocks the event loop.  This method must be called explicitly;
@@ -1619,7 +1775,7 @@ it is never triggered automatically by
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">read</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L521">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L521">
       
       (source)
     </a>
@@ -1630,7 +1786,7 @@ it is never triggered automatically by
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#read" class="internal-link">orionis.session.contracts.ISessionStore.read</a></code></div>
     <div><p>Load and return the live record for <em>session_id</em>, or <tt class="rst-docutils rst-literal">None</tt>.</p>
 <p>Expired or corrupt records are evicted lazily: the file is
 deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without triggering a GC cycle.</p>
@@ -1649,7 +1805,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">update</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L560">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L560">
       
       (source)
     </a>
@@ -1660,7 +1816,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#update" class="internal-link">orionis.session.contracts.ISessionStore.update</a></code></div>
     <div><p>Update only a live session without recreating a deleted file.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link">orionis.session.entities.record.SessionRecord</a></code></td><td class="fieldArgDesc">Replacement record.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the session still existed and was updated.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1676,7 +1832,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">write</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L542">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L542">
       
       (source)
     </a>
@@ -1687,7 +1843,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#write" class="internal-link">orionis.session.contracts.ISessionStore.write</a></code></div>
     <div><p>Serialise and persist <em>record</em> to disk atomically.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link">orionis.session.entities.record.SessionRecord</a></code></td><td class="fieldArgDesc">The record to store.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">No return value.</td></tr></table></div>
   </div>
 </div><div class="baseclassvariable">
@@ -1702,7 +1858,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L100">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L100">
       
       (source)
     </a>
@@ -1713,7 +1869,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
     </a>
   </div>
   <div class="functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#__slots__" class="internal-link">orionis.session.contracts.ISessionStore.__slots__</a></code></div>
     <div><p>Declare the instance attribute slots reserved by this class.</p></div>
     
   </div>
@@ -1729,7 +1885,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
   <div class="functionHeader">
     
     <span class="py-defname">_directory</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L118">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L118">
       
       (source)
     </a>
@@ -1756,7 +1912,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
   <div class="functionHeader">
     
     <span class="py-defname">_locks</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L129">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L129">
       
       (source)
     </a>
@@ -1783,7 +1939,7 @@ deleted and <tt class="rst-docutils rst-literal">None</tt> is returned without t
   <div class="functionHeader">
     
     <span class="py-defname">_rename_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/session/stores/file.py#L124">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/file.py#L124">
       
       (source)
     </a>
@@ -1810,7 +1966,7 @@ session must not overlap inside this process.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

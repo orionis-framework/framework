@@ -198,6 +198,16 @@
             </div>
         
 
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#protectSessions" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.protectSessions">protect<wbr></wbr>Sessions</a></code>
+            </div>
+        
+
     </li>
 </ul> 
 
@@ -275,7 +285,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12687"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId12737"> 
                     
                 </input>
 
@@ -336,6 +346,16 @@
 
         
             <div class="itemName"><code><a href="#handle" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.handle">handle</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#protectSessions" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.protectSessions">protect<wbr></wbr>Sessions</a></code>
             </div>
         
 
@@ -503,7 +523,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">StartSessionMiddleware</span>(BaseMiddleware): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L31" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.__init__">StartSessionMiddleware(manager, catch)</a></code></p><p><a href="classIndex.html#orionis.http.layer.web.start_session.StartSessionMiddleware">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">StartSessionMiddleware</span>(BaseMiddleware): <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L33" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.__init__">StartSessionMiddleware(manager, catch)</a></code></p><p><a href="classIndex.html#orionis.http.layer.web.start_session.StartSessionMiddleware">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -511,7 +531,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1233">
+          <table class="children sortable" id="id1234">
   
   
   <tr class="staticmethod">
@@ -534,6 +554,11 @@
     <td>Async Method</td>
     <td><code><a href="#handle" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.handle">handle</a></code></td>
     <td>Process the request through the session lifecycle.</td>
+  </tr><tr class="method">
+    
+    <td>Method</td>
+    <td><code><a href="#protectSessions" class="internal-link" title="orionis.http.layer.web.start_session.StartSessionMiddleware.protectSessions">protect<wbr></wbr>Sessions</a></code></td>
+    <td>Coordinate page and web writers through the same guarded store.</td>
   </tr><tr class="classvariable">
     
     <td>Class Variable</td>
@@ -575,7 +600,7 @@
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/builtins/functions.html#staticmethod" class="intersphinx-link">staticmethod</a><br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__storeCurrentUrl</span><span class="function-signature">(<span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">session: <code>ISession</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L166">
       
       (source)
     </a>
@@ -606,7 +631,7 @@ and form submissions never overwrite the previous page.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">manager: <code><a href="orionis.session.manager.SessionManager.html" class="internal-link" title="orionis.session.manager.SessionManager">SessionManager</a></code>, </span><span class="rst-sig-param">catch: <code>ICatch</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L37">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L39">
       
       (source)
     </a>
@@ -633,7 +658,7 @@ and form submissions never overwrite the previous page.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__response</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">call_next: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[], <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr>Response]]</code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L106">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L134">
       
       (source)
     </a>
@@ -660,7 +685,7 @@ and form submissions never overwrite the previous page.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">handle</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">request: <code>Request</code>, </span><span class="rst-sig-param">call_next: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[], <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr>Response]]</code></span>) -&gt; <code>Response</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L60">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L79">
       
       (source)
     </a>
@@ -676,6 +701,36 @@ and form submissions never overwrite the previous page.</p>
 or final route handler.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link">orionis.http.Response</a></code></td><td class="fieldArgDesc">The outgoing HTTP response, optionally augmented with a
 <tt class="rst-docutils rst-literal"><span class="pre">Set-Cookie</span></tt> header when the session was used.</td></tr></table></div>
   </div>
+</div><div class="basemethod">
+  
+  
+  <a name="orionis.http.layer.web.start_session.StartSessionMiddleware.protectSessions">
+    
+  </a>
+  <a name="protectSessions">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">protectSessions</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.session.guarded.GuardedSessions.html" class="internal-link" title="orionis.session.guarded.GuardedSessions">GuardedSessions</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L62">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#protectSessions" title="orionis.http.layer.web.start_session.StartSessionMiddleware.protectSessions">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Coordinate page and web writers through the same guarded store.</p>
+<p>Call once during HTTP composition, before publishing the kernel.
+Ordinary applications retain the original manager unmodified.</p>
+<table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.session.guarded.GuardedSessions.html" class="internal-link" title="orionis.session.guarded.GuardedSessions">GuardedSessions</a></code></td><td class="fieldArgDesc">Shared session lifecycle for an application with page routes.</td></tr></table></div>
+  </div>
 </div><div class="baseclassvariable">
   
   
@@ -688,7 +743,7 @@ or final route handler.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L34">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L36">
       
       (source)
     </a>
@@ -715,7 +770,7 @@ or final route handler.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="functionHeader">
     
     <span class="py-defname">_catch</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L55">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L57">
       
       (source)
     </a>
@@ -742,7 +797,7 @@ or final route handler.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="functionHeader">
     
     <span class="py-defname">_manager</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L53">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L55">
       
       (source)
     </a>
@@ -769,7 +824,7 @@ or final route handler.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="functionHeader">
     
     <span class="py-defname">_track_previous_url</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/layer/web/start_session.py#L57">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/http/layer/web/start_session.py#L59">
       
       (source)
     </a>
@@ -795,7 +850,7 @@ or final route handler.</td></tr></table><table class="fieldTable"><tr class="fi
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-18 22:17:35.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

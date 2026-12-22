@@ -1,0 +1,2780 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+  
+
+  <head>
+  
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+    
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+  
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+      
+  
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+      
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+            
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+        
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+          
+        </div>
+        
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+        
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+    
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+        
+        <div class="sidebar"><nav class="sidebar">
+  
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.inertia.listeners.html" class="internal-link" title="This module">listeners</a></code> 
+      </div>
+      
+      <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15051"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15051">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.listeners.Live.html" class="internal-link" title="orionis.inertia.listeners.Live"><wbr></wbr>Live</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.listeners.Live.html#listeners" class="internal-link" title="orionis.inertia.listeners.Live.listeners">listeners</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.listeners.Live.html#throttle" class="internal-link" title="orionis.inertia.listeners.Live.throttle">throttle</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.listeners.Live.html#value" class="internal-link" title="orionis.inertia.listeners.Live.value">value</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_identifier" class="internal-link" title="orionis.inertia.listeners._identifier">_identifier</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#event_payload" class="internal-link" title="orionis.inertia.listeners.event_payload">event<wbr></wbr>_payload</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#extract_live" class="internal-link" title="orionis.inertia.listeners.extract_live">extract<wbr></wbr>_live</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.inertia.html" class="internal-link" title="The parent of this module">inertia</a></code> 
+      </div>
+      
+      <div>
+        
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15052"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15052">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.assets.html" class="internal-link" title="orionis.inertia.assets">assets</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.Assets.html" class="internal-link" title="orionis.inertia.assets.Assets"><wbr></wbr>Assets</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_development" class="internal-link" title="orionis.inertia.assets._development">_development</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_list" class="internal-link" title="orionis.inertia.assets._list">_list</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_production" class="internal-link" title="orionis.inertia.assets._production">_production</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_safe_path" class="internal-link" title="orionis.inertia.assets._safe_path">_safe<wbr></wbr>_path</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_validate_outputs" class="internal-link" title="orionis.inertia.assets._validate_outputs">_validate<wbr></wbr>_outputs</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#load_assets" class="internal-link" title="orionis.inertia.assets.load_assets">load<wbr></wbr>_assets</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_DEVELOPMENT_HOSTS" class="internal-link" title="orionis.inertia.assets._DEVELOPMENT_HOSTS">_DEVELOPMENT<wbr></wbr>_HOSTS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_INVALID_PATH" class="internal-link" title="orionis.inertia.assets._INVALID_PATH">_INVALID<wbr></wbr>_PATH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.assets.html#_MAX_MANIFEST_BYTES" class="internal-link" title="orionis.inertia.assets._MAX_MANIFEST_BYTES">_MAX<wbr></wbr>_MANIFEST<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15053"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15053">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.config.html" class="internal-link" title="orionis.inertia.config">config</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.config.PageConfig.html" class="internal-link" title="orionis.inertia.config.PageConfig"><wbr></wbr>Page<wbr></wbr>Config</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15054"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15054">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.devtools.html" class="internal-link" title="orionis.inertia.devtools">devtools</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.DevTools.html" class="internal-link" title="orionis.inertia.devtools.DevTools"><wbr></wbr>Dev<wbr></wbr>Tools</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_correlation" class="internal-link" title="orionis.inertia.devtools._correlation">_correlation</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_kind" class="internal-link" title="orionis.inertia.devtools._kind">_kind</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_local" class="internal-link" title="orionis.inertia.devtools._local">_local</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_session" class="internal-link" title="orionis.inertia.devtools._session">_session</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#entries" class="internal-link" title="orionis.inertia.devtools.entries">entries</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#entry" class="internal-link" title="orionis.inertia.devtools.entry">entry</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_CAPACITY" class="internal-link" title="orionis.inertia.devtools._CAPACITY">_CAPACITY</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_ID" class="internal-link" title="orionis.inertia.devtools._ID">_ID</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#_TTL" class="internal-link" title="orionis.inertia.devtools._TTL">_TTL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.devtools.html#BASE" class="internal-link" title="orionis.inertia.devtools.BASE">BASE</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15055"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15055">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.document.html" class="internal-link" title="orionis.inertia.document">document</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.RenderedPage.html" class="internal-link" title="orionis.inertia.document.RenderedPage"><wbr></wbr>Rendered<wbr></wbr>Page</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.html#_script_data" class="internal-link" title="orionis.inertia.document._script_data">_script<wbr></wbr>_data</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.html#render_document" class="internal-link" title="orionis.inertia.document.render_document">render<wbr></wbr>_document</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.html#validate_root" class="internal-link" title="orionis.inertia.document.validate_root">validate<wbr></wbr>_root</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.html#_CLEAN_VISIT" class="internal-link" title="orionis.inertia.document._CLEAN_VISIT">_CLEAN<wbr></wbr>_VISIT</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.document.html#_ROOT_ID" class="internal-link" title="orionis.inertia.document._ROOT_ID">_ROOT<wbr></wbr>_ID</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15056"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15056">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.errors.html" class="internal-link" title="orionis.inertia.errors">errors</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.errors.html#error_page" class="internal-link" title="orionis.inertia.errors.error_page">error<wbr></wbr>_page</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15057"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15057">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.forms.html" class="internal-link" title="orionis.inertia.forms">forms</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#_errors" class="internal-link" title="orionis.inertia.forms._errors">_errors</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#form_schema" class="internal-link" title="orionis.inertia.forms.form_schema">form<wbr></wbr>_schema</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#invalid" class="internal-link" title="orionis.inertia.forms.invalid">invalid</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#probe" class="internal-link" title="orionis.inertia.forms.probe">probe</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#_MAX_FIELDS" class="internal-link" title="orionis.inertia.forms._MAX_FIELDS">_MAX<wbr></wbr>_FIELDS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.forms.html#_MAX_SELECTOR" class="internal-link" title="orionis.inertia.forms._MAX_SELECTOR">_MAX<wbr></wbr>_SELECTOR</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class=" thisobject">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15058"> 
+                    
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.listeners.html" class="internal-link" title="orionis.inertia.listeners">listeners</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.listeners.Live.html" class="internal-link" title="orionis.inertia.listeners.Live"><wbr></wbr>Live</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#_identifier" class="internal-link" title="orionis.inertia.listeners._identifier">_identifier</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#event_payload" class="internal-link" title="orionis.inertia.listeners.event_payload">event<wbr></wbr>_payload</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="#extract_live" class="internal-link" title="orionis.inertia.listeners.extract_live">extract<wbr></wbr>_live</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15059"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15059">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.navigation.html" class="internal-link" title="orionis.inertia.navigation">navigation</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#_control" class="internal-link" title="orionis.inertia.navigation._control">_control</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#_internal" class="internal-link" title="orionis.inertia.navigation._internal">_internal</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#back" class="internal-link" title="orionis.inertia.navigation.back">back</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#inherit" class="internal-link" title="orionis.inertia.navigation.inherit">inherit</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#location" class="internal-link" title="orionis.inertia.navigation.location">location</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#normalize" class="internal-link" title="orionis.inertia.navigation.normalize">normalize</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#page_target" class="internal-link" title="orionis.inertia.navigation.page_target">page<wbr></wbr>_target</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#version_change" class="internal-link" title="orionis.inertia.navigation.version_change">version<wbr></wbr>_change</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#_PRESERVED" class="internal-link" title="orionis.inertia.navigation._PRESERVED">_PRESERVED</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#_REDIRECTS" class="internal-link" title="orionis.inertia.navigation._REDIRECTS">_REDIRECTS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.navigation.html#_UNSAFE" class="internal-link" title="orionis.inertia.navigation._UNSAFE">_UNSAFE</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15060"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15060">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.pagination.html" class="internal-link" title="orionis.inertia.pagination">pagination</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.pagination.html#_cursor" class="internal-link" title="orionis.inertia.pagination._cursor">_cursor</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.pagination.html#project_scroll" class="internal-link" title="orionis.inertia.pagination.project_scroll">project<wbr></wbr>_scroll</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15061"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15061">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.props.html" class="internal-link" title="orionis.inertia.props">props</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props._Selection.html" class="internal-link" title="orionis.inertia.props._Selection">_<wbr></wbr>Selection</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.Prop.html" class="internal-link" title="orionis.inertia.props.Prop"><wbr></wbr>Prop</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.InvalidSelector.html" class="internal-link" title="orionis.inertia.props.InvalidSelector"><wbr></wbr>Invalid<wbr></wbr>Selector</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_assign" class="internal-link" title="orionis.inertia.props._assign">_assign</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_branches" class="internal-link" title="orionis.inertia.props._branches">_branches</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_covers" class="internal-link" title="orionis.inertia.props._covers">_covers</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_definitions" class="internal-link" title="orionis.inertia.props._definitions">_definitions</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_evaluate" class="internal-link" title="orionis.inertia.props._evaluate">_evaluate</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_field" class="internal-link" title="orionis.inertia.props._field">_field</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_merge_metadata" class="internal-link" title="orionis.inertia.props._merge_metadata">_merge<wbr></wbr>_metadata</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_mode" class="internal-link" title="orionis.inertia.props._mode">_mode</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_name" class="internal-link" title="orionis.inertia.props._name">_name</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_prop" class="internal-link" title="orionis.inertia.props._prop">_prop</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_skip" class="internal-link" title="orionis.inertia.props._skip">_skip</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_strategy" class="internal-link" title="orionis.inertia.props._strategy">_strategy</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_tokens" class="internal-link" title="orionis.inertia.props._tokens">_tokens</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_validate_merge" class="internal-link" title="orionis.inertia.props._validate_merge">_validate<wbr></wbr>_merge</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#resolve_props" class="internal-link" title="orionis.inertia.props.resolve_props">resolve<wbr></wbr>_props</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_MAX_BYTES" class="internal-link" title="orionis.inertia.props._MAX_BYTES">_MAX<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_MAX_DEPTH" class="internal-link" title="orionis.inertia.props._MAX_DEPTH">_MAX<wbr></wbr>_DEPTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_MAX_FIELDS" class="internal-link" title="orionis.inertia.props._MAX_FIELDS">_MAX<wbr></wbr>_FIELDS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_MAX_PROPS" class="internal-link" title="orionis.inertia.props._MAX_PROPS">_MAX<wbr></wbr>_PROPS</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_PREFIX" class="internal-link" title="orionis.inertia.props._PREFIX">_PREFIX</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.props.html#_RESERVED" class="internal-link" title="orionis.inertia.props._RESERVED">_RESERVED</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15062"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15062">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.protocol.html" class="internal-link" title="orionis.inertia.protocol">protocol</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.VisitError.html" class="internal-link" title="orionis.inertia.protocol.VisitError"><wbr></wbr>Visit<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#clean_url" class="internal-link" title="orionis.inertia.protocol.clean_url">clean<wbr></wbr>_url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#finish" class="internal-link" title="orionis.inertia.protocol.finish">finish</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#local_target" class="internal-link" title="orionis.inertia.protocol.local_target">local<wbr></wbr>_target</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#transfer_url" class="internal-link" title="orionis.inertia.protocol.transfer_url">transfer<wbr></wbr>_url</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#validate_bag" class="internal-link" title="orionis.inertia.protocol.validate_bag">validate<wbr></wbr>_bag</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#validate_visit" class="internal-link" title="orionis.inertia.protocol.validate_visit">validate<wbr></wbr>_visit</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_BAG" class="internal-link" title="orionis.inertia.protocol._BAG">_BAG</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_CONTROL" class="internal-link" title="orionis.inertia.protocol._CONTROL">_CONTROL</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_MAX_DECODES" class="internal-link" title="orionis.inertia.protocol._MAX_DECODES">_MAX<wbr></wbr>_DECODES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_MAX_HEADER" class="internal-link" title="orionis.inertia.protocol._MAX_HEADER">_MAX<wbr></wbr>_HEADER</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_NONCE" class="internal-link" title="orionis.inertia.protocol._NONCE">_NONCE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_RESERVED" class="internal-link" title="orionis.inertia.protocol._RESERVED">_RESERVED</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.protocol.html#_VISIT" class="internal-link" title="orionis.inertia.protocol._VISIT">_VISIT</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15063"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15063">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.render.html" class="internal-link" title="orionis.inertia.render">render</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.render.Inertia.html" class="internal-link" title="orionis.inertia.render.Inertia"><wbr></wbr>Inertia</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.render.html#respond" class="internal-link" title="orionis.inertia.render.respond">respond</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.render.html#_COMPONENT" class="internal-link" title="orionis.inertia.render._COMPONENT">_COMPONENT</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.render.html#_RESERVED" class="internal-link" title="orionis.inertia.render._RESERVED">_RESERVED</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15064"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15064">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.runtime.html" class="internal-link" title="orionis.inertia.runtime">runtime</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime._PageAuth.html" class="internal-link" title="orionis.inertia.runtime._PageAuth">_<wbr></wbr>Page<wbr></wbr>Auth</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime._PageGuest.html" class="internal-link" title="orionis.inertia.runtime._PageGuest">_<wbr></wbr>Page<wbr></wbr>Guest</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.PageRuntime.html" class="internal-link" title="orionis.inertia.runtime.PageRuntime"><wbr></wbr>Page<wbr></wbr>Runtime</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.html#_build_stacks" class="internal-link" title="orionis.inertia.runtime._build_stacks">_build<wbr></wbr>_stacks</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.html#_form_schemas" class="internal-link" title="orionis.inertia.runtime._form_schemas">_form<wbr></wbr>_schemas</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.html#_page_csrf" class="internal-link" title="orionis.inertia.runtime._page_csrf">_page<wbr></wbr>_csrf</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.html#compose" class="internal-link" title="orionis.inertia.runtime.compose">compose</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.runtime.html#_ERROR_STATUS" class="internal-link" title="orionis.inertia.runtime._ERROR_STATUS">_ERROR<wbr></wbr>_STATUS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15065"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15065">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.serialization.html" class="internal-link" title="orionis.inertia.serialization">serialization</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization._Tree.html" class="internal-link" title="orionis.inertia.serialization._Tree">_<wbr></wbr>Tree</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization.html#encode_page" class="internal-link" title="orionis.inertia.serialization.encode_page">encode<wbr></wbr>_page</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization.html#_MAX_DEPTH" class="internal-link" title="orionis.inertia.serialization._MAX_DEPTH">_MAX<wbr></wbr>_DEPTH</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization.html#_MAX_NODES" class="internal-link" title="orionis.inertia.serialization._MAX_NODES">_MAX<wbr></wbr>_NODES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization.html#_MAX_SAFE_INTEGER" class="internal-link" title="orionis.inertia.serialization._MAX_SAFE_INTEGER">_MAX<wbr></wbr>_SAFE<wbr></wbr>_INTEGER</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.serialization.html#_UNSAFE_KEYS" class="internal-link" title="orionis.inertia.serialization._UNSAFE_KEYS">_UNSAFE<wbr></wbr>_KEYS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15066"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15066">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.ssr.html" class="internal-link" title="orionis.inertia.ssr">ssr</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr._Mounts.html" class="internal-link" title="orionis.inertia.ssr._Mounts">_<wbr></wbr>Mounts</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr._SSRResponse.html" class="internal-link" title="orionis.inertia.ssr._SSRResponse">_<wbr></wbr>SSRResponse</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.Renderer.html" class="internal-link" title="orionis.inertia.ssr.Renderer"><wbr></wbr>Renderer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.RenderError.html" class="internal-link" title="orionis.inertia.ssr.RenderError"><wbr></wbr>Render<wbr></wbr>Error</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_private_origin" class="internal-link" title="orionis.inertia.ssr._private_origin">_private<wbr></wbr>_origin</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_same_json" class="internal-link" title="orionis.inertia.ssr._same_json">_same<wbr></wbr>_json</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_verify" class="internal-link" title="orionis.inertia.ssr._verify">_verify</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_LOG" class="internal-link" title="orionis.inertia.ssr._LOG">_LOG</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_MAX_HTML_BYTES" class="internal-link" title="orionis.inertia.ssr._MAX_HTML_BYTES">_MAX<wbr></wbr>_HTML<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_MAX_INPUT_BYTES" class="internal-link" title="orionis.inertia.ssr._MAX_INPUT_BYTES">_MAX<wbr></wbr>_INPUT<wbr></wbr>_BYTES</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_PRIVATE" class="internal-link" title="orionis.inertia.ssr._PRIVATE">_PRIVATE</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.ssr.html#_RENDER_BUDGET" class="internal-link" title="orionis.inertia.ssr._RENDER_BUDGET">_RENDER<wbr></wbr>_BUDGET</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15067"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15067">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.state.html" class="internal-link" title="orionis.inertia.state">state</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.state.Visit.html" class="internal-link" title="orionis.inertia.state.Visit"><wbr></wbr>Visit</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        
+         
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.state.html#_MAX_HOPS" class="internal-link" title="orionis.inertia.state._MAX_HOPS">_MAX<wbr></wbr>_HOPS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li><li class="">
+        
+        
+        
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15068"> 
+                    
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15068">
+                    
+                    
+                </label>
+
+                <code><a href="orionis.inertia.testing.html" class="internal-link" title="orionis.inertia.testing">testing</a></code>
+
+                <div class="expandableContent">
+                    <div>
+        
+
+        
+         
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.testing._Document.html" class="internal-link" title="orionis.inertia.testing._Document">_<wbr></wbr>Document</a></code>
+            </div>
+        
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.testing.html#assert_page" class="internal-link" title="orionis.inertia.testing.assert_page">assert<wbr></wbr>_page</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        
+         
+
+        
+         
+        
+      </div>
+                </div>
+            </div>
+            
+        
+
+        
+
+    </li>
+</ul> 
+
+        
+        
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#__dir__" class="internal-link" title="orionis.inertia.__dir__">__dir__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#__getattr__" class="internal-link" title="orionis.inertia.__getattr__">__getattr__</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#always" class="internal-link" title="orionis.inertia.always">always</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#deepMerge" class="internal-link" title="orionis.inertia.deepMerge">deep<wbr></wbr>Merge</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#defer" class="internal-link" title="orionis.inertia.defer">defer</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#live" class="internal-link" title="orionis.inertia.live">live</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#merge" class="internal-link" title="orionis.inertia.merge">merge</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#once" class="internal-link" title="orionis.inertia.once">once</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#optional" class="internal-link" title="orionis.inertia.optional">optional</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#scroll" class="internal-link" title="orionis.inertia.scroll">scroll</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+    
+    <li class="">
+        
+        
+        
+
+        
+            <div class="itemName"><code><a href="orionis.inertia.html#_EXPORTS" class="internal-link" title="orionis.inertia._EXPORTS">_EXPORTS</a></code>
+            </div>
+        
+
+    </li>
+</ul> 
+
+        
+         
+        
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div> 
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+       
+      </div>
+
+      <main class="">
+        
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.inertia.html" class="internal-link" title="orionis.inertia">inertia</a></code><wbr></wbr>.<code><a href="orionis.inertia.listeners.html" class="internal-link" title="orionis.inertia.listeners">listeners</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/inertia/listeners.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Declare Live page listeners without opening or authorizing a transport.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1407">
+  
+  
+  <tr class="class">
+    
+    <td>Class</td>
+    <td><code><a href="orionis.inertia.listeners.Live.html" class="internal-link" title="orionis.inertia.listeners.Live"><wbr></wbr>Live</a></code></td>
+    <td>Pair a property declaration with its public listener metadata.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#_identifier" class="internal-link" title="orionis.inertia.listeners._identifier">_identifier</a></code></td>
+    <td>Reject empty, padded and control-bearing channel identifiers.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#event_payload" class="internal-link" title="orionis.inertia.listeners.event_payload">event<wbr></wbr>_payload</a></code></td>
+    <td>Build an event for an already authorized recipient set using public DTOs.</td>
+  </tr><tr class="function">
+    
+    <td>Function</td>
+    <td><code><a href="#extract_live" class="internal-link" title="orionis.inertia.listeners.extract_live">extract<wbr></wbr>_live</a></code></td>
+    <td>Separate listener metadata from the per-visit prop definitions.</td>
+  </tr>
+</table>
+          
+
+            
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+  
+  
+  <a name="orionis.inertia.listeners._identifier">
+    
+  </a>
+  <a name="_identifier">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_identifier</span><span class="function-signature">(<span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/inertia/listeners.py#L26">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#_identifier" title="orionis.inertia.listeners._identifier">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Reject empty, padded and control-bearing channel identifiers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Candidate channel name, event name, channel type or socket ID.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True for a nonempty printable name without surrounding whitespace.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.inertia.listeners.event_payload">
+    
+  </a>
+  <a name="event_payload">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">event_payload</span><span class="function-signature long-signature">(<span class="rst-sig-param">event: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">props: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">socket_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/inertia/listeners.py#L156">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#event_payload" title="orionis.inertia.listeners.event_payload">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Build an event for an already authorized recipient set using public DTOs.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">event:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Public event name matching a listener declaration.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">props:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Public values authorized for every recipient of this event.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">socket<wbr></wbr>_id:</span><code>str | None</code></td><td class="fieldArgDesc">Optional connection ID used by the client to ignore its own
+updates.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">A JSON-compatible <tt class="rst-docutils rst-literal">__inertia</tt> envelope with the event name,
+projected values and optional sender ID.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+  
+  
+  <a name="orionis.inertia.listeners.extract_live">
+    
+  </a>
+  <a name="extract_live">
+    
+  </a>
+  <div class="functionHeader">
+    
+    
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">extract_live</span><span class="function-signature">(<span class="rst-sig-param">values: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/inertia/listeners.py#L105">
+      
+      (source)
+    </a>
+    <a class="headerLink" href="#extract_live" title="orionis.inertia.listeners.extract_live">
+      
+      
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    
+    <div><p>Separate listener metadata from the per-visit prop definitions.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Per-visit property mapping. Live declarations are replaced in
+place by their underlying values.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Listener metadata indexed by dotted property paths under
+<tt class="rst-docutils rst-literal">liveProps</tt>, or an empty dictionary when no listeners are
+declared.</td></tr></table></div>
+  </div>
+</div>
+        </div>
+      
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+  
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+  
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

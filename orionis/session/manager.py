@@ -157,12 +157,22 @@ class SessionManager:
         # the backing store.  If the cookie is missing or the record is absent,
         # create a new lazy session.
         session_id: str | None = request.cookies.get(self._cookie_name)
-        session = await self.__restore(session_id) if session_id else Session()
+        record = await self._readRecord(session_id) if session_id else None
+        if record is None:
+            session = Session()
+        else:
+            session = Session(
+                id=record.id, data=record.data, started=True, is_new=False,
+            )
+            if self._renewal_window is not None:
+                session._setRenewalDeadline(
+                    record.expires_at.astimezone(UTC) - self._renewal_window,
+                )
         session._ageFlashData()
 
         # Register the session in the application container so that it can be
         # injected into any service that needs it.
-        self.__register(session)
+        self._register(session)
 
         # Return the session to the caller so that it can be used directly in
         # the request handler.
@@ -207,7 +217,7 @@ class SessionManager:
         if not await self.__persist(session):
             return
 
-        self.__setCookie(response, session.id)
+        self._setCookie(response, session.id)
 
     # ── Private helpers ─────────────────────────────────────────────────────────
 
@@ -228,7 +238,7 @@ class SessionManager:
         if session.id is not None and (session.invalidated or session.wantsRegenerate):
             await self._store.delete(session.id)
 
-    def __register(self, session: Session) -> None:
+    def _register(self, session: Session) -> None:
         """
         Register the session in the application container.
 
@@ -293,39 +303,30 @@ class SessionManager:
 
         return MemorySessionStore()
 
-    async def __restore(self, session_id: str) -> Session:
-        """
-        Load a session from the store, or return a blank lazy session.
-
-        The store is trusted to handle expiry: a ``None`` return means
-        the record was absent or already expired.
+    async def _readRecord(self, session_id: str) -> SessionRecord | None:
+        """Restore only a live record matching the browser's complete identifier.
 
         Parameters
         ----------
         session_id : str
-            The identifier read from the session cookie.
+            Untrusted session identifier from the browser.
 
         Returns
         -------
-        orionis.session.session.Session
-            Restored session, or a blank lazy session on cache miss.
+        SessionRecord | None
+            Valid record, or None when the cookie cannot be restored.
         """
         if _VALID_SESSION_ID.fullmatch(session_id) is None:
-            return Session()
-        record: SessionRecord | None = await self._store.read(session_id)
+            return None
+        record = await self._store.read(session_id)
         if (
             record is None
             or record.id != session_id
             or record.expires_at.tzinfo is None
             or record.expires_at <= datetime.now(UTC)
         ):
-            return Session()
-        session = Session(id=record.id, data=record.data, started=True, is_new=False)
-        if self._renewal_window is not None:
-            session._setRenewalDeadline(
-                record.expires_at.astimezone(UTC) - self._renewal_window,
-            )
-        return session
+            return None
+        return record
 
     async def __persist(self, session: Session) -> bool:
         """
@@ -404,7 +405,7 @@ class SessionManager:
             await self._store.delete(session.id)
         self.__deleteCookie(response)
 
-    def __setCookie(
+    def _setCookie(
         self,
         response: _http.Response,
         session_id: str,
@@ -455,4 +456,4 @@ class SessionManager:
         None
             No return value.
         """
-        self.__setCookie(response, "", expired=True)
+        self._setCookie(response, "", expired=True)

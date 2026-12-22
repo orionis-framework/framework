@@ -66,6 +66,16 @@ class GuestMiddleware(ResolveIdentityMiddleware):
         )
         """Redirect destination for users who are already authenticated."""
 
+    def _browserRequest(self, request: Request) -> bool:
+        """Select the home redirect independently of the guest check.
+
+        Returns
+        -------
+        bool
+            Whether an authenticated browser should be sent to the home page.
+        """
+        return not (request.wantsJson() or request.isAjax())
+
     async def handle(self, request: Request, call_next: NextCallable) -> Response:
         """
         Continue for guests and reject authenticated access to guest routes.
@@ -90,7 +100,7 @@ class GuestMiddleware(ResolveIdentityMiddleware):
         context = await self._establish(request)
         if context.isGuest:
             return await call_next()
-        if request.wantsJson() or request.isAjax():
+        if not self._browserRequest(request):
             error_msg = "This route is only available to guests."
             raise AuthorizationException(error_msg)
         return RedirectResponse(url=self._home)

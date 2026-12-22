@@ -1,0 +1,39 @@
+"""Keep private exception details out of browser history and error pages."""
+
+from __future__ import annotations
+
+from http import HTTPStatus
+from typing import TYPE_CHECKING
+
+from orionis.http.responses import Response
+from orionis.inertia.navigation import inherit
+from orionis.inertia.render import respond
+
+if TYPE_CHECKING:
+    from orionis.inertia.state import Visit
+
+
+async def error_page(visit: Visit, response: Response) -> Response:
+    """Replace a failed page with a restricted error component without SSR.
+
+    Returns
+    -------
+    Response
+        A page or plain-text fallback preserving the original HTTP status.
+    """
+    status = response.getStatusCode()
+    try:
+        label = HTTPStatus(status).phrase
+    except ValueError:
+        label = "Request failed"
+    page = {
+        "component": "Error",
+        "props": {"errors": {}, "status": status, "message": label},
+        "url": visit.publicUrl(),
+        "version": visit.runtime.assets.version,
+    }
+    try:
+        rendered = await respond(visit, page, status=status, headers={})
+    except TypeError, ValueError, OverflowError:
+        rendered = Response(label, status_code=status, media_type="text/plain")
+    return inherit(rendered, response)

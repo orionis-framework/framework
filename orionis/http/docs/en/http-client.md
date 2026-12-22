@@ -64,6 +64,8 @@ async def get_contact(http: IHttpManager, token: str) -> object:
     return result.throw().json("data")
 ```
 
+Use `crm.maxResponseBytes(131_072)` to bound the response as it is read. The new chain takes the smaller of its current byte limit and the positive integer supplied. Larger responses raise `HttpSizeLimitException` before the entire body is buffered.
+
 Choose one body argument from `json=`, `data=` for URL-encoded forms, or `content=` for bytes. `params=` accepts a mapping or pairs of strings with repeated names. Each send makes one attempt, returns 3xx responses to the caller for inspection and uses an independent request with no shared cookie jar. Read repeated response fields such as `Set-Cookie` using `headerValues(name)`.
 
 `ClientResponse` has a fully buffered `body()` and provides `text()` and `json()`. `json("data.name", default=None)` follows object keys, with the fallback used when a key is missing. `ok()` checks for 200, `successful()` checks for 2xx and `throw()` raises `HttpStatusException` for 4xx or 5xx. The response stream is released before the client returns the buffered response.

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from msgspec.json import encode
 from orionis.support import facades
 
 
@@ -44,3 +45,23 @@ class SessionRecord:
         local = self.expires_at.astimezone(facades.DateTime.getZoneInfo())
         # Store codecs accept a native datetime, including its DST fold.
         self.expires_at = datetime.combine(local.date(), local.timetz())
+
+    def _matches(self, other: SessionRecord | None) -> bool:
+        """Compare store images without equating JSON booleans and integers.
+
+        Parameters
+        ----------
+        other : SessionRecord | None
+            Snapshot to compare with this live record.
+
+        Returns
+        -------
+        bool
+            Whether both identifiers, deadlines and payloads match.
+        """
+        return (
+            other is not None
+            and self.id == other.id
+            and self.expires_at.timestamp() == other.expires_at.timestamp()
+            and encode(self.data) == encode(other.data)
+        )

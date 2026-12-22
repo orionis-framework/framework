@@ -1,0 +1,64 @@
+# ruff: noqa: PT009, PT027
+# Use unittest assertions and exercise internal contracts directly.
+"""Verify strict DTO encoding, resource bounds and integer precision."""
+
+import json
+import math
+from unittest import TestCase
+from orionis.inertia.serialization import encode_page
+
+
+class TestSerialization(TestCase):
+    """Verify serialization independently of the framework's HTTP response readers."""
+
+    def testSafeTypesAndBounds(self) -> None:
+        """Keep the exact JSON shape and count bytes, including multibyte characters."""
+        page = {
+            "users": [{"name": "Á气", "score": 1.5, "active": False, "avatar": None}],
+        }
+        payload = encode_page(page)
+        self.assertEqual(json.loads(payload), page)
+        self.assertEqual(encode_page(page, max_bytes=len(payload)), payload)
+        with self.assertRaises(ValueError):
+            encode_page(page, max_bytes=len(payload) - 1)
+
+    def testRejectInvalidTrees(self) -> None:
+        """Reject opaque objects, non-finite values, cycles and prototype paths."""
+        cycle = []
+        cycle.append(cycle)
+        deep = []
+        for _ in range(80):
+            deep = [deep]
+        for bad in (
+            cycle,
+            deep,
+            b"x",
+            object(),
+            {1: 2},
+            {"__proto__": {}},
+            math.inf,
+            math.nan,
+        ):
+            with (
+                self.subTest(kind=type(bad)),
+                self.assertRaises((TypeError, ValueError)),
+            ):
+                encode_page({"data": bad})
+
+    def testIntegerPolicy(self) -> None:
+        """Preserve both limits and require explicit opt-in for larger values."""
+        limit = (1 << 53) - 1
+        data = {"items": [-limit, limit, limit + 1, -limit - 1]}
+        with self.assertRaises(ValueError):
+            encode_page(data)
+        output = json.loads(encode_page(data, preserve_big_integers=True))
+        self.assertEqual(
+            output["items"],
+            [-limit, limit, {"$bigint": str(limit + 1)}, {"$bigint": str(-limit - 1)}],
+        )
+        self.assertIs(output["preserveBigIntegers"], True)  # noqa: FBT003
+        self.assertNotIn("preserveBigIntegers", data)
+        collision = {"item": {"$bigint": "120", "extra": True}}
+        self.assertEqual(json.loads(encode_page(collision)), collision)
+        with self.assertRaises(ValueError):
+            encode_page(collision, preserve_big_integers=True)

@@ -146,6 +146,16 @@ class Router(IRouter):
         self.__routes[fluent_route.id] = fluent_route
         return fluent_route
 
+    def _routeCount(self) -> int:
+        """Count registrations without exporting or copying action metadata.
+
+        Returns
+        -------
+        int
+            Current number of declared routes before compilation.
+        """
+        return len(self.__routes)
+
     def _setKind(self, kind: str) -> None:
         """
         Set the route group kind context for subsequent registrations.
@@ -492,6 +502,9 @@ class Router(IRouter):
             If a controller pair has an invalid length or names a missing
             method.
         """
+        if self.__current_kind == "inertia":
+            message = "Declare the fallback in a conventional web route file."
+            raise ValueError(message)
         if self.__fallback != (None, None):
             error_msg = (
                 "Fallback route already registered. Only one fallback is allowed."

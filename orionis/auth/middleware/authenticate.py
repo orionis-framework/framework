@@ -112,6 +112,16 @@ class AuthenticateMiddleware(ResolveIdentityMiddleware):
             response.setHeader("Cache-Control", cache_control)
         return response
 
+    def _browserRequest(self, request: Request) -> bool:
+        """Select the browser challenge independently of the identity check.
+
+        Returns
+        -------
+        bool
+            Whether a missing identity should lead to the configured login page.
+        """
+        return not (request.wantsJson() or request.isAjax())
+
     def _unauthenticated(self, request: Request) -> Response:
         """
         Build the answer given to an anonymous request.
@@ -137,7 +147,7 @@ class AuthenticateMiddleware(ResolveIdentityMiddleware):
         if (
             current_auth_context().guard == Guards.SESSION.value
             and redirect_to
-            and not (request.wantsJson() or request.isAjax())
+            and self._browserRequest(request)
         ):
             return RedirectResponse(
                 url=redirect_to,

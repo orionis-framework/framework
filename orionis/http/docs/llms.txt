@@ -83,3 +83,8 @@ async def read_status() -> object:
 - [Middleware y seguridad](es/middleware-and-security.md): Orden, hosts, orígenes y límites.
 - [Respuestas predeterminadas](es/default-responses.md): Salud, rutas de respaldo y errores HTTP.
 - [Cliente HTTP saliente](es/http-client.md): Configuración, API y sustituciones para pruebas.
+
+## Inertia v3
+
+- [Page routes, sessions and forms](../../inertia/docs/en/README.md)
+- [Rutas de página, sesiones y formularios](../../inertia/docs/es/README.md)

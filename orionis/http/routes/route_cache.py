@@ -6,7 +6,7 @@ import importlib
 from copy import deepcopy
 from pkgutil import resolve_name
 from orionis.http.routes.contracts.route_cache import IRouteCache
-from orionis.http.routes.entities.compiled_route import CompiledRoute
+from orionis.http.routes.entities.compiled_route import CompiledPageRoute, CompiledRoute
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.route_compiler import RouteCompiler
@@ -15,7 +15,7 @@ from orionis.http.routes.route_compiler import RouteCompiler
 class RouteCache(IRouteCache):
     """Read and write compiled routing metadata for application startup."""
 
-    VERSION = 6
+    VERSION = 7
     """Recompile older tables that lack the dedicated OpenAPI endpoint."""
 
     def toCache(
@@ -140,6 +140,10 @@ class RouteCache(IRouteCache):
             "segment_count": cr.segment_count,
             "priority_score": cr.priority_score,
             "kind": cr.kind,
+            **(
+                {"page": True, "page_form": cr.page_form}
+                if isinstance(cr, CompiledPageRoute) else {}
+            ),
             "public": cr.public,
             "auth_guard": cr.auth_guard,
             "has_endpoint_policy": cr.has_endpoint_policy,
@@ -218,7 +222,17 @@ class RouteCache(IRouteCache):
         ):
             error_msg = "Cached route path does not match its static/dynamic bucket"
             raise ValueError(error_msg)
-        return CompiledRoute(
+        page = route_data.get("page", False)
+        if type(page) is not bool or ("page_form" in route_data) != page:
+            message = "Inconsistent page marker in route cache."
+            raise ValueError(message)
+        constructor = CompiledPageRoute if page else CompiledRoute
+        form = route_data.get("page_form")
+        return constructor(
+            **(
+                {"page_form": tuple(form) if form is not None else None}
+                if page else {}
+            ),
             path=route_data["path"],
             method=route_data["method"],
             protocol=protocol,

@@ -57,6 +57,7 @@ from orionis.http.layer.web.start_session import StartSessionMiddleware
 from orionis.http.payload.body import PayloadTooLargeException
 from orionis.http.request import Request
 from orionis.http.responses import JSONResponse, Response
+from orionis.http.routes.entities.compiled_route import CompiledPageRoute
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.routes.exceptions.route_not_found import RouteNotFound
@@ -80,6 +81,7 @@ if TYPE_CHECKING:
     from orionis.http.routes.contracts.loader import IRouteLoader
     from orionis.http.routes.entities.compiled_route import CompiledRoute
     from orionis.http.routes.entities.resolved_route import ResolvedRoute
+    from orionis.inertia.runtime import PageRuntime
     from orionis.realtime.runtime import HubRuntime
 
 # Kernel context identifier reused across all request scopes.
@@ -259,6 +261,7 @@ class KernelHTTP(IKernelHTTP):
         "__hub_dispatch",
         "__jwt_middleware",
         "__middleware_cache",
+        "__pages",
         "__printer_enabled",
         "__proxies",
         "__rate_limit",
@@ -299,6 +302,8 @@ class KernelHTTP(IKernelHTTP):
         """
         self.__app = app
         """Application instance providing configuration and DI container."""
+        self.__pages: PageRuntime | None = None
+        """Optional page runtime used only for compiled web pages."""
         self.__boot: bool = False
         """Boot flag used by ``KernelHTTP``."""
         self.__catch: ICatch = catch
@@ -429,6 +434,12 @@ class KernelHTTP(IKernelHTTP):
         if self.__boot:
             return
 
+        # Load the page runtime before building the shared HTTP dispatch tables.
+        if getattr(self.__app, "routePages", ()):
+            from orionis.inertia.runtime import compose
+        else:
+            compose = None
+
         # Build the route resolver from the loaded route definitions.
         table = self.__routeResolve(
             route_loader=await self.__app.build(RouteLoader),
@@ -440,6 +451,20 @@ class KernelHTTP(IKernelHTTP):
 
         # Pre-build middleware instance tuples for every route stack.
         await self.__preloadMiddleware()
+
+        # Resolve web identities only after session restoration and CSRF checks.
+        self.__web_middleware: tuple = (
+            await self.__app.build(StartSessionMiddleware),
+            CSRFTokenMiddleware(config=self.__app.config("http").get("csrf", {})),
+            await self.__app.build(ResolveSessionIdentityMiddleware),
+        )
+        """Resolve web identities only after session restoration and CSRF checks."""
+        if compose is not None:
+            self.__pages = await compose(
+                self.__app, self.__routes, self.__web_middleware,
+                self.__middleware_cache, self.__fn_dispatch, self.__cls_dispatch,
+                self.__catch, _MiddlewarePipeline, KernelHTTP.__callHandler,
+            )
 
         # Build the default response factory for common HTTP error responses.
         self.__default_responses: IDefaultResponses = await self.__app.build(
@@ -458,13 +483,6 @@ class KernelHTTP(IKernelHTTP):
         self.__health_path = self.__app.routeHealthCheck.rstrip("/")
         """Health path produced by ``self.__app.routeHealthCheck.rstrip``."""
 
-        # Resolve web identities only after session restoration and CSRF checks.
-        self.__web_middleware: tuple = (
-            await self.__app.build(StartSessionMiddleware),
-            CSRFTokenMiddleware(config=self.__app.config("http").get("csrf", {})),
-            await self.__app.build(ResolveSessionIdentityMiddleware),
-        )
-        """Resolve web identities only after session restoration and CSRF checks."""
         # API identity resolution uses Bearer credentials without starting a session.
         self.__api_middleware: tuple = (
             await self.__app.build(ResolveTokenIdentityMiddleware),
@@ -937,6 +955,11 @@ class KernelHTTP(IKernelHTTP):
                 return await self.__callHandler(resolved_route, request)
             return await self.__requestLayer(request, resolved_route)
         if resolved_route.kind == "web":
+            if isinstance(resolved_route.route, CompiledPageRoute):
+                if self.__pages is None:
+                    msg = "A compiled page requires an active Inertia runtime."
+                    raise RuntimeError(msg)
+                return await self.__pages.dispatch(self, request, resolved_route)
             instances = self.__web_middleware
             terminal = self.__webTerminal
         else:

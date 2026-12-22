@@ -1,0 +1,26 @@
+{
+  "name": "orionis-inertia-vue",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "check": "vue-tsc --noEmit",
+    "build": "vite build",
+    "build:ssr": "vite build --ssr resources/js/app.ts",
+    "ssr": "node --optimize-for-size --import ../ssr-production.mjs storage/inertia/ssr/server.mjs"
+  },
+  "dependencies": {
+    "@inertiajs/vue3": "3.12.0",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@inertiajs/vite": "3.12.0",
+    "@vitejs/plugin-vue": "6.1.0",
+    "vue-tsc": "3.4.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  }
+}

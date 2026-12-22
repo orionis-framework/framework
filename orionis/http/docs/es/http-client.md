@@ -64,6 +64,8 @@ async def get_contact(http: IHttpManager, token: str) -> object:
     return result.throw().json("data")
 ```
 
+Usa `crm.maxResponseBytes(131_072)` para limitar la respuesta mientras se lee. La cadena nueva aplica el menor valor entre el límite vigente y el entero positivo indicado. Si se supera, el cliente lanza `HttpSizeLimitException` antes de acumular el cuerpo completo.
+
 Elige un argumento de cuerpo entre `json=`, `data=` para formularios URL-encoded o `content=` para bytes. `params=` acepta un mapa o pares de cadenas con nombres repetidos. Cada envío realiza un intento, entrega los 3xx para que puedas consultarlos y usa una petición independiente sin almacenamiento compartido de cookies. Lee campos de respuesta repetidos como `Set-Cookie` con `headerValues(name)`.
 
 `ClientResponse` mantiene todo el `body()` en memoria y ofrece `text()` y `json()`. `json("data.name", default=None)` recorre claves de objetos y devuelve el valor alternativo si falta alguna. `ok()` comprueba si el estado es 200, `successful()` comprueba si es 2xx y `throw()` eleva `HttpStatusException` ante un 4xx o 5xx. El cliente libera el flujo de respuesta antes de devolver el resultado.

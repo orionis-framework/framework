@@ -53,6 +53,11 @@ reads the notice. Both calls are synchronous. No explicit save is needed.
   needs an enforced primary key; `session:migrate` prepares the configured table.
   Do not assume encryption, automatic migration or a universal backend error.
 
+- Activating page routes also protects mixed web writes by comparing the
+  original live record at commit. Handle stale writers without replaying the
+  action. Page requests preserve web flash. See [guarded sessions](en/stores-and-concurrency.md#applications-with-page-routes)
+  for driver support, renewal, delivery storage and deployment requirements.
+
 ## Documentation map
 
 - [State and flash](en/state-and-flash.md): request binding, forms, flash aging and navigation.

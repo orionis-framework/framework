@@ -1,4 +1,4 @@
-# ruff: noqa: PLC0415
+# ruff: noqa: PLC0415, SLF001
 # Load failure capture only when an I/O or decoding failure occurs.
 
 """Session store that persists each session as a JSON file on disk."""
@@ -573,6 +573,81 @@ class FileSessionStore(ISessionStore):
         """
         return await complete_on_cancel(
             asyncio.to_thread(self._updateRecord, self._path(record.id), record),
+        )
+
+    def _compareLocked(
+        self,
+        record: SessionRecord,
+        previous: SessionRecord | None,
+        *,
+        remove: bool,
+    ) -> bool:
+        """Perform comparison and publication under one cross-process stripe.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            Target record to write or remove.
+        previous : SessionRecord | None
+            Expected record, None for conditional creation.
+        remove : bool
+            Delete the matching record instead of updating it.
+
+        Returns
+        -------
+        bool
+            Whether the change was applied.
+        """
+        path = self._path(record.id)
+        with self._lock(path):
+            current = self._readRecord(path)
+            if record.expires_at <= datetime.now(UTC):
+                return False
+            if previous is None:
+                if current is not None or remove:
+                    return False
+            elif not previous._matches(current):
+                return False
+            if remove:
+                return self._deleteFile(path)
+            self._writeRecord(path, record)
+            return True
+
+    def _deliveryStore(self) -> FileSessionStore:
+        """Select the isolated page delivery store at HTTP startup.
+
+        Returns
+        -------
+        FileSessionStore
+            Dedicated storage or a store supporting a disjoint key prefix.
+        """
+        return FileSessionStore(self._directory / ".deliveries")
+
+    async def _compareAndSet(
+        self,
+        record: SessionRecord,
+        previous: SessionRecord | None,
+        *,
+        remove: bool = False,
+    ) -> bool:
+        """Create a missing record or change a matching live record atomically.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            Proposed record, or existing record on removal.
+        previous : SessionRecord | None
+            Independent snapshot read at request start, None to require absence.
+        remove : bool
+            Remove the matched record instead of storing the replacement.
+
+        Returns
+        -------
+        bool
+            Whether the operation acquired the requested state.
+        """
+        return await complete_on_cancel(
+            asyncio.to_thread(self._compareLocked, record, previous, remove=remove),
         )
 
     async def delete(self, session_id: str) -> bool:

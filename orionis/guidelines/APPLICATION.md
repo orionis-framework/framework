@@ -14,6 +14,8 @@
    guides on that path. For injected request bodies, see
    [Requests and validation](../http/docs/en/requests-and-validation.md) and
    [Validation and errors](../schemas/docs/en/validation-and-errors.md).
+   For page actions declared through `withRouting(inertia=...)`, see the
+   [Inertia guide](../inertia/docs/en/README.md).
    For transactional model writes, see [Querying](../orm/docs/en/querying.md)
    and [Transactions](../database/docs/en/transactions.md).
 3. Check the documented signature, whether to await it, its return and error

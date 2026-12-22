@@ -1379,6 +1379,17 @@ class Application(Container, IApplication):
         return routing_config.get("health") or "/up"
 
     @property
+    def routePages(self: Self) -> tuple[Path, ...]:
+        """Return the page declarations used for HTTP route cache selection.
+
+        Returns
+        -------
+        tuple
+            Resolved page paths in registration order or an empty tuple.
+        """
+        return tuple(self.__bootstrap.get("routing", {}).get("inertia", ()))
+
+    @property
     def routeDocs(self: Self) -> str | None:
         """
         Return the configured public API documentation path.
@@ -1489,6 +1500,11 @@ class Application(Container, IApplication):
         return list(self.__compiled_invalidation_paths_files)
 
     # --- Application Initialization ---
+
+    __page_routes: dict | None = None
+    """Explicit page registration used to validate a cached bootstrap."""
+    __page_options: dict | None = None
+    """Page settings supplied by the current bootstrap, before cache restoration."""
 
     def __init__(
         self: Self,
@@ -2649,6 +2665,7 @@ class Application(Container, IApplication):
         *,
         websocket: str | list[str] | None = None,
         docs: str | None = None,
+        inertia: str | list[str] | None = None,
     ) -> Self:
         """
         Configure route files and the built-in HTTP endpoints.
@@ -2667,6 +2684,8 @@ class Application(Container, IApplication):
             MCP registration files loaded before HTTP or CLI startup.
         websocket : str | list[str] | None, optional
             WebSocket and Hub route files using the web middleware profile.
+        inertia : str | list[str] | None, optional
+            Dedicated HTTP page and action files. Omit to disable Inertia.
         docs : str | None, optional
             Static path for public API documentation, such as ``"/docs"``.
             Omit this option or pass ``None`` to keep the route disabled.
@@ -2687,11 +2706,13 @@ class Application(Container, IApplication):
         RuntimeError
             If bootstrap configuration is locked.
         """
-        # Return early if configuration is already cached
+        if inertia is not None or self.__bootstrap.get("routing", {}).get("inertia"):
+            self.__page_routes = {
+                "api": api, "web": web, "console": console, "health": health,
+                "ai": ai, "websocket": websocket, "docs": docs, "inertia": inertia,
+            }
         if self.__is_compiled:
             return self
-
-        # Ensure configuration is not locked before modification
         self.__assertConfigMutable()
 
         # Resolve and validate API routing files
@@ -2742,6 +2763,25 @@ class Application(Container, IApplication):
             "health": health,
             "docs": _normalize_docs_path(docs),
         }
+        if inertia is not None:
+            pages = self.__resolveAndValidateRoutingFiles(
+                inertia, {_ROUTER_FACADE_MODULE}, context="inertia",
+            )
+            others = [
+                *api_routers, *web_routers, *console_routers, *ai_routers,
+                *websocket_routers,
+            ]
+            if not pages or len(set(pages)) != len(pages) or set(pages) & set(others):
+                message = "Inertia requires distinct, dedicated route files."
+                raise ValueError(message)
+            for page in pages:
+                if not page.is_relative_to(self.__basePath) or not page.is_file():
+                    message = "Inertia route files must be inside the application."
+                    raise ValueError(message)
+            self.__bootstrap["routing"]["inertia"] = pages
+            self.__bootstrap["page_routes"] = self.__page_routes
+        else:
+            self.__bootstrap.pop("page_routes", None)
         self.__bootstrap["docs_opt_in"] = docs is not None
 
         # Return self for method chaining
@@ -3192,6 +3232,65 @@ class Application(Container, IApplication):
         self.__assertConfigMutable()
         self.__bootstrap["config"]["http_client"] = http_client_config
         return self
+
+    def withConfigInertia(
+        self: Self,
+        **inertia_config: Unpack[options.InertiaOptions],
+    ) -> Self:
+        """Set page options without enabling a renderer or importing the adapter.
+
+        Parameters
+        ----------
+        **inertia_config : object
+            Browser assets, version, rendering and optional page services.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+        self.__page_options = inertia_config
+        if not self.__is_compiled:
+            self.__assertConfigMutable()
+            self.__bootstrap["config"]["inertia"] = inertia_config
+            self.__bootstrap["page_options"] = inertia_config
+        return self
+
+    def __refreshPages(self: Self) -> None:
+        """Reconcile explicit page opt-in before reusing a compiled bootstrap.
+
+        Returns
+        -------
+        None
+            Rebuild the stored configuration only if the declaration changed.
+        """
+        routes = self.__bootstrap.get("page_routes")
+        inertia_config = self.__bootstrap.get("page_options")
+        if (
+            FreezeThaw.thaw(routes) == self.__page_routes
+            and FreezeThaw.thaw(inertia_config) == self.__page_options
+        ):
+            return
+        self.__bootstrap = FreezeThaw.thaw(self.__bootstrap)
+        self.__configured = self.__is_compiled = False
+        if self.__page_routes is not None:
+            self.withRouting(**self.__page_routes)
+        else:
+            self.__bootstrap["routing"].pop("inertia", None)
+            self.__bootstrap.pop("page_routes", None)
+        self.__bootstrap["config"].pop("inertia", None)
+        self.__bootstrap.pop("page_options", None)
+        if self.__page_options is not None:
+            self.withConfigInertia(**self.__page_options)
+        self.__loadConfig()
+        self.__persistCompiledState()
+        self.__commitConfig()
+        self.__is_compiled = True
 
     def withConfigOpenAPI(
         self: Self,
@@ -3818,6 +3917,12 @@ class Application(Container, IApplication):
             # Register application instance in the container
             self.instance(IApplication, self, alias="x-orionis-IApplication")
 
+            if self.__is_compiled and (
+                self.__page_routes is not None or self.__page_options is not None
+                or "page_routes" in self.__bootstrap
+                or "page_options" in self.__bootstrap
+            ):
+                self.__refreshPages()
             # Load and initialize all application components
             self.__load()
 
@@ -4204,7 +4309,7 @@ class Application(Container, IApplication):
             return cast("options.RoutingPaths", FreezeThaw.thaw(routing))
 
         # Validate key exists in valid routing types
-        if key not in {"api", "web", "console", "ai", "websocket"}:
+        if key not in {"api", "web", "console", "ai", "websocket", "inertia"}:
             return None
 
         # Thaw before returning: freeze converts lists→tuples; callers expect list[Path]

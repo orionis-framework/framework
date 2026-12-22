@@ -1,4 +1,4 @@
-# ruff: noqa: PLC0415, TC001
+# ruff: noqa: PLC0415, SLF001, TC001
 # Keep connection hints available and defer failure-runtime imports.
 
 """Session store that persists each session as a row in a database table."""
@@ -375,6 +375,98 @@ class DatabaseSessionStore(ISessionStore):
             ),
         )
         return affected > 0
+
+    async def _insertOnce(self, record: SessionRecord) -> bool:
+        """Insert a session without the ordinary store's upsert recovery.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            New unique session or one-use delivery.
+
+        Returns
+        -------
+        bool
+            False if a live record already exists under the same ID.
+        """
+        try:
+            async with self._connection.transaction():
+                await self._connection.insert(
+                    InsertPlan(
+                        table=self._definition,
+                        values=[{
+                            "id": record.id,
+                            "payload": self.__encode(record.data),
+                            "expires_at": int(record.expires_at.timestamp()),
+                        }],
+                    ),
+                )
+        except QueryException:
+            if await self.read(record.id) is None:
+                raise
+            return False
+        return True
+
+    def _deliveryStore(self) -> DatabaseSessionStore:
+        """Select the isolated page delivery store at HTTP startup.
+
+        Returns
+        -------
+        DatabaseSessionStore
+            Dedicated storage or a store supporting a disjoint key prefix.
+        """
+        return DatabaseSessionStore(self._connection, f"{self._table}_deliveries")
+
+    async def _compareAndSet(
+        self,
+        record: SessionRecord,
+        previous: SessionRecord | None,
+        *,
+        remove: bool = False,
+    ) -> bool:
+        """Create a missing record or change a matching live record atomically.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            Proposed record, or existing record on removal.
+        previous : SessionRecord | None
+            Independent snapshot read at request start, None to require absence.
+        remove : bool
+            Remove the matched record instead of storing the replacement.
+
+        Returns
+        -------
+        bool
+            Whether the operation acquired the requested state.
+        """
+        await self._ensureSchema()
+        if int(record.expires_at.timestamp()) <= time.time():
+            return False
+        if previous is None:
+            return not remove and await self._insertOnce(record)
+
+        # A matched no-op UPDATE obtains write ownership even on SQLite where
+        # SELECT FOR UPDATE cannot protect a subsequent write. Do not depend
+        # on changed-row counts or database text collations for equality.
+        expiry = int(previous.expires_at.timestamp())
+        async with self._connection.transaction():
+            await self._connection.update(
+                UpdatePlan(
+                    table=self._definition,
+                    values={"expires_at": expiry},
+                    wheres=[
+                        WhereClause("id", value=record.id),
+                        WhereClause("expires_at", value=expiry),
+                    ],
+                ),
+            )
+            current = await self.read(record.id)
+            if not previous._matches(current):
+                return False
+            if remove:
+                return await self.delete(record.id)
+            return await self.update(record)
 
     async def delete(self, session_id: str) -> bool:
         """

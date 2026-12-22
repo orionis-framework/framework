@@ -478,11 +478,48 @@ class PathsOptions(TypedDict, total=False):
     """Application tests directory. Defaults to ``tests``."""
 
 
+class InertiaOptions(TypedDict, total=False):
+    """Configure page rendering independently of route activation."""
+
+    entry: str
+    """Vite client entry key in the production manifest."""
+    manifest: str
+    """Manifest path relative to the application root."""
+    dev_origin: str | None
+    """Optional loopback development server origin."""
+    root_id: str
+    """Shared browser and server mount identifier."""
+    version: str | None
+    """Explicit release identifier overriding the asset digest."""
+    shared: str | None
+    """Dotted class path of the request-level shared prop provider."""
+    encrypt_history: bool
+    """Request encrypted history entries in the browser."""
+    preserve_big_integers: bool
+    """Represent integers outside the JavaScript safe range with a BigInt marker."""
+    external_origins: list[str]
+    """Exact HTTPS origins permitted for outgoing document navigation."""
+    ssr_url: str | None
+    """Trusted private origin of the optional server-side renderer."""
+    ssr_required: bool
+    """Fail with HTTP 503 when rendering cannot complete."""
+    live: bool
+    """Enable client event listener metadata for live properties."""
+    devtools: bool
+    """Enable session-local diagnostics in local debug mode."""
+    max_page_bytes: int
+    """Maximum byte length of the authorized JSON page."""
+    transfer_ttl: int
+    """Lifetime in seconds of a one-use redirect transfer."""
+
+
 class RoutingPaths(TypedDict, total=False):
     """Copies of configured route files and built-in HTTP endpoint settings."""
 
     api: list[Path]
     """Files that declare HTTP API routes."""
+    inertia: list[Path]
+    """Files declaring Inertia pages and form actions."""
     web: list[Path]
     """Files that declare browser routes."""
     console: list[Path]

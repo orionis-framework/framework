@@ -1,0 +1,15 @@
+# Orionis Inertia
+
+> Native, opt-in Inertia v3 pages over the HTTP router and session guard.
+
+- [English guide](en/README.md)
+- [Guía en español](es/README.md)
+- [HTTP routing](../../http/docs/en/routing.md)
+- [Session concurrency](../../session/docs/en/stores-and-concurrency.md)
+
+Use `Application.withRouting(inertia="routes/pages.py")` before `create()`.
+`withConfigInertia` only supplies options. Inject `orionis.inertia.Inertia` in a
+page action and await `render`. Keep runtime type imports available to DI.
+Only expose public JSON projections. Authorization, session and CSRF apply to
+partial visits, prefetch and Precognition. A browser header never opts in a route.
+Use `orionis.inertia.testing.assert_page` to inspect either response format.

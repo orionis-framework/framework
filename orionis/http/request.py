@@ -660,6 +660,17 @@ class Request(IRequest):
             self.__cached_headers = self.__adapter.headers()
         return self.__cached_headers
 
+    def _setPageQuery(self, path: str, query: str) -> None:
+        """Keep private redirect correlation out of the application URL and input.
+
+        Returns
+        -------
+        None
+            Replace cached URL and query data before exposing the request.
+        """
+        self.__cached_query_params = QueryParams(query)
+        self.__cached_url = self.baseUrl.rstrip("/") + path
+
     @property
     def queryParams(self) -> QueryParams:
         """

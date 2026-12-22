@@ -254,6 +254,32 @@ class PendingRequest:
         times = (duration, *self._settings.timeouts[1:])
         return PendingRequest(self._manager, replace(self._settings, timeouts=times))
 
+    def maxResponseBytes(self, limit: int) -> PendingRequest:
+        """
+        Bound the buffered response without increasing the chain's limit.
+
+        Parameters
+        ----------
+        limit : int
+            Positive maximum byte count for one response.
+
+        Returns
+        -------
+        PendingRequest
+            A chain using the smaller of this limit and its current ceiling.
+
+        Raises
+        ------
+        HttpRequestException
+            If the supplied limit is not a positive integer.
+        """
+        if type(limit) is not int or limit <= 0:
+            msg = "Response byte limit must be a positive integer."
+            raise HttpRequestException(msg)
+        maximum = min(limit, self._settings.max_response_bytes)
+        settings = replace(self._settings, max_response_bytes=maximum)
+        return PendingRequest(self._manager, settings)
+
     def deadline(self, seconds: float) -> PendingRequest:
         """
         Set the total request budget in seconds.

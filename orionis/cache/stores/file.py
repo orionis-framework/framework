@@ -337,7 +337,12 @@ class FileCacheBackend:
                 return 0
             return 1
 
-    def __replaceIfPresent(self: Self, file: Path, entry: dict) -> bool:
+    def __replaceIfPresent(
+        self: Self,
+        file: Path,
+        entry: dict | None,
+        expected: bytes | None = None,
+    ) -> bool:
         """
         Replace a live entry while holding its cross-process lock.
 
@@ -345,8 +350,10 @@ class FileCacheBackend:
         ----------
         file : pathlib.Path
             Target cache file.
-        entry : dict
-            Encoded replacement entry.
+        entry : dict | None
+            Encoded replacement entry, or None for a removal.
+        expected : bytes | None
+            Compare the stored value to this JSON image when provided.
 
         Returns
         -------
@@ -354,12 +361,56 @@ class FileCacheBackend:
             False when the previous entry has disappeared or expired.
         """
         with self.__lock(file):
-            if self.__readEntryUnlocked(file) is None:
+            current = self.__readEntryUnlocked(file)
+            if current is None:
                 return False
+            if expected is not None and _msgjson.encode(current["v"]) != expected:
+                return False
+            if entry is None:
+                file.unlink()
+                return True
             self.__writeEntryUnlocked(file, entry)
             return True
 
     # ── Public async API (mirrors aiocache BaseCache interface) ─────────────
+
+    async def _compareAndSet(
+        self,
+        key: str,
+        expected: dict,
+        replacement: dict | None,
+        ttl: int,
+    ) -> bool:
+        """Replace or remove a live entry matching the exact expected payload.
+
+        Parameters
+        ----------
+        key : str
+            Cache key, including the caller's repository prefix.
+        expected : dict
+            Previously observed JSON object.
+        replacement : dict | None
+            New value, or None for an atomic removal.
+        ttl : int
+            Remaining lifetime of the replacement in seconds.
+
+        Returns
+        -------
+        bool
+            Whether one matching live entry was changed.
+        """
+        entry = (
+            {"v": replacement, "e": time.time() + ttl}
+            if replacement is not None else None
+        )
+        return await complete_on_cancel(
+            asyncio.to_thread(
+                self.__replaceIfPresent,
+                self.__file(key),
+                entry,
+                _msgjson.encode(expected),
+            ),
+        )
 
     async def get(self: Self, key: str, default: Any | None = None) -> Any:
         """

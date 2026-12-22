@@ -69,3 +69,7 @@ assert app.config("payments.receipt_limit") == 100
 - La configuración de Argon2 limita la memoria y el coste temporal a `2**32 - 1`, el paralelismo a `2**24 - 1` y exige al menos 8 KiB por carril. Estas comprobaciones validan los valores de entrada. Consulta [hashing](../../../hashing/docs/es/README.md).
 
 [Índice del módulo](README.md) · [English](../en/configuration.md)
+
+## Inertia v3
+
+Declara un archivo de páginas independiente con `app.withRouting(inertia="routes/pages.py")`. Conserva los registros existentes en esa llamada. Define opciones con `app.withConfigInertia(...)` antes de `create()`. Consulta [acciones y sesiones de navegador](../../../inertia/docs/es/README.md).

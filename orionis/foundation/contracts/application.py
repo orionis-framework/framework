@@ -105,6 +105,17 @@ class IApplication(IContainer, ABC):
         """
 
     @property
+    def routePages(self: Self) -> tuple[Path, ...]:
+        """Return the page declarations used for HTTP route cache selection.
+
+        Returns
+        -------
+        tuple
+            Resolved page paths in registration order or an empty tuple.
+        """
+        return ()
+
+    @property
     def routeDocs(self: Self) -> str | None:
         """
         Return the configured public API documentation path.
@@ -328,6 +339,7 @@ class IApplication(IContainer, ABC):
         *,
         websocket: str | list[str] | None = None,
         docs: str | None = None,
+        inertia: str | list[str] | None = None,
     ) -> Self:
         """
         Configure route files and the built-in HTTP endpoints.
@@ -349,6 +361,8 @@ class IApplication(IContainer, ABC):
         docs : str | None, optional
             Static path for public API documentation, such as ``"/docs"``.
             Omit this option or pass ``None`` to keep the route disabled.
+        inertia : str | list[str] | None, optional
+            Dedicated page files. Omit this to leave the adapter inactive.
 
         Returns
         -------
@@ -597,6 +611,30 @@ class IApplication(IContainer, ABC):
         RuntimeError
             If bootstrap configuration is locked.
         """
+
+    def withConfigInertia(
+        self: Self,
+        **inertia_config: Unpack[options.InertiaOptions],
+    ) -> Self:
+        """Set page options without enabling a renderer or importing the adapter.
+
+        Parameters
+        ----------
+        **inertia_config : object
+            Browser assets, version, rendering and optional page services.
+
+        Returns
+        -------
+        typing.Self
+            This application for method chaining.
+
+        Raises
+        ------
+        RuntimeError
+            If bootstrap configuration is locked.
+        """
+        message = "This application does not provide Inertia page configuration."
+        raise NotImplementedError(message)
 
     @abstractmethod
     def withConfigOpenAPI(

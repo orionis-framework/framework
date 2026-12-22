@@ -99,6 +99,20 @@ class TestRequestPipeline(TestCase):
         self.crm = self.manager.client("crm")
         self.url = "https://crm.example/people"
 
+    async def testLimitResponsePerAttempt(self) -> None:
+        """Narrow the byte ceiling without mutating the profile or widening a chain."""
+        fixtures = {("GET", self.url): self.manager.response(b"abc")}
+        restricted = self.crm.maxResponseBytes(2)
+        async with self.manager.fake(fixtures):
+            with self.assertRaises(HttpSizeLimitException):
+                await restricted.maxResponseBytes(10).get("/people")
+            self.assertEqual((await self.crm.get("/people")).body(), b"abc")
+            reply = await self.crm.maxResponseBytes(3).get("/people")
+            self.assertEqual(reply.body(), b"abc")
+        for invalid in (0, -1, True, 1.5):
+            with self.subTest(value=invalid), self.assertRaises(HttpRequestException):
+                self.crm.maxResponseBytes(invalid)
+
     async def testBodyFormatsAndVerbs(self) -> None:
         """
         Exercise every HTTP verb and explicit request encoder.

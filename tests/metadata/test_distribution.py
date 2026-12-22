@@ -35,8 +35,9 @@ class TestDistributionContents(TestCase):
             Assert the exit status and retain backend output on failure.
         """
         result = subprocess.run(  # noqa: S603 - Run this fixture's setuptools commands.
-            [sys.executable, "-I", "-B", *arguments],
-            cwd=root, capture_output=True, text=True, timeout=90, check=False,
+            # Isolated Windows builds ignore PYTHONUTF8 even when the runner uses it.
+            [sys.executable, "-I", "-B", "-X", "utf8", *arguments],
+            cwd=root, capture_output=True, encoding="utf-8", timeout=90, check=False,
         )
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
 
@@ -60,7 +61,16 @@ class TestDistributionContents(TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 copyfile(checkout / name, path)
-            project_files = ("resources/__init__.py", "tools/pydoctor/source.py")
+            project_files = (
+                "resources/__init__.py",
+                "tools/pydoctor/source.py",
+                "tests/inertia/fixtures/v3/reference.json",
+                "benchmarks/http_compare/run.py",
+                "benchmark-results/summary.json",
+                "benchmark-report/results.csv",
+                "benchmark-artifacts/package.whl",
+                ".github/workflows/test.yml",
+            )
             build_files = (
                 "build/lib/resources/stale.txt",
                 f"build/bdist.{sysconfig.get_platform()}/wheel/tools/stale.txt",
@@ -94,7 +104,7 @@ class TestDistributionContents(TestCase):
                 installed = wheel.namelist()
             self.assertIn("config/auth.py", sources)
             self.assertIn("orionis/console/templates/config/auth.stub", installed)
-            excluded = ("resources/", "tools/")
+            excluded = tuple(f"{name.split('/')[0]}/" for name in project_files)
             for files in (sources, installed):
                 leaked = [name for name in files if name.startswith(excluded)]
                 self.assertEqual(leaked, [])

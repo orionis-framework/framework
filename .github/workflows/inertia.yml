@@ -1,0 +1,90 @@
+name: Inertia contract and isolation
+
+on:
+  push:
+    branches: [feature/inertia, 1.x]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inertia-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONIOENCODING: utf-8
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.14
+      - name: Install the base framework without optional providers
+        run: uv sync --locked
+      - name: Verify client locks, protocol fixtures and local worker races
+        run: uv run --no-sync python -B .github/scripts/inertia_matrix.py
+      - run: uv run --no-sync ruff check .github/scripts/inertia_matrix.py
+      - run: uv run --no-sync orionis tests --start-dir=tests/inertia
+      - run: uv run --no-sync orionis tests --start-dir=tests/session
+      - run: uv run --no-sync orionis tests --start-dir=tests/http/test_kernel.py
+      - run: uv run --no-sync orionis tests --start-dir=tests/test_backend_lazy_imports.py
+
+  distributed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.14
+      - run: uv sync --locked --extra pgsql
+      - name: Race two workers against disposable PostgreSQL, Redis and Memcached
+        run: uv run --no-sync python -B .github/scripts/inertia_matrix.py --docker
+
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: tests/inertia/browser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: uv python install 3.14
+        working-directory: .
+      - run: uv sync --locked --extra jwt
+        working-directory: .
+      - run: npm ci
+      - run: npm run clients
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - run: npm run check
+      - run: npm run build
+      - run: npm run build:ssr
+      - run: npm run test:renderer
+      - run: npm test
+      - run: npm run test:ssr
+      - run: npm run test:dev

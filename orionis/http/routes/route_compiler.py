@@ -6,7 +6,7 @@ from inspect import getattr_static
 from operator import attrgetter
 from typing import TYPE_CHECKING
 from orionis.http.routes.contracts.route_compiler import IRouteCompiler
-from orionis.http.routes.entities.compiled_route import CompiledRoute
+from orionis.http.routes.entities.compiled_route import CompiledPageRoute, CompiledRoute
 from orionis.http.routes.enums.protocols import RouteProtocol
 from orionis.http.routes.enums.route_types import RouteType
 from orionis.http.routes.functions import parse_action
@@ -125,6 +125,21 @@ def _has_policy(controller: type, policies: dict[int, tuple[type, bool]]) -> boo
         policy = getattr_static(controller, "http_protocol_policy", None)
         policies[key] = (controller, policy is not None)
     return policies[key][1]
+
+
+def _is_page(route: dict) -> bool:
+    """Check page-only metadata after applying the file and group profile.
+
+    Returns
+    -------
+    bool
+        Whether this action belongs to a dedicated page file.
+    """
+    page = route.get("kind") == "inertia"
+    if not page and "page_form" in route:
+        message = "Declare pageForm only in a page route file."
+        raise ValueError(message)
+    return page
 
 
 class RouteCompiler(IRouteCompiler):
@@ -347,7 +362,10 @@ class RouteCompiler(IRouteCompiler):
             has_policy = _has_policy(controller, policies)
 
         # Build the CompiledRoute with all the resolved information.
-        compiled = CompiledRoute(
+        page = _is_page(route)
+        constructor = CompiledPageRoute if page else CompiledRoute
+        compiled = constructor(
+            **({"page_form": route.get("page_form")} if page else {}),
             path=path,
             method=route["method"],
             type=route_type,
@@ -356,7 +374,7 @@ class RouteCompiler(IRouteCompiler):
             regex=regex,
             segment_count=segment_count,
             priority_score=priority_score,
-            kind=route.get("kind", "web"),
+            kind="web" if page else route.get("kind", "web"),
             public=route.get("public", False),
             auth_guard=route.get("auth_guard"),
             documentation=route.get("documentation"),

@@ -410,6 +410,48 @@ class DatabaseCacheBackend:
                 expected=True,
             )
 
+    async def _compareAndSet(
+        self,
+        key: str,
+        expected: dict,
+        replacement: dict | None,
+        ttl: int,
+    ) -> bool:
+        """Replace or remove a live entry matching the exact expected payload.
+
+        Parameters
+        ----------
+        key : str
+            Cache key, including the caller's repository prefix.
+        expected : dict
+            Previously observed JSON object.
+        replacement : dict | None
+            New value, or None for an atomic removal.
+        ttl : int
+            Remaining lifetime of the replacement in seconds.
+
+        Returns
+        -------
+        bool
+            Whether one matching live entry was changed.
+        """
+        await self._ensureSchema()
+        async with self._connection.transaction():
+            # Request a row write lock even on SQLite, then compare the full
+            # value in Python to avoid case-insensitive SQL text comparison.
+            await self._connection.update(
+                UpdatePlan(
+                    table=self._entry_definition,
+                    values={"cache_key": key},
+                    wheres=[WhereClause("cache_key", value=key)],
+                ),
+            )
+            if self.__encode(await self.get(key)) != self.__encode(expected):
+                return False
+            if replacement is None:
+                return bool(await self.delete(key))
+            return await self.replace(key, replacement, ttl)
+
     async def replace(self, key: str, value: Any, ttl: float | None = None) -> bool:
         """
         Replace a live cache row with a single conditional update.

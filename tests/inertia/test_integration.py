@@ -1,0 +1,179 @@
+# ruff: noqa: PT009
+# Use unittest assertions and exercise internal contracts directly.
+"""Exercise mixed page routing and session behavior in isolated applications."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+_PAGES = """
+from orionis.support.facades import Route
+from orionis.http import Request, Response
+from orionis.inertia import Inertia, defer
+from orionis.auth.middleware.authenticate import AuthenticateSessionMiddleware
+from orionis.auth.contracts.manager import IAuthManager
+from orionis.auth.identity.provider import ModelIdentityProvider
+from orionis.schemas import Schema
+
+class Input(Schema):
+    name: str
+
+async def index(request: Request, inertia: Inertia) -> Response:
+    return await inertia.render("Reports", {
+        "q": request.queryParams.get("q"), "late": defer(lambda: 42),
+        "safe":"</ScRiPt>", "url":request.url,
+    })
+
+async def submit(payload: Input, inertia: Inertia) -> Response:
+    return inertia.flash("notice",payload.name).redirect("/reports")
+
+async def show(item: int, inertia: Inertia) -> Response:
+    return await inertia.render("Item", {"id":item})
+
+async def transition(inertia: Inertia) -> Response:
+    return (inertia.withErrors({"email":"invalid"},bag="profile")
+        .withErrors({"name":"required"},bag="company")
+        .flash("notice", "sent").redirect("/reports#form"))
+
+class FixtureIdentity:
+    def getAuthIdentifier(self):
+        return 7
+    def getAuthPassword(self):
+        return "test-only-fingerprint"
+
+async def lookup(self, identifier):
+    return FixtureIdentity() if str(identifier) == "7" else None
+
+ModelIdentityProvider.retrieveById = lookup
+
+async def private(auth: IAuthManager, inertia: Inertia) -> Response:
+    return await inertia.render("Private", {"id": auth.user().getAuthIdentifier()})
+
+async def login(auth: IAuthManager, inertia: Inertia) -> Response:
+    await auth.login(FixtureIdentity())
+    return inertia.flash("welcome", True).redirect("/restricted")
+
+async def logout(auth: IAuthManager, inertia: Inertia) -> Response:
+    await auth.logout()
+    return inertia.redirect("/reports")
+
+async def invalidate(request: Request, inertia: Inertia) -> Response:
+    response = await inertia.render("Revoke")
+    request.state.session.invalidate()
+    return response
+
+async def send(inertia: Inertia) -> Response:
+    return inertia.flash("notice","private").redirect("/revoke")
+
+Route.get("/restricted",private).middleware(AuthenticateSessionMiddleware)
+Route.post("/login",login)
+Route.post("/logout",logout).middleware(AuthenticateSessionMiddleware)
+Route.post("/transition",transition)
+Route.post("/send",send)
+Route.get("/revoke",invalidate)
+Route.get("/reports",index)
+Route.post("/reports",submit).pageForm(back="/reports",precognition=True)
+Route.get("/reports/{item:int}",show)
+"""
+_API = """
+from orionis.support.facades import Route
+
+async def api() -> dict:
+    return {"api":True}
+
+Route.get("/api",api)
+"""
+_WEB = """
+from orionis.support.facades import Route
+
+async def web() -> dict:
+    return {"web": True}
+
+Route.get("/web", web)
+"""
+
+
+class PageIntegrationTests(unittest.TestCase):
+    """Boot a real application without configuring any real backend."""
+
+    def testColdWarmAndDisabled(self) -> None:
+        """Verify the same journey on both sides of persistent route snapshots."""
+        self._exercise(("cold", "warm", "off", "on"))
+
+    def testMixedRoutesDispatchOnlyPages(self) -> None:
+        """Keep API and web requests out of page dispatch on both transports."""
+        self._exercise(("dispatch-asgi", "dispatch-rsgi"))
+
+    def testRollingBackWithPendingTransfer(self) -> None:
+        """Keep CSRF and one-use delivery through a version change and a rollback."""
+        self._exercise(("stage", "upgrade", "rollback"))
+
+    def _exercise(self, modes: tuple[str, ...]) -> None:
+        """Run clean interpreters on one disposable project and cache."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "pages.py").write_text(_PAGES, encoding="utf8")
+            (root / "api.py").write_text(_API, encoding="utf8")
+            (root / "web.py").write_text(_WEB, encoding="utf8")
+            manifest = root / "public/build/.vite/manifest.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "resources/js/app.ts": {
+                            "file": "assets/app.js",
+                            "isEntry": True,
+                        },
+                    },
+                ),
+                encoding="utf8",
+            )
+            assets = root / "public/build/assets"
+            assets.mkdir()
+            (assets / "app.js").write_text("", encoding="utf8")
+            for mode in modes:
+                result = subprocess.run(  # noqa: S603 - current interpreter and fixed test script
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        str(Path(__file__).with_name("_journey.py").resolve()),
+                        mode,
+                    ],
+                    capture_output=True,
+                    cwd=root,
+                    check=False,
+                    timeout=90,
+                    env={
+                        k: v
+                        for k, v in os.environ.items()
+                        if k.upper()
+                        in {
+                            "PATH",
+                            "SYSTEMROOT",
+                            "TEMP",
+                            "TMP",
+                            "USERPROFILE",
+                            "LOCALAPPDATA",
+                            "SYSTEMDRIVE",
+                            "WINDIR",
+                            "COMSPEC",
+                            "APPDATA",
+                            "PATHEXT",
+                            "HOME",
+                        }
+                    },
+                )
+                self.assertEqual(
+                    result.returncode,
+                    0,
+                    (
+                        mode,
+                        result.stderr.decode(errors="replace")[-2600:],
+                        result.stdout[-640:],
+                    ),
+                )

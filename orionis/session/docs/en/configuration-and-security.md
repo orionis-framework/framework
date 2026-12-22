@@ -43,6 +43,14 @@ assert config.renewal_interval == 300
 
 ## When a save renews the session
 
+The following rules describe the ordinary manager. With
+[guarded sessions](stores-and-concurrency.md#applications-with-page-routes),
+page visits compare nested JSON before deciding to renew. Without a
+positive interval they refresh unchanged records halfway through the
+lifetime, avoiding a write and Set-Cookie on every auxiliary GET.
+A positive interval takes precedence. Guarded web requests retain
+renewal on every save at interval zero.
+
 With interval `0`, every started, non-invalidated session is persisted on
 save, even a clean restored session. With a positive interval, the manager
 can skip **both** the store update and `Set-Cookie` if a restored session is

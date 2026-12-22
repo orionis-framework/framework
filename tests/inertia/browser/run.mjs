@@ -1,0 +1,36 @@
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+const choices = ['vue', 'react', 'svelte']
+const mode = process.argv[2]
+if (!['csr', 'ssr', 'dev', 'renderer', 'live'].includes(mode)) throw Error('Unknown execution mode')
+const live = mode === 'live'
+const profiles = live ? ['vue'] : process.env.ADAPTER ? [process.env.ADAPTER] : choices
+for (const adapter of profiles) {
+  if (!choices.includes(adapter)) throw Error('Unknown adapter')
+  const app = mkdtempSync(join(tmpdir(), 'orionis browser '))
+  try {
+    cpSync(live ? 'live' : 'fixture', app, { recursive: true })
+    if (live) {
+      const key = randomBytes(32).toString('base64')
+      writeFileSync(join(app, '.env'), `APP_KEY="base64:${key}"\n`, { mode: 0o600 })
+    }
+    if (mode !== 'dev') cpSync(join(adapter, 'public'), join(app, 'public'), { recursive: true })
+    const run = spawnSync(process.execPath, [
+      'node_modules/@playwright/test/cli.js', 'test', ...process.argv.slice(3),
+    ], {
+      env: { ...process.env, ADAPTER: adapter, APP_ROOT: app, BROWSER_MODE: mode },
+      stdio: 'inherit',
+    })
+    if (run.error) throw run.error
+    if (run.status !== 0) {
+      process.exitCode = run.status ?? 1
+      break
+    }
+  } finally {
+    rmSync(app, { recursive: true, force: true, maxRetries: 5 })
+  }
+}

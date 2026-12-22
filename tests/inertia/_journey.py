@@ -1,0 +1,434 @@
+# ruff: noqa: S101, PLR2004, PT018
+# Use literal HTTP statuses in assertions in this isolated protocol script.
+"""Run isolated HTTP negotiations in a fresh interpreter, including warm boot."""
+
+import asyncio
+import json
+import re
+import sys
+from collections.abc import AsyncIterator, Awaitable, Callable
+from http.cookies import SimpleCookie
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path.cwd()))
+from orionis import Application
+
+
+type Result = tuple[int, dict[str, str], bytes]
+type Call = Callable[..., Awaitable[Result]]
+
+
+class Headers(dict):
+    """Implement the RSGI header accessor for a synthetic protocol."""
+
+    def getAll(self, key: str) -> list[str]:
+        """Return all captured occurrences of a lowercased header."""
+        return [self[key]] if key in self else []
+
+    get_all = getAll
+
+
+class Protocol:
+    """Capture a non-streaming RSGI response."""
+
+    def __init__(self, body: bytes) -> None:
+        """Provide the bytes that would arrive from Granian."""
+        self.body = body
+
+    def responseBytes(self, status: int, headers: list, body: bytes) -> None:
+        """Collect the status, headers and body."""
+        self.result = status, headers, body
+
+    def responseEmpty(self, status: int, headers: list) -> None:
+        """Record a version control response without a body."""
+        self.result = status, headers, b""
+
+    response_bytes = responseBytes
+    response_empty = responseEmpty
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield a complete request body once for nonempty submissions."""
+        if self.body:
+            yield self.body
+
+
+async def rollout(mode: str, call: Call, cookies: SimpleCookie) -> None:
+    """Move a pending transfer across two releases and back using a file session."""
+    state = Path("browser-state.json")
+    if mode != "stage":
+        client = json.loads(await asyncio.to_thread(state.read_text, encoding="utf8"))
+        cookies.load(client["cookies"])
+        stale = {"x-inertia": "true", "x-inertia-version": client["version"]}
+        status, headers, body = await call(client["location"], header=stale)
+        assert status == 409 and not body
+        assert headers["x-inertia-location"].endswith(client["location"])
+        status, _, body = await call(headers["x-inertia-location"])
+        assert status == 200
+        page = json.loads(
+            re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", body).group(1),
+        )
+        assert page["url"] == "/reports" and page["flash"] == {
+            "notice": client["version"],
+        }
+        assert page["version"] == ("green" if mode == "upgrade" else "blue")
+        assert (await call(client["location"]))[0] == 410
+        assert (
+            await call(
+                "/reports",
+                header={"x-inertia": "true", "x-inertia-version": page["version"]},
+            )
+        )[0] == 200
+        if mode == "rollback":
+            return
+    else:
+        assert (await call("/reports"))[0] == 200
+    version = "green" if mode == "upgrade" else "blue"
+    headers = {
+        "x-inertia": "true",
+        "x-inertia-version": version,
+        "x-xsrf-token": cookies["XSRF-TOKEN"].value,
+    }
+    status, response, _ = await call(
+        "/reports", method="POST", header=headers, data={"name": version},
+    )
+    assert status == 303
+    await asyncio.to_thread(
+        state.write_text,
+        json.dumps(
+            {
+                "location": response["location"],
+                "version": version,
+                "cookies": "; ".join(f"{k}={v.value}" for k, v in cookies.items()),
+            },
+        ),
+        encoding="utf8",
+    )
+
+
+def client(app: Application, cookies: SimpleCookie) -> Call:
+    """Send HTTP requests through the application with a shared cookie jar."""
+    async def call(  # noqa: PLR0913 - exercise both transport interfaces
+        path: str,
+        *,
+        method: str = "GET",
+        data: dict | None = None,
+        header: dict | None = None,
+        rsgi: bool = False,
+        mount: str = "",
+    ) -> Result:
+        """Submit a request and collect distinct Set-Cookie fields."""
+        parts = urlsplit(path)
+        headers = Headers(host="orionis.test")
+        if cookies:
+            headers["cookie"] = "; ".join(f"{k}={v.value}" for k, v in cookies.items())
+        raw = json.dumps(data).encode() if data is not None else b""
+        if raw:
+            headers.update(
+                {"content-type": "application/json", "content-length": str(len(raw))},
+            )
+        headers.update(header or {})
+        if rsgi:
+            protocol = Protocol(raw)
+            scope = SimpleNamespace(
+                proto="http",
+                http_version="1.1",
+                rsgi_version="1.0",
+                server="127.0.0.1:8000",
+                client="127.0.0.1:50001",
+                scheme="http",
+                method=method,
+                path=parts.path,
+                query_string=parts.query,
+                authority=headers["host"],
+                headers=headers,
+            )
+            await app.__rsgi__(scope, protocol)
+            status, pairs, body = protocol.result
+        else:
+            messages = []
+
+            async def receive() -> dict:
+                """Return the complete body once."""
+                return {"type": "http.request", "body": raw, "more_body": False}
+
+            async def send(message: dict) -> None:
+                """Collect HTTP response frames."""
+                messages.append(message)
+
+            await app(
+                {
+                    "type": "http",
+                    "root_path": mount,
+                    "method": method,
+                    "path": parts.path,
+                    "scheme": "http",
+                    "server": ("127.0.0.1", 8000),
+                    "client": ("127.0.0.1", 50001),
+                    "http_version": "1.1",
+                    "query_string": parts.query.encode(),
+                    "headers": [(k.encode(), v.encode()) for k, v in headers.items()],
+                },
+                receive,
+                send,
+            )
+            status, body = messages[0]["status"], messages[-1]["body"]
+            pairs = [(k.decode(), v.decode()) for k, v in messages[0]["headers"]]
+        for k, v in pairs:
+            if k.lower() == "set-cookie":
+                cookies.load(v)
+        return status, {k.lower(): v for k, v in pairs}, body
+
+    return call
+
+
+async def mixed_dispatch(
+    call: Call, visit: dict[str, str], *, rsgi: bool,
+) -> None:
+    """Observe actual page dispatch from the very first GET of a mixed app."""
+    from orionis.inertia.runtime import PageRuntime  # noqa: PLC0415 - keep disabled boots clean
+
+    # Install the spy before the first request can bind the kernel's dispatcher.
+    with patch.object(
+        PageRuntime, "dispatch", autospec=True, side_effect=PageRuntime.dispatch,
+    ) as dispatch:
+        for path, expected in (("/api", {"api": True}), ("/web", {"web": True})):
+            status, headers, body = await call(path, header=visit, rsgi=rsgi)
+            dispatch.assert_not_called()
+            assert status == 200 and "x-inertia" not in headers
+            assert json.loads(body) == expected
+
+        status, headers, body = await call("/reports", header=visit, rsgi=rsgi)
+        dispatch.assert_awaited_once()
+        assert status == 200 and headers["x-inertia"] == "true"
+        assert json.loads(body)["component"] == "Reports"
+
+
+async def run(mode: str) -> None:
+    """Exercise both HTTP transports using a disposable application."""
+    app = Application(base_path=Path.cwd())
+    app.compile(path="cache")
+    app.withConfigApp(env="testing", debug=False)
+    deployment = mode in {"stage", "upgrade", "rollback"}
+    app.withConfigSession(driver="file" if deployment else "memory")
+    app.withConfigAuth(session={"redirect_to": "/reports"})
+    enabled = mode != "off"
+    mixed = mode in {"dispatch-asgi", "dispatch-rsgi"}
+    app.withRouting(
+        api="api.py", web="web.py" if mixed else None,
+        inertia="pages.py" if enabled else None,
+    )
+    if deployment:
+        app.withConfigInertia(version="green" if mode == "upgrade" else "blue")
+    elif enabled:
+        app.withConfigInertia(version="b17")
+    app.create()
+    cookies = SimpleCookie()
+
+    call = client(app, cookies)
+    visit = {
+        "x-inertia": "true",
+        "x-inertia-version": "b17",
+        "x-requested-with": "XMLHttpRequest",
+    }
+    try:
+        if mixed:
+            await mixed_dispatch(call, visit, rsgi=mode == "dispatch-rsgi")
+            return
+        if deployment:
+            await rollout(mode, call, cookies)
+            return
+        status, headers, body = await call("/api", header=visit)
+        assert (
+            status == 200
+            and "x-inertia" not in headers
+            and json.loads(body) == {"api": True}
+        )
+        if not enabled:
+            assert "orionis.inertia" not in sys.modules
+            assert (await call("/reports"))[0] == 404
+            return
+        await representations(call, cookies, visit)
+        await validation(call, cookies, visit)
+        await deliveries(call, cookies, visit)
+        await authentication(call, cookies, visit)
+    finally:
+        await app.aclose()
+
+
+async def representations(
+    call: Call, cookies: SimpleCookie, visit: dict[str, str],
+) -> None:
+    """Verify document and JSON equivalence and version handling on both interfaces."""
+    status, headers, body = await call("/reports?q=acta")
+    assert status == 200, (status, body[:200])
+    assert "x-inertia" not in headers and "x-inertia" in headers["vary"].lower()
+    assert "XSRF-TOKEN" in cookies, headers
+    assert b"</ScRiPt>" not in body
+    initial = json.loads(
+        re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", body).group(1),
+    )
+    assert initial["props"]["q"] == "acta"
+    assert "late" not in initial["props"]
+    assert initial["deferredProps"] == {"default": ["late"]}
+    for rsgi in (False, True):
+        status, headers, body = await call("/reports?q=acta", header=visit, rsgi=rsgi)
+        assert status == 200 and headers["x-inertia"] == "true", (
+            status,
+            headers,
+            body[:130],
+        )
+        assert json.loads(body) == initial
+        status, headers, body = await call(
+            "/reports", header={"x-inertia": "true"}, rsgi=rsgi,
+        )
+        assert status == 409 and "x-inertia" not in headers and not body, (
+            status,
+            headers,
+        )
+    partial = {
+        **visit,
+        "x-inertia-partial-component": "Reports",
+        "x-inertia-partial-data": "late",
+    }
+    page = json.loads((await call("/reports", header=partial))[2])
+    assert page["props"] == {"late": 42, "errors": {}}, page
+
+
+async def validation(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -> None:
+    """Require CSRF for normal validation and for probes on both transports."""
+    status, _, _ = await call(
+        "/reports", method="POST", header=visit, data={"name": "valid"},
+    )
+    assert status in {403, 419}, status
+    form = {**visit, "x-xsrf-token": cookies["XSRF-TOKEN"].value}
+    probe = {**form, "precognition": "true"}
+    status, h, b = await call("/reports", method="POST", header=probe, data={})
+    assert status == 422 and "name" in json.loads(b)["errors"], (status, h, b[:200])
+    status, h, b = await call(
+        "/reports", method="POST", header=probe, data={"name": "ok"},
+    )
+    assert status == 204 and h["precognition-success"] == "true" and not b, (
+        status,
+        h,
+        b,
+    )
+
+    for data, expected in (({}, 422), ({"name": "ok"}, 204)):
+        status, _, body = await call(
+            "/reports", method="POST", header=probe, data=data, rsgi=True,
+        )
+        assert status == expected, (status, body[:100])
+
+
+async def deliveries(call: Call, cookies: SimpleCookie, visit: dict[str, str]) -> None:
+    """Correlate notices and named errors across competing requests and rejection."""
+    form = {**visit, "x-xsrf-token": cookies["XSRF-TOKEN"].value}
+
+    async def submit(data: dict, bag: str) -> str:
+        """Follow the first leg without claiming its batch."""
+        status, h, b = await call(
+            "/reports",
+            method="POST",
+            header={**form, "x-inertia-error-bag": bag},
+            data=data,
+        )
+        assert status == 303, (status, h, b[:200])
+        return h["location"]
+
+    a, b = await asyncio.gather(submit({}, "a"), submit({"name": "Ada"}, "b"))
+    assert a != b and "_orionis_visit=" in a and "Ada" not in b
+    assert "flash" not in json.loads((await call("/reports", header=visit))[2])
+    status, h, _ = await call(a, header={"x-inertia": "true"})
+    assert status == 409 and h["x-inertia-location"].endswith(a)
+    deliveries = await asyncio.gather(call(b, header=visit), call(b, header=visit))
+    assert sorted(d[0] for d in deliveries) == [200, 410], [
+        (d[0], d[2][:100]) for d in deliveries
+    ]
+    page = json.loads(next(d[2] for d in deliveries if d[0] == 200))
+    assert page["flash"] == {"notice": "Ada"} and page["url"] == "/reports"
+    page = json.loads((await call(a, header=visit))[2])
+    assert "name" in page["props"]["errors"]["a"] and "_orionis_visit" not in str(
+        page,
+    ), page
+    assert (await call("/reports/7", header=visit))[0] == 200
+    assert (await call("/reports", header={**visit, "x-inertia": "false"}))[0] == 400
+    status, h, body = await call(
+        "/restricted?_orionis_visit=" + "a" * 43,
+        header={"x-inertia": "true", "x-requested-with": "XMLHttpRequest"},
+    )
+    assert status in (302, 303) and h.get("location") == "/reports", (
+        status,
+        h,
+        body[:100],
+    )
+    status, h, body = await call("/transition", method="POST", header=form)
+    assert status == 409 and not body and h["x-inertia-redirect"].endswith("#form"), (
+        status,
+        h,
+        body[:100],
+    )
+    status, _, body = await call(h["x-inertia-redirect"], header=visit)
+    assert status == 200 and json.loads(body)["props"]["errors"] == {
+        "profile": {"email": "invalid"},
+        "company": {"name": "required"},
+    }, (status, body[:300])
+    status, h, _ = await call("/send", method="POST", header=form)
+    assert status == 303, (status, h)
+    status, h, body = await call(h["location"], header=visit)
+    assert (
+        status == 410 and b"private" not in body and "no-store" in h["cache-control"]
+    ), (status, h, body[:100])
+
+
+async def authentication(
+    call: Call, cookies: SimpleCookie, visit: dict[str, str],
+) -> None:
+    """Exercise session rotation, old tokens, logout and mounted destinations."""
+    cookies.clear()
+    await call("/reports")
+    for rsgi in (False, True):
+        old = cookies["sessionid"].value
+        old_token = cookies["XSRF-TOKEN"].value
+        before = {**visit, "x-xsrf-token": old_token}
+        status, h, _ = await call("/login", method="POST", header=before, rsgi=rsgi)
+        assert status == 303 and "location" in h, (status, h)
+        assert (
+            cookies["sessionid"].value != old
+            and cookies["XSRF-TOKEN"].value != old_token
+        )
+        status, _, body = await call(h["location"], header=visit, rsgi=rsgi)
+        assert (
+            status == 200
+            and json.loads(body)["props"]["id"] == 7
+            and json.loads(body)["flash"]["welcome"]
+        ), (status, body[:128])
+        status, _, _ = await call("/logout", method="POST", header=before, rsgi=rsgi)
+        assert status in (403, 419)
+        current = {**visit, "x-xsrf-token": cookies["XSRF-TOKEN"].value}
+        status, _, _ = await call("/logout", method="POST", header=current, rsgi=rsgi)
+        assert status == 303 and not cookies["sessionid"].value, status
+        cookies.clear()
+        assert (await call("/restricted", header=visit, rsgi=rsgi))[0] in (302, 303)
+        await call("/reports", rsgi=rsgi)
+    mounted = {**visit, "x-xsrf-token": cookies["XSRF-TOKEN"].value}
+    status, h, _ = await call(
+        "/reports", method="POST", data={}, header=mounted, mount="/admin",
+    )
+    assert status == 303 and h["location"].startswith(
+        "http://orionis.test/admin/reports?",
+    ), (status, h)
+    status, _, body = await call(
+        h["location"].split("/admin", 1)[1], header=visit, mount="/admin",
+    )
+    assert status == 200 and json.loads(body)["url"] == "/admin/reports", (
+        status,
+        body[:200],
+    )
+
+
+if __name__ == "__main__":
+    asyncio.run(run(sys.argv[1]))

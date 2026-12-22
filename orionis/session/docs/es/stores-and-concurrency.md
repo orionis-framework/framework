@@ -76,6 +76,48 @@ actualizar un ID vivo y la última escritura del registro completo puede
 sobrescribir los cambios de la otra. Guarda los contadores críticos y las
 transacciones en el almacenamiento de dominio.
 
+## Aplicaciones con rutas de página
+
+Al activar rutas de página con `withRouting(inertia=...)`, el kernel HTTP
+coordina las escrituras web y de página sobre el mismo almacén. Las demás
+aplicaciones conservan el ciclo descrito arriba. Cada petición protegida
+mantiene una copia independiente del registro original. Se acepta el
+cambio únicamente si el registro sigue vigente y coincide con la copia,
+incluidos sus valores JSON anidados y el vencimiento. Esta comprobación
+usa el bloqueo del archivo, una transacción SQL o la comparación atómica
+del backend. La acción se ejecuta sin mantener un bloqueo de escritura.
+
+Si otra petición ya guardó cambios, la escritura web antigua recibe
+`409`. Si el ID caducó o fue revocado recibe `401`. Ninguna de estas
+respuestas restablece la cookie obsoleta. Evita reintentar automáticamente
+la mutación, pues la acción de negocio puede haberse completado. Protege
+sus efectos en el propio dominio. Antes de activar escrituras protegidas
+en un almacén compartido, drena los procesos antiguos que todavía puedan
+sobrescribir el registro sin comparar su estado.
+
+Los cuatro drivers de sesión nativos permiten este ciclo. El driver de
+caché admite los backends estándar de memoria, archivo, base de datos,
+Redis y Memcached. El arranque rechaza almacenes personalizados sin
+comparación atómica compatible. Usa valores pequeños representables en
+JSON en todos los drivers. La memoria se limita a un proceso. Con archivo,
+todos los procesos deben compartir un directorio con bloqueos compatibles.
+
+Las visitas de página preservan la edad del flash web clásico. Las entregas
+temporales de página utilizan un espacio separado. El driver de archivo
+requiere un subdirectorio privado `.deliveries`. SQL utiliza otra tabla con
+el nombre de sesiones y el sufijo `_deliveries`, creada al primer uso con
+el mismo esquema. Si los permisos de ejecución son limitados y usas el
+nombre predeterminado, puedes prepararla con
+`await DatabaseSessionStore(connection, "sessions_deliveries").migrate()`.
+En memoria y caché se usan claves que no pueden restaurarse como cookies
+de sesión. Cada entrega se vincula a su sesión y destino de origen,
+caduca como máximo al vencer la sesión y admite hasta 16 KiB.
+Una sola petición puede reclamar la entrega, aunque una desconexión
+posterior puede impedir su visualización. Guarda las notificaciones
+duraderas en el dominio.
+
+[Implementación de sesiones protegidas](../../guarded.py) · [Pruebas de concurrencia](../../../../tests/session/test_guarded.py)
+
 ## I/O y limpieza
 
 File escribe JSON compacto mediante reemplazo atómico y locks de bandas acotadas. Cache delega expiración al TTL del backend; database realiza updates condicionales y crea su estructura al necesitarla. `gc()` proporciona recolección de expirados en stores que la requieren; no supongas que cualquier backend elimina todos los archivos inmediatamente al expirar.
@@ -89,7 +131,7 @@ candidato a la limpieza.
 
 Las rutas de archivos quedan fijadas al construir el store, también cuando el directorio es relativo. La cancelación espera a que termine el trabajo de archivo activo antes de propagarse; no revierte una operación ya completada. La recolección sólo considera nombres de sesión y temporales con el formato del escritor, y conserva los archivos ajenos. La limpieza de temporales adquiere el lock de la sesión y vuelve a comprobar su edad cuando termina cualquier escritura activa.
 
-Los TTL de caché usan segundos enteros conservadores: un registro puede expirar hasta un segundo antes. Una escritura con menos de un segundo restante elimina su clave; una actualización condicional con ese plazo devuelve `False`. El store nunca envía TTL cero, que algunos backends interpretan como ausencia de expiración. Los relojes del backend y la latencia del transporte siguen influyendo en la eliminación. Las lecturas de base de datos rechazan plazos corruptos o no representables; si fallan tanto la inserción como su consulta de recuperación, se conserva el error original y se observa el fallo secundario.
+En caché, `write` y `update` truncan el TTL a segundos enteros. Un registro puede expirar hasta un segundo antes. Con menos de un segundo restante, `write` elimina la clave y `update` devuelve `False`. En aplicaciones con páginas, la confirmación protegida redondea hacia arriba el temporizador de eliminación del backend para admitir transferencias de un segundo. Cada lectura comprueba el vencimiento exacto del registro. El store nunca envía TTL cero, que algunos backends interpretan como ausencia de expiración. Los relojes del backend y la latencia del transporte siguen influyendo en la eliminación. Las lecturas de base de datos rechazan plazos corruptos o no representables; si fallan tanto la inserción como su consulta de recuperación, se conserva el error original y se observa el fallo secundario.
 
 Para un store propio implementa [ISessionStore](../../contracts/store.py), conserva copias independientes cuando corresponda y verifica expiración, fallo de update tras delete, corrupción y errores de I/O. La selección del manager está integrada para los cuatro drivers existentes: incorporar otro requiere integración de servicios propia; añadir una cadena arbitraria a `SESSION_DRIVER` no registra una clase.
 

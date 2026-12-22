@@ -3,6 +3,7 @@
 """Load route declarations from configured application modules."""
 
 import importlib
+import sys
 from typing import TYPE_CHECKING
 from orionis.cache.file_based_cache import FileBasedCache
 from orionis.foundation.contracts.application import IApplication
@@ -16,6 +17,22 @@ if TYPE_CHECKING:
     from pathlib import Path
     from orionis.cache.contracts.file_based_cache import IFileBasedCache
     from orionis.http.layer.contracts.middleware import IBaseMiddleware
+
+
+def _page_inventory(snapshot: dict) -> list:
+    """Bind each cached page declaration to a concrete action and form.
+
+    Returns
+    -------
+    list
+        Compiled page descriptors used to verify a cached route table.
+    """
+    return [
+        [method, item["path"], item["action"], list(item.get("page_form") or ())]
+        for method, bucket in snapshot["routes"].items()
+        for item in (*bucket["static"].values(), *bucket["dynamic"])
+        if item.get("page") is True
+    ]
 
 
 class RouteLoader(IRouteLoader):
@@ -63,6 +80,8 @@ class RouteLoader(IRouteLoader):
         """Loaded flag used by ``RouteLoader``."""
         self.__fallback: tuple | None = None
         """Handler or route selected when no ordinary route matches."""
+        self.__pages = getattr(app, "routePages", ())
+        """Registered page modules to monitor alongside the ordinary routes."""
         self.__use_cache = False
         """Use cache flag used by ``RouteLoader``."""
         self.__persistence: IFileBasedCache | None = self.__getCachePersistence()
@@ -124,7 +143,7 @@ class RouteLoader(IRouteLoader):
             path=self.__app.compiledPath,
             filename="routes",
             monitored_dirs=self.__app.compiledInvalidationPathsDirs,
-            monitored_files=self.__app.compiledInvalidationPathsFiles,
+            monitored_files=[*self.__app.compiledInvalidationPathsFiles, *self.__pages],
         )
 
     def __importFluentRoutes(self, kind: str) -> None:
@@ -149,7 +168,14 @@ class RouteLoader(IRouteLoader):
         for route_file in routes_path:
             relative_path = route_file.relative_to(app_root)
             full_module_path = ".".join(relative_path.with_suffix("").parts)
+            if self.__pages and full_module_path in sys.modules:
+                message = f"Route file imported outside the loader: {full_module_path}"
+                raise RuntimeError(message)
+            count = self.__router._routeCount() if kind == "inertia" else 0
             importlib.import_module(full_module_path)
+            if kind == "inertia" and self.__router._routeCount() <= count:
+                message = f"No page routes declared by {full_module_path}"
+                raise ValueError(message)
 
     def __loadRoutes(self) -> None:
         """
@@ -173,6 +199,11 @@ class RouteLoader(IRouteLoader):
 
         # ── Cache hit ────────────────────────────────────────────────────────
         health, docs = system_route_paths(self.__app)
+        pages = [str(path) for path in self.__pages]
+        diagnostics = bool(pages and self.__app.config("inertia.devtools"))
+        if diagnostics and (not self.__app.isDebug() or self.__app.isProduction()):
+            message = "Inertia DevTools requires local debugging."
+            raise ValueError(message)
         if self.__use_cache and self.__persistence:
             cached = self.__persistence.get()
             if (
@@ -182,6 +213,12 @@ class RouteLoader(IRouteLoader):
                 and cached.get("health") == health
                 and "docs" in cached
                 and cached["docs"] == docs
+                and cached.get("pages", []) == pages
+                and cached.get("diagnostics", False) == diagnostics
+                and (not pages or (
+                    cached.get("page_inventory")
+                    and cached["page_inventory"] == _page_inventory(cached)
+                ))
             ):
                 self.__routes, self.__fallback = self.__cache.fromCache(cached)
                 self.__loaded = True
@@ -189,9 +226,15 @@ class RouteLoader(IRouteLoader):
 
         # ── Cache miss: import → compile → persist ───────────────────────────
         try:
-            for kind in self._KINDS:
+            kinds = (*self._KINDS, "inertia") if pages else self._KINDS
+            for kind in kinds:
                 self.__router._setKind(kind)
                 self.__importFluentRoutes(kind)
+            if diagnostics:
+                from orionis.inertia.devtools import BASE, entries, entry  # noqa: PLC0415
+
+                self.__router.get(BASE, entries)
+                self.__router.get(BASE + "/{entry_id:str}", entry)
         finally:
             self.__router._setKind("web")
         self.__importFluentRoutes("websocket")
@@ -209,5 +252,10 @@ class RouteLoader(IRouteLoader):
         if self.__use_cache and self.__persistence:
             snapshot = self.__cache.toCache(self.__routes, self.__fallback)
             snapshot.update(health=health, docs=docs)
+            if pages:
+                snapshot.update(
+                    pages=pages, page_inventory=_page_inventory(snapshot),
+                    diagnostics=diagnostics,
+                )
             self.__persistence.save(snapshot)
         self.__loaded = True

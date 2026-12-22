@@ -1,4 +1,4 @@
-# ruff: noqa: TC001
+# ruff: noqa: SLF001, TC001
 # Keep public session record annotations available at runtime.
 
 """In-process session store backed by a plain dictionary."""
@@ -97,6 +97,60 @@ class MemorySessionStore(ISessionStore):
         if previous is None or previous.expires_at <= datetime.now(UTC):
             return False
         self._storage[record.id] = deepcopy(record)
+        return True
+
+    def _deliveryStore(self) -> MemorySessionStore:
+        """Select the isolated page delivery store at HTTP startup.
+
+        Returns
+        -------
+        MemorySessionStore
+            Dedicated storage or a store supporting a disjoint key prefix.
+        """
+        return self
+
+    async def _compareAndSet(
+        self,
+        record: SessionRecord,
+        previous: SessionRecord | None,
+        *,
+        remove: bool = False,
+    ) -> bool:
+        """Create a missing record or change a matching live record atomically.
+
+        Parameters
+        ----------
+        record : SessionRecord
+            Proposed record, or existing record on removal.
+        previous : SessionRecord | None
+            Independent snapshot read at request start, None to require absence.
+        remove : bool
+            Remove the matched record instead of storing the replacement.
+
+        Returns
+        -------
+        bool
+            Whether the operation acquired the requested state.
+        """
+        # One event loop owns this store. Keep this section free of awaits.
+        current = self._storage.get(record.id)
+        now = datetime.now(UTC)
+        if record.expires_at <= now:
+            return False
+        if current is not None and current.expires_at <= now:
+            self._storage.pop(record.id)
+            current = None
+        if previous is None:
+            if current is not None or remove:
+                return False
+        elif not previous._matches(current):
+            return False
+        if remove:
+            del self._storage[record.id]
+        else:
+            # The identifier and aware deadline are immutable. Detach the mutable
+            # payload just as read() does, without walking the entire record.
+            self._storage[record.id] = replace(record, data=deepcopy(record.data))
         return True
 
     async def delete(self, session_id: str) -> bool:

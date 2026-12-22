@@ -189,6 +189,7 @@ withToken(token: str) -> PendingRequest
 withBasicAuth(user: str, password: str) -> PendingRequest
 timeout(seconds: float) -> PendingRequest
 connectTimeout(seconds: float) -> PendingRequest
+maxResponseBytes(limit: int) -> PendingRequest
 deadline(seconds: float) -> PendingRequest
 async send(method: str, url: str, **options: Unpack[RequestOptions]) -> ClientResponse
 async get(url: str, **options: Unpack[RequestOptions]) -> ClientResponse

@@ -1,4 +1,4 @@
-# ruff: noqa: BLE001, TC001
+# ruff: noqa: BLE001, PLC0415, TC001
 # Keep runtime reflection annotations and intentionally deferred imports.
 # Preserve error ownership, cleanup, and non-recursive failure reporting.
 """Open request sessions and persist their response-side changes."""
@@ -8,6 +8,7 @@ from orionis.console.debug.dumper import HttpDump
 from orionis.failure.contracts.catch import ICatch
 from orionis.failure.runtime import capture
 from orionis.http.middleware import BaseMiddleware
+from orionis.session.exceptions import SessionCommitFailure
 from orionis.session.flash import apply_flash
 from orionis.session.manager import SessionManager
 
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from orionis.http.request import Request
     from orionis.http.responses import Response
     from orionis.session.contracts.session import ISession
+    from orionis.session.guarded import GuardedSessions
 
 # Only plain navigations are worth remembering as the "previous page".
 _NAVIGATION_METHODS: frozenset[str] = frozenset({"GET", "HEAD"})
@@ -57,6 +59,23 @@ class StartSessionMiddleware(BaseMiddleware):
         self._track_previous_url = manager.tracksPreviousUrl
         """Track previous url obtained from ``manager.tracksPreviousUrl``."""
 
+    def protectSessions(self) -> GuardedSessions:
+        """Coordinate page and web writers through the same guarded store.
+
+        Call once during HTTP composition, before publishing the kernel.
+        Ordinary applications retain the original manager unmodified.
+
+        Returns
+        -------
+        GuardedSessions
+            Shared session lifecycle for an application with page routes.
+        """
+        from orionis.session.guarded import GuardedSessions
+
+        if not isinstance(self._manager, GuardedSessions):
+            self._manager = GuardedSessions(self._manager)
+        return self._manager
+
     async def handle(
         self,
         request: Request,
@@ -91,7 +110,16 @@ class StartSessionMiddleware(BaseMiddleware):
                 apply_flash(session, flash_data)
             if self._track_previous_url:
                 self.__storeCurrentUrl(request, response, session)
-            await self._manager.save(response, session)
+            try:
+                await self._manager.save(response, session)
+            except SessionCommitFailure as error:
+                from orionis.http.responses import Response
+
+                return Response(
+                    status_code=error.status,
+                    headers={"Cache-Control": "private, no-store"},
+                    background=response.background,
+                )
             return response
         except BaseException as error:
             if isinstance(error, Exception) and not isinstance(error, HttpDump):

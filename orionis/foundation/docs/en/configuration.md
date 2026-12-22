@@ -69,3 +69,7 @@ assert app.config("payments.receipt_limit") == 100
 - Argon2 configuration bounds memory and time costs at `2**32 - 1`, parallelism at `2**24 - 1`, and requires at least 8 KiB per lane. These checks validate inputs only. See [hashing](../../../hashing/docs/en/README.md).
 
 [Module index](README.md) · [Español](../es/configuration.md)
+
+## Inertia v3
+
+Declare a separate page file with `app.withRouting(inertia="routes/pages.py")`. Keep existing registrations in that call. Set options with `app.withConfigInertia(...)` before `create()`. See [page actions and browser sessions](../../../inertia/docs/en/README.md).

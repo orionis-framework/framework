@@ -124,3 +124,48 @@ class CompiledRoute:
             object.__setattr__(
                 self, "documentation", copy_documentation(self.documentation),
             )
+
+
+_FORM_SIZE = 2
+"""Number of entries in a compiled form declaration."""
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class CompiledPageRoute(CompiledRoute):
+    """Mark a session-backed HTTP page without changing ordinary route instances."""
+
+    page_form: tuple[str, bool] | None = None
+    """Local return path and Precognition flag, or None for ordinary actions."""
+
+    def __post_init__(self) -> None:
+        """Reject incompatible guards and unsafe or ambiguous form destinations.
+
+        Returns
+        -------
+        None
+            Validate that the action can run within the web session profile.
+        """
+        CompiledRoute.__post_init__(self)
+        if (
+            self.kind != "web" or self.public or self.protocol is not RouteProtocol.HTTP
+            or self.has_endpoint_policy or self.type == "view" or self.documentation
+        ):
+            message = "Inertia pages require a web HTTP action with the session stack."
+            raise ValueError(message)
+        if self.page_form is None:
+            return
+        if (
+            self.method in {"GET", "HEAD", "OPTIONS"}
+            or len(self.page_form) != _FORM_SIZE
+        ):
+            message = "pageForm requires a form action."
+            raise ValueError(message)
+        back, precognition = self.page_form
+        if (
+            not isinstance(back, str) or not back.startswith("/")
+            or back.startswith("//")
+            or "\\" in back or "#" in back or not back.isprintable()
+            or type(precognition) is not bool
+        ):
+            message = "pageForm requires a local path and boolean precognition."
+            raise ValueError(message)

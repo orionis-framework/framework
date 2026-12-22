@@ -89,3 +89,8 @@ asyncio.run(main())
 - [Rutas y caché](es/paths-and-caching.md): Directorios, compilación e invalidación.
 - [Despliegue](es/deployment-and-reference.md): Entradas HTTP y CLI, procesos y diagnóstico.
 - [Referencia de API](es/api-reference.md): Importaciones, firmas, opciones y propiedades.
+
+## Inertia v3
+
+- [Page routes, sessions and forms](../../inertia/docs/en/README.md)
+- [Rutas de página, sesiones y formularios](../../inertia/docs/es/README.md)

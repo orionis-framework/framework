@@ -77,3 +77,7 @@ Compiled applications can restore routes directly from a versioned cache. Keep h
 See the [HTTP API reference](api-reference.md), [request lifecycle](request-lifecycle.md) and [authentication guide](../../../auth/docs/en/README.md).
 
 Implementation is in the [router provider](../../routes/provider.py), [route loader](../../routes/loader.py), [builder](../../routes/fluent.py), [compiler](../../routes/route_compiler.py), [resolver](../../routes/route_resolver.py) and [cache](../../routes/route_cache.py). Tests cover [nested routes](../../../../tests/http/routes/test_nested_routing.py), [route resolution](../../../../tests/http/routes/test_routing_runtime.py) and [compiler conflicts](../../../../tests/http/routes/test_route_compiler.py).
+
+## Inertia v3
+
+Declare a separate page file with `app.withRouting(inertia="routes/pages.py")`. Keep existing registrations in that call. Set options with `app.withConfigInertia(...)` before `create()`. See [page actions and browser sessions](../../../inertia/docs/en/README.md).

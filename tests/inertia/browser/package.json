@@ -1,0 +1,22 @@
+{
+  "name": "orionis-browser-contract",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "clients": "node clients.mjs ci",
+    "build": "node clients.mjs build",
+    "build:ssr": "node clients.mjs build:ssr",
+    "check": "node clients.mjs check",
+    "test": "node run.mjs csr",
+    "test:ssr": "node run.mjs ssr",
+    "test:dev": "node run.mjs dev",
+    "test:live": "node run.mjs live",
+    "test:renderer": "node run.mjs renderer"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

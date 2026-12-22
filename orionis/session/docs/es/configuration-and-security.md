@@ -43,6 +43,14 @@ assert config.renewal_interval == 300
 
 ## Cuándo se renueva la sesión
 
+Estas reglas describen el gestor habitual. Con
+[sesiones protegidas](stores-and-concurrency.md#aplicaciones-con-rutas-de-página),
+las visitas de página comparan también los valores JSON anidados. Si no hay
+un intervalo positivo, renuevan los registros sin cambios al alcanzar la
+mitad de su vida útil. Así se evitan una escritura y una cabecera Set-Cookie
+en cada GET auxiliar. Un intervalo positivo tiene prioridad. Las solicitudes
+web protegidas conservan la renovación en cada guardado con intervalo cero.
+
 Con intervalo `0`, se guarda toda sesión iniciada y no invalidada, incluso
 una restaurada sin cambios. Con un intervalo positivo, el gestor puede
 omitir **tanto** la escritura **como** `Set-Cookie` si la sesión restaurada

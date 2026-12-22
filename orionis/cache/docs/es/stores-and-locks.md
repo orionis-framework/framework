@@ -161,6 +161,15 @@ async def load_listing(product_id: int) -> dict[str, int]:
         return await store.remember(key, 30, lambda: {"id": product_id})
 ```
 
+## Escrituras condicionales de sesión
+
+Para las [sesiones protegidas](../../../session/docs/es/stores-and-concurrency.md#aplicaciones-con-rutas-de-página),
+los backends de caché de archivo y SQL comparan el valor JSON exacto bajo
+un bloqueo de archivo o dentro de una transacción. Memoria, Redis y Memcached
+usan su propio token de comparación. El bloqueo temporal para regenerar
+una entrada de caché por sí solo no garantiza exclusividad al guardar una
+sesión después de una petición larga.
+
 ## Límites operativos
 
 - `clear()` vacía todo el store. El prefijo califica las claves individuales

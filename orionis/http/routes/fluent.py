@@ -142,6 +142,8 @@ class FluentRoute(IFluentRoute):
         self.__without_middleware: set[type[BaseMiddleware | WebSocketMiddleware]]
         self.__without_middleware = set()
         self.__kind: str = "web"
+        self.__page_form: tuple[str, bool] | None = None
+        """Optional return page and validation-only flag for a form submission."""
         self.__public: bool | None = None
         self.__auth_guard: str | None = None
         self.__documentation: dict[str, object] | None = None
@@ -278,6 +280,27 @@ class FluentRoute(IFluentRoute):
             error_msg = "Route name must not be empty"
             raise ValueError(error_msg)
         self.__name = name.strip()
+        return self
+
+    def pageForm(self, *, back: str, precognition: bool = False) -> Self:
+        """Declare the target GET and opt a page action into validation-only visits.
+
+        Parameters
+        ----------
+        back : str
+            Path of the GET page where validation errors are displayed.
+        precognition : bool, optional
+            Allow protected validation probes before invoking the action.
+
+        Returns
+        -------
+        typing.Self
+            This route, retaining its form metadata until compilation.
+        """
+        if self.__page_form is not None:
+            message = "Declare pageForm once on an Inertia action."
+            raise ValueError(message)
+        self.__page_form = (back, precognition)
         return self
 
     def document(  # noqa: PLR0913
@@ -578,6 +601,8 @@ class FluentRoute(IFluentRoute):
             "public": bool(self.__public),
             "auth_guard": self.__auth_guard,
         }
+        if self.__page_form is not None:
+            exported["page_form"] = self.__page_form
         if self.__documentation is not None:
             exported["documentation"] = deepcopy(self.__documentation)
         return exported

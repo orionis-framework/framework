@@ -62,6 +62,10 @@ class Http(Facade):
         """Set the connection timeout within the configured limit."""
 
     @classmethod
+    def maxResponseBytes(cls, limit: int) -> PendingRequest:
+        """Lower the maximum size of a buffered response."""
+
+    @classmethod
     def deadline(cls, seconds: float) -> PendingRequest:
         """Set the total time budget for the operation."""
 

@@ -77,3 +77,7 @@ Una aplicación compilada puede restaurar las rutas directamente desde una cach�
 Consulta la [referencia de la API HTTP](api-reference.md), el [ciclo de petición](request-lifecycle.md) y la [guía de autenticación](../../../auth/docs/es/README.md).
 
 La implementación está en el [proveedor del router](../../routes/provider.py), el [cargador de rutas](../../routes/loader.py), el [objeto de configuración](../../routes/fluent.py), el [compilador](../../routes/route_compiler.py), el [resolutor](../../routes/route_resolver.py) y la [caché](../../routes/route_cache.py). Las pruebas cubren [rutas anidadas](../../../../tests/http/routes/test_nested_routing.py), [resolución de rutas](../../../../tests/http/routes/test_routing_runtime.py) y [conflictos de compilación](../../../../tests/http/routes/test_route_compiler.py).
+
+## Inertia v3
+
+Declara un archivo de páginas independiente con `app.withRouting(inertia="routes/pages.py")`. Conserva los registros existentes en esa llamada. Define opciones con `app.withConfigInertia(...)` antes de `create()`. Consulta [acciones y sesiones de navegador](../../../inertia/docs/es/README.md).

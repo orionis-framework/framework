@@ -152,6 +152,14 @@ async def load_listing(product_id: int) -> dict[str, int]:
         return await store.remember(key, 30, lambda: {"id": product_id})
 ```
 
+## Conditional session writes
+
+For [guarded browser sessions](../../../session/docs/en/stores-and-concurrency.md#applications-with-page-routes),
+the framework's file and SQL cache backends compare the exact JSON value
+inside a file lock or database transaction. Memory, Redis and Memcached
+use their own optimistic token. A cache regeneration lease alone cannot
+guarantee exclusive ownership of a session after a long-running request.
+
 ## Operational limits
 
 - `clear()` is store-wide. A repository prefix qualifies individual keys and

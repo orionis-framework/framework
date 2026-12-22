@@ -47,6 +47,7 @@ ExportedRoute = TypedDict(
         "middleware": list[type[BaseMiddleware | WebSocketMiddleware]],
         "without_middleware": set[type[BaseMiddleware | WebSocketMiddleware]],
         "kind": str,
+        "page_form": NotRequired[tuple[str, bool]],
         "public": bool,
         "auth_guard": NotRequired[str | None],
         "documentation": NotRequired[dict[str, object] | None],

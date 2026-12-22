@@ -23,5 +23,8 @@ recursive-exclude routes *
 recursive-exclude storage *
 recursive-exclude tests *
 
+# Prevent stale egg-info entries from adding CI files or benchmark output.
+prune .github
+prune benchmark-*
 prune resources
 prune tools

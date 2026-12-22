@@ -2599,6 +2599,18 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.http_client.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.inertia.InertiaConfig.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.inertia.entities.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.inertia.entities.inertia.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.inertia.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.logging.Channels.html</loc>
   </url>
   <url>
@@ -6563,6 +6575,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.session.contracts.session.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.session.contracts.store._GuardedStore.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.session.contracts.store.html</loc>

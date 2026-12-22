@@ -768,6 +768,16 @@
         
 
         
+            <div class="itemName"><code><a href="orionis.foundation.config.inertia.html" class="internal-link" title="orionis.foundation.config.inertia">inertia</a></code>
+            </div>
+        
+
+    </li><li class="">
+        
+        
+        
+
+        
             <div class="itemName"><code><a href="orionis.foundation.config.logging.html" class="internal-link" title="orionis.foundation.config.logging">logging</a></code>
             </div>
         
@@ -1747,7 +1757,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -1885,7 +1895,7 @@ Please call create() first.</tt>.</td>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_asgi_receive_dispatcher</span><span class="function-signature long-signature">(<span class="rst-sig-param">receive: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" class="intersphinx-link">Callable</a>[<wbr></wbr>[], <wbr></wbr><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Awaitable" class="intersphinx-link">Awaitable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]]]</code>, </span><span class="rst-sig-param">request_queue: <code><a href="https://docs.python.org/3/library/asyncio-queue.html#asyncio.Queue" class="intersphinx-link">asyncio.Queue</a></code>, </span><span class="rst-sig-param">handler_task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L256">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L262">
       
       (source)
     </a>
@@ -1915,7 +1925,7 @@ before propagating a receive-channel failure.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_await_http_tasks</span><span class="function-signature long-signature">(<span class="rst-sig-param">handler_task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code>, </span><span class="rst-sig-param">disconnect_task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>]</code>, </span><span class="rst-sig-param">transport: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L325">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L331">
       
       (source)
     </a>
@@ -1942,7 +1952,7 @@ before propagating a receive-channel failure.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_create_http_handler_task</span><span class="function-signature long-signature">(<span class="rst-sig-param">loop: <code><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.AbstractEventLoop" class="intersphinx-link">asyncio.AbstractEventLoop</a></code>, </span><span class="rst-sig-param">coroutine: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Coroutine" class="intersphinx-link">Coroutine</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L224">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L230">
       
       (source)
     </a>
@@ -1970,7 +1980,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_has_core_bootstrap</span><span class="function-signature">(<span class="rst-sig-param">snapshot: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L165">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L171">
       
       (source)
     </a>
@@ -1997,7 +2007,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_has_core_config</span><span class="function-signature">(<span class="rst-sig-param">sections: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L144">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L144">
       
       (source)
     </a>
@@ -2009,7 +2019,7 @@ custom task factory.</td></tr></table></div>
   </div>
   <div class="docstring functionBody">
     
-    <div><p>Check whether a cached configuration uses the current built-in sections.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True when the application owns the identity used by OpenAPI.</td></tr></table></div>
+    <div><p>Check whether a cached configuration uses the current built-in sections.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True when the snapshot includes current Inertia settings and API metadata.</td></tr></table></div>
   </div>
 </div><div class="basefunction">
   
@@ -2024,7 +2034,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_monitor_http_handler</span><span class="function-signature long-signature">(<span class="rst-sig-param">loop: <code><a href="https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.AbstractEventLoop" class="intersphinx-link">asyncio.AbstractEventLoop</a></code>, </span><span class="rst-sig-param">handler_task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code>, </span><span class="rst-sig-param">monitor: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Coroutine" class="intersphinx-link">Coroutine</a></code>, </span><span class="rst-sig-param">transport: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L394">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L400">
       
       (source)
     </a>
@@ -2051,7 +2061,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_normalize_docs_path</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L108">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L108">
       
       (source)
     </a>
@@ -2078,7 +2088,7 @@ custom task factory.</td></tr></table></div>
     
     <div><span class="decorator">@<a href="https://docs.python.org/3/library/functools.html#functools.lru_cache" class="intersphinx-link">lru_cache</a>(<wbr></wbr>maxsize=<a href="#_CONFIG_KEY_CACHE_SIZE" class="internal-link" title="orionis.foundation.application._CONFIG_KEY_CACHE_SIZE">_CONFIG_KEY_CACHE_SIZE</a>)<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_parse_config_key</span><span class="function-signature">(<span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L206">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L212">
       
       (source)
     </a>
@@ -2105,7 +2115,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_retire_shared_runtime</span><span class="function-signature">(<span class="rst-sig-param">runtime: <code><a href="orionis.failure.runtime.FailureRuntime.html" class="internal-link" title="orionis.failure.runtime.FailureRuntime">FailureRuntime</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-param">owner: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L444">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L450">
       
       (source)
     </a>
@@ -2132,7 +2142,7 @@ custom task factory.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_rsgi_disconnect_watcher</span><span class="function-signature">(<span class="rst-sig-param">protocol: <code>HTTPProtocol</code>, </span><span class="rst-sig-param">handler_task: <code><a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.Task" class="intersphinx-link">asyncio.Task</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L295">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L301">
       
       (source)
     </a>
@@ -2158,7 +2168,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_ASGI_BODY_QUEUE_SIZE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L76">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L76">
       
       (source)
     </a>
@@ -2185,7 +2195,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_CONFIG_KEY_CACHE_SIZE</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L89">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L89">
       
       (source)
     </a>
@@ -2212,7 +2222,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_CORE_PATHS_PATH</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L80">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L80">
       
       (source)
     </a>
@@ -2239,7 +2249,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_CORE_REGISTRY_PATHS</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L82">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L82">
       
       (source)
     </a>
@@ -2267,7 +2277,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_CWD</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L78">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L78">
       
       (source)
     </a>
@@ -2294,7 +2304,7 @@ custom task factory.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_ERR_NOT_CONFIGURED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L99">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L99">
       
       (source)
     </a>
@@ -2322,7 +2332,7 @@ Please call create() first.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">_HEADLESS_FAILURE_OWNER</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L95">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L95">
       
       (source)
     </a>
@@ -2349,7 +2359,7 @@ Please call create() first.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">_HTTP_FAILURE_OWNER</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L93">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L93">
       
       (source)
     </a>
@@ -2376,7 +2386,7 @@ Please call create() first.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">_MAINTENANCE_REFRESH_NS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L91">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L91">
       
       (source)
     </a>
@@ -2403,7 +2413,7 @@ Please call create() first.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">_ROUTER_FACADE_MODULE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L97">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L97">
       
       (source)
     </a>
@@ -2430,7 +2440,7 @@ Please call create() first.</tt>.</p></div>
   <div class="functionHeader">
     
     <span class="py-defname">_SENTINEL</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/foundation/application.py#L74">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/foundation/application.py#L74">
       
       (source)
     </a>
@@ -2456,7 +2466,7 @@ Please call create() first.</tt>.</p></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

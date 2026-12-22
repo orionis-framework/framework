@@ -395,7 +395,7 @@
         
         
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36382"> 
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId36436"> 
                     
                 </input>
 
@@ -756,7 +756,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DatabaseSessionStore</span>(<a href="orionis.session.contracts.ISessionStore.html" class="internal-link" title="orionis.session.contracts.ISessionStore">ISessionStore</a>): <a href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L76" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.database.DatabaseSessionStore.__init__">DatabaseSessionStore(connection, table)</a></code></p><p><a href="classIndex.html#orionis.session.stores.database.DatabaseSessionStore">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">DatabaseSessionStore</span>(<a href="orionis.session.contracts.store._GuardedStore.html" class="internal-link" title="orionis.session.contracts.store._GuardedStore">_GuardedStore</a>): <a href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L76" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.session.stores.database.DatabaseSessionStore.__init__">DatabaseSessionStore(connection, table)</a></code></p><p><a href="classIndex.html#orionis.session.stores.database.DatabaseSessionStore">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -776,7 +776,7 @@ bulk via <code><a href="#gc" class="internal-link">orionis.session.stores.databa
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id2268">
+          <table class="children sortable" id="id2277">
   
   
   <tr class="method">
@@ -900,7 +900,7 @@ bulk via <code><a href="#gc" class="internal-link">orionis.session.stores.databa
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__decode</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">raw: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L534">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L534">
       
       (source)
     </a>
@@ -927,7 +927,7 @@ bulk via <code><a href="#gc" class="internal-link">orionis.session.stores.databa
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__encode</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/library/typing.html#typing.Any" class="intersphinx-link">Any</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L518">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L518">
       
       (source)
     </a>
@@ -954,7 +954,7 @@ bulk via <code><a href="#gc" class="internal-link">orionis.session.stores.databa
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">connection: <code>IConnection</code>, </span><span class="rst-sig-param">table: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <a href="orionis.session.stores.database.html#_DEFAULT_TABLE" class="internal-link" title="orionis.session.stores.database._DEFAULT_TABLE">_DEFAULT_TABLE</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L110">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L110">
       
       (source)
     </a>
@@ -981,7 +981,7 @@ bulk via <code><a href="#gc" class="internal-link">orionis.session.stores.databa
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">__insertOrRetryUpdate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">payload: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">expiration: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L275">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L275">
       
       (source)
     </a>
@@ -1012,7 +1012,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_compareAndSet</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code>, </span><span class="rst-sig-param">previous: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">remove: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L420">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L420">
       
       (source)
     </a>
@@ -1023,7 +1023,7 @@ error when recovery cannot be confirmed.</p>
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.store._GuardedStore.html#_compareAndSet" class="internal-link">orionis.session.contracts.store._GuardedStore._compareAndSet</a></code></div>
     <div><p>Create a missing record or change a matching live record atomically.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">record:</span><code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></td><td class="fieldArgDesc">Proposed record, or existing record on removal.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">previous:</span><code>SessionRecord | None</code></td><td class="fieldArgDesc">Independent snapshot read at request start, None to require absence.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">remove:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Remove the matched record instead of storing the replacement.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the operation acquired the requested state.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1039,7 +1039,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">def</span>&#160;<span class="py-defname">_deliveryStore</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="orionis.session.stores.database.DatabaseSessionStore.html" class="internal-link" title="orionis.session.stores.database.DatabaseSessionStore">DatabaseSessionStore</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L410">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L410">
       
       (source)
     </a>
@@ -1050,7 +1050,7 @@ error when recovery cannot be confirmed.</p>
     </a>
   </div>
   <div class="docstring functionBody">
-    
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.store._GuardedStore.html#_deliveryStore" class="internal-link">orionis.session.contracts.store._GuardedStore._deliveryStore</a></code></div>
     <div><p>Select the isolated page delivery store at HTTP startup.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.session.stores.database.DatabaseSessionStore.html" class="internal-link" title="orionis.session.stores.database.DatabaseSessionStore">DatabaseSessionStore</a></code></td><td class="fieldArgDesc">Dedicated storage or a store supporting a disjoint key prefix.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
@@ -1066,7 +1066,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_ensureSchema</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L161">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L161">
       
       (source)
     </a>
@@ -1093,7 +1093,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_insertOnce</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L379">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L379">
       
       (source)
     </a>
@@ -1120,7 +1120,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">delete</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L471">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L471">
       
       (source)
     </a>
@@ -1147,7 +1147,7 @@ error when recovery cannot be confirmed.</p>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">gc</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L494">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L494">
       
       (source)
     </a>
@@ -1177,7 +1177,7 @@ rows on its own, so this performs a single bulk <tt class="rst-docutils rst-lite
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">migrate</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L145">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L145">
       
       (source)
     </a>
@@ -1204,7 +1204,7 @@ rows on its own, so this performs a single bulk <tt class="rst-docutils rst-lite
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">read</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">session_id: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L180">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L180">
       
       (source)
     </a>
@@ -1232,7 +1232,7 @@ corrupted.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">update</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L345">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L345">
       
       (source)
     </a>
@@ -1259,7 +1259,7 @@ corrupted.</td></tr></table></div>
     
     
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">write</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">record: <code><a href="orionis.session.entities.record.SessionRecord.html" class="internal-link" title="orionis.session.entities.record.SessionRecord">SessionRecord</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L240">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L240">
       
       (source)
     </a>
@@ -1287,7 +1287,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L101">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L101">
       
       (source)
     </a>
@@ -1298,7 +1298,7 @@ corrupted.</td></tr></table></div>
     </a>
   </div>
   <div class="functionBody">
-    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.ISessionStore.html#__slots__" class="internal-link">orionis.session.contracts.ISessionStore.__slots__</a></code></div>
+    <div class="interfaceinfo">overrides <code><a href="orionis.session.contracts.store._GuardedStore.html#__slots__" class="internal-link">orionis.session.contracts.store._GuardedStore.__slots__</a></code></div>
     <div><p>Declare the instance attribute slots reserved by this class.</p></div>
     
   </div>
@@ -1314,7 +1314,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_connection</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L132">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L132">
       
       (source)
     </a>
@@ -1341,7 +1341,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_definition</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L140">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L140">
       
       (source)
     </a>
@@ -1368,7 +1368,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_ready</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L136">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L136">
       
       (source)
     </a>
@@ -1395,7 +1395,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_ready_lock</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L138">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L138">
       
       (source)
     </a>
@@ -1422,7 +1422,7 @@ corrupted.</td></tr></table></div>
   <div class="functionHeader">
     
     <span class="py-defname">_table</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/99e1052867f19f63214079a6c6fead300d0bccd1/orionis/session/stores/database.py#L134">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/395b608b10051d2675f72334c616a27a2b1dfcfe/orionis/session/stores/database.py#L134">
       
       (source)
     </a>
@@ -1448,7 +1448,7 @@ corrupted.</td></tr></table></div>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 06:53:00.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 08:00:56.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

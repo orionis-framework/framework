@@ -78,7 +78,9 @@ class TestSessionRenewal(TestCase):
             ):
                 manager, store = make_manager()
                 store.record = SessionRecord(
-                    id="current", data={}, expires_at=last_save + _LIFETIME,
+                    id="current",
+                    data={},
+                    expires_at=last_save + _LIFETIME,
                 )
                 response = _FakeResponse()
                 clock.now.return_value = last_save + timedelta(seconds=59)
@@ -90,7 +92,8 @@ class TestSessionRenewal(TestCase):
                 expiry = store.written[0].expires_at
                 self.assertEqual(expiry.tzinfo.key, "America/New_York")
                 self.assertEqual(
-                    expiry.timestamp(), clock.now.return_value.timestamp() + 7200,
+                    expiry.timestamp(),
+                    clock.now.return_value.timestamp() + 7200,
                 )
                 self.assertEqual(response.set_calls[0][2]["max_age"], 7200)
 

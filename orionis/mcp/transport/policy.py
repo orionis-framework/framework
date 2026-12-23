@@ -321,14 +321,17 @@ class McpHttpPolicy(IHttpEndpointPolicy):
             response.setHeader("WWW-Authenticate", 'Bearer error="invalid_request"')
         elif isinstance(exception, JwtAuthenticationException):
             response.setHeader("WWW-Authenticate", 'Bearer error="invalid_token"')
-        if isinstance(
-            exception,
-            (
-                JwtAuthenticationException,
-                JwtRefreshException,
-                JwtRequestException,
-                JwtStorageException,
-            ),
-        ) or current_auth_context().guard == "jwt":
+        if (
+            isinstance(
+                exception,
+                (
+                    JwtAuthenticationException,
+                    JwtRefreshException,
+                    JwtRequestException,
+                    JwtStorageException,
+                ),
+            )
+            or current_auth_context().guard == "jwt"
+        ):
             response.setHeader("Cache-Control", "no-store, private")
         return response

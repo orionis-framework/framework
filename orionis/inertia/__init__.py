@@ -4,8 +4,9 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 from orionis._exports import resolve_export as _resolve_export
 
 if _TYPE_CHECKING:
-    from orionis.inertia.listeners import live
-    from orionis.inertia.props import (
+    from orionis.inertia.contracts import IInertia
+    from orionis.inertia.properties.listeners import live
+    from orionis.inertia.properties.declarations import (
         always,
         deep_merge as deepMerge,  # noqa: N812 - fluent public alias
         defer,
@@ -14,9 +15,10 @@ if _TYPE_CHECKING:
         optional,
         scroll,
     )
-    from orionis.inertia.render import Inertia
+    from orionis.inertia.inertia import Inertia
 
 __all__ = [
+    "IInertia",
     "Inertia",
     "always",
     "deepMerge",
@@ -29,11 +31,12 @@ __all__ = [
 ]
 
 _EXPORTS = {
-    "Inertia": ("orionis.inertia.render", "Inertia"),
-    "live": ("orionis.inertia.listeners", "live"),
-    "deepMerge": ("orionis.inertia.props", "deep_merge"),
+    "IInertia": ("orionis.inertia.contracts", "IInertia"),
+    "Inertia": ("orionis.inertia.inertia", "Inertia"),
+    "live": ("orionis.inertia.properties.listeners", "live"),
+    "deepMerge": ("orionis.inertia.properties.declarations", "deep_merge"),
     **{
-        name: ("orionis.inertia.props", name)
+        name: ("orionis.inertia.properties.declarations", name)
         for name in ("always", "defer", "merge", "once", "optional", "scroll")
     },
 }

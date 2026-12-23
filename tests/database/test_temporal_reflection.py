@@ -65,7 +65,8 @@ class TestTemporalReflection(TestCase):
         ]
         catalog = reflect_columns(connection, "oracle", "events", "owner")
         self.assertEqual(
-            catalog.visible, ("civil", "id", "amount", "whole", "open_number"),
+            catalog.visible,
+            ("civil", "id", "amount", "whole", "open_number"),
         )
         self.assertEqual(catalog.columns[0][1].column_type, ColumnType.DATETIME)
         self.assertTrue(catalog.columns[1][1].timezone)
@@ -75,16 +76,19 @@ class TestTemporalReflection(TestCase):
         self.assertEqual(catalog.physical_types["whole"], "NUMBER(*,0)")
         self.assertEqual(catalog.physical_types["open_number"], "NUMBER")
         self.assertEqual(
-            catalog.physical_types["instant"], "TIMESTAMP(6) WITH TIME ZONE",
+            catalog.physical_types["instant"],
+            "TIMESTAMP(6) WITH TIME ZONE",
         )
         self.assertEqual(
-            connection.execute.call_args.args[1], {"owner": "OWNER", "table": "EVENTS"},
+            connection.execute.call_args.args[1],
+            {"owner": "OWNER", "table": "EVENTS"},
         )
 
         connection.dialect = mssql.dialect()
         connection.dialect.server_version_info = (17, 0)
         connection.execute.return_value = [
-            ("row_stamp", "timestamp", False), ("start", "datetime2", True),
+            ("row_stamp", "timestamp", False),
+            ("start", "datetime2", True),
             ("instant", "datetimeoffset", False),
         ]
         catalog = reflect_columns(connection, "sqlserver", "events", "audit")
@@ -155,13 +159,18 @@ class TestTemporalReflection(TestCase):
             self.assertEqual(
                 [(name, getattr(col, "column_type", None)) for name, col in columns],
                 [
-                    ("day", ColumnType.DATE), ("at", ColumnType.TIME),
-                    ("civil", ColumnType.DATETIME), ("stamp", ColumnType.TIMESTAMP),
-                    ("note", None), ("free", None), ("odd", None),
+                    ("day", ColumnType.DATE),
+                    ("at", ColumnType.TIME),
+                    ("civil", ColumnType.DATETIME),
+                    ("stamp", ColumnType.TIMESTAMP),
+                    ("note", None),
+                    ("free", None),
+                    ("odd", None),
                 ],
             )
             self.assertEqual(
-                reflect_columns(connection, "sqlite", "absent", None).visible, (),
+                reflect_columns(connection, "sqlite", "absent", None).visible,
+                (),
             )
 
     def testRedshiftSelectsFirstMatchingNamespaceInOrder(self) -> None:
@@ -186,7 +195,8 @@ class TestTemporalReflection(TestCase):
         ]
         columns = reflect_columns(connection, "redshift", "items", None).columns
         self.assertEqual(
-            [name for name, _ in columns], ["id", "written", "wall", "day", "at"],
+            [name for name, _ in columns],
+            ["id", "written", "wall", "day", "at"],
         )
         self.assertIsNone(columns[0][1])
         self.assertTrue(columns[1][1].timezone)
@@ -199,6 +209,7 @@ class TestTemporalReflection(TestCase):
         self.assertEqual(params["schemas"], ["pg_catalog", "mine,first", "public"])
         connection.execute.return_value = []
         self.assertEqual(
-            reflect_columns(connection, "redshift", "missing", "public").columns, [],
+            reflect_columns(connection, "redshift", "missing", "public").columns,
+            [],
         )
         connection.scalar.assert_called_once()

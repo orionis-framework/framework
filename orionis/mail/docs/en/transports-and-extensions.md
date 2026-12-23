@@ -189,7 +189,9 @@ async def main(root: Path) -> None:
         manager = await app.make(IMailManager)
         manager.extend("custom_archive", archive_factory)
 
-        result = await manager.mailer("archive").to("ana@example.com").raw("Saved report")
+        result = (
+            await manager.mailer("archive").to("ana@example.com").raw("Saved report")
+        )
         assert result.driver == "custom_archive"
         assert result.status is MailStatus.STORED
         assert result.file_path is not None

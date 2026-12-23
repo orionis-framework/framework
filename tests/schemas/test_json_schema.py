@@ -32,7 +32,10 @@ class PreviewIn(Schema, rename="camel", forbid_unknown_fields=True):
     """Keep private-model-notes out of the published model."""
 
     display_name: Field[
-        str, MinLength(3), Description("Public name"), Examples(["Ana"]),
+        str,
+        MinLength(3),
+        Description("Public name"),
+        Examples(["Ana"]),
     ]
     note: str | None
     active: bool = True
@@ -140,7 +143,10 @@ class _NoEffects(Schema):
     """Detect calls into constructors and native factories."""
 
     quantity: Field[
-        int, Coerce(), Rule(), Title("Units"),
+        int,
+        Coerce(),
+        Rule(),
+        Title("Units"),
         ExtraJsonSchema({"readOnly": True, "$comment": "private-comment"}),
     ]
     deferred: str = msgspec.field(default_factory=_private_default)
@@ -216,7 +222,8 @@ class TestJsonSchema(TestCase):
             Require defaulted keys only when the encoder always emits them.
         """
         (source, target), components = schema_components(
-            [PreviewIn, PreviewIn], output_indices=frozenset({1}),
+            [PreviewIn, PreviewIn],
+            output_indices=frozenset({1}),
         )
         self.assertEqual(source, {"$ref": "#/components/schemas/PreviewIn"})
         self.assertEqual(target, {"$ref": "#/components/schemas/PreviewInOutput"})
@@ -244,12 +251,17 @@ class TestJsonSchema(TestCase):
             Preserve input links and resolve collisions with reserved names.
         """
         roots, components = schema_components(
-            [_Page, list[_Page], _EntryOutput], output_indices=frozenset({1}),
+            [_Page, list[_Page], _EntryOutput],
+            output_indices=frozenset({1}),
         )
         self.assertEqual(
             set(components),
             {
-                "_Page", "_PageOutput", "_Entry", "_EntryOutput", "_EntryOutput2",
+                "_Page",
+                "_PageOutput",
+                "_Entry",
+                "_EntryOutput",
+                "_EntryOutput2",
                 "_First",
             },
         )
@@ -279,12 +291,17 @@ class TestJsonSchema(TestCase):
             Rewire output-only mappings while preserving an unchanged subtree.
         """
         roots, components = schema_components(
-            [PreviewIn, _Tree, _Output, _NoEffects], output_indices=frozenset({2, 3}),
+            [PreviewIn, _Tree, _Output, _NoEffects],
+            output_indices=frozenset({2, 3}),
         )
         self.assertEqual(
             set(components),
             {
-                "PreviewIn", "PreviewInOutput", "_Tree", "_Color", "_Output",
+                "PreviewIn",
+                "PreviewInOutput",
+                "_Tree",
+                "_Color",
+                "_Output",
                 "_NoEffects",
             },
         )
@@ -295,7 +312,8 @@ class TestJsonSchema(TestCase):
             "#/components/schemas/PreviewInOutput",
         )
         self.assertEqual(
-            components["_NoEffects"]["required"], ["quantity", "deferred", "optional"],
+            components["_NoEffects"]["required"],
+            ["quantity", "deferred", "optional"],
         )
         self.assertNotIn("private-", json.dumps(components))
 
@@ -308,7 +326,8 @@ class TestJsonSchema(TestCase):
             Allow shorter arrays only as input.
         """
         (source, target), components = schema_components(
-            [_Row, _Row], output_indices=frozenset({1}),
+            [_Row, _Row],
+            output_indices=frozenset({1}),
         )
         validate_example([], source, components)
         data = msgspec.json.decode(msgspec.json.encode(_Row()))
@@ -326,7 +345,8 @@ class TestJsonSchema(TestCase):
             Match the presence of keys without publishing literal defaults.
         """
         (root,), components = schema_components(
-            [_Compact], output_indices=frozenset({0}),
+            [_Compact],
+            output_indices=frozenset({0}),
         )
         self.assertEqual(set(components), {"_Compact"})
         self.assertEqual(components["_Compact"]["required"], ["integer"])
@@ -346,7 +366,8 @@ class TestJsonSchema(TestCase):
         data = {"type": 3, "note": None, "$ref": "#/components/schemas/_Entry"}
         annotated = Annotated[_Entry, msgspec.Meta(examples=[data])]
         roots, _ = schema_components(
-            [_Entry, list[annotated]], output_indices=frozenset({1}),
+            [_Entry, list[annotated]],
+            output_indices=frozenset({1}),
         )
         self.assertEqual(roots[1]["items"]["examples"], [data])
         with self.assertRaises(SchemaMetadataError):
@@ -367,7 +388,8 @@ class TestJsonSchema(TestCase):
         self.assertEqual(tree["properties"]["children"]["items"], roots[1])
         self.assertEqual(components["_Output"]["required"], ["default"])
         self.assertEqual(
-            set(components["_Output"]["properties"]), {"default", "description"},
+            set(components["_Output"]["properties"]),
+            {"default", "description"},
         )
         self.assertNotIn("private-", json.dumps(components))
         instance = _Tree(_Color.BLUE, [_Tree(_Color.RED)])
@@ -413,16 +435,27 @@ class TestJsonSchema(TestCase):
             {"writeOnly": 1},
             {"pattern": "^misleading$"},
         ):
-            declaration = Annotated[str, msgspec.Meta(
-                min_length=1, extra_json_schema=extra,
-            )]
+            declaration = Annotated[
+                str,
+                msgspec.Meta(
+                    min_length=1,
+                    extra_json_schema=extra,
+                ),
+            ]
             with self.subTest(extra=extra), self.assertRaises(SchemaMetadataError):
                 schema_components([list[declaration]])
         with self.assertRaises(SchemaMetadataError):
             schema_components([_FakeRestriction])
-        good = Annotated[str, msgspec.Meta(min_length=1, extra_json_schema={
-            "minLength": 1, "deprecated": False,
-        })]
+        good = Annotated[
+            str,
+            msgspec.Meta(
+                min_length=1,
+                extra_json_schema={
+                    "minLength": 1,
+                    "deprecated": False,
+                },
+            ),
+        ]
         (field,), components = schema_components([good])
         self.assertEqual(field, {"type": "string", "minLength": 1, "deprecated": False})
         self.assertEqual(components, {})
@@ -436,12 +469,15 @@ class TestJsonSchema(TestCase):
             Avoid native generation altogether for an empty document.
         """
         with patch.object(
-            msgspec.json, "schema_components", wraps=msgspec.json.schema_components,
+            msgspec.json,
+            "schema_components",
+            wraps=msgspec.json.schema_components,
         ) as native:
             self.assertEqual(schema_components([]), ((), {}))
             native.assert_not_called()
             roots, components = schema_components(
-                [_NoEffects] * 1000, output_indices=frozenset(range(500)),
+                [_NoEffects] * 1000,
+                output_indices=frozenset(range(500)),
             )
             native.assert_called_once()
         self.assertEqual(len(roots), 1000)

@@ -106,7 +106,8 @@ class ConfigBootstrapper:
             if entry["type"] == "blob" and not destination.exists():
                 path = entry["path"]
                 pending[destination] = (
-                    self._blob(entry) if path.casefold() in official
+                    self._blob(entry)
+                    if path.casefold() in official
                     else bundled[path].read_bytes()
                 )
 

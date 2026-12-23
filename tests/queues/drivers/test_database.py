@@ -88,7 +88,9 @@ class DurableDriverContract:
         """
         driver = self._driver
         first = msgspec.structs.replace(
-            make_envelope(), unique_key="b" * 64, unique_until_processing=True,
+            make_envelope(),
+            unique_key="b" * 64,
+            unique_until_processing=True,
         )
         second = msgspec.structs.replace(first, id=str(uuid4()))
         third = msgspec.structs.replace(first, id=str(uuid4()))
@@ -460,14 +462,19 @@ class TestDatabaseQueueDriver(DurableDriverContract, TestCase):
         ]
         messages = [
             msgspec.structs.replace(
-                make_envelope(), unique_key="a" * 64, payload=str(index).encode(),
+                make_envelope(),
+                unique_key="a" * 64,
+                payload=str(index).encode(),
             )
             for index in range(24)
         ]
         try:
-            results = await asyncio.gather(*(
-                drivers[i % len(drivers)].push(job) for i, job in enumerate(messages)
-            ))
+            results = await asyncio.gather(
+                *(
+                    drivers[i % len(drivers)].push(job)
+                    for i, job in enumerate(messages)
+                ),
+            )
             self.assertEqual(len(set(results)), 1)
             self.assertEqual(await drivers[0].size("default"), 1)
             original = next(job for job in messages if job.id == results[0])
@@ -537,7 +544,8 @@ class TestDatabaseQueueDriver(DurableDriverContract, TestCase):
         job = msgspec.structs.replace(make_envelope(), unique_key="a" * 64)
         await self._driver.push(job)
         await self._connection.execute(
-            "DELETE FROM q_jobs WHERE id=:id", {"id": job.id},
+            "DELETE FROM q_jobs WHERE id=:id",
+            {"id": job.id},
         )
         fresh = msgspec.structs.replace(job, id=str(uuid4()))
         with self.assertRaises(QueryException):
@@ -613,7 +621,8 @@ class TestDatabaseQueueDriver(DurableDriverContract, TestCase):
         await self._driver.push(job)
         reserved = await self._driver.reserve(("default",), 60)
         forged = msgspec.structs.replace(
-            reserved, payload=msgspec.json.encode(make_envelope()),
+            reserved,
+            payload=msgspec.json.encode(make_envelope()),
         )
         self.assertTrue(await self._driver.delete(forged))
         self.assertEqual(

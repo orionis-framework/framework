@@ -78,7 +78,10 @@ class TestStringableRegressions(TestCase):
         for count, expected in ((0, "AaBb"), (1, r"\1a!b"), (-2, r"\1\1!!")):
             with self.subTest(count=count):
                 result = value.replace(
-                    ["a", "b"], [r"\1", "!"], count, case_sensitive=False,
+                    ["a", "b"],
+                    [r"\1", "!"],
+                    count,
+                    case_sensitive=False,
                 )
                 self.assertEqual(result, expected)
         with self.assertRaises(TypeError):

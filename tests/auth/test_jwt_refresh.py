@@ -66,13 +66,16 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
         settings = replace(self.codec.settings, allowed_scopes=())
         reduced = JwtTokenService(
             JwtCodec(SimpleNamespace(config=lambda _: settings.toDict())),
-            self.manager_db, self.identities, self.authorizer,
+            self.manager_db,
+            self.identities,
+            self.authorizer,
         )
         narrowed = await reduced.refresh(pair.refresh_token)
         self.assertEqual(narrowed.scope, "")
         restored = await self.service.refresh(narrowed.refresh_token)
         self.assertEqual(
-            self.codec.decode(restored.access_token).abilities, frozenset(),
+            self.codec.decode(restored.access_token).abilities,
+            frozenset(),
         )
 
     async def testIdleDeadlineIsEnforcedBeforeAbsoluteExpiry(self) -> None:
@@ -122,7 +125,8 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
             await self.registrar.givePermissionTo(self.ada, "tokens.create")
             pair = await self.issue()
             self.assertEqual(
-                self.codec.decode(pair.access_token).subject, str(self.ada.id),
+                self.codec.decode(pair.access_token).subject,
+                str(self.ada.id),
             )
             renewed = await self.service.refresh(pair.refresh_token)
             guard = await self.guard.resolve(self.request(renewed.access_token))
@@ -179,7 +183,9 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
                 )
                 self.assertEqual(await other_profile.revokeAllFor(self.ada), 0)
                 with patch.object(
-                    Account, "getAuthorizableId", lambda account: account.email.upper(),
+                    Account,
+                    "getAuthorizableId",
+                    lambda account: account.email.upper(),
                 ):
                     self.assertEqual(await self.service.revokeAllFor(self.ada), 0)
             self.assertIsNotNone(await self.service.refresh(pair.refresh_token))
@@ -249,7 +255,9 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
         pair = await self.issue()
         pat = await self.tokens.create(self.ada, "existing")
         self.app._tree["auth"]["passwords"] = {
-            "table": "jwt_reset", "expiration": 60, "throttle": 1,
+            "table": "jwt_reset",
+            "expiration": 60,
+            "throttle": 1,
         }
         await self.connection.createTable(build_password_reset_table("jwt_reset"))
         broker = PasswordBroker(self.app, self.db, self.hasher)
@@ -277,7 +285,8 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
         self.app._tree["auth"]["jwt"]["refresh_table"] = "main.PERSONAL_ACCESS_TOKENS"
         with patch.object(type(self.connection), "createTable", AsyncMock()) as create:
             self.assertEqual(
-                await AuthMigrateCommand().handle(self.app, self.manager_db), 1,
+                await AuthMigrateCommand().handle(self.app, self.manager_db),
+                1,
             )
             create.assert_not_awaited()
 
@@ -295,7 +304,10 @@ class TestJwtRefreshBoundaries(jwt_fixtures._JwtCase):
         second = ConnectionManager(self.app)
         self.addAsyncCleanup(second.disconnect)
         maintenance = JwtTokenService(
-            self.codec, second, self.identities, self.authorizer,
+            self.codec,
+            second,
+            self.identities,
+            self.authorizer,
         )
         rotating, purging, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
         deletes = []

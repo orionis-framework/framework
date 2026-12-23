@@ -1723,9 +1723,7 @@ class TestBenchmarkRunner(unittest.TestCase):
                     else:
                         self.assertEqual(
                             diagnostics["results"][0]["reason"],
-                            error_msg
-                            if scenario == "case"
-                            else "Interrupted by user",
+                            error_msg if scenario == "case" else "Interrupted by user",
                         )
 
     def testWindowsPreservesSingleWorkerComparisons(self: Self) -> None:

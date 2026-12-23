@@ -16,7 +16,10 @@ REDIS_HOST = "127.0.0.1"
 REDIS_PORT = int(os.environ["LIVE_REDIS_PORT"])
 # A single pool per worker. An open stream borrows one connection.
 broker = Redis(
-    host=REDIS_HOST, port=REDIS_PORT, decode_responses=True, max_connections=20,
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    decode_responses=True,
+    max_connections=20,
 )
 
 

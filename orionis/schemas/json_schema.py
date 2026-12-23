@@ -38,18 +38,37 @@ _PREFIX = "#/components/schemas/"
 """Prefix for local component references in the generated document."""
 
 _META_FIELDS = (
-    "gt", "ge", "lt", "le", "multiple_of", "pattern", "min_length",
-    "max_length", "tz", "title", "description", "examples", "extra",
+    "gt",
+    "ge",
+    "lt",
+    "le",
+    "multiple_of",
+    "pattern",
+    "min_length",
+    "max_length",
+    "tz",
+    "title",
+    "description",
+    "examples",
+    "extra",
 )
 """Native fields retained when comparing a schema with its extensions."""
 
 _COMMENT = "$comment"
 """JSON Schema annotation used internally and stripped before publication."""
 
-_ANNOTATIONS = frozenset({
-    "title", "description", "examples", "deprecated", "readOnly", "writeOnly",
-    "default", _COMMENT,
-})
+_ANNOTATIONS = frozenset(
+    {
+        "title",
+        "description",
+        "examples",
+        "deprecated",
+        "readOnly",
+        "writeOnly",
+        "default",
+        _COMMENT,
+    },
+)
 """Permitted annotations. Remove comments and defaults before publication."""
 
 _FORMATS = {
@@ -236,9 +255,13 @@ def _check_annotation(item: object, names: dict[str, type]) -> None:
         If a component name or specialization cannot be published safely.
     """
     origin = get_origin(item)
-    if isinstance(item, TypeVar) or isinstance(origin, TypeAliasType) or (
-        isinstance(origin, type)
-        and (issubclass(origin, msgspec.Struct) or is_typeddict(origin))
+    if (
+        isinstance(item, TypeVar)
+        or isinstance(origin, TypeAliasType)
+        or (
+            isinstance(origin, type)
+            and (issubclass(origin, msgspec.Struct) or is_typeddict(origin))
+        )
     ):
         message = "Declare a concrete model before publishing a generic schema."
         raise ValueError(message)
@@ -299,12 +322,12 @@ def _project(
         ref_template=_PREFIX + "{name}",
         schema_hook=lambda annotation: _schema_hook(annotation, binary_type),
     )
-    for native, additions in zip(roots[len(types):], extras, strict=True):
+    for native, additions in zip(roots[len(types) :], extras, strict=True):
         validate_schema_additions(native, additions, _ANNOTATIONS)
     if any(name not in names for name in components):
         message = "Unsupported named component in generated schema."
         raise ValueError(message)
-    return roots[:len(types)], components, names
+    return roots[: len(types)], components, names
 
 
 def schema_components(
@@ -356,14 +379,15 @@ def schema_components(
             _project_outputs(roots, components, names, output_indices)
         if samples:
             pairs = (
-                (node, example) for node in _nodes((*roots, *components.values()))
+                (node, example)
+                for node in _nodes((*roots, *components.values()))
                 for example in node.get("examples", ())
             )
             for node, example in pairs:
                 validate_example(example, node, components)
     except SchemaMetadataError:
         raise
-    except (TypeError, ValueError, NameError, LookupError, RuntimeError, OverflowError):
+    except TypeError, ValueError, NameError, LookupError, RuntimeError, OverflowError:
         message = "Use supported JSON types with distinct, concrete model names."
         raise ValueError(message) from None
     return roots, components
@@ -419,8 +443,12 @@ def _clean(node: _Schema, components: _Components) -> None:
     node.pop("default", None)
     node.pop(_COMMENT, None)
     for key, expected in (
-        ("title", str), ("description", str), ("examples", list),
-        ("deprecated", bool), ("readOnly", bool), ("writeOnly", bool),
+        ("title", str),
+        ("description", str),
+        ("examples", list),
+        ("deprecated", bool),
+        ("readOnly", bool),
+        ("writeOnly", bool),
     ):
         if key in node and not isinstance(node[key], expected):
             message = "A schema annotation has an invalid JSON type."
@@ -460,7 +488,8 @@ def _nodes(roots: Iterable[_Schema]) -> Iterator[_Schema]:
         yield node
         pending.extend(node.get("properties", {}).values())
         pending.extend(
-            child for key in ("items", "additionalProperties", "propertyNames")
+            child
+            for key in ("items", "additionalProperties", "propertyNames")
             if isinstance(child := node.get(key), dict)
         )
         for key in ("anyOf", "prefixItems"):
@@ -547,9 +576,7 @@ def _references(roots: Iterable[_Schema]) -> set[str]:
         reference the targets of their discriminator mapping.
     """
     return {
-        node["$ref"].removeprefix(_PREFIX)
-        for node in _nodes(roots)
-        if "$ref" in node
+        node["$ref"].removeprefix(_PREFIX) for node in _nodes(roots) if "$ref" in node
     }
 
 
@@ -760,7 +787,8 @@ def _matches_object(value: dict, schema: _Schema, components: _Components) -> bo
         Whether all required properties are present and entries are valid.
     """
     if not (
-        schema.get("minProperties", 0) <= len(value)
+        schema.get("minProperties", 0)
+        <= len(value)
         <= schema.get("maxProperties", math.inf)
         and value.keys() >= set(schema.get("required", ()))
     ):
@@ -885,9 +913,11 @@ def _matches_scalar(value: object, schema: _Schema) -> bool:
         return kind in (None, "boolean")
     if value is None:
         return kind in (None, "null")
-    return isinstance(value, (int, float)) and (
-        kind in (None, "number") or (kind == "integer" and value.is_integer())
-    ) and _matches_number(value, schema)
+    return (
+        isinstance(value, (int, float))
+        and (kind in (None, "number") or (kind == "integer" and value.is_integer()))
+        and _matches_number(value, schema)
+    )
 
 
 def validate_example(value: object, schema: _Schema, components: _Components) -> None:
@@ -915,7 +945,7 @@ def validate_example(value: object, schema: _Schema, components: _Components) ->
     try:
         if _valid_json(value) and _matches(value, schema, components):
             return
-    except (ValueError, RecursionError, re.PatternError, OverflowError):
+    except ValueError, RecursionError, re.PatternError, OverflowError:
         pass
     message = "An example does not conform to the generated JSON schema."
     raise SchemaMetadataError(message)

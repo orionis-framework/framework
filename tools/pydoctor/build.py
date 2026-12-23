@@ -573,7 +573,9 @@ def main() -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--site-url", type=docs_site_prefix, default=DEFAULT_SITE_URL,
+        "--site-url",
+        type=docs_site_prefix,
+        default=DEFAULT_SITE_URL,
         help="Public HTTPS URL for the sitemap and crawler rules.",
     )
     options = parser.parse_args()

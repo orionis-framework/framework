@@ -52,7 +52,6 @@ class TestBinding(TestCase):
         class IService:
             """Identify the contract stored on the binding."""
 
-
         binding = Binding(contract=IService)
         self.assertIs(binding.contract, IService)
 
@@ -68,7 +67,6 @@ class TestBinding(TestCase):
 
         class ServiceImpl:
             """Identify the concrete implementation stored on the binding."""
-
 
         binding = Binding(concrete=ServiceImpl)
         self.assertIs(binding.concrete, ServiceImpl)
@@ -127,10 +125,8 @@ class TestBinding(TestCase):
         class IFoo:
             """Supply the contract for a fully populated binding."""
 
-
         class FooImpl(IFoo):
             """Derive ``FooImpl`` from ``IFoo``."""
-
 
         instance = FooImpl()
         binding = Binding(
@@ -229,7 +225,6 @@ class TestBinding(TestCase):
 
         class Svc:
             """Share one service type between the two bindings being compared."""
-
 
         b1 = Binding(contract=Svc, lifetime=Lifetime.SINGLETON, alias="svc")
         b2 = Binding(contract=Svc, lifetime=Lifetime.SINGLETON, alias="svc")

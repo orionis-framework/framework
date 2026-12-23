@@ -68,8 +68,9 @@ async def expect_http_runtime() -> None:
 
 async def main() -> None:
     key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
-    with TemporaryDirectory() as directory, patch.dict(
-        os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+    with (
+        TemporaryDirectory() as directory,
+        patch.dict(os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}),
     ):
         root = Path(directory)
         DotEnv(str(root / ".env"))

@@ -1507,25 +1507,36 @@ class TestKernelBoot(TestCase):
             ("api", True, [], [AuthenticateMiddleware], True),
             ("web", True, [AuthenticateMiddleware], [], True),
             (
-                "api", True,
-                [AuthenticateMiddleware], [ResolveTokenIdentityMiddleware], True,
+                "api",
+                True,
+                [AuthenticateMiddleware],
+                [ResolveTokenIdentityMiddleware],
+                True,
             ),
             (
-                "api", True,
-                [ResolveTokenIdentityMiddleware], [AuthenticateMiddleware], False,
+                "api",
+                True,
+                [ResolveTokenIdentityMiddleware],
+                [AuthenticateMiddleware],
+                False,
             ),
             ("api", True, [], [], False),
             ("api", False, [AuthenticateMiddleware], [], False),
             ("web", False, [AuthenticateMiddleware], [], False),
         ):
             with self.subTest(
-                kind=kind, public=public, global_stack=global_stack, route=route_stack,
+                kind=kind,
+                public=public,
+                global_stack=global_stack,
+                route=route_stack,
             ):
                 route = FluentRoute("GET", "/test", api_handler).public(enabled=public)
                 route._kind(kind)
                 route.middleware(*route_stack)
                 compiled, _ = RouteCompiler().compile(
-                    [route.export()], None, global_stack,
+                    [route.export()],
+                    None,
+                    global_stack,
                 )
                 app.builds[RouteLoader] = _StubRouteLoader(compiled, None)
                 kernel = KernelHTTP(app, catch)
@@ -1558,7 +1569,10 @@ class TestKernelBoot(TestCase):
             )
             with (
                 self.subTest(
-                    kind=kind, public=public, guard=guard, middleware=middleware,
+                    kind=kind,
+                    public=public,
+                    guard=guard,
+                    middleware=middleware,
                 ),
                 self.assertRaisesRegex(ValueError, "conflicts with the selected guard"),
             ):

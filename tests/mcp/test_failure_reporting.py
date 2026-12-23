@@ -830,11 +830,15 @@ class TestMcpFailureReporting(TestCase):
         for error, status, challenge, expected in (
             (
                 JwtAuthenticationException("invalid"),
-                401, 'Bearer error="invalid_token"', True,
+                401,
+                'Bearer error="invalid_token"',
+                True,
             ),
             (
                 JwtRequestException("ambiguous"),
-                400, 'Bearer error="invalid_request"', True,
+                400,
+                'Bearer error="invalid_request"',
+                True,
             ),
             (JwtRefreshException("expired"), 400, None, True),
             (JwtStorageException("unavailable"), 503, None, False),
@@ -843,7 +847,8 @@ class TestMcpFailureReporting(TestCase):
                 response = await policy.exception(error, None)
                 self.assertEqual(response.getStatusCode(), status)
                 self.assertEqual(
-                    response.getHeader("Cache-Control"), ["no-store, private"],
+                    response.getHeader("Cache-Control"),
+                    ["no-store, private"],
                 )
                 self.assertEqual(
                     response.getHeader("WWW-Authenticate"),

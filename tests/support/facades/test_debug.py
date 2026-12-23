@@ -76,7 +76,8 @@ class TestDebugFacade(TestCase):
             [base.__name__ for base in Debug.__bases__],
         )
         methods = {
-            node.name: node for node in definition.body
+            node.name: node
+            for node in definition.body
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         }
         public_methods = IDumper.__abstractmethods__ | {"getFacadeAccessor", "resolve"}

@@ -129,14 +129,24 @@ class TestPendingDispatch(TestCase):
         submit.assert_not_awaited()
         self.assertEqual(await first, "job-id")
         submit.assert_awaited_once_with(
-            job, None, None, 0.0,
-            unique=True, unique_id="café:42", unique_until_processing=False,
+            job,
+            None,
+            None,
+            0.0,
+            unique=True,
+            unique_id="café:42",
+            unique_until_processing=False,
             backoff=(5.0,),
         )
         self.assertEqual(await second, "job-id")
         submit.assert_awaited_with(
-            job, None, None, 0.0,
-            unique=True, unique_id=0, unique_until_processing=True,
+            job,
+            None,
+            None,
+            0.0,
+            unique=True,
+            unique_id=0,
+            unique_until_processing=True,
         )
         self.assertFalse(job.unique)
         self.assertFalse(job.unique_until_processing)
@@ -155,7 +165,12 @@ class TestPendingDispatch(TestCase):
         pending.unique(enabled=False)
         await pending
         submit.assert_awaited_once_with(
-            job, None, None, 0.0, unique=False, unique_until_processing=False,
+            job,
+            None,
+            None,
+            0.0,
+            unique=False,
+            unique_until_processing=False,
         )
 
     def testUniquenessResolvesClassAndDispatchPolicies(self) -> None:
@@ -179,10 +194,12 @@ class TestPendingDispatch(TestCase):
             patch.object(StateJob, "uniqueId", return_value="record:1") as identify,
         ):
             self.assertEqual(
-                resolve_uniqueness(job, {"unique": False}), (False, None, False),
+                resolve_uniqueness(job, {"unique": False}),
+                (False, None, False),
             )
             self.assertEqual(
-                resolve_uniqueness(job, {"unique_id": "0"}), (True, "0", True),
+                resolve_uniqueness(job, {"unique_id": "0"}),
+                (True, "0", True),
             )
             identify.assert_not_called()
             self.assertEqual(resolve_uniqueness(job, {}), (True, "record:1", True))

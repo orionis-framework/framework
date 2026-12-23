@@ -137,6 +137,7 @@ class _SQLiteUntypedColumn(NullType):
         collections.abc.Callable
             A parameter converter for the current SQLite dialect.
         """
+
         def bind(value: Any) -> Any:
             """
             Format temporal values for an SQLite parameter.
@@ -234,7 +235,10 @@ class _ApplicationTemporal(TypeDecorator):
         """
         local = self.storage.bind(value)
         if isinstance(local, datetime) and dialect.name in (
-            "sqlite", "mysql", "mariadb", "oracle",
+            "sqlite",
+            "mysql",
+            "mariadb",
+            "oracle",
         ):
             # Zoned Oracle TIMESTAMP has its own variant. These remaining
             # native types accept application-local wall time.
@@ -276,10 +280,18 @@ class _ApplicationTemporal(TypeDecorator):
             Parameter type used by the comparison operator.
         """
         if op in (
-            operators.eq, operators.ne, operators.lt, operators.le, operators.gt,
-            operators.ge, operators.in_op, operators.not_in_op, operators.between_op,
+            operators.eq,
+            operators.ne,
+            operators.lt,
+            operators.le,
+            operators.gt,
+            operators.ge,
+            operators.in_op,
+            operators.not_in_op,
+            operators.between_op,
             # SQLAlchemy uses AND to coerce the two literal bounds of BETWEEN.
-            operators.not_between_op, operators.and_,
+            operators.not_between_op,
+            operators.and_,
         ):
             return self
         return self.impl.coerce_compared_value(op, value)
@@ -303,8 +315,13 @@ class SQLCompiler:
     """
 
     __slots__ = (
-        "_checkouts", "_definitions", "_driver", "_metadata", "_prefix",
-        "_reflected", "_tables",
+        "_checkouts",
+        "_definitions",
+        "_driver",
+        "_metadata",
+        "_prefix",
+        "_reflected",
+        "_tables",
     )
     """Declare the instance attribute slots reserved by this class."""
 
@@ -345,7 +362,9 @@ class SQLCompiler:
         ),
         ColumnType.DATE: lambda _c: sqlalchemy.Date(),
         ColumnType.TIME: lambda c: sqlalchemy.Time(timezone=c.timezone).with_variant(
-            mysql.TIME(fsp=6), "mysql", "mariadb",
+            mysql.TIME(fsp=6),
+            "mysql",
+            "mariadb",
         ),
         ColumnType.DATETIME: lambda c: sqlalchemy.DateTime(
             timezone=c.timezone,
@@ -453,7 +472,8 @@ class SQLCompiler:
         self._checkouts = WeakKeyDictionary()
 
     def reflectionSources(
-        self, plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
+        self,
+        plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
     ) -> tuple[tuple[str, str | None], ...]:
         """
         Find name-only sources referenced by a query and its nested plans.
@@ -488,7 +508,8 @@ class SQLCompiler:
 
     @staticmethod
     def _appendPlanSources(
-        plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan, pending: list[Any],
+        plan: SelectPlan | InsertPlan | UpdatePlan | DeletePlan,
+        pending: list[Any],
     ) -> None:
         """
         Add the plan's table and nested query expressions to the traversal.
@@ -513,12 +534,15 @@ class SQLCompiler:
             pending.extend(join.table for join in plan.joins)
             pending.extend(union.plan for union in plan.unions)
             pending.extend(
-                entry.plan for entry in plan.columns
+                entry.plan
+                for entry in plan.columns
                 if isinstance(entry, SubQueryColumn)
             )
 
     def forConnection(
-        self, connection: SqlConnection, sources: tuple[tuple[str, str | None], ...],
+        self,
+        connection: SqlConnection,
+        sources: tuple[tuple[str, str | None], ...],
     ) -> SQLCompiler:
         """
         Reflect name-only query sources on the connection executing the plan.
@@ -559,14 +583,18 @@ class SQLCompiler:
             if catalog.columns:
                 declared = self._definitions.get(self._cacheKey(physical, schema))
                 compiler._reflected[key] = Table(
-                    physical, MetaData(),
+                    physical,
+                    MetaData(),
                     *self._catalogColumns(catalog, declared, connection.dialect),
-                    schema=schema, info={"orionis_visible_columns": catalog.visible},
+                    schema=schema,
+                    info={"orionis_visible_columns": catalog.visible},
                 )
         return compiler
 
     def _catalogColumns(
-        self, catalog: ReflectedColumns, declared: TableDefinition | None,
+        self,
+        catalog: ReflectedColumns,
+        declared: TableDefinition | None,
         dialect: Dialect,
     ) -> list[SqlColumn]:
         """
@@ -599,15 +627,23 @@ class SQLCompiler:
                 candidate = self._sqlType(definition)
                 physical = catalog.physical_types.get(field, "")
                 if self._matchesPhysicalType(candidate, physical, dialect):
-                    columns.append(self._declaredCatalogColumn(
-                        field, definition, column_type or candidate, dialect,
-                    ))
+                    columns.append(
+                        self._declaredCatalogColumn(
+                            field,
+                            definition,
+                            column_type or candidate,
+                            dialect,
+                        ),
+                    )
                     continue
             columns.append(SqlColumn(field, column_type or fallback))
         return columns
 
     def _declaredCatalogColumn(
-        self, name: str, declared: ColumnDefinition, column_type: TypeEngine,
+        self,
+        name: str,
+        declared: ColumnDefinition,
+        column_type: TypeEngine,
         dialect: Dialect,
     ) -> SqlColumn:
         """
@@ -636,7 +672,9 @@ class SQLCompiler:
 
     @staticmethod
     def _matchesPhysicalType(
-        candidate: TypeEngine, physical: str, dialect: Dialect,
+        candidate: TypeEngine,
+        physical: str,
+        dialect: Dialect,
     ) -> bool:
         """
         Compare a declared SQL type with the engine's native catalog spelling.
@@ -1186,8 +1224,10 @@ class SQLCompiler:
         if isinstance(definition, TableProjection):
             source = sqlalchemy.table(
                 self._physicalName(definition.name),
-                *(sqlalchemy.column(name, self._sqlType(kind))
-                  for name, kind in definition.columns.items()),
+                *(
+                    sqlalchemy.column(name, self._sqlType(kind))
+                    for name, kind in definition.columns.items()
+                ),
                 schema=definition.schema,
             )
         else:
@@ -1856,9 +1896,12 @@ class SQLCompiler:
             # A relation may know the types of its two keys without describing
             # every pivot column, index, or constraint.
             return Table(
-                physical, MetaData(),
-                *(SqlColumn(name, self._sqlType(kind))
-                  for name, kind in definition.columns.items()),
+                physical,
+                MetaData(),
+                *(
+                    SqlColumn(name, self._sqlType(kind))
+                    for name, kind in definition.columns.items()
+                ),
                 schema=definition.schema,
             )
         if not definition.columns:
@@ -2064,7 +2107,7 @@ class SQLCompiler:
                 raise missing_dependency_error(self._driver, error) from error
             raise
 
-    def _columnOptions( # NOSONAR
+    def _columnOptions(  # NOSONAR
         self,
         definition: ColumnDefinition,
         column_type: TypeEngine[Any],
@@ -2110,7 +2153,8 @@ class SQLCompiler:
             # without the column still receive the declared value.
             if value is not None and not callable(value):
                 options["server_default"] = (
-                    value if isinstance(value, ClauseElement)
+                    value
+                    if isinstance(value, ClauseElement)
                     else sqlalchemy.literal(value, column_type)
                 )
 
@@ -2423,9 +2467,13 @@ class SQLCompiler:
 
         # SQL expressions and subqueries supply their own temporal semantics.
         native = (
-            kind not in (
-                WhereType.BASIC, WhereType.IN, WhereType.NOT_IN,
-                WhereType.BETWEEN, WhereType.NOT_BETWEEN,
+            kind
+            not in (
+                WhereType.BASIC,
+                WhereType.IN,
+                WhereType.NOT_IN,
+                WhereType.BETWEEN,
+                WhereType.NOT_BETWEEN,
             )
             or isinstance(clause.value, (SelectPlan, ClauseElement, RawExpression))
             or clause.operator.lower() in _PATTERN_OPERATORS
@@ -2577,7 +2625,9 @@ class SQLCompiler:
 
     @staticmethod
     def _compareColumns(
-        comparator: Callable, left: ColumnElement, right: ColumnElement,
+        comparator: Callable,
+        left: ColumnElement,
+        right: ColumnElement,
     ) -> ColumnElement:
         """
         Compare two zoned instants, or let SQL compare their native types.
@@ -2597,7 +2647,8 @@ class SQLCompiler:
             Predicate suitable for a column comparison or a join.
         """
         if isinstance(left.type, MySQLZonedTimestamp) and isinstance(
-            right.type, MySQLZonedTimestamp,
+            right.type,
+            MySQLZonedTimestamp,
         ):
             return comparator(left.type.asInstant(left), right.type.asInstant(right))
         return comparator(left, right)

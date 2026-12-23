@@ -1,0 +1,876 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Class</span>
+        <code class="thisobject"><a href="orionis.inertia.contracts.IInertia.html" class="internal-link" title="This class"><wbr></wbr>IInertia</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#back" class="internal-link" title="orionis.inertia.contracts.IInertia.back">back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#flash" class="internal-link" title="orionis.inertia.contracts.IInertia.flash">flash</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fragment" class="internal-link" title="orionis.inertia.contracts.IInertia.fragment">fragment</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#location" class="internal-link" title="orionis.inertia.contracts.IInertia.location">location</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#redirect" class="internal-link" title="orionis.inertia.contracts.IInertia.redirect">redirect</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#render" class="internal-link" title="orionis.inertia.contracts.IInertia.render">render</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#share" class="internal-link" title="orionis.inertia.contracts.IInertia.share">share</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#withErrors" class="internal-link" title="orionis.inertia.contracts.IInertia.withErrors">with<wbr></wbr>Errors</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.inertia.contracts.IInertia.__slots__">__slots__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.inertia.contracts.html" class="internal-link" title="The parent of this class">contracts</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15254">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.contracts.inertia.html" class="internal-link" title="orionis.inertia.contracts.inertia">inertia</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15255">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.contracts.IInertia.html" class="internal-link" title="orionis.inertia.contracts.IInertia"><wbr></wbr>IInertia</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#back" class="internal-link" title="orionis.inertia.contracts.IInertia.back">back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#flash" class="internal-link" title="orionis.inertia.contracts.IInertia.flash">flash</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#fragment" class="internal-link" title="orionis.inertia.contracts.IInertia.fragment">fragment</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#location" class="internal-link" title="orionis.inertia.contracts.IInertia.location">location</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#redirect" class="internal-link" title="orionis.inertia.contracts.IInertia.redirect">redirect</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#render" class="internal-link" title="orionis.inertia.contracts.IInertia.render">render</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#share" class="internal-link" title="orionis.inertia.contracts.IInertia.share">share</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#withErrors" class="internal-link" title="orionis.inertia.contracts.IInertia.withErrors">with<wbr></wbr>Errors</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.inertia.contracts.IInertia.__slots__">__slots__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="class"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.inertia.html" class="internal-link" title="orionis.inertia">inertia</a></code><wbr></wbr>.<code><a href="orionis.inertia.contracts.html" class="internal-link" title="orionis.inertia.contracts">contracts</a></code><wbr></wbr>.<code><a href="orionis.inertia.contracts.IInertia.html" class="internal-link" title="orionis.inertia.contracts.IInertia">IInertia</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          class documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">IInertia</span>(ABC): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L13" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></p><p><a href="classIndex.html#orionis.inertia.contracts.IInertia">View In Hierarchy</a></p>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Describe the page, validation and navigation operations of a visit.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1431">
+
+
+  <tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#back" class="internal-link" title="orionis.inertia.contracts.IInertia.back">back</a></code></td>
+    <td>Return to a verified previous page or a local fallback.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#flash" class="internal-link" title="orionis.inertia.contracts.IInertia.flash">flash</a></code></td>
+    <td>Attach a notice to the current page or its redirect.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#fragment" class="internal-link" title="orionis.inertia.contracts.IInertia.fragment">fragment</a></code></td>
+    <td>Navigate to a local path with a fragment.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#location" class="internal-link" title="orionis.inertia.contracts.IInertia.location">location</a></code></td>
+    <td>Open a document at a local path or approved HTTPS origin.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#redirect" class="internal-link" title="orionis.inertia.contracts.IInertia.redirect">redirect</a></code></td>
+    <td>Redirect to a local path with a follow-up GET.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#render" class="internal-link" title="orionis.inertia.contracts.IInertia.render">render</a></code></td>
+    <td>Render a component as an HTML document or an Inertia JSON page.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#share" class="internal-link" title="orionis.inertia.contracts.IInertia.share">share</a></code></td>
+    <td>Share properties for the current visit.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#withErrors" class="internal-link" title="orionis.inertia.contracts.IInertia.withErrors">with<wbr></wbr>Errors</a></code></td>
+    <td>Attach field errors to the page or its next local redirect.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#__slots__" class="internal-link" title="orionis.inertia.contracts.IInertia.__slots__">__slots__</a></code></td>
+    <td>Leave per-request state to concrete implementations.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.back">
+
+  </a>
+  <a name="back">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">back</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">fallback: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L92">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#back" title="orionis.inertia.contracts.IInertia.back">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Return to a verified previous page or a local fallback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fallback:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local destination when the previous page is unavailable.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">HTTP 303 redirect.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.flash">
+
+  </a>
+  <a name="flash">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">flash</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code>Self</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L35">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#flash" title="orionis.inertia.contracts.IInertia.flash">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Attach a notice to the current page or its redirect.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">key:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Public notice name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">JSON-serializable notice value.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">Current renderer for further operations.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.fragment">
+
+  </a>
+  <a name="fragment">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">fragment</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L124">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#fragment" title="orionis.inertia.contracts.IInertia.fragment">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Navigate to a local path with a fragment.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Application-relative destination with a fragment.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Navigation response for the current visit type.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.location">
+
+  </a>
+  <a name="location">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">location</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">url: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L108">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#location" title="orionis.inertia.contracts.IInertia.location">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Open a document at a local path or approved HTTPS origin.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">url:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Allowed document destination.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Document redirect or Inertia location response.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.redirect">
+
+  </a>
+  <a name="redirect">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">redirect</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L76">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#redirect" title="orionis.inertia.contracts.IInertia.redirect">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Redirect to a local path with a follow-up GET.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Application-relative destination.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">HTTP 303 redirect.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.render">
+
+  </a>
+  <a name="render">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">render</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">component: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">props: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">status: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> = 200, </span><span class="rst-sig-param">headers: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">clear_history: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a>, </span><span class="rst-sig-param">preserve_fragment: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L140">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#render" title="orionis.inertia.contracts.IInertia.render">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Render a component as an HTML document or an Inertia JSON page.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">component:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Client component name.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">props:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">collections.abc.Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <em>optional</em></code></td><td class="fieldArgDesc">Authorized page properties or producers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">status:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <em>optional</em></code></td><td class="fieldArgDesc">HTTP 200 or an error status.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">headers:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">collections.abc.Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>], <em>optional</em></code></td><td class="fieldArgDesc">Additional response headers outside the Inertia protocol.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">clear<wbr></wbr>_history:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Request a new client history key.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">preserve<wbr></wbr>_fragment:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Ask the client to retain the URL fragment.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Negotiated page, version reload or delivery failure.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.share">
+
+  </a>
+  <a name="share">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">share</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">values: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code>Self</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L19">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#share" title="orionis.inertia.contracts.IInertia.share">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Share properties for the current visit.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">collections.abc.Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Public values or producers with unique keys.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">Current renderer for further operations.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.inertia.contracts.IInertia.withErrors">
+
+  </a>
+  <a name="withErrors">
+
+  </a>
+  <div class="functionHeader">
+
+    <div><span class="decorator">@abstractmethod<br /></span></div>
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">withErrors</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">errors: <code>Mapping[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">bag: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string">default</span><span class="rst-variable-quote">'</span></span>) -&gt; <code>Self</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L53">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#withErrors" title="orionis.inertia.contracts.IInertia.withErrors">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Attach field errors to the page or its next local redirect.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">errors:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">collections.abc.Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Public messages indexed by field.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">bag:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Target error bag.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/typing.html#typing.Self" class="intersphinx-link">typing.Self</a></code></td><td class="fieldArgDesc">Current renderer for further operations.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.inertia.contracts.IInertia.__slots__">
+
+  </a>
+  <a name="__slots__">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/contracts/inertia.py#L16">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__slots__" title="orionis.inertia.contracts.IInertia.__slots__">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.inertia.Inertia.html" class="internal-link">orionis.inertia.Inertia</a></code></div>
+    <div><p>Leave per-request state to concrete implementations.</p></div>
+
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

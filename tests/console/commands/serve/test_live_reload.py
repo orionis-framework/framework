@@ -243,7 +243,10 @@ class TestLiveReload(TestCase):
                     connection.close()
                 (watched / "version.txt").write_text("new directory", encoding="utf-8")
                 second = read_worker(
-                    process, port, ["new directory", "single-initial"], log,
+                    process,
+                    port,
+                    ["new directory", "single-initial"],
+                    log,
                 )
                 single.write_text("new file", encoding="utf-8")
                 third = read_worker(process, port, ["new directory", "new file"], log)

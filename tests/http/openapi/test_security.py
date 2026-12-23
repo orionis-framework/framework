@@ -97,7 +97,8 @@ class TestOpenAPISecurity(TestCase):
         """
         for check in (_CanCreatePosts, _MustBeAdmin):
             result = contract(
-                api("GET", "/report").authGuard("jwt").middleware(check), jwt=True,
+                api("GET", "/report").authGuard("jwt").middleware(check),
+                jwt=True,
             )
             self.assertFalse(result.has_errors, result.report)
             operation = result.document["paths"]["/report"]["get"]
@@ -112,15 +113,24 @@ class TestOpenAPISecurity(TestCase):
         None
             Verify the declared error schemas and optional access settings.
         """
-        declared = api("GET", "/private").middleware(
-            AuthenticateTokenMiddleware,
-        ).document(responses={401: ResponseSpec("Missing personal token")})
+        declared = (
+            api("GET", "/private")
+            .middleware(
+                AuthenticateTokenMiddleware,
+            )
+            .document(responses={401: ResponseSpec("Missing personal token")})
+        )
         custom = api("GET", "/custom", [PolicyController, "handle"]).middleware(
-            AuthenticateTokenMiddleware, _CanViewUsers,
+            AuthenticateTokenMiddleware,
+            _CanViewUsers,
         )
         optional = api("GET", "/optional").middleware(ResolveTokenIdentityMiddleware)
-        challenge = api("GET", "/account").middleware(_HideChallenge).document(
-            responses={404: ResponseSpec("Account unavailable")},
+        challenge = (
+            api("GET", "/account")
+            .middleware(_HideChallenge)
+            .document(
+                responses={404: ResponseSpec("Account unavailable")},
+            )
         )
         result = contract(declared, custom, optional, challenge)
         self.assertFalse(result.has_errors, result.report)
@@ -149,33 +159,44 @@ class TestOpenAPISecurity(TestCase):
         app = _App(Path(directory.name))
         self.addCleanup(Container._instances.pop, type(app.container), None)
         app._tree["app"] = {
-            "name": "Accounts", "locale": "en", "env": "production", "debug": False,
+            "name": "Accounts",
+            "locale": "en",
+            "env": "production",
+            "debug": False,
         }
         router = Router(SimpleNamespace(routeHealthCheck="/up", routeDocs="/docs"))
         router._setKind("api")
         router.get("/users", _profile).middleware(
-            AuthenticateTokenMiddleware, _CanViewUsers,
+            AuthenticateTokenMiddleware,
+            _CanViewUsers,
         ).document(visibility="public")
         identities = _Identities()
         tokens = _Tokens()
         grants = _StaticRepository()
         authorizer = Authorizer(app)
         auth = AuthManager(
-            app, authorizer, grants, SessionGuard(app, identities),
-            TokenGuard(tokens, identities), tokens,
+            app,
+            authorizer,
+            grants,
+            SessionGuard(app, identities),
+            TokenGuard(tokens, identities),
+            tokens,
         )
         catch = _HttpCatch(fixtures._StubDefaultResponses(), app)
         app.builds = {
             RouteLoader: fixtures._StubRouteLoader(compile_router(router), None),
             fixtures.DefaultResponses: fixtures.DefaultResponses(app, None, None),
             fixtures.StartSessionMiddleware: fixtures.StartSessionMiddleware(
-                SessionManager(app, object()), catch,
+                SessionManager(app, object()),
+                catch,
             ),
             ResolveSessionIdentityMiddleware: ResolveSessionIdentityMiddleware(
-                auth, grants,
+                auth,
+                grants,
             ),
             ResolveTokenIdentityMiddleware: ResolveTokenIdentityMiddleware(
-                auth, grants,
+                auth,
+                grants,
             ),
             AuthenticateTokenMiddleware: AuthenticateTokenMiddleware(app, auth, grants),
             _CanViewUsers: _CanViewUsers(authorizer),
@@ -189,7 +210,10 @@ class TestOpenAPISecurity(TestCase):
         for interface in ("asgi", "rsgi"):
             tokens.lookups.clear()
             status, _, schema = await _exchange(
-                kernel, interface, "GET", "/openapi.json",
+                kernel,
+                interface,
+                "GET",
+                "/openapi.json",
             )
             self.assertEqual(status, 200)
             self.assertEqual(tokens.lookups, [])
@@ -205,17 +229,28 @@ class TestOpenAPISecurity(TestCase):
             self.assertEqual(set(operation["responses"]), {"200", "401", "403"})
             grants.permissions = ()
             status, response_headers, _ = await _exchange(
-                kernel, interface, "GET", "/users",
+                kernel,
+                interface,
+                "GET",
+                "/users",
             )
             self.assertEqual(status, 401)
             self.assertEqual(response_headers["www-authenticate"], "Bearer")
             status, _, _ = await _exchange(
-                kernel, interface, "GET", "/users", extra_headers=headers,
+                kernel,
+                interface,
+                "GET",
+                "/users",
+                extra_headers=headers,
             )
             self.assertEqual(status, 403)
             grants.permissions = ("users.view",)
             status, _, body = await _exchange(
-                kernel, interface, "GET", "/users", extra_headers=headers,
+                kernel,
+                interface,
+                "GET",
+                "/users",
+                extra_headers=headers,
             )
             self.assertEqual(status, 200)
             self.assertEqual(json.loads(body), {"authenticated": True})

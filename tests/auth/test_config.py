@@ -306,8 +306,14 @@ class TestAuthConfiguration(TestCase):
         self.assertEqual(
             sorted(payload),
             [
-                "api_guard", "default", "identity", "jwt",
-                "passwords", "remember", "session", "tokens",
+                "api_guard",
+                "default",
+                "identity",
+                "jwt",
+                "passwords",
+                "remember",
+                "session",
+                "tokens",
             ],
         )
         self.assertEqual(payload["tokens"]["table"], "personal_access_tokens")

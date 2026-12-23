@@ -25,7 +25,7 @@ class IQueueManager(ABC):
         None
             Complete any startup work required by the queue manager.
         """
-        return # NOSONAR
+        return  # NOSONAR
 
     @abstractmethod
     def dispatch(  # noqa: PLR0913 - explicit per-submission options

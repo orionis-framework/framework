@@ -269,7 +269,10 @@ class Queue(BaseEntity):
             else:
                 storage = (
                     (
-                        "redis", settings.endpoint, settings.port, settings.db,
+                        "redis",
+                        settings.endpoint,
+                        settings.port,
+                        settings.db,
                         settings.prefix,
                     ),
                 )

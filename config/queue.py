@@ -11,9 +11,9 @@ from orionis.foundation.config.queue import (
     Worker,
 )
 
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class BootstrapQueue(Queue):
-
     # ----------------------------------------------------------------------------------
     # default : str, optional
     # --- The default queue connection name.

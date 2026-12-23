@@ -44,7 +44,13 @@ def handler(
 
 
 signature = ReflectDependencies(handler).callableSignature()
-assert list(signature.getAllOrdered()) == ["repository", "raw", "tag", "payload", "limit"]
+assert list(signature.getAllOrdered()) == [
+    "repository",
+    "raw",
+    "tag",
+    "payload",
+    "limit",
+]
 assert list(signature.getResolved()) == ["repository", "payload", "limit"]
 assert list(signature.getUnresolved()) == ["raw", "tag"]
 assert list(signature.getPositionalOnly()) == ["repository", "raw", "tag"]
@@ -73,7 +79,9 @@ def handler(missing: ExternalService, retries: int):
 dependency = ReflectDependencies(handler).callableSignature().ordered["missing"]
 assert (dependency.module_name, dependency.class_name) == ("typing", "ExternalService")
 assert dependency.type is str and dependency.resolved
-annotation = Reflection.callable(handler).getSignature().parameters["missing"].annotation
+annotation = (
+    Reflection.callable(handler).getSignature().parameters["missing"].annotation
+)
 assert isinstance(annotation, ForwardRef)
 ```
 
@@ -111,7 +119,9 @@ assert {"orionis.introspection", "orionis.introspection.modules.inspector"} <= m
 source = package / "modules" / "inspector.py"
 assert ModuleInspector.fileImportsAny(source, {"pathlib"})
 assert not ModuleInspector.fileImportsAny(source, {"pathlib.Path"})
-assert ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
+assert (
+    ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
+)
 ```
 
 ## Inspeccionar un módulo importado
@@ -130,7 +140,12 @@ name = "orionis.introspection.dependencies.entities.argument"
 module = Reflection.module(name)
 assert module.getClass("Argument") is Argument
 assert module.getImports()["builtins"].__name__ == "builtins"
-assert ("argument", name, "Argument", Argument) in ModuleInspector.discoverFrozenDataclasses({name})
+assert (
+    "argument",
+    name,
+    "Argument",
+    Argument,
+) in ModuleInspector.discoverFrozenDataclasses({name})
 ```
 
 Foundation encuentra entidades de configuración inmutables. El cargador de consola, el descubrimiento de migraciones y el gestor de colas buscan módulos candidatos en sus rutas configuradas. Usa el descubrimiento de archivos durante el arranque o desde herramientas de desarrollo para evitar recorridos síncronos mientras se atienden peticiones.

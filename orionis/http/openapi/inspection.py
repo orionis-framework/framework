@@ -106,7 +106,8 @@ def inspect_action(route: CompiledRoute) -> Action:
         raise TypeError(msg)
     dependencies = (
         ReflectDependencies(owner).methodSignature(descriptor["method"])
-        if owner is not None else ReflectDependencies(func).callableSignature()
+        if owner is not None
+        else ReflectDependencies(func).callableSignature()
     )
     signature = inspect.signature(func, annotation_format=Format.FORWARDREF)
     if owner is not None and not static:
@@ -120,13 +121,15 @@ def inspect_action(route: CompiledRoute) -> Action:
     ):
         try:
             hints = get_type_hints(func, include_extras=True)
-        except (TypeError, NameError, AttributeError, SyntaxError):
+        except TypeError, NameError, AttributeError, SyntaxError:
             hints = {}
         returns = hints.get("return", returns)
-        signature = signature.replace(parameters=[
-            p.replace(annotation=hints.get(p.name, p.annotation))
-            for p in signature.parameters.values()
-        ])
+        signature = signature.replace(
+            parameters=[
+                p.replace(annotation=hints.get(p.name, p.annotation))
+                for p in signature.parameters.values()
+            ],
+        )
     return Action(signature, dependencies, returns)
 
 
@@ -161,7 +164,9 @@ def _check_path(item: Operation, action: Action, diagnostics: Diagnostics) -> No
         annotation = unwrap_annotation(param.annotation)
         if isinstance(annotation, (str, ForwardRef)):
             diagnostics.add(
-                item.route, "OAS005", "Unresolved path annotation.",
+                item.route,
+                "OAS005",
+                "Unresolved path annotation.",
                 severity="uncertain",
             )
         if isinstance(annotation, type) and annotation not in (

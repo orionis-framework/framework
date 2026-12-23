@@ -95,12 +95,14 @@ class TestTask(TestCase):
             autumn = task.entity().trigger
         mar8 = datetime(2026, 3, 8, 0, tzinfo=zone)
         self.assertEqual(
-            spring.get_next_fire_time(None, mar8), mar8.replace(hour=3, minute=15),
+            spring.get_next_fire_time(None, mar8),
+            mar8.replace(hour=3, minute=15),
         )
         nov1 = datetime(2026, 11, 1, 0, tzinfo=zone)
         first = autumn.get_next_fire_time(None, nov1)
         self.assertEqual(
-            first.astimezone(UTC), datetime(2026, 11, 1, 5, 30, tzinfo=UTC),
+            first.astimezone(UTC),
+            datetime(2026, 11, 1, 5, 30, tzinfo=UTC),
         )
         expected = datetime(2026, 11, 2, 1, 30, tzinfo=zone)
         self.assertEqual(copy(autumn).get_next_fire_time(first, first), expected)
@@ -127,7 +129,8 @@ class TestTask(TestCase):
         second = trigger.get_next_fire_time(first, first)
         self.assertEqual(second.hour, 13)
         self.assertEqual(
-            second.astimezone(UTC) - first.astimezone(UTC), timedelta(days=1),
+            second.astimezone(UTC) - first.astimezone(UTC),
+            timedelta(days=1),
         )
 
     def testCalendarEndIncludesTheLastRealMatchFollowingAGap(self) -> None:

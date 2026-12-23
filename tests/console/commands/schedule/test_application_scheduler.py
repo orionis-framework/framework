@@ -46,10 +46,8 @@ class TestApplicationScheduler(TestCase):
         """
         reactor = MagicMock()
         reactor.info = AsyncMock(
-            return_value=[
-                {"signature": command.signature}
-                for command in CORE_COMMANDS
-            ] + [{"signature": "fixture:notify"}],
+            return_value=[{"signature": command.signature} for command in CORE_COMMANDS]
+            + [{"signature": "fixture:notify"}],
         )
         config = SimpleNamespace(
             store="memory",

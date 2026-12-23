@@ -257,15 +257,21 @@ class TestConnection(TestCase):
             )
             row = await gateway.table("moments").where("id", 1).first()
             self.assertEqual(
-                row["stamp"].isoformat(), "2026-11-23T21:00:00.123456-05:00",
+                row["stamp"].isoformat(),
+                "2026-11-23T21:00:00.123456-05:00",
             )
             self.assertEqual(row["note"], note)
             self.assertEqual(row["untyped"], note)
             self.assertEqual(
-                await gateway.table("moments").whereIn("stamp", [stamp]).count(), 2,
+                await gateway.table("moments").whereIn("stamp", [stamp]).count(),
+                2,
             )
-            await gateway.table("moments").where("id", 1).update(
-                {"stamp": "2026-12-01T12:00"},
+            await (
+                gateway.table("moments")
+                .where("id", 1)
+                .update(
+                    {"stamp": "2026-12-01T12:00"},
+                )
             )
             self.assertEqual(
                 await gateway.table("moments")
@@ -291,7 +297,8 @@ class TestConnection(TestCase):
                 "INSERT INTO events (stamp) VALUES ('2026-11-23 21:00:00.123456')",
             )
             self.assertIsInstance(
-                (await gateway.table("events").first())["stamp"], datetime,
+                (await gateway.table("events").first())["stamp"],
+                datetime,
             )
             await self._connection.begin()
             await self._connection.statement("DROP TABLE events")
@@ -315,7 +322,8 @@ class TestConnection(TestCase):
         """
         directory = self.enterContext(TemporaryDirectory())
         config = {
-            "driver": "sqlite", "database": str(Path(directory) / "busy.sqlite"),
+            "driver": "sqlite",
+            "database": str(Path(directory) / "busy.sqlite"),
             "busy_timeout": 50,
         }
         writer, reader = (Connection(name, config) for name in ("writer", "reader"))
@@ -329,15 +337,18 @@ class TestConnection(TestCase):
                 with self.assertRaises(QueryException):
                     await reader.update(
                         UpdatePlan(
-                            table=TableDefinition("entries"), values={"value": 3},
+                            table=TableDefinition("entries"),
+                            values={"value": 3},
                         ),
                     )
                 self.assertTrue(reader.inTransaction())
                 self.assertEqual(
-                    await reader.select("SELECT value FROM entries"), [{"value": 1}],
+                    await reader.select("SELECT value FROM entries"),
+                    [{"value": 1}],
                 )
         self.assertEqual(
-            await reader.select("SELECT value FROM entries"), [{"value": 2}],
+            await reader.select("SELECT value FROM entries"),
+            [{"value": 2}],
         )
 
     async def testEmptySQLiteTransactionsAndSavepointsCanSettle(self) -> None:

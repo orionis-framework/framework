@@ -4,8 +4,10 @@
 
 import json
 import math
+from collections import defaultdict
 from unittest import TestCase
-from orionis.inertia.serialization import encode_page
+from unittest.mock import MagicMock
+from orionis.inertia.rendering.serialization import encode_page
 
 
 class TestSerialization(TestCase):
@@ -56,6 +58,20 @@ class TestSerialization(TestCase):
                 self.assertRaises((TypeError, ValueError)),
             ):
                 encode_page({"data": bad})
+
+    def testRequirePlainContainers(self) -> None:
+        """Reject dictionary subclasses and objects impersonating JSON arrays.
+
+        Returns
+        -------
+        None
+            Verify that encoding never invokes a custom iterator.
+        """
+        sequence = MagicMock(spec=list)
+        for value in (defaultdict(int), sequence):
+            with self.subTest(kind=type(value)), self.assertRaises(TypeError):
+                encode_page({"data": value})
+        sequence.__iter__.assert_not_called()
 
     def testIntegerPolicy(self) -> None:
         """Preserve both limits and require explicit opt-in for larger values.

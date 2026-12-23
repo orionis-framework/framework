@@ -92,7 +92,10 @@ class _WorkerTarget:
         self.ready.set()
 
     def __call__(
-        self, scope: dict, receive: Callable, send: Callable,
+        self,
+        scope: dict,
+        receive: Callable,
+        send: Callable,
     ) -> Awaitable[object]:
         """
         Forward ASGI traffic and observe acknowledgements on lifespan scopes.
@@ -139,7 +142,10 @@ class _WorkerTarget:
 
 
 async def _serve(
-    server: embed.Server, target: _WorkerTarget, *, rsgi: bool,
+    server: embed.Server,
+    target: _WorkerTarget,
+    *,
+    rsgi: bool,
 ) -> None:
     """
     Run the worker through its protocol's complete application lifecycle.
@@ -180,7 +186,9 @@ async def _serve(
 
 
 async def serve_embedded(
-    app: IApplication, options: ServeOptions, stop: asyncio.Event,
+    app: IApplication,
+    options: ServeOptions,
+    stop: asyncio.Event,
 ) -> None:
     """
     Serve until requested to stop and await the worker's shutdown hooks.
@@ -313,7 +321,8 @@ async def _main(entry_point: str) -> None:
         interface=os.environ["GRANIAN_INTERFACE"],
         log_level=(
             os.environ["GRANIAN_LOG_LEVEL"]
-            if os.environ["GRANIAN_LOG_ENABLED"] == "1" else None
+            if os.environ["GRANIAN_LOG_ENABLED"] == "1"
+            else None
         ),
         mount=Path(mount) if mount else None,
         route=os.environ["GRANIAN_STATIC_PATH_ROUTE"],

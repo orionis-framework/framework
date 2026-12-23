@@ -87,7 +87,8 @@ class MakeFacade(MakeStubCommand):
             Success labels and generated application-relative paths.
         """
         replacements = interface_replacements(
-            self.getArgument("contract"), app.basePath,
+            self.getArgument("contract"),
+            app.basePath,
         )
         implementation = self.createFile(app, name)
         try:
@@ -98,7 +99,7 @@ class MakeFacade(MakeStubCommand):
                 extension="pyi",
                 replacements=replacements,
             )
-        except (OSError, TypeError, ValueError):
+        except OSError, TypeError, ValueError:
             app.basePath.joinpath(implementation).unlink()
             raise
         return (

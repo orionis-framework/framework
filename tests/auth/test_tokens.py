@@ -361,16 +361,20 @@ class TestAccessTokenRepository(_TokenCase):
         with patch.object(Clock, "getTimezone", return_value="America/Bogota"):
             local_deadline = Clock.now().add(days=3).naive()
             issued = await self.repository.create(
-                self.identity, "clock", expires_at=local_deadline,
+                self.identity,
+                "clock",
+                expires_at=local_deadline,
             )
             expected = Clock.fromDatetime(local_deadline)
             self.assertEqual(
-                issued.access_token.expires_at.isoformat(), expected.isoformat(),
+                issued.access_token.expires_at.isoformat(),
+                expected.isoformat(),
             )
             self.assertEqual(
-                issued.access_token.created_at.timezone_name, "America/Bogota",
+                issued.access_token.created_at.timezone_name,
+                "America/Bogota",
             )
-            row, = await self.connection.select(
+            (row,) = await self.connection.select(
                 "SELECT id, created_at, expires_at FROM personal_access_tokens",
             )
             self.assertEqual(datetime.fromisoformat(row["expires_at"]), local_deadline)
@@ -795,10 +799,14 @@ class TestAccessTokenRepository(_TokenCase):
         with patch.object(Clock, "getTimezone", return_value="America/New_York"):
             boundary = Clock.fromDatetime(first)
             expired = await self.repository.create(
-                self.identity, "expired", expires_at=first,
+                self.identity,
+                "expired",
+                expires_at=first,
             )
             valid = await self.repository.create(
-                self.identity, "valid", expires_at=second,
+                self.identity,
+                "valid",
+                expires_at=second,
             )
             rows = await self.connection.select(
                 "SELECT expires_at, expires_at_us FROM personal_access_tokens "

@@ -68,12 +68,14 @@ class _UniqueJobs(_DatabaseStorage):
         await self._ensureSchema()
         claim = InsertPlan(
             table=self._definition,
-            values=[{
-                "unique_key": envelope.unique_key,
-                "job_id": envelope.id,
-                "queue": envelope.queue,
-                "until_processing": envelope.unique_until_processing is True,
-            }],
+            values=[
+                {
+                    "unique_key": envelope.unique_key,
+                    "job_id": envelope.id,
+                    "queue": envelope.queue,
+                    "until_processing": envelope.unique_until_processing is True,
+                },
+            ],
         )
         # Both a top-level transaction and a caller-owned savepoint must be
         # rolled back before reading the winner on databases such as PostgreSQL.

@@ -1,0 +1,1658 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.inertia.http.navigation.html" class="internal-link" title="This module">navigation</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_control" class="internal-link" title="orionis.inertia.http.navigation._control">_control</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_internal" class="internal-link" title="orionis.inertia.http.navigation._internal">_internal</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_redirect_target" class="internal-link" title="orionis.inertia.http.navigation._redirect_target">_redirect<wbr></wbr>_target</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#back" class="internal-link" title="orionis.inertia.http.navigation.back">back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#inherit" class="internal-link" title="orionis.inertia.http.navigation.inherit">inherit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#location" class="internal-link" title="orionis.inertia.http.navigation.location">location</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#normalize" class="internal-link" title="orionis.inertia.http.navigation.normalize">normalize</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#page_target" class="internal-link" title="orionis.inertia.http.navigation.page_target">page<wbr></wbr>_target</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#version_change" class="internal-link" title="orionis.inertia.http.navigation.version_change">version<wbr></wbr>_change</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_PRESERVED" class="internal-link" title="orionis.inertia.http.navigation._PRESERVED">_PRESERVED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_REDIRECTS" class="internal-link" title="orionis.inertia.http.navigation._REDIRECTS">_REDIRECTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_UNSAFE" class="internal-link" title="orionis.inertia.http.navigation._UNSAFE">_UNSAFE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.inertia.http.html" class="internal-link" title="The parent of this module">http</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15304">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15304">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.devtools.html" class="internal-link" title="orionis.inertia.http.devtools">devtools</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.DevTools.html" class="internal-link" title="orionis.inertia.http.devtools.DevTools"><wbr></wbr>Dev<wbr></wbr>Tools</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_correlation" class="internal-link" title="orionis.inertia.http.devtools._correlation">_correlation</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_kind" class="internal-link" title="orionis.inertia.http.devtools._kind">_kind</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_local" class="internal-link" title="orionis.inertia.http.devtools._local">_local</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_session" class="internal-link" title="orionis.inertia.http.devtools._session">_session</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#entries" class="internal-link" title="orionis.inertia.http.devtools.entries">entries</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#entry" class="internal-link" title="orionis.inertia.http.devtools.entry">entry</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_CAPACITY" class="internal-link" title="orionis.inertia.http.devtools._CAPACITY">_CAPACITY</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_ID" class="internal-link" title="orionis.inertia.http.devtools._ID">_ID</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#_TTL" class="internal-link" title="orionis.inertia.http.devtools._TTL">_TTL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.devtools.html#BASE" class="internal-link" title="orionis.inertia.http.devtools.BASE">BASE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15305">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15305">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.dispatcher.html" class="internal-link" title="orionis.inertia.http.dispatcher">dispatcher</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.dispatcher.PageRuntime.html" class="internal-link" title="orionis.inertia.http.dispatcher.PageRuntime"><wbr></wbr>Page<wbr></wbr>Runtime</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.dispatcher.html#_ERROR_STATUS" class="internal-link" title="orionis.inertia.http.dispatcher._ERROR_STATUS">_ERROR<wbr></wbr>_STATUS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15306">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15306">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.errors.html" class="internal-link" title="orionis.inertia.http.errors">errors</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.errors.html#error_page" class="internal-link" title="orionis.inertia.http.errors.error_page">error<wbr></wbr>_page</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15307">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15307">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.forms.html" class="internal-link" title="orionis.inertia.http.forms">forms</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#_errors" class="internal-link" title="orionis.inertia.http.forms._errors">_errors</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#form_schema" class="internal-link" title="orionis.inertia.http.forms.form_schema">form<wbr></wbr>_schema</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#invalid" class="internal-link" title="orionis.inertia.http.forms.invalid">invalid</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#probe" class="internal-link" title="orionis.inertia.http.forms.probe">probe</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#_MAX_FIELDS" class="internal-link" title="orionis.inertia.http.forms._MAX_FIELDS">_MAX<wbr></wbr>_FIELDS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.forms.html#_MAX_SELECTOR" class="internal-link" title="orionis.inertia.http.forms._MAX_SELECTOR">_MAX<wbr></wbr>_SELECTOR</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15308">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.navigation.html" class="internal-link" title="orionis.inertia.http.navigation">navigation</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_control" class="internal-link" title="orionis.inertia.http.navigation._control">_control</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_internal" class="internal-link" title="orionis.inertia.http.navigation._internal">_internal</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_redirect_target" class="internal-link" title="orionis.inertia.http.navigation._redirect_target">_redirect<wbr></wbr>_target</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#back" class="internal-link" title="orionis.inertia.http.navigation.back">back</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#inherit" class="internal-link" title="orionis.inertia.http.navigation.inherit">inherit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#location" class="internal-link" title="orionis.inertia.http.navigation.location">location</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#normalize" class="internal-link" title="orionis.inertia.http.navigation.normalize">normalize</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#page_target" class="internal-link" title="orionis.inertia.http.navigation.page_target">page<wbr></wbr>_target</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#version_change" class="internal-link" title="orionis.inertia.http.navigation.version_change">version<wbr></wbr>_change</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_PRESERVED" class="internal-link" title="orionis.inertia.http.navigation._PRESERVED">_PRESERVED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_REDIRECTS" class="internal-link" title="orionis.inertia.http.navigation._REDIRECTS">_REDIRECTS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_UNSAFE" class="internal-link" title="orionis.inertia.http.navigation._UNSAFE">_UNSAFE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15309">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15309">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.protocol.html" class="internal-link" title="orionis.inertia.http.protocol">protocol</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.VisitError.html" class="internal-link" title="orionis.inertia.http.protocol.VisitError"><wbr></wbr>Visit<wbr></wbr>Error</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#clean_url" class="internal-link" title="orionis.inertia.http.protocol.clean_url">clean<wbr></wbr>_url</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#finish" class="internal-link" title="orionis.inertia.http.protocol.finish">finish</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#local_target" class="internal-link" title="orionis.inertia.http.protocol.local_target">local<wbr></wbr>_target</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#transfer_url" class="internal-link" title="orionis.inertia.http.protocol.transfer_url">transfer<wbr></wbr>_url</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#validate_bag" class="internal-link" title="orionis.inertia.http.protocol.validate_bag">validate<wbr></wbr>_bag</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#validate_visit" class="internal-link" title="orionis.inertia.http.protocol.validate_visit">validate<wbr></wbr>_visit</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_BAG" class="internal-link" title="orionis.inertia.http.protocol._BAG">_BAG</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_CONTROL" class="internal-link" title="orionis.inertia.http.protocol._CONTROL">_CONTROL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_MAX_DECODES" class="internal-link" title="orionis.inertia.http.protocol._MAX_DECODES">_MAX<wbr></wbr>_DECODES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_MAX_HEADER" class="internal-link" title="orionis.inertia.http.protocol._MAX_HEADER">_MAX<wbr></wbr>_HEADER</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_NONCE" class="internal-link" title="orionis.inertia.http.protocol._NONCE">_NONCE</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_RESERVED" class="internal-link" title="orionis.inertia.http.protocol._RESERVED">_RESERVED</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.protocol.html#_VISIT" class="internal-link" title="orionis.inertia.http.protocol._VISIT">_VISIT</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15310">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15310">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.http.visit.html" class="internal-link" title="orionis.inertia.http.visit">visit</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit"><wbr></wbr>Visit</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.http.visit.html#_MAX_HOPS" class="internal-link" title="orionis.inertia.http.visit._MAX_HOPS">_MAX<wbr></wbr>_HOPS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.inertia.html" class="internal-link" title="orionis.inertia">inertia</a></code><wbr></wbr>.<code><a href="orionis.inertia.http.html" class="internal-link" title="orionis.inertia.http">http</a></code><wbr></wbr>.<code><a href="orionis.inertia.http.navigation.html" class="internal-link" title="orionis.inertia.http.navigation">navigation</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Validate browser destinations and encode document or fragment transitions.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1439">
+
+
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_control" class="internal-link" title="orionis.inertia.http.navigation._control">_control</a></code></td>
+    <td>Construct a bodyless control response with no Inertia visit marker.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_internal" class="internal-link" title="orionis.inertia.http.navigation._internal">_internal</a></code></td>
+    <td>Reduce a trusted absolute URL to its application-local path.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_redirect_target" class="internal-link" title="orionis.inertia.http.navigation._redirect_target">_redirect<wbr></wbr>_target</a></code></td>
+    <td>Validate a single local redirect and preserve the application mount path.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#back" class="internal-link" title="orionis.inertia.http.navigation.back">back</a></code></td>
+    <td>Prefer a valid same-application GET reference to the explicit fallback.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#inherit" class="internal-link" title="orionis.inertia.http.navigation.inherit">inherit</a></code></td>
+    <td>Keep cookies, challenges and background work while replacing the body.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#location" class="internal-link" title="orionis.inertia.http.navigation.location">location</a></code></td>
+    <td>Request a full navigation or a fragment-only follow-up.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#normalize" class="internal-link" title="orionis.inertia.http.navigation.normalize">normalize</a></code></td>
+    <td>Normalize safe action returns and convert redirects at the web boundary.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#page_target" class="internal-link" title="orionis.inertia.http.navigation.page_target">page<wbr></wbr>_target</a></code></td>
+    <td>Check whether a safe return target has a registered GET page.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#version_change" class="internal-link" title="orionis.inertia.http.navigation.version_change">version<wbr></wbr>_change</a></code></td>
+    <td>Check asset version after permission checks, before resolving props.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_PRESERVED" class="internal-link" title="orionis.inertia.http.navigation._PRESERVED">_PRESERVED</a></code></td>
+    <td>Redirect statuses that retain the original HTTP method and body.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_REDIRECTS" class="internal-link" title="orionis.inertia.http.navigation._REDIRECTS">_REDIRECTS</a></code></td>
+    <td>Redirect statuses recognized at the page boundary.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_UNSAFE" class="internal-link" title="orionis.inertia.http.navigation._UNSAFE">_UNSAFE</a></code></td>
+    <td>Methods requiring a follow-up GET after a 302 response.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation._control">
+
+  </a>
+  <a name="_control">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_control</span><span class="function-signature">(<span class="rst-sig-param">target: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">header: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L104">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_control" title="orionis.inertia.http.navigation._control">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Construct a bodyless control response with no Inertia visit marker.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">target:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Validated destination for the client.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">header:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Inertia response header that carries the destination.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">An empty HTTP 409 carrying the requested navigation header.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation._internal">
+
+  </a>
+  <a name="_internal">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_internal</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">target: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L52">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_internal" title="orionis.inertia.http.navigation._internal">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Reduce a trusted absolute URL to its application-local path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">target:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local path or absolute URL supplied by the application.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Validated application path, including any query or fragment.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation._redirect_target">
+
+  </a>
+  <a name="_redirect_target">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_redirect_target</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">response: <code>Response</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L231">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_redirect_target" title="orionis.inertia.http.navigation._redirect_target">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Validate a single local redirect and preserve the application mount path.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">HTTP response produced for the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">The application-relative destination used for page resolution.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.back">
+
+  </a>
+  <a name="back">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">back</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">fallback: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L77">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#back" title="orionis.inertia.http.navigation.back">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Prefer a valid same-application GET reference to the explicit fallback.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fallback:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local path to use when no valid referrer is available.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">A local GET page from the referrer or the validated fallback path.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.inherit">
+
+  </a>
+  <a name="inherit">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">inherit</span><span class="function-signature">(<span class="rst-sig-param">response: <code>Response</code>, </span><span class="rst-sig-param">original: <code>Response</code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">cookies: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L193">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#inherit" title="orionis.inertia.http.navigation.inherit">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Keep cookies, challenges and background work while replacing the body.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Replacement response that receives the preserved metadata.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">original:</span><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Response whose headers and background work should survive.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">cookies:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Whether to copy cookies from the original response.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">Replacement response retaining permitted headers and background work.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.location">
+
+  </a>
+  <a name="location">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">location</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">fragment: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L123">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#location" title="orionis.inertia.http.navigation.location">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Request a full navigation or a fragment-only follow-up.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Local target or explicitly allowed HTTPS URL.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">fragment:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Whether to request a same-site fragment redirect.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">An Inertia control response or an HTTP 303 for document navigation.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.normalize">
+
+  </a>
+  <a name="normalize">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">normalize</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">response: <code>Response</code></span>) -&gt; <code>Response</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L258">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#normalize" title="orionis.inertia.http.navigation.normalize">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Normalize safe action returns and convert redirects at the web boundary.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">response:</span><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">HTTP response produced for the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a></code></td><td class="fieldArgDesc">The action result with any required navigation adjustments.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.page_target">
+
+  </a>
+  <a name="page_target">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">page_target</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L26">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#page_target" title="orionis.inertia.http.navigation.page_target">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check whether a safe return target has a registered GET page.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Application-relative path of the destination.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the local path resolves to a compiled GET page.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.http.navigation.version_change">
+
+  </a>
+  <a name="version_change">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">version_change</span><span class="function-signature">(<span class="rst-sig-param">visit: <code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></span>) -&gt; <code>Response | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L164">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#version_change" title="orionis.inertia.http.navigation.version_change">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check asset version after permission checks, before resolving props.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">visit:</span><code><a href="orionis.inertia.http.visit.Visit.html" class="internal-link" title="orionis.inertia.http.visit.Visit">Visit</a></code></td><td class="fieldArgDesc">Current page visit and its request state.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.http.Response.html" class="internal-link" title="orionis.http.Response">Response</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">A full reload instruction for an outdated GET, otherwise None.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.inertia.http.navigation._PRESERVED">
+
+  </a>
+  <a name="_PRESERVED">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_PRESERVED</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L20">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_PRESERVED" title="orionis.inertia.http.navigation._PRESERVED">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Redirect statuses that retain the original HTTP method and body.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr>307, <wbr></wbr>308)</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.inertia.http.navigation._REDIRECTS">
+
+  </a>
+  <a name="_REDIRECTS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_REDIRECTS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L18">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_REDIRECTS" title="orionis.inertia.http.navigation._REDIRECTS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Redirect statuses recognized at the page boundary.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr>301, <wbr></wbr>302, <wbr></wbr>303, <wbr></wbr>307, <wbr></wbr>308)</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.inertia.http.navigation._UNSAFE">
+
+  </a>
+  <a name="_UNSAFE">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_UNSAFE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/http/navigation.py#L22">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_UNSAFE" title="orionis.inertia.http.navigation._UNSAFE">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Methods requiring a follow-up GET after a 302 response.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">PUT</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">PATCH</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">DELETE</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">QUERY</span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

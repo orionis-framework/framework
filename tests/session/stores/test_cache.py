@@ -250,6 +250,7 @@ class TestCacheSessionStore(TestCase):
         None
             Exercise the same corrupt-record path as a naive timestamp.
         """
+
         class FloatingZone(tzinfo):
             """Represent local clock readings with no defined UTC offset."""
 

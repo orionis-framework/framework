@@ -163,7 +163,12 @@ class App(BaseEntity):
 
         # Validate scalar options before normalizing enum-backed values.
         for name in (
-            "name", "version", "timezone", "locale", "fallback_locale", "language_path",
+            "name",
+            "version",
+            "timezone",
+            "locale",
+            "fallback_locale",
+            "language_path",
         ):
             validate_string(getattr(self, name), name)
         validate_boolean(self.debug, "debug")

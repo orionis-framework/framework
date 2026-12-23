@@ -188,7 +188,8 @@ class TestRequestPipeline(TestCase):
             self.assertEqual(result.json(), [])
             await self.manager.send("query", url, data={"role": "editor"})
             await self.crm.query(
-                "/people?page=2", content=b"",
+                "/people?page=2",
+                content=b"",
                 headers={"Content-Type": "application/x-search"},
             )
             fake.assertSentCount(3)
@@ -198,8 +199,11 @@ class TestRequestPipeline(TestCase):
                 (b"", "application/x-search"),
             ):
                 fake.assertSent(
-                    lambda req, body=body, media=media: req.method == "QUERY"
-                    and req.body == body and dict(req.headers)["Content-Type"] == media,
+                    lambda req, body=body, media=media: (
+                        req.method == "QUERY"
+                        and req.body == body
+                        and dict(req.headers)["Content-Type"] == media
+                    ),
                 )
 
     async def testQueryRejectsMissingRepresentationBeforeTransport(self) -> None:
@@ -213,7 +217,9 @@ class TestRequestPipeline(TestCase):
         """
         async with self.manager.fake({}) as fake:
             for options in (
-                {}, {"params": {"id": "1"}}, {"content": b"words"},
+                {},
+                {"params": {"id": "1"}},
+                {"content": b"words"},
                 {"content": b"words", "headers": {"Content-Type": "*/*"}},
                 {"content": b"words", "headers": {"Content-Type": "invalid"}},
                 {"json": {"id": 1}, "headers": {"Content-Type": "text/plain"}},
@@ -236,9 +242,13 @@ class TestRequestPipeline(TestCase):
             Fail unless the operation raises ``HttpDestinationException``.
         """
         self.assertEqual(
-            origin("HTTPS://café.example:443"), "https://xn--caf-dma.example",
+            origin("HTTPS://café.example:443"),
+            "https://xn--caf-dma.example",
         )
-        for url in ("http\u017f://crm.example", "https://crm.example:\uff14\uff14\uff13"):
+        for url in (
+            "http\u017f://crm.example",
+            "https://crm.example:\uff14\uff14\uff13",
+        ):
             with self.assertRaises(HttpDestinationException):
                 origin(url)
         async with self.manager.fake({}) as fake:
@@ -356,7 +366,8 @@ class TestRequestPipeline(TestCase):
                     self.crm.withToken("private").baseUrl("https://other.example")
                 fake.assertSentCount(0)
         self.assertEqual(
-            origin("https://BÜCHER.example:443"), "https://xn--bcher-kva.example",
+            origin("https://BÜCHER.example:443"),
+            "https://xn--bcher-kva.example",
         )
 
     async def testInvalidOptionsAreRejectedBeforeTheAttempt(self) -> None:
@@ -475,7 +486,8 @@ class TestRequestPipeline(TestCase):
                         return (await self.crm.get("/people")).json()
 
                 self.assertEqual(
-                    await asyncio.gather(independent(2), independent(3)), [2, 3],
+                    await asyncio.gather(independent(2), independent(3)),
+                    [2, 3],
                 )
                 deferred = asyncio.create_task(late())
                 self.assertEqual((await self.crm.get("/people")).json(), 1)

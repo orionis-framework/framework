@@ -13,7 +13,8 @@ from orionis.support.facades import DateTime
 
 
 def _with_timezone(
-    method: Callable[..., Any], provider_method: Any,
+    method: Callable[..., Any],
+    provider_method: Any,
 ) -> Callable[..., Any]:
     """
     Supply the application timezone to native temporal providers when omitted.

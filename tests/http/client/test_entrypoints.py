@@ -46,8 +46,13 @@ class ContactsController(BaseController):
             Response returned to the incoming ASGI request.
         """
         result = await (
-            Http.client("crm").acceptJson().withToken("fixture-token")
-            .timeout(5).connectTimeout(2).deadline(8).get("/contacts")
+            Http.client("crm")
+            .acceptJson()
+            .withToken("fixture-token")
+            .timeout(5)
+            .connectTimeout(2)
+            .deadline(8)
+            .get("/contacts")
         )
         return JSONResponse(result.throw().json("data", default=[]))
 
@@ -109,7 +114,8 @@ def _application(base: Path) -> Application:
     )
     app = Application(base_path=base)
     app.withConfigHttpClient(
-        allowed_origins=[_ORIGIN], clients={"crm": {"base_url": _ORIGIN}},
+        allowed_origins=[_ORIGIN],
+        clients={"crm": {"base_url": _ORIGIN}},
     )
     app.withRouting(api="outbound_routes/api.py", console="outbound_routes/console.py")
     return app.create()
@@ -167,14 +173,20 @@ async def _probe(mode: str, root: Path) -> None:
                     cases.assertEqual(result.status_code, 200, result.text)
                     cases.assertEqual(result.json(), [_CONTACT])
                     fake.assertSent(
-                        lambda req: req.method == "GET" and req.url == url
-                        and ("Authorization", "Bearer fixture-token") in req.headers,
+                        lambda req: (
+                            req.method == "GET"
+                            and req.url == url
+                            and ("Authorization", "Bearer fixture-token") in req.headers
+                        ),
                     )
                 else:
                     cases.assertEqual(await app.handleCommand(["crm:create"]), 0)
                     fake.assertSent(
-                        lambda req: req.method == "POST" and req.url == url
-                        and json.loads(req.body) == _CONTACT,
+                        lambda req: (
+                            req.method == "POST"
+                            and req.url == url
+                            and json.loads(req.body) == _CONTACT
+                        ),
                     )
                 fake.assertSentCount(1)
             cases.assertEqual(attempts, [])
@@ -197,7 +209,8 @@ async def _request(app: Application) -> httpx.Response:
         Wire response supplied by the test transport.
     """
     async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app), base_url="http://local.test",
+        transport=httpx.ASGITransport(app),
+        base_url="http://local.test",
     ) as incoming:
         return await incoming.get("/contacts")
 
@@ -229,7 +242,9 @@ async def _asgi(app: Application) -> httpx.Response:
             await events.put({"type": "lifespan.shutdown"})
             stopped = await acknowledgements.get()
             TestCase().assertEqual(
-                stopped["type"], "lifespan.shutdown.complete", stopped,
+                stopped["type"],
+                "lifespan.shutdown.complete",
+                stopped,
             )
     return result
 
@@ -257,10 +272,16 @@ class TestOutboundEntrypoints(TestCase):
         with TemporaryDirectory() as directory:
             completed = subprocess.run(
                 [
-                    sys.executable, "-B", "-m",
-                    "tests.http.client.test_entrypoints", mode,
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "tests.http.client.test_entrypoints",
+                    mode,
                 ],
-                cwd=directory, capture_output=True, timeout=45, check=False,
+                cwd=directory,
+                capture_output=True,
+                timeout=45,
+                check=False,
                 encoding="utf-8",
                 env={**checkout_environment(), "PYTHONIOENCODING": "utf-8"},
             )

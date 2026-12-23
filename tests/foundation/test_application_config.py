@@ -460,7 +460,9 @@ class TestApplicationConfiguration(TestCase):
             first = make_application()
             first.compile(path=directory)
             first.withConfigApp(
-                version="2.3.1", debug=False, settings={"values": [1, 2]},
+                version="2.3.1",
+                debug=False,
+                settings={"values": [1, 2]},
             )
             complete_bootstrap(first)
             first._Application__persistCompiledState()
@@ -632,7 +634,8 @@ class TestApplicationConfiguration(TestCase):
                 self.assertEqual(app.config("vite.hot_file"), "runtime/vite.hot")
                 self.assertEqual(app.config("vite.manifest_filename"), "assets.json")
                 self.assertEqual(
-                    app.config("vite.dev_origin"), "https://vite.example.test",
+                    app.config("vite.dev_origin"),
+                    "https://vite.example.test",
                 )
             discover.assert_called_once()
 

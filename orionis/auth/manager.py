@@ -110,7 +110,8 @@ class AuthManager(IAuthManager):
         }
         """Register the configured guard classes by name."""
         self.__default_guard = cast(
-            "str", app.config("auth.default") or session_guard.name,
+            "str",
+            app.config("auth.default") or session_guard.name,
         )
         """Name the guard selected when the caller supplies no override."""
 

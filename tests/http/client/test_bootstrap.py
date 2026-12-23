@@ -82,7 +82,8 @@ class TestOutboundBootstrap(TestCase):
         """
         directory = self.enterContext(TemporaryDirectory())
         environment = {
-            key: value for key, value in os.environ.items()
+            key: value
+            for key, value in os.environ.items()
             if not key.startswith("HTTP_CLIENT_") and key != "PYTHON_DOTENV_DISABLED"
         }
         self.enterContext(replace_attribute(os, "environ", environment))
@@ -102,12 +103,20 @@ class TestOutboundBootstrap(TestCase):
         """
         self._loadPolicyEnvironment("")
         expected = {
-            "allowed_origins": (), "clients": {},
-            "connect_timeout": 5.0, "read_timeout": 5.0, "write_timeout": 5.0,
-            "pool_timeout": 2.0, "deadline": 15.0, "keepalive_expiry": 5.0,
-            "max_request_bytes": 1_048_576, "max_response_bytes": 4_194_304,
-            "max_connections": 32, "max_keepalive_connections": 16,
-            "max_in_flight": 32, "max_pending": 64,
+            "allowed_origins": (),
+            "clients": {},
+            "connect_timeout": 5.0,
+            "read_timeout": 5.0,
+            "write_timeout": 5.0,
+            "pool_timeout": 2.0,
+            "deadline": 15.0,
+            "keepalive_expiry": 5.0,
+            "max_request_bytes": 1_048_576,
+            "max_response_bytes": 4_194_304,
+            "max_connections": 32,
+            "max_keepalive_connections": 16,
+            "max_in_flight": 32,
+            "max_pending": 64,
         }
         for policy in (HttpClientConfig, BootstrapHttpClient):
             with self.subTest(policy=policy.__name__):
@@ -124,20 +133,29 @@ class TestOutboundBootstrap(TestCase):
         """
         clients = {"crm": {"base_url": _ORIGIN, "read_timeout": 0.75}}
         limits = {
-            "connect_timeout": 1.5, "read_timeout": 2.5, "write_timeout": 3.5,
-            "pool_timeout": 0.25, "deadline": 8.5, "keepalive_expiry": 6.5,
-            "max_request_bytes": 1024, "max_response_bytes": 2048,
-            "max_connections": 7, "max_keepalive_connections": 0,
-            "max_in_flight": 3, "max_pending": 0,
+            "connect_timeout": 1.5,
+            "read_timeout": 2.5,
+            "write_timeout": 3.5,
+            "pool_timeout": 0.25,
+            "deadline": 8.5,
+            "keepalive_expiry": 6.5,
+            "max_request_bytes": 1024,
+            "max_response_bytes": 2048,
+            "max_connections": 7,
+            "max_keepalive_connections": 0,
+            "max_in_flight": 3,
+            "max_pending": 0,
         }
         values = {
             "allowed_origins": f'"list:{[_ORIGIN]!r}"',
             "clients": f'"dict:{clients!r}"',
             **limits,
         }
-        self._loadPolicyEnvironment("\n".join(
-            f"HTTP_CLIENT_{name.upper()}={value}" for name, value in values.items()
-        ))
+        self._loadPolicyEnvironment(
+            "\n".join(
+                f"HTTP_CLIENT_{name.upper()}={value}" for name, value in values.items()
+            ),
+        )
         expected = {"allowed_origins": (_ORIGIN,), "clients": clients, **limits}
         self.assertEqual(get_core_config_mapping()["http_client"], expected)
         for policy in (HttpClientConfig, BootstrapHttpClient):
@@ -188,7 +206,8 @@ class LocalHttp(HttpClientConfig):
                     )
                     app.create()
                     self.assertEqual(
-                        app.config("http_client.allowed_origins"), [_ORIGIN],
+                        app.config("http_client.allowed_origins"),
+                        [_ORIGIN],
                     )
                     expected = {"crm": {"base_url": _ORIGIN, "deadline": 4}}
                     self.assertEqual(app.config("http_client.clients"), expected)
@@ -213,7 +232,8 @@ class LocalHttp(HttpClientConfig):
         self.assertEqual(BootstrapHttpClient().toDict(), HttpClientConfig().toDict())
         self.assertEqual(Configuration().http_client, HttpClientConfig())
         self.assertEqual(
-            get_core_config_mapping()["http_client"], asdict(HttpClientConfig()),
+            get_core_config_mapping()["http_client"],
+            asdict(HttpClientConfig()),
         )
         mutable = {
             "crm": {
@@ -222,7 +242,9 @@ class LocalHttp(HttpClientConfig):
             },
         }
         config = HttpClientConfig(
-            allowed_origins=[_ORIGIN], clients=mutable, max_pending=0,
+            allowed_origins=[_ORIGIN],
+            clients=mutable,
+            max_pending=0,
         )
         mutable["crm"]["headers"]["Accept"] = "changed"
         self.assertEqual(config.allowed_origins, (_ORIGIN,))
@@ -242,13 +264,19 @@ class LocalHttp(HttpClientConfig):
         self.assertTrue(is_dataclass(HttpClientProfile))
         self.assertRaises(TypeError, HttpClientProfile)
         limits = {
-            "connect_timeout": 1.25, "read_timeout": 1.5, "write_timeout": 2.5,
-            "pool_timeout": 0.5, "deadline": 4.0,
-            "max_request_bytes": 256, "max_response_bytes": 512,
+            "connect_timeout": 1.25,
+            "read_timeout": 1.5,
+            "write_timeout": 2.5,
+            "pool_timeout": 0.5,
+            "deadline": 4.0,
+            "max_request_bytes": 256,
+            "max_response_bytes": 512,
         }
         expected = {
             "typed": {
-                "base_url": _ORIGIN, "headers": {"Accept": "text/plain"}, **limits,
+                "base_url": _ORIGIN,
+                "headers": {"Accept": "text/plain"},
+                **limits,
             },
             "inherited": {"base_url": _ORIGIN},
             "legacy": {"base_url": _ORIGIN, "deadline": 3},
@@ -292,7 +320,8 @@ class LocalHttp(HttpClientConfig):
                 with self.assertRaises(HttpConfigurationException) as error:
                     profile = HttpClientProfile(**{"base_url": _ORIGIN, **values})
                     HttpClientConfig(
-                        allowed_origins=[_ORIGIN], clients={"crm": profile},
+                        allowed_origins=[_ORIGIN],
+                        clients={"crm": profile},
                     )
                 self.assertNotIn("SECRET_EXAMPLE", str(error.exception))
 
@@ -309,15 +338,23 @@ class LocalHttp(HttpClientConfig):
                 service = "http://192.0.2.10/swm-api-net2"
                 config = policy(
                     allowed_origins=[
-                        service, "192.0.2.10:80", "http://192.0.2.10:443",
-                        "[::1]:8080", "HTTP://API.example:80",
+                        service,
+                        "192.0.2.10:80",
+                        "http://192.0.2.10:443",
+                        "[::1]:8080",
+                        "HTTP://API.example:80",
                     ],
                     clients={"service": HttpClientProfile(base_url=service)},
                 )
-                self.assertEqual(config.allowed_origins, (
-                    "http://192.0.2.10", "http://192.0.2.10:443", "http://[::1]:8080",
-                    "http://api.example",
-                ))
+                self.assertEqual(
+                    config.allowed_origins,
+                    (
+                        "http://192.0.2.10",
+                        "http://192.0.2.10:443",
+                        "http://[::1]:8080",
+                        "http://api.example",
+                    ),
+                )
                 self.assertEqual(config.clients["service"]["base_url"], service)
                 self.assertEqual(policy(**config.toDict()), config)
 
@@ -410,10 +447,13 @@ class LocalHttp(HttpClientConfig):
         with ScopedContext.setCurrentScope(None), TemporaryDirectory() as directory:
             app = isolated_app(Path(directory))
             profile = HttpClientProfile(
-                base_url=_ORIGIN, headers={"X-Client": "crm"}, connect_timeout=1.5,
+                base_url=_ORIGIN,
+                headers={"X-Client": "crm"},
+                connect_timeout=1.5,
             )
             app.withConfigHttpClient(
-                allowed_origins=[_ORIGIN], clients={"crm": profile},
+                allowed_origins=[_ORIGIN],
+                clients={"crm": profile},
             )
             # Isolated application objects need their own facade resolution target.
             with (
@@ -421,12 +461,15 @@ class LocalHttp(HttpClientConfig):
                 replace_attribute(Http, "_pinned_instance", None),
                 replace_attribute(manager_module, "load_stack", observe_load),
                 replace_attribute(
-                    manager_module, "create_transport", unexpected_transport,
+                    manager_module,
+                    "create_transport",
+                    unexpected_transport,
                 ),
             ):
                 app.create()
                 self.assertIn(
-                    _PROVIDER, app._Application__bootstrap["providers"]["eager"],
+                    _PROVIDER,
+                    app._Application__bootstrap["providers"]["eager"],
                 )
                 manager = await app.make(IHttpManager)
                 self.assertIsInstance(manager, HttpManager)
@@ -450,8 +493,10 @@ class LocalHttp(HttpClientConfig):
                     ) as fake:
                         self.assertTrue((await first.get("/ok")).json("ok"))
                         fake.assertSent(
-                            lambda request: ("X-Client", "crm") in request.headers
-                            and request.timeouts[0] == profile.connect_timeout,
+                            lambda request: (
+                                ("X-Client", "crm") in request.headers
+                                and request.timeouts[0] == profile.connect_timeout
+                            ),
                         )
                         result = await Http.query(_ORIGIN + "/ok", json={"id": 42})
                         self.assertTrue(result.json("found"))
@@ -491,10 +536,12 @@ class LocalHttp(HttpClientConfig):
                 updated.withConfigHttpClient(allowed_origins=[_ORIGIN])
                 updated.create()
                 self.assertEqual(
-                    updated.config("http_client.allowed_origins"), [_ORIGIN],
+                    updated.config("http_client.allowed_origins"),
+                    [_ORIGIN],
                 )
                 self.assertIn(
-                    _PROVIDER, updated._Application__bootstrap["providers"]["eager"],
+                    _PROVIDER,
+                    updated._Application__bootstrap["providers"]["eager"],
                 )
                 warm = isolated_app(base)
                 warm.compile(path=cache_path)
@@ -521,7 +568,8 @@ class LocalHttp(HttpClientConfig):
         )
         self.assertIsNotNone(ast.get_docstring(declaration))
         methods = [
-            member for member in declaration.body
+            member
+            for member in declaration.body
             if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
         ]
         self.assertTrue(methods)
@@ -546,5 +594,6 @@ class LocalHttp(HttpClientConfig):
                     declared.append(method.args.kwarg.arg)
                 params = list(inspect.signature(target).parameters)
                 self.assertEqual(
-                    declared, [param for param in params if param != "self"],
+                    declared,
+                    [param for param in params if param != "self"],
                 )

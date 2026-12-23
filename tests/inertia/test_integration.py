@@ -11,9 +11,11 @@ import unittest
 from pathlib import Path
 
 _PAGES = """
+import asyncio
+from orionis.support.facades import Inertia as InertiaFacade
 from orionis.support.facades import Route
 from orionis.http import Request, Response
-from orionis.inertia import Inertia, defer
+from orionis.inertia import IInertia, Inertia, defer
 from orionis.auth.middleware.authenticate import AuthenticateSessionMiddleware
 from orionis.auth.contracts.manager import IAuthManager
 from orionis.auth.identity.provider import ModelIdentityProvider
@@ -22,17 +24,22 @@ from orionis.schemas import Schema
 class Input(Schema):
     name: str
 
-async def index(request: Request, inertia: Inertia) -> Response:
+async def index(request: Request, inertia: IInertia) -> Response:
+    assert inertia is InertiaFacade.scopedInstance()
     return await inertia.render("Reports", {
         "q": request.queryParams.get("q"), "late": defer(lambda: 42),
         "safe":"</ScRiPt>", "url":request.url,
     })
 
 async def submit(payload: Input, inertia: Inertia) -> Response:
-    return inertia.flash("notice",payload.name).redirect("/reports")
+    renderer = InertiaFacade.flash("notice", payload.name)
+    assert renderer is inertia
+    return inertia.redirect("/reports")
 
-async def show(item: int, inertia: Inertia) -> Response:
-    return await inertia.render("Item", {"id":item})
+async def show(item: int) -> Response:
+    InertiaFacade.share({"id": item})
+    await asyncio.sleep(0)
+    return await InertiaFacade.render("Item")
 
 async def denied() -> Response:
     return Response("private-denial-details", status_code=403)

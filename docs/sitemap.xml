@@ -4147,97 +4147,154 @@
     <loc>https://api.orionis-framework.com/orionis.http.websocket_middleware.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.assets.Assets.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.Inertia.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.assets.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.assets.Assets.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.config.PageConfig.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.assets.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.config.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.build.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.development.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.devtools.DevTools.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.paths.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.devtools.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.reload.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.document.RenderedPage.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.client.static.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.document.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.contracts.IInertia.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.errors.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.contracts.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.forms.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.frontend.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.contracts.inertia.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.listeners.Live.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.devtools.DevTools.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.listeners.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.devtools.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.navigation.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.dispatcher.PageRuntime.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.pagination.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.dispatcher.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.props.InvalidSelector.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.errors.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.props.Prop.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.forms.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.props._Selection.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.props.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.navigation.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.protocol.VisitError.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.protocol.VisitError.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.protocol.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.protocol.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.reload.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.visit.Visit.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.render.Inertia.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.http.visit.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.render.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.inertia.module.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.root.Mounts.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.declarations.Prop.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.root.RootView.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.declarations.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.root._Slots.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.root.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.listeners.Live.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.runtime.PageRuntime.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.listeners.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.pagination.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.resolver.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.selection.InvalidSelector.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.selection.Selection.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.properties.selection.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.document.RenderedPage.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.document.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.response.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.root.Mounts.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.root.RootView.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.root._Slots.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.root.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.serialization._Tree.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.serialization.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.ssr.RenderError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.ssr.Renderer.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.ssr._SSRResponse.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.rendering.ssr.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.runtime._BrowserPage.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.runtime._PageAuth.html</loc>
@@ -4247,33 +4304,6 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.runtime.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.serialization._Tree.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.serialization.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.ssr.RenderError.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.ssr.Renderer.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.ssr._SSRResponse.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.ssr.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.state.Visit.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.state.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.static.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.testing._Document.html</loc>
@@ -6964,6 +6994,9 @@
     <loc>https://api.orionis-framework.com/orionis.support.facades.Http.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.support.facades.Inertia.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.support.facades.Lang.html</loc>
   </url>
   <url>
@@ -7037,6 +7070,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.support.facades.http.module.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.support.facades.inertia.module.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.support.facades.lang.module.html</loc>
@@ -7531,40 +7567,64 @@
     <loc>https://api.orionis-framework.com/orionis.vite.VitePaths.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.files.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.vite.assets.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.manifest.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.paths.ApplicationVitePaths.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.paths.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.snapshot.Snapshot.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.snapshot.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.contracts.IVite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.contracts.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.contracts.vite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.frontend.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.hot.HotServerError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.hot._Project.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.hot.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.vite.development.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.files.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.marker.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.frontend.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.reload.HotReloadFilter.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.hot.HotServerError.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.reload.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.hot._Project.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.hot.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.toolchain.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.vite.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.manifest.Snapshot.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.manifest.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.paths.ApplicationVitePaths.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.paths.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.vite.provider.ViteServiceProvider.html</loc>
@@ -7573,19 +7633,13 @@
     <loc>https://api.orionis-framework.com/orionis.vite.provider.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.reload.HotReloadFilter.html</loc>
-  </url>
-  <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.reload.html</loc>
-  </url>
-  <url>
     <loc>https://api.orionis-framework.com/orionis.vite.template.TemplateVite.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.vite.template.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.vite.toolchain.html</loc>
+    <loc>https://api.orionis-framework.com/orionis.vite.vite.module.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/undoccedSummary.html</loc>

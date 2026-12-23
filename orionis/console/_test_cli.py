@@ -28,7 +28,7 @@ def _is_framework_checkout(root: Path) -> bool:
     try:
         with (root / "pyproject.toml").open("rb") as stream:
             project = tomllib.load(stream).get("project")
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
         return False
     return isinstance(project, dict) and project.get("name") == "orionis"
 

@@ -81,7 +81,7 @@ if TYPE_CHECKING:
     from orionis.http.routes.contracts.loader import IRouteLoader
     from orionis.http.routes.entities.compiled_route import CompiledRoute
     from orionis.http.routes.entities.resolved_route import ResolvedRoute
-    from orionis.inertia.runtime import PageRuntime
+    from orionis.inertia.http.dispatcher import PageRuntime
     from orionis.realtime.runtime import HubRuntime
 
 # Kernel context identifier reused across all request scopes.
@@ -375,7 +375,8 @@ class KernelHTTP(IKernelHTTP):
             raise ValueError(error_msg)
         self.__jwt_middleware: tuple = (
             (await self.__app.build(ResolveJwtIdentityMiddleware),)
-            if jwt_required else ()
+            if jwt_required
+            else ()
         )
         """Hold the identity middleware for routes that select JWT."""
 
@@ -402,7 +403,8 @@ class KernelHTTP(IKernelHTTP):
         if route.protocol is not RouteProtocol.HTTP:
             return False
         jwt_route = (
-            not route.public and route.kind == "api"
+            not route.public
+            and route.kind == "api"
             and (route.auth_guard or self.__api_guard) == "jwt"
         )
         # Public routes start without a context. Unpinned resolvers then
@@ -461,9 +463,15 @@ class KernelHTTP(IKernelHTTP):
         """Resolve web identities only after session restoration and CSRF checks."""
         if compose is not None:
             self.__pages = await compose(
-                self.__app, self.__routes, self.__web_middleware,
-                self.__middleware_cache, self.__fn_dispatch, self.__cls_dispatch,
-                self.__catch, _MiddlewarePipeline, KernelHTTP.__callHandler,
+                self.__app,
+                self.__routes,
+                self.__web_middleware,
+                self.__middleware_cache,
+                self.__fn_dispatch,
+                self.__cls_dispatch,
+                self.__catch,
+                _MiddlewarePipeline,
+                KernelHTTP.__callHandler,
             )
 
         # Build the default response factory for common HTTP error responses.
@@ -1387,7 +1395,7 @@ class KernelHTTP(IKernelHTTP):
             raise PayloadTooLargeException
         return None
 
-    async def __processRequest( # NOSONAR
+    async def __processRequest(  # NOSONAR
         self,
         interface: Interface,
         adapter: TransportAdapter,

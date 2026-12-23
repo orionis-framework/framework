@@ -218,13 +218,18 @@ class TestLiveDocs(TestCase):
         """
         framework = Path(__file__).resolve().parents[3]
         environment = {
-            key: value for key, value in os.environ.items()
+            key: value
+            for key, value in os.environ.items()
             if not key.startswith("OPENAPI_")
         }
         result = subprocess.run(  # noqa: S603 - trusted local test worker
             [sys.executable, "-B", "-c", _WORKER, str(framework), boot],
-            cwd=root, env={**environment, "PYTHONUTF8": "1", **env},
-            capture_output=True, encoding="utf-8", timeout=90, check=False,
+            cwd=root,
+            env={**environment, "PYTHONUTF8": "1", **env},
+            capture_output=True,
+            encoding="utf-8",
+            timeout=90,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse((root / "invoked").exists())
@@ -261,9 +266,14 @@ class TestLiveDocs(TestCase):
                 document = json.loads((root / f"{boot}.json").read_bytes())
                 validator("3.1.0").validate(document)
                 self.assertEqual(document["openapi"], "3.1.0")
-                self.assertEqual(document["info"], {
-                    "title": "Reports", "version": "4.5.0", "summary": "Programmatic",
-                })
+                self.assertEqual(
+                    document["info"],
+                    {
+                        "title": "Reports",
+                        "version": "4.5.0",
+                        "summary": "Programmatic",
+                    },
+                )
 
     def testConfiguredDocsAfterStartupAndCacheRestore(self) -> None:
         """Expose internal endpoints only with explicit development debugging.
@@ -274,7 +284,9 @@ class TestLiveDocs(TestCase):
             Verify the HTML and JSON responses in separate HTTP workers.
         """
         for environment, debug in (
-            ("development", True), ("development", False), ("production", True),
+            ("development", True),
+            ("development", False),
+            ("production", True),
         ):
             internal = environment == "development" and debug
             expected = {"/api/open"}
@@ -289,7 +301,7 @@ class TestLiveDocs(TestCase):
                     "APP_DEBUG": str(debug),
                     "APP_VERSION": "3.4.0-rc.1",
                 }
-                for boot in (("cold", "warm") if internal else ("cold",)):
+                for boot in ("cold", "warm") if internal else ("cold",):
                     self._worker(root, env, boot)
                     document = json.loads((root / f"{boot}.json").read_bytes())
                     validator().validate(document)
@@ -304,7 +316,10 @@ class TestLiveDocs(TestCase):
                     self.assertIn('href="/openapi.json"', html)
                     self.assertIn('href="/_orionis/assets/default.css"', html)
                     for path in (
-                        "/api/hidden", "/api/open", "/api/example", "/api/staff",
+                        "/api/hidden",
+                        "/api/open",
+                        "/api/example",
+                        "/api/staff",
                     ):
                         self.assertNotIn(path, html)
                     if boot == "warm":
@@ -330,27 +345,31 @@ class TestLiveDocs(TestCase):
                 document = json.loads((root / f"{boot}.json").read_bytes())
                 html = (root / f"{boot}.html").read_text(encoding="utf-8")
                 self.assertIn(
-                    "<title>API de Gestión Documental · Swagger UI</title>", html,
+                    "<title>API de Gestión Documental · Swagger UI</title>",
+                    html,
                 )
                 validator("3.1.0").validate(document)
                 self.assertEqual(document["openapi"], "3.1.0")
                 self.assertEqual(set(document["paths"]), {"/api/open"})
-                self.assertEqual(document["info"], {
-                    "title": "API de Gestión Documental",
-                    "version": "1.0.0",
-                    "summary": "Servicios de gestión documental.",
-                    "description": (
-                        "API REST para la administración y consulta\n"
-                        "de documentos electrónicos.\n"
-                    ),
-                    "termsOfService": "https://ejemplo.com/terminos",
-                    "contact": {
-                        "name": "Equipo de Desarrollo",
-                        "url": "https://ejemplo.com/soporte",
-                        "email": "soporte@ejemplo.com",
+                self.assertEqual(
+                    document["info"],
+                    {
+                        "title": "API de Gestión Documental",
+                        "version": "1.0.0",
+                        "summary": "Servicios de gestión documental.",
+                        "description": (
+                            "API REST para la administración y consulta\n"
+                            "de documentos electrónicos.\n"
+                        ),
+                        "termsOfService": "https://ejemplo.com/terminos",
+                        "contact": {
+                            "name": "Equipo de Desarrollo",
+                            "url": "https://ejemplo.com/soporte",
+                            "email": "soporte@ejemplo.com",
+                        },
+                        "license": {"name": "MIT", "identifier": "MIT"},
                     },
-                    "license": {"name": "MIT", "identifier": "MIT"},
-                })
+                )
 
     def testSwaggerBrowser(self) -> None:
         """Verify Swagger UI loads the served contract and submits a local request.
@@ -373,7 +392,10 @@ class TestLiveDocs(TestCase):
             self._worker(root, {"APP_ENV": "production"}, "browser")
             result = subprocess.run(  # noqa: S603 - trusted browser fixture
                 [node, str(script)],
-                cwd=root, capture_output=True, encoding="utf-8",
-                timeout=60, check=False,
+                cwd=root,
+                capture_output=True,
+                encoding="utf-8",
+                timeout=60,
+                check=False,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

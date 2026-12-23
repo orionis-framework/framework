@@ -3,7 +3,8 @@
 """Exercise scroll data for paginators and cursor projections."""
 
 from unittest import IsolatedAsyncioTestCase
-from orionis.inertia.props import defer, resolve_props, scroll
+from orionis.inertia import defer, scroll
+from orionis.inertia.properties.resolver import resolve_props
 from orionis.orm.collections.paginator import Paginator
 from orionis.support.types.collection import Collection
 
@@ -21,10 +22,15 @@ class TestScroll(IsolatedAsyncioTestCase):
         """
         for page, previous, following in ((1, None, 2), (2, 1, 3), (3, 2, None)):
             value = Paginator(
-                Collection([{"id": page}]), total=3, page=page, per_page=1,
+                Collection([{"id": page}]),
+                total=3,
+                page=page,
+                per_page=1,
             )
             props, meta = await resolve_props(
-                "Home", {"people": scroll(value, match_on="id")}, {},
+                "Home",
+                {"people": scroll(value, match_on="id")},
+                {},
             )
             self.assertEqual(props["people"]["data"], [{"id": page}])
             self.assertEqual(meta["mergeProps"], ["people.data"])

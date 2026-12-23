@@ -66,8 +66,7 @@ La forma equivalente por encadenamiento pone los mismos cambios en cola sin adel
 ```python
 async def unauthorized_fluent(ip: str, task: BackgroundTask):
     return await (
-        View
-        .make("errors.401", ip=ip)
+        View.make("errors.401", ip=ip)
         .withStatusCode(401)
         .withHeaders({"Cache-Control": "no-store"})
         .withBackground(task)
@@ -88,8 +87,7 @@ from orionis.support.facades import View
 
 async def invalid_form():
     return await (
-        View
-        .make("auth.login")
+        View.make("auth.login")
         .withInput({"email": "ada@example.com"})
         .withErrors({"email": "Unknown account"})
         .withFlash("status", "Please review the form")

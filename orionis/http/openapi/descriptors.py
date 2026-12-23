@@ -21,7 +21,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 _PRIMITIVES = {
-    "str": str, "int": int, "float": float, "bool": bool, "null": type(None),
+    "str": str,
+    "int": int,
+    "float": float,
+    "bool": bool,
+    "null": type(None),
     "uuid": UUID,
 }
 """Leaf type names that never require an application import."""
@@ -214,9 +218,7 @@ def _decode_type(data: object, *, resolve: bool, depth: int = 0) -> object:
         case {"kind": "union", "items": list(items), **extra} if (
             not extra and len(items) > 1
         ):
-            members = [
-                _decode_type(v, resolve=resolve, depth=depth + 1) for v in items
-            ]
+            members = [_decode_type(v, resolve=resolve, depth=depth + 1) for v in items]
             return Union[*members] if resolve else {"kind": "union", "items": members}
         case _:
             message = "Invalid documentation type descriptor."
@@ -246,7 +248,8 @@ def _transform(value: object, convert: Callable) -> object:
                 result["headers"] = {key: convert(v) for key, v in item.items()}
             elif field.name == "schema":
                 result["schema"] = (
-                    None if item is None and isinstance(value, MediaSpec)
+                    None
+                    if item is None and isinstance(value, MediaSpec)
                     else convert(item)
                 )
             else:

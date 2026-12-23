@@ -179,7 +179,9 @@ async def submit_reports() -> None:
     await Queue.dispatch(GenerateReport("sales"), unique_id="sales")
     await Queue.dispatch(GenerateReport("sales")).unique("sales")
     await Queue.dispatch(
-        GenerateReport("daily"), unique_until_processing=True, unique_id=42,
+        GenerateReport("daily"),
+        unique_until_processing=True,
+        unique_id=42,
     )
     await Queue.dispatch(GenerateReport("daily")).uniqueUntilProcessing(42)
     await Queue.dispatch(RefreshReport("sales"), unique=False)

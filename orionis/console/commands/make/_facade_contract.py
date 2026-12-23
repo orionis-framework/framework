@@ -44,7 +44,7 @@ def _declarations(body: list[ast.stmt]) -> Iterator[ast.stmt]:
 class _Module:
     """Describe the names and classes visible in a Python module."""
 
-    def __init__(self, name: str, path: Path) -> None: # NOSONAR
+    def __init__(self, name: str, path: Path) -> None:  # NOSONAR
         """
         Read the imports and classes defined by a contract module.
 
@@ -483,7 +483,7 @@ def _load_module(name: str, roots: tuple[Path, ...]) -> _Module:
     raise ValueError(message)
 
 
-def _declared_methods( # NOSONAR
+def _declared_methods(  # NOSONAR
     module: _Module,
     definition: ast.ClassDef,
     annotations: _Annotations,
@@ -641,7 +641,7 @@ def _qualified_name(contract: str) -> str:
     return contract
 
 
-def interface_replacements( # NOSONAR
+def interface_replacements(  # NOSONAR
     contract: str | None,
     directory: Path,
 ) -> dict[str, str]:

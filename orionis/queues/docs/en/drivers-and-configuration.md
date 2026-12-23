@@ -63,8 +63,14 @@ needs a recognized `driver`; `default` must name a configured connection.
 def configure_reports(app):
     app.withConfigQueue(
         default="reports",
-        connections={"reports": {"driver": "database", "table": "report_jobs",
-                                 "queue": "high", "retry_after": 90.0}},
+        connections={
+            "reports": {
+                "driver": "database",
+                "table": "report_jobs",
+                "queue": "high",
+                "retry_after": 90.0,
+            }
+        },
         worker={"timeout": 30.0, "tries": 3, "backoff": (1.0, 5.0)},
     )
 ```
@@ -112,7 +118,9 @@ Inspect schemas without database access:
 
 ```python
 from orionis.queues.schema import (
-    build_failed_jobs_table, build_jobs_table, build_unique_jobs_table,
+    build_failed_jobs_table,
+    build_jobs_table,
+    build_unique_jobs_table,
 )
 
 jobs = build_jobs_table("jobs")

@@ -19,7 +19,9 @@ from orionis.console.commands.serve.launch import (
     shell_command,
 )
 from orionis.console.commands.serve.supervisor import (
-    debugger_environment, shutdown_signals, supervise,
+    debugger_environment,
+    shutdown_signals,
+    supervise,
 )
 from orionis.foundation.contracts.application import IApplication
 from orionis.support.concurrency import complete_on_cancel
@@ -132,7 +134,12 @@ class ServerCommand(BaseCommand):
             {
                 key: self.getArgument(key)
                 for key in (
-                    "host", "port", "interface", "log_enabled", "hot", "vite_port",
+                    "host",
+                    "port",
+                    "interface",
+                    "log_enabled",
+                    "hot",
+                    "vite_port",
                 )
             },
         )
@@ -170,7 +177,7 @@ class ServerCommand(BaseCommand):
             return "--vite-port requires --hot." if port is not None else None
         if self.getArgument("export"):
             return "--hot cannot be combined with --export."
-        from orionis.inertia.development import local_development
+        from orionis.vite.assets.paths import local_development
 
         if not local_development(app):
             return "--hot requires the development environment with debug enabled."
@@ -181,7 +188,8 @@ class ServerCommand(BaseCommand):
 
     # Reactor injects the application from the concrete command signature.
     async def handle(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, app: IApplication,
+        self,
+        app: IApplication,
     ) -> int:
         """
         Export or launch the development server with the current application.
@@ -221,7 +229,7 @@ class ServerCommand(BaseCommand):
             return 0
         hot = self.getArgument("hot")
         if not hot and not options.production and getattr(app, "routePages", ()):
-            from orionis.inertia.frontend import prepare_frontend
+            from orionis.inertia.client.build import prepare_frontend
 
             await asyncio.to_thread(prepare_frontend, app)
         stop = asyncio.Event()
@@ -248,7 +256,11 @@ class ServerCommand(BaseCommand):
                 return 0
             return await complete_on_cancel(
                 supervise(
-                    app, options, reload=reload, stop=stop, force=force,
+                    app,
+                    options,
+                    reload=reload,
+                    stop=stop,
+                    force=force,
                     vite_origin=vite_origin,
                 ),
                 on_cancel=stop.set,
@@ -257,7 +269,7 @@ class ServerCommand(BaseCommand):
         with shutdown_signals(stop, force):
             if not hot:
                 return await run_backend()
-            from orionis.vite.hot import HotServerError, hot_server
+            from orionis.vite.development.hot import HotServerError, hot_server
 
             try:
                 async with hot_server(

@@ -44,7 +44,8 @@ def _snapshot(table: dict) -> tuple[CompiledRoute, ...]:
 
 
 def _inspect(
-    items: list[Operation], diagnostics: Diagnostics,
+    items: list[Operation],
+    diagnostics: Diagnostics,
 ) -> Iterator[tuple[Operation, Action]]:
     """
     Resolve each selected action once, reporting failures without trace data.
@@ -67,8 +68,10 @@ def _inspect(
         # A bare function and a bound method can have the same dotted name.
         descriptor = route.action
         key = (
-            descriptor.get("module"), descriptor.get("class"),
-            descriptor.get("method"), descriptor.get("function"),
+            descriptor.get("module"),
+            descriptor.get("class"),
+            descriptor.get("method"),
+            descriptor.get("function"),
         )
         if key not in actions:
             try:
@@ -243,7 +246,11 @@ def build_document(  # noqa: PLR0913 - preserve existing keyword overrides
         settings.spec_version if settings else OpenAPIConfig.DEFAULT_SPEC_VERSION
     )
     paths, components = _assemble(
-        routes, items, security, diagnostics, spec_version,
+        routes,
+        items,
+        security,
+        diagnostics,
+        spec_version,
     )
     document = {
         "openapi": spec_version,
@@ -256,6 +263,7 @@ def build_document(  # noqa: PLR0913 - preserve existing keyword overrides
         diagnostics.add(None, "OAS007", "Potentially sensitive contract data.")
         document = {}
     return BuildResult(
-        document, tuple(diagnostics.items),
+        document,
+        tuple(diagnostics.items),
         any(issue["severity"] == "error" for issue in diagnostics.items),
     )

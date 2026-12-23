@@ -72,21 +72,24 @@ class Jwt(BaseEntity):
     """Select PS256 or RS256 for both signing and verification."""
     public_keys: dict[str, str] = field(
         default_factory=lambda: cast(
-            "dict[str, str]", Env.get("AUTH_JWT_PUBLIC_KEYS", {}),
+            "dict[str, str]",
+            Env.get("AUTH_JWT_PUBLIC_KEYS", {}),
         ),
         metadata={"default": {}},
     )
     """Map trusted key IDs to absolute public PEM file paths."""
     private_key: str | None = field(
         default_factory=lambda: cast(
-            "_OptionalText", Env.get("AUTH_JWT_PRIVATE_KEY", None),
+            "_OptionalText",
+            Env.get("AUTH_JWT_PRIVATE_KEY", None),
         ),
         metadata={"default": None},
     )
     """Set the absolute signing-key path for an issuer."""
     active_kid: str | None = field(
         default_factory=lambda: cast(
-            "_OptionalText", Env.get("AUTH_JWT_ACTIVE_KID", None),
+            "_OptionalText",
+            Env.get("AUTH_JWT_ACTIVE_KID", None),
         ),
         metadata={"default": None},
     )
@@ -108,35 +111,40 @@ class Jwt(BaseEntity):
     """Set the absolute refresh-family lifetime in seconds."""
     refresh_idle_ttl: int = field(
         default_factory=lambda: cast(
-            "int", Env.get("AUTH_JWT_REFRESH_IDLE_TTL", 604800),
+            "int",
+            Env.get("AUTH_JWT_REFRESH_IDLE_TTL", 604800),
         ),
         metadata={"default": 604800},
     )
     """Set the maximum interval in seconds between renewals."""
     allowed_scopes: tuple[str, ...] = field(
         default_factory=lambda: cast(
-            "tuple[str, ...]", Env.get("AUTH_JWT_ALLOWED_SCOPES", ()),
+            "tuple[str, ...]",
+            Env.get("AUTH_JWT_ALLOWED_SCOPES", ()),
         ),
         metadata={"default": ()},
     )
     """List the scopes that may restrict issued credentials."""
     connection: str | None = field(
         default_factory=lambda: cast(
-            "_OptionalText", Env.get("AUTH_JWT_CONNECTION", None),
+            "_OptionalText",
+            Env.get("AUTH_JWT_CONNECTION", None),
         ),
         metadata={"default": None},
     )
     """Select the SQL connection for refresh state, or use the default."""
     families_table: str = field(
         default_factory=lambda: cast(
-            "str", Env.get("AUTH_JWT_FAMILIES_TABLE", "jwt_refresh_families"),
+            "str",
+            Env.get("AUTH_JWT_FAMILIES_TABLE", "jwt_refresh_families"),
         ),
         metadata={"default": "jwt_refresh_families"},
     )
     """Name the table that stores revocable refresh families."""
     refresh_table: str = field(
         default_factory=lambda: cast(
-            "str", Env.get("AUTH_JWT_REFRESH_TABLE", "jwt_refresh_tokens"),
+            "str",
+            Env.get("AUTH_JWT_REFRESH_TABLE", "jwt_refresh_tokens"),
         ),
         metadata={"default": "jwt_refresh_tokens"},
     )
@@ -301,7 +309,9 @@ class Jwt(BaseEntity):
             if (
                 not isinstance(table, str)
                 or re.fullmatch(
-                    r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?", table, re.ASCII,
+                    r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?",
+                    table,
+                    re.ASCII,
                 )
                 is None
             ):
@@ -341,5 +351,7 @@ class Jwt(BaseEntity):
                 message = "JWT scopes must be bounded OAuth scope-token strings."
                 raise ValueError(message)
         object.__setattr__(
-            self, "allowed_scopes", tuple(sorted(set(self.allowed_scopes))),
+            self,
+            "allowed_scopes",
+            tuple(sorted(set(self.allowed_scopes))),
         )

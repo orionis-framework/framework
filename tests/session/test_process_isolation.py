@@ -247,7 +247,13 @@ async def _service(
     """
     flags = [item for key in environment for item in ("-e", key)]
     container = await _docker(
-        "run", "-d", "--rm", "-p", f"127.0.0.1::{port}", *flags, image,
+        "run",
+        "-d",
+        "--rm",
+        "-p",
+        f"127.0.0.1::{port}",
+        *flags,
+        image,
         env={**os.environ, **environment},
     )
     try:
@@ -305,7 +311,12 @@ class TestSessionProcessIsolation(TestCase):
                 self.assertTrue(await parent.publish(seed, "visit", {"ok": True}, 120))
                 jobs = [
                     loop.run_in_executor(
-                        executor, _worker, driver, settings, seed.id, name,
+                        executor,
+                        _worker,
+                        driver,
+                        settings,
+                        seed.id,
+                        name,
                     )
                     for name in names
                 ]
@@ -367,14 +378,24 @@ class TestSessionProcessIsolation(TestCase):
                 for driver in ("sql", "sql-cache"):
                     await self._race(executor, driver, sql, check_lifecycle=True)
             async with _service(
-                "redis:7.4-alpine", 6379, ("redis-cli", "ping"),
+                "redis:7.4-alpine",
+                6379,
+                ("redis-cli", "ping"),
             ) as port:
                 await self._race(
-                    executor, "redis", {"port": port}, check_lifecycle=True,
+                    executor,
+                    "redis",
+                    {"port": port},
+                    check_lifecycle=True,
                 )
             async with _service(
-                "memcached:1.6-alpine", 11211, ("nc", "-z", "127.0.0.1", "11211"),
+                "memcached:1.6-alpine",
+                11211,
+                ("nc", "-z", "127.0.0.1", "11211"),
             ) as port:
                 await self._race(
-                    executor, "memcached", {"port": port}, check_lifecycle=True,
+                    executor,
+                    "memcached",
+                    {"port": port},
+                    check_lifecycle=True,
                 )

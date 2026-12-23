@@ -15,8 +15,6 @@ CLIENT_MANIFEST = "storage/inertia/client/manifest.json"
 """Locate the private browser manifest relative to the application root."""
 
 
-# BaseEntity accepts keyword arguments. The runtime subclass also supports
-# the positional arguments of the original PageConfig constructor.
 @dataclass(frozen=True, init=False)
 class InertiaConfig(BaseEntity):
     """Configure page assets and optional services independently of page routing."""

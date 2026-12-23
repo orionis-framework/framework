@@ -220,15 +220,26 @@ class TestRemoteRegressions(TestCase):
         stamp = datetime.fromisoformat("2026-11-24T04:15:00+02:00")
         cases = (
             (S3StorageDriver, "_S3StorageDriver__headSync", {"LastModified": stamp}),
-            (AzureStorageDriver, "_AzureStorageDriver__propsSync",
-             SimpleNamespace(last_modified=stamp)),
-            (GoogleStorageDriver, "_GoogleStorageDriver__blobOrFail",
-             SimpleNamespace(updated=stamp)),
+            (
+                AzureStorageDriver,
+                "_AzureStorageDriver__propsSync",
+                SimpleNamespace(last_modified=stamp),
+            ),
+            (
+                GoogleStorageDriver,
+                "_GoogleStorageDriver__blobOrFail",
+                SimpleNamespace(updated=stamp),
+            ),
         )
         with patch.object(DateTime, "getTimezone", return_value="America/Bogota"):
             for kind, method, metadata in cases:
-                with self.subTest(kind=kind), patch.object(
-                    kind, method, return_value=metadata,
+                with (
+                    self.subTest(kind=kind),
+                    patch.object(
+                        kind,
+                        method,
+                        return_value=metadata,
+                    ),
                 ):
                     config = SimpleNamespace(bucket="fixture", container="fixture")
                     driver = kind(config)

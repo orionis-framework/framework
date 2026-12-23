@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 from orionis.environment import Env
 from orionis.foundation.config.vite import ViteConfig
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapVite(ViteConfig):
-
     # ----------------------------------------------------------------------------------
     # build_directory : str, optional
     # --- Locate compiled template assets relative to the public disk.
@@ -22,7 +22,8 @@ class BootstrapVite(ViteConfig):
     # ----------------------------------------------------------------------------------
     hot_file: str = field(
         default_factory=lambda: Env.get(
-            "ORIONIS_VITE_HOT_FILE", "storage/framework/vite.hot",
+            "ORIONIS_VITE_HOT_FILE",
+            "storage/framework/vite.hot",
         ),
     )
 
@@ -33,7 +34,8 @@ class BootstrapVite(ViteConfig):
     # ----------------------------------------------------------------------------------
     manifest_filename: str = field(
         default_factory=lambda: Env.get(
-            "ORIONIS_VITE_MANIFEST_FILENAME", ".vite/manifest.json",
+            "ORIONIS_VITE_MANIFEST_FILENAME",
+            ".vite/manifest.json",
         ),
     )
 

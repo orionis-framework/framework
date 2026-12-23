@@ -7,15 +7,35 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-LAUNCHER_TOKENS = frozenset({
-    "reactor", "-c", "-m", "-", "-i", "-q", "-B", "-O", "-OO", "-v",
-    "-vv", "-d", "-x", "-E", "-s", "-S", "-u", "-I", "-W",
-})
+LAUNCHER_TOKENS = frozenset(
+    {
+        "reactor",
+        "-c",
+        "-m",
+        "-",
+        "-i",
+        "-q",
+        "-B",
+        "-O",
+        "-OO",
+        "-v",
+        "-vv",
+        "-d",
+        "-x",
+        "-E",
+        "-s",
+        "-S",
+        "-u",
+        "-I",
+        "-W",
+    },
+)
 """Identify leading launcher tokens accepted by the console kernel."""
 
 
 def command_index(
-    arguments: Sequence[str], ignore_flags: frozenset[str] = LAUNCHER_TOKENS,
+    arguments: Sequence[str],
+    ignore_flags: frozenset[str] = LAUNCHER_TOKENS,
 ) -> int:
     """
     Locate the command after the optional Reactor script and interpreter flags.

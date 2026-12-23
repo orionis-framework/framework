@@ -319,7 +319,9 @@ class DateTime:
         """
         timezone = tz if tz is not None else cls.getTimezone()
         parts = _FORMATTER.parse(
-            date_string, fmt, cls.now(timezone),
+            date_string,
+            fmt,
+            cls.now(timezone),
             locale=locale if locale is not None else cls._locale,
         )
         # Pendulum expands Unix timestamps into UTC components without a tz.
@@ -367,8 +369,15 @@ class DateTime:
             Datetime expressed in the configured timezone.
         """
         return pendulum.datetime(
-            year, month, day, hour, minute, second, microsecond,
-            tz=cls.getTimezone(), fold=0,
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+            microsecond,
+            tz=cls.getTimezone(),
+            fold=0,
         )
 
     @classmethod

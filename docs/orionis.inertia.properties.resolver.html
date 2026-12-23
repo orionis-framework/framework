@@ -1,0 +1,1369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.inertia.properties.resolver.html" class="internal-link" title="This module">resolver</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_assign" class="internal-link" title="orionis.inertia.properties.resolver._assign">_assign</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_claim_branches" class="internal-link" title="orionis.inertia.properties.resolver._claim_branches">_claim<wbr></wbr>_branches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_definitions" class="internal-link" title="orionis.inertia.properties.resolver._definitions">_definitions</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_evaluate" class="internal-link" title="orionis.inertia.properties.resolver._evaluate">_evaluate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_field" class="internal-link" title="orionis.inertia.properties.resolver._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_leaves" class="internal-link" title="orionis.inertia.properties.resolver._leaves">_leaves</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_merge_metadata" class="internal-link" title="orionis.inertia.properties.resolver._merge_metadata">_merge<wbr></wbr>_metadata</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_skip" class="internal-link" title="orionis.inertia.properties.resolver._skip">_skip</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_validate_merge" class="internal-link" title="orionis.inertia.properties.resolver._validate_merge">_validate<wbr></wbr>_merge</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#resolve_props" class="internal-link" title="orionis.inertia.properties.resolver.resolve_props">resolve<wbr></wbr>_props</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PROPS" class="internal-link" title="orionis.inertia.properties.resolver._MAX_PROPS">_MAX<wbr></wbr>_PROPS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.inertia.properties.html" class="internal-link" title="The parent of this module">properties</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15371">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15371">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.properties.declarations.html" class="internal-link" title="orionis.inertia.properties.declarations">declarations</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop"><wbr></wbr>Prop</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#_mode" class="internal-link" title="orionis.inertia.properties.declarations._mode">_mode</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#_strategy" class="internal-link" title="orionis.inertia.properties.declarations._strategy">_strategy</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#as_prop" class="internal-link" title="orionis.inertia.properties.declarations.as_prop">as<wbr></wbr>_prop</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#validate_name" class="internal-link" title="orionis.inertia.properties.declarations.validate_name">validate<wbr></wbr>_name</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#_MAX_DEPTH" class="internal-link" title="orionis.inertia.properties.declarations._MAX_DEPTH">_MAX<wbr></wbr>_DEPTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.declarations.html#_RESERVED" class="internal-link" title="orionis.inertia.properties.declarations._RESERVED">_RESERVED</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15372">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15372">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.properties.listeners.html" class="internal-link" title="orionis.inertia.properties.listeners">listeners</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.listeners.Live.html" class="internal-link" title="orionis.inertia.properties.listeners.Live"><wbr></wbr>Live</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.listeners.html#_identifier" class="internal-link" title="orionis.inertia.properties.listeners._identifier">_identifier</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.listeners.html#event_payload" class="internal-link" title="orionis.inertia.properties.listeners.event_payload">event<wbr></wbr>_payload</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.listeners.html#extract_live" class="internal-link" title="orionis.inertia.properties.listeners.extract_live">extract<wbr></wbr>_live</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.listeners.html#_MAX_DEPTH" class="internal-link" title="orionis.inertia.properties.listeners._MAX_DEPTH">_MAX<wbr></wbr>_DEPTH</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15373">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15373">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.properties.pagination.html" class="internal-link" title="orionis.inertia.properties.pagination">pagination</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.pagination.html#_cursor" class="internal-link" title="orionis.inertia.properties.pagination._cursor">_cursor</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.pagination.html#project_scroll" class="internal-link" title="orionis.inertia.properties.pagination.project_scroll">project<wbr></wbr>_scroll</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15374">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.properties.resolver.html" class="internal-link" title="orionis.inertia.properties.resolver">resolver</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_assign" class="internal-link" title="orionis.inertia.properties.resolver._assign">_assign</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_claim_branches" class="internal-link" title="orionis.inertia.properties.resolver._claim_branches">_claim<wbr></wbr>_branches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_definitions" class="internal-link" title="orionis.inertia.properties.resolver._definitions">_definitions</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_evaluate" class="internal-link" title="orionis.inertia.properties.resolver._evaluate">_evaluate</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_field" class="internal-link" title="orionis.inertia.properties.resolver._field">_field</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_leaves" class="internal-link" title="orionis.inertia.properties.resolver._leaves">_leaves</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_merge_metadata" class="internal-link" title="orionis.inertia.properties.resolver._merge_metadata">_merge<wbr></wbr>_metadata</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_skip" class="internal-link" title="orionis.inertia.properties.resolver._skip">_skip</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_validate_merge" class="internal-link" title="orionis.inertia.properties.resolver._validate_merge">_validate<wbr></wbr>_merge</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#resolve_props" class="internal-link" title="orionis.inertia.properties.resolver.resolve_props">resolve<wbr></wbr>_props</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PROPS" class="internal-link" title="orionis.inertia.properties.resolver._MAX_PROPS">_MAX<wbr></wbr>_PROPS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId15375">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId15375">
+
+
+                </label>
+
+                <code><a href="orionis.inertia.properties.selection.html" class="internal-link" title="orionis.inertia.properties.selection">selection</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.Selection.html" class="internal-link" title="orionis.inertia.properties.selection.Selection"><wbr></wbr>Selection</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.InvalidSelector.html" class="internal-link" title="orionis.inertia.properties.selection.InvalidSelector"><wbr></wbr>Invalid<wbr></wbr>Selector</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#_branches" class="internal-link" title="orionis.inertia.properties.selection._branches">_branches</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#_tokens" class="internal-link" title="orionis.inertia.properties.selection._tokens">_tokens</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#covers" class="internal-link" title="orionis.inertia.properties.selection.covers">covers</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#_MAX_BYTES" class="internal-link" title="orionis.inertia.properties.selection._MAX_BYTES">_MAX<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#_MAX_FIELDS" class="internal-link" title="orionis.inertia.properties.selection._MAX_FIELDS">_MAX<wbr></wbr>_FIELDS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.inertia.properties.selection.html#_PREFIX" class="internal-link" title="orionis.inertia.properties.selection._PREFIX">_PREFIX</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.inertia.html" class="internal-link" title="orionis.inertia">inertia</a></code><wbr></wbr>.<code><a href="orionis.inertia.properties.html" class="internal-link" title="orionis.inertia.properties">properties</a></code><wbr></wbr>.<code><a href="orionis.inertia.properties.resolver.html" class="internal-link" title="orionis.inertia.properties.resolver">resolver</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Resolve selected page properties and their client metadata.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id1450">
+
+
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_assign" class="internal-link" title="orionis.inertia.properties.resolver._assign">_assign</a></code></td>
+    <td>Reconstruct selected paths without assigning through object attributes.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_claim_branches" class="internal-link" title="orionis.inertia.properties.resolver._claim_branches">_claim<wbr></wbr>_branches</a></code></td>
+    <td>Reserve each ancestor and reject declarations beneath a scalar leaf.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_definitions" class="internal-link" title="orionis.inertia.properties.resolver._definitions">_definitions</a></code></td>
+    <td>Validate the declaration tree before evaluating any application code.</td>
+  </tr><tr class="function">
+
+    <td>Async Function</td>
+    <td><code><a href="#_evaluate" class="internal-link" title="orionis.inertia.properties.resolver._evaluate">_evaluate</a></code></td>
+    <td>Invoke a selected zero-argument provider once in the owning task.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_field" class="internal-link" title="orionis.inertia.properties.resolver._field">_field</a></code></td>
+    <td>Look up an explicitly declared merge path in public DTOs.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_leaves" class="internal-link" title="orionis.inertia.properties.resolver._leaves">_leaves</a></code></td>
+    <td>Expand declared subtrees without evaluating application providers.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_merge_metadata" class="internal-link" title="orionis.inertia.properties.resolver._merge_metadata">_merge<wbr></wbr>_metadata</a></code></td>
+    <td>Publish client-side instructions unless the root was explicitly reset.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_skip" class="internal-link" title="orionis.inertia.properties.resolver._skip">_skip</a></code></td>
+    <td>Announce once and deferred properties independently of returned values.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_validate_merge" class="internal-link" title="orionis.inertia.properties.resolver._validate_merge">_validate<wbr></wbr>_merge</a></code></td>
+    <td>Check merge targets before emitting any instructions to the client.</td>
+  </tr><tr class="function">
+
+    <td>Async Function</td>
+    <td><code><a href="#resolve_props" class="internal-link" title="orionis.inertia.properties.resolver.resolve_props">resolve<wbr></wbr>_props</a></code></td>
+    <td>Resolve the public properties and associated page metadata.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MAX_PROPS" class="internal-link" title="orionis.inertia.properties.resolver._MAX_PROPS">_MAX<wbr></wbr>_PROPS</a></code></td>
+    <td>Maximum number of leaf declarations on a page.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._assign">
+
+  </a>
+  <a name="_assign">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_assign</span><span class="function-signature">(<span class="rst-sig-param">target: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L112">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_assign" title="orionis.inertia.properties.resolver._assign">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Reconstruct selected paths without assigning through object attributes.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">target:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Destination mapping for the selected properties.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Resolved public value to store at the specified path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The selected value is stored in the target mapping at the supplied
+dotted path.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._claim_branches">
+
+  </a>
+  <a name="_claim_branches">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_claim_branches</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">leaves: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]</code>, </span><span class="rst-sig-param">branches: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L46">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_claim_branches" title="orionis.inertia.properties.resolver._claim_branches">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Reserve each ancestor and reject declarations beneath a scalar leaf.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the new property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">leaves:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]</code></td><td class="fieldArgDesc">Properties already registered.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">branches:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#set" class="intersphinx-link">set</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Paths that must remain available for nested properties.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Register ancestors in the supplied set of branches.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._definitions">
+
+  </a>
+  <a name="_definitions">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_definitions</span><span class="function-signature">(<span class="rst-sig-param">values: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L76">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_definitions" title="orionis.inertia.properties.resolver._definitions">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Validate the declaration tree before evaluating any application code.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">values:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Combined page and shared property definitions.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]</code></td><td class="fieldArgDesc">The leaf declarations indexed by their validated dotted paths.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._evaluate">
+
+  </a>
+  <a name="_evaluate">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">_evaluate</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L272">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_evaluate" title="orionis.inertia.properties.resolver._evaluate">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Invoke a selected zero-argument provider once in the owning task.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Literal property value or zero-argument provider.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The literal value or the provider result after awaiting it when
+needed.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._field">
+
+  </a>
+  <a name="_field">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_field</span><span class="function-signature">(<span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>, </span><span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L137">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_field" title="orionis.inertia.properties.resolver._field">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Look up an explicitly declared merge path in public DTOs.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Public property value returned by the provider.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted field path used for merging or matching.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">The value reached by following the declared dictionary keys.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._leaves">
+
+  </a>
+  <a name="_leaves">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_leaves</span><span class="function-signature">(<span class="rst-sig-param">group: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">prefix: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> = <span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span></span>) -&gt; <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L19">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_leaves" title="orionis.inertia.properties.resolver._leaves">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Expand declared subtrees without evaluating application providers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">group:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code></td><td class="fieldArgDesc">Mapping of page and shared property declarations.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prefix:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <em>optional</em></code></td><td class="fieldArgDesc">Dotted path of the enclosing group.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Yields</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a>]</code></td><td class="fieldArgDesc">The complete dotted path and its unevaluated declaration.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._merge_metadata">
+
+  </a>
+  <a name="_merge_metadata">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_merge_metadata</span><span class="function-signature">(<span class="rst-sig-param">meta: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">prop: <code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">select: <code><a href="orionis.inertia.properties.selection.Selection.html" class="internal-link" title="orionis.inertia.properties.selection.Selection">Selection</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L194">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_merge_metadata" title="orionis.inertia.properties.resolver._merge_metadata">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Publish client-side instructions unless the root was explicitly reset.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">meta:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Page metadata to update with client instructions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">select:</span><code><a href="orionis.inertia.properties.selection.Selection.html" class="internal-link" title="orionis.inertia.properties.selection.Selection">Selection</a></code></td><td class="fieldArgDesc">Selection and reset rules from the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">The supplied metadata receives applicable merge paths and identity
+fields.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._skip">
+
+  </a>
+  <a name="_skip">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_skip</span><span class="function-signature">(<span class="rst-sig-param">meta: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code>, </span><span class="rst-sig-param">prop: <code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">select: <code><a href="orionis.inertia.properties.selection.Selection.html" class="internal-link" title="orionis.inertia.properties.selection.Selection">Selection</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L229">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_skip" title="orionis.inertia.properties.resolver._skip">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Announce once and deferred properties independently of returned values.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">meta:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a></code></td><td class="fieldArgDesc">Page metadata to update with client instructions.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">name:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Dotted name of the current property.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">select:</span><code><a href="orionis.inertia.properties.selection.Selection.html" class="internal-link" title="orionis.inertia.properties.selection.Selection">Selection</a></code></td><td class="fieldArgDesc">Selection and reset rules from the current visit.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">True when selection, client reuse or deferred loading avoids
+evaluating this value on the current visit.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver._validate_merge">
+
+  </a>
+  <a name="_validate_merge">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validate_merge</span><span class="function-signature">(<span class="rst-sig-param">prop: <code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code>, </span><span class="rst-sig-param">data: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L161">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_validate_merge" title="orionis.inertia.properties.resolver._validate_merge">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check merge targets before emitting any instructions to the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">prop:</span><code><a href="orionis.inertia.properties.declarations.Prop.html" class="internal-link" title="orionis.inertia.properties.declarations.Prop">Prop</a></code></td><td class="fieldArgDesc">Property declaration and its combination or delivery policy.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">data:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Public property value returned by the provider.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">A valid collection and its item identities are left unchanged.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.inertia.properties.resolver.resolve_props">
+
+  </a>
+  <a name="resolve_props">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">resolve_props</span><span class="function-signature long-signature">(<span class="rst-sig-param">component: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">props: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]</code>, </span><span class="rst-sig-param">headers: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>] | <a href="orionis.http.payload.estructures.headers.Headers.html" class="internal-link" title="orionis.http.payload.estructures.headers.Headers">Headers</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">shared_keys: <code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> = ()</span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>], <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a>]]</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L296">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#resolve_props" title="orionis.inertia.properties.resolver.resolve_props">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve the public properties and associated page metadata.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">component:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></td><td class="fieldArgDesc">Final component after authorization.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">props:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a></code></td><td class="fieldArgDesc">Combined declaration tree, including shared and always properties.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">headers:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" class="intersphinx-link">Mapping</a> or <a href="orionis.http.payload.estructures.headers.Headers.html" class="internal-link" title="orionis.http.payload.estructures.headers.Headers">Headers</a></code></td><td class="fieldArgDesc">Navigation headers, or an empty mapping for ordinary document visits.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">shared<wbr></wbr>_keys:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" class="intersphinx-link">Iterable</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code></td><td class="fieldArgDesc">Unique root names to preserve on instant visits.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>, <a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>]</code></td><td class="fieldArgDesc">Selected property values and metadata for the root of the page.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code>InvalidSelector</code></td><td>If the client selection is malformed or unbounded.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If declaration paths, identities or merge policies conflict.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.inertia.properties.resolver._MAX_PROPS">
+
+  </a>
+  <a name="_MAX_PROPS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MAX_PROPS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/inertia/properties/resolver.py#L15">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_PROPS" title="orionis.inertia.properties.resolver._MAX_PROPS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Maximum number of leaf declarations on a page.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>100000</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

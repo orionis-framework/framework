@@ -394,11 +394,13 @@ class DatabaseSessionStore(_GuardedStore):
                 await self._connection.insert(
                     InsertPlan(
                         table=self._definition,
-                        values=[{
-                            "id": record.id,
-                            "payload": self.__encode(record.data),
-                            "expires_at": int(record.expires_at.timestamp()),
-                        }],
+                        values=[
+                            {
+                                "id": record.id,
+                                "payload": self.__encode(record.data),
+                                "expires_at": int(record.expires_at.timestamp()),
+                            },
+                        ],
                     ),
                 )
         except QueryException:

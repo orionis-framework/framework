@@ -9,7 +9,7 @@ from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 from orionis.http.client import HttpManager, PendingRequest
 from orionis.http.client.exceptions import HttpDestinationException
-from orionis.inertia.ssr import Renderer, RenderError
+from orionis.inertia.rendering.ssr import Renderer, RenderError
 
 
 class TestRenderer(IsolatedAsyncioTestCase):

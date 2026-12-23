@@ -143,7 +143,13 @@ class TestOutboundResponse(TestCase):
             Fail unless the operation raises ``HttpTransportException``.
         """
         request = PreparedRequest(
-            "GET", "https://example.test/framing", (), None, (1, 1, 1, 1), 3, "test",
+            "GET",
+            "https://example.test/framing",
+            (),
+            None,
+            (1, 1, 1, 1),
+            3,
+            "test",
         )
         fixtures = [
             fake_response(b"x", headers={"Content-Length": "2"}),
@@ -159,10 +165,12 @@ class TestOutboundResponse(TestCase):
             ),
             fake_response(b"", status=304, headers={"Content-Length": "999"}),
         ]
-        fake = FakeContext({
-            ("GET", request.url): fixtures,
-            ("HEAD", request.url): fake_response(headers={"Content-Length": "999"}),
-        })
+        fake = FakeContext(
+            {
+                ("GET", request.url): fixtures,
+                ("HEAD", request.url): fake_response(headers={"Content-Length": "999"}),
+            },
+        )
         for _ in range(4):
             with self.assertRaises(HttpTransportException) as exc:
                 await read_response(fake, request)

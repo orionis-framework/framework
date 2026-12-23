@@ -244,11 +244,16 @@ class BelongsToManyRelation[TRelated: _orm.Model](
         if parent is None or related is None:
             return builder
         target = builder.toPlan().table
-        return builder.table(TableProjection(
-            name=target.name, schema=target.schema, columns={
-                self._foreign_pivot_key: parent, self._related_pivot_key: related,
-            },
-        ))
+        return builder.table(
+            TableProjection(
+                name=target.name,
+                schema=target.schema,
+                columns={
+                    self._foreign_pivot_key: parent,
+                    self._related_pivot_key: related,
+                },
+            ),
+        )
 
     async def getResults(self) -> Collection[TRelated]:
         """

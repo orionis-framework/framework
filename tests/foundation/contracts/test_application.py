@@ -218,7 +218,8 @@ class TestApplicationContract(TestCase):
         api_options = get_args(api_kwargs)[0]
         self.assertEqual(api_options.__optional_keys__, {"spec_version", "info"})
         self.assertEqual(
-            get_args(get_type_hints(api_options)["spec_version"]), ("3.1.0", "3.2.1"),
+            get_args(get_type_hints(api_options)["spec_version"]),
+            ("3.1.0", "3.2.1"),
         )
 
         path_kwargs = get_type_hints(IApplication.withConfigPaths)["paths"]

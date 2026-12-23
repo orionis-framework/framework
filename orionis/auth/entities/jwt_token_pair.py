@@ -12,7 +12,11 @@ class JwtTokenPair:
     """
 
     __slots__ = (
-        "access_token", "expires_at", "refresh_expires_at", "refresh_token", "scope",
+        "access_token",
+        "expires_at",
+        "refresh_expires_at",
+        "refresh_token",
+        "scope",
     )
     """Keep issued credentials and deadlines in fixed, read-only attributes."""
 
@@ -28,8 +32,13 @@ class JwtTokenPair:
     """List the granted abilities as space-delimited scope names."""
 
     def __init__(
-        self, *, access_token: str, refresh_token: str,
-        expires_at: int, refresh_expires_at: int, scope: str,
+        self,
+        *,
+        access_token: str,
+        refresh_token: str,
+        expires_at: int,
+        refresh_expires_at: int,
+        scope: str,
     ) -> None:
         """Capture a committed access and refresh grant.
 

@@ -66,7 +66,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.advanced_rotating_file_handler import (
+    AdvancedRotatingFileHandler,
+)
 from orionis.logging.handlers.hourly_suffix_resolver import HourlySuffixResolver
 
 
@@ -110,7 +112,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.advanced_rotating_file_handler import (
+    AdvancedRotatingFileHandler,
+)
 from orionis.logging.handlers.chunked_suffix_resolver import ChunkedSuffixResolver
 
 
@@ -138,9 +142,13 @@ with TemporaryDirectory() as directory:
     finally:
         handler.close()
 
-    with gzip.open(root / "chunk_20250409_143000_0001.log.gz", "rt", encoding="utf-8") as file:
+    with gzip.open(
+        root / "chunk_20250409_143000_0001.log.gz", "rt", encoding="utf-8"
+    ) as file:
         assert file.read() == "abc\né\n"
-    assert (root / "chunk_20250409_143000_0002.log").read_text(encoding="utf-8") == "next\n"
+    assert (root / "chunk_20250409_143000_0002.log").read_text(
+        encoding="utf-8"
+    ) == "next\n"
 ```
 
 Al rotar, el handler busca en el directorio del archivo saliente los nombres que coinciden con su plantilla. Conserva los más recientes según la fecha de modificación, hasta el límite de respaldos, antes de abrir el siguiente archivo. El nuevo archivo activo puede añadir una entrada después de la limpieza. Un archivo plano y su archivo gzip cuentan por separado. Campos como `retention_days` limitan el número de archivos conservados al rotar. La hora exacta de eliminación depende de cuándo se ejecute esa limpieza. Un handler construido directamente puede usar `backup_count=0` para eliminar archivos coincidentes al limpiar. La configuración estándar requiere un límite positivo.

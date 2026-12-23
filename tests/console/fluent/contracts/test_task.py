@@ -53,7 +53,6 @@ class TestITaskContract(TestCase):
         class IncompleteTask(ITask):
             """Derive ``IncompleteTask`` from ``ITask``."""
 
-
         with self.assertRaises(TypeError):
             IncompleteTask()
 

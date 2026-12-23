@@ -204,7 +204,10 @@ class QueueManager(IQueueManager):
             message = "Queue.dispatch() requires a BaseJob instance."
             raise QueueConfigurationError(message)
         pending = PendingDispatch(
-            self._submit, job, unique=unique, unique_id=unique_id,
+            self._submit,
+            job,
+            unique=unique,
+            unique_id=unique_id,
             unique_until_processing=unique_until_processing,
         )
         if timeout is not None:

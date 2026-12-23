@@ -535,7 +535,6 @@ class TestResponses(TestCase):
         class _NativeContainer(Container):
             """Isolate services for native response tests."""
 
-
         client = await self.mcp(_NativeServer, app=_NativeContainer())
         tool = await client.tool("native-data", {"mime_type": "application/json"})
         resource = await client.request("resources/read", {"uri": "demo://native"})
@@ -829,7 +828,6 @@ class TestResponses(TestCase):
         class _SerializationContainer(Container):
             """Isolate services for response serialization tests."""
 
-
         client = await self.mcp(_SerializationServer, app=_SerializationContainer())
         for mime_type, uri in (
             ("application/json", "demo://serialized/json"),
@@ -874,7 +872,6 @@ class TestResponses(TestCase):
 
         class _ScalarContainer(Container):
             """Isolate services for scalar response tests."""
-
 
         client = await self.mcp(_SerializationServer, app=_ScalarContainer())
         for mime_type, uri in (

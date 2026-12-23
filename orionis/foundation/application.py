@@ -174,8 +174,10 @@ def _has_core_config(sections: object) -> bool:
         return False
     info = openapi.get("info")
     return (
-        "version" in app and isinstance(info, dict)
-        and "title" not in info and "version" not in info
+        "version" in app
+        and isinstance(info, dict)
+        and "title" not in info
+        and "version" not in info
     )
 
 
@@ -2725,8 +2727,14 @@ class Application(Container, IApplication):
         """
         if inertia is not None or self.__bootstrap.get("routing", {}).get("inertia"):
             self.__page_routes = {
-                "api": api, "web": web, "console": console, "health": health,
-                "ai": ai, "websocket": websocket, "docs": docs, "inertia": inertia,
+                "api": api,
+                "web": web,
+                "console": console,
+                "health": health,
+                "ai": ai,
+                "websocket": websocket,
+                "docs": docs,
+                "inertia": inertia,
             }
         if self.__is_compiled:
             return self
@@ -2782,7 +2790,11 @@ class Application(Container, IApplication):
         }
         if inertia is not None:
             self.__bootstrap["routing"]["inertia"] = self.__resolveInertiaRoutes(
-                inertia, api_routers, web_routers, console_routers, ai_routers,
+                inertia,
+                api_routers,
+                web_routers,
+                console_routers,
+                ai_routers,
                 websocket_routers,
             )
             self.__bootstrap["page_routes"] = self.__page_routes
@@ -2819,7 +2831,9 @@ class Application(Container, IApplication):
             If the page files are empty, shared, repeated or outside the project.
         """
         pages = self.__resolveAndValidateRoutingFiles(
-            paths, {_ROUTER_FACADE_MODULE}, context="inertia",
+            paths,
+            {_ROUTER_FACADE_MODULE},
+            context="inertia",
         )
         unique = set(pages)
         if (
@@ -3993,7 +4007,8 @@ class Application(Container, IApplication):
             self.instance(IApplication, self, alias="x-orionis-IApplication")
 
             if self.__is_compiled and (
-                self.__page_routes is not None or self.__page_options is not None
+                self.__page_routes is not None
+                or self.__page_options is not None
                 or "page_routes" in self.__bootstrap
                 or "page_options" in self.__bootstrap
             ):

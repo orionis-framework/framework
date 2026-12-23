@@ -5,17 +5,19 @@ from orionis._exports import resolve_export as _resolve_export
 
 if _TYPE_CHECKING:
     from orionis.foundation.config.vite import ViteConfig
-    from orionis.vite.assets import Vite
-    from orionis.vite.manifest import ViteError
-    from orionis.vite.paths import VitePaths
+    from orionis.vite.assets.manifest import ViteError
+    from orionis.vite.assets.paths import VitePaths
+    from orionis.vite.contracts.vite import IVite
+    from orionis.vite.vite import Vite
 
-__all__ = ["Vite", "ViteConfig", "ViteError", "VitePaths"]
+__all__ = ["IVite", "Vite", "ViteConfig", "ViteError", "VitePaths"]
 
 _EXPORTS = {
-    "Vite": ("orionis.vite.assets", "Vite"),
+    "IVite": ("orionis.vite.contracts.vite", "IVite"),
+    "Vite": ("orionis.vite.vite", "Vite"),
     "ViteConfig": ("orionis.foundation.config.vite", "ViteConfig"),
-    "ViteError": ("orionis.vite.manifest", "ViteError"),
-    "VitePaths": ("orionis.vite.paths", "VitePaths"),
+    "ViteError": ("orionis.vite.assets.manifest", "ViteError"),
+    "VitePaths": ("orionis.vite.assets.paths", "VitePaths"),
 }
 """Resolve native Vite services only on demand."""
 

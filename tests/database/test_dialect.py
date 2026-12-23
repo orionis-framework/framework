@@ -320,7 +320,8 @@ class TestDialect(TestCase):
                 )
                 with (
                     patch(
-                        "orionis.database.dialect.import_module", return_value=driver,
+                        "orionis.database.dialect.import_module",
+                        return_value=driver,
                     ),
                     self.assertRaises(exception) as failure,
                 ):
@@ -483,8 +484,10 @@ class TestDialect(TestCase):
                 checkout(connection, record, None)
                 executed = connection.cursor.return_value.execute
                 self.assertEqual(executed.call_count, 2)
-                self.assertEqual([call.args for call in executed.call_args_list],
-                                 [(statement,), (statement,)])
+                self.assertEqual(
+                    [call.args for call in executed.call_args_list],
+                    [(statement,), (statement,)],
+                )
                 timezone.return_value = "UTC"
                 checkout(connection, record, None)
                 expected = "+00:00" if driver == "mysql" else "UTC"

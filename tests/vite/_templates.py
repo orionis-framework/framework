@@ -10,7 +10,7 @@ from pathlib import Path
 from bootstrap.app import app
 from orionis.view.contracts.environment import IViewEnvironment
 
-from orionis.vite import Vite
+from orionis.vite import IVite, Vite
 
 
 class TemplateTest(unittest.IsolatedAsyncioTestCase):
@@ -45,7 +45,8 @@ class TemplateTest(unittest.IsolatedAsyncioTestCase):
             )
             async with app.beginScope():
                 current = await app.make("orionis.vite")
-                self.assertIs(current, await app.make(Vite))
+                self.assertIsInstance(current, Vite)
+                self.assertIs(current, await app.make(IVite))
                 self.assertIsNot(current, previous)
                 self.assertEqual(
                     await template.render_async(),
@@ -73,11 +74,13 @@ class TemplateTest(unittest.IsolatedAsyncioTestCase):
             variable = jinja.from_string("{{ vite(entries) }}")
             self.assertEqual(html, await positional.render_async())
             self.assertEqual(
-                html, await variable.render_async(entries=["a.css", "b.js"]),
+                html,
+                await variable.render_async(entries=["a.css", "b.js"]),
             )
             self.assertIn(f'<link rel="stylesheet" href="{base}styles.css">', html)
             self.assertIn(
-                f'<script type="module" src="{base}module.js"></script>', html,
+                f'<script type="module" src="{base}module.js"></script>',
+                html,
             )
             self.assertEqual(html.count("styles.css"), 1)
             self.assertNotIn("unused.js", html)

@@ -122,7 +122,9 @@ class CompiledRoute:
             from orionis.http.openapi.descriptors import copy_documentation  # noqa: PLC0415
 
             object.__setattr__(
-                self, "documentation", copy_documentation(self.documentation),
+                self,
+                "documentation",
+                copy_documentation(self.documentation),
             )
 
 
@@ -147,8 +149,12 @@ class CompiledPageRoute(CompiledRoute):
         """
         CompiledRoute.__post_init__(self)
         if (
-            self.kind != "web" or self.public or self.protocol is not RouteProtocol.HTTP
-            or self.has_endpoint_policy or self.type == "view" or self.documentation
+            self.kind != "web"
+            or self.public
+            or self.protocol is not RouteProtocol.HTTP
+            or self.has_endpoint_policy
+            or self.type == "view"
+            or self.documentation
         ):
             message = "Inertia pages require a web HTTP action with the session stack."
             raise ValueError(message)
@@ -162,9 +168,12 @@ class CompiledPageRoute(CompiledRoute):
             raise ValueError(message)
         back, precognition = self.page_form
         if (
-            not isinstance(back, str) or not back.startswith("/")
+            not isinstance(back, str)
+            or not back.startswith("/")
             or back.startswith("//")
-            or "\\" in back or "#" in back or not back.isprintable()
+            or "\\" in back
+            or "#" in back
+            or not back.isprintable()
             or type(precognition) is not bool
         ):
             message = "pageForm requires a local path and boolean precognition."

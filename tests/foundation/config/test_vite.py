@@ -52,7 +52,8 @@ class TestViteConfig(ConfigurationTestCase):
             Preserve project overrides and ignore public client variables.
         """
         self.environment.values.update(
-            APP_KEY=b"x" * 32, VITE_BUILD_DIRECTORY="public-variable",
+            APP_KEY=b"x" * 32,
+            VITE_BUILD_DIRECTORY="public-variable",
         )
         self.assertEqual(ViteConfig().build_directory, "build")
         expected = {
@@ -82,7 +83,8 @@ class TestViteConfig(ConfigurationTestCase):
             Preserve configured paths and the explicit absence of a proxy origin.
         """
         self.environment.values.update(
-            APP_KEY=b"x" * 32, ORIONIS_VITE_HOT_FILE="storage/dev/vite.hot",
+            APP_KEY=b"x" * 32,
+            ORIONIS_VITE_HOT_FILE="storage/dev/vite.hot",
         )
         values = get_core_config_mapping()["vite"]
         with patch("orionis.foundation.config.vite.entities.vite.Env") as env:
@@ -125,11 +127,25 @@ class TestViteConfig(ConfigurationTestCase):
         for origin in ("https://assets.test", "http://[::1]:5173"):
             self.assertEqual(ViteConfig(dev_origin=origin).dev_origin, origin)
         for invalid in (
-            "", " ", "ws://vite.test", "https://", "https://user@host.test",
-            "http://test:0", "https://test:65536", "http://test:",
-            "https://test/", "https://test/path", "https://test?", "https://test#x",
-            "https://test *", "https://*.test", "https://bad\ntest", "https://%2F",
-            "http://[::1]trailing:5173", "http://example.test\\bad", False,
+            "",
+            " ",
+            "ws://vite.test",
+            "https://",
+            "https://user@host.test",
+            "http://test:0",
+            "https://test:65536",
+            "http://test:",
+            "https://test/",
+            "https://test/path",
+            "https://test?",
+            "https://test#x",
+            "https://test *",
+            "https://*.test",
+            "https://bad\ntest",
+            "https://%2F",
+            "http://[::1]trailing:5173",
+            "http://example.test\\bad",
+            False,
         ):
             with (
                 self.subTest(invalid=invalid),

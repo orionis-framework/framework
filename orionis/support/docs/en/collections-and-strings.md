@@ -64,7 +64,10 @@ from orionis.support.types import Collection, Stringable
 rows = Collection([{"id": 2, "tag": "a"}, {"id": 1, "tag": "b"}, {"id": 2, "tag": "c"}])
 assert rows.unique("id").pluck("tag").all() == ["a", "b"]
 assert len(rows.groupBy("id").all()[2]) == 2
-assert Stringable("2026-01-15T08:30:00+02:00").toDate(None).utcoffset().total_seconds() == 7200
+assert (
+    Stringable("2026-01-15T08:30:00+02:00").toDate(None).utcoffset().total_seconds()
+    == 7200
+)
 ```
 
 `forPage(page, number)` selects a window of an already loaded collection and does not know a database's persisted total. `chunk(size)` groups elements in memory. `chunk` requires a positive size and `forPage` a positive `number`; page values below 1 are normalized to 1. Use `serialize()` for serializable structures and `toJson(**kwargs)` for JSON; `all()` may expose the current structure. Avoid sharing and mutating the same instance across tasks.

@@ -187,7 +187,8 @@ class TestSchemaRegressions(TestCase):
         await self.connection.statement("INSERT INTO events DEFAULT VALUES")
         explicit = "2001-02-03 04:05:06"
         await self.connection.statement(
-            "INSERT INTO events (created_at) VALUES (:stamp)", {"stamp": explicit},
+            "INSERT INTO events (created_at) VALUES (:stamp)",
+            {"stamp": explicit},
         )
         after = await self.connection.select("SELECT CURRENT_TIMESTAMP AS clock")
         rows = await self.connection.select(

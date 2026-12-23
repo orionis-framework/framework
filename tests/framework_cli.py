@@ -33,11 +33,13 @@ async def run_tests(arguments: list[str]) -> int:
             language_path=str(_REPOSITORY_ROOT / "tests" / "fixtures" / "lang"),
         )
         app.withConfigDatabase(
-            default="sqlite", connections={"sqlite": {"database": ":memory:"}},
+            default="sqlite",
+            connections={"sqlite": {"database": ":memory:"}},
         )
         app.create()
         engine = await app.make(ITestingEngine)
         engine.setDiscoveryRoot(
-            _REPOSITORY_ROOT, exclude_dirs=(Path("tests/real_database"),),
+            _REPOSITORY_ROOT,
+            exclude_dirs=(Path("tests/real_database"),),
         )
         return await app.handleCommand(arguments)

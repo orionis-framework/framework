@@ -96,7 +96,7 @@ class CacheSessionStore(_GuardedStore):
                 data=data,
                 expires_at=expiration,
             )
-        except (ValueError, OverflowError):
+        except ValueError, OverflowError:
             return None
         return record if record.expires_at > datetime.now(UTC) else None
 
@@ -265,7 +265,8 @@ class CacheSessionStore(_GuardedStore):
                 # A one-second invalid marker revokes the ID in the same CAS.
                 # An unconditional delete here could remove another writer.
                 return await lock.cas(
-                    {} if remove else payload, ttl=1 if remove else ttl,
+                    {} if remove else payload,
+                    ttl=1 if remove else ttl,
                 )
             except OptimisticLockError:
                 return False

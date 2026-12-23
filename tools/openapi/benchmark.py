@@ -52,11 +52,18 @@ def measure(size: int) -> dict:
         "routes": size,
         "compile_ms": round(1_000 * median(repeat(compile_table, number=1)), 3),
         "cached_lookup_us": round(
-            1_000_000 * median(repeat(
-                lambda: resolver.resolve("GET", "/items/0/1"), number=lookups,
-            )) / lookups, 3,
+            1_000_000
+            * median(
+                repeat(
+                    lambda: resolver.resolve("GET", "/items/0/1"),
+                    number=lookups,
+                ),
+            )
+            / lookups,
+            3,
         ),
     }
+
     def generate() -> dict:
         """Generate a private inventory without a server or network traffic."""
         result = build_document(table, app=None)

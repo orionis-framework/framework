@@ -1,8 +1,9 @@
 """Bind the native Vite services without loading files during startup."""
 
 from orionis.container.providers.service_provider import ServiceProvider
-from orionis.vite.assets import Vite
-from orionis.vite.paths import ApplicationVitePaths, VitePaths
+from orionis.vite.assets.paths import ApplicationVitePaths, VitePaths
+from orionis.vite.contracts.vite import IVite
+from orionis.vite.vite import Vite
 
 
 class ViteServiceProvider(ServiceProvider):
@@ -17,4 +18,4 @@ class ViteServiceProvider(ServiceProvider):
             Defer path resolution until a template or command uses Vite.
         """
         self.app.singleton(VitePaths, ApplicationVitePaths)
-        self.app.scoped(Vite, Vite, alias="orionis.vite")
+        self.app.scoped(IVite, Vite, alias="orionis.vite")

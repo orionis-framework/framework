@@ -29,9 +29,15 @@ def oracle_error_code(error: BaseException) -> str | None:
         seen.add(id(original))
         if original.args:
             code = getattr(original.args[0], "full_code", None)
-            if isinstance(code, str) and re.fullmatch(
-                r"DP[IY]-\d{4}|ORA-\d{5}", code, flags=re.ASCII,
-            ) and code not in codes:
+            if (
+                isinstance(code, str)
+                and re.fullmatch(
+                    r"DP[IY]-\d{4}|ORA-\d{5}",
+                    code,
+                    flags=re.ASCII,
+                )
+                and code not in codes
+            ):
                 codes.append(code)
         original = original.__cause__
     return ", ".join(codes) or None

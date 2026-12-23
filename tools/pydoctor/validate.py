@@ -128,7 +128,9 @@ def _local_target(directory: str, href: str) -> tuple[str, str] | None:
 
 
 def validate_site(  # NOSONAR
-    directory: Path, *, published: bool = False,
+    directory: Path,
+    *,
+    published: bool = False,
 ) -> dict[str, object]:
     """Inspect the complete generated site before replacing published files.
 
@@ -209,7 +211,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument(
-        "--published", action="store_true", help="Check final publication files.",
+        "--published",
+        action="store_true",
+        help="Check final publication files.",
     )
     options = parser.parse_args()
     report = validate_site(options.directory, published=options.published)

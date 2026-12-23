@@ -145,7 +145,6 @@ class TestSingletonMeta(TestCase):
         class _ThreadedSingleton(metaclass=Singleton):
             """Create singleton instances from competing threads."""
 
-
         start = threading.Barrier(8, timeout=5)
 
         def create() -> object:
@@ -182,7 +181,6 @@ class TestSingletonMeta(TestCase):
         class _AsyncSingleton(metaclass=Singleton):
             """Identify the singleton resolved through repeated asynchronous calls."""
 
-
         a = await _AsyncSingleton.__acall__()
         b = await _AsyncSingleton.__acall__()
         self.assertIs(a, b)
@@ -201,7 +199,6 @@ class TestSingletonMeta(TestCase):
 
         class _MixedSingleton(metaclass=Singleton):
             """Resolve one singleton through synchronous and asynchronous calls."""
-
 
         sync_instance = _MixedSingleton()
         async_instance = await _MixedSingleton.__acall__()
@@ -222,7 +219,6 @@ class TestSingletonMeta(TestCase):
         class _AsyncFirstSingleton(metaclass=Singleton):
             """Create a singleton through its asynchronous entry point."""
 
-
         async_instance = await _AsyncFirstSingleton.__acall__()
         sync_instance = _AsyncFirstSingleton()
         self.assertIs(async_instance, sync_instance)
@@ -241,7 +237,6 @@ class TestSingletonMeta(TestCase):
 
         class _ConcurrentSingleton(metaclass=Singleton):
             """Exercise concurrent asynchronous singleton construction."""
-
 
         async def _create() -> object:
             """Create and record one singleton instance.
@@ -341,10 +336,8 @@ class TestSingletonMeta(TestCase):
         class _SingletonX(metaclass=Singleton):
             """Declare the first of two independent singleton types."""
 
-
         class _SingletonY(metaclass=Singleton):
             """Declare the second independent singleton type."""
-
 
         x = _SingletonX()
         y = _SingletonY()
@@ -414,10 +407,8 @@ class TestSingletonMeta(TestCase):
         class _Parent(metaclass=Singleton):
             """Provide the parent type in a singleton inheritance hierarchy."""
 
-
         class _Child(_Parent):
             """Derive ``_Child`` from ``_Parent``."""
-
 
         parent = _Parent()
         child = _Child()

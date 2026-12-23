@@ -32,7 +32,8 @@ if TYPE_CHECKING:
 
 @contextmanager
 def debugger_environment(
-    options: ServeOptions, vite_origin: str | None,
+    options: ServeOptions,
+    vite_origin: str | None,
 ) -> Generator[None]:
     """Expose the actual listeners to a worker running inside the debugger.
 
@@ -134,7 +135,11 @@ def shutdown_signals(stop: asyncio.Event, force: asyncio.Event) -> Generator[Non
 
 
 async def _watch(
-    app: IApplication, paths: tuple[Path, ...], changed: asyncio.Event, *, hot: bool,
+    app: IApplication,
+    paths: tuple[Path, ...],
+    changed: asyncio.Event,
+    *,
+    hot: bool,
 ) -> None:
     """
     Notify the launcher whenever a watched application source changes.
@@ -159,7 +164,7 @@ async def _watch(
 
     ignored = (app.path("storage_framework"), app.path("storage_logs"))
     if hot:
-        from orionis.vite.reload import HotReloadFilter  # noqa: PLC0415
+        from orionis.vite.development.reload import HotReloadFilter  # noqa: PLC0415
 
         watch_filter = HotReloadFilter(app, ignored)
     else:
@@ -209,8 +214,11 @@ async def _drain(process: asyncio.subprocess.Process, force: asyncio.Event) -> i
 
 
 async def _run_child(
-    argv: list[str], env: dict[str, str],
-    stop: asyncio.Event, force: asyncio.Event, changed: asyncio.Event,
+    argv: list[str],
+    env: dict[str, str],
+    stop: asyncio.Event,
+    force: asyncio.Event,
+    changed: asyncio.Event,
 ) -> int:
     """
     Run one generation until it exits, receives an interrupt, or needs reloading.
@@ -255,7 +263,10 @@ async def _run_child(
     with ExitStack() as handlers:
         if os.name == "nt":
             process = await asyncio.create_subprocess_exec(
-                *argv, cwd=root, env=env, stdin=asyncio.subprocess.PIPE,
+                *argv,
+                cwd=root,
+                env=env,
+                stdin=asyncio.subprocess.PIPE,
                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
             )
         else:
@@ -263,7 +274,10 @@ async def _run_child(
                 previous = signal.signal(signal.SIGHUP, reload_workers)
                 handlers.callback(signal.signal, signal.SIGHUP, previous)
             process = await asyncio.create_subprocess_exec(
-                *argv, cwd=root, env=env, start_new_session=True,
+                *argv,
+                cwd=root,
+                env=env,
+                start_new_session=True,
             )
         try:
             async with asyncio.TaskGroup() as tasks:
@@ -285,8 +299,13 @@ async def _run_child(
 
 # Keep process control events and the optional client origin keyword-only.
 async def supervise(  # noqa: PLR0913  # NOSONAR
-    app: IApplication, options: ServeOptions, *, reload: bool,
-    stop: asyncio.Event, force: asyncio.Event, vite_origin: str | None = None,
+    app: IApplication,
+    options: ServeOptions,
+    *,
+    reload: bool,
+    stop: asyncio.Event,
+    force: asyncio.Event,
+    vite_origin: str | None = None,
 ) -> int:
     """
     Serve successive worker generations within the lifetime of the CLI application.
@@ -327,7 +346,10 @@ async def supervise(  # noqa: PLR0913  # NOSONAR
     if os.name == "nt":
         env = child_environment(app, options, paths)
         argv = [
-            sys.executable, "-B", "-m", "orionis.console.commands.serve.worker",
+            sys.executable,
+            "-B",
+            "-m",
+            "orionis.console.commands.serve.worker",
             entry_point_for(app),
         ]
     else:
@@ -339,7 +361,7 @@ async def supervise(  # noqa: PLR0913  # NOSONAR
         env.pop("ORIONIS_SERVE_VITE_ORIGIN", None)
     if paths:
         if client:
-            from orionis.inertia.reload import watch_client  # noqa: PLC0415
+            from orionis.inertia.client.reload import watch_client  # noqa: PLC0415
 
             watcher = asyncio.create_task(watch_client(app, paths, changed))
         else:

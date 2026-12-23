@@ -103,15 +103,19 @@ def provision_key(root: Path, name: str, key: rsa.RSAPrivateKey) -> tuple[str, s
     """
     private_path = root / f"{name}-private.pem"
     public_path = root / f"{name}-public.pem"
-    private_path.write_bytes(key.private_bytes(
-        serialization.Encoding.PEM,
-        serialization.PrivateFormat.PKCS8,
-        serialization.NoEncryption(),
-    ))
-    public_path.write_bytes(key.public_key().public_bytes(
-        serialization.Encoding.PEM,
-        serialization.PublicFormat.SubjectPublicKeyInfo,
-    ))
+    private_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        ),
+    )
+    public_path.write_bytes(
+        key.public_key().public_bytes(
+            serialization.Encoding.PEM,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        ),
+    )
     return str(private_path), str(public_path)
 
 
@@ -173,7 +177,10 @@ class _JwtCase(_ManagerCase):
         for table in build_jwt_tables(self.codec.settings):
             await self.connection.createTable(table)
         self.service = JwtTokenService(
-            self.codec, self.manager_db, self.identities, self.authorizer,
+            self.codec,
+            self.manager_db,
+            self.identities,
+            self.authorizer,
         )
         self.guard = JwtGuard(self.codec, self.identities)
         await self.registrar.givePermissionTo(self.ada, "tokens.create", "users.view")
@@ -187,9 +194,13 @@ class _JwtCase(_ManagerCase):
             Access and refresh tokens issued for the session identity.
         """
         async with ScopeManager():
-            bind_auth_context(AuthenticationContext(
-                identity=self.ada, guard="session", repository=self.permissions,
-            ))
+            bind_auth_context(
+                AuthenticationContext(
+                    identity=self.ada,
+                    guard="session",
+                    repository=self.permissions,
+                ),
+            )
             return await self.service.issue(abilities=("users.view",))
 
     def request(self, token: str) -> SimpleNamespace:
@@ -226,7 +237,9 @@ class _JwtCase(_ManagerCase):
             The signed compact access token.
         """
         return self.library.encode(
-            claims, test_key(), algorithm="PS256",
+            claims,
+            test_key(),
+            algorithm="PS256",
             headers={"typ": "at+jwt", "kid": "test-key", **headers},
         )
 
@@ -267,7 +280,8 @@ class _JwtCase(_ManagerCase):
             base64.urlsafe_b64encode(part).rstrip(b"=") for part in (header, payload)
         )
         signature = test_key().sign(
-            data, padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32),
+            data,
+            padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32),
             hashes.SHA256(),
         )
         encoded_signature = base64.urlsafe_b64encode(signature).rstrip(b"=")
@@ -288,8 +302,11 @@ class TestJwtTokenPair(TestCase):
         access = random_identifier()
         refresh = random_identifier()
         pair = JwtTokenPair(
-            access_token=access, refresh_token=refresh,
-            expires_at=100, refresh_expires_at=900, scope="reports.read",
+            access_token=access,
+            refresh_token=refresh,
+            expires_at=100,
+            refresh_expires_at=900,
+            scope="reports.read",
         )
         with self.assertRaises(TypeError):
             response.json(pair)
@@ -298,8 +315,10 @@ class TestJwtTokenPair(TestCase):
         for secret in (pair.access_token, pair.refresh_token):
             self.assertNotIn(secret, repr(pair))
         metadata = {
-            "token_type": "Bearer", "expires_at": 100,
-            "refresh_expires_at": 900, "scope": "reports.read",
+            "token_type": "Bearer",
+            "expires_at": 100,
+            "refresh_expires_at": 900,
+            "scope": "reports.read",
         }
         self.assertEqual(json.loads(response.json(pair.toDict()).getBody()), metadata)
         payload = {
@@ -311,9 +330,14 @@ class TestJwtTokenPair(TestCase):
             payload,
             headers={"Cache-Control": "no-store, private", "Pragma": "no-cache"},
         )
-        self.assertEqual(json.loads(issued.getBody()), {
-            **metadata, "access_token": access, "refresh_token": refresh,
-        })
+        self.assertEqual(
+            json.loads(issued.getBody()),
+            {
+                **metadata,
+                "access_token": access,
+                "refresh_token": refresh,
+            },
+        )
         self.assertEqual(issued.getHeader("Cache-Control"), ["no-store, private"])
         self.assertEqual(issued.getHeader("Pragma"), ["no-cache"])
         with self.assertRaises(AttributeError):
@@ -334,9 +358,13 @@ class TestJwtConfiguration(TestCase):
             Check rejection during configuration construction.
         """
         for options in (
-            {"access_ttl": 301}, {"access_ttl": True}, {"leeway": 31},
-            {"algorithm": "HS256"}, {"allowed_scopes": ("bad scope",)},
-            {"families_table": "jwt_refresh_tokens"}, {"enabled": True},
+            {"access_ttl": 301},
+            {"access_ttl": True},
+            {"leeway": 31},
+            {"algorithm": "HS256"},
+            {"allowed_scopes": ("bad scope",)},
+            {"families_table": "jwt_refresh_tokens"},
+            {"enabled": True},
             {"refresh_ttl": 60, "refresh_idle_ttl": 61},
         ):
             with (
@@ -431,7 +459,10 @@ class TestJwtCodec(_JwtCase):
         family_id = random_identifier()
         with self.assertRaises(AuthorizationException):
             codec.encode(
-                str(self.ada.id), owner_type, family_id, frozenset(scope_names),
+                str(self.ada.id),
+                owner_type,
+                family_id,
+                frozenset(scope_names),
             )
         subset = frozenset(scope_names[:3])
         token, _ = codec.encode(str(self.ada.id), owner_type, family_id, subset)
@@ -447,12 +478,20 @@ class TestJwtCodec(_JwtCase):
         """
         claims = self.payload((await self.issue()).access_token)
         cases = (
-            ("iss", "https://wrong.invalid"), ("aud", ["https://api.example.invalid"]),
-            ("client_id", "other"), ("sub", 1), ("scope", None),
-            ("sub", "\ud800"), ("ori_type", "\udfff"),
-            ("scope", "users.view users.view"), ("scope", "admin"),
-            ("exp", str(claims["exp"])), ("iat", True), ("nbf", 1.5),
-            ("sid", "not-a-family"), ("jti", "not-a-token"),
+            ("iss", "https://wrong.invalid"),
+            ("aud", ["https://api.example.invalid"]),
+            ("client_id", "other"),
+            ("sub", 1),
+            ("scope", None),
+            ("sub", "\ud800"),
+            ("ori_type", "\udfff"),
+            ("scope", "users.view users.view"),
+            ("scope", "admin"),
+            ("exp", str(claims["exp"])),
+            ("iat", True),
+            ("nbf", 1.5),
+            ("sid", "not-a-family"),
+            ("jti", "not-a-token"),
         )
         for name, value in cases:
             with (
@@ -481,8 +520,11 @@ class TestJwtCodec(_JwtCase):
         pair = await self.issue()
         claims = self.payload(pair.access_token)
         for headers in (
-            {"alg": "RS256"}, {"typ": "JWT"}, {"kid": "unknown"},
-            {"jku": "https://untrusted.invalid/keys"}, {"crit": ["other"]},
+            {"alg": "RS256"},
+            {"typ": "JWT"},
+            {"kid": "unknown"},
+            {"jku": "https://untrusted.invalid/keys"},
+            {"crit": ["other"]},
         ):
             with (
                 self.subTest(headers=headers),
@@ -495,20 +537,31 @@ class TestJwtCodec(_JwtCase):
             self.codec.decode(".".join(parts))
         with self.assertRaises(JwtAuthenticationException):
             self.codec.decode(pair.refresh_token)
-        public_bytes = test_key().public_key().public_bytes(
-            serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo,
+        public_bytes = (
+            test_key()
+            .public_key()
+            .public_bytes(
+                serialization.Encoding.DER,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
         )
         for algorithm in ("HS256", "none"):
-            header = json.dumps({
-                "alg": algorithm, "typ": "at+jwt", "kid": "test-key",
-            }).encode()
+            header = json.dumps(
+                {
+                    "alg": algorithm,
+                    "typ": "at+jwt",
+                    "kid": "test-key",
+                },
+            ).encode()
             data = (
-                base64.urlsafe_b64encode(header).rstrip(b"=") + b"."
+                base64.urlsafe_b64encode(header).rstrip(b"=")
+                + b"."
                 + pair.access_token.split(".")[1].encode()
             )
             signature = (
                 hmac.digest(public_bytes, data, "sha256")
-                if algorithm == "HS256" else b""
+                if algorithm == "HS256"
+                else b""
             )
             forged = (
                 data + b"." + base64.urlsafe_b64encode(signature).rstrip(b"=")
@@ -530,8 +583,10 @@ class TestJwtCodec(_JwtCase):
         settings = {**self.app.config("auth.jwt"), "algorithm": "RS256"}
         codec = JwtCodec(SimpleNamespace(config=lambda _: settings))
         token, _ = codec.encode(
-            str(self.ada.id), self.ada.getAuthorizableType(),
-            random_identifier(), frozenset(),
+            str(self.ada.id),
+            self.ada.getAuthorizableType(),
+            random_identifier(),
+            frozenset(),
         )
         self.assertEqual(codec.decode(token).abilities, frozenset())
         with self.assertRaises(JwtAuthenticationException):
@@ -555,11 +610,14 @@ class TestJwtCodec(_JwtCase):
             with self.assertRaises(JwtAuthenticationException):
                 self.codec.decode(self.signRaw(raw_header, raw_payload))
         for header_size, payload_size, valid in (
-            (1024, len(payload), True), (1025, len(payload), False),
-            (len(header), 4096, True), (len(header), 4097, False),
+            (1024, len(payload), True),
+            (1025, len(payload), False),
+            (len(header), 4096, True),
+            (len(header), 4097, False),
         ):
             token = self.signRaw(
-                header.ljust(header_size), payload.ljust(payload_size),
+                header.ljust(header_size),
+                payload.ljust(payload_size),
             )
             if valid:
                 self.assertEqual(self.codec.decode(token).subject, str(self.ada.id))
@@ -596,7 +654,10 @@ class TestJwtCodec(_JwtCase):
             self.assertRaises(AuthConfigurationException),
         ):
             self.codec.encode(
-                str(self.ada.id), "owner", random_identifier(), frozenset(),
+                str(self.ada.id),
+                "owner",
+                random_identifier(),
+                frozenset(),
             )
 
     async def testVerifierNeedsOnlyAPublicKey(self) -> None:
@@ -609,7 +670,9 @@ class TestJwtCodec(_JwtCase):
         """
         pair = await self.issue()
         settings = {
-            **self.app.config("auth.jwt"), "private_key": None, "active_kid": None,
+            **self.app.config("auth.jwt"),
+            "private_key": None,
+            "active_kid": None,
         }
         verifier = JwtCodec(SimpleNamespace(config=lambda _: settings))
         self.assertEqual(verifier.decode(pair.access_token).subject, str(self.ada.id))
@@ -628,20 +691,28 @@ class TestJwtCodec(_JwtCase):
         old = (await self.issue()).access_token
         next_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
         private_path, public_path = provision_key(
-            Path(self._tmp.name), "next", next_key,
+            Path(self._tmp.name),
+            "next",
+            next_key,
         )
         settings = {
-            **original, "active_kid": "next", "private_key": private_path,
+            **original,
+            "active_kid": "next",
+            "private_key": private_path,
             "public_keys": {**original["public_keys"], "next": public_path},
         }
         issuer = JwtCodec(SimpleNamespace(config=lambda _: settings))
         new, _ = issuer.encode(
-            str(self.ada.id), self.ada.getAuthorizableType(),
-            random_identifier(), frozenset(),
+            str(self.ada.id),
+            self.ada.getAuthorizableType(),
+            random_identifier(),
+            frozenset(),
         )
         self.assertEqual(issuer.decode(old).subject, issuer.decode(new).subject)
         verifier_settings = {
-            **settings, "private_key": None, "active_kid": None,
+            **settings,
+            "private_key": None,
+            "active_kid": None,
             "public_keys": {"next": public_path},
         }
         verifier = JwtCodec(SimpleNamespace(config=lambda _: verifier_settings))
@@ -662,10 +733,12 @@ class TestJwtCodec(_JwtCase):
         for size in (2048, 3072):
             with self.subTest(bits=size):
                 key = rsa.generate_private_key(public_exponent=65537, key_size=size)
-                path.write_bytes(key.public_key().public_bytes(
-                    serialization.Encoding.PEM,
-                    serialization.PublicFormat.SubjectPublicKeyInfo,
-                ))
+                path.write_bytes(
+                    key.public_key().public_bytes(
+                        serialization.Encoding.PEM,
+                        serialization.PublicFormat.SubjectPublicKeyInfo,
+                    ),
+                )
                 settings = {**original, "public_keys": {"test-key": str(path)}}
                 with self.assertRaises(AuthConfigurationException):
                     JwtCodec(SimpleNamespace(config={"auth.jwt": settings}.get))
@@ -685,11 +758,18 @@ class TestJwtRefresh(_JwtCase):
         first = await self.issue()
         second = await self.service.refresh(first.refresh_token)
         self.assertNotEqual(first.refresh_token, second.refresh_token)
-        self.assertNotEqual(self.codec.decode(first.access_token).credential_id,
-                            self.codec.decode(second.access_token).credential_id)
-        row = await self.db.table("jwt_refresh_tokens").where(
-            "digest", hash_token_secret(first.refresh_token),
-        ).first()
+        self.assertNotEqual(
+            self.codec.decode(first.access_token).credential_id,
+            self.codec.decode(second.access_token).credential_id,
+        )
+        row = (
+            await self.db.table("jwt_refresh_tokens")
+            .where(
+                "digest",
+                hash_token_secret(first.refresh_token),
+            )
+            .first()
+        )
         self.assertIsNotNone(row["used_at"])
         with self.assertRaises(JwtRefreshException):
             await self.service.refresh(first.refresh_token)
@@ -732,7 +812,10 @@ class TestJwtRefresh(_JwtCase):
         other_manager = ConnectionManager(self.app)
         self.addAsyncCleanup(other_manager.disconnect)
         other = JwtTokenService(
-            self.codec, other_manager, self.identities, self.authorizer,
+            self.codec,
+            other_manager,
+            self.identities,
+            self.authorizer,
         )
         barrier = asyncio.Barrier(2)
 
@@ -820,16 +903,24 @@ async def main():
 
 asyncio.run(main())
 """
-        data = json.dumps({
-            "database": self.app.config("database.connections.sqlite.database"),
-            "jwt": self.app.config("auth.jwt"),
-            "refresh": pair.refresh_token,
-        }).encode() + b"\n"
+        data = (
+            json.dumps(
+                {
+                    "database": self.app.config("database.connections.sqlite.database"),
+                    "jwt": self.app.config("auth.jwt"),
+                    "refresh": pair.refresh_token,
+                },
+            ).encode()
+            + b"\n"
+        )
         workers = []
         try:
             for _ in range(2):
                 worker = await asyncio.create_subprocess_exec(
-                    sys.executable, "-B", "-c", script,
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    script,
                     cwd=self._tmp.name,
                     env=checkout_environment(),
                     stdin=asyncio.subprocess.PIPE,
@@ -840,7 +931,8 @@ asyncio.run(main())
                 worker.stdin.write(data)
                 await worker.stdin.drain()
             ready = await asyncio.wait_for(
-                asyncio.gather(*(worker.stdout.readline() for worker in workers)), 30,
+                asyncio.gather(*(worker.stdout.readline() for worker in workers)),
+                30,
             )
             self.assertEqual([line.strip() for line in ready], [b"ready", b"ready"])
             outputs = await asyncio.wait_for(
@@ -849,8 +941,10 @@ asyncio.run(main())
             )
             for worker, (_, errors) in zip(workers, outputs, strict=True):
                 self.assertEqual(worker.returncode, 0, errors.decode())
-            self.assertEqual(sorted(output.strip() for output, _ in outputs),
-                             [b"issued", b"rejected"])
+            self.assertEqual(
+                sorted(output.strip() for output, _ in outputs),
+                [b"issued", b"rejected"],
+            )
         finally:
             for worker in workers:
                 if worker.returncode is None:
@@ -889,16 +983,28 @@ asyncio.run(main())
             Check refresh revocation and guard rejection of an inactive identity.
         """
         first = await self.issue()
-        await self.db.table("accounts").where("id", self.ada.id).update({
-            "password": "changed",
-        })
+        await (
+            self.db.table("accounts")
+            .where("id", self.ada.id)
+            .update(
+                {
+                    "password": "changed",
+                },
+            )
+        )
         with self.assertRaises(JwtRefreshException):
             await self.service.refresh(first.refresh_token)
         family = await self.db.table("jwt_refresh_families").first()
         self.assertIsNotNone(family["revoked_at"])
-        await self.db.table("accounts").where("id", self.ada.id).update({
-            "active": False,
-        })
+        await (
+            self.db.table("accounts")
+            .where("id", self.ada.id)
+            .update(
+                {
+                    "active": False,
+                },
+            )
+        )
         with self.assertRaises(JwtAuthenticationException):
             await self.guard.resolve(self.request(first.access_token))
 
@@ -912,7 +1018,9 @@ asyncio.run(main())
         """
         pair = await self.issue()
         self.app._tree["auth"]["passwords"] = {
-            "table": "jwt_reset_fixture", "expiration": 60, "throttle": 1,
+            "table": "jwt_reset_fixture",
+            "expiration": 60,
+            "throttle": 1,
         }
         await self.connection.createTable(
             build_password_reset_table("jwt_reset_fixture"),
@@ -936,9 +1044,11 @@ asyncio.run(main())
             Check rejection and removal of expired refresh state.
         """
         first = await self.issue()
-        await self.db.table("jwt_refresh_families").update({
-            "expires_at": timestamp() - 1,
-        })
+        await self.db.table("jwt_refresh_families").update(
+            {
+                "expires_at": timestamp() - 1,
+            },
+        )
         with self.assertRaises(JwtRefreshException):
             await self.service.refresh(first.refresh_token)
         self.assertEqual(await self.service.purgeExpired(), 1)
@@ -984,26 +1094,39 @@ asyncio.run(main())
             Check repeated issuer migration and public-key-only verifier setup.
         """
         settings = self.app._tree["auth"]["jwt"]
-        settings.update({
-            "families_table": "new_jwt_families", "refresh_table": "new_jwt_refresh",
-        })
+        settings.update(
+            {
+                "families_table": "new_jwt_families",
+                "refresh_table": "new_jwt_refresh",
+            },
+        )
         command = AuthMigrateCommand()
         self.assertEqual(await command.handle(self.app, self.manager_db), 0)
         self.assertEqual(await command.handle(self.app, self.manager_db), 0)
-        tables = {row["name"] for row in await self.db.select(
-            "SELECT name FROM sqlite_master WHERE type = :kind", {"kind": "table"},
-        )}
+        tables = {
+            row["name"]
+            for row in await self.db.select(
+                "SELECT name FROM sqlite_master WHERE type = :kind",
+                {"kind": "table"},
+            )
+        }
         self.assertTrue({"new_jwt_families", "new_jwt_refresh"} <= tables)
         self.assertNotIn("jwt_access_tokens", tables)
-        settings.update({
-            "families_table": "verifier_families",
-            "refresh_table": "verifier_refresh",
-            "private_key": None,
-        })
+        settings.update(
+            {
+                "families_table": "verifier_families",
+                "refresh_table": "verifier_refresh",
+                "private_key": None,
+            },
+        )
         self.assertEqual(await command.handle(self.app, self.manager_db), 0)
-        tables = {row["name"] for row in await self.db.select(
-            "SELECT name FROM sqlite_master WHERE type = :kind", {"kind": "table"},
-        )}
+        tables = {
+            row["name"]
+            for row in await self.db.select(
+                "SELECT name FROM sqlite_master WHERE type = :kind",
+                {"kind": "table"},
+            )
+        }
         self.assertTrue({"verifier_families", "verifier_refresh"}.isdisjoint(tables))
 
     async def testJwtConfigurationBootsFromColdAndCompiledState(self) -> None:
@@ -1084,18 +1207,28 @@ asyncio.run(main())
         for cold, missing_extra in ((True, False), (False, False), (False, True)):
             with self.subTest(cold=cold, missing_extra=missing_extra):
                 worker = await asyncio.create_subprocess_exec(
-                    sys.executable, "-B", "-c", script, cwd=root,
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    script,
+                    cwd=root,
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
                 )
                 try:
-                    output, error = await asyncio.wait_for(worker.communicate(
-                        json.dumps({
-                            "cold": cold, "missing_extra": missing_extra,
-                            "jwt": self.app.config("auth.jwt"),
-                        }).encode(),
-                    ), 45)
+                    output, error = await asyncio.wait_for(
+                        worker.communicate(
+                            json.dumps(
+                                {
+                                    "cold": cold,
+                                    "missing_extra": missing_extra,
+                                    "jwt": self.app.config("auth.jwt"),
+                                },
+                            ).encode(),
+                        ),
+                        45,
+                    )
                     self.assertEqual(worker.returncode, 0, error.decode())
                     expected = b"missing-extra" if missing_extra else b"bootstrap-ok"
                     self.assertEqual(output.strip(), expected)
@@ -1114,10 +1247,14 @@ asyncio.run(main())
         """
         pat = await self.tokens.create(self.ada, "existing")
         async with ScopeManager():
-            bind_auth_context(AuthenticationContext(
-                identity=self.ada, guard="jwt", credential_id=pat.access_token.id,
-                repository=self.permissions,
-            ))
+            bind_auth_context(
+                AuthenticationContext(
+                    identity=self.ada,
+                    guard="jwt",
+                    credential_id=pat.access_token.id,
+                    repository=self.permissions,
+                ),
+            )
             with self.assertRaises(AuthorizationException):
                 await self.service.issue(abilities=())
             with self.assertRaises(AuthException):
@@ -1135,15 +1272,23 @@ asyncio.run(main())
         async with ScopeManager():
             with self.assertRaises(AuthenticationException):
                 await self.service.issue(abilities=())
-            bind_auth_context(AuthenticationContext(
-                identity=self.bob, guard="session", repository=self.permissions,
-            ))
+            bind_auth_context(
+                AuthenticationContext(
+                    identity=self.bob,
+                    guard="session",
+                    repository=self.permissions,
+                ),
+            )
             with self.assertRaises(AuthorizationException):
                 await self.service.issue(abilities=())
         async with ScopeManager():
-            bind_auth_context(AuthenticationContext(
-                identity=self.ada, guard="session", repository=self.permissions,
-            ))
+            bind_auth_context(
+                AuthenticationContext(
+                    identity=self.ada,
+                    guard="session",
+                    repository=self.permissions,
+                ),
+            )
             with self.assertRaises(AuthorizationException):
                 await self.service.issue(abilities=("admin",))
 
@@ -1175,9 +1320,12 @@ class TestJwtHttp(_JwtCase):
         """
         await super().asyncSetUp()
         self.auth = AuthManager(
-            self.app, self.authorizer, self.permissions,
+            self.app,
+            self.authorizer,
+            self.permissions,
             SessionGuard(self.app, self.identities),
-            TokenGuard(self.tokens, self.identities), self.tokens,
+            TokenGuard(self.tokens, self.identities),
+            self.tokens,
         )
         self.auth.registerGuard(self.guard)
         self.http_app = http_auth._HttpApp(Path(self._tmp.name))
@@ -1192,24 +1340,34 @@ class TestJwtHttp(_JwtCase):
             auth_guard="jwt",
             compiled_middlewares=(AuthenticateJwtMiddleware, http_auth._CanView),
         )
-        routes = {"GET": {"static": {
-            "/jwt": jwt_route,
-            "/api": http_auth.route("/api", "identity_handler"),
-        }, "dynamic": []}}
+        routes = {
+            "GET": {
+                "static": {
+                    "/jwt": jwt_route,
+                    "/api": http_auth.route("/api", "identity_handler"),
+                },
+                "dynamic": [],
+            },
+        }
         self.http_app.builds = {
             RouteLoader: http_fixtures._StubRouteLoader(routes, None),
             DefaultResponses: responses,
             HTTPRequestPrinter: http_fixtures._StubRequestPrinter(),
             StartSessionMiddleware: StartSessionMiddleware(
-                SessionManager(self.http_app, object()), self.catch,
+                SessionManager(self.http_app, object()),
+                self.catch,
             ),
             ASGIResponseAdapter: ASGIResponseAdapter(),
             RSGIResponseAdapter: RSGIResponseAdapter(),
             AuthenticateJwtMiddleware: AuthenticateJwtMiddleware(
-                self.app, self.auth, self.permissions,
+                self.app,
+                self.auth,
+                self.permissions,
             ),
             AuthenticateTokenMiddleware: AuthenticateTokenMiddleware(
-                self.app, self.auth, self.permissions,
+                self.app,
+                self.auth,
+                self.permissions,
             ),
             http_auth._CanView: http_auth._CanView(self.authorizer),
         }
@@ -1234,7 +1392,8 @@ class TestJwtHttp(_JwtCase):
         ):
             with self.subTest(path=path, status=expected):
                 status, body, _ = await self.asgi(
-                    path, [(b"authorization", f"Bearer {token}".encode())],
+                    path,
+                    [(b"authorization", f"Bearer {token}".encode())],
                 )
                 self.assertEqual(status, expected)
                 if status == HTTPStatus.OK:
@@ -1263,7 +1422,8 @@ class TestJwtHttp(_JwtCase):
                 self.assertEqual(status, expected)
                 self.assertIn((b"www-authenticate", challenge), response_headers)
                 self.assertIn(
-                    (b"cache-control", b"no-store, private"), response_headers,
+                    (b"cache-control", b"no-store, private"),
+                    response_headers,
                 )
 
     async def testRsgiUsesTheSameJwtProfile(self) -> None:
@@ -1276,10 +1436,12 @@ class TestJwtHttp(_JwtCase):
         """
         pair = await self.issue()
         scope = http_fixtures._StubRsgiScope("/jwt")
-        scope.headers = http_fixtures._StubRsgiHeaders({
-            "host": ["orionis.test"],
-            "authorization": [f"Bearer {pair.access_token}"],
-        })
+        scope.headers = http_fixtures._StubRsgiHeaders(
+            {
+                "host": ["orionis.test"],
+                "authorization": [f"Bearer {pair.access_token}"],
+            },
+        )
         protocol = http_auth._RsgiProtocol()
         await self.kernel.handleRSGI(scope, protocol)
         self.assertEqual(protocol.status, 200)
@@ -1307,15 +1469,24 @@ class TestJwtHttp(_JwtCase):
             Check both bearer formats after changing the API default.
         """
         self.http_app._tree["auth"]["api_guard"] = "jwt"
-        routes = {"GET": {"static": {
-            "/jwt": replace(
-                http_auth.route("/jwt", "identity_handler"),
-                compiled_middlewares=(AuthenticateJwtMiddleware, http_auth._CanView),
-            ),
-            "/api": replace(
-                http_auth.route("/api", "identity_handler"), auth_guard="token",
-            ),
-        }, "dynamic": []}}
+        routes = {
+            "GET": {
+                "static": {
+                    "/jwt": replace(
+                        http_auth.route("/jwt", "identity_handler"),
+                        compiled_middlewares=(
+                            AuthenticateJwtMiddleware,
+                            http_auth._CanView,
+                        ),
+                    ),
+                    "/api": replace(
+                        http_auth.route("/api", "identity_handler"),
+                        auth_guard="token",
+                    ),
+                },
+                "dynamic": [],
+            },
+        }
         self.http_app.builds[RouteLoader] = http_fixtures._StubRouteLoader(routes, None)
         self.kernel = KernelHTTP(self.http_app, self.catch)
         await self.kernel.boot()

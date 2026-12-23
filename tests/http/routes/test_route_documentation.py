@@ -190,10 +190,12 @@ class TestRouteDocumentation(TestCase):
                     },
                 ),
                 404: ResponseSpec(
-                    "Null", content={"application/json": MediaSpec(type(None))},
+                    "Null",
+                    content={"application/json": MediaSpec(type(None))},
                 ),
                 206: ResponseSpec(
-                    "Binary", content={"application/octet-stream": MediaSpec()},
+                    "Binary",
+                    content={"application/octet-stream": MediaSpec()},
                 ),
             },
             security=({"token": ()},),

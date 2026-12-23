@@ -80,7 +80,8 @@ def bootstrap_recovery(arguments: Sequence[str] | None) -> Generator[None]:
     context = None
     prefix, _, candidate = command_name(arguments).partition(":")
     if (
-        prefix == "bootstrap" and candidate in _COMMANDS
+        prefix == "bootstrap"
+        and candidate in _COMMANDS
         and not {"--help", "-h"}.intersection(arguments)
     ):
         context = candidate

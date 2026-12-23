@@ -369,7 +369,8 @@ class TestMakeCommands(TestCase):
             self.assertIn("class SyncUsersCommand(BaseCommand):", source)
             self.assertIn('    signature: str = "app:sync_users"\n', source)
             self.assertIn(
-                '    description: str = "A custom console command."\n', source,
+                '    description: str = "A custom console command."\n',
+                source,
             )
 
     async def testConsoleResolvesRegistryFromApplication(self) -> None:
@@ -486,7 +487,8 @@ class TestMakeCommands(TestCase):
             self.assertIn("async def read(cls, key: str) -> str:", source)
             self.assertIn("title: ClassVar[str]", source)
             self.assertIn(
-                "from orionis.foundation.config import options as _options", source,
+                "from orionis.foundation.config import options as _options",
+                source,
             )
             self.assertIn("config_data: _options.AppOptions", source)
             self.assertIn("-> report_api.Reports.Metadata:", source)
@@ -545,7 +547,7 @@ class TestMakeCommands(TestCase):
             app = _Application(root)
             description = (
                 'A "quoted" command. '
-                r'Backslash before a quote: \".'
+                r"Backslash before a quote: \"."
                 "\n\tCafé \U0001f680\x00"
             )
             accessor = 'services."mailer"\nnext\\segment'

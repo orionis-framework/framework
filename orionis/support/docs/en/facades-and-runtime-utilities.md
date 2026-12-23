@@ -8,7 +8,7 @@
 
 A facade is a class-level proxy to an object resolved by the Orionis service container. Imports are lazy, so importing `orionis.support.facades` does not eagerly load every subsystem. Runtime implementations are intentionally small, while adjacent `.pyi` files expose the proxied API to type checkers and editors.
 
-Most facades are process-wide. `Session` is scoped, so its resolution follows the active request or execution scope. Do not retain resolved request services across scopes.
+Most facades are process-wide. `Session` follows the active request or execution scope. `Inertia` requires an active Inertia page request. Do not retain resolved request services across scopes.
 
 Ordinary facades can forward directly to a pinned service. For a deferred
 service use `manager = await Storage.resolve()` before calling synchronous
@@ -35,6 +35,7 @@ Import facades from `orionis.support.facades`:
 | `DB` | Database query builder. |
 | `Hash` | Password and value hashing. |
 | `Http` | Outbound HTTP client, not the incoming request. See the [client guide](../../../http/docs/en/http-client.md). |
+| `Inertia` | [Render pages, flash messages and redirect](../../../inertia/docs/en/README.md#use-the-inertia-facade) within the current page request. |
 | `Lang` | Translation. |
 | `Log` | Structured logging. |
 | `Mail` | Mail construction and delivery. |

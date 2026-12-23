@@ -6,16 +6,16 @@ import asyncio
 import unittest
 from unittest.mock import Mock
 from orionis.auth.exceptions import AuthorizationException
-from orionis.inertia.props import (
-    InvalidSelector,
+from orionis.inertia.properties.declarations import (
     always,
     deep_merge,
     defer,
     merge,
     once,
     optional,
-    resolve_props,
 )
+from orionis.inertia.properties.resolver import resolve_props
+from orionis.inertia.properties.selection import InvalidSelector
 
 
 def _headers(
@@ -125,7 +125,8 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(values, {})
         failure.assert_not_called()
         self.assertEqual(
-            meta["deferredProps"], {"default": ["line", "other"], "more": ["third"]},
+            meta["deferredProps"],
+            {"default": ["line", "other"], "more": ["third"]},
         )
         self.assertEqual(meta["mergeProps"], ["third"])
         self.assertEqual(meta["matchPropsOn"], ["third.id"])
@@ -168,7 +169,8 @@ class TestPageProps(unittest.IsolatedAsyncioTestCase):
         values, meta = await resolve_props("Home", props, headers)
         self.assertEqual(values, {})
         self.assertEqual(
-            meta, {"onceProps": {"labels.v2": {"prop": "catalog", "expiresAt": None}}},
+            meta,
+            {"onceProps": {"labels.v2": {"prop": "catalog", "expiresAt": None}}},
         )
         data.assert_not_called()
         values, _ = await resolve_props("Home", props, _headers("catalog") | headers)

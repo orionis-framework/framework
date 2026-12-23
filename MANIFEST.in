@@ -3,7 +3,7 @@
 global-exclude *
 include MANIFEST.in setup.py pyproject.toml README.md LICENCE
 include orionis/py.typed orionis/metadata/icon.svg
-include orionis/vite/hot.mjs
+include orionis/vite/development/hot.mjs
 recursive-include orionis *.py *.pyi *.html
 include orionis/console/templates/*.stub
 include orionis/guidelines/*.md

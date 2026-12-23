@@ -99,7 +99,8 @@ class Router(IRouter):
             self.__docs_routes = {
                 docs: self.get(docs, [DefaultResponses, "docs"]).id,
                 DefaultResponses.OPENAPI_PATH: self.get(
-                    DefaultResponses.OPENAPI_PATH, [DefaultResponses, "openapi"],
+                    DefaultResponses.OPENAPI_PATH,
+                    [DefaultResponses, "openapi"],
                 ).id,
             }
 

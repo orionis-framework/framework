@@ -94,7 +94,7 @@ def after_startup_orionis_generator(host: str, port: int) -> None:
     # Use the managed listener after port selection, including automatic ports.
     vite_row: tuple[tuple[str, str], ...] = ()
     if vite_origin := os.environ.get("ORIONIS_SERVE_VITE_ORIGIN"):
-        from orionis.vite.development import local_origin  # noqa: PLC0415
+        from orionis.vite.development.marker import local_origin  # noqa: PLC0415
 
         if local_origin(vite_origin):
             vite_row = (

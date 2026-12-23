@@ -1498,8 +1498,10 @@ class TestDateTimeAdditionalInstantiation(_DateTimeTestCase):
             second = DateTime.parse("2024-11-03T06:30Z")
             self.assertEqual(DateTime.diffInHours(naive, second), 1)
             self.assertEqual(DateTime.diffInHours(second, naive), 1)
-            self.assertEqual(DateTime.diff(second, naive, absolute=False).in_seconds(),
-                             -3600)
+            self.assertEqual(
+                DateTime.diff(second, naive, absolute=False).in_seconds(),
+                -3600,
+            )
             with patch.object(DateTime, "now", return_value=second):
                 self.assertEqual(DateTime.diff(naive).in_seconds(), 3600)
 

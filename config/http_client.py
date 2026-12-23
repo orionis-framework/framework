@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 from orionis.environment import Env
 from orionis.foundation.config.http_client import HttpClientConfig, HttpClientProfile
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapHttpClient(HttpClientConfig):
-
     # ----------------------------------------------------------------------------------
     # allowed_origins : tuple[str, ...] | list[str], optional
     # --- HTTP or HTTPS origins the application trusts, including non-default ports.

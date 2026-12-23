@@ -45,4 +45,3 @@ class RequestHeadersAdapter(TransportAdapter):
             result = "application/json" in accept or "+json" in accept
             self.__wants_json = result
         return result
-

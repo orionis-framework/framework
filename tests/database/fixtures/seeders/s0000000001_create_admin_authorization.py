@@ -35,10 +35,12 @@ class CreateAdminAuthorizationSeeder(Seeder):
         await self._registrar.createRole("admin")
         await self._registrar.createPermission("full_access")
         await self._registrar.grantToRole("admin", "full_access")
-        administrator = await User.create({
-            "name": "Fixture Admin",
-            "email": "admin@example.com",
-            "active": True,
-            "password": await Hash.make("seeder fixture input"),
-        })
+        administrator = await User.create(
+            {
+                "name": "Fixture Admin",
+                "email": "admin@example.com",
+                "active": True,
+                "password": await Hash.make("seeder fixture input"),
+            },
+        )
         await self._registrar.assignRole(administrator, "admin")

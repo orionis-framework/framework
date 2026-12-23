@@ -1,14 +1,11 @@
 """Expose Vite to Jinja without retaining a request in the global environment."""
 
 from typing import TYPE_CHECKING
+from orionis.vite.contracts.vite import IVite
 
 if TYPE_CHECKING:
     from markupsafe import Markup
     from orionis.foundation.contracts.application import IApplication
-
-
-_SERVICE = "orionis.vite"
-"""Resolve the scoped service without importing the Vite renderer."""
 
 
 class TemplateVite:
@@ -45,7 +42,7 @@ class TemplateVite:
         ``markupsafe.Markup``
             Stylesheets, module preloads and scripts for the selected entries.
         """
-        service = await self.app.make(_SERVICE)
+        service = await self.app.make(IVite)
         return await service.tags(*entries)
 
     async def asset(self, path: str) -> str:
@@ -62,10 +59,10 @@ class TemplateVite:
         str
             Browser URL for the development or compiled asset.
         """
-        service = await self.app.make(_SERVICE)
+        service = await self.app.make(IVite)
         return await service.asset(path)
 
-    async def reactRefresh(self) -> Markup:  # NOSONAR - Orionis public API
+    async def reactRefresh(self) -> Markup:
         """
         Render the React Refresh preamble for Jinja.
 
@@ -74,7 +71,7 @@ class TemplateVite:
         ``markupsafe.Markup``
             Initialization script for live development or empty markup.
         """
-        service = await self.app.make(_SERVICE)
+        service = await self.app.make(IVite)
         return await service.reactRefresh()
 
     react_refresh = reactRefresh

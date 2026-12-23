@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 from orionis.http.responses import FileResponse
-from orionis.inertia.assets import load_assets
-from orionis.inertia.static import file_response
+from orionis.inertia.client.assets import load_assets
+from orionis.inertia.client.static import file_response
 
 
 class TestAssets(TestCase):
@@ -174,7 +174,7 @@ class TestAssets(TestCase):
             Prevent silent replacement of fields during JSON decoding.
         """
         size = self.manifest.stat().st_size
-        with patch("orionis.vite.manifest._MAX_MANIFEST_BYTES", size):
+        with patch("orionis.vite.assets.manifest._MAX_MANIFEST_BYTES", size):
             self.assertIn("app.js", load_assets(self.root).files)
             with self.manifest.open("ab") as stream:
                 stream.write(b" ")
@@ -299,6 +299,26 @@ class TestAssets(TestCase):
             file = self.build / name
             file.touch()
             self.assertEqual(file_response(file, "*").getStatusCode(), 404)
+
+    def testDeclineHardLinkedAssetsAfterStartup(self) -> None:
+        """Reject a public asset replaced with a link to another file.
+
+        Returns
+        -------
+        None
+            Withhold the file and its validators after a rebuild.
+        """
+        assets = load_assets(self.root)
+        self.assertIn("app.js", assets.files)
+        private = self.root / "private.js"
+        private.write_bytes(b"private")
+        script = self.build / "app.js"
+        script.unlink()
+        script.hardlink_to(private)
+        for condition in ("", "*"):
+            response = file_response(script, condition)
+            self.assertEqual(response.getStatusCode(), 404)
+            self.assertFalse(response.hasHeader("ETag"))
 
     def testDevRequiresLoopbackAndDebug(self) -> None:
         """Admit only explicit local development with origin and port.

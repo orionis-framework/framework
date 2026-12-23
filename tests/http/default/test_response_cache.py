@@ -516,7 +516,8 @@ class TestDefaultResponseCache(TestCase):
                 self.assertEqual(result.getStatusCode(), 200)
                 self.assertEqual(result.getHeader("content-type"), [mime])
                 self.assertEqual(
-                    b"".join([part async for part in result.getStream()]), content,
+                    b"".join([part async for part in result.getStream()]),
+                    content,
                 )
 
     async def testCachedAssetsRemainIndependentAcrossConcurrentRequests(self) -> None:

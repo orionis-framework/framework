@@ -50,10 +50,13 @@ class TestJobEnvelope(TestCase):
         self.assertIs(envelope.retry_after, msgspec.UNSET)
         self.assertNotIn(b"unique", payload)
         unique = JobEnvelope(
-            **envelope_options(), unique_key="c" * 64, unique_until_processing=True,
+            **envelope_options(),
+            unique_key="c" * 64,
+            unique_until_processing=True,
         )
         self.assertEqual(
-            serializer.decodeEnvelope(serializer.encodeEnvelope(unique)), unique,
+            serializer.decodeEnvelope(serializer.encodeEnvelope(unique)),
+            unique,
         )
         custom = JobEnvelope(**envelope_options(), retry_after=5.25)
         encoded = serializer.encodeEnvelope(custom)

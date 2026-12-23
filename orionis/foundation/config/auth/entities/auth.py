@@ -45,7 +45,8 @@ class Auth(BaseEntity):
 
     default: Guards | str = field(
         default_factory=lambda: cast(
-            "str", Env.get("AUTH_GUARD", Guards.SESSION.value),
+            "str",
+            Env.get("AUTH_GUARD", Guards.SESSION.value),
         ),
         metadata={
             "description": "Guard used when no explicit guard is named.",
@@ -99,7 +100,8 @@ class Auth(BaseEntity):
 
     api_guard: Guards | str = field(
         default_factory=lambda: cast(
-            "str", Env.get("AUTH_API_GUARD", Guards.TOKEN.value),
+            "str",
+            Env.get("AUTH_API_GUARD", Guards.TOKEN.value),
         ),
         metadata={
             "description": "Default bearer guard on non-public HTTP API routes.",

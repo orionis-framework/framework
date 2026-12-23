@@ -414,7 +414,8 @@ class TestSupportCommands(TestCase):
         cache.store.return_value.clear.assert_awaited_once_with()
         cache.clear.assert_not_awaited()
         console.success.assert_called_once_with(
-            "Cache store 'file' cleared.", timestamp=False,
+            "Cache store 'file' cleared.",
+            timestamp=False,
         )
 
     async def testReportsFailureResolvingTheExplicitCacheStore(self) -> None:

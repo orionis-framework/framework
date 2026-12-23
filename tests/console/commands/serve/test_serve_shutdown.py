@@ -104,7 +104,8 @@ class TestServeShutdown(TestCase):
         await asyncio.to_thread(self._exerciseShutdown, "asgi", ["--no-reload"])
 
     async def testWindowsControlPipeLeavesStdinAvailable(
-        self, app: IApplication,
+        self,
+        app: IApplication,
     ) -> None:
         """
         Keep the CRT stdin descriptor available until the supervisor stops the worker.
@@ -146,16 +147,19 @@ class TestServeShutdown(TestCase):
             root = base / "project"
             write_project(root, base / "watch", base / "value")
             with (root / "routes/api.py").open("a", encoding="utf-8") as routes:
-                routes.write(dedent("""
+                routes.write(
+                    dedent("""
                     class DescriptorController(BaseController):
                         async def get(self) -> JSONResponse:
                             with os.fdopen(os.dup(0), "rb", buffering=0) as stdin:
                                 return JSONResponse(stdin.seekable())
 
                     Route.get("/descriptor", [DescriptorController, "get"])
-                    """))
+                    """),
+                )
             with (root / "bootstrap/app.py").open("a", encoding="utf-8") as bootstrap:
-                bootstrap.write(dedent("""
+                bootstrap.write(
+                    dedent("""
                     from orionis.foundation.enums.lifespan import Lifespan
                     from orionis.foundation.enums.runtimes import Runtime
 
@@ -163,27 +167,40 @@ class TestServeShutdown(TestCase):
                         (root / "stopped").touch()
 
                     app.on(Lifespan.SHUTDOWN, record_shutdown, runtime=Runtime.HTTP)
-                    """))
+                    """),
+                )
             with socket.socket() as binding:
                 binding.bind(("127.0.0.1", 0))
                 port = binding.getsockname()[1]
             options = ServeOptions(
-                root=root, host="127.0.0.1", port=port, interface="rsgi",
-                log_level=None, mount=None, route="/static", production=False,
+                root=root,
+                host="127.0.0.1",
+                port=port,
+                interface="rsgi",
+                log_level=None,
+                mount=None,
+                route="/static",
+                production=False,
             )
             env = {**child_environment(app, options, ()), "PYTHONPATH": str(_REPO)}
             log = base / "worker.log"
-            with log.open("wb") as output, subprocess.Popen(
-                [
-                    sys.executable, "-B", "-m", "orionis.console.commands.serve.worker",
-                    "bootstrap.app:app",
-                ],
-                cwd=root,
-                env=env,
-                stdin=subprocess.PIPE,
-                stdout=output,
-                stderr=subprocess.STDOUT,
-            ) as process:
+            with (
+                log.open("wb") as output,
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-m",
+                        "orionis.console.commands.serve.worker",
+                        "bootstrap.app:app",
+                    ],
+                    cwd=root,
+                    env=env,
+                    stdin=subprocess.PIPE,
+                    stdout=output,
+                    stderr=subprocess.STDOUT,
+                ) as process,
+            ):
                 try:
                     # The worker starts its control thread before it can serve HTTP.
                     read_worker(process, port, ["initial", "single-initial"], log)
@@ -226,7 +243,8 @@ class TestServeShutdown(TestCase):
             write_project(root, base / "watch", base / "setting.txt")
             events = base / "events.txt"
             with (root / "bootstrap/app.py").open("a", encoding="utf-8") as bootstrap:
-                bootstrap.write(dedent(f"""
+                bootstrap.write(
+                    dedent(f"""
                     import asyncio
                     import os
                     from orionis.foundation.enums.lifespan import Lifespan
@@ -245,7 +263,8 @@ class TestServeShutdown(TestCase):
                             app.on(event, record(runtime.value, event), runtime=runtime)
                     for event in Lifespan:
                         app.on(event, record("any", event))
-                    """))
+                    """),
+                )
             with socket.socket() as binding:
                 binding.bind(("127.0.0.1", 0))
                 port = binding.getsockname()[1]
@@ -257,7 +276,12 @@ class TestServeShutdown(TestCase):
                 "-B",
                 "-c",
                 "from orionis.console.cli import main; raise SystemExit(main())",
-                "serve", "--interface", interface, "--port", str(port), *options,
+                "serve",
+                "--interface",
+                interface,
+                "--port",
+                str(port),
+                *options,
             ]
             startup = None
             if os.name == "nt":
@@ -290,11 +314,21 @@ class TestServeShutdown(TestCase):
             for line in events.read_text(encoding="utf-8").splitlines():
                 (shared if line.startswith("any ") else scoped).append(line)
             launcher = scoped[0].split()[-1]
-            self.assertEqual(scoped, [
-                f"cli STARTUP {launcher}", f"http STARTUP {worker}",
-                f"http SHUTDOWN {worker}", f"cli SHUTDOWN {launcher}",
-            ])
-            self.assertCountEqual(shared, [
-                f"any STARTUP {launcher}", f"any SHUTDOWN {launcher}",
-                f"any STARTUP {worker}", f"any SHUTDOWN {worker}",
-            ])
+            self.assertEqual(
+                scoped,
+                [
+                    f"cli STARTUP {launcher}",
+                    f"http STARTUP {worker}",
+                    f"http SHUTDOWN {worker}",
+                    f"cli SHUTDOWN {launcher}",
+                ],
+            )
+            self.assertCountEqual(
+                shared,
+                [
+                    f"any STARTUP {launcher}",
+                    f"any SHUTDOWN {launcher}",
+                    f"any STARTUP {worker}",
+                    f"any SHUTDOWN {worker}",
+                ],
+            )

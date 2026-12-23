@@ -67,7 +67,8 @@ class _ProbeTransport(IHttpTransport):
         self.close = close
 
     def open(
-        self, _request: PreparedRequest,
+        self,
+        _request: PreparedRequest,
     ) -> AbstractAsyncContextManager[TransportResponse]:
         """Detect accidental network attempts during a resource ownership test.
 
@@ -940,7 +941,8 @@ class TestHttpRuntimeEntries(TestCase):
             stop.set()
             await server
         self.assertEqual(
-            messages, ["lifespan.startup.complete", "lifespan.shutdown.complete"],
+            messages,
+            ["lifespan.startup.complete", "lifespan.shutdown.complete"],
         )
         self.assertEqual(len(spy.created), 1)
         self.assertTrue(all(value is spy.created[0][0] for value in responses))
@@ -1192,7 +1194,9 @@ class TestHttpRuntimeEntries(TestCase):
             """
             self.assertEqual(pin.awaitCount, 1)
             return SimpleNamespace(
-                handleASGI=handler, handleRSGI=handler, disconnectPaths=frozenset,
+                handleASGI=handler,
+                handleRSGI=handler,
+                disconnectPaths=frozenset,
             )
 
         app._Application__loadHTTPKernel = load
@@ -1340,8 +1344,14 @@ class TestHttpRuntimeEntries(TestCase):
         app._Application__onShutdown = shutdown
         serve = _AsyncCall(side_effect=error)
         options = ServeOptions(
-            root=Path.cwd(), host="127.0.0.1", port=0, interface="rsgi",
-            log_level=None, mount=None, route="/", production=False,
+            root=Path.cwd(),
+            host="127.0.0.1",
+            port=0,
+            interface="rsgi",
+            log_level=None,
+            mount=None,
+            route="/",
+            production=False,
         )
         with (
             replace_attribute(embed.Server, "serve", serve),

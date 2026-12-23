@@ -54,7 +54,9 @@ class TestRotationRegressions(TestCase):
             record.created = datetime(2026, 6, day, 12, tzinfo=UTC).timestamp()
             handler.handle(record)
         with gzip.open(
-            directory / "day_2026-06-01.log.gz", "rt", encoding="utf-8",
+            directory / "day_2026-06-01.log.gz",
+            "rt",
+            encoding="utf-8",
         ) as archived:
             self.assertEqual(archived.read(), "0\n2\n")
         second_day = directory / "day_2026-06-02.log"
@@ -79,7 +81,9 @@ class TestRotationRegressions(TestCase):
             (ChunkedSuffixResolver(), "20260531_210000_0001"),
         )
         with patch.object(
-            DateTime, "getZoneInfo", return_value=ZoneInfo("America/Bogota"),
+            DateTime,
+            "getZoneInfo",
+            return_value=ZoneInfo("America/Bogota"),
         ):
             for resolver, suffix in resolvers:
                 with self.subTest(resolver=type(resolver).__name__):
@@ -87,7 +91,9 @@ class TestRotationRegressions(TestCase):
 
         hourly = resolvers[0][0]
         with patch.object(
-            DateTime, "getZoneInfo", return_value=ZoneInfo("America/New_York"),
+            DateTime,
+            "getZoneInfo",
+            return_value=ZoneInfo("America/New_York"),
         ):
             first = datetime(2026, 11, 1, 5, 30, tzinfo=UTC)
             second = first + timedelta(hours=1)
@@ -134,7 +140,13 @@ class TestRotationRegressions(TestCase):
                 No return value.
             """
             record = logging.LogRecord(
-                "rotation", logging.INFO, "", 1, message, (), None,
+                "rotation",
+                logging.INFO,
+                "",
+                1,
+                message,
+                (),
+                None,
             )
             record.created = moment.timestamp()
             handler.handle(record)

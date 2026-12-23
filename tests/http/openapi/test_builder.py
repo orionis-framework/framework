@@ -52,7 +52,10 @@ class PreviewIn(Schema, rename="camel", forbid_unknown_fields=True):
     """Keep internal input details out of the public contract."""
 
     display_name: Field[
-        str, MinLength(3), Description("Nombre visible"), Examples(["Ana"]),
+        str,
+        MinLength(3),
+        Description("Nombre visible"),
+        Examples(["Ana"]),
     ]
     note: str | None
     active: bool = True
@@ -212,7 +215,8 @@ def with_secret() -> SecretModel:
 
 
 def flagged() -> Annotated[
-    dict, msgspec.Meta(extra_json_schema={"$ref": "https://outside.invalid"}),
+    dict,
+    msgspec.Meta(extra_json_schema={"$ref": "https://outside.invalid"}),
 ]:
     """Try to override a direct schema through a return annotation.
 
@@ -267,6 +271,7 @@ def deferred(key: "str" = "first") -> dict:
 
 
 if TYPE_CHECKING:
+
     class MissingReturn:
         """Represent a return type unavailable at runtime."""
 
@@ -714,7 +719,8 @@ class TestContract(TestCase):
             visibility="public",
             responses={
                 200: ResponseSpec(
-                    "OK", content={"application/json": MediaSpec(TagsResult)},
+                    "OK",
+                    content={"application/json": MediaSpec(TagsResult)},
                 ),
             },
         )
@@ -763,7 +769,10 @@ class TestContract(TestCase):
             self.assertFalse(result.has_errors, result.report)
             self.assertEqual(
                 json.dumps(
-                    result.document, sort_keys=True, ensure_ascii=False, indent=2,
+                    result.document,
+                    sort_keys=True,
+                    ensure_ascii=False,
+                    indent=2,
                 )
                 + "\n",
                 expected,
@@ -826,7 +835,8 @@ class TestContract(TestCase):
         created = op["responses"]["201"]
         self.assertEqual(created["headers"]["Location"]["schema"]["type"], "string")
         self.assertEqual(
-            created["content"]["application/json"]["schema"], {"type": "null"},
+            created["content"]["application/json"]["schema"],
+            {"type": "null"},
         )
         self.assertNotIn("content", op["responses"]["204"])
 
@@ -909,10 +919,14 @@ class TestContract(TestCase):
             Check that reflected receivers match each registration style.
         """
         bound = api(
-            "POST", "/bound/{company_id:int}", [PreviewController, "preview"],
+            "POST",
+            "/bound/{company_id:int}",
+            [PreviewController, "preview"],
         ).document(visibility="public", security=())
         unbound = api(
-            "POST", "/unbound/{company_id:int}", PreviewController.preview,
+            "POST",
+            "/unbound/{company_id:int}",
+            PreviewController.preview,
         ).document(visibility="public", security=())
         self.assertFalse(contract(bound, public=True).has_errors)
         result = contract(bound, unbound, public=True)
@@ -984,7 +998,10 @@ class TestContract(TestCase):
         )
         table["POST"]["static"]["/secret"].action["module"] = "_never_import_this"
         result = build_document(
-            table, app=Settings(), audience="public", api_version="1",
+            table,
+            app=Settings(),
+            audience="public",
+            api_version="1",
         )
         self.assertFalse(result.has_errors, result.report)
         self.assertEqual(list(result.document["paths"]), ["/robots.txt"])
@@ -1038,7 +1055,10 @@ class TestContract(TestCase):
                     api("GET", "/x").document(
                         parameters=(
                             ParameterSpec(
-                                "header", "Authorization", str, required=False,
+                                "header",
+                                "Authorization",
+                                str,
+                                required=False,
                             ),
                         ),
                     ),
@@ -1068,7 +1088,8 @@ class TestContract(TestCase):
                     api("DELETE", "/x", manual).document(
                         responses={
                             204: ResponseSpec(
-                                "Invalid", content={"text/plain": MediaSpec()},
+                                "Invalid",
+                                content={"text/plain": MediaSpec()},
                             ),
                         },
                     ),
@@ -1099,7 +1120,8 @@ class TestContract(TestCase):
                 result = contract(*routes)
                 self.assertTrue(result.has_errors, result.report)
                 self.assertIn(
-                    expected, {d["code"] for d in result.report},
+                    expected,
+                    {d["code"] for d in result.report},
                 )
         for action, code in (
             (manual, "OAS004"),
@@ -1169,12 +1191,14 @@ class TestContract(TestCase):
         )
         self.assertTrue(contract(option).has_errors)
         self.assertNotIn(
-            "security", contract(option, jwt=True).document["paths"]["/api"]["get"],
+            "security",
+            contract(option, jwt=True).document["paths"]["/api"]["get"],
         )
         token = api("POST", "/api").authGuard("jwt").middleware(AuthenticateMiddleware)
         jwt = contract(token, jwt=True)
         self.assertEqual(
-            jwt.document["components"]["securitySchemes"]["jwt"]["bearerFormat"], "JWT",
+            jwt.document["components"]["securitySchemes"]["jwt"]["bearerFormat"],
+            "JWT",
         )
         web = FluentRoute("GET", "/web", mapping).middleware(AuthenticateMiddleware)
         web.document(visibility="public")
@@ -1270,7 +1294,9 @@ class TestContract(TestCase):
             security=(),
             responses={
                 302: ResponseSpec(
-                    "Invalid form", content={}, headers={"Location": str},
+                    "Invalid form",
+                    content={},
+                    headers={"Location": str},
                 ),
                 422: ResponseSpec("Validation error"),
             },
@@ -1283,7 +1309,9 @@ class TestContract(TestCase):
         )
         validator().validate(result.document)
         missing_web = FluentRoute("POST", "/form", typed).document(
-            visibility="public", security=(), responses={404: ResponseSpec("Missing")},
+            visibility="public",
+            security=(),
+            responses={404: ResponseSpec("Missing")},
         )
         self.assertTrue(contract(missing_web, public=True).has_errors)
         direct = (
@@ -1294,7 +1322,8 @@ class TestContract(TestCase):
         result = contract(direct, public=True)
         self.assertFalse(result.has_errors, result.report)
         self.assertIn(
-            "OrionisValidationError", result.document["components"]["schemas"],
+            "OrionisValidationError",
+            result.document["components"]["schemas"],
         )
 
     def testSamePathExcludedControllerDoesNotAffectCachedSchema(self) -> None:
@@ -1311,11 +1340,15 @@ class TestContract(TestCase):
         ):
             other = api("GET", "/same", [owner, method]).document(visibility="hidden")
             target = api("POST", "/same", typed).document(
-                visibility="public", security=(),
+                visibility="public",
+                security=(),
             )
             table, _ = RouteCompiler().compile([other.export(), target.export()], None)
             before = build_document(
-                table, app=Settings(), audience="public", api_version="1",
+                table,
+                app=Settings(),
+                audience="public",
+                api_version="1",
             )
             cache = RouteCache()
             warm, _ = cache.fromCache(
@@ -1323,7 +1356,10 @@ class TestContract(TestCase):
             )
             warm["GET"]["static"]["/same"].action["module"] = "_not_loaded"
             after = build_document(
-                warm, app=Settings(), audience="public", api_version="1",
+                warm,
+                app=Settings(),
+                audience="public",
+                api_version="1",
             )
             self.assertEqual(before, after)
             self.assertEqual(after.has_errors, blocked, after.report)

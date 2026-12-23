@@ -135,7 +135,8 @@ class TestRegistrationLifecycle(TestCase):
                 replace_attribute(module, "Crypt", crypt),
             ):
                 reply = await controller.register(
-                    payload, make_request_double("/sign-up"),
+                    payload,
+                    make_request_double("/sign-up"),
                 )
                 self.assertEqual(reply.getStatusCode(), 302)
                 user = await User.query().where("email", "example@example.test").first()
@@ -146,7 +147,9 @@ class TestRegistrationLifecycle(TestCase):
                 request = SimpleNamespace(queryParams={"id": crypt.encrypt(identifier)})
                 render = _AsyncCall(return_value=Response(content="verification"))
                 with replace_attribute(
-                    module, "response", SimpleNamespace(view=render),
+                    module,
+                    "response",
+                    SimpleNamespace(view=render),
                 ):
                     await controller.verifyEmail(request)
                     request.queryParams["id"] = crypt.encrypt("invalid-integer")
@@ -306,7 +309,9 @@ class TestRegistrationLifecycle(TestCase):
                 await db.statement("CREATE TABLE registrations (name TEXT NOT NULL)")
                 with (
                     replace_attribute(
-                        module, "DB", SimpleNamespace(transaction=transaction),
+                        module,
+                        "DB",
+                        SimpleNamespace(transaction=transaction),
                     ),
                     replace_attribute(
                         module,
@@ -345,7 +350,8 @@ class TestRegistrationLifecycle(TestCase):
                                 },
                             )
                 self.assertEqual(
-                    resolve_provider.calls, [((module.ModelIdentityProvider,), {})],
+                    resolve_provider.calls,
+                    [((module.ModelIdentityProvider,), {})],
                 )
                 self.assertFalse(db.inTransaction())
                 self.assertEqual(

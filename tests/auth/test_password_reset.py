@@ -671,14 +671,16 @@ class TestPasswordResetWeb(TestCase):
             No return value.
         """
         environment = Environment(
-            loader=DictLoader({
-                "auth/forgot-password.html": "{% csrf %}",
-                "auth/reset-password.html": (
-                    "{% csrf %}{% if valid %}"
-                    '<input name="email" value="{{ email }}">'
-                    '<input name="token" value="{{ token }}">{% endif %}'
-                ),
-            }),
+            loader=DictLoader(
+                {
+                    "auth/forgot-password.html": "{% csrf %}",
+                    "auth/reset-password.html": (
+                        "{% csrf %}{% if valid %}"
+                        '<input name="email" value="{{ email }}">'
+                        '<input name="token" value="{{ token }}">{% endif %}'
+                    ),
+                },
+            ),
             extensions=[CsrfExtension],
             autoescape=True,
             enable_async=True,

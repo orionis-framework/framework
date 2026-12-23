@@ -15,9 +15,10 @@ if TYPE_CHECKING:
     from orionis.console.fluent.contracts.task import ITask
     from orionis.environment.core.dot_env import DotEnv
     from orionis.hashing.hashers.argon2_hasher import Argon2Hasher
-    from orionis.http import Request
+    from orionis.http import Request, Response
     from orionis.http.payload.uploaded_file import UploadedFile
     from orionis.http.routes.fluent import FluentRoute
+    from orionis.inertia import IInertia
     from orionis.introspection.reflection import Reflection
     from orionis.orm import Model, String
     from orionis.orm.factories.factory import Factory
@@ -26,7 +27,15 @@ if TYPE_CHECKING:
     from orionis.schemas import Schema
     from orionis.schemas.validator import Schema as Validator
     from orionis.support.facades import (
-        Application, Cache, Hash, Queue, Reactor, Route, Schedule, View,
+        Application,
+        Cache,
+        Hash,
+        Inertia,
+        Queue,
+        Reactor,
+        Route,
+        Schedule,
+        View,
     )
     from orionis.support.types.collection import Collection
     from orionis.support.types.stringable import Stringable
@@ -101,7 +110,10 @@ if TYPE_CHECKING:
         assert_type(Queue.dispatch(job, unique_id="report:42"), PendingDispatch)
         assert_type(
             Queue.dispatch(
-                job, unique=True, unique_id=42, unique_until_processing=True,
+                job,
+                unique=True,
+                unique_id=42,
+                unique_until_processing=True,
             ),
             PendingDispatch,
         )
@@ -132,6 +144,14 @@ if TYPE_CHECKING:
         )
         assert_type(app.withConfigInertia(auto_build=False), IApplication)
         assert_type(await Application.withConfigInertia(root_view="app"), IApplication)
+        assert_type(await Inertia.resolve(), IInertia)
+        assert_type(Inertia.share({"title": "Home"}), IInertia)
+        assert_type(await Inertia.render("Home", clear_history=True), Response)
+        assert_type(Inertia.flash("notice", "Saved").redirect("/"), Response)
+        assert_type(
+            Inertia.withErrors({"name": "Required"}).back(fallback="/"),
+            Response,
+        )
         assert_type(app.withConfigOpenAPI(spec_version="3.1.0"), IApplication)
         assert_type(
             await Application.withConfigOpenAPI(info={"summary": "Reports"}),
@@ -181,7 +201,8 @@ if TYPE_CHECKING:
             Assert the inferred types of scheduled tasks and message fields.
         """
         task = Schedule.command("backup").on(
-            TaskEvent.EXECUTED, lambda event: assert_type(event.signature, str),
+            TaskEvent.EXECUTED,
+            lambda event: assert_type(event.signature, str),
         )
         assert_type(task, ITask)
         assert_type((await Schedule.info())[0]["start_date"], str | None)

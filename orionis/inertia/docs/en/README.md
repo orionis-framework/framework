@@ -19,7 +19,7 @@ Use `app.withConfigInertia(...)` before `create()` for fields the file omits. Fi
 ```python
 # routes/pages.py
 from orionis.http import Response
-from orionis.inertia import Inertia, defer
+from orionis.inertia import IInertia, defer
 from orionis.schemas import Schema
 from orionis.support.facades import Route
 
@@ -28,14 +28,17 @@ class Report(Schema):
     name: str
 
 
-async def index(inertia: Inertia) -> Response:
-    return await inertia.render("Reports", {
-        "title": "Reports",
-        "totals": defer(lambda: {"count": 3}, group="stats"),
-    })
+async def index(inertia: IInertia) -> Response:
+    return await inertia.render(
+        "Reports",
+        {
+            "title": "Reports",
+            "totals": defer(lambda: {"count": 3}, group="stats"),
+        },
+    )
 
 
-async def submit(payload: Report, inertia: Inertia) -> Response:
+async def submit(payload: Report, inertia: IInertia) -> Response:
     return inertia.flash("notice", "Received").redirect("/reports")
 
 
@@ -44,6 +47,31 @@ Route.post("/reports", submit).pageForm(back="/reports", precognition=True)
 ```
 
 Use a v3 adapter for Vue, React or Svelte and provide components for `Reports` and `Error`. The default mount ID is `app`.
+
+## Use the Inertia facade
+
+To omit the `inertia` parameter, import the facade from `orionis.support.facades`. In the example above, keep `Report` and the route registrations. Replace the Inertia imports and both handlers with the following code.
+
+```python
+from orionis.inertia import defer
+from orionis.support.facades import Inertia
+
+
+async def index() -> Response:
+    return await Inertia.render(
+        "Reports",
+        {
+            "title": "Reports",
+            "totals": defer(lambda: {"count": 3}, group="stats"),
+        },
+    )
+
+
+async def submit(payload: Report) -> Response:
+    return Inertia.flash("notice", "Received").redirect("/reports")
+```
+
+The facade and the injectable `IInertia` contract share one instance per request. Middleware may share properties or redirect. Render the page once from the action after authorization. Use it only during a request to a route registered through `withRouting(inertia=...)`. Await `render`. Both `flash` and `redirect` are synchronous.
 
 ## Start a local client
 
@@ -164,8 +192,8 @@ app.withConfigInertia(ssr_url=origin, ssr_required=False)
 
 Include any other allowed outbound origins in the same configuration. Use a trusted renderer on loopback or a private IP with TLS. The plugin uses a separate renderer at `/render`. To change the default port, set `SSR_PORT` when running `npm run build:ssr` and update both origins above. Automatic Vite discovery only selects browser assets. For a custom development server providing `/__inertia_ssr`, explicitly set the same local origin for `INERTIA_DEV_ORIGIN` and `INERTIA_SSR_URL`. A failed optional render falls back to client rendering. Required SSR returns 503 on failure. Test hydration after asset changes.
 
-With `live=True`, `live` declares listener metadata. `orionis.inertia.listeners.event_payload` prepares public event data. The application still provides transport, recipient authorization and subscription cleanup. `devtools=True` requires local debug outside production and loopback access. Entries are worker-local and session-bound.
+With `live=True`, `live` declares listener metadata. `orionis.inertia.properties.listeners.event_payload` prepares public event data. The application still provides transport, recipient authorization and subscription cleanup. `devtools=True` requires `APP_ENV=development`, debugging and loopback access. Diagnostics keep names up to 128 characters long from the first 128 properties of a visit. Entries are worker-local and session-bound.
 
 ## Test and remove
 
-Use `from orionis.inertia.testing import assert_page` and `page = assert_page(response, component="Reports")` on a document or JSON visit. `assertPage` is an alias. Test redirects, missing CSRF, invalid versions and denied sessions separately. For rollback, drain writers, restore compatible session storage, remove the page registration and restore the previous assets and route cache together. See [session concurrency](../../../session/docs/en/stores-and-concurrency.md).
+Use `from orionis.inertia.testing import assert_page` and `page = assert_page(response, component="Reports")` on a document or JSON visit. Test redirects, missing CSRF, invalid versions and denied sessions separately. For rollback, drain writers, restore compatible session storage, remove the page registration and restore the previous assets and route cache together. See [session concurrency](../../../session/docs/en/stores-and-concurrency.md).

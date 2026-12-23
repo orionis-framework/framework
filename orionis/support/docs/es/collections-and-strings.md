@@ -65,7 +65,10 @@ from orionis.support.types import Collection, Stringable
 rows = Collection([{"id": 2, "tag": "a"}, {"id": 1, "tag": "b"}, {"id": 2, "tag": "c"}])
 assert rows.unique("id").pluck("tag").all() == ["a", "b"]
 assert len(rows.groupBy("id").all()[2]) == 2
-assert Stringable("2026-01-15T08:30:00+02:00").toDate(None).utcoffset().total_seconds() == 7200
+assert (
+    Stringable("2026-01-15T08:30:00+02:00").toDate(None).utcoffset().total_seconds()
+    == 7200
+)
 ```
 
 `forPage(page, number)` selecciona una ventana de una colección ya cargada y no conoce el total persistido en una base de datos. `chunk(size)` agrupa elementos en memoria. `chunk` requiere un tamaño positivo y `forPage` un `number` positivo; las páginas inferiores a 1 se normalizan a 1. Usa `serialize()` para estructuras serializables y `toJson(**kwargs)` para JSON; el resultado de `all()` puede exponer la estructura actual. Evita compartir y mutar la misma instancia entre tareas.

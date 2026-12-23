@@ -40,9 +40,7 @@ async def main() -> None:
         )
         values = {"body": "Hello"}
         affected = await db.execute("INSERT INTO notes (body) VALUES (:body)", values)
-        rows = await db.select(
-            "SELECT id, body FROM notes WHERE body = :body", values
-        )
+        rows = await db.select("SELECT id, body FROM notes WHERE body = :body", values)
         assert affected == 1
         assert rows == [{"id": 1, "body": "Hello"}]
     finally:

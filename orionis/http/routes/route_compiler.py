@@ -358,11 +358,18 @@ class RouteCompiler(IRouteCompiler):
         # A policy can govern all verbs at the same path. Retain only its
         # presence so OpenAPI generation need not import a hidden controller.
         has_policy = False
-        if is_static and protocol is RouteProtocol.HTTP and route_type in (
-            RouteType.CONTROLLER, RouteType.INVOKABLE,
+        if (
+            is_static
+            and protocol is RouteProtocol.HTTP
+            and route_type
+            in (
+                RouteType.CONTROLLER,
+                RouteType.INVOKABLE,
+            )
         ):
             controller = (
-                route["class"] if route_type is RouteType.CONTROLLER
+                route["class"]
+                if route_type is RouteType.CONTROLLER
                 else route["callable_handler"]
             )
             has_policy = _has_policy(controller, policies)

@@ -255,9 +255,12 @@ class RouteLoader(IRouteLoader):
         health, docs = system_route_paths(self.__app)
         pages = [str(path) for path in self.__pages]
         diagnostics = bool(pages and self.__app.config("inertia.devtools"))
-        if diagnostics and (not self.__app.isDebug() or self.__app.isProduction()):
-            message = "Inertia DevTools requires local debugging."
-            raise ValueError(message)
+        if diagnostics:
+            from orionis.vite.assets.paths import local_development  # noqa: PLC0415
+
+            if not local_development(self.__app):
+                message = "Inertia DevTools requires local debugging."
+                raise ValueError(message)
         if self.__restoreRoutes(health, docs, pages, diagnostics=diagnostics):
             self.__loaded = True
             return
@@ -269,7 +272,7 @@ class RouteLoader(IRouteLoader):
                 self.__router._setKind(kind)
                 self.__importFluentRoutes(kind)
             if diagnostics:
-                from orionis.inertia.devtools import BASE, entries, entry  # noqa: PLC0415
+                from orionis.inertia.http.devtools import BASE, entries, entry  # noqa: PLC0415
 
                 self.__router.get(BASE, entries)
                 self.__router.get(BASE + "/{entry_id:str}", entry)
@@ -292,7 +295,8 @@ class RouteLoader(IRouteLoader):
             snapshot.update(health=health, docs=docs)
             if pages:
                 snapshot.update(
-                    pages=pages, page_inventory=_page_inventory(snapshot),
+                    pages=pages,
+                    page_inventory=_page_inventory(snapshot),
                     diagnostics=diagnostics,
                 )
             self.__persistence.save(snapshot)

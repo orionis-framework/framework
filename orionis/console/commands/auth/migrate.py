@@ -32,7 +32,8 @@ def _validate_tables(tables: tuple[TableDefinition, ...]) -> None:
     """
     for left, right in combinations(tables, 2):
         if left.name.casefold() == right.name.casefold() and (
-            left.schema is None or right.schema is None
+            left.schema is None
+            or right.schema is None
             or left.schema.casefold() == right.schema.casefold()
         ):
             message = (
@@ -51,9 +52,7 @@ class AuthMigrateCommand(BaseCommand):
     """Print migration messages without timestamps."""
     signature: str = "auth:migrate"
     """Register the command as ``auth:migrate``."""
-    description: str = (
-        "Create auth tables and explicitly enabled JWT refresh storage."
-    )
+    description: str = "Create auth tables and explicitly enabled JWT refresh storage."
     """Describe the tables created by the command."""
 
     async def handle(self, app: IApplication, manager: IConnectionManager) -> int:

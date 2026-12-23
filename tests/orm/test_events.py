@@ -426,7 +426,6 @@ class TestModelEventInheritance(TestCase):
         class _Ancestor(state_fixtures._Record):
             """Derive ``_Ancestor`` from ``state_fixtures._Record``."""
 
-
         seen = []
         listener = seen.append
         _Ancestor.registerEvent("saving", listener)
@@ -435,18 +434,14 @@ class TestModelEventInheritance(TestCase):
         class _Left(_Ancestor):
             """Derive ``_Left`` from ``_Ancestor``."""
 
-
         class _Right(_Ancestor):
             """Derive ``_Right`` from ``_Ancestor``."""
-
 
         class _Diamond(_Left, _Right):
             """Derive ``_Diamond`` from ``_Left``."""
 
-
         class _Descendant(_Diamond):
             """Derive ``_Descendant`` from ``_Diamond``."""
-
 
         record = _Descendant()
         await record.fireEvent("saving")
@@ -464,18 +459,15 @@ class TestModelEventInheritance(TestCase):
         class _Ancestor(state_fixtures._Record):
             """Derive ``_Ancestor`` from ``state_fixtures._Record``."""
 
-
         _Ancestor.registerEvent("saving", lambda _model: False)
 
         class _Parent(_Ancestor):
             """Derive ``_Parent`` from ``_Ancestor``."""
 
-
         _Parent.flushEvents("saving")
 
         class _Descendant(_Parent):
             """Derive ``_Descendant`` from ``_Parent``."""
-
 
         self.assertTrue(await _Descendant().fireEvent("saving"))
         self.assertFalse(await _Ancestor().fireEvent("saving"))
@@ -491,7 +483,6 @@ class TestModelEventInheritance(TestCase):
 
         class _Observed(state_fixtures._Record):
             """Derive ``_Observed`` from ``state_fixtures._Record``."""
-
 
         seen = []
 

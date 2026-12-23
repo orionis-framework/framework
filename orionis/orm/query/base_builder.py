@@ -2160,7 +2160,10 @@ class QueryBuilderBase:
             The same builder, enabling fluent chaining.
         """
         if where_type in (
-            WhereType.IN, WhereType.NOT_IN, WhereType.BETWEEN, WhereType.NOT_BETWEEN,
+            WhereType.IN,
+            WhereType.NOT_IN,
+            WhereType.BETWEEN,
+            WhereType.NOT_BETWEEN,
         ):
             value = self._filterValue(column, value)
         self._plan.wheres.append(
@@ -2383,7 +2386,9 @@ class QueryBuilderBase:
                 raise InvalidQueryException(error_msg)
             target.extend(
                 WhereClause(
-                    column=key, value=self._filterValue(key, value), boolean=boolean,
+                    column=key,
+                    value=self._filterValue(key, value),
+                    boolean=boolean,
                 )
                 for key, value in column.items()
             )

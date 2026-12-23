@@ -178,12 +178,17 @@ class TestServerCommand(TestCase):
             Preserve spaces, quotes and shell metacharacters in arguments.
         """
         values = [
-            "space and ' quote", "$profile & (value);", "folder [one]",
-            "L\u2019Atelier", "\u2018one\u2019 \u201atwo\u201b", "@assets",
+            "space and ' quote",
+            "$profile & (value);",
+            "folder [one]",
+            "L\u2019Atelier",
+            "\u2018one\u2019 \u201atwo\u201b",
+            "@assets",
         ]
         script = "import json,sys; print(json.dumps(sys.argv[1:]))"
         command = shell_command(
-            [sys.executable, "-c", script, *values], windows=os.name == "nt",
+            [sys.executable, "-c", script, *values],
+            windows=os.name == "nt",
         )
         if os.name == "nt":
             shell = [
@@ -225,7 +230,8 @@ class TestServerCommand(TestCase):
                 with (
                     patch(
                         "orionis.console.commands.serve.supervisor._run_child",
-                        new_callable=AsyncMock, return_value=0,
+                        new_callable=AsyncMock,
+                        return_value=0,
                     ) as supervisor,
                     patch.object(
                         command,
@@ -261,11 +267,14 @@ class TestServerCommand(TestCase):
             previous = {sig: signal.getsignal(sig) for sig in signals}
             with (
                 patch.object(
-                    command, "_ServerCommand__isDebugMode", return_value=False,
+                    command,
+                    "_ServerCommand__isDebugMode",
+                    return_value=False,
                 ),
                 patch(
                     "orionis.console.commands.serve.supervisor._run_child",
-                    new_callable=AsyncMock, return_value=23,
+                    new_callable=AsyncMock,
+                    return_value=23,
                 ),
             ):
                 self.assertEqual(await command.handle(app), 23)
@@ -430,7 +439,8 @@ class TestServerCommand(TestCase):
                         return_value=server,
                     ) as server_type:
                         await serve_embedded(
-                            app, ServeOptions.resolve(app, command.getArguments()),
+                            app,
+                            ServeOptions.resolve(app, command.getArguments()),
                             asyncio.Event(),
                         )
 
@@ -466,7 +476,8 @@ class TestServerCommand(TestCase):
                 return_value=server,
             ) as server_type:
                 await serve_embedded(
-                    app, ServeOptions.resolve(app, command.getArguments()),
+                    app,
+                    ServeOptions.resolve(app, command.getArguments()),
                     asyncio.Event(),
                 )
 
@@ -506,7 +517,8 @@ class TestServerCommand(TestCase):
                 self.assertRaisesRegex(RuntimeError, "server failure"),
             ):
                 await serve_embedded(
-                    app, ServeOptions.resolve(app, command.getArguments()),
+                    app,
+                    ServeOptions.resolve(app, command.getArguments()),
                     asyncio.Event(),
                 )
 

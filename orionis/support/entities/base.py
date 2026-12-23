@@ -45,8 +45,7 @@ def _serialize_value(value: object) -> object:
 
     if isinstance(value, dict):
         return {
-            _serialize_value(key): _serialize_value(item)
-            for key, item in value.items()
+            _serialize_value(key): _serialize_value(item) for key, item in value.items()
         }
 
     if isinstance(value, list):

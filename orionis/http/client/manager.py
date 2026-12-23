@@ -91,8 +91,7 @@ class HttpManager(IHttpManager):
         # Configuration normalizes both profile forms to serializable dictionaries.
         profiles = cast("dict[str, dict[str, object]]", config.clients)
         self._clients = {
-            name: self._profile(name, profile)
-            for name, profile in profiles.items()
+            name: self._profile(name, profile) for name, profile in profiles.items()
         }
         super().__init__(self, self._profile("default", {}))
 

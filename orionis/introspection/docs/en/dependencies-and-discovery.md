@@ -44,7 +44,13 @@ def handler(
 
 
 signature = ReflectDependencies(handler).callableSignature()
-assert list(signature.getAllOrdered()) == ["repository", "raw", "tag", "payload", "limit"]
+assert list(signature.getAllOrdered()) == [
+    "repository",
+    "raw",
+    "tag",
+    "payload",
+    "limit",
+]
 assert list(signature.getResolved()) == ["repository", "payload", "limit"]
 assert list(signature.getUnresolved()) == ["raw", "tag"]
 assert list(signature.getPositionalOnly()) == ["repository", "raw", "tag"]
@@ -73,7 +79,9 @@ def handler(missing: ExternalService, retries: int):
 dependency = ReflectDependencies(handler).callableSignature().ordered["missing"]
 assert (dependency.module_name, dependency.class_name) == ("typing", "ExternalService")
 assert dependency.type is str and dependency.resolved
-annotation = Reflection.callable(handler).getSignature().parameters["missing"].annotation
+annotation = (
+    Reflection.callable(handler).getSignature().parameters["missing"].annotation
+)
 assert isinstance(annotation, ForwardRef)
 ```
 
@@ -111,7 +119,9 @@ assert {"orionis.introspection", "orionis.introspection.modules.inspector"} <= m
 source = package / "modules" / "inspector.py"
 assert ModuleInspector.fileImportsAny(source, {"pathlib"})
 assert not ModuleInspector.fileImportsAny(source, {"pathlib.Path"})
-assert ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
+assert (
+    ModuleInspector.loadClass(metadata={"module": "pathlib", "class": "Path"}) is Path
+)
 ```
 
 ## Inspect an imported module
@@ -130,7 +140,12 @@ name = "orionis.introspection.dependencies.entities.argument"
 module = Reflection.module(name)
 assert module.getClass("Argument") is Argument
 assert module.getImports()["builtins"].__name__ == "builtins"
-assert ("argument", name, "Argument", Argument) in ModuleInspector.discoverFrozenDataclasses({name})
+assert (
+    "argument",
+    name,
+    "Argument",
+    Argument,
+) in ModuleInspector.discoverFrozenDataclasses({name})
 ```
 
 Foundation finds frozen configuration entities. The console loader, migration discovery, and queue manager discover candidate modules from their configured paths. Use filesystem discovery during bootstrap or in tooling to keep synchronous walks away from active request handling.

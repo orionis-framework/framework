@@ -32,7 +32,8 @@ class TestFactoryProvider(TestCase):
             self.assertEqual(fake.dateTime().tzinfo, DateTime.getZoneInfo())
             self.assertEqual(fake.unique.dateTime().tzinfo, DateTime.getZoneInfo())
             self.assertEqual(
-                fake.optional.dateTime(prob=1).tzinfo, DateTime.getZoneInfo(),
+                fake.optional.dateTime(prob=1).tzinfo,
+                DateTime.getZoneInfo(),
             )
             self.assertEqual(fake.dateTime(UTC).tzinfo, UTC)
             self.assertIsNone(fake.dateTime(tzinfo=None).tzinfo)

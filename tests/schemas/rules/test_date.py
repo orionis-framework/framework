@@ -152,7 +152,6 @@ class TestAfter(TestCase):
         self.assertTrue(await rule.enforce("born", None, _OWNER))
         self.assertTrue(await rule.enforce("born", 123, _OWNER))
 
-
     async def testCalendarInputsShareMidnightInTheApplicationZone(self) -> None:
         """
         Compare date representations at the same local midnight.

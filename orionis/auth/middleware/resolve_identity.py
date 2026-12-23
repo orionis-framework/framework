@@ -122,7 +122,8 @@ class ResolveIdentityMiddleware(BaseMiddleware):
                 error_msg = "An authenticated request cannot switch guards."
                 raise AuthenticationException(error_msg)
             if context.guard is not None and Guards.JWT.value in (
-                context.guard, guard.name,
+                context.guard,
+                guard.name,
             ):
                 error_msg = "A request using JWT cannot switch guards."
                 raise AuthenticationException(error_msg)

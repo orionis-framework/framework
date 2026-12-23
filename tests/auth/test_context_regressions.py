@@ -168,20 +168,31 @@ class TestAuthContextRegressions(TestCase):
         """
         revoke = AsyncMock(return_value=True)
         manager = AuthManager(
-            SimpleNamespace(config=lambda _: "session"), None, None,
-            _RecordingGuard(_Identity(7)), SimpleNamespace(name="token"),
+            SimpleNamespace(config=lambda _: "session"),
+            None,
+            None,
+            _RecordingGuard(_Identity(7)),
+            SimpleNamespace(name="token"),
             SimpleNamespace(revoke=revoke),
         )
         async with ScopeManager():
-            bind_auth_context(AuthenticationContext(
-                identity=_Identity(7), guard="jwt", credential_id="old",
-            ))
+            bind_auth_context(
+                AuthenticationContext(
+                    identity=_Identity(7),
+                    guard="jwt",
+                    credential_id="old",
+                ),
+            )
             async with authentication_lock():
                 pending = asyncio.create_task(manager.revokeCurrentToken())
                 await asyncio.sleep(0)
-                bind_auth_context(AuthenticationContext(
-                    identity=_Identity(8), guard="token", credential_id=19,
-                ))
+                bind_auth_context(
+                    AuthenticationContext(
+                        identity=_Identity(8),
+                        guard="token",
+                        credential_id=19,
+                    ),
+                )
             self.assertFalse(await pending)
             self.assertEqual(manager.context().credentialId, 19)
         revoke.assert_not_awaited()

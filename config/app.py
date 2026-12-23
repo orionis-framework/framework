@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 from orionis.environment import Env
 from orionis.foundation.config.app import App, Cipher, Environments
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapApp(App):
-
     # ----------------------------------------------------------------------------------
     # name : str, optional
     # --- Application name and OpenAPI info.title. Defaults to the value of the

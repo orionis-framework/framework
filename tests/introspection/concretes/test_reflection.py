@@ -697,7 +697,6 @@ class TestReflectionConcreteMetadata(TestCase):
         class _NoDoc:
             """Supply a concrete class whose runtime docstring can be cleared."""
 
-
         _NoDoc.__doc__ = None
         rc = ReflectionConcrete(_NoDoc)
         self.assertIsNone(rc.getDocstring())

@@ -70,7 +70,9 @@ class TestReference(TestCase):
             api("GET", "/private"),
             api("GET", "/hidden").document(visibility="hidden"),
             api("QUERY", "/lookup").document(
-                summary=note, security=(), visibility="public",
+                summary=note,
+                security=(),
+                visibility="public",
             ),
         ]
         table, _ = RouteCompiler().compile([r.export() for r in routes], None)
@@ -137,7 +139,8 @@ class TestReference(TestCase):
         settings.name = "Documentos"
         third = json.loads((await viewer.response()).getBody())
         self.assertEqual(
-            third["info"], {"title": "Documentos", "version": settings.version},
+            third["info"],
+            {"title": "Documentos", "version": settings.version},
         )
         self.assertIn(b"Documentos", reference.swagger_ui(settings).getBody())
 
@@ -199,9 +202,12 @@ class TestReference(TestCase):
             settings.openapi = metadata
             response = await viewer.response()
             self.assertEqual(response.getStatusCode(), 503)
-            self.assertEqual(json.loads(response.getBody()), {
-                "message": "API documentation is unavailable.",
-            })
+            self.assertEqual(
+                json.loads(response.getBody()),
+                {
+                    "message": "API documentation is unavailable.",
+                },
+            )
         settings.openapi = {"info": {"summary": "Back online"}}
         document = json.loads((await viewer.response()).getBody())
         self.assertEqual(document["info"]["summary"], "Back online")
@@ -302,7 +308,9 @@ class TestReference(TestCase):
         self.assertEqual(response.getStatusCode(), 200)
         self.assertEqual(json.loads(response.getBody())["paths"], {})
         invalid = api("GET", "/sensitive").document(
-            visibility="public", security=(), summary="Bearer private_canary",
+            visibility="public",
+            security=(),
+            summary="Bearer private_canary",
         )
         table, _ = RouteCompiler().compile([hidden, invalid.export()], None)
         blocked = reference.RouteReference(settings, table)

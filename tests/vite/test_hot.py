@@ -16,8 +16,8 @@ from unittest.mock import AsyncMock, Mock, patch
 from watchfiles import Change
 
 from orionis.console.commands.serve.supervisor import debugger_environment
-from orionis.vite import hot
-from orionis.vite.reload import HotReloadFilter
+from orionis.vite.development import frontend, hot
+from orionis.vite.development.reload import HotReloadFilter
 
 
 class TestHotServer(unittest.IsolatedAsyncioTestCase):
@@ -69,6 +69,9 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         None
             Keep the Orionis listener separate from the Vite socket.
         """
+        for invalid in (0, -1, 65536, True):
+            with self.subTest(port=invalid), self.assertRaises(hot.HotServerError):
+                hot._select_port(8000, invalid)
         with socket.socket() as busy:
             busy.bind(("127.0.0.1", 0))
             busy.listen()
@@ -125,49 +128,51 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                     {f"http://{h}:8001" for h in allowed},
                 )
 
-    def testInactiveLegacyMarker(self) -> None:
-        """Allow startup after a legacy server leaves its text marker behind.
+    def testIgnorePlainTextMarker(self) -> None:
+        """Ignore text addresses even when the local endpoint is live.
 
         Returns
         -------
         None
-            Verify that an inactive listener releases project ownership.
+            Require a plugin heartbeat without probing an unverified address.
         """
         origin = "http://127.0.0.1:5173"
         self.marker.write_text(origin + "\n", encoding="ascii")
-        os.utime(self.marker, (1, 1))
         script = self.root / "vite.js"
         project = hot._project(self.app, None)
         with (
-            patch.object(hot, "live_origin", return_value=None) as probe,
+            patch.object(hot, "live_origin") as probe,
             patch.object(hot, "_select_port", return_value=5174),
             patch.object(hot, "prepare_hot", return_value=script) as prepare,
         ):
             self.assertEqual(hot._prepare(project, 8001, 5174), (script, 5174))
-        probe.assert_called_once_with(origin + "/")
+        probe.assert_not_called()
         prepare.assert_called_once_with(self.root, inertia=True)
 
-    def testActiveLegacyMarker(self) -> None:
-        """Protect a live legacy server even when its marker is old.
+    def testRejectAmbiguousOrOversizedProjectMetadata(self) -> None:
+        """Check npm inputs before any project tool runs.
 
         Returns
         -------
         None
-            Preserve the marker and prevent a second server from starting.
+            Reject repeated dependency records and enforce bounded reads.
         """
-        origin = "http://127.0.0.1:5173"
-        self.marker.write_text(origin, encoding="ascii")
-        os.utime(self.marker, (1, 1))
-        project = hot._project(self.app, None)
-        with (
-            patch.object(hot, "live_origin", return_value=origin) as probe,
-            patch.object(hot, "prepare_hot") as prepare,
-            self.assertRaisesRegex(hot.HotServerError, "already owns"),
-        ):
-            hot._prepare(project, 8001, 5174)
-        probe.assert_called_once_with(origin + "/")
-        prepare.assert_not_called()
-        self.assertEqual(self.marker.read_text(encoding="ascii"), origin)
+        package = self.root / "package.json"
+        lock = self.root / "package-lock.json"
+        package.write_text(
+            '{"devDependencies":{"vite":"1","@orionis-framework/vite-plugin":"1"}}',
+            encoding="utf-8",
+        )
+        lock.write_text('{"packages":{},"packages":{}}', encoding="utf-8")
+        with patch.object(frontend, "run_tool") as run:
+            with self.assertRaisesRegex(ValueError, "Duplicate key"):
+                frontend.prepare_hot(self.root, inertia=False)
+            with (
+                patch.object(frontend, "_MAX_PROJECT_BYTES", 10),
+                self.assertRaisesRegex(ValueError, "package.json exceeds"),
+            ):
+                frontend.prepare_hot(self.root, inertia=False)
+            run.assert_not_called()
 
     async def testRefuseAnotherServer(self) -> None:
         """Preserve a marker that belongs to an existing server.

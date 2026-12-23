@@ -12,6 +12,7 @@ from orionis.foundation.config.auth import (
     Tokens,
 )
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapAppAuth(Auth):
     """Set application defaults for session, personal access token and JWT guards."""

@@ -104,7 +104,8 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
             commands = root / "signature_commands"
             commands.mkdir()
             (commands / "__init__.py").touch()
-            (commands / "sync.py").write_text(dedent("""\
+            (commands / "sync.py").write_text(
+                dedent("""\
                 from orionis.console.base.command import BaseCommand
                 from recording import calls
 
@@ -119,8 +120,11 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                     timestamps = False
                     def handle(self):
                         calls.append("class hyphen")
-                """), encoding="utf-8")
-            (root / "recording.py").write_text(dedent("""\
+                """),
+                encoding="utf-8",
+            )
+            (root / "recording.py").write_text(
+                dedent("""\
                 calls = []
                 class Handler:
                     def direct(self):
@@ -129,14 +133,19 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                         calls.append("route")
                     def hidden(self):
                         calls.append("hidden")
-                """), encoding="utf-8")
-            (root / "signature_routes.py").write_text(dedent("""\
+                """),
+                encoding="utf-8",
+            )
+            (root / "signature_routes.py").write_text(
+                dedent("""\
                 from orionis.support.facades import Reactor
                 from recording import Handler
                 Reactor.command("sync-users", [Handler, "routed"])
                 Reactor.command("route:sync_users", [Handler, "routed"])
                 Reactor.command("__internal__", [Handler, "hidden"])
-                """), encoding="utf-8")
+                """),
+                encoding="utf-8",
+            )
             probe = dedent("""\
                 import asyncio, json, os, sys
                 from contextlib import redirect_stdout
@@ -173,7 +182,11 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
                 """)
             result = subprocess.run(  # noqa: S603 - runs this test's local fixture
                 [sys.executable, "-B", "-c", probe, str(_ROOT)],
-                cwd=root, capture_output=True, check=False, text=True, timeout=60,
+                cwd=root,
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=60,
             )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         status, codes, calls, visible, listed = json.loads(
@@ -181,13 +194,27 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(status, 0)
         self.assertEqual(codes, [0] * 6)
-        self.assertEqual(calls, [
-            "class underscore", "class hyphen", "direct", "route", "route", "hidden",
-        ])
-        self.assertEqual(visible, [
-            "app:sync-users", "app:sync_users", "route:sync_users", "sync-users",
-            "sync_users",
-        ])
+        self.assertEqual(
+            calls,
+            [
+                "class underscore",
+                "class hyphen",
+                "direct",
+                "route",
+                "route",
+                "hidden",
+            ],
+        )
+        self.assertEqual(
+            visible,
+            [
+                "app:sync-users",
+                "app:sync_users",
+                "route:sync_users",
+                "sync-users",
+                "sync_users",
+            ],
+        )
         self.assertEqual(listed, visible)
 
     def makeLoader(self, metadata: dict | None) -> tuple[Loader, Mock]:
@@ -307,16 +334,19 @@ class TestLoaderStartup(unittest.IsolatedAsyncioTestCase):
         """
         entry = command_metadata(StartupCommand)
         entry["arguments"] = [{"name_or_flags": ["--count"], "type_": "builtins.int"}]
-        loader, persistence = self.makeLoader({
-            StartupCommand.signature: entry,
-            "__internal__": dict(entry, signature="__internal__"),
-            HelpCommand.signature: command_metadata(HelpCommand),
-        })
+        loader, persistence = self.makeLoader(
+            {
+                StartupCommand.signature: entry,
+                "__internal__": dict(entry, signature="__internal__"),
+                HelpCommand.signature: command_metadata(HelpCommand),
+            },
+        )
         reactor = Reactor(Mock(), loader, Mock(), Mock(), Mock(), Mock())
         with (
             patch("orionis.console.core.loader.importlib", wraps=importlib) as imports,
             patch.object(
-                loader, "_Loader__buildArgumentParser",
+                loader,
+                "_Loader__buildArgumentParser",
                 wraps=loader._Loader__buildArgumentParser,
             ) as parser,
         ):

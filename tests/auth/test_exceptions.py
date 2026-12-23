@@ -79,9 +79,9 @@ class TestExceptionHierarchy(TestCase):
         for exception in _SPECIALISED:
             others = [other for other in _SPECIALISED if other is not exception]
             for other in others:
-                expected = (
-                    other is AuthenticationException
-                    and exception in (JwtAuthenticationException, JwtRequestException)
+                expected = other is AuthenticationException and exception in (
+                    JwtAuthenticationException,
+                    JwtRequestException,
                 )
                 self.assertEqual(issubclass(exception, other), expected, exception)
 

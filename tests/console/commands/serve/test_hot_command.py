@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.serve.serve import ServerCommand
 from orionis.support.types.sentinel import MISSING
 from orionis.test import TestCase
-from orionis.vite.hot import HotServerError
+from orionis.vite.development.hot import HotServerError
 
 
 class TestHotCommand(TestCase):
@@ -39,18 +39,21 @@ class TestHotCommand(TestCase):
             argument.addToParser(self.parser)
         self.enterContext(
             patch.object(
-                self.command, "_ServerCommand__isDebugMode", return_value=False,
+                self.command,
+                "_ServerCommand__isDebugMode",
+                return_value=False,
             ),
         )
         self.error = self.enterContext(patch.object(self.command, "error"))
-        self.hot = self.enterContext(patch("orionis.vite.hot.hot_server"))
+        self.hot = self.enterContext(patch("orionis.vite.development.hot.hot_server"))
         self.prepare = self.enterContext(
-            patch("orionis.inertia.frontend.prepare_frontend"),
+            patch("orionis.inertia.client.build.prepare_frontend"),
         )
         self.backend = self.enterContext(
             patch(
                 "orionis.console.commands.serve.serve.supervise",
-                new_callable=AsyncMock, return_value=23,
+                new_callable=AsyncMock,
+                return_value=23,
             ),
         )
 
@@ -82,7 +85,9 @@ class TestHotCommand(TestCase):
             Apply both ports and the backend host to the intended listeners.
         """
         os.environ.update(
-            APP_HOST="127.0.0.2", APP_PORT="8002", VITE_PORT="int:5175",
+            APP_HOST="127.0.0.2",
+            APP_PORT="8002",
+            VITE_PORT="int:5175",
         )
         self.assertEqual(await self._serve("--hot"), 23)
         options = self.backend.await_args_list[-1].args[1]
@@ -101,7 +106,10 @@ class TestHotCommand(TestCase):
         """
         os.environ.update(APP_HOST="bad:80", APP_PORT="int:x", VITE_PORT="false")
         status = await self._serve(
-            "--hot", "--host=127.0.0.3", "--port=8003", "--vite-port=5176",
+            "--hot",
+            "--host=127.0.0.3",
+            "--port=8003",
+            "--vite-port=5176",
         )
         self.assertEqual(status, 23)
         self.assertEqual(self.hot.call_args.kwargs["host"], "127.0.0.3")
@@ -138,8 +146,12 @@ class TestHotCommand(TestCase):
             ("APP_HOST", ("http://localhost", "localhost:8000", "true")),
         ):
             for value in values:
-                with self.subTest(key=key, value=value), patch.dict(
-                    os.environ, {key: value},
+                with (
+                    self.subTest(key=key, value=value),
+                    patch.dict(
+                        os.environ,
+                        {key: value},
+                    ),
                 ):
                     self.assertEqual(await self._serve("--hot"), 1)
                     self.assertIn(key, self.error.call_args.args[0])
@@ -160,7 +172,10 @@ class TestHotCommand(TestCase):
             with self.subTest(tokens=tokens):
                 self.hot.reset_mock()
                 status = await self._serve(
-                    "--host=127.0.0.2", "--port=8002", "--hot", *tokens,
+                    "--host=127.0.0.2",
+                    "--port=8002",
+                    "--hot",
+                    *tokens,
                 )
                 self.assertEqual(status, 23)
                 backend = self.backend.await_args_list[-1]
@@ -171,8 +186,11 @@ class TestHotCommand(TestCase):
                     self.hot.return_value.__aenter__.return_value,
                 )
                 self.hot.assert_called_once_with(
-                    self.app, host="127.0.0.2", port=8002,
-                    vite_port=port, stop=backend.kwargs["stop"],
+                    self.app,
+                    host="127.0.0.2",
+                    port=8002,
+                    vite_port=port,
+                    stop=backend.kwargs["stop"],
                 )
                 self.hot.return_value.__aenter__.assert_awaited_once()
                 self.hot.return_value.__aexit__.assert_awaited_once()

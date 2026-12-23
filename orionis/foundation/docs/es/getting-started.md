@@ -20,8 +20,9 @@ from orionis.environment.core.dot_env import DotEnv
 
 key = "base64:" + b64encode(token_bytes(32)).decode("ascii")
 
-with TemporaryDirectory() as directory, patch.dict(
-    os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}
+with (
+    TemporaryDirectory() as directory,
+    patch.dict(os.environ, {"APP_KEY": key, "APP_CIPHER": "AES-256-GCM"}),
 ):
     root = Path(directory)
     DotEnv(str(root / ".env"))

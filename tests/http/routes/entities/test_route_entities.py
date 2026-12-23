@@ -60,8 +60,17 @@ class TestCompiledRoute(TestCase):
         """
         converters = {"user": int}
         route = CompiledRoute(
-            "/users/{user:int}", "GET", RouteType.FUNCTION, {}, None, None,
-            2, 10, "api", False, converters,  # noqa: FBT003 - Legacy positional API.
+            "/users/{user:int}",
+            "GET",
+            RouteType.FUNCTION,
+            {},
+            None,
+            None,
+            2,
+            10,
+            "api",
+            False,  # noqa: FBT003 - Legacy positional API.
+            converters,
         )
         self.assertIs(route.converters, converters)
         self.assertIsNone(route.auth_guard)

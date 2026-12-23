@@ -104,7 +104,10 @@ def compile_schema(
         if additions:
             native = msgspec.json.schema(clean, schema_hook=_schema_hook)
             validate_schema_additions(
-                native, additions, _ANNOTATION_KEYS, dialect=_DIALECT,
+                native,
+                additions,
+                _ANNOTATION_KEYS,
+                dialect=_DIALECT,
             )
     schema = msgspec.json.schema(annotation, schema_hook=_schema_hook)
     if input_schema:

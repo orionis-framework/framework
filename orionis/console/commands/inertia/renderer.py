@@ -8,11 +8,11 @@ from contextlib import ExitStack, suppress
 from typing import TYPE_CHECKING
 from filelock import FileLock, Timeout
 from orionis.console.commands.serve.supervisor import shutdown_signals
-from orionis.inertia.development import client_directory
+from orionis.inertia.client.paths import client_directory
 from orionis.support.concurrency import complete_on_cancel
 
-from orionis.vite.files import control_file, inside_project
-from orionis.vite.toolchain import find_tool, tool_environment
+from orionis.vite.assets.files import control_file, inside_project
+from orionis.vite.development.toolchain import find_tool, tool_environment
 
 if TYPE_CHECKING:
     from pathlib import Path

@@ -140,7 +140,8 @@ class TestDateTimeRegressions(TestCase):
         reference = pendulum.datetime(2030, 1, 1, 10, tz="America/Bogota")
         with patch.object(DateTime, "now", return_value=reference):
             self.assertEqual(
-                DateTime.parse("01:30:00Z").isoformat(), "2029-12-31T20:30:00-05:00",
+                DateTime.parse("01:30:00Z").isoformat(),
+                "2029-12-31T20:30:00-05:00",
             )
             self.assertEqual(
                 DateTime.parse("8:30 PM", strict=False).isoformat(),
@@ -190,7 +191,8 @@ class TestDateTimeRegressions(TestCase):
                     expected = getattr(local, direction + "_of")(unit)
                     with self.subTest(unit=unit, direction=direction, tz=tz):
                         self.assertEqual(
-                            boundary(instant, tz).isoformat(), expected.isoformat(),
+                            boundary(instant, tz).isoformat(),
+                            expected.isoformat(),
                         )
         saturday = pendulum.datetime(2026, 1, 17, 2, tz="UTC")
         self.assertFalse(DateTime.isWeekend(saturday))

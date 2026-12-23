@@ -152,8 +152,7 @@ class TestTranslationTemplateIntegration(TestCase):
             No return value.
         """
         rendered = await self._render(
-            '{{ trans("Ready in :minutes minutes.", '
-            'locale="es", minutes=15) }}',
+            '{{ trans("Ready in :minutes minutes.", locale="es", minutes=15) }}',
         )
         self.assertEqual(rendered, "Listo en 15 minutos.")
 

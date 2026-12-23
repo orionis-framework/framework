@@ -158,7 +158,7 @@ def _shared_body(body: dict | None, models: list[type]) -> bool:
         return all(m is model for m in candidates) and all(
             _covers_input(reader, model) for reader in models
         )
-    except (AttributeError, NameError, TypeError, ValueError):
+    except AttributeError, NameError, TypeError, ValueError:
         return False
 
 
@@ -241,7 +241,9 @@ class OperationBuilder:
                 model = param["schema"]
                 if kind is None or model is not PARAM_TYPES[kind]["converter"]:
                     self.diagnostics.add(
-                        route, "OAS002", "Path metadata conflicts with URL.",
+                        route,
+                        "OAS002",
+                        "Path metadata conflicts with URL.",
                     )
                     continue
                 value = parameters[key]
@@ -322,14 +324,18 @@ class OperationBuilder:
             spec = declared
             if models and mime not in _READERS:
                 self.diagnostics.add(
-                    route, "OAS003", "Unsupported injected media type.",
+                    route,
+                    "OAS003",
+                    "Unsupported injected media type.",
                 )
             if model is not None:
                 if spec.get("schema") is not None and spec["schema"] != model:
                     self.diagnostics.add(route, "OAS003", "Incompatible body schema.")
                 spec = {**spec, "schema": model}
             result["content"][mime] = self.schemas.media(
-                spec, route, multipart=mime == "multipart/form-data",
+                spec,
+                route,
+                multipart=mime == "multipart/form-data",
             )
         return result
 
@@ -354,7 +360,9 @@ class OperationBuilder:
         content = spec.get("content")
         if (code.startswith("1") or code in {"204", "205", "304"}) and content != {}:
             self.diagnostics.add(
-                route, "OAS004", "Declare an empty content map here.",
+                route,
+                "OAS004",
+                "Declare an empty content map here.",
             )
         if content:
             result["content"] = {
@@ -371,7 +379,10 @@ class OperationBuilder:
         return result
 
     def _directSchema(
-        self, response: dict, content: dict | None, model: object,
+        self,
+        response: dict,
+        content: dict | None,
+        model: object,
     ) -> None:
         """
         Retain return metadata and allow refinement of an untyped mapping.
@@ -431,7 +442,8 @@ class OperationBuilder:
             if successes - {"200"}:
                 self.diagnostics.add(route, "OAS004", "Direct JSON has status 200.")
             response = responses.setdefault(
-                "200", {"description": "Respuesta correcta"},
+                "200",
+                {"description": "Respuesta correcta"},
             )
             content = declared.get("200", {}).get("content")
             self._directSchema(response, content, model)
@@ -505,10 +517,13 @@ class OperationBuilder:
             set(explicit) != {_JSON} or explicit[_JSON].get("schema") is not None
         ):
             self.diagnostics.add(
-                route, "OAS004", "Conflict with native validation errors.",
+                route,
+                "OAS004",
+                "Conflict with native validation errors.",
             )
         response = responses.setdefault(
-            "422", {"description": "Datos de entrada inválidos"},
+            "422",
+            {"description": "Datos de entrada inválidos"},
         )
         response.setdefault("content", {}).setdefault(_JSON, {})["schema"] = {
             "$ref": _VALIDATION,
@@ -545,7 +560,8 @@ class OperationBuilder:
             for code, spec in self.docs.get("responses", {}).items()
         }
         self._success(
-            responses, model,
+            responses,
+            model,
             web_redirect=bool(models) and route.kind == "web" and not route.public,
         )
         if models:

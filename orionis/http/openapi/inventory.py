@@ -124,7 +124,10 @@ def _operation(route: CompiledRoute) -> tuple[Operation, str]:
 
 
 def _report_conflict(
-    diagnostics: Diagnostics, first: Operation, current: Operation, message: str,
+    diagnostics: Diagnostics,
+    first: Operation,
+    current: Operation,
+    message: str,
 ) -> None:
     """
     Report both operations in registration order.
@@ -181,7 +184,8 @@ def inventory(
         item, shape = _operation(route)
         # Unicode whitespace already includes ASCII controls 09-0D and 1C-1F.
         if not item.path.startswith("/") or re.search(
-            r"[\s?#\\\x00-\x08\x0e-\x1b\x7f]", item.path,
+            r"[\s?#\\\x00-\x08\x0e-\x1b\x7f]",
+            item.path,
         ):
             diagnostics.add(route, "OAS002", "Invalid literal URL path.")
         previous = shapes.setdefault(shape, item)

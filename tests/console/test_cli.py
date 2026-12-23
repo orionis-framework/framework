@@ -307,7 +307,8 @@ class TestCliEntryPoint(TestCase):
                 payload = json.loads(result.stdout)
                 self.assertEqual(payload["stdin"], "protocol input\n")
                 self.assertEqual(
-                    payload["argv"], ["reactor", *prefix, "mcp:start", "status"],
+                    payload["argv"],
+                    ["reactor", *prefix, "mcp:start", "status"],
                 )
                 self.assertEqual(
                     result.stderr,
@@ -370,8 +371,7 @@ class TestCliEntryPoint(TestCase):
         )
         (foreign_bootstrap / "app.py").write_text(
             "from pathlib import Path\n"
-            "Path(__file__).with_name('imported').touch()\n"
-            + _BOOTSTRAP_SOURCE,
+            "Path(__file__).with_name('imported').touch()\n" + _BOOTSTRAP_SOURCE,
             encoding="utf-8",
         )
         (self._root / "bootstrap" / "app.py").unlink()
@@ -394,7 +394,8 @@ class TestCliEntryPoint(TestCase):
         """
         dependency = "orionis_missing_cli_test_dependency"
         (self._root / "bootstrap" / "app.py").write_text(
-            f"import {dependency}\n", encoding="utf-8",
+            f"import {dependency}\n",
+            encoding="utf-8",
         )
 
         result = self._run("list")
@@ -447,7 +448,9 @@ class TestInstalledCli(TestCase):
         )
 
     def _runInstalled(
-        self, *arguments: str, encoding: str = "utf-8",
+        self,
+        *arguments: str,
+        encoding: str = "utf-8",
     ) -> subprocess.CompletedProcess[bytes]:
         """Run the installed command and capture its encoded output.
 
@@ -467,9 +470,12 @@ class TestInstalledCli(TestCase):
             "orionis.exe" if sys.platform == "win32" else "orionis"
         )
         return subprocess.run(
-            [str(executable), *arguments], cwd=self.root,
+            [str(executable), *arguments],
+            cwd=self.root,
             env={**checkout_environment(), "PYTHONIOENCODING": encoding},
-            capture_output=True, check=False, timeout=60,
+            capture_output=True,
+            check=False,
+            timeout=60,
         )
 
     def testRunApplicationTestsThroughLegacyAndUtf8Pipes(self) -> None:
@@ -498,9 +504,13 @@ class TestInstalledCli(TestCase):
         ):
             with self.subTest(encoding=encoding):
                 result = self._runInstalled(
-                    *prefix, "tests", "--start-dir=tests",
+                    *prefix,
+                    "tests",
+                    "--start-dir=tests",
                     "--file-pattern=test_probe.py",
-                    "--method-pattern=testSelected", "--no-panel", encoding=encoding,
+                    "--method-pattern=testSelected",
+                    "--no-panel",
+                    encoding=encoding,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn(marker, result.stdout)
@@ -573,7 +583,8 @@ class TestInstalledCli(TestCase):
             target.parent.mkdir(parents=True)
             target.write_text("raise AssertionError('unexpected entry')\n", "utf-8")
         (self.root / "pyproject.toml").write_text(
-            '[project]\nname = "orionis"\n', encoding="utf-8",
+            '[project]\nname = "orionis"\n',
+            encoding="utf-8",
         )
         result = self._runInstalled("tests")
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)

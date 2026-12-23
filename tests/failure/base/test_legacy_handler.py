@@ -143,7 +143,8 @@ class TestLegacyExceptionHandler(TestCase):
         self.assertEqual(len(captured.records), 1)
         self.assertEqual(captured.records[0].getMessage(), f"[ValueError] {exception}")
         self.assertEqual(
-            captured.records[0].exc_info, (ValueError, exception, traceback),
+            captured.records[0].exc_info,
+            (ValueError, exception, traceback),
         )
         self.assertEqual(warning.filename, __file__)
         self.assertIn("deprecated", str(warning.warning))
@@ -182,7 +183,8 @@ class TestLegacyExceptionHandler(TestCase):
                 dependency = MagicMock()
                 with self.assertWarnsRegex(DeprecationWarning, method) as warning:
                     result = await getattr(handler, method)(
-                        ValueError("ignored"), dependency,
+                        ValueError("ignored"),
+                        dependency,
                     )
                 self.assertIsNone(result)
                 self.assertEqual(dependency.mock_calls, [])
@@ -207,7 +209,8 @@ class TestLegacyExceptionHandler(TestCase):
                 self.responses.reset_mock()
                 with self.assertWarnsRegex(DeprecationWarning, "handleHTTP") as warning:
                     result = await self.handler.handleHTTP(
-                        RouteNotFound("missing"), request,
+                        RouteNotFound("missing"),
+                        request,
                     )
                 self.assertIs(result, self.responses.error.return_value)
                 self.responses.error.assert_awaited_once_with(
@@ -284,7 +287,8 @@ class TestLegacyExceptionHandler(TestCase):
             self.assertWarns(DeprecationWarning),
         ):
             result = await self.handler.handleHTTP(
-                AuthenticationException("login required"), request,
+                AuthenticationException("login required"),
+                request,
             )
         self.responses.error.assert_awaited_once_with(
             status_code=401,
@@ -307,7 +311,8 @@ class TestLegacyExceptionHandler(TestCase):
         with warnings.catch_warnings(record=True) as captured:
             warnings.simplefilter("always", DeprecationWarning)
             plan = await self.handler.handleFailure(
-                RouteNotFound("missing"), FailureContext(flow="http"),
+                RouteNotFound("missing"),
+                FailureContext(flow="http"),
             )
             self.application.make.assert_not_called()
             self.responses.error.assert_not_called()

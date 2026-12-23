@@ -12,9 +12,9 @@ from orionis.foundation.config.filesystems import (
     Public,
 )
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapFilesystems(Filesystems):
-
     # ----------------------------------------------------------------------------------
     # default : DiskName | str, optional
     # --- Sets the default filesystem disk name.

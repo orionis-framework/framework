@@ -758,7 +758,6 @@ def _fresh() -> Container:
     class _Isolated(Container):
         """Derive ``_Isolated`` from ``Container``."""
 
-
     return _Isolated()
 
 
@@ -805,7 +804,6 @@ class TestContainerSingleton(_ScopelessTestCase):
         class _S(Container):
             """Derive ``_S`` from ``Container``."""
 
-
         self.assertIs(_S(), _S())
 
     def testDifferentSubclassesYieldDifferentInstances(self) -> None:
@@ -821,10 +819,8 @@ class TestContainerSingleton(_ScopelessTestCase):
         class _X(Container):
             """Derive ``_X`` from ``Container``."""
 
-
         class _Y(Container):
             """Derive ``_Y`` from ``Container``."""
-
 
         self.assertIsNot(_X(), _Y())
 
@@ -854,7 +850,6 @@ class TestContainerSingleton(_ScopelessTestCase):
 
         class _S(Container):
             """Derive ``_S`` from ``Container``."""
-
 
         _S().transient(None, _Plain)
         self.assertTrue(_S().bound(_Plain))
@@ -916,7 +911,6 @@ class TestContainerInstance(_ScopelessTestCase):
 
         class _Svc:
             """Provide the service instance used for registration."""
-
 
         self.assertTrue(_fresh().instance(None, _Svc()))
 
@@ -983,7 +977,6 @@ class TestContainerInstance(_ScopelessTestCase):
         class _Svc:
             """Provide a service type for duplicate registration."""
 
-
         c = _fresh()
         c.instance(None, _Svc())
         with self.assertRaises(ValueError):
@@ -1001,7 +994,6 @@ class TestContainerInstance(_ScopelessTestCase):
 
         class _Svc:
             """Provide a service type for duplicate registration."""
-
 
         c = _fresh()
         c.instance(None, _Svc())
@@ -1217,7 +1209,6 @@ class TestContainerTransient(_ScopelessTestCase):
         class _Svc:
             """Provide a transient service with independently observable instances."""
 
-
         c = _fresh()
         c.transient(None, _Svc)
         self.assertIsNot(await c.make(_Svc), await c.make(_Svc))
@@ -1254,7 +1245,6 @@ class TestContainerSingletonBinding(_ScopelessTestCase):
 
         class _Svc:
             """Provide a service whose singleton identity can be checked."""
-
 
         c = _fresh()
         c.singleton(None, _Svc)
@@ -1392,7 +1382,6 @@ class TestContainerBound(_ScopelessTestCase):
 
         class _Svc:
             """Identify the service whose instance is bound in the container."""
-
 
         c = _fresh()
         c.instance(None, _Svc())
@@ -2221,7 +2210,6 @@ class TestContainerThreadSafety(_ScopelessTestCase):
 
         class _Threaded(Container):
             """Derive ``_Threaded`` from ``Container``."""
-
 
         barrier = threading.Barrier(_CONCURRENT_THREADS)
         seen: list[Container] = []

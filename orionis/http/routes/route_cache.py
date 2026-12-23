@@ -142,7 +142,8 @@ class RouteCache(IRouteCache):
             "kind": cr.kind,
             **(
                 {"page": True, "page_form": cr.page_form}
-                if isinstance(cr, CompiledPageRoute) else {}
+                if isinstance(cr, CompiledPageRoute)
+                else {}
             ),
             "public": cr.public,
             "auth_guard": cr.auth_guard,

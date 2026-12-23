@@ -87,7 +87,9 @@ class LabelTool(Tool):
                         "message": "Choose a label",
                         "requestedSchema": {
                             "type": "object",
-                            "properties": {"label": {"type": "string", "maxLength": 32}},
+                            "properties": {
+                                "label": {"type": "string", "maxLength": 32}
+                            },
                             "required": ["label"],
                         },
                     },
@@ -111,7 +113,9 @@ async def main():
         "tools/call",
         {
             "name": "label",
-            "inputResponses": {"choice": {"action": "accept", "content": {"label": "Draft"}}},
+            "inputResponses": {
+                "choice": {"action": "accept", "content": {"label": "Draft"}}
+            },
         },
         meta=capabilities,
         request_id=2,
@@ -174,7 +178,9 @@ async def main():
     batch = await client.tool("execute_tools", {"calls": [{"name": "units"}]})
     batch.assertOk()
     results = batch.message["result"]["structuredContent"]["results"]
-    assert results[0]["result"]["content"][0]["text"] == "Inventory is counted in items."
+    assert (
+        results[0]["result"]["content"][0]["text"] == "Inventory is counted in items."
+    )
 
 
 asyncio.run(main())

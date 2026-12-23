@@ -197,7 +197,8 @@ class TestQueueManager(TestCase):
         try:
             await asyncio.wait_for(self.state.entered.wait(), timeout=3)
             duplicate = await asyncio.wait_for(
-                self.manager.dispatch(GateJob(2), unique_id="informe:1"), timeout=3,
+                self.manager.dispatch(GateJob(2), unique_id="informe:1"),
+                timeout=3,
             )
         finally:
             self.state.gate.set()
@@ -971,7 +972,9 @@ class TestQueueMigrations(TestCase):
         job = UniqueRecordJob(8)
         first = await manager.dispatch(job, backoff=5).onConnection("database")
         duplicate = await manager.dispatch(
-            UniqueRecordJob(12), unique_id="informe:ñ:8", backoff=240,
+            UniqueRecordJob(12),
+            unique_id="informe:ñ:8",
+            backoff=240,
         ).onConnection("database")
         self.assertEqual(duplicate, first)
         self.assertEqual(await driver.size("default"), 1)
@@ -980,7 +983,8 @@ class TestQueueMigrations(TestCase):
         stored = JobSerializer().decodeEnvelope(reserved.payload)
         self.assertEqual(stored.backoff, (5.0,))
         self.assertEqual(
-            await manager.dispatch(job).onConnection("database"), first,
+            await manager.dispatch(job).onConnection("database"),
+            first,
         )
         distinct = [
             await manager.dispatch(job, unique=False).onConnection("database"),
@@ -996,7 +1000,8 @@ class TestQueueMigrations(TestCase):
         self.assertEqual(len({first, *distinct}), len(distinct) + 1)
         self.assertTrue(await driver.delete(reserved))
         self.assertNotEqual(
-            await manager.dispatch(job).onConnection("database"), first,
+            await manager.dispatch(job).onConnection("database"),
+            first,
         )
 
     async def testUniqueRetryDoesNotForgetABlockedFailure(self) -> None:
@@ -1025,7 +1030,8 @@ class TestQueueMigrations(TestCase):
         self.assertEqual(await manager.retryFailed(failure.id), first)
         self.assertIsNone(await failed.find(failure.id))
         self.assertEqual(
-            await manager.dispatch(job).onConnection("database"), first,
+            await manager.dispatch(job).onConnection("database"),
+            first,
         )
 
     async def testRepeatedMigrationsPreserveJobsAndFailures(self) -> None:

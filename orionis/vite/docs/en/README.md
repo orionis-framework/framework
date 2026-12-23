@@ -2,7 +2,7 @@
 
 [Español](../es/README.md) · [Agent index](../llms.txt) · [Views](../../../view/docs/en/README.md)
 
-Orionis 1.19 supplies the Jinja global and the Python services. The npm
+Orionis supplies the Jinja global and the Python services. The npm
 package `@orionis-framework/vite-plugin` builds the browser files. Use its
 default export for Jinja. For native Inertia pages, go to
 [Native Inertia](#native-inertia).
@@ -53,6 +53,10 @@ address, application port and Vite port. The corresponding `--host`,
 `--port` and `--vite-port` options take precedence. With no Vite port set,
 Orionis searches from 5173. See [serve options](../../../console/docs/en/built-in-commands.md).
 
+Orionis checks `package.json` and, when present, `package-lock.json`
+before running frontend tools. Keep each file below 32 MiB and avoid
+duplicate JSON keys. The compiled Vite manifest is limited to 8 MiB.
+
 Open the application URL in the **Orionis HTTP Server** panel. The
 **Vite HMR** line shows the actual Vite URL. Editing templates in
 `view.paths` leaves the HTTP worker running. With `view.auto_reload`
@@ -77,8 +81,9 @@ returns safe markup for tags and a plain string for an asset URL. One tag
 call deduplicates entries, styles and static imports. Declare standalone
 files using `assets` if the JavaScript graph does not emit them.
 
-For Python code in a request scope, use `from orionis.vite import Vite`
-and resolve `vite = await app.make(Vite)`. Await `vite.tags(...)`,
+For Python code, import `IVite` from `orionis.vite`. Inject `vite: IVite`
+in a controller action or resolve `vite = await app.make(IVite)` within
+the request. Jinja uses that same instance. Await `vite.tags(...)`,
 `vite.asset(path)` and `vite.reactRefresh()`. The first lookup loads a
 snapshot shared by that request. `await vite.version()` returns a SHA-256
 digest of the compiled manifest or `None` for live development. Keep the
@@ -101,11 +106,16 @@ Python interpreter, so the application must be available during builds.
 | `hot_file` | `ORIONIS_VITE_HOT_FILE` | `storage/framework/vite.hot` inside the application |
 | `dev_origin` | `ORIONIS_VITE_DEV_ORIGIN` | Unset, allowing only `localhost`, `127.0.0.1` or `[::1]` with an explicit port |
 
-Use relative POSIX paths for the build and manifest. An absolute marker
-path is also accepted within the application. Keep the marker private and
-exclude it from deployments. With `APP_ENV=development` and
-`APP_DEBUG=True`, a fresh plugin marker selects the live server. Invalid
-or stale markers fall back to the manifest. Other environments use the build.
+Use relative POSIX paths for the build and manifest. Keep the public disk
+inside the application and the private marker outside that disk. An absolute
+marker path within the application is valid. Exclude it from deployments.
+The build must contain regular files with no symbolic or hard links.
+
+With `APP_ENV=development` and `APP_DEBUG=True`, Orionis reads the plugin's
+JSON marker for up to 20 seconds after each heartbeat. Plain text addresses
+are ignored. Automatic discovery falls back to the build for missing or
+invalid markers. With `serve --hot`, Jinja requires a fresh marker matching
+the listener started by the supervisor. Other environments use the build.
 
 For a trusted development proxy, set `server.origin` in Vite and
 `ORIONIS_VITE_DEV_ORIGIN` in Orionis to the same exact origin, such as
@@ -125,12 +135,11 @@ the private manifest at `storage/inertia/client/manifest.json`. Keep that
 file and the optional SSR renderer outside the public disk.
 Use one integration per Vite project to avoid conflicting markers.
 
-## Upgrade and verify
+## Verify the integration
 
-1. Upgrade to Orionis 1.19. Remove the legacy `orionis-vite` Python
-   dependency and explicit `ViteServiceProvider` registration. Import
-   `ViteConfig`, `VitePaths`, `Vite` and `ViteError` from `orionis.vite`.
-   Existing Jinja calls retain their signatures.
+1. Use the built-in provider. Select `IVite` for dependency injection.
+   Import `ViteConfig`, `VitePaths`, `Vite` and `ViteError` from `orionis.vite`
+   when configuring or testing the concrete implementation.
 2. Restart Orionis and Vite. Check `python reactor vite:paths --json`
    against the configured public disk and URL. In development, inspect
    the browser's network panel for `@vite/client` and the entry module.

@@ -1,8 +1,7 @@
 # Orionis Vite
 
-> Orionis 1.19 supplies the Python services and the Jinja global. The npm
-> package `@orionis-framework/vite-plugin` configures Vite. Remove the legacy
-> `orionis-vite` dependency and any manual `ViteServiceProvider` registration.
+> Orionis supplies the Python services and the Jinja global. The npm
+> package `@orionis-framework/vite-plugin` configures Vite.
 
 ## Choose the integration
 
@@ -14,17 +13,23 @@
 - Use `{{ vite('resources/js/app.js') }}` for an entry, `vite.asset(path)`
   for an emitted file and `vite.react_refresh()` before React scripts.
   `vite()` requires one available entry. `vite([])` emits nothing.
-- Import `Vite`, `ViteConfig`, `ViteError` and `VitePaths` from `orionis.vite`.
+- Import `IVite` from `orionis.vite`. Inject `vite: IVite` in an action or use
+  `await app.make(IVite)` for the same instance as the Jinja helper.
   Await `tags`, `asset`, `version` and `reactRefresh` on the request-scoped
   `Vite` service. Never share a resolved instance across requests.
 - Set Jinja paths in `config/vite.py` or with `app.withConfigVite(...)`
-  before application creation. Keep `storage/framework/vite.hot` private.
-  Only development with debug enabled allows fresh markers. With no override,
+  before application creation. Keep the public disk inside the application and
+  `storage/framework/vite.hot` outside that disk. Only debug-enabled development
+  accepts fresh JSON markers. Managed servers require an exact origin match.
+  With no override,
   Orionis accepts loopback origins. Pin an exact trusted proxy origin with
   `ORIONIS_VITE_DEV_ORIGIN` in development only.
 - Native Inertia uses the `/inertia` npm export, its own settings, and the
   Inertia root view. Keep its browser build and optional SSR renderer separate.
   Select one integration per Vite project.
+
+Start in `contracts/vite.py` for the public API, `assets/manifest.py` for
+compiled assets and `development/hot.py` for the development server.
 
 ## Guides
 

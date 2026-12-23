@@ -699,7 +699,8 @@ class TestAuthMigrations(TestCase):
         """
         self.assertEqual(await self.command.handle(self.app, self.manager), 0)
         moment = Clock.parse(
-            "2026-01-15T09:30:12.123456", tz="America/Bogota",
+            "2026-01-15T09:30:12.123456",
+            tz="America/Bogota",
         )
         with (
             patch.object(Clock, "getTimezone", return_value="America/Bogota"),
@@ -716,11 +717,14 @@ class TestAuthMigrations(TestCase):
                         name = f"clock-{cold_cache}"
                         now.return_value = moment
                         identifier = await create(name)
-                        row, = await self.db.table(table).where("id", identifier).get()
+                        (row,) = (
+                            await self.db.table(table).where("id", identifier).get()
+                        )
                         self.assertEqual(row["created_at"], moment)
                         self.assertEqual(row["updated_at"], moment)
                         self.assertEqual(
-                            row["created_at"].isoformat(), moment.isoformat(),
+                            row["created_at"].isoformat(),
+                            moment.isoformat(),
                         )
 
                         now.return_value = moment.add(days=1)
@@ -761,10 +765,13 @@ class TestAuthMigrations(TestCase):
             await self.registrar.givePermissionTo(identity, "posts.read")
             for table, rows in original.items():
                 self.assertEqual(
-                    list(await self.db.table(table).orderBy("id").get()), rows,
+                    list(await self.db.table(table).orderBy("id").get()),
+                    rows,
                 )
             for table in (
-                "role_has_permissions", "model_has_roles", "model_has_permissions",
+                "role_has_permissions",
+                "model_has_roles",
+                "model_has_permissions",
             ):
                 self.assertEqual(await self.db.table(table).count(), 1)
 

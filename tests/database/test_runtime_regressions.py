@@ -345,10 +345,17 @@ class TestRuntimeRegressions(TestCase):
         )
         table = TableDefinition("stamped")
         moment = datetime.fromisoformat("2024-11-03T06:30:00+00:00")
-        result = await self.connection.insert(InsertPlan(table, [
-            {"tag": "one"}, {"tag": "two", "moment": moment},
-            {"moment": None, "tag": "three"}, {"tag": "four"},
-        ]))
+        result = await self.connection.insert(
+            InsertPlan(
+                table,
+                [
+                    {"tag": "one"},
+                    {"tag": "two", "moment": moment},
+                    {"moment": None, "tag": "three"},
+                    {"tag": "four"},
+                ],
+            ),
+        )
         self.assertEqual(result.row_count, 4)
         self.assertIsNone(result.last_insert_id)
         rows = await self.connection.select("SELECT * FROM stamped ORDER BY id")

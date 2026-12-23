@@ -50,7 +50,10 @@ translator = Translator(
     loader=loader,
     repository=TranslationRepository(loader),
 )
-assert translator.get("greeting", name="ada", name_full=":name") == "Hello :name (ADA / Ada / ada)"
+assert (
+    translator.get("greeting", name="ada", name_full=":name")
+    == "Hello :name (ADA / Ada / ada)"
+)
 assert translator.has("greeting")
 assert not translator.has("greeting", fallback=False)
 assert translator.get("greeting.empty") == ""

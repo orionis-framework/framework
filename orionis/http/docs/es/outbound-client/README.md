@@ -200,9 +200,11 @@ class TestContactos(TestCase):
     async def testConsultaElContacto(self) -> None:
         crm = Http.client("crm").acceptJson()
         url = "https://crm.example.com/contacts/42"
-        async with Http.fake({
-            ("GET", url): Http.response({"id": 42}, status=200),
-        }) as fake:
+        async with Http.fake(
+            {
+                ("GET", url): Http.response({"id": 42}, status=200),
+            }
+        ) as fake:
             response = await crm.get("/contacts/42")
             self.assertEqual(response.throw().json("id"), 42)
             fake.assertSentCount(1)

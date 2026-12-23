@@ -4,7 +4,7 @@ import json
 from typing import ClassVar
 from orionis.console.args.argument import Argument
 from orionis.console.base.command import BaseCommand
-from orionis.vite.paths import VitePaths  # noqa: TC001 - Reactor injects paths.
+from orionis.vite.assets.paths import VitePaths  # noqa: TC001 - Reactor injects paths.
 
 
 class VitePathsCommand(BaseCommand):

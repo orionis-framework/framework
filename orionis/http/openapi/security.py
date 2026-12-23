@@ -92,7 +92,8 @@ def _bearer_errors(route: CompiledRoute) -> dict[str, str]:
     for layer in route.compiled_middlewares:
         if issubclass(layer, AuthenticateMiddleware):
             if getattr_static(layer, "_unauthenticated") is not getattr_static(
-                AuthenticateMiddleware, "_unauthenticated",
+                AuthenticateMiddleware,
+                "_unauthenticated",
             ):
                 return {}
             errors["401"] = "Unauthenticated"
@@ -173,7 +174,9 @@ class Security:
     """Evaluate compiled middleware using a fixed configuration snapshot."""
 
     def __init__(
-        self, settings: SecuritySettings, diagnostics: Diagnostics,
+        self,
+        settings: SecuritySettings,
+        diagnostics: Diagnostics,
     ) -> None:
         """
         Initialize security analysis for the selected operations.
@@ -224,8 +227,12 @@ class Security:
         return guard
 
     def _resolverGuard(
-        self, layer: type, route: CompiledRoute, current: str | None,
-        *, jwt_route: bool,
+        self,
+        layer: type,
+        route: CompiledRoute,
+        current: str | None,
+        *,
+        jwt_route: bool,
     ) -> str | None:
         """
         Read a guard declaration without invoking application descriptors.
@@ -297,7 +304,9 @@ class Security:
                 custom = True
         if None in required or len(required) > 1 or (guest and required):
             self._diagnostics.add(
-                route, "OAS006", "Incompatible identity requirements.",
+                route,
+                "OAS006",
+                "Incompatible identity requirements.",
             )
             required.clear()
         return required, custom, guest
@@ -342,8 +351,12 @@ class Security:
             self._diagnostics.add(route, "OAS006", "Unknown or disabled scheme.")
 
     def _registerAlternative(
-        self, route: CompiledRoute, alternative: dict, required: set[str],
-        *, guest: bool,
+        self,
+        route: CompiledRoute,
+        alternative: dict,
+        required: set[str],
+        *,
+        guest: bool,
     ) -> None:
         """
         Validate one security alternative against the native middleware.
@@ -368,12 +381,16 @@ class Security:
             self._diagnostics.add(route, "OAS006", "Access contradicts middleware.")
         if "jwt" in alternative and "token" in alternative:
             self._diagnostics.add(
-                route, "OAS006", "Bearer schemes share one Authorization header.",
+                route,
+                "OAS006",
+                "Bearer schemes share one Authorization header.",
             )
         for name, scopes in alternative.items():
             if scopes:
                 self._diagnostics.add(
-                    route, "OAS006", "Native schemes have no scopes.",
+                    route,
+                    "OAS006",
+                    "Native schemes have no scopes.",
                 )
             self._define(route, name)
 

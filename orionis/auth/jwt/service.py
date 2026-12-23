@@ -142,7 +142,8 @@ def _matches_identity(
         Whether the current identity may use this grant.
     """
     if (
-        identity is None or not isinstance(identity, IAuthorizable)
+        identity is None
+        or not isinstance(identity, IAuthorizable)
         or getattr(identity, "active", True) is not True
     ):
         return False
@@ -151,7 +152,8 @@ def _matches_identity(
             authentication_identifier(identity) == subject
             and authorizable_key(identity) == owner
             and hmac.compare_digest(
-                hash_token_secret(identity.getAuthPassword()), fingerprint,
+                hash_token_secret(identity.getAuthPassword()),
+                fingerprint,
             )
         )
     except AuthException:
@@ -203,7 +205,9 @@ class JwtTokenService(IJwtTokenService):
         self.__authorizer = authorizer
         """Evaluate token issuance and grant management permissions."""
         self.__profile = binding_digest(
-            self.__settings.issuer, self.__settings.audience, self.__settings.client_id,
+            self.__settings.issuer,
+            self.__settings.audience,
+            self.__settings.client_id,
         )
         """Bind family queries to the exact issuer, audience and client."""
         tables = build_jwt_tables(self.__settings)
@@ -430,7 +434,10 @@ class JwtTokenService(IJwtTokenService):
                     },
                 )
                 access, expires = self.__codec.encode(
-                    subject, owner_type, family_id, scopes,
+                    subject,
+                    owner_type,
+                    family_id,
+                    scopes,
                 )
             return JwtTokenPair(
                 access_token=access,
@@ -528,12 +535,15 @@ class JwtTokenService(IJwtTokenService):
         """
         identity = await self._identity(family.subject)
         now = timestamp()
-        if (
-            min(family.expires_at, family.idle_expires_at, record.expires_at) <= now
-            or not _matches_identity(
-                identity, family.subject, (family.owner_type, family.owner_id),
-                family.password_fingerprint,
-            )
+        if min(
+            family.expires_at,
+            family.idle_expires_at,
+            record.expires_at,
+        ) <= now or not _matches_identity(
+            identity,
+            family.subject,
+            (family.owner_type, family.owner_id),
+            family.password_fingerprint,
         ):
             await self._families().where("id", family.id).update({"revoked_at": now})
             return None

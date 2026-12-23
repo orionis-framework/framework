@@ -255,7 +255,12 @@ class RedisQueueDriver(IQueueDriver):
         return tuple(
             f"{base}:{suffix}"
             for suffix in (
-                "ready", "reserved", "payloads", "attempts", "tokens", "unique",
+                "ready",
+                "reserved",
+                "payloads",
+                "attempts",
+                "tokens",
+                "unique",
             )
         )
 
@@ -326,7 +331,9 @@ class RedisQueueDriver(IQueueDriver):
         """
         delay = validate_seconds(delay, "delay")
         arguments: tuple[str | bytes | float, ...] = (
-            envelope.id, _ENCODER.encode(envelope), current_time() + delay,
+            envelope.id,
+            _ENCODER.encode(envelope),
+            current_time() + delay,
         )
         if envelope.unique_key is not msgspec.UNSET:
             arguments += (

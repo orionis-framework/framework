@@ -6,7 +6,7 @@ import secrets
 from collections.abc import AsyncIterator  # noqa: TC003
 
 from orionis.http import Request, Response, ServerSentEvent, response
-from orionis.inertia.listeners import event_payload
+from orionis.inertia.properties.listeners import event_payload
 from orionis.support.facades import Route
 from rooms import PREFIX, broker, grant, member, room_for, topic
 

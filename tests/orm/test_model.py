@@ -903,7 +903,8 @@ class TestModelConnectionRouting(TestCase):
             schedule_text = String().nullable()
             soft_deletes = True
             casts: ClassVar[dict[str, str]] = {
-                "created_at": "datetime", "appointment": "datetime",
+                "created_at": "datetime",
+                "appointment": "datetime",
                 "schedule_text": "datetime",
             }
 
@@ -937,7 +938,8 @@ class TestModelConnectionRouting(TestCase):
             entry = await model.create({"name": "first", "appointment": appointment})
             loaded = await model.findOrFail(entry.id)
             self.assertEqual(
-                entry.created_at.isoformat(), loaded.created_at.isoformat(),
+                entry.created_at.isoformat(),
+                loaded.created_at.isoformat(),
             )
             self.assertEqual(
                 entry.updated_at.isoformat(),
@@ -949,15 +951,18 @@ class TestModelConnectionRouting(TestCase):
             self.assertIsNone(stored["appointment"].tzinfo)
             self.assertEqual(stored["appointment"].hour, 21)
             self.assertEqual(
-                loaded.appointment.isoformat(), "2026-11-23T21:00:00-05:00",
+                loaded.appointment.isoformat(),
+                "2026-11-23T21:00:00-05:00",
             )
             self.assertEqual(await model.where("appointment", appointment).count(), 1)
             self.assertIsNone(stored["created_at"].tzinfo)
             self.assertEqual(
-                stored["created_at"], entry.created_at.replace(tzinfo=None),
+                stored["created_at"],
+                entry.created_at.replace(tzinfo=None),
             )
             self.assertEqual(
-                stored["updated_at"].isoformat(), entry.updated_at.isoformat(),
+                stored["updated_at"].isoformat(),
+                entry.updated_at.isoformat(),
             )
             raw = await model.getConnection().select(
                 "SELECT created_at, updated_at FROM entries WHERE id = :id",
@@ -969,7 +974,8 @@ class TestModelConnectionRouting(TestCase):
                     getattr(entry, column).replace(tzinfo=None),
                 )
             self.assertEqual(
-                await model.where("created_at", entry.created_at).count(), 1,
+                await model.where("created_at", entry.created_at).count(),
+                1,
             )
             self.assertEqual(
                 await model.where(
@@ -978,7 +984,8 @@ class TestModelConnectionRouting(TestCase):
                 1,
             )
             self.assertEqual(
-                await model.where("id", entry.id).update({"name": "second"}), 1,
+                await model.where("id", entry.id).update({"name": "second"}),
+                1,
             )
             self.assertEqual(
                 (await model.findOrFail(entry.id)).updated_at.timezone_name,
@@ -987,7 +994,8 @@ class TestModelConnectionRouting(TestCase):
             self.assertTrue(await entry.delete())
             trashed = await model.query().onlyTrashed().findOrFail(entry.id)
             self.assertEqual(
-                entry.deleted_at.isoformat(), trashed.deleted_at.isoformat(),
+                entry.deleted_at.isoformat(),
+                trashed.deleted_at.isoformat(),
             )
 
             naive = model._newFromDatabase({"created_at": "2026-11-24 02:00:00"})
@@ -1006,13 +1014,16 @@ class TestModelConnectionRouting(TestCase):
         with patch.object(Clock, "getTimezone", return_value="America/New_York"):
             first = "2024-11-03T01:30:00-04:00"
             second = "2024-11-03T01:30:00-05:00"
-            await model.query().insert([
-                {"name": name, "created_at": first, "updated_at": second}
-                for name in ("fold", "bulk")
-            ])
+            await model.query().insert(
+                [
+                    {"name": name, "created_at": first, "updated_at": second}
+                    for name in ("fold", "bulk")
+                ],
+            )
             self.assertEqual(await model.where("created_at", first).count(), 2)
             self.assertEqual(
-                await model.whereBetween("updated_at", (first, second)).count(), 2,
+                await model.whereBetween("updated_at", (first, second)).count(),
+                2,
             )
             repeat = await model.where("name", "fold").firstOrFail()
             repeat.created_at = second
@@ -1036,34 +1047,41 @@ class TestModelConnectionRouting(TestCase):
         instant = datetime(2026, 11, 24, 2, 30, tzinfo=UTC)
         local_naive = datetime.fromisoformat("2026-11-23T21:30:00")
         with patch.object(Clock, "getTimezone", return_value="America/Bogota"):
-            entry = await model.create({
-                "name": "schedule",
-                "scheduled_at": instant,
-                "schedule_text": instant,
-                "business_day": instant,
-                "opening_time": instant,
-            })
+            entry = await model.create(
+                {
+                    "name": "schedule",
+                    "scheduled_at": instant,
+                    "schedule_text": instant,
+                    "business_day": instant,
+                    "opening_time": instant,
+                },
+            )
             for record in (entry, await model.findOrFail(entry.id)):
                 self.assertEqual(
-                    record.scheduled_at.isoformat(), "2026-11-23T21:30:00-05:00",
+                    record.scheduled_at.isoformat(),
+                    "2026-11-23T21:30:00-05:00",
                 )
                 self.assertEqual(record.business_day, date(2026, 11, 23))
                 self.assertEqual(record.opening_time, time(21, 30))
                 self.assertEqual(
-                    record.schedule_text.isoformat(), record.scheduled_at.isoformat(),
+                    record.schedule_text.isoformat(),
+                    record.scheduled_at.isoformat(),
                 )
             self.assertEqual(await model.where("scheduled_at", local_naive).count(), 1)
             self.assertEqual(await model.whereIn("business_day", [instant]).count(), 1)
             self.assertEqual(await model.where("opening_time", instant).count(), 1)
             self.assertEqual(await model.where("schedule_text", instant).count(), 1)
-            await model.where("id", entry.id).update({
-                "scheduled_at": local_naive,
-                "business_day": date(2026, 11, 24),
-                "opening_time": time(2, 30),
-            })
+            await model.where("id", entry.id).update(
+                {
+                    "scheduled_at": local_naive,
+                    "business_day": date(2026, 11, 24),
+                    "opening_time": time(2, 30),
+                },
+            )
             changed = await model.findOrFail(entry.id)
             self.assertEqual(
-                changed.scheduled_at.isoformat(), entry.scheduled_at.isoformat(),
+                changed.scheduled_at.isoformat(),
+                entry.scheduled_at.isoformat(),
             )
             self.assertEqual(changed.business_day, date(2026, 11, 24))
             self.assertEqual(changed.opening_time, time(2, 30))

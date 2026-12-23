@@ -14,7 +14,10 @@ class ITestingEngine(ABC):
     """Define the contract for testing engine implementations."""
 
     def setDiscoveryRoot(
-        self, root: Path, *, exclude_dirs: tuple[Path, ...] = (),
+        self,
+        root: Path,
+        *,
+        exclude_dirs: tuple[Path, ...] = (),
     ) -> Self:
         """Set a test import root independently of the running application.
 

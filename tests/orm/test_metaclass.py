@@ -417,11 +417,13 @@ class TestModelQueryForwarding(TestCase):
         """
         source = _ROOT / "orionis/orm/_model_queries.pyi"
         definition = next(
-            node for node in ast.parse(source.read_text(encoding="utf-8")).body
+            node
+            for node in ast.parse(source.read_text(encoding="utf-8")).body
             if isinstance(node, ast.ClassDef) and node.name == "_ModelQueryMeta"
         )
         declarations = {
-            method.name: method for method in definition.body
+            method.name: method
+            for method in definition.body
             if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
         }
         self.assertEqual(declarations.keys(), _FORWARDED_BUILDER_METHODS)
@@ -439,7 +441,8 @@ class TestModelQueryForwarding(TestCase):
                 del declared_args.args[0], runtime_args.args[0]
                 runtime_args.defaults = [
                     ast.Constant(target.__globals__[value.id])
-                    if isinstance(value, ast.Name) else value
+                    if isinstance(value, ast.Name)
+                    else value
                     for value in runtime_args.defaults
                 ]
                 self.assertEqual(ast.dump(declared_args), ast.dump(runtime_args))
@@ -486,7 +489,6 @@ class TestSharedModelSchema(TestCase):
 
         class _Descendant(_Shared):
             """Derive ``_Descendant`` from ``_Shared``."""
-
 
         self.assertIs(_Shared.__meta__.table, definition)
         self.assertIs(_Descendant.__meta__.table, definition)

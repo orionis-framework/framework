@@ -103,10 +103,13 @@ from orionis.test import TestCase
 class TestContact(TestCase):
     async def testContactName(self) -> None:
         crm = Http.client("crm")
-        async with Http.fake({
-            ("GET", "https://crm.example.com/contacts/42"):
-                Http.response({"data": {"name": "Ana"}}),
-        }) as fake:
+        async with Http.fake(
+            {
+                ("GET", "https://crm.example.com/contacts/42"): Http.response(
+                    {"data": {"name": "Ana"}}
+                ),
+            }
+        ) as fake:
             result = await crm.get("/contacts/42")
             self.assertEqual(result.throw().json("data.name"), "Ana")
             fake.assertSentCount(1)

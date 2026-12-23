@@ -37,7 +37,7 @@ class TestSchemaRegressions(TestCase):
         None
             No return value.
         """
-        item_type, = Paginator.__type_params__
+        (item_type,) = Paginator.__type_params__
         expectations = (
             (ColumnDefinition.__init__, "column_type", ColumnType),
             (ColumnOptions, "item_type", ColumnDefinition | None),

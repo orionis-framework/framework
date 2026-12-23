@@ -229,7 +229,8 @@ class PostponedStateJob(StateJob):
         self.assertTrue(restored.unique_until_processing)
         self.assertEqual(resolve_uniqueness(restored, {}), (False, None, False))
         self.assertEqual(
-            resolve_uniqueness(restored, {"unique_id": 7}), (True, 7, False),
+            resolve_uniqueness(restored, {"unique_id": 7}),
+            (True, 7, False),
         )
 
     def testRejectContainerSubclasses(self) -> None:

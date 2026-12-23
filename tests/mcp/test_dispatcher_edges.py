@@ -218,7 +218,6 @@ class TestDispatcherEdges(TestCase):
         class _Container(Container):
             """Isolate extension and subscription services."""
 
-
         self.app = _Container()
         self.client = await self.mcp(_Server, app=self.app)
 

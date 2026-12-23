@@ -49,10 +49,16 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
         """
         table = TableDefinition("items", {"id": Integer()})
         for driver, reported, affected in (
-            ("sqlserver", -1, 0), ("sqlserver", -1, 1), ("sqlserver", -1, 3),
-            ("sqlserver", 3, 0), ("sqlserver", 3, 1), ("sqlserver", 3, 2),
+            ("sqlserver", -1, 0),
+            ("sqlserver", -1, 1),
+            ("sqlserver", -1, 3),
+            ("sqlserver", 3, 0),
+            ("sqlserver", 3, 1),
+            ("sqlserver", 3, 2),
             ("sqlserver", -1, 2**31),
-            ("sqlite", 0, 0), ("sqlite", 1, 1), ("sqlite", 3, 3),
+            ("sqlite", 0, 0),
+            ("sqlite", 1, 1),
+            ("sqlite", 3, 3),
         ):
             connection = Connection("controlled", {"driver": driver})
             for method, plan in (
@@ -60,14 +66,18 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                 (connection.delete, DeletePlan(table=table)),
             ):
                 with self.subTest(
-                    driver=driver, method=method.__name__, reported=reported,
+                    driver=driver,
+                    method=method.__name__,
+                    reported=reported,
                     affected=affected,
                 ):
                     raw = MagicMock()
-                    raw.execute = AsyncMock(side_effect=[
-                        SimpleNamespace(rowcount=reported),
-                        SimpleNamespace(scalar=Mock(return_value=affected)),
-                    ])
+                    raw.execute = AsyncMock(
+                        side_effect=[
+                            SimpleNamespace(rowcount=reported),
+                            SimpleNamespace(scalar=Mock(return_value=affected)),
+                        ],
+                    )
                     raw.close = AsyncMock()
                     connect = AsyncMock(return_value=raw)
                     connection._engine = SimpleNamespace(connect=connect)
@@ -87,7 +97,9 @@ class TestDatabaseConnectionRegressions(IsolatedFailureTestCase):
                     commit = order.index("begin().__aexit__")
                     self.assertNotIn("execute", order[commit:])
                     raw.begin.return_value.__aexit__.assert_awaited_once_with(
-                        None, None, None,
+                        None,
+                        None,
+                        None,
                     )
 
     async def testFailedImplicitRollbackCannotReachPoolResetLogs(self) -> None:

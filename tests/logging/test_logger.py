@@ -579,7 +579,8 @@ class TestLoggerFormatter(_LoggerFixture):
                 channel.handle(record)
             file = Path(self._tmp.name) / _DAILY_PATH.format(suffix=date)
             self.assertEqual(
-                file.read_text(encoding="utf-8"), f"{date} {hour} [INFO]: event\n",
+                file.read_text(encoding="utf-8"),
+                f"{date} {hour} [INFO]: event\n",
             )
 
 

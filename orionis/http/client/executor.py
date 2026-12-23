@@ -12,7 +12,9 @@ from http import HTTPStatus
 from time import monotonic
 from typing import TYPE_CHECKING
 from orionis.http.client.exceptions import (
-    HttpDecodeException, HttpSizeLimitException, HttpTransportException,
+    HttpDecodeException,
+    HttpSizeLimitException,
+    HttpTransportException,
 )
 from orionis.http.client.response import ClientResponse
 
@@ -59,7 +61,8 @@ def _field_tokens(headers: tuple[tuple[str, str], ...], name: str) -> list[str]:
     """
     return [
         token.strip(" \t").lower()
-        for field, value in headers if field.lower() == name
+        for field, value in headers
+        if field.lower() == name
         for token in value.split(",")
     ]
 

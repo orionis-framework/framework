@@ -282,7 +282,6 @@ class TestRuleContract(TestCase):
         class _InheritedRule(_AlwaysValidRule):
             """Derive ``_InheritedRule`` from ``_AlwaysValidRule``."""
 
-
         self.assertTrue(iscoroutinefunction(_InheritedRule.enforce))
 
     def testRuleImplementsTheRuleInterface(self) -> None:

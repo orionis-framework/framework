@@ -43,14 +43,16 @@ from orionis.environment import Env, env
 from orionis.environment.core.dot_env import DotEnv
 
 
-with TemporaryDirectory() as directory, patch.dict(
-    os.environ,
-    {"ORIONIS_DOC_MODE": "process", "PYTHON_DOTENV_DISABLED": "0"},
+with (
+    TemporaryDirectory() as directory,
+    patch.dict(
+        os.environ,
+        {"ORIONIS_DOC_MODE": "process", "PYTHON_DOTENV_DISABLED": "0"},
+    ),
 ):
     path = Path(directory) / ".env"
     path.write_text(
-        "ORIONIS_DOC_MODE=file\n"
-        "ORIONIS_DOC_LABEL=${ORIONIS_DOC_MODE}\n",
+        "ORIONIS_DOC_MODE=file\nORIONIS_DOC_LABEL=${ORIONIS_DOC_MODE}\n",
         encoding="utf-8",
     )
     DotEnv(str(path))

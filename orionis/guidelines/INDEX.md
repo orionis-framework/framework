@@ -39,8 +39,8 @@ For example, `Route.get` maps to `support/facades/router.pyi`.
 | Swagger UI, /openapi.json | [http](../http/docs/llms.txt) | `openapi/` | `openapi` |
 | Outbound HTTP | [http](../http/docs/llms.txt) | `client/` | `http-client` |
 | Schemas, validation | [schemas](../schemas/docs/llms.txt) | `validator.py` | `validation-and-errors` |
-| Inertia pages, forms, SSR | [inertia](../inertia/docs/llms.txt) | `render.py` | `README` |
-| Vite, HMR, manifests | [vite](../vite/docs/llms.txt) | `hot.py` | `README` |
+| Inertia pages, forms, SSR | [inertia](../inertia/docs/llms.txt) | `inertia.py` | `README` |
+| Vite, HMR, manifests | [vite](../vite/docs/llms.txt) | `vite.py` | `README` |
 | Jinja templates | [view](../view/docs/llms.txt) | `engine.py` | `rendering-templates` |
 | Auth, guards, tokens | [auth](../auth/docs/llms.txt) | `manager.py` | `authorization` |
 | Sessions, flash data | [session](../session/docs/llms.txt) | `manager.py` | `state-and-flash` |

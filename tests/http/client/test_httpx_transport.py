@@ -268,7 +268,9 @@ class TestOutboundWire(TestCase):
         await super().asyncTearDown()
 
     async def _serve(
-        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
     ) -> None:
         """Serve a small set of deterministic framing scenarios on one connection.
 
@@ -359,14 +361,16 @@ class TestOutboundWire(TestCase):
                 headers=(("Content-Type", media),),
             )
             self.assertEqual(
-                (await read_response(self.transport, send)).body(), content,
+                (await read_response(self.transport, send)).body(),
+                content,
             )
             self.assertNotIn(b"\r\ncookie:", self.received[-1][0].lower())
             self.assertIn(b"accept-encoding: identity", self.received[-1][0].lower())
         for status in (302, 404, 500):
             url = f"{self.base}/{status}"
             response = await read_response(
-                self.transport, replace(self.request, url=url),
+                self.transport,
+                replace(self.request, url=url),
             )
             self.assertEqual(response.status(), status)
         self.assertEqual(self.connection_ids, [1] * 7)
@@ -525,10 +529,14 @@ class TestOutboundWire(TestCase):
         policy = {"allowed_origins": [self.base]}
         http = HttpManager(SimpleNamespace(config=lambda _: policy))
         with replace_attribute(
-            httpx, "create_ssl_context", lambda **_: self.client_tls,
+            httpx,
+            "create_ssl_context",
+            lambda **_: self.client_tls,
         ):
             result = await http.query(
-                self.base + "/echo", params={"page": "2"}, json={"active": True},
+                self.base + "/echo",
+                params={"page": "2"},
+                json={"active": True},
             )
         self.assertEqual(result.throw().json(), {"active": True})
         self.assertEqual(len(self.received), 1)
@@ -549,7 +557,8 @@ class TestOutboundWire(TestCase):
             port = server.sockets[0].getsockname()[1]
             service = f"http://127.0.0.1:{port}/swm-api-net2"
             policy = {
-                "allowed_origins": [service], "clients": {"api": {"base_url": service}},
+                "allowed_origins": [service],
+                "clients": {"api": {"base_url": service}},
             }
             manager = HttpManager(SimpleNamespace(config=lambda _: policy))
             result = await manager.client("api").get("/status", params={"page": "2"})
@@ -557,7 +566,8 @@ class TestOutboundWire(TestCase):
         self.assertEqual(len(self.received), 1)
         head, _ = self.received[0]
         self.assertEqual(
-            head.splitlines()[0], b"GET /swm-api-net2/status?page=2 HTTP/1.1",
+            head.splitlines()[0],
+            b"GET /swm-api-net2/status?page=2 HTTP/1.1",
         )
 
     async def testManagerDeadlineAndConcurrentCredentialsOnTls(self) -> None:
@@ -578,7 +588,9 @@ class TestOutboundWire(TestCase):
         app = SimpleNamespace(config=lambda _: configuration)
         crm = HttpManager(app).client("crm")
         with replace_attribute(
-            httpx, "create_ssl_context", lambda **_: self.client_tls,
+            httpx,
+            "create_ssl_context",
+            lambda **_: self.client_tls,
         ):
             async with runtime_for(app).scope("headless"):
                 await crm.get("/cookies")
@@ -675,7 +687,8 @@ def _wire(path: bytes, method: bytes, body: bytes) -> bytes:
         status, fields = b"302 Found", b"Location: /elsewhere\r\nContent-Length: 0\r\n"
     else:
         status = {b"/404": b"404 Not Found", b"/500": b"500 Server Error"}.get(
-            path, status,
+            path,
+            status,
         )
         fields = b"Content-Length: 0\r\n"
     return b"HTTP/1.1 " + status + b"\r\n" + fields + b"\r\n" + content

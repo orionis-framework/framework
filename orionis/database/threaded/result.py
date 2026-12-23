@@ -37,7 +37,8 @@ class ThreadedResult:
             # exposes rows instead for an explicit insert().returning(...).
             key = None
             if (
-                result.is_insert and not result.context.executemany
+                result.is_insert
+                and not result.context.executemany
                 and not result.context.compiled.statement.returning_column_descriptions
             ):
                 key = result.inserted_primary_key

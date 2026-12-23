@@ -10,10 +10,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, Mock, patch
 from orionis.console.commands.serve.serve import ServerCommand
-from orionis.inertia.frontend import client_sources, prepare_frontend
+from orionis.inertia.client.build import client_sources, prepare_frontend
 from orionis.test import TestCase
-from orionis.vite.frontend import prepare_hot
-from orionis.vite.toolchain import find_tool, tool_environment
+from orionis.vite.development.frontend import prepare_hot
+from orionis.vite.development.toolchain import find_tool, tool_environment
 
 
 class TestFrontend(TestCase):
@@ -86,14 +86,17 @@ class TestFrontend(TestCase):
         self.app.config.side_effect = self.config.get
         self.which = self.enterContext(
             patch(
-                "orionis.vite.toolchain.shutil.which",
+                "orionis.vite.development.toolchain.shutil.which",
                 side_effect=lambda tool: Path(tool).stem,
             ),
         )
         self.execute = self.enterContext(
-            patch("orionis.vite.toolchain.subprocess.run", side_effect=self.runTool),
+            patch(
+                "orionis.vite.development.toolchain.subprocess.run",
+                side_effect=self.runTool,
+            ),
         )
-        self.enterContext(patch("orionis.inertia.frontend.sys.stderr"))
+        self.enterContext(patch("orionis.inertia.client.build.sys.stderr"))
 
     def writeManifest(self) -> None:
         """Create the expected entry and its browser response.
@@ -297,6 +300,35 @@ class TestFrontend(TestCase):
         self.source.unlink()
         prepare_frontend(self.app)
         self.assertEqual(self.execute.call_count, 6)
+
+    def testSourceFingerprintSkipsRedirectedTrees(self) -> None:
+        """Prune linked trees and nested dependencies before scanning sources.
+
+        Returns
+        -------
+        None
+            Detect only changes to files in regular source directories.
+        """
+        linked = self.source.parent / "linked"
+        dependencies = self.source.parent / "node_modules"
+        pages = self.source.parent / "pages"
+        for folder in (linked, dependencies, pages):
+            folder.mkdir()
+        with patch.object(
+            Path,
+            "is_junction",
+            autospec=True,
+            side_effect=lambda path: path == linked,
+        ):
+            prepare_frontend(self.app)
+            self.execute.reset_mock()
+            (linked / "secret.ts").touch()
+            (dependencies / "package.js").touch()
+            prepare_frontend(self.app)
+            self.execute.assert_not_called()
+            (pages / "Home.vue").touch()
+            prepare_frontend(self.app)
+            self.execute.assert_called_once()
 
     def testPublicDiskBuildAndReuse(self) -> None:
         """Prepare and reuse a public disk release with a private manifest.

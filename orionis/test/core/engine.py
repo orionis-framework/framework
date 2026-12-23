@@ -161,7 +161,10 @@ class TestingEngine(ITestingEngine):
         """With panel flag used by ``TestingEngine``."""
 
     def setDiscoveryRoot(
-        self, root: Path, *, exclude_dirs: tuple[Path, ...] = (),
+        self,
+        root: Path,
+        *,
+        exclude_dirs: tuple[Path, ...] = (),
     ) -> Self:
         """Select a source tree for discovery independently of application storage.
 
@@ -340,7 +343,8 @@ class TestingEngine(ITestingEngine):
         ):
             if self.__exclude_dirs:
                 directories[:] = [
-                    name for name in directories
+                    name
+                    for name in directories
                     if Path(directory) / name not in self.__exclude_dirs
                 ]
             directories.sort()

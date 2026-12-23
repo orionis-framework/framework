@@ -625,7 +625,9 @@ class TestSQLCompiler(TestCase):
         table = TableDefinition(name="moments", columns=columns)
         with (
             patch.object(
-                ApplicationDateTime, "getTimezone", return_value="America/Bogota",
+                ApplicationDateTime,
+                "getTimezone",
+                return_value="America/Bogota",
             ),
             engine.begin() as connection,
         ):
@@ -634,7 +636,8 @@ class TestSQLCompiler(TestCase):
             rows = [{"at": instant}, {"at": "2026-11-23T21:30:00"}]
             connection.execute(
                 self._compiler.compileInsert(
-                    InsertPlan(table=table, values=rows), parameterized=True,
+                    InsertPlan(table=table, values=rows),
+                    parameterized=True,
                 ),
                 rows,
             )
@@ -647,16 +650,20 @@ class TestSQLCompiler(TestCase):
                 self.assertEqual(clock, "21:30:00.000000")
             self.assertIsNone(physical[0].calculated)
             self.assertEqual(physical[1].calculated, physical[1].at)
-            select = self._compiler.compileSelect(SelectPlan(
-                table=table, wheres=[WhereClause(column="at", value=instant)],
-            ))
+            select = self._compiler.compileSelect(
+                SelectPlan(
+                    table=table,
+                    wheres=[WhereClause(column="at", value=instant)],
+                ),
+            )
             matched = connection.execute(select).mappings().all()
             self.assertEqual(len(matched), 3)
             self.assertEqual(matched[0]["at"].isoformat(), "2026-11-23T21:30:00-05:00")
             self.assertEqual(matched[0]["day"], date(2026, 11, 23))
             self.assertEqual(matched[0]["clock"], time(21, 30))
             self.assertEqual(
-                matched[0]["database_default"].isoformat(), "2026-01-01T00:00:00-05:00",
+                matched[0]["database_default"].isoformat(),
+                "2026-01-01T00:00:00-05:00",
             )
 
     def testSqlServerRowversionAndMysqlTimeKeepTheirNativeMeaning(self) -> None:
@@ -709,7 +716,8 @@ class TestSQLCompiler(TestCase):
             for compiler, schema, kind, expected, entries in cases:
                 plan = SelectPlan(
                     table=TableProjection("pivot", {"member": kind}, schema=schema),
-                    alias="p", columns=["p.member"],
+                    alias="p",
+                    columns=["p.member"],
                 )
                 value = connection.scalar(compiler.compileSelect(plan))
                 self.assertEqual(value, expected)
@@ -757,9 +765,14 @@ class TestSQLCompiler(TestCase):
             Verify named writes, declared writes, and type changes after raw DDL.
         """
         compiler = SQLCompiler(driver="sqlite")
-        definition = TableDefinition("types", {
-            "data": StrictJson(), "key": Uuid(), "blob": PickleType().nullable(),
-        })
+        definition = TableDefinition(
+            "types",
+            {
+                "data": StrictJson(),
+                "key": Uuid(),
+                "blob": PickleType().nullable(),
+            },
+        )
         plan = SelectPlan(table=TableDefinition("types"))
         sources = compiler.reflectionSources(plan)
         engine = create_engine("sqlite://")
@@ -768,10 +781,14 @@ class TestSQLCompiler(TestCase):
         with engine.begin() as connection:
             connection.execute(compiler.compileCreateTable(definition))
             named = compiler.forConnection(connection, sources)
-            connection.execute(named.compileInsert(InsertPlan(
-                table=plan.table,
-                values=[{"data": {"n": 1}, "key": key, "blob": b"plain bytes"}],
-            )))
+            connection.execute(
+                named.compileInsert(
+                    InsertPlan(
+                        table=plan.table,
+                        values=[{"data": {"n": 1}, "key": key, "blob": b"plain bytes"}],
+                    ),
+                ),
+            )
             self.assertEqual(
                 dict(connection.execute(named.compileSelect(plan)).mappings().one()),
                 {"data": {"n": 1}, "key": key, "blob": b"plain bytes"},
@@ -864,22 +881,33 @@ class TestSQLCompiler(TestCase):
         }
         table = TableDefinition(name="moments", columns=columns)
         plan = SelectPlan(table=table, columns=("start_at",))
-        plan.wheres.extend([
-            WhereClause(column="start_at", value="2024-11-03T01:30:00-05:00"),
-            WhereClause(column="start_at", where_type=WhereType.COLUMN, value="end_at"),
-            WhereClause(column="wall", where_type=WhereType.COLUMN, value="end_at"),
-        ])
+        plan.wheres.extend(
+            [
+                WhereClause(column="start_at", value="2024-11-03T01:30:00-05:00"),
+                WhereClause(
+                    column="start_at",
+                    where_type=WhereType.COLUMN,
+                    value="end_at",
+                ),
+                WhereClause(column="wall", where_type=WhereType.COLUMN, value="end_at"),
+            ],
+        )
         with patch.object(
-            ApplicationDateTime, "getTimezone", return_value="America/New_York",
+            ApplicationDateTime,
+            "getTimezone",
+            return_value="America/New_York",
         ):
             stem = compiler._sqlType(columns["start_at"]).dialect_impl(mysql)
             bind = stem.bind_processor(mysql)
             for offset in ("-04:00", "-05:00"):
                 value = "2024-11-03 01:30:00.123456" + offset
                 self.assertEqual(bind(value), value)
-            sql = str(compiler.compileSelect(plan).compile(
-                dialect=mysql, compile_kwargs={"literal_binds": True},
-            )).lower()
+            sql = str(
+                compiler.compileSelect(plan).compile(
+                    dialect=mysql,
+                    compile_kwargs={"literal_binds": True},
+                ),
+            ).lower()
             self.assertIn("unix_timestamp(moments.start_at) = 1730615400", sql)
             self.assertIn(
                 "unix_timestamp(moments.start_at) = unix_timestamp(moments.end_at)",
@@ -909,15 +937,20 @@ class TestSQLCompiler(TestCase):
         native = utc.replace(tzinfo=None)
         self.assertEqual(bind(offset_value), native)
         with patch.object(
-            ApplicationDateTime, "getTimezone", return_value="Asia/Tokyo",
+            ApplicationDateTime,
+            "getTimezone",
+            return_value="Asia/Tokyo",
         ):
             tokyo_wall = utc.replace(hour=19, tzinfo=None)
             self.assertEqual(bind(tokyo_wall), native)
             self.assertEqual(
-                read(native).isoformat(), "2025-02-02T19:34:05.123456+09:00",
+                read(native).isoformat(),
+                "2025-02-02T19:34:05.123456+09:00",
             )
         with patch.object(
-            ApplicationDateTime, "getTimezone", return_value="America/New_York",
+            ApplicationDateTime,
+            "getTimezone",
+            return_value="America/New_York",
         ):
             for source in ("2024-11-03T01:30:00-04:00", "2024-11-03T01:30:00-05:00"):
                 self.assertEqual(read(bind(source)).isoformat(), source)
@@ -936,7 +969,8 @@ class TestSQLCompiler(TestCase):
         """
         dialect = sqlalchemy_registry.load("oracle")()
         table = TableDefinition(
-            name="moments", columns={"seen": StrictTimestamp(timezone=True)},
+            name="moments",
+            columns={"seen": StrictTimestamp(timezone=True)},
         )
         value = datetime.fromisoformat("2025-02-02T07:04:05.123456-03:30")
         insert = self._compiler.compileInsert(
@@ -951,9 +985,12 @@ class TestSQLCompiler(TestCase):
             WhereClause(column="seen", where_type=WhereType.IN, value=(value, value)),
         )
         statement = self._compiler.compileSelect(plan)
-        literal = str(statement.compile(
-            dialect=dialect, compile_kwargs={"literal_binds": True},
-        )).lower()
+        literal = str(
+            statement.compile(
+                dialect=dialect,
+                compile_kwargs={"literal_binds": True},
+            ),
+        ).lower()
         self.assertEqual(literal.count("2025-02-02 10:34:05.123456"), 2)
         self.assertEqual(literal.count("'+00:00'"), 2)
         compound = statement.union_all(statement).subquery()
@@ -971,7 +1008,8 @@ class TestSQLCompiler(TestCase):
         """
         dialect = sqlalchemy_registry.load("oracle.oracledb")()
         table = TableDefinition(
-            name="moments", columns={"seen": StrictTimestamp(timezone=True)},
+            name="moments",
+            columns={"seen": StrictTimestamp(timezone=True)},
         )
         first = datetime.fromisoformat("2024-11-03T01:30:00.123456-04:00")
         second = datetime.fromisoformat("2024-11-03T01:30:00.123456-05:00")
@@ -981,9 +1019,12 @@ class TestSQLCompiler(TestCase):
                 plan.wheres.append(
                     WhereClause(column="seen", where_type=kind, value=(first, second)),
                 )
-                sql = str(self._compiler.compileSelect(plan).compile(
-                    dialect=dialect, compile_kwargs={"literal_binds": True},
-                )).lower()
+                sql = str(
+                    self._compiler.compileSelect(plan).compile(
+                        dialect=dialect,
+                        compile_kwargs={"literal_binds": True},
+                    ),
+                ).lower()
                 self.assertEqual(sql.count("at time zone sessiontimezone"), 2)
                 self.assertIn("2024-11-03 05:30:00.123456", sql)
                 self.assertIn("2024-11-03 06:30:00.123456", sql)
@@ -1007,13 +1048,21 @@ class TestSQLCompiler(TestCase):
             TableDefinition(name="moments", columns=columns),
         )
         for dialect_name, fragments in (
-            ("oracle", (
-                "seen TIMESTAMP WITH TIME ZONE", "wall TIMESTAMP NOT NULL",
-                "legacy DATE",
-            )),
-            ("postgresql", (
-                "seen TIMESTAMP WITH TIME ZONE", "wall TIMESTAMP WITHOUT TIME ZONE",
-            )),
+            (
+                "oracle",
+                (
+                    "seen TIMESTAMP WITH TIME ZONE",
+                    "wall TIMESTAMP NOT NULL",
+                    "legacy DATE",
+                ),
+            ),
+            (
+                "postgresql",
+                (
+                    "seen TIMESTAMP WITH TIME ZONE",
+                    "wall TIMESTAMP WITHOUT TIME ZONE",
+                ),
+            ),
             ("mysql", ("seen TIMESTAMP(6)", "wall TIMESTAMP(6)", "legacy DATETIME(6)")),
             ("sqlite", ("seen TIMESTAMP", "wall TIMESTAMP", "legacy DATETIME")),
         ):

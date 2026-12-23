@@ -63,7 +63,7 @@ class KernelCLI(IKernelCLI):
             raise TypeError(error_msg)
 
         if args:
-            del args[:command_index(args, self.IGNORE_FLAGS)]
+            del args[: command_index(args, self.IGNORE_FLAGS)]
 
         # If no command remains after stripping flags, show help
         if not args or args[0] in self._HELP_FLAGS:

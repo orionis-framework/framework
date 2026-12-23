@@ -1,0 +1,1387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.vite.development.frontend.html" class="internal-link" title="This module">frontend</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_has_text" class="internal-link" title="orionis.vite.development.frontend._has_text">_has<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_lock_digest" class="internal-link" title="orionis.vite.development.frontend._lock_digest">_lock<wbr></wbr>_digest</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#ensure_vite" class="internal-link" title="orionis.vite.development.frontend.ensure_vite">ensure<wbr></wbr>_vite</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#prepare_hot" class="internal-link" title="orionis.vite.development.frontend.prepare_hot">prepare<wbr></wbr>_hot</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#project_lock" class="internal-link" title="orionis.vite.development.frontend.project_lock">project<wbr></wbr>_lock</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#read_stamp" class="internal-link" title="orionis.vite.development.frontend.read_stamp">read<wbr></wbr>_stamp</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_INERTIA_TOOLS" class="internal-link" title="orionis.vite.development.frontend._INERTIA_TOOLS">_INERTIA<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PROJECT_BYTES" class="internal-link" title="orionis.vite.development.frontend._MAX_PROJECT_BYTES">_MAX<wbr></wbr>_PROJECT<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_STAMP_LENGTH" class="internal-link" title="orionis.vite.development.frontend._STAMP_LENGTH">_STAMP<wbr></wbr>_LENGTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_VITE_TOOLS" class="internal-link" title="orionis.vite.development.frontend._VITE_TOOLS">_VITE<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.vite.development.html" class="internal-link" title="The parent of this module">development</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41476">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.frontend.html" class="internal-link" title="orionis.vite.development.frontend">frontend</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_has_text" class="internal-link" title="orionis.vite.development.frontend._has_text">_has<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_lock_digest" class="internal-link" title="orionis.vite.development.frontend._lock_digest">_lock<wbr></wbr>_digest</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#ensure_vite" class="internal-link" title="orionis.vite.development.frontend.ensure_vite">ensure<wbr></wbr>_vite</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#prepare_hot" class="internal-link" title="orionis.vite.development.frontend.prepare_hot">prepare<wbr></wbr>_hot</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#project_lock" class="internal-link" title="orionis.vite.development.frontend.project_lock">project<wbr></wbr>_lock</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#read_stamp" class="internal-link" title="orionis.vite.development.frontend.read_stamp">read<wbr></wbr>_stamp</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_INERTIA_TOOLS" class="internal-link" title="orionis.vite.development.frontend._INERTIA_TOOLS">_INERTIA<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PROJECT_BYTES" class="internal-link" title="orionis.vite.development.frontend._MAX_PROJECT_BYTES">_MAX<wbr></wbr>_PROJECT<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_STAMP_LENGTH" class="internal-link" title="orionis.vite.development.frontend._STAMP_LENGTH">_STAMP<wbr></wbr>_LENGTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_VITE_TOOLS" class="internal-link" title="orionis.vite.development.frontend._VITE_TOOLS">_VITE<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41477">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41477">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.hot.html" class="internal-link" title="orionis.vite.development.hot">hot</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot._Project.html" class="internal-link" title="orionis.vite.development.hot._Project">_<wbr></wbr>Project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.HotServerError.html" class="internal-link" title="orionis.vite.development.hot.HotServerError"><wbr></wbr>Hot<wbr></wbr>Server<wbr></wbr>Error</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_backend_origin" class="internal-link" title="orionis.vite.development.hot._backend_origin">_backend<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_close" class="internal-link" title="orionis.vite.development.hot._close">_close</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_launch" class="internal-link" title="orionis.vite.development.hot._launch">_launch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_loopback_origin" class="internal-link" title="orionis.vite.development.hot._loopback_origin">_loopback<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_prepare" class="internal-link" title="orionis.vite.development.hot._prepare">_prepare</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_project" class="internal-link" title="orionis.vite.development.hot._project">_project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_published_origin" class="internal-link" title="orionis.vite.development.hot._published_origin">_published<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_select_port" class="internal-link" title="orionis.vite.development.hot._select_port">_select<wbr></wbr>_port</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_wait_ready" class="internal-link" title="orionis.vite.development.hot._wait_ready">_wait<wbr></wbr>_ready</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_watch_exit" class="internal-link" title="orionis.vite.development.hot._watch_exit">_watch<wbr></wbr>_exit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#hot_server" class="internal-link" title="orionis.vite.development.hot.hot_server">hot<wbr></wbr>_server</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_DEFAULT_PORT" class="internal-link" title="orionis.vite.development.hot._DEFAULT_PORT">_DEFAULT<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_HTTP_PORT" class="internal-link" title="orionis.vite.development.hot._HTTP_PORT">_HTTP<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_MAX_PORT" class="internal-link" title="orionis.vite.development.hot._MAX_PORT">_MAX<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.hot.html#_VITE_HOST" class="internal-link" title="orionis.vite.development.hot._VITE_HOST">_VITE<wbr></wbr>_HOST</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41478">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41478">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.marker.html" class="internal-link" title="orionis.vite.development.marker">marker</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#live_origin" class="internal-link" title="orionis.vite.development.marker.live_origin">live<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#local_origin" class="internal-link" title="orionis.vite.development.marker.local_origin">local<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#loopback_port" class="internal-link" title="orionis.vite.development.marker.loopback_port">loopback<wbr></wbr>_port</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#read_marker" class="internal-link" title="orionis.vite.development.marker.read_marker">read<wbr></wbr>_marker</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#_HOT_TTL" class="internal-link" title="orionis.vite.development.marker._HOT_TTL">_HOT<wbr></wbr>_TTL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#_LOOPBACK" class="internal-link" title="orionis.vite.development.marker._LOOPBACK">_LOOPBACK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.marker.html#_MAX_MARKER_BYTES" class="internal-link" title="orionis.vite.development.marker._MAX_MARKER_BYTES">_MAX<wbr></wbr>_MARKER<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41479">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41479">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.reload.html" class="internal-link" title="orionis.vite.development.reload">reload</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.reload.HotReloadFilter.html" class="internal-link" title="orionis.vite.development.reload.HotReloadFilter"><wbr></wbr>Hot<wbr></wbr>Reload<wbr></wbr>Filter</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41480">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41480">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.toolchain.html" class="internal-link" title="orionis.vite.development.toolchain">toolchain</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.toolchain.html#find_tool" class="internal-link" title="orionis.vite.development.toolchain.find_tool">find<wbr></wbr>_tool</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.toolchain.html#run_tool" class="internal-link" title="orionis.vite.development.toolchain.run_tool">run<wbr></wbr>_tool</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.toolchain.html#tool_environment" class="internal-link" title="orionis.vite.development.toolchain.tool_environment">tool<wbr></wbr>_environment</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.toolchain.html#_HOST" class="internal-link" title="orionis.vite.development.toolchain._HOST">_HOST</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.toolchain.html#_REGISTRY" class="internal-link" title="orionis.vite.development.toolchain._REGISTRY">_REGISTRY</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.vite.html" class="internal-link" title="orionis.vite">vite</a></code><wbr></wbr>.<code><a href="orionis.vite.development.html" class="internal-link" title="orionis.vite.development">development</a></code><wbr></wbr>.<code><a href="orionis.vite.development.frontend.html" class="internal-link" title="orionis.vite.development.frontend">frontend</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Prepare Vite dependencies for development servers and browser builds.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id2581">
+
+
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_has_text" class="internal-link" title="orionis.vite.development.frontend._has_text">_has<wbr></wbr>_text</a></code></td>
+    <td>Check a package version or integrity field for nonblank text.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_lock_digest" class="internal-link" title="orionis.vite.development.frontend._lock_digest">_lock<wbr></wbr>_digest</a></code></td>
+    <td>Check the integrity records of every required npm package.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#ensure_vite" class="internal-link" title="orionis.vite.development.frontend.ensure_vite">ensure<wbr></wbr>_vite</a></code></td>
+    <td>Reuse a local Vite installation or install a verified npm dependency tree.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#prepare_hot" class="internal-link" title="orionis.vite.development.frontend.prepare_hot">prepare<wbr></wbr>_hot</a></code></td>
+    <td>Resolve a local Vite server and its plugins without building the client.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#project_lock" class="internal-link" title="orionis.vite.development.frontend.project_lock">project<wbr></wbr>_lock</a></code></td>
+    <td>Identify a Vite project without executing its scripts.</td>
+  </tr><tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#read_stamp" class="internal-link" title="orionis.vite.development.frontend.read_stamp">read<wbr></wbr>_stamp</a></code></td>
+    <td>Read a generated build digest without trusting unrelated files.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_INERTIA_TOOLS" class="internal-link" title="orionis.vite.development.frontend._INERTIA_TOOLS">_INERTIA<wbr></wbr>_TOOLS</a></code></td>
+    <td>Require the official Vite transform for native Inertia projects.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MAX_PROJECT_BYTES" class="internal-link" title="orionis.vite.development.frontend._MAX_PROJECT_BYTES">_MAX<wbr></wbr>_PROJECT<wbr></wbr>_BYTES</a></code></td>
+    <td>Limit each npm project document before loading its dependency records.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_STAMP_LENGTH" class="internal-link" title="orionis.vite.development.frontend._STAMP_LENGTH">_STAMP<wbr></wbr>_LENGTH</a></code></td>
+    <td>Limit marker reads to one hexadecimal SHA-256 digest.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_VITE_TOOLS" class="internal-link" title="orionis.vite.development.frontend._VITE_TOOLS">_VITE<wbr></wbr>_TOOLS</a></code></td>
+    <td>Identify the required direct dependencies for Vite with Jinja.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+          <div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend._has_text">
+
+  </a>
+  <a name="_has_text">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_has_text</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L52">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_has_text" title="orionis.vite.development.frontend._has_text">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check a package version or integrity field for nonblank text.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Field read from an npm JSON document.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Whether the field contains a nonempty string after trimming.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend._lock_digest">
+
+  </a>
+  <a name="_lock_digest">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_lock_digest</span><span class="function-signature">(<span class="rst-sig-param">lockfile: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">definition: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code>, </span><span class="rst-sig-param">tools: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L68">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_lock_digest" title="orionis.vite.development.frontend._lock_digest">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Check the integrity records of every required npm package.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lockfile:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Path to the project lockfile.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">definition:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Original package definition used in the dependency fingerprint.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">tools:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <tt class="rst-docutils rst-literal">...</tt>]</code></td><td class="fieldArgDesc">Required direct dependencies of the selected integration.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Fingerprint for locked dependencies or None for a manual installation.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend.ensure_vite">
+
+  </a>
+  <a name="ensure_vite">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">ensure_vite</span><span class="function-signature">(<span class="rst-sig-param">client: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-param">lock: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L160">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#ensure_vite" title="orionis.vite.development.frontend.ensure_vite">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Reuse a local Vite installation or install a verified npm dependency tree.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">client:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Trusted Vite client directory.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">lock:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Package fingerprint or None to require a developer-managed installation.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Checked path to the local Vite executable.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" class="intersphinx-link">RuntimeError</a></code></td><td>If the installation fails or Vite is missing.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If a local dependency or ownership marker redirects outside the client.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend.prepare_hot">
+
+  </a>
+  <a name="prepare_hot">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">prepare_hot</span><span class="function-signature">(<span class="rst-sig-param">client: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">inertia: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L208">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#prepare_hot" title="orionis.vite.development.frontend.prepare_hot">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Resolve a local Vite server and its plugins without building the client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">client:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Absolute Vite directory selected by the application.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">inertia:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Check the additional transform used by native Inertia pages.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Local Vite script for direct execution with Node.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the project definition or a dependency path is invalid.</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" class="intersphinx-link">RuntimeError</a></code></td><td>If a tool is missing or locked installation fails.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend.project_lock">
+
+  </a>
+  <a name="project_lock">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">project_lock</span><span class="function-signature">(<span class="rst-sig-param">client: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">build: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>, </span><span class="rst-sig-param">inertia: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L109">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#project_lock" title="orionis.vite.development.frontend.project_lock">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Identify a Vite project without executing its scripts.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">client:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Project containing the browser entry and Vite configuration.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">build:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Require the conventional build script for automatic compilation.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">inertia:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code></td><td class="fieldArgDesc">Require the native Inertia transform in addition to the Orionis plugin.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Dependency fingerprint or None for a manually managed client.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If package metadata is malformed or required hot dependencies are absent.</td></tr></table></div>
+  </div>
+</div><div class="basefunction">
+
+
+  <a name="orionis.vite.development.frontend.read_stamp">
+
+  </a>
+  <a name="read_stamp">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">read_stamp</span><span class="function-signature">(<span class="rst-sig-param">path: <code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">Path</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L27">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#read_stamp" title="orionis.vite.development.frontend.read_stamp">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Read a generated build digest without trusting unrelated files.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">path:</span><code><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" class="intersphinx-link">pathlib.Path</a></code></td><td class="fieldArgDesc">Validated ownership or source marker path.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Valid SHA-256 text or None for a missing or malformed marker.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.vite.development.frontend._INERTIA_TOOLS">
+
+  </a>
+  <a name="_INERTIA_TOOLS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_INERTIA_TOOLS</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L17">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_INERTIA_TOOLS" title="orionis.vite.development.frontend._INERTIA_TOOLS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Require the official Vite transform for native Inertia projects.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr>*<a href="#_VITE_TOOLS" class="internal-link" title="orionis.vite.development.frontend._VITE_TOOLS">_VITE_TOOLS</a>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">@inertiajs/vite</span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.vite.development.frontend._MAX_PROJECT_BYTES">
+
+  </a>
+  <a name="_MAX_PROJECT_BYTES">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MAX_PROJECT_BYTES</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L23">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_PROJECT_BYTES" title="orionis.vite.development.frontend._MAX_PROJECT_BYTES">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Limit each npm project document before loading its dependency records.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>32 * 1024 * 1024</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.vite.development.frontend._STAMP_LENGTH">
+
+  </a>
+  <a name="_STAMP_LENGTH">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_STAMP_LENGTH</span> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L20">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_STAMP_LENGTH" title="orionis.vite.development.frontend._STAMP_LENGTH">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Limit marker reads to one hexadecimal SHA-256 digest.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>sha256().digest_size * 2</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
+  <a name="orionis.vite.development.frontend._VITE_TOOLS">
+
+  </a>
+  <a name="_VITE_TOOLS">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_VITE_TOOLS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/development/frontend.py#L14">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_VITE_TOOLS" title="orionis.vite.development.frontend._VITE_TOOLS">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Identify the required direct dependencies for Vite with Jinja.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>(<wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">vite</span><span class="rst-variable-quote">'</span>, <wbr></wbr><span class="rst-variable-quote">'</span><span class="rst-variable-string">@orionis-framework/vite-plugin</span><span class="rst-variable-quote">'</span>)</code></pre></td></tr></table>
+  </div>
+</div>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

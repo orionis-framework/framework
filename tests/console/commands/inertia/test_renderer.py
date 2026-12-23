@@ -129,7 +129,8 @@ class TestRendererCommands(TestCase):
             outside = parent / "other"
             app = _application(root)
             app.path.side_effect = {
-                "root": root, "storage_framework": outside,
+                "root": root,
+                "storage_framework": outside,
             }.__getitem__
             for command in (
                 InertiaStartSsrCommand(),
@@ -161,7 +162,10 @@ class TestRendererCommands(TestCase):
                 patch.object(start, "error"),
             ):
                 for path in (
-                    client, script.parent, script, storage,
+                    client,
+                    script.parent,
+                    script,
+                    storage,
                     storage / ".inertia-ssr.control.lock",
                     storage / ".inertia-ssr.lock",
                     storage / ".inertia-ssr.stop",
@@ -169,7 +173,9 @@ class TestRendererCommands(TestCase):
                     with (
                         self.subTest(path=path),
                         patch.object(
-                            Path, "is_junction", autospec=True,
+                            Path,
+                            "is_junction",
+                            autospec=True,
                             side_effect=path.__eq__,
                         ),
                     ):
@@ -197,13 +203,16 @@ class TestRendererCommands(TestCase):
                 patch.dict(os.environ, NODE_ENV="development", APP_KEY="test-only"),
                 patch.object(renderer, "find_tool", return_value="node"),
                 patch.object(
-                    asyncio, "create_subprocess_exec", return_value=process,
+                    asyncio,
+                    "create_subprocess_exec",
+                    return_value=process,
                 ) as launch,
             ):
                 self.assertEqual(await start.handle(app), 17)
                 self.assertEqual(os.environ["NODE_ENV"], "development")
             self.assertEqual(
-                launch.call_args.args, ("node", "--optimize-for-size", str(script)),
+                launch.call_args.args,
+                ("node", "--optimize-for-size", str(script)),
             )
             self.assertEqual(launch.call_args.kwargs["cwd"], client)
             env = launch.call_args.kwargs["env"]
@@ -230,7 +239,8 @@ class TestRendererCommands(TestCase):
             with (
                 patch.object(renderer, "find_tool", return_value="node"),
                 patch.object(
-                    asyncio, "create_subprocess_exec",
+                    asyncio,
+                    "create_subprocess_exec",
                     side_effect=lambda *_a, **_kw: started.set() or process,
                 ) as launch,
             ):
@@ -274,7 +284,8 @@ class TestRendererCommands(TestCase):
             with (
                 patch.object(renderer, "find_tool", return_value="node"),
                 patch.object(
-                    asyncio, "create_subprocess_exec",
+                    asyncio,
+                    "create_subprocess_exec",
                     side_effect=lambda *_a, **_kw: started.set() or process,
                 ),
             ):
@@ -304,16 +315,20 @@ class TestRendererCommands(TestCase):
         with TemporaryDirectory() as tmp:
             root = await asyncio.to_thread(Path(tmp).resolve)
             await asyncio.to_thread(
-                _bundle, root,
+                _bundle,
+                root,
                 "if (process.env.NODE_ENV !== 'production' || process.env.APP_KEY "
                 "|| process.env.NODE_OPTIONS || process.env.SSR_PORT "
                 "|| !process.execArgv.includes('--optimize-for-size')) process.exit(7)",
             )
             with patch.dict(
-                os.environ, APP_KEY="test-only", NODE_OPTIONS="--trace-warnings",
+                os.environ,
+                APP_KEY="test-only",
+                NODE_OPTIONS="--trace-warnings",
                 SSR_PORT="13888",
             ):
                 code, message = await renderer.manage(
-                    _application(root), "inertia:start-ssr",
+                    _application(root),
+                    "inertia:start-ssr",
                 )
             self.assertEqual(code, 0, message)

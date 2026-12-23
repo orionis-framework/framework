@@ -162,7 +162,10 @@ class SessionManager:
             session = Session()
         else:
             session = Session(
-                id=record.id, data=record.data, started=True, is_new=False,
+                id=record.id,
+                data=record.data,
+                started=True,
+                is_new=False,
             )
             if self._renewal_window is not None:
                 session._setRenewalDeadline(

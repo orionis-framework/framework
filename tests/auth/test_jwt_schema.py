@@ -26,7 +26,12 @@ class TestJwtStorageSchema(TestCase):
         identifier = "\U0001f600" * 255
         required_units = len(identifier.encode("utf-16-le")) // 2
         for name in (
-            "issuer", "audience", "client_id", "subject", "owner_type", "owner_id",
+            "issuer",
+            "audience",
+            "client_id",
+            "subject",
+            "owner_type",
+            "owner_id",
         ):
             with self.subTest(column=name):
                 declaration = table.c[name].type.compile(dialect=dialect)

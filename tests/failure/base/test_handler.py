@@ -290,7 +290,6 @@ class TestBaseExceptionHandlerIsExceptionIgnored(TestCase):
         class _Sub(ValueError):
             """Derive ``_Sub`` from ``ValueError``."""
 
-
         handler = _make_handler(dont_catch=frozenset({ValueError}))
         exc = _Sub("sub")
         self.assertFalse(handler.isExceptionIgnored(exc))

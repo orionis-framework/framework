@@ -7,9 +7,9 @@ from html.parser import HTMLParser
 from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import Mock
 from jinja2 import Environment
-from orionis.inertia.assets import Assets
-from orionis.inertia.document import RenderedPage, render_document
-from orionis.inertia.root import RootView
+from orionis.inertia.client.assets import Assets
+from orionis.inertia.rendering.document import RenderedPage, render_document
+from orionis.inertia.rendering.root import RootView
 from orionis.view.contracts.engine import IViewEngine
 
 

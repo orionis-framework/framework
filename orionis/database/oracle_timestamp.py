@@ -31,7 +31,9 @@ class OracleZonedTimestamp(TypeDecorator[datetime]):
     """Allow SQLAlchemy to cache statements that use this stateless type."""
 
     def _bindValue(
-        self, value: datetime | str | float | None, _dialect: Dialect,
+        self,
+        value: datetime | str | float | None,
+        _dialect: Dialect,
     ) -> datetime | None:
         """
         Normalize an input instant before the driver discards its offset.

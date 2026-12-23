@@ -158,6 +158,3 @@ def assert_page(
         message = "Unexpected page component or invalid page envelope."
         raise AssertionError(message)
     return page
-
-
-assertPage = assert_page  # noqa: N816 - public fluent test alias

@@ -56,6 +56,7 @@ def storage_errors[**P, R](
     collections.abc.Callable
         Awaitable operation retaining its original public signature.
     """
+
     @wraps(operation)
     async def invoke(*args: P.args, **kwargs: P.kwargs) -> R:
         """

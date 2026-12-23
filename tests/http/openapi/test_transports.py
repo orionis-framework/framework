@@ -552,15 +552,21 @@ class TestDocumentationTransports(TestCase):
         router._setKind("api")
         router.get("/private", _null)
         router.post(
-            "/preview/{company_id:int}", [PreviewController, "preview"],
+            "/preview/{company_id:int}",
+            [PreviewController, "preview"],
         ).document(
-            security=(), visibility="public", summary="Preview",
+            security=(),
+            visibility="public",
+            summary="Preview",
         )
         kernel = await self._boot(compile_router(router))
         for transport in ("asgi", "rsgi"):
             for path, mime in (("/docs", "text/html"), ("/openapi.json", _JSON)):
                 status, headers, data = await _exchange(
-                    kernel, transport, "GET", path + "?audience=internal",
+                    kernel,
+                    transport,
+                    "GET",
+                    path + "?audience=internal",
                     extra_headers={
                         "accept": _JSON if mime == "text/html" else "text/html",
                     },
@@ -571,7 +577,8 @@ class TestDocumentationTransports(TestCase):
                 self.assertNotIn(b"/private", data)
                 if mime == _JSON:
                     self.assertEqual(
-                        list(json.loads(data)["paths"]), ["/preview/{company_id}"],
+                        list(json.loads(data)["paths"]),
+                        ["/preview/{company_id}"],
                     )
                 else:
                     self.assertIn(b"swagger-ui-bundle.js", data)
@@ -757,7 +764,8 @@ class TestDocumentationTransports(TestCase):
                             self.assertEqual(emitted["content-length"], "10")
                         elif headers:
                             self.assertIn(
-                                "GET", emitted["access-control-allow-methods"],
+                                "GET",
+                                emitted["access-control-allow-methods"],
                             )
                         else:
                             self.assertEqual(
@@ -807,18 +815,22 @@ class TestDocumentationTransports(TestCase):
                 self.assertEqual(transfer.phases, [])
                 for interface in ("asgi", "rsgi"):
                     with self.subTest(
-                        interface=interface, mime=mime, documented=documented,
+                        interface=interface,
+                        mime=mime,
+                        documented=documented,
                     ):
                         transfer.phases.clear()
                         peer = _SSEPeer(interface, transfer)
                         await asyncio.wait_for(peer.dispatch(kernel), timeout=5)
                         observed = (peer.status, peer.headers, peer.body)
                         self.assertEqual(
-                            baseline.setdefault((interface, mime), observed), observed,
+                            baseline.setdefault((interface, mime), observed),
+                            observed,
                         )
                         self.assertEqual(peer.status, 200)
                         self.assertEqual(
-                            peer.headers["content-type"].split(";")[0], mime,
+                            peer.headers["content-type"].split(";")[0],
+                            mime,
                         )
                         self.assertEqual(peer.body, expected)
                         self.assertEqual(

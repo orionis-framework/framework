@@ -95,7 +95,8 @@ class TestSystemRoutes(TestCase):
         """
         app = SimpleNamespace(routeHealthCheck="/health", routeDocs="/docs")
         kernel, _, responses, catch = await boot_kernel(
-            routes=compile_router(Router(app)), maintenance=True,
+            routes=compile_router(Router(app)),
+            maintenance=True,
         )
         for path in ("/docs", "/docs/", "/openapi.json", "/openapi.json/"):
             response = await dispatch(kernel, path)
@@ -219,7 +220,10 @@ class TestSystemRoutes(TestCase):
             self.assertNotIn("/guide", cold["GET"]["static"])
             app.cache_only = True
             warm = RouteLoader(
-                app, _CacheOnlyRouter(app), RouteCompiler(), RouteCache(),
+                app,
+                _CacheOnlyRouter(app),
+                RouteCompiler(),
+                RouteCache(),
             ).load()
             self.assertEqual(warm["GET"]["static"], cold["GET"]["static"])
 
@@ -233,10 +237,15 @@ class TestSystemRoutes(TestCase):
         """
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            FileBasedCache(root, "routes").save({
-                "version": 5, "routes": {}, "fallback": None,
-                "health": "/up", "docs": "/docs",
-            })
+            FileBasedCache(root, "routes").save(
+                {
+                    "version": 5,
+                    "routes": {},
+                    "fallback": None,
+                    "health": "/up",
+                    "docs": "/docs",
+                },
+            )
             for health, docs in (
                 ("/up", "/docs"),
                 ("/up", None),

@@ -62,12 +62,21 @@ def _catalog_type(kind: str, driver: str) -> ColumnDefinition | None:
     ):
         return DateTime(timezone=kind == "datetimeoffset")
     if driver != "sqlserver" and kind in {
-        "timestamp", "timestamp without time zone", "timestamp with time zone",
-        "timestamp with local time zone", "timestamptz",
+        "timestamp",
+        "timestamp without time zone",
+        "timestamp with time zone",
+        "timestamp with local time zone",
+        "timestamptz",
     }:
-        return StrictTimestamp(timezone=driver == "mysql" or kind in {
-            "timestamptz", "timestamp with time zone", "timestamp with local time zone",
-        })
+        return StrictTimestamp(
+            timezone=driver == "mysql"
+            or kind
+            in {
+                "timestamptz",
+                "timestamp with time zone",
+                "timestamp with local time zone",
+            },
+        )
     return None
 
 
@@ -118,7 +127,9 @@ def _temporal_column(physical: TypeEngine) -> ColumnDefinition | None:
 
 
 def _redshift_columns(
-    connection: Connection, table: str, schema: str | None,
+    connection: Connection,
+    table: str,
+    schema: str | None,
 ) -> ReflectedColumns:
     """
     Read the first visible table in search-path order using bound catalog values.
@@ -162,7 +173,9 @@ def _redshift_columns(
 
 
 def _sqlite_columns(
-    connection: Connection, table: str, schema: str | None,
+    connection: Connection,
+    table: str,
+    schema: str | None,
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read SQLite's declared types and wildcard visibility from its table pragma.
@@ -181,16 +194,21 @@ def _sqlite_columns(
     tuple of str, str, bool
         Column name, declared type and wildcard visibility in catalog order.
     """
-    result = connection.execute(sa.text(
-        "SELECT name, type, hidden FROM pragma_table_xinfo(:table, :schema) "
-        "ORDER BY cid",
-    ), {"table": table, "schema": schema})
+    result = connection.execute(
+        sa.text(
+            "SELECT name, type, hidden FROM pragma_table_xinfo(:table, :schema) "
+            "ORDER BY cid",
+        ),
+        {"table": table, "schema": schema},
+    )
     for name, kind, hidden in result:
         yield name, kind, hidden != 1
 
 
 def _oracle_columns(
-    connection: Connection, table: str, schema: str | None,
+    connection: Connection,
+    table: str,
+    schema: str | None,
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read user-generated Oracle columns, retaining NUMBER precision and scale.
@@ -210,16 +228,19 @@ def _oracle_columns(
         Column name, declared type and wildcard visibility in catalog order.
     """
     dialect = connection.dialect
-    result = connection.execute(sa.text(
-        "SELECT column_name, data_type, hidden_column, data_precision, data_scale "
-        "FROM all_tab_cols "
-        "WHERE owner = COALESCE(:owner, SYS_CONTEXT('USERENV','CURRENT_SCHEMA')) "
-        "AND table_name = :table AND user_generated = 'YES' "
-        "ORDER BY column_id NULLS LAST, internal_column_id",
-    ), {
-        "owner": dialect.denormalize_name(schema),
-        "table": dialect.denormalize_name(table),
-    })
+    result = connection.execute(
+        sa.text(
+            "SELECT column_name, data_type, hidden_column, data_precision, data_scale "
+            "FROM all_tab_cols "
+            "WHERE owner = COALESCE(:owner, SYS_CONTEXT('USERENV','CURRENT_SCHEMA')) "
+            "AND table_name = :table AND user_generated = 'YES' "
+            "ORDER BY column_id NULLS LAST, internal_column_id",
+        ),
+        {
+            "owner": dialect.denormalize_name(schema),
+            "table": dialect.denormalize_name(table),
+        },
+    )
     for name, kind, hidden, precision, scale in result:
         declared = kind
         if kind == "NUMBER" and (precision is not None or scale is not None):
@@ -230,7 +251,9 @@ def _oracle_columns(
 
 
 def _sqlserver_columns(
-    connection: Connection, table: str, schema: str | None,
+    connection: Connection,
+    table: str,
+    schema: str | None,
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read SQL Server catalog columns, including hidden and temporary columns.
@@ -262,17 +285,22 @@ def _sqlserver_columns(
     version = connection.dialect.server_version_info
     hidden = "c.is_hidden" if version and version >= (13,) else "0"
     # Only the quoted catalog name and the server-version expression vary.
-    result = connection.execute(sa.text(
-        "SELECT c.name, t.name, " + hidden + " FROM " + catalog + "columns c "  # noqa: S608
-        "LEFT JOIN " + catalog + "types t ON t.user_type_id=c.system_type_id "
-        "WHERE c.object_id=OBJECT_ID(:qualified) ORDER BY c.column_id",
-    ), {"qualified": qualified})
+    result = connection.execute(
+        sa.text(
+            "SELECT c.name, t.name, " + hidden + " FROM " + catalog + "columns c "  # noqa: S608
+            "LEFT JOIN " + catalog + "types t ON t.user_type_id=c.system_type_id "
+            "WHERE c.object_id=OBJECT_ID(:qualified) ORDER BY c.column_id",
+        ),
+        {"qualified": qualified},
+    )
     for name, kind, hidden_flag in result:
         yield name, kind or "", not hidden_flag
 
 
 def _mysql_columns(
-    connection: Connection, table: str, schema: str | None,
+    connection: Connection,
+    table: str,
+    schema: str | None,
 ) -> Iterator[tuple[str, str, bool]]:
     """
     Read MySQL column types and their visibility in wildcard projections.
@@ -313,7 +341,8 @@ _NATIVE_READERS = {
 
 
 def _catalog_columns(
-    rows: Iterable[tuple[str, str, bool]], driver: str,
+    rows: Iterable[tuple[str, str, bool]],
+    driver: str,
 ) -> ReflectedColumns:
     """
     Collect column definitions and wildcard order in a single catalog pass.
@@ -342,7 +371,10 @@ def _catalog_columns(
 
 
 def reflect_columns(
-    connection: Connection, driver: str, table: str, schema: str | None,
+    connection: Connection,
+    driver: str,
+    table: str,
+    schema: str | None,
 ) -> ReflectedColumns:
     """
     Reflect all physical columns on the connection executing the application query.
@@ -378,7 +410,8 @@ def reflect_columns(
         return ReflectedColumns([], ())
     kinds = [(column["name"], _temporal_column(column["type"])) for column in columns]
     return ReflectedColumns(
-        kinds, tuple(name for name, _ in kinds),
+        kinds,
+        tuple(name for name, _ in kinds),
         {
             col["name"]: col["type"].compile(dialect=connection.dialect)
             for col in columns

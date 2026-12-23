@@ -262,11 +262,13 @@ def run_suites(
         "orionis.exe" if sys.platform == "win32" else "orionis"
     )
     if temporary_directory is not None:
-        environment.update({
-            "TMPDIR": str(temporary_directory),
-            "TEMP": str(temporary_directory),
-            "TMP": str(temporary_directory),
-        })
+        environment.update(
+            {
+                "TMPDIR": str(temporary_directory),
+                "TEMP": str(temporary_directory),
+                "TMP": str(temporary_directory),
+            },
+        )
     in_actions = environment.get("GITHUB_ACTIONS") == "true"
     summary = environment.pop("GITHUB_STEP_SUMMARY", None)
     results = []

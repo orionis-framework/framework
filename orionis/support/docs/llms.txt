@@ -40,8 +40,9 @@ assert config.get("page", MISSING) is MISSING
   `await SomeFacade.resolve()` resolves the target; a synchronous selector
   generally needs a pinned facade or a resolved target. Check the owning
   module and the matching stub before choosing `await`. `Session` requires
-  an active bound scope; `DateTime` is standalone with application-configured
-  timezone/locale. Do not retain scoped services globally.
+  an active bound scope. `Inertia` requires an active page request.
+  `DateTime` is standalone with application-configured timezone/locale.
+  Do not retain scoped services globally.
 - Import `BoundedExecutor`, `threaded`, `WorkQueueFullError` and cancellation
   helpers from `orionis.support.concurrency`. Await blocking sync callbacks
   via `pool.run`; reject or retry overload deliberately. Running native work

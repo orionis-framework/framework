@@ -579,8 +579,12 @@ class TestMcpCli(TestCase):
         )
         result = subprocess.run(
             [
-                sys.executable, "-B", "-m", "orionis.console.cli",
-                "mcp:start", "missing-fixture",
+                sys.executable,
+                "-B",
+                "-m",
+                "orionis.console.cli",
+                "mcp:start",
+                "missing-fixture",
             ],
             cwd=root,
             env=checkout_environment(),

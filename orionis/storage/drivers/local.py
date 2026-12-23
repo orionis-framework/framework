@@ -743,9 +743,7 @@ class LocalStorageDriver(IStorageDriver):
         # Prefer the true birth time where the platform provides it.
         created_raw = getattr(stats, "st_birthtime", None)
         created_at = (
-            DateTime.fromTimestamp(created_raw)
-            if created_raw is not None
-            else None
+            DateTime.fromTimestamp(created_raw) if created_raw is not None else None
         )
 
         return FileInfo(

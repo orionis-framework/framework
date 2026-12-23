@@ -56,7 +56,8 @@ _NO_ACTIVE_TRANSACTION: str = "No active transaction on this connection."
 """Error message used when transaction control has no active transaction."""
 
 _DATA_STATEMENT = re.compile(
-    r"\s*(?:SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|VALUES)\b", re.IGNORECASE,
+    r"\s*(?:SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|VALUES)\b",
+    re.IGNORECASE,
 )
 """Common data statements that leave PostgreSQL's prepared result types unchanged."""
 
@@ -314,7 +315,8 @@ class Connection(IConnection):
                 return [dict(row) for row in result.mappings()]
 
         async with self._plannedStatement(
-            query, lambda compiler: compiler.compileSelect(query),
+            query,
+            lambda compiler: compiler.compileSelect(query),
         ) as (connection, statement):
             result = await self._run(connection, statement)
             keys = statement.get_execution_options().get("orionis_projection_keys")
@@ -382,16 +384,20 @@ class Connection(IConnection):
         async with self._plannedStatement(
             plan,
             lambda compiler: compiler.compileInsert(
-                plan, parameterized=parameters is not None,
+                plan,
+                parameterized=parameters is not None,
             ),
         ) as (connection, statement):
             # Materialize row counts before the driver closes executemany cursors
             # or advances to the next insertmanyvalues page.
             preserve = resolve_driver(self._config) in {
-                "oracle", "sqlserver", "redshift",
+                "oracle",
+                "sqlserver",
+                "redshift",
             }
             result = await self._run(
-                connection, statement.execution_options(preserve_rowcount=preserve),
+                connection,
+                statement.execution_options(preserve_rowcount=preserve),
                 parameters,
             )
             # The generated key is only reported for single-row inserts.
@@ -441,7 +447,8 @@ class Connection(IConnection):
             If compilation, execution, or connection cleanup fails.
         """
         async with self._plannedStatement(
-            plan, lambda compiler: compiler.compileUpdate(plan),
+            plan,
+            lambda compiler: compiler.compileUpdate(plan),
         ) as (connection, statement):
             result = await self._run(connection, statement)
             return await self._affectedRows(connection, result)
@@ -469,7 +476,8 @@ class Connection(IConnection):
             If compilation, execution, or connection cleanup fails.
         """
         async with self._plannedStatement(
-            plan, lambda compiler: compiler.compileDelete(plan),
+            plan,
+            lambda compiler: compiler.compileDelete(plan),
         ) as (connection, statement):
             result = await self._run(connection, statement)
             return await self._affectedRows(connection, result)
@@ -532,7 +540,8 @@ class Connection(IConnection):
             If compilation, execution, or connection cleanup fails.
         """
         async with self._plannedStatement(
-            plan, lambda compiler: compiler.compileSelect(plan),
+            plan,
+            lambda compiler: compiler.compileSelect(plan),
         ) as (connection, statement):
             result = await self._run(connection, statement)
             return result.scalar()
@@ -1094,7 +1103,8 @@ class Connection(IConnection):
         if not sources:
             statement = compile_plan(self._compiler)
         sqlite_write = (
-            bool(sources) and not isinstance(plan, SelectPlan)
+            bool(sources)
+            and not isinstance(plan, SelectPlan)
             and resolve_driver(self._config) == "sqlite"
         )
         async with self._acquire(sqlite_immediate=sqlite_write) as connection:
@@ -1104,11 +1114,13 @@ class Connection(IConnection):
                 try:
                     if isinstance(connection, ThreadedConnection):
                         compiler = await connection.runSync(
-                            self._compiler.forConnection, sources,
+                            self._compiler.forConnection,
+                            sources,
                         )
                     else:
                         operation = connection.run_sync(
-                            self._compiler.forConnection, sources,
+                            self._compiler.forConnection,
+                            sources,
                         )
                         compiler = await _wait_for_completion(create_task(operation))
                 except SQLAlchemyError as exc:
@@ -1118,7 +1130,10 @@ class Connection(IConnection):
 
     @asynccontextmanager
     async def _catalogOperation(
-        self, sql: str | None = None, *, sqlite_immediate: bool = False,
+        self,
+        sql: str | None = None,
+        *,
+        sqlite_immediate: bool = False,
     ) -> AsyncGenerator[AsyncConnection | ThreadedConnection]:
         """Refresh reflected metadata after an operation with arbitrary SQL.
 
@@ -1159,7 +1174,8 @@ class Connection(IConnection):
             Use the driver's SQLAlchemy DDL invalidation for subsequent statements.
         """
         if isinstance(self._engine, AsyncEngine) and isinstance(
-            dialect := self._engine.dialect, PGDialect_asyncpg,
+            dialect := self._engine.dialect,
+            PGDialect_asyncpg,
         ):
             # SQLAlchemy performs this for schema constructs. Native SQL and
             # search-path changes can change a prepared statement's output as well.
@@ -1194,9 +1210,9 @@ class Connection(IConnection):
             If execution raises a SQLAlchemy error; driver details are omitted.
         """
         try:
-            if (
-                resolve_driver(self._config) == "oracle"
-                and not isinstance(connection, ThreadedConnection)
+            if resolve_driver(self._config) == "oracle" and not isinstance(
+                connection,
+                ThreadedConnection,
             ):
                 # Drain the native thin-driver operation before rollback or pool
                 # release. Cancelling its protocol await can leave a late DML

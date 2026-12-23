@@ -108,7 +108,10 @@ class TestJwtEnvironment(TestCase):
                 del os.environ[name]
 
     def _load(
-        self, directory: Path, variables: dict[str, str], **overrides: object,
+        self,
+        directory: Path,
+        variables: dict[str, str],
+        **overrides: object,
     ) -> dict[str, object]:
         """Load the temporary project with the selected environment and overrides.
 
@@ -130,7 +133,8 @@ class TestJwtEnvironment(TestCase):
             [sys.executable, "-B", "-c", _BOOTSTRAP],
             cwd=directory,
             env={
-                **os.environ, **variables,
+                **os.environ,
+                **variables,
                 "PYTHONPATH": str(Path(__file__).resolve().parents[3]),
             },
             input=json.dumps(overrides),
@@ -197,7 +201,8 @@ class TestJwtEnvironment(TestCase):
             encoding="utf-8",
         )
         resolved = self._load(
-            root, {"AUTH_JWT_CLIENT_ID": "process-value"},
+            root,
+            {"AUTH_JWT_CLIENT_ID": "process-value"},
             jwt={"issuer": "https://programmatic.example.invalid"},
         )
         self.assertEqual(resolved["jwt"], expected)
@@ -216,7 +221,8 @@ class TestJwtEnvironment(TestCase):
         variables = {**_environment(expected), "AUTH_JWT_ACCESS_TTL": "int:invalid"}
         resolved = self._load(root, variables, jwt={"enabled": False, "access_ttl": 71})
         self.assertEqual(
-            resolved["jwt"], {**expected, "enabled": False, "access_ttl": 71},
+            resolved["jwt"],
+            {**expected, "enabled": False, "access_ttl": 71},
         )
         self.assertEqual(resolved["api_guard"], "token")
 
@@ -251,9 +257,13 @@ class TestJwtEnvironment(TestCase):
         None
             Keep an absent snapshot disabled and restore explicit partial fields.
         """
-        with patch.dict(os.environ, {
-            "AUTH_JWT_ENABLED": "true", "AUTH_JWT_LEEWAY": "int:invalid",
-        }):
+        with patch.dict(
+            os.environ,
+            {
+                "AUTH_JWT_ENABLED": "true",
+                "AUTH_JWT_LEEWAY": "int:invalid",
+            },
+        ):
             self.assertFalse(Jwt.fromConfig(None).enabled)
             restored = Jwt.fromConfig({"access_ttl": 71})
             self.assertFalse(restored.enabled)

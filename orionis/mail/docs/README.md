@@ -123,8 +123,14 @@ async def verify_branches() -> None:
     first = base.to("first@example.com")
     second = base.to("second@example.com")
     assert (await base.raw("Base")).recipients == ("default@example.com",)
-    assert (await first.raw("First")).recipients == ("default@example.com", "first@example.com")
-    assert (await second.raw("Second")).recipients == ("default@example.com", "second@example.com")
+    assert (await first.raw("First")).recipients == (
+        "default@example.com",
+        "first@example.com",
+    )
+    assert (await second.raw("Second")).recipients == (
+        "default@example.com",
+        "second@example.com",
+    )
 
 
 asyncio.run(verify_branches())

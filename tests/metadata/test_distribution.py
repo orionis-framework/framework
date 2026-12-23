@@ -26,9 +26,15 @@ _RESOURCES = (
     "orionis/http/docs/llms.txt",
     "orionis/http/openapi/reference.html",
     "orionis/http/default/assets/openapi.js",
+    "orionis/inertia/contracts/inertia.py",
     "orionis/inertia/docs/en/README.md",
     "orionis/inertia/docs/es/README.md",
+    "orionis/inertia/http/dispatcher.py",
+    "orionis/support/facades/inertia.py",
+    "orionis/support/facades/inertia.pyi",
     "orionis/support/facades/router.pyi",
+    "orionis/vite/contracts/vite.py",
+    "orionis/vite/development/hot.mjs",
 )
 
 
@@ -55,7 +61,11 @@ class TestDistributionContents(TestCase):
         result = subprocess.run(  # noqa: S603 - Run this fixture's setuptools commands.
             # Isolated Windows builds ignore PYTHONUTF8 even when the runner uses it.
             [sys.executable, "-I", "-B", "-X", "utf8", *arguments],
-            cwd=root, capture_output=True, encoding="utf-8", timeout=90, check=False,
+            cwd=root,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=90,
+            check=False,
         )
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
 
@@ -82,7 +92,8 @@ class TestDistributionContents(TestCase):
         for name in excluded:
             self.assertFalse((source / name).exists(), name)
         self._runBuild(
-            source, "-c",
+            source,
+            "-c",
             "from setuptools import build_meta; build_meta.build_wheel('dist')",
         )
         expected = {name: name for name in _RESOURCES}
@@ -98,7 +109,8 @@ class TestDistributionContents(TestCase):
         ):
             self.assertCountEqual(wheel.namelist(), rebuilt.namelist())
             self.assertCountEqual(
-                [p for p in wheel.namelist() if ".dist-info/" not in p], expected,
+                [p for p in wheel.namelist() if ".dist-info/" not in p],
+                expected,
             )
             for target, original in expected.items():
                 data = (root / original).read_bytes()
@@ -122,7 +134,11 @@ class TestDistributionContents(TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             for name in (
-                "setup.py", "MANIFEST.in", "pyproject.toml", "README.md", "LICENCE",
+                "setup.py",
+                "MANIFEST.in",
+                "pyproject.toml",
+                "README.md",
+                "LICENCE",
                 *_RESOURCES,
                 *(f"config/{section}.py" for section in CORE_CONFIG_SECTIONS),
             ):
@@ -160,7 +176,8 @@ class TestDistributionContents(TestCase):
             metadata = root / "orionis.egg-info"
             metadata.mkdir()
             (metadata / "SOURCES.txt").write_text(
-                "\n".join(project_files) + "\n", encoding="utf-8",
+                "\n".join(project_files) + "\n",
+                encoding="utf-8",
             )
             skip = ("setup.py", "bdist_wheel", "--skip-build", "--dist-dir=prebuilt")
             staging = (root / build_files[1]).parents[1]
@@ -181,7 +198,8 @@ class TestDistributionContents(TestCase):
                 path.write_bytes(b"stale")
                 os.utime(path, (future, future))
             self._runBuild(
-                root, "-c",
+                root,
+                "-c",
                 "from setuptools import build_meta\n"
                 "build_meta.build_sdist('dist')\n"
                 "build_meta.build_wheel('dist')",
@@ -193,7 +211,8 @@ class TestDistributionContents(TestCase):
             module = root / "custom/lib/orionis/__init__.py"
             module.write_text("# prepared by the custom build\n", encoding="utf-8")
             (root / "setup.cfg").write_text(
-                "[build]\nbuild_base = custom\n", encoding="utf-8",
+                "[build]\nbuild_base = custom\n",
+                encoding="utf-8",
             )
             (root / "stage").mkdir()
             self._runBuild(root, *skip, "--bdist-dir=stage", "--keep-temp")
@@ -201,5 +220,6 @@ class TestDistributionContents(TestCase):
                 self.assertCountEqual(wheel.namelist(), installed)
                 self.assertEqual(wheel.read("orionis/__init__.py"), module.read_bytes())
             self.assertEqual(
-                (root / "stage/orionis/__init__.py").read_bytes(), module.read_bytes(),
+                (root / "stage/orionis/__init__.py").read_bytes(),
+                module.read_bytes(),
             )

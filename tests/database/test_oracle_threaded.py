@@ -40,7 +40,8 @@ class TestThreadedOracle(TestCase):
         with (
             patch("orionis.database.connection.initialize_oracle_driver") as initialize,
             patch(
-                "orionis.database.connection.create_engine", return_value=self.engine,
+                "orionis.database.connection.create_engine",
+                return_value=self.engine,
             ),
         ):
             await self.connection.statement(
@@ -65,9 +66,15 @@ class TestThreadedOracle(TestCase):
             await self.connection.begin()
             await items.insert({"name": "discarded"})
             await self.connection.rollback()
-        result = await self.gateway.connection("local").table("items").where(
-            "name", "kept",
-        ).get()
+        result = (
+            await self.gateway.connection("local")
+            .table("items")
+            .where(
+                "name",
+                "kept",
+            )
+            .get()
+        )
         self.assertEqual(result.all(), [{"id": 2, "name": "kept"}])
         self.assertEqual(await items.count(), 2)
         self.assertEqual(self.engine.pool.checkedout(), 0)
@@ -131,7 +138,8 @@ class TestThreadedOracle(TestCase):
         with self.assertRaises(TransactionException) as begin_error:
             await self.connection.begin()
         self.assertEqual(
-            str(begin_error.exception), "Unable to begin transaction on " + expected,
+            str(begin_error.exception),
+            "Unable to begin transaction on " + expected,
         )
 
     async def testCancelledSavepointRollsBackBeforePoolRelease(self) -> None:

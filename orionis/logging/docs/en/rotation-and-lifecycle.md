@@ -66,7 +66,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.advanced_rotating_file_handler import (
+    AdvancedRotatingFileHandler,
+)
 from orionis.logging.handlers.hourly_suffix_resolver import HourlySuffixResolver
 
 
@@ -110,7 +112,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from orionis.logging.handlers.advanced_rotating_file_handler import AdvancedRotatingFileHandler
+from orionis.logging.handlers.advanced_rotating_file_handler import (
+    AdvancedRotatingFileHandler,
+)
 from orionis.logging.handlers.chunked_suffix_resolver import ChunkedSuffixResolver
 
 
@@ -138,9 +142,13 @@ with TemporaryDirectory() as directory:
     finally:
         handler.close()
 
-    with gzip.open(root / "chunk_20250409_143000_0001.log.gz", "rt", encoding="utf-8") as file:
+    with gzip.open(
+        root / "chunk_20250409_143000_0001.log.gz", "rt", encoding="utf-8"
+    ) as file:
         assert file.read() == "abc\né\n"
-    assert (root / "chunk_20250409_143000_0002.log").read_text(encoding="utf-8") == "next\n"
+    assert (root / "chunk_20250409_143000_0002.log").read_text(
+        encoding="utf-8"
+    ) == "next\n"
 ```
 
 On rotation, the handler scans the outgoing file's directory for names matching the template basename. It keeps the newest matching files by modification time, up to the configured backup count, before opening the next file. The new active file can add one more entry after cleanup. A plain file and its gzip archive count separately. Counts such as `retention_days` bound the number of files kept at rotation. They provide no exact expiry time for a file. A hand-built handler can accept `backup_count=0` to remove matching files during cleanup. The standard application channel settings require a positive count.

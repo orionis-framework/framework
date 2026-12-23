@@ -292,7 +292,7 @@ class AccessTokenRepository(IAccessTokenRepository):
             abilities = _decode_abilities(row.get("abilities"))
             created_at = _as_datetime(row.get("created_at"))
             last_used_at = _as_datetime(row.get("last_used_at"))
-        except (TokenException, OverflowError, TypeError, ValueError):
+        except TokenException, OverflowError, TypeError, ValueError:
             return None
 
         return AccessToken(
@@ -471,7 +471,9 @@ def _unexpired_tokens(query: QueryBuilderBase) -> None:
         lambda q: q.whereNull("expires_at").whereNull("expires_at_us"),
     ).orWhere(
         lambda q: q.whereNotNull("expires_at").where(
-            "expires_at_us", ">", _epoch_microseconds(DateTime.now()),
+            "expires_at_us",
+            ">",
+            _epoch_microseconds(DateTime.now()),
         ),
     )
 

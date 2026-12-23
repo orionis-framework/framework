@@ -1979,7 +1979,6 @@ class TestFailureRuntime(IsolatedFailureTestCase):
         class Payload:
             """Supply a payload whose lifetime can be tracked after completion."""
 
-
         payload = Payload()
         reference = weakref.ref(payload)
         error = ValueError("original")

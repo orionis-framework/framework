@@ -19,7 +19,7 @@ Puedes pasar los campos que no declara el archivo mediante `app.withConfigInerti
 ```python
 # routes/pages.py
 from orionis.http import Response
-from orionis.inertia import Inertia, defer
+from orionis.inertia import IInertia, defer
 from orionis.schemas import Schema
 from orionis.support.facades import Route
 
@@ -28,14 +28,17 @@ class Report(Schema):
     name: str
 
 
-async def index(inertia: Inertia) -> Response:
-    return await inertia.render("Reports", {
-        "title": "Reports",
-        "totals": defer(lambda: {"count": 3}, group="stats"),
-    })
+async def index(inertia: IInertia) -> Response:
+    return await inertia.render(
+        "Reports",
+        {
+            "title": "Reports",
+            "totals": defer(lambda: {"count": 3}, group="stats"),
+        },
+    )
 
 
-async def submit(payload: Report, inertia: Inertia) -> Response:
+async def submit(payload: Report, inertia: IInertia) -> Response:
     return inertia.flash("notice", "Received").redirect("/reports")
 
 
@@ -44,6 +47,31 @@ Route.post("/reports", submit).pageForm(back="/reports", precognition=True)
 ```
 
 Instala el adaptador v3 de Vue, React o Svelte y crea los componentes `Reports` y `Error`. El elemento raíz se llama `app` por defecto.
+
+## Usar la fachada Inertia
+
+Para omitir el parámetro `inertia`, importa la fachada desde `orionis.support.facades`. En el ejemplo anterior, conserva `Report` y el registro de las rutas. Sustituye las importaciones de Inertia y ambas acciones por el siguiente código.
+
+```python
+from orionis.inertia import defer
+from orionis.support.facades import Inertia
+
+
+async def index() -> Response:
+    return await Inertia.render(
+        "Reports",
+        {
+            "title": "Reports",
+            "totals": defer(lambda: {"count": 3}, group="stats"),
+        },
+    )
+
+
+async def submit(payload: Report) -> Response:
+    return Inertia.flash("notice", "Received").redirect("/reports")
+```
+
+La fachada y el contrato inyectable `IInertia` comparten una instancia por petición. Los middlewares pueden compartir propiedades o redirigir. Renderiza la página una sola vez desde la acción, después de la autorización. Úsala solo durante una petición a una ruta registrada mediante `withRouting(inertia=...)`. Llama a `render` con `await`. Tanto `flash` como `redirect` son síncronos.
 
 ## Iniciar el cliente local
 
@@ -165,8 +193,8 @@ app.withConfigInertia(ssr_url=origin, ssr_required=False)
 
 Incluye los demás orígenes salientes autorizados en esa configuración. Usa un renderizador de confianza local o una IP privada con TLS. El plugin utiliza un renderizador independiente en `/render`. Para cambiar el puerto predeterminado, define `SSR_PORT` al ejecutar `npm run build:ssr` y actualiza ambos orígenes de la configuración anterior. La detección automática de Vite solo selecciona recursos del navegador. Si usas un servidor de desarrollo personalizado que ofrece `/__inertia_ssr`, configura explícitamente el mismo origen local en `INERTIA_DEV_ORIGIN` e `INERTIA_SSR_URL`. Si SSR opcional falla, se utiliza el cliente. SSR obligatorio responde 503 ante fallo. Comprueba la hidratación tras cambiar los archivos.
 
-Con `live=True`, `live` declara los eventos. `orionis.inertia.listeners.event_payload` prepara datos públicos. La aplicación proporciona el transporte, autoriza a cada destinatario y cierra suscripciones. `devtools=True` exige depuración local fuera de producción y acceso local. Cada proceso conserva entradas temporales por sesión.
+Con `live=True`, `live` declara los eventos. `orionis.inertia.properties.listeners.event_payload` prepara datos públicos. La aplicación proporciona el transporte, autoriza a cada destinatario y cierra suscripciones. `devtools=True` exige `APP_ENV=development`, depuración activa y acceso por la interfaz local. Solo se conservan nombres de propiedades de hasta 128 caracteres entre las primeras 128 propiedades de la visita. Cada proceso conserva entradas temporales por sesión.
 
 ## Pruebas y reversión
 
-Usa `from orionis.inertia.testing import assert_page` y `page = assert_page(response, component="Reports")` tanto para HTML como para JSON. `assertPage` es un alias. Prueba aparte redirecciones, CSRF ausente, versiones inválidas y sesiones rechazadas. Para revertir, detén las escrituras de la versión actual, restaura un almacén de sesiones compatible, retira el registro de páginas y recupera juntos los archivos y la caché de rutas anteriores. Consulta [concurrencia de sesiones](../../../session/docs/es/stores-and-concurrency.md).
+Usa `from orionis.inertia.testing import assert_page` y `page = assert_page(response, component="Reports")` tanto para HTML como para JSON. Prueba aparte redirecciones, CSRF ausente, versiones inválidas y sesiones rechazadas. Para revertir, detén las escrituras de la versión actual, restaura un almacén de sesiones compatible, retira el registro de páginas y recupera juntos los archivos y la caché de rutas anteriores. Consulta [concurrencia de sesiones](../../../session/docs/es/stores-and-concurrency.md).

@@ -50,7 +50,9 @@ class TestSchedule(TestCase):
         legacy.add_job(
             schedule_module._execute_scheduled_command,
             CronTrigger(hour=1, minute=30, timezone=zone),
-            args=["app:cron", []], id="app:cron", jobstore="database",
+            args=["app:cron", []],
+            id="app:cron",
+            jobstore="database",
         )
         legacy.start(paused=True)
         legacy.shutdown()
@@ -74,11 +76,14 @@ class TestSchedule(TestCase):
                 first = datetime(2026, 10, 31, 1, 30, tzinfo=zone)
                 job.next_run_time = first
                 due = job._get_run_times(datetime(2026, 11, 2, 3, tzinfo=zone))
-                self.assertEqual([instant.astimezone(UTC) for instant in due], [
-                    datetime(2026, 10, 31, 5, 30, tzinfo=UTC),
-                    datetime(2026, 11, 1, 5, 30, tzinfo=UTC),
-                    datetime(2026, 11, 2, 6, 30, tzinfo=UTC),
-                ])
+                self.assertEqual(
+                    [instant.astimezone(UTC) for instant in due],
+                    [
+                        datetime(2026, 10, 31, 5, 30, tzinfo=UTC),
+                        datetime(2026, 11, 1, 5, 30, tzinfo=UTC),
+                        datetime(2026, 11, 2, 6, 30, tzinfo=UTC),
+                    ],
+                )
             finally:
                 schedule.shutdown(wait=0)
                 await schedule.wait()

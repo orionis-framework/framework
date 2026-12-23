@@ -173,7 +173,6 @@ class TestReflectionCallableInit(TestCase):
         class _Plain:
             """Supply an instance without a call operator."""
 
-
         with self.assertRaises(TypeError):
             ReflectionCallable(_Plain)  # type: ignore[arg-type]
 

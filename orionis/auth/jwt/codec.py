@@ -564,7 +564,9 @@ class JwtCodec:
             ):
                 raise ValueError
             verified = self.__library.decode_complete(
-                token, key, algorithms=[self.settings.algorithm],
+                token,
+                key,
+                algorithms=[self.settings.algorithm],
                 options={"verify_signature": True},
             )
             if (

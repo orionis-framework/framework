@@ -10,9 +10,9 @@ from orionis.foundation.config.scheduler import (
     Stores,
 )
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapScheduler(Scheduler):
-
     # ----------------------------------------------------------------------------------
     # store : Drivers | str, optional
     # --- The default task store used by the task scheduler.

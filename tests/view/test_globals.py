@@ -621,7 +621,9 @@ class TestGlobalAuth(TestCase):
             No return value.
         """
         self._environment = Environment(
-            enable_async=True, autoescape=True, undefined=StrictUndefined,
+            enable_async=True,
+            autoescape=True,
+            undefined=StrictUndefined,
         )
         self._environment.globals["auth"] = _global_auth()
 
@@ -739,16 +741,18 @@ class TestGlobalAuth(TestCase):
         None
             Check the value of ``rendered`` against the expected result.
         """
-        self._environment.loader = DictLoader({
-            "layout.html": (
-                "{% include 'identity.html' %}|{% block content %}{% endblock %}"
-            ),
-            "identity.html": "{{ auth().user().email }}",
-            "page.html": (
-                "{% extends 'layout.html' %}"
-                "{% block content %}{{ auth().user().name }}{% endblock %}"
-            ),
-        })
+        self._environment.loader = DictLoader(
+            {
+                "layout.html": (
+                    "{% include 'identity.html' %}|{% block content %}{% endblock %}"
+                ),
+                "identity.html": "{{ auth().user().email }}",
+                "page.html": (
+                    "{% extends 'layout.html' %}"
+                    "{% block content %}{{ auth().user().name }}{% endblock %}"
+                ),
+            },
+        )
         page = self._environment.get_template("page.html")
         identity = _AuthIdentity("Template <User>", "template@example.test")
         rendered = await self._renderForIdentity(page, identity)

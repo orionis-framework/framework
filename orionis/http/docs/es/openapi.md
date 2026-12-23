@@ -128,9 +128,12 @@ Route.get("/search", search).name("search.tags").document(
     responses={
         200: ResponseSpec(
             "Etiquetas recibidas",
-            content={"application/json": MediaSpec(
-                TagsResult, examples={"sample": {"tags": ["python", "api"]}},
-            )},
+            content={
+                "application/json": MediaSpec(
+                    TagsResult,
+                    examples={"sample": {"tags": ["python", "api"]}},
+                )
+            },
         ),
     },
 )

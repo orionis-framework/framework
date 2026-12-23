@@ -10,12 +10,12 @@ from tempfile import TemporaryDirectory
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import Mock, patch
 from watchfiles import Change
-from orionis.inertia.development import (
+from orionis.inertia.client.paths import (
     client_build,
     client_directory,
     development_origin,
 )
-from orionis.inertia.reload import watch_client
+from orionis.inertia.client.reload import watch_client
 from orionis.inertia.runtime import compose
 
 
@@ -46,9 +46,15 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         self.app.isProduction.return_value = False
         self.app.config.side_effect = self.config.get
         self.http = self.enterContext(
-            patch("orionis.inertia.development.HTTPConnection"),
+            patch("orionis.vite.development.marker.HTTPConnection"),
         )
         self.origin = "http://127.0.0.1:5173"
+        self.payload = {
+            "schema": 1,
+            "instance": "native",
+            "baseUrl": self.origin + "/",
+            "entries": ["resources/js/app.ts"],
+        }
 
     def testClientLocation(self) -> None:
         """Restrict the frontend working directory to the current application.
@@ -88,6 +94,19 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             with self.subTest(disk=path), self.assertRaises(ValueError):
                 client_build(self.app)
 
+    def testRejectAmbiguousManifestPaths(self) -> None:
+        """Require a project-relative manifest before checking the public disk.
+
+        Returns
+        -------
+        None
+            Reject malformed configuration and traversal to a public location.
+        """
+        for value in (42, "", "/manifest.json", "storage/tmp/../app/public/private"):
+            self.config["inertia.manifest"] = value
+            with self.subTest(manifest=value), self.assertRaises(ValueError):
+                client_build(self.app)
+
     def testRejectRedirectedParents(self) -> None:
         """Check the client and hot file before following a redirected parent.
 
@@ -96,7 +115,7 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Reject linked inputs even when the link points inside the project.
         """
-        self.marker.write_text(self.origin, encoding="ascii")
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         self.config["inertia.client_path"] = "storage/framework"
         for method in ("is_symlink", "is_junction"):
             with (
@@ -121,7 +140,7 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Prevent the external marker from selecting a local service.
         """
-        self.marker.write_text(self.origin, encoding="ascii")
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         self.app.path.side_effect = {
             "root": self.root / "app",
             "storage_framework": self.storage,
@@ -162,23 +181,32 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             Check missing, malformed, remote and disabled development origins.
         """
         self.assertIsNone(development_origin(self.app))
-        for origin in (
-            "https://example.org:5173",
-            "http://127.0.0.1:0",
-            "http://127.0.0.1:65536",
-            self.origin + "/client",
-            self.origin + "@example.com",
-            self.origin + "\n" * 150,
-            "http://localhost:5173",
-            "http://127.0.0.1:05173",
-            self.origin + "?key",
-            self.origin + "#fragment",
-            self.origin + "\r\n" + self.origin,
+        for raw in (
+            self.origin,
+            "",
+            "{",
             '{"schema":1,"baseUrl":"http://127.0.0.1:5173"}',
         ):
-            self.marker.write_text(origin, encoding="ascii")
+            self.marker.write_text(raw, encoding="ascii")
             self.assertIsNone(development_origin(self.app))
-        self.marker.write_text(self.origin, encoding="ascii")
+        for origin in (
+            "https://example.org:5173/",
+            "http://127.0.0.1:0/",
+            "http://127.0.0.1:65536/",
+            self.origin + "/client/",
+            self.origin + "@example.com/",
+            self.origin + "\n/",
+            "http://localhost:5173/",
+            "http://127.0.0.1:05173/",
+            self.origin + "?key/",
+            self.origin + "#fragment/",
+        ):
+            self.marker.write_text(
+                json.dumps(self.payload | {"baseUrl": origin}),
+                encoding="ascii",
+            )
+            self.assertIsNone(development_origin(self.app))
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         self.config["inertia.dev_origin"] = "https://localhost:4200"
         self.assertEqual(development_origin(self.app), "https://localhost:4200")
         self.http.assert_not_called()
@@ -191,23 +219,15 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Ignore stale or unrelated JSON without contacting another service.
         """
-        payload = {
-            "schema": 1,
-            "instance": "native",
-            "baseUrl": self.origin + "/",
-            "entries": ["resources/js/app.ts"],
-        }
         for invalid in (
             {"schema": True},
             {"instance": ""},
             {"entries": ["other.js"]},
             {"baseUrl": "https://example.org/"},
-            {"baseUrl": self.origin + "/a/"},
-            {"baseUrl": "http://localhost:5173/"},
         ):
-            self.marker.write_text(json.dumps(payload | invalid), encoding="ascii")
+            self.marker.write_text(json.dumps(self.payload | invalid), encoding="ascii")
             self.assertIsNone(development_origin(self.app))
-        self.marker.write_text(json.dumps(payload), encoding="ascii")
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         os.utime(self.marker, (1, 1))
         self.assertIsNone(development_origin(self.app))
         self.http.assert_not_called()
@@ -226,20 +246,14 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Refuse mismatched, missing and legacy markers without a second probe.
         """
-        payload = {
-            "schema": 1,
-            "instance": "managed",
-            "baseUrl": self.origin + "/",
-            "entries": ["resources/js/app.ts"],
-        }
         with patch.dict(os.environ, ORIONIS_SERVE_VITE_ORIGIN=self.origin):
-            self.marker.write_text(json.dumps(payload), encoding="utf8")
+            self.marker.write_text(json.dumps(self.payload), encoding="utf8")
             self.assertEqual(development_origin(self.app), self.origin)
             for raw in (
                 self.origin,
                 "",
-                json.dumps(payload | {"entries": ["other.ts"]}),
-                json.dumps(payload | {"baseUrl": "http://127.0.0.1:5174/"}),
+                json.dumps(self.payload | {"entries": ["other.ts"]}),
+                json.dumps(self.payload | {"baseUrl": "http://127.0.0.1:5174/"}),
             ):
                 self.marker.write_text(raw, encoding="utf8")
                 with self.assertRaisesRegex(RuntimeError, "managed Inertia"):
@@ -256,22 +270,12 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Restart a worker only for a simultaneous Python edit.
         """
-        self.marker.write_text(
-            json.dumps(
-                {
-                    "schema": 1,
-                    "instance": "native",
-                    "baseUrl": self.origin + "/",
-                    "entries": ["resources/js/app.ts"],
-                },
-            ),
-            encoding="ascii",
-        )
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         beat = (Change.modified, str(self.marker))
         changed = Mock()
         with (
-            patch("orionis.inertia.reload.awatch") as watch,
-            patch("orionis.inertia.reload.prepare_frontend") as prepare,
+            patch("orionis.inertia.client.reload.awatch") as watch,
+            patch("orionis.inertia.client.reload.prepare_frontend") as prepare,
         ):
             watch.return_value.__aiter__.return_value = [
                 {beat},
@@ -290,7 +294,7 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Verify fallback after an unexpected server shutdown.
         """
-        self.marker.write_text(self.origin, encoding="ascii")
+        self.marker.write_text(json.dumps(self.payload), encoding="ascii")
         connection = self.http.return_value
         response = connection.getresponse.return_value
         response.status = HTTPStatus.OK
@@ -312,6 +316,24 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         self.assertIsNone(development_origin(self.app))
         self.assertIsNone(development_origin(self.app))
         self.assertEqual(connection.close.call_count, connection.request.call_count)
+
+    async def testRejectInvalidPageSettingsBeforeAssetDiscovery(self) -> None:
+        """Reject unsupported options and DevTools outside local development.
+
+        Returns
+        -------
+        None
+            Verify that invalid settings prevent asset discovery.
+        """
+        self.config["inertia"] = {"unexpected": True}
+        with self.assertRaisesRegex(TypeError, "Unknown option"):
+            await compose(self.app, Mock(), (), {}, {}, {}, Mock(), Mock(), Mock())
+        self.config["inertia"] = {"devtools": True}
+        self.config["app.env"] = "testing"
+        with self.assertRaisesRegex(ValueError, "local debugging"):
+            await compose(self.app, Mock(), (), {}, {}, {}, Mock(), Mock(), Mock())
+        self.http.assert_not_called()
+        self.app.make.assert_not_called()
 
     async def testDiscoveryCannotSelectRenderer(self) -> None:
         """Reject an automatic browser origin that collides with the renderer.
@@ -353,10 +375,10 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             self.root / "app.py",
         ]
         with (
-            patch("orionis.inertia.reload.awatch") as watch,
-            patch("orionis.inertia.reload.prepare_frontend") as prepare,
+            patch("orionis.inertia.client.reload.awatch") as watch,
+            patch("orionis.inertia.client.reload.prepare_frontend") as prepare,
             patch(
-                "orionis.inertia.reload.development_origin",
+                "orionis.inertia.client.reload.development_origin",
                 side_effect=[None, self.origin],
             ),
         ):
@@ -383,8 +405,8 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         source.parent.mkdir(parents=True)
         changed = Mock()
         with (
-            patch("orionis.inertia.reload.awatch") as watch,
-            patch("orionis.inertia.reload.prepare_frontend") as prepare,
+            patch("orionis.inertia.client.reload.awatch") as watch,
+            patch("orionis.inertia.client.reload.prepare_frontend") as prepare,
         ):
             watch.return_value.__aiter__.return_value = [
                 {(Change.modified, str(path))}
@@ -411,10 +433,10 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         dotenv = self.root / ".env.production"
         changed = Mock()
         with (
-            patch("orionis.inertia.reload.awatch") as watch,
-            patch("orionis.inertia.reload.prepare_frontend") as prepare,
+            patch("orionis.inertia.client.reload.awatch") as watch,
+            patch("orionis.inertia.client.reload.prepare_frontend") as prepare,
             patch(
-                "orionis.inertia.reload.client_sources",
+                "orionis.inertia.client.reload.client_sources",
                 side_effect=[(), (dotenv,), ()],
             ),
         ):
@@ -438,10 +460,10 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         package.touch()
         changed = Mock()
         with (
-            patch("orionis.inertia.reload.awatch") as watch,
-            patch("orionis.inertia.reload.sys.stderr"),
+            patch("orionis.inertia.client.reload.awatch") as watch,
+            patch("orionis.inertia.client.reload.sys.stderr"),
             patch(
-                "orionis.inertia.reload.prepare_frontend",
+                "orionis.inertia.client.reload.prepare_frontend",
                 side_effect=[TypeError("Invalid chunk"), ValueError("package"), None],
             ),
         ):

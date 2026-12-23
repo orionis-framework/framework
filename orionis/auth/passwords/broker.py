@@ -70,7 +70,8 @@ class PasswordBroker:
         self.jwt = Jwt.fromConfig(app.config("auth.jwt"))
         """Configure refresh-family revocation during password reset."""
         if (
-            self.jwt.enabled and self.jwt.private_key is not None
+            self.jwt.enabled
+            and self.jwt.private_key is not None
             and (self.jwt.connection or db.getDefaultName())
             != (self.model.connection or db.getDefaultName())
         ):

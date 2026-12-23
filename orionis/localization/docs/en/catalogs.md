@@ -42,7 +42,9 @@ with TemporaryDirectory() as directory:
 
     loader = TranslationLoader(root)
     repository = TranslationRepository(loader)
-    translator = Translator(locale="es", fallback="en", loader=loader, repository=repository)
+    translator = Translator(
+        locale="es", fallback="en", loader=loader, repository=repository
+    )
 
     assert loader.availableLocales() == ("en", "es")
     assert translator.get("cart.summary.title") == "Cart"

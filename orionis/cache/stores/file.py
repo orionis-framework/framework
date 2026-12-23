@@ -401,7 +401,8 @@ class FileCacheBackend:
         """
         entry = (
             {"v": replacement, "e": time.time() + ttl}
-            if replacement is not None else None
+            if replacement is not None
+            else None
         )
         return await complete_on_cancel(
             asyncio.to_thread(

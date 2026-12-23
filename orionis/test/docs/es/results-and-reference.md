@@ -124,7 +124,7 @@ suite = unittest.defaultTestLoader.loadTestsFromTestCase(PlainCase)
 result = TestRunner(verbosity=0, with_panel=False).run(suite)
 assert result.wasSuccessful()
 assert result.testsRun == 1
-record, = result.getTestResults()
+(record,) = result.getTestResults()
 assert record.toDict()["status"] == "PASSED"
 ```
 

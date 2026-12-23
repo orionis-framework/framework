@@ -64,7 +64,9 @@ from orionis.support.facades import DB
 async def add_note(body: str) -> None:
     reporting = DB.connection("reporting")
     async with reporting.transaction():
-        await reporting.execute("INSERT INTO notes (body) VALUES (:body)", {"body": body})
+        await reporting.execute(
+            "INSERT INTO notes (body) VALUES (:body)", {"body": body}
+        )
 ```
 
 Entrar en `DB.transaction("reporting")` no modifica la conexión que eligen las llamadas posteriores a `DB` sin nombre. Usa el gateway seleccionado o pasa el mismo nombre a cada llamada. Las transacciones de Orionis se limitan a una conexión.

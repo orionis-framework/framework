@@ -119,13 +119,16 @@ class TestStoreRegressions(TestCase):
         with (
             TemporaryDirectory() as directory,
             patch.object(
-                DateTime, "getTimezone", return_value="America/Bogota",
+                DateTime,
+                "getTimezone",
+                return_value="America/Bogota",
             ) as zone,
         ):
             root = Path(directory)
             cache = CacheRepository(FileCacheBackend(root / "cache"))
             stores = (
-                MemorySessionStore(), FileSessionStore(root / "sessions"),
+                MemorySessionStore(),
+                FileSessionStore(root / "sessions"),
                 CacheSessionStore(SimpleNamespace(store=Mock(return_value=cache))),
             )
             record = _record()
@@ -138,7 +141,8 @@ class TestStoreRegressions(TestCase):
                     loaded = await store.read(record.id)
                     self.assertEqual(loaded.expires_at.tzinfo.key, "America/New_York")
                     self.assertEqual(
-                        loaded.expires_at.timestamp(), record.expires_at.timestamp(),
+                        loaded.expires_at.timestamp(),
+                        record.expires_at.timestamp(),
                     )
 
     def testPublicStoreAnnotationsResolveAtRuntime(self) -> None:

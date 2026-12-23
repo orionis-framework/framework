@@ -126,14 +126,20 @@ def _generate(auth: SecuritySettings, table: dict, key: _Publication) -> bytes |
     from orionis.http.openapi.builder import build_document  # noqa: PLC0415
 
     result = build_document(
-        table, app=auth, audience=key.audience, title=key.title,
+        table,
+        app=auth,
+        audience=key.audience,
+        title=key.title,
         api_version=key.version,
         settings=OpenAPIConfig(spec_version=key.spec_version, info=key.info),
     )
     if result.has_errors:
         return None
     return json.dumps(
-        result.document, ensure_ascii=False, allow_nan=False, separators=(",", ":"),
+        result.document,
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
     ).encode()
 
 
@@ -192,7 +198,8 @@ class RouteReference:
                         (config("app.version") or "").strip() or App.DEFAULT_VERSION
                     ),
                     spec_version=metadata.get(
-                        "spec_version", OpenAPIConfig.DEFAULT_SPEC_VERSION,
+                        "spec_version",
+                        OpenAPIConfig.DEFAULT_SPEC_VERSION,
                     ),
                     info=metadata.get("info", {}),
                 )
@@ -200,7 +207,10 @@ class RouteReference:
                     # Detach only on a miss. Live settings can be edited in place.
                     snapshot = deepcopy(key)
                     document = await asyncio.to_thread(
-                        _generate, self._auth, self._table, snapshot,
+                        _generate,
+                        self._auth,
+                        self._table,
+                        snapshot,
                     )
                     self._document, self._key = document, snapshot
             except Exception:  # noqa: BLE001

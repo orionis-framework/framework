@@ -162,9 +162,7 @@ class Schedule(ISchedule):
 
         # Query the reactor for available commands and cache their signatures
         commands = await self.__reactor.info()
-        self.__available_command_signatures.update(
-            job["signature"] for job in commands
-        )
+        self.__available_command_signatures.update(job["signature"] for job in commands)
 
     def __suppressApschedulerLogging(self: Self) -> None:
         """

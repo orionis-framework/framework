@@ -254,7 +254,6 @@ class TestScopeManager(TestCase):
         class _Dummy:
             """Supply a custom hashable scope key."""
 
-
         sm[_Dummy] = "class_key_value"
 
         self.assertEqual(sm[42], "int_key_value")

@@ -83,7 +83,8 @@ class TestOpenAPIConfig(ConfigurationTestCase):
             description="First line\nSecond line",
             terms_of_service="https://example.com/terms",
             contact=Contact(
-                name="Support", url="https://example.com/contact",
+                name="Support",
+                url="https://example.com/contact",
                 email="api@example.com",
             ),
             license=License(name="MIT", identifier="MIT"),

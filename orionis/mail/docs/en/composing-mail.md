@@ -36,7 +36,9 @@ envelope = Envelope(
 )
 assert envelope.to == (address,)
 assert envelope.recipients() == (
-    "Ana@example.com", "audit@example.com", "archive@example.com"
+    "Ana@example.com",
+    "audit@example.com",
+    "archive@example.com",
 )
 
 data = {"items": ["Tea"]}
@@ -120,7 +122,9 @@ from orionis.support.facades import Mail
 async def preview(root: Path) -> None:
     templates = root / "resources" / "views" / "emails"
     templates.mkdir(parents=True)
-    (templates / "receipt.html").write_text("<p>Receipt {{ number }}</p>", encoding="utf-8")
+    (templates / "receipt.html").write_text(
+        "<p>Receipt {{ number }}</p>", encoding="utf-8"
+    )
 
     app = Application(base_path=root)
     app.withConfigApp(key=token_bytes(32))
@@ -147,7 +151,9 @@ async def preview(root: Path) -> None:
         assert result.file_path is not None
         assert result.recipients == ("ana@example.com", "archive@example.com")
 
-        mime = BytesParser(policy=policy.default).parsebytes(result.file_path.read_bytes())
+        mime = BytesParser(policy=policy.default).parsebytes(
+            result.file_path.read_bytes()
+        )
         assert mime["Bcc"] is None
         assert mime.get_body(("plain",)).get_content().strip() == "Receipt 42"
         assert mime.get_body(("html",)).get_content().strip() == "<p>Receipt 42</p>"

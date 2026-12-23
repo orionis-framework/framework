@@ -2,7 +2,7 @@
 
 [English](../en/README.md) · [Índice para agentes](../llms.txt) · [Vistas](../../../view/docs/es/README.md)
 
-Orionis 1.19 incluye el objeto global de Jinja y los servicios de Python.
+Orionis incluye el objeto global de Jinja y los servicios de Python.
 El paquete npm `@orionis-framework/vite-plugin` compila los archivos que
 recibe el navegador. Usa su exportación predeterminada para Jinja. Para
 páginas de Inertia, consulta [Inertia nativo](#inertia-nativo).
@@ -55,6 +55,11 @@ en `.env` con `APP_HOST`, `APP_PORT` y `VITE_PORT`. Las opciones `--host`,
 `--port` y `--vite-port` tienen prioridad. Si omites el puerto de Vite,
 Orionis busca uno libre a partir de 5173. Consulta las [opciones de serve](../../../console/docs/es/built-in-commands.md).
 
+Antes de ejecutar las herramientas del frontend, Orionis revisa
+`package.json` y, si existe, `package-lock.json`. Limita cada archivo
+a 32 MiB y evita las claves JSON repetidas. El manifiesto de la
+compilación de Vite admite hasta 8 MiB.
+
 Abre la URL de la aplicación en el panel **Orionis HTTP Server**. La línea
 **Vite HMR** indica la URL real de Vite. El proceso HTTP sigue activo al
 editar plantillas de `view.paths`. Con `view.auto_reload` habilitado,
@@ -80,8 +85,9 @@ etiquetas elimina duplicados de entradas, estilos e importaciones
 estáticas. Declara en `assets` los archivos independientes que la
 compilación de JavaScript no genera.
 
-Dentro de una petición, importa `from orionis.vite import Vite` y obtén
-`vite = await app.make(Vite)`. Usa `await` con `vite.tags(...)`,
+En Python, importa `IVite` desde `orionis.vite`. Inyecta `vite: IVite` en
+una acción de controlador u obtén `vite = await app.make(IVite)` durante
+la petición. Jinja usa esa misma instancia. Usa `await` con `vite.tags(...)`,
 `vite.asset(path)` y `vite.reactRefresh()`. La primera consulta carga
 los metadatos que comparten las demás llamadas de esa petición.
 `await vite.version()` devuelve el resumen SHA-256 del manifiesto
@@ -106,13 +112,18 @@ durante la compilación.
 | `hot_file` | `ORIONIS_VITE_HOT_FILE` | `storage/framework/vite.hot` dentro de la aplicación |
 | `dev_origin` | `ORIONIS_VITE_DEV_ORIGIN` | Sin definir, solo admite `localhost`, `127.0.0.1` o `[::1]` con puerto explícito |
 
-Usa rutas POSIX relativas para la compilación y el manifiesto. Para el
-marcador también se admite una ruta absoluta dentro de la aplicación.
-Mantén el marcador privado y exclúyelo del despliegue. Con
-`APP_ENV=development` y `APP_DEBUG=True`, Orionis usa el servidor de
-desarrollo si el marcador está vigente. Cuando el marcador es inválido
-o ha caducado, Orionis recurre al manifiesto. Los demás entornos usan
-los archivos compilados.
+Usa rutas POSIX relativas para la compilación y el manifiesto. Mantén el
+disco público dentro de la aplicación y el marcador privado fuera de ese
+disco. Se admite una ruta absoluta para el marcador dentro de la aplicación.
+Exclúyelo del despliegue. Usa archivos regulares en la compilación, sin
+enlaces simbólicos ni enlaces duros.
+
+Con `APP_ENV=development` y `APP_DEBUG=True`, Orionis acepta el marcador
+JSON del plugin durante 20 segundos después de cada actualización. Las
+direcciones en texto plano se ignoran. La detección automática usa los
+archivos compilados cuando el marcador falta o es inválido. Con
+`serve --hot`, Jinja exige un marcador vigente que coincida con el servidor
+iniciado por el supervisor. Los demás entornos usan la compilación.
 
 Para usar un proxy de desarrollo de confianza, configura `server.origin`
 en Vite y `ORIONIS_VITE_DEV_ORIGIN` en Orionis con el mismo origen
@@ -133,12 +144,11 @@ Mantén este archivo y el renderer SSR fuera del disco público.
 Usa una sola integración por proyecto de Vite para evitar conflictos
 entre marcadores.
 
-## Migrar y verificar
+## Verificar la integración
 
-1. Actualiza a Orionis 1.19. Retira la dependencia de Python `orionis-vite`
-   y el registro explícito de `ViteServiceProvider`. Importa `ViteConfig`,
-   `VitePaths`, `Vite` y `ViteError` desde `orionis.vite`. Las llamadas
-   actuales en Jinja conservan sus firmas.
+1. Usa el proveedor integrado y elige `IVite` para inyección de dependencias.
+   Importa `ViteConfig`, `VitePaths`, `Vite` y `ViteError` desde `orionis.vite`
+   para configurar o probar la implementación concreta.
 2. Reinicia Orionis y Vite. Compara `python reactor vite:paths --json` con
    el disco público y la URL configurada. En desarrollo, busca las
    solicitudes de `@vite/client` y del módulo de entrada en la pestaña

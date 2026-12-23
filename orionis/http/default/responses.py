@@ -516,9 +516,13 @@ class DefaultResponses(IDefaultResponses):
         """
         self.__reference = None
         route = table.get("GET", {}).get("static", {}).get(self.OPENAPI_PATH)
-        if route is None or route.action.get("module") != __name__ or (
-            route.action.get("class") != DefaultResponses.__name__
-            or route.action.get("method") != "openapi"
+        if (
+            route is None
+            or route.action.get("module") != __name__
+            or (
+                route.action.get("class") != DefaultResponses.__name__
+                or route.action.get("method") != "openapi"
+            )
         ):
             return
         from orionis.http.openapi.reference import RouteReference  # noqa: PLC0415

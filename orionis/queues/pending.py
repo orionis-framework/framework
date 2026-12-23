@@ -183,7 +183,8 @@ class PendingDispatch:
             self._options["unique"] = _flag(unique, "unique")
         if unique_until_processing is not None:
             self._options["unique_until_processing"] = _flag(
-                unique_until_processing, "unique_until_processing",
+                unique_until_processing,
+                "unique_until_processing",
             )
         if unique is False and (unique_id is not None or unique_until_processing):
             message = "A disabled unique job cannot set an ID or release mode."

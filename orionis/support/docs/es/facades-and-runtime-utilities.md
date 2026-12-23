@@ -8,7 +8,7 @@
 
 Una fachada es un proxy a nivel de clase hacia un objeto resuelto por el contenedor de servicios de Orionis. Las importaciones son diferidas, por lo que importar `orionis.support.facades` no carga ansiosamente todos los subsistemas. Las implementaciones de runtime son deliberadamente pequeñas, mientras los archivos `.pyi` adyacentes exponen la API delegada a verificadores de tipos y editores.
 
-La mayoría de fachadas operan en todo el proceso. `Session` está vinculada a un ámbito, por lo que su resolución sigue el ámbito activo de petición o ejecución. No conserves servicios de petición resueltos entre ámbitos.
+La mayoría de las fachadas operan en todo el proceso. `Session` sigue el ámbito activo de petición o ejecución. `Inertia` requiere una petición activa a una página de Inertia. No conserves servicios de petición resueltos entre ámbitos.
 
 Para un servicio diferido usa `manager = await Storage.resolve()` antes de
 llamar selectores síncronos del gestor, o `await Storage.pin()` antes de
@@ -35,6 +35,7 @@ Importa las fachadas desde `orionis.support.facades`:
 | `DB` | Constructor de consultas de base de datos. |
 | `Hash` | Hash de contraseñas y valores. |
 | `Http` | Cliente HTTP saliente, no la petición entrante. Consulta la [guía del cliente](../../../http/docs/es/http-client.md). |
+| `Inertia` | [Renderizar páginas, enviar mensajes flash y redirigir](../../../inertia/docs/es/README.md#usar-la-fachada-inertia) durante la petición actual. |
 | `Lang` | Traducción. |
 | `Log` | Registro estructurado. |
 | `Mail` | Construcción y entrega de correo. |

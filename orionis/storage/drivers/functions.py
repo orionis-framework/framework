@@ -291,7 +291,9 @@ class _ModeBuffer(BufferedIOBase):
 
 
 def _open_spooled_buffer(
-    path: str, mode: str, seed: Callable[[BinaryIO, str, str], None],
+    path: str,
+    mode: str,
+    seed: Callable[[BinaryIO, str, str], None],
 ) -> _ModeBuffer:
     """Open a temporary buffer and seed it when the mode reads existing content.
 

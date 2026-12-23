@@ -102,7 +102,10 @@ class Contact:
 
     @classmethod
     def optional(
-        cls, *, name: str | None = None, url: str | None = None,
+        cls,
+        *,
+        name: str | None = None,
+        url: str | None = None,
         email: str | None = None,
     ) -> Self | None:
         """
@@ -161,7 +164,10 @@ class License:
 
     @classmethod
     def optional(
-        cls, *, name: str | None = None, identifier: str | None = None,
+        cls,
+        *,
+        name: str | None = None,
+        identifier: str | None = None,
         url: str | None = None,
     ) -> Self | None:
         """
@@ -273,7 +279,8 @@ class OpenAPIConfig(BaseEntity):
 
     spec_version: str = field(
         default_factory=lambda: Env.get(
-            "OPENAPI_SPEC_VERSION", OpenAPIConfig.DEFAULT_SPEC_VERSION,
+            "OPENAPI_SPEC_VERSION",
+            OpenAPIConfig.DEFAULT_SPEC_VERSION,
         ),
         metadata={
             "description": "OpenAPI specification revision.",

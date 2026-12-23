@@ -252,7 +252,10 @@ value: "not a valid type!"
         """
         entity = (
             Path(__file__).resolve().parents[2]
-            / "orionis" / "support" / "entities" / "base.py"
+            / "orionis"
+            / "support"
+            / "entities"
+            / "base.py"
         )
         system, diagnostics = self._buildSystem(
             entity.read_text(encoding="utf-8"),
@@ -441,7 +444,10 @@ class TestDocumentationSite(unittest.TestCase):
     """Check generated HTML independently of pydoctor's diagnostic output."""
 
     def _validateSite(
-        self, pages: dict[str, str], *, published: bool = False,
+        self,
+        pages: dict[str, str],
+        *,
+        published: bool = False,
     ) -> dict[str, object]:
         """Validate a temporary collection of documentation pages.
 

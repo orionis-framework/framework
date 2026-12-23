@@ -231,10 +231,12 @@ class TestSharedCiRunner(TestCase):
         self._createFile("tests/__init__.py")
         self._createFile("tests/real_database/test_private.py")
         (self.repo / "tests/real_database/test_private.py").write_text(
-            "raise RuntimeError('private suite was imported')", encoding="utf-8",
+            "raise RuntimeError('private suite was imported')",
+            encoding="utf-8",
         )
         copytree(
-            source / "orionis", self.repo / "orionis",
+            source / "orionis",
+            self.repo / "orionis",
             ignore=ignore_patterns("__pycache__"),
         )
         copyfile(source / "pyproject.toml", self.repo / "pyproject.toml")
@@ -242,7 +244,8 @@ class TestSharedCiRunner(TestCase):
         copyfile(source / helper, self.repo / helper)
         self._createFile("resources/lang/es.json")
         (self.repo / "resources/lang/es.json").write_text(
-            '{"checkout sentinel": "unexpected application catalog"}', encoding="utf-8",
+            '{"checkout sentinel": "unexpected application catalog"}',
+            encoding="utf-8",
         )
         (self.repo / "tests/test_probe.py").write_text(
             "from pathlib import Path\n"
@@ -266,9 +269,12 @@ class TestSharedCiRunner(TestCase):
             )
         (self.repo / ".env").write_text("APP_KEY=invalid\n", encoding="utf-8")
         environment = checkout_environment()
-        environment["PYTHONPATH"] = os.pathsep.join((
-            str(self.repo), environment["PYTHONPATH"],
-        ))
+        environment["PYTHONPATH"] = os.pathsep.join(
+            (
+                str(self.repo),
+                environment["PYTHONPATH"],
+            ),
+        )
         environment["PYTHONIOENCODING"] = "utf-8"
         for command in ("test", "tests"):
             with self.subTest(command=command):
@@ -276,7 +282,10 @@ class TestSharedCiRunner(TestCase):
                     [str(_CLI_EXECUTABLE), command, "--verbosity=0", "--no-panel"],
                     cwd=self.repo,
                     env=environment,
-                    capture_output=True, check=False, encoding="utf-8", timeout=60,
+                    capture_output=True,
+                    check=False,
+                    encoding="utf-8",
+                    timeout=60,
                 )
                 self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
         for name in ("database", "routes", "storage"):
@@ -473,11 +482,14 @@ class TestSharedCiRunner(TestCase):
         """
         temporary = self.repo / "Temporary files ñ"
         with (
-            patch.dict(os.environ, {
-                "TMPDIR": "caller-tmpdir",
-                "TEMP": "caller-temp",
-                "TMP": "caller-tmp",
-            }),
+            patch.dict(
+                os.environ,
+                {
+                    "TMPDIR": "caller-tmpdir",
+                    "TEMP": "caller-temp",
+                    "TMP": "caller-tmp",
+                },
+            ),
             contextlib.redirect_stdout(self.output),
         ):
             self.assertEqual(

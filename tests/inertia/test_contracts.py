@@ -7,15 +7,21 @@ import unittest
 from types import SimpleNamespace
 
 from orionis.http import RedirectResponse, Response
+from orionis.http.payload.estructures.headers import Headers
 from orionis.http.routes.entities.compiled_route import CompiledPageRoute
 from orionis.http.routes.fluent import FluentRoute
 from orionis.http.routes.route_cache import RouteCache
 from orionis.http.routes.route_compiler import RouteCompiler
 from orionis.inertia import live
-from orionis.inertia.config import PageConfig
-from orionis.inertia.listeners import event_payload, extract_live
-from orionis.inertia.navigation import location, normalize
-from orionis.inertia.protocol import VisitError, finish, local_target
+from orionis.foundation.config.inertia import InertiaConfig
+from orionis.inertia.properties.listeners import event_payload, extract_live
+from orionis.inertia.http.navigation import location, normalize
+from orionis.inertia.http.protocol import (
+    VisitError,
+    finish,
+    local_target,
+    validate_visit,
+)
 from orionis.inertia.runtime import _page_csrf
 from orionis.inertia.testing import assert_page
 
@@ -35,22 +41,23 @@ class PageContractTests(unittest.TestCase):
     """Test threat boundaries without requiring Node or a browser."""
 
     def testPageOptionsKeepTheRuntimeContract(self) -> None:
-        """Accept positional page settings and reject unknown runtime options.
+        """Apply declared page settings and preserve the default root view.
 
         Returns
         -------
         None
-            Verify positional compatibility and option validation.
+            Verify explicit settings and defaults.
         """
-        config = PageConfig("custom.ts", "build/manifest.json", None, "app", "v1")
+        config = InertiaConfig(
+            entry="custom.ts",
+            manifest="build/manifest.json",
+            version="v1",
+        )
         self.assertEqual(config.entry, "custom.ts")
         self.assertEqual(config.manifest, "build/manifest.json")
         self.assertEqual(config.version, "v1")
         self.assertIsNone(config.root_view)
-        self.assertEqual(PageConfig(root_view="app").root_view, "app")
-        unsupported = {"unexpected": True}
-        with self.assertRaises(TypeError):
-            PageConfig(**unsupported)
+        self.assertEqual(InertiaConfig(root_view="app").root_view, "app")
 
     def testRoutes(self) -> None:
         """Keep form and route identity through JSON and reject corrupt cache flags.
@@ -104,6 +111,24 @@ class PageContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compiler.compile([exported], None, [])
 
+    def testNegotiationHeadersIgnoreCasing(self) -> None:
+        """Enforce unique names and byte limits regardless of header casing.
+
+        Returns
+        -------
+        None
+            Reject repeated flags and oversized selectors before dispatch.
+        """
+        for pairs in (
+            [("X-Inertia", "true"), ("X-Inertia", "true")],
+            [("Precognition", "true"), ("preCognition", "true")],
+            [("X-Inertia-Partial-Data", "x" * 8193)],
+            [("X-Inertia-Partial-Data", "é" * 4097)],
+        ):
+            with self.subTest(header=pairs[0][0]), self.assertRaises(VisitError):
+                validate_visit(SimpleNamespace(headers=Headers(pairs)))
+        validate_visit(SimpleNamespace(headers=Headers([("X-Inertia", "true")])))
+
     def testDestinations(self) -> None:
         """Reject protocol-relative, encoded and ambiguous destinations.
 
@@ -124,14 +149,15 @@ class PageContractTests(unittest.TestCase):
         visit = SimpleNamespace(
             request=SimpleNamespace(baseUrl="https://app.test", method="PUT"),
             runtime=SimpleNamespace(
-                config=PageConfig(external_origins=["https://safe.test"]),
+                config=InertiaConfig(external_origins=["https://safe.test"]),
             ),
             inertia=True,
             prefetch=False,
             document_redirect=None,
         )
         self.assertEqual(
-            location(visit, "https://safe.test/login").getStatusCode(), 409,
+            location(visit, "https://safe.test/login").getStatusCode(),
+            409,
         )
         with self.assertRaises(VisitError):
             location(visit, "https://safe.test.evil/login")
@@ -140,7 +166,8 @@ class PageContractTests(unittest.TestCase):
         original.addHeader("Set-Cookie", "b=2")
         result = normalize(visit, original)
         self.assertEqual(
-            result.getHeader("x-inertia-redirect"), ["https://app.test/target#note"],
+            result.getHeader("x-inertia-redirect"),
+            ["https://app.test/target#note"],
         )
         self.assertEqual(result.getHeader("set-cookie"), ["a=1", "b=2"])
         self.assertFalse(result.hasHeader("x-inertia"))
@@ -169,7 +196,8 @@ class PageContractTests(unittest.TestCase):
         )
         self.assertEqual(assert_page(response, component="Home"), page)
         self.assertEqual(
-            response.getHeader("vary"), ["Origin, X-Inertia, Precognition"],
+            response.getHeader("vary"),
+            ["Origin, X-Inertia, Precognition"],
         )
         response.setHeader("X-Inertia", "false")
         with self.assertRaises(AssertionError):

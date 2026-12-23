@@ -136,11 +136,19 @@ _TEMPORAL_CASTS: dict[ColumnType, Callable[[object], date | time | bytes]] = {
 }
 """Default model casts for temporal SQL column types."""
 
-_TEXT_TYPES = frozenset({
-    ColumnType.CHAR, ColumnType.CLOB, ColumnType.NCHAR, ColumnType.NVARCHAR,
-    ColumnType.STRING, ColumnType.TEXT, ColumnType.UNICODE, ColumnType.UNICODE_TEXT,
-    ColumnType.VARCHAR,
-})
+_TEXT_TYPES = frozenset(
+    {
+        ColumnType.CHAR,
+        ColumnType.CLOB,
+        ColumnType.NCHAR,
+        ColumnType.NVARCHAR,
+        ColumnType.STRING,
+        ColumnType.TEXT,
+        ColumnType.UNICODE,
+        ColumnType.UNICODE_TEXT,
+        ColumnType.VARCHAR,
+    },
+)
 """SQL text types that can store an explicitly requested temporal cast."""
 
 
@@ -165,7 +173,9 @@ class DateTimeStorage:
 
     @classmethod
     def forColumn(
-        cls, column: ColumnDefinition, model_cast: Callable | None = None,
+        cls,
+        column: ColumnDefinition,
+        model_cast: Callable | None = None,
     ) -> DateTimeStorage | None:
         """
         Resolve temporal storage from the SQL type and optional model cast.
@@ -188,7 +198,9 @@ class DateTimeStorage:
         if cast is not None:
             return cls(aware=column.timezone, cast=cast)
         if column.column_type in _TEXT_TYPES and model_cast in (
-            cast_date, cast_datetime, cast_time,
+            cast_date,
+            cast_datetime,
+            cast_time,
         ):
             return cls(aware=True, cast=model_cast, as_text=True)
         return None

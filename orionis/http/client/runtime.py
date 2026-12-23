@@ -192,7 +192,11 @@ class _TransportSlot:
         self.budget: _PoolBudget | None = None
 
     async def get(
-        self, factory: Factory, budget: _PoolBudget, charge: int, maximum: int,
+        self,
+        factory: Factory,
+        budget: _PoolBudget,
+        charge: int,
+        maximum: int,
     ) -> IHttpTransport:
         """
         Serialize first use and allow another attempt after factory failure.
@@ -611,8 +615,10 @@ class Reservation:
             raise HttpClosedException(_CLOSED)
         if self.waiter is not None:
             await self.waiter
-        if self.stopped or self.released or (
-            self.generation is not None and not self.generation.owners
+        if (
+            self.stopped
+            or self.released
+            or (self.generation is not None and not self.generation.owners)
         ):
             raise HttpClosedException(_CLOSED)
 
@@ -663,7 +669,10 @@ class Reservation:
                     Transport initialized on the owning event loop.
                 """
                 return await slot.get(
-                    factory, self.state.budget, charge, self.max_connections,
+                    factory,
+                    self.state.budget,
+                    charge,
+                    self.max_connections,
                 )
 
             if generation is not None:
@@ -938,8 +947,12 @@ class HttpRuntime:
         owner = state.named.get(kind)
         bound = self._bound.get()
         if (
-            kind == "headless" and owner is not None and isinstance(bound, _Owner)
-            and bound.kind == kind and bound.closed and bound.state.loop is state.loop
+            kind == "headless"
+            and owner is not None
+            and isinstance(bound, _Owner)
+            and bound.kind == kind
+            and bound.closed
+            and bound.state.loop is state.loop
             and bound is not owner
         ):
             # An old task must not close a newly booted headless generation.
@@ -987,7 +1000,10 @@ class HttpRuntime:
         return self._bound.set(owner)
 
     def reserve(
-        self, max_in_flight: int, max_pending: int, max_connections: int = 32,
+        self,
+        max_in_flight: int,
+        max_pending: int,
+        max_connections: int = 32,
     ) -> Reservation:
         """
         Limit queued and active work synchronously before copying a payload.

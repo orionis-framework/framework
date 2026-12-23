@@ -79,13 +79,16 @@ from orionis.mcp.protocol.constants import SUBSCRIPTION_ID
 class TestGreetingSubscription(TestCase):
     async def testSubscriptionId(self) -> None:
         client = await self.mcp(GreetingServer)
-        async with asyncio.timeout(5), aclosing(
-            client.stream(
-                "subscriptions/listen",
-                {"notifications": {"toolsListChanged": True}},
-                request_id="watch-tools",
-            )
-        ) as messages:
+        async with (
+            asyncio.timeout(5),
+            aclosing(
+                client.stream(
+                    "subscriptions/listen",
+                    {"notifications": {"toolsListChanged": True}},
+                    request_id="watch-tools",
+                )
+            ) as messages,
+        ):
             first = await anext(messages)
             self.assertEqual(first["params"]["_meta"][SUBSCRIPTION_ID], "watch-tools")
 ```

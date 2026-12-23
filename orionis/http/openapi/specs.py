@@ -57,9 +57,9 @@ def _freeze(value: object, depth: int = 0) -> object:
     if isinstance(value, (list, tuple)):
         return tuple(_freeze(item, depth + 1) for item in value)
     if isinstance(value, Mapping) and all(type(key) is str for key in value):
-        return MappingProxyType({
-            key: _freeze(item, depth + 1) for key, item in value.items()
-        })
+        return MappingProxyType(
+            {key: _freeze(item, depth + 1) for key, item in value.items()},
+        )
     message = "Examples must contain only finite JSON data with string keys."
     raise ValueError(message)
 

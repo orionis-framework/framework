@@ -130,14 +130,16 @@ def register_reports() -> None:
     (
         Reactor.command("reports:build", [ReportHandler, "run"])
         .description("Build a report.")
-        .arguments([
-            Argument(
-                name_or_flags="--format",
-                choices=["json", "csv"],
-                default="json",
-                dest="format_name",
-            ),
-        ])
+        .arguments(
+            [
+                Argument(
+                    name_or_flags="--format",
+                    choices=["json", "csv"],
+                    default="json",
+                    dest="format_name",
+                ),
+            ]
+        )
         .timestamp(enabled=False)
     )
 ```

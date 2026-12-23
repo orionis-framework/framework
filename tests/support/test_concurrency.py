@@ -62,7 +62,6 @@ class TestBoundedExecution(TestCase):
         class Dependency:
             """Provide the dependency injected into the threaded callback."""
 
-
         container.singleton(Dependency, Dependency)
 
         @threaded

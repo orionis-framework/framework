@@ -89,7 +89,6 @@ class _FieldlessSchema(Schema):
     """Declare a schema without any fields."""
 
 
-
 class _DoubleMessageSchema(Schema):
     """Declare ``code`` as a schema field."""
 
@@ -321,7 +320,6 @@ class TestSchemaInvalidCustomRule(TestCase):
 
         class _BadMeta:
             """Provide unsupported metadata for schema construction."""
-
 
         with self.assertRaises(TypeError):
 

@@ -326,7 +326,7 @@ class TestLazyImports(TestCase):
             "from orionis.foundation.application import Application\n"
             "excluded = ('orionis.console.kernel', 'orionis.http.kernel',\n"
             "    'orionis.test.provider', 'orionis.view.provider', 'sqlalchemy',\n"
-            "    'orionis.vite.provider', 'orionis.vite.assets',\n"
+            "    'orionis.vite.provider', 'orionis.vite.vite',\n"
             "    'apscheduler', 'jinja2', 'redis', 'pendulum')\n"
             "print(json.dumps({'loaded': [name for name in excluded\n"
             "    if name in sys.modules]}))\n",
@@ -485,7 +485,8 @@ class TestLazyImports(TestCase):
         view = ("orionis.view.provider", "ViewServiceProvider")
         vite = ("orionis.vite.provider", "ViteServiceProvider")
         self.assertLess(
-            CORE_PROVIDER_METADATA.index(view), CORE_PROVIDER_METADATA.index(vite),
+            CORE_PROVIDER_METADATA.index(view),
+            CORE_PROVIDER_METADATA.index(vite),
         )
         self.assertEqual(len(CORE_PROVIDERS), 23)
 

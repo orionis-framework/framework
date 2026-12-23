@@ -8,11 +8,17 @@
 - [HTTP routing](../../http/docs/en/routing.md)
 - [Session concurrency](../../session/docs/en/stores-and-concurrency.md)
 
+For implementation details, start in `contracts/inertia.py` for the public API,
+`http/dispatcher.py` for request isolation, `properties/resolver.py` for data
+selection and `rendering/ssr.py` for hydration. Client builds live in `client/`.
+
 Use `Application.withRouting(inertia="routes/pages.py")` before `create()`.
 Set `INERTIA_*` values in `.env` through `config/inertia.py`. Fields in the
 file take precedence over `withConfigInertia`. Read `app.config("inertia")`
-after startup. Inject `orionis.inertia.Inertia` in a
-page action and await `render`. Keep runtime type imports available to DI.
+after startup. In page actions, use `from orionis.support.facades import Inertia`
+for `await Inertia.render(...)` and `Inertia.flash(...).redirect(...)`, or inject
+`orionis.inertia.IInertia`. Both access the same request-scoped service.
+Render once from an authorized action. Keep runtime type imports available to DI.
 Only expose public JSON projections. Authorization, session and CSRF apply to
 partial visits, prefetch and Precognition. A browser header never opts in a route.
 Use `orionis.inertia.testing.assert_page` to inspect either response format.

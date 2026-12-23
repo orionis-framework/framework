@@ -169,7 +169,8 @@ class ModelIdentityProvider(IIdentityProvider):
         query = model.query()
         if manager is not None:
             query._bindConnectionManager(
-                manager, connection=manager.connection(model.connection),
+                manager,
+                connection=manager.connection(model.connection),
             )
         return await query.where(primary_key, identifier).first()
 

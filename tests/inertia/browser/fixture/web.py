@@ -3,7 +3,7 @@
 import json
 
 from orionis.http import Request, Response, ServerSentEvent, response
-from orionis.inertia.listeners import event_payload
+from orionis.inertia.properties.listeners import event_payload
 from orionis.support.facades import Route
 
 

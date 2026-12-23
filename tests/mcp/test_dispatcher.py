@@ -433,7 +433,6 @@ class TestDispatcher(TestCase):
         class _TestContainer(Container):
             """Isolate dispatcher services in a fresh container."""
 
-
         self.app = _TestContainer()
         self.client = await self.mcp(_Server, app=self.app)
 

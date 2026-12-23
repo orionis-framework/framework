@@ -33,7 +33,8 @@ class Schemas:
             Start without any application types.
         """
         self._roots: dict[
-            tuple[int, bool, bool], tuple[object, dict, CompiledRoute],
+            tuple[int, bool, bool],
+            tuple[object, dict, CompiledRoute],
         ] = {}
         """Strong references prevent identity reuse during this build."""
         self._samples: list[tuple[object, dict, CompiledRoute]] = []
@@ -42,8 +43,12 @@ class Schemas:
         """Private findings."""
 
     def root(
-        self, model: object, route: CompiledRoute, *,
-        output: bool = False, multipart: bool = False,
+        self,
+        model: object,
+        route: CompiledRoute,
+        *,
+        output: bool = False,
+        multipart: bool = False,
     ) -> dict:
         """
         Reserve a schema to be populated by the document-wide batch.
@@ -68,8 +73,12 @@ class Schemas:
         return self._roots.setdefault(key, (model, {}, route))[1]
 
     def media(
-        self, spec: dict, route: CompiledRoute, *,
-        output: bool = False, multipart: bool = False,
+        self,
+        spec: dict,
+        route: CompiledRoute,
+        *,
+        output: bool = False,
+        multipart: bool = False,
     ) -> dict:
         """
         Transform a media declaration, preserving an explicitly opaque MIME type.
@@ -93,7 +102,10 @@ class Schemas:
         content = {}
         if spec.get("schema") is not None:
             content["schema"] = self.root(
-                spec["schema"], route, output=output, multipart=multipart,
+                spec["schema"],
+                route,
+                output=output,
+                multipart=multipart,
             )
         if samples := spec.get("examples"):
             if "schema" not in content:
@@ -115,9 +127,7 @@ class Schemas:
             Only the definitions reached by included operations.
         """
         sources = list(self._roots.values())
-        outputs = frozenset(
-            i for i, (_, output, _) in enumerate(self._roots) if output
-        )
+        outputs = frozenset(i for i, (_, output, _) in enumerate(self._roots) if output)
         models = [item[0] for item in sources]
         multipart = {i for i, (_, _, form) in enumerate(self._roots) if form}
         try:

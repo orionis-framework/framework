@@ -342,6 +342,10 @@ class TestDbShowTableCommands(TestCase):
         for number in range(30):
             await connection.statement(f"CREATE TABLE extra_{number} (id INTEGER)")
         await connection.statement("CREATE VIEW extra_view AS SELECT id FROM parent")
+        # Detect the optional module independently of the inspector's fallback.
+        dbstat = await connection.select(
+            "SELECT name FROM pragma_module_list WHERE name = 'dbstat'",
+        )
         recording = _RecordingConnection(connection)
         self.manager.connections["reports"] = recording
         inspector = DatabaseInspector(self.manager, "reports")
@@ -351,13 +355,35 @@ class TestDbShowTableCommands(TestCase):
         view_counts = await inspector.viewCounts()
 
         self.assertEqual(len(tables), 32)
-        self.assertEqual(len(sizes), 32)
+        self.assertEqual(set(sizes), set(tables) if dbstat else set())
         self.assertEqual(view_counts, (2, 0))
         self.assertEqual(len(recording.queries), 3)
         self.assertIn("GROUP BY name", recording.queries[1])
         self.assertIn("COUNT(*)", recording.queries[2])
-        self.assertEqual(sizes["child"], await inspector.tableSize("child"))
-        self.assertEqual(sizes["parent"], await inspector.tableSize("parent"))
+        self.assertEqual(sizes.get("child"), await inspector.tableSize("child"))
+        self.assertEqual(sizes.get("parent"), await inspector.tableSize("parent"))
+
+    async def testSQLiteAggregatesOnlyRequestedTablePages(self) -> None:
+        """Verify page aggregation even on SQLite builds without ``dbstat``.
+
+        Returns
+        -------
+        None
+            Check grouped sizes, index exclusion and missing table metadata.
+        """
+        connection = self.manager.connection("reports")
+        await connection.statement("CREATE TEMP TABLE dbstat (name TEXT, pgsize INT)")
+        await connection.statement(
+            "INSERT INTO dbstat VALUES ('child', 4096), ('child', 4096), "
+            "('parent', 4096), ('child_label_idx', 4096)",
+        )
+        inspector = DatabaseInspector(self.manager, "reports")
+        self.assertEqual(
+            await inspector.tableSizes(["child", "parent", "missing"]),
+            {"child": 8192, "parent": 4096},
+        )
+        self.assertEqual(await inspector.tableSize("child"), 8192)
+        self.assertIsNone(await inspector.tableSize("missing"))
 
     async def testTableLookupFiltersCatalogBeforeLoadingRows(self) -> None:
         """Resolve one table without returning unrelated catalog names.

@@ -6,7 +6,7 @@ from orionis.schemas.meta.document import DocumentMetadata
 from orionis.schemas.meta.validation import ValidationMetadata
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Coerce(ValidationMetadata):
     """
     Convert a field to its declared type before validating its constraints.
@@ -18,6 +18,33 @@ class Coerce(ValidationMetadata):
     Invalid input is reported through the normal validation errors rather
     than replaced with a default. Direct construction does not run coercion.
     """
+
+    # On CPython 3.14.4, slots=True leaves the frozen setter bound to the
+    # original class. Declare empty slots here to preserve class identity.
+    __slots__ = ()
+    """Keep the conversion marker stateless."""
+
+    def __setstate__(self, state: object) -> None:
+        """Accept the empty field list saved by earlier slotted dataclasses.
+
+        Parameters
+        ----------
+        state : object
+            Serialized field values from an earlier marker.
+
+        Returns
+        -------
+        None
+            Leave the marker stateless.
+
+        Raises
+        ------
+        ValueError
+            If the state differs from the original empty list.
+        """
+        if not isinstance(state, list) or state:
+            message = "Coerce cannot restore nonempty or invalid field data."
+            raise ValueError(message)
 
 
 @dataclass(frozen=True, slots=True)

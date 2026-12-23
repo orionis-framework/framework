@@ -80,19 +80,38 @@ class TestCoercion(TestCase):
         Returns
         -------
         None
-            Fail unless the operation raises ``AttributeError``.
+            Check immutability, value semantics and metadata serialization.
         """
         marker = Coerce()
         self.assertIsInstance(marker, ValidationMetadata)
         self.assertFalse(hasattr(marker, "__dict__"))
         with self.assertRaises(AttributeError):
             marker.enabled = True  # type: ignore[attr-defined]
+        restored = msgspec.json.decode(msgspec.json.encode(marker), type=Coerce)
+        self.assertEqual(restored, marker)
+        self.assertEqual(hash(restored), hash(marker))
         self.assertIn(marker, _Quantity.__orionis_meta__["quantity"])
         document = msgspec.json.schema(_Quantity)
         self.assertEqual(
             document["$defs"]["_Quantity"]["properties"]["quantity"]["type"],
             "integer",
         )
+
+    def testMarkerAcceptsOnlyEmptyLegacyState(self) -> None:
+        """Restore the empty field list emitted by the original marker.
+
+        Returns
+        -------
+        None
+            Verify that restoring a marker cannot introduce instance state.
+        """
+        marker = Coerce()
+        marker.__setstate__([])
+        self.assertEqual(marker, Coerce())
+        with self.assertRaises(ValueError):
+            marker.__setstate__([True])
+        with self.assertRaises(ValueError):
+            marker.__setstate__({})
 
     def testDuplicateMarkersAreRejected(self) -> None:
         """Reject duplicate coercion metadata during schema declaration.

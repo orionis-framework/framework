@@ -155,16 +155,7 @@
 
 
 
-
-
-
-
-
-
-
-
-
-        <div class="childrenKindTitle">Inherited Attributes</div>
+        <div class="childrenKindTitle">Methods</div>
         <ul>
 
     <li class="">
@@ -173,12 +164,34 @@
 
 
 
-            <div class="itemName"><code><a href="orionis.schemas.meta.validation.ValidationMetadata.html#__slots__" class="internal-link" title="orionis.schemas.meta.validation.ValidationMetadata.__slots__">__slots__</a></code>
+            <div class="itemName"><code><a href="#__setstate__" class="internal-link" title="orionis.schemas.metadata.Coerce.__setstate__">__setstate__</a></code>
             </div>
 
 
     </li>
 </ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.schemas.metadata.Coerce.__slots__">__slots__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
 
       </div>
   </div><div>
@@ -223,16 +236,7 @@
 
 
 
-
-
-
-
-
-
-
-
-
-        <div class="childrenKindTitle">Inherited Attributes</div>
+        <div class="childrenKindTitle">Methods</div>
         <ul>
 
     <li class="">
@@ -241,12 +245,34 @@
 
 
 
-            <div class="itemName"><code><a href="orionis.schemas.meta.validation.ValidationMetadata.html#__slots__" class="internal-link" title="orionis.schemas.meta.validation.ValidationMetadata.__slots__">__slots__</a></code>
+            <div class="itemName"><code><a href="#__setstate__" class="internal-link" title="orionis.schemas.metadata.Coerce.__setstate__">__setstate__</a></code>
             </div>
 
 
     </li>
 </ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#__slots__" class="internal-link" title="orionis.schemas.metadata.Coerce.__slots__">__slots__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
 
       </div>
                 </div>
@@ -770,19 +796,19 @@ than replaced with a default. Direct construction does not run coercion.</p>
         </div>
 
         <div id="split-tables">
+          <table class="children sortable" id="id2161">
 
 
-            <p class="inheritedFrom">
-              Inherited from <code><a href="orionis.schemas.meta.validation.ValidationMetadata.html" class="internal-link" title="orionis.schemas.meta.validation.ValidationMetadata">ValidationMetadata</a></code>:
-            </p>
-            <table class="children sortable" id="id2161">
+  <tr class="method">
 
-
-  <tr class="baseclassvariable">
+    <td>Method</td>
+    <td><code><a href="#__setstate__" class="internal-link" title="orionis.schemas.metadata.Coerce.__setstate__">__setstate__</a></code></td>
+    <td>Accept the empty field list saved by earlier slotted dataclasses.</td>
+  </tr><tr class="classvariable">
 
     <td>Class Variable</td>
-    <td><code><a href="orionis.schemas.meta.validation.ValidationMetadata.html#__slots__" class="internal-link" title="orionis.schemas.meta.validation.ValidationMetadata.__slots__">__slots__</a></code></td>
-    <td>Declare that this class introduces no additional instance slots.</td>
+    <td><code><a href="#__slots__" class="internal-link" title="orionis.schemas.metadata.Coerce.__slots__">__slots__</a></code></td>
+    <td>Keep the conversion marker stateless.</td>
   </tr>
 </table>
 
@@ -791,7 +817,61 @@ than replaced with a default. Direct construction does not run coercion.</p>
         </div>
 
         <div id="child-list">
+          <div class="basemethod">
 
+
+  <a name="orionis.schemas.metadata.Coerce.__setstate__">
+
+  </a>
+  <a name="__setstate__">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__setstate__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">state: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/metadata.py#L27">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__setstate__" title="orionis.schemas.metadata.Coerce.__setstate__">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Accept the empty field list saved by earlier slotted dataclasses.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">state:</span><code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></td><td class="fieldArgDesc">Serialized field values from an earlier marker.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Leave the marker stateless.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the state differs from the original empty list.</td></tr></table></div>
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.schemas.metadata.Coerce.__slots__">
+
+  </a>
+  <a name="__slots__">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/schemas/metadata.py#L24">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#__slots__" title="orionis.schemas.metadata.Coerce.__slots__">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+    <div class="interfaceinfo">overrides <code><a href="orionis.schemas.meta.validation.ValidationMetadata.html#__slots__" class="internal-link">orionis.schemas.meta.validation.ValidationMetadata.__slots__</a></code></div>
+    <div><p>Keep the conversion marker stateless.</p></div>
+
+  </div>
+</div>
         </div>
 
       </main>
@@ -802,7 +882,7 @@ than replaced with a default. Direct construction does not run coercion.</p>
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 19:15:37.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 20:00:02.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

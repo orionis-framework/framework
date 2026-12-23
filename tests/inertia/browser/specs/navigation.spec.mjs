@@ -3,6 +3,7 @@ import { test as runner, expect } from '@playwright/test'
 const ssr = process.env.BROWSER_MODE === 'ssr'
 const dev = process.env.BROWSER_MODE === 'dev'
 const hint = 'Enter a title with 3 to 80 characters.'
+const isHintResponse = response => response.request().headers()['x-inertia-partial-data'] === 'hint'
 
 const test = runner.extend({
   page: async ({ page, context, baseURL }, use) => {
@@ -35,7 +36,14 @@ async function openForm(page) {
 
 async function submit(page, value) {
   await page.getByLabel('Report title').fill(value)
-  await page.getByRole('button', { name: 'Send report' }).click()
+  // The redirect can show the flash before its deferred hint finishes loading.
+  // A reload or another submission would cancel that request in WebKit.
+  const [deferred] = await Promise.all([
+    page.waitForResponse(isHintResponse),
+    page.getByRole('button', { name: 'Send report' }).click(),
+  ])
+  expect((await deferred.json()).props.hint).toBe(hint)
+  await expect(page.getByText(hint)).toBeVisible()
 }
 
 test('initial HTML is useful to a non-JS agent and does not share a cache entry', async ({ page }) => {
@@ -71,7 +79,7 @@ test('client mounts, navigates by JSON and loads deferred props without reloadin
     const headers = response.request().headers()
     return headers['x-inertia'] && !headers['x-inertia-partial-data']
   })
-  const deferred = page.waitForResponse(response => response.request().headers()['x-inertia-partial-data'] === 'hint')
+  const deferred = page.waitForResponse(isHintResponse)
   await page.getByRole('link', { name: 'Open reports' }).click()
   await expect(page.getByText(hint)).toBeVisible()
   const visit = await pageResponse

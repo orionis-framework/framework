@@ -32,6 +32,7 @@ from orionis.inertia.render import Inertia
 from orionis.inertia.state import Visit
 from orionis.inertia.static import file_response
 from orionis.schemas.exceptions.validation import ValidationException
+
 # Load the session guard with the page runtime, before the common HTTP stack.
 from orionis.session.guarded import GuardedSessions  # noqa: TC001
 
@@ -250,7 +251,10 @@ class PageRuntime:
         return normalize(visit, failure)
 
     async def _complete(
-        self, visit: Visit, response: Response, outcome: str,
+        self,
+        visit: Visit,
+        response: Response,
+        outcome: str,
     ) -> Response:
         """Expose provisional data only after successful persistence and claim.
 
@@ -472,6 +476,42 @@ def _form_schemas(
     return schemas
 
 
+async def _asset_origin(
+    app: IApplication,
+    config: PageConfig,
+    *,
+    local: bool,
+) -> str | None:
+    """Select the browser asset origin before loading the page manifest.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application owning the Vite marker.
+    config : PageConfig
+        Page settings for the browser and optional SSR renderer.
+    local : bool
+        Whether the kernel allows local Vite discovery.
+
+    Returns
+    -------
+    str or None
+        Explicit or discovered origin, or None for compiled assets.
+
+    Raises
+    ------
+    ValueError
+        If the discovered browser server overlaps the SSR renderer.
+    """
+    if not local or config.dev_origin is not None:
+        return config.dev_origin
+    origin = await asyncio.to_thread(development_origin, app)
+    if origin and origin == config.ssr_url:
+        message = "Use a separate SSR renderer from the detected Vite server."
+        raise ValueError(message)
+    return origin
+
+
 async def compose(  # noqa: PLR0913
     app: IApplication,
     routes: RouteResolver,
@@ -514,12 +554,7 @@ async def compose(  # noqa: PLR0913
     config = PageConfig(**(app.config("inertia") or {}))
     debug = app.isDebug() and not app.isProduction()
     local = local_development(app)
-    origin = config.dev_origin
-    if local and origin is None:
-        origin = await asyncio.to_thread(development_origin, app)
-        if origin and origin == config.ssr_url:
-            message = "Use a separate SSR renderer from the detected Vite server."
-            raise ValueError(message)
+    origin = await _asset_origin(app, config, local=local)
     if config.devtools and not debug:
         message = "Inertia DevTools requires local debugging."
         raise ValueError(message)
@@ -567,7 +602,9 @@ async def compose(  # noqa: PLR0913
         from orionis.view.contracts.engine import IViewEngine  # noqa: PLC0415
 
         root_view = RootView(
-            await app.make(IViewEngine), config.root_view, config.root_id,
+            await app.make(IViewEngine),
+            config.root_view,
+            config.root_id,
         )
     sessions = web[0].protectSessions()
     if not app.scoped(Inertia, Inertia):

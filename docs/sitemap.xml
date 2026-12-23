@@ -769,6 +769,27 @@
     <loc>https://api.orionis-framework.com/orionis.console.commands.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.renderer.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.ssr.InertiaStartSsrCommand.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.ssr.InertiaStatusCommand.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.ssr.InertiaStopSsrCommand.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.ssr._RendererCommand.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.inertia.ssr.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.console.commands.make._base.MakeStubCommand.html</loc>
   </url>
   <url>
@@ -1066,6 +1087,9 @@
     <loc>https://api.orionis-framework.com/orionis.console.commands.serve.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.serve.launch.ServeOptionError.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.console.commands.serve.launch.ServeOptions.html</loc>
   </url>
   <url>
@@ -1193,6 +1217,12 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.console.commands.test.test.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.vite.VitePathsCommand.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.console.commands.vite.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.console.contracts.ISchedule.html</loc>
@@ -2815,6 +2845,9 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.options.TestingOptions.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.options.ViteOptions.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.config.options.html</loc>
   </url>
   <url>
@@ -3007,6 +3040,21 @@
     <loc>https://api.orionis-framework.com/orionis.foundation.config.view.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.vite.ViteConfig.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.vite.entities.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.vite.entities.vite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.vite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.foundation.config.vite.validation.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.foundation.contracts.application.html</loc>
   </url>
   <url>
@@ -3074,6 +3122,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.guidelines.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.guidelines.search.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.hashing.HashManager.html</loc>
@@ -4108,6 +4159,9 @@
     <loc>https://api.orionis-framework.com/orionis.inertia.config.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.development.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.devtools.DevTools.html</loc>
   </url>
   <url>
@@ -4124,6 +4178,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.forms.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.frontend.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.html</loc>
@@ -4159,10 +4216,25 @@
     <loc>https://api.orionis-framework.com/orionis.inertia.protocol.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.reload.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.render.Inertia.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.render.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.root.Mounts.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.root.RootView.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.root._Slots.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.root.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.runtime.PageRuntime.html</loc>
@@ -4189,9 +4261,6 @@
     <loc>https://api.orionis-framework.com/orionis.inertia.ssr.Renderer.html</loc>
   </url>
   <url>
-    <loc>https://api.orionis-framework.com/orionis.inertia.ssr._Mounts.html</loc>
-  </url>
-  <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.ssr._SSRResponse.html</loc>
   </url>
   <url>
@@ -4202,6 +4271,9 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.state.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.inertia.static.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.inertia.testing._Document.html</loc>
@@ -7442,6 +7514,72 @@
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.view.provider.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.Vite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.ViteError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.VitePaths.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.assets.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.development.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.files.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.frontend.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.hot.HotServerError.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.hot._Project.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.hot.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.manifest.Snapshot.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.manifest.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.paths.ApplicationVitePaths.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.paths.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.provider.ViteServiceProvider.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.provider.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.reload.HotReloadFilter.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.reload.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.template.TemplateVite.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.template.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.vite.toolchain.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/undoccedSummary.html</loc>

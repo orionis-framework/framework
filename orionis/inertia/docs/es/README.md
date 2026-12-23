@@ -74,7 +74,7 @@ En producción deja sin configurar el origen de desarrollo. Ejecuta `npm ci` y `
 El marcador JSON identifica el servidor y su entrada. Orionis ignora las
 actualizaciones periódicas de la fecha del archivo al recargar y admite
 marcadores anteriores de texto con direcciones de bucle local.
-Para plantillas convencionales, usa el [plugin predeterminado para Jinja](../../vite/docs/es/README.md).
+Para plantillas convencionales, usa el [plugin predeterminado para Jinja](../../../vite/docs/es/README.md).
 Elige un solo modo de integración por proyecto Vite.
 
 ## Personalizar el documento y el diseño compartido

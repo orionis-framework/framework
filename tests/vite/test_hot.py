@@ -9,6 +9,7 @@ import shutil
 import socket
 import tempfile
 import unittest
+from contextlib import AsyncExitStack
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -36,7 +37,8 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         self.marker = self.storage / "vite.hot"
         self.app = Mock(routePages=("pages",))
         self.app.path.side_effect = {
-            "root": self.root, "storage_framework": self.storage,
+            "root": self.root,
+            "storage_framework": self.storage,
         }.__getitem__
         self.app.config.side_effect = {}.get
         self.stop = asyncio.Event()
@@ -52,7 +54,8 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hot._backend_origin("localhost", 80), "http://localhost")
         self.assertEqual(hot._backend_origin("::1", 8000), "http://[::1]:8000")
         self.assertEqual(
-            hot._backend_origin("127.0.0.3", 8003), "http://127.0.0.3:8003",
+            hot._backend_origin("127.0.0.3", 8003),
+            "http://127.0.0.3:8003",
         )
         for host in ("0.0.0.0", "::", "example.com", "localhost/path"):  # noqa: S104
             with self.subTest(host=host), self.assertRaises(hot.HotServerError):
@@ -89,7 +92,8 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         vite = self.root / "node_modules" / "vite"
         vite.mkdir(parents=True)
         (vite / "package.json").write_text(
-            '{"name":"vite","type":"module","main":"index.js"}', encoding="utf8",
+            '{"name":"vite","type":"module","main":"index.js"}',
+            encoding="utf8",
         )
         (vite / "index.js").write_text(
             "import { writeFileSync } from 'node:fs'\n"
@@ -107,14 +111,18 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(host=host):
                 child = await hot._launch(
-                    self.root, vite / "index.js", hot._backend_origin(host, 8001),
-                    5174, strict=True,
+                    self.root,
+                    vite / "index.js",
+                    hot._backend_origin(host, 8001),
+                    5174,
+                    strict=True,
                 )
                 await hot._close(child)
                 self.assertEqual(child.returncode, 0)
                 origins = (self.root / "origins.json").read_text(encoding="utf8")
                 self.assertEqual(
-                    set(json.loads(origins)), {f"http://{h}:8001" for h in allowed},
+                    set(json.loads(origins)),
+                    {f"http://{h}:8001" for h in allowed},
                 )
 
     def testInactiveLegacyMarker(self) -> None:
@@ -169,22 +177,32 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         None
             Leave the running server and the frontend tree alone.
         """
-        data = json.dumps({
-            "baseUrl": "http://127.0.0.1:5173/",
-            "schema": 1,
-            "instance": "external",
-            "entries": ["resources/js/app.ts"],
-        })
+        data = json.dumps(
+            {
+                "baseUrl": "http://127.0.0.1:5173/",
+                "schema": 1,
+                "instance": "external",
+                "entries": ["resources/js/app.ts"],
+            },
+        )
         self.marker.write_text(data, encoding="utf8")
+        server = hot.hot_server(
+            self.app,
+            host="localhost",
+            port=8000,
+            vite_port=None,
+            stop=self.stop,
+        )
         with (
             patch.object(hot, "live_origin", return_value=None) as probe,
             patch.object(hot, "prepare_hot") as prepare,
-            self.assertRaisesRegex(hot.HotServerError, "already owns"),
+            self.assertRaisesRegex(
+                hot.HotServerError,
+                "already owns",
+                msg="A second server cannot share the active marker.",
+            ),
         ):
-            async with hot.hot_server(
-                self.app, host="localhost", port=8000, vite_port=None, stop=self.stop,
-            ):
-                self.fail("A second server cannot share the active marker.")
+            await self.enterAsyncContext(server)
         probe.assert_not_called()
         prepare.assert_not_called()
         self.assertEqual(self.marker.read_text(encoding="utf8"), data)
@@ -205,12 +223,18 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
             patch.object(hot, "_select_port", return_value=5137),
             patch.object(hot, "_wait_ready", new_callable=AsyncMock),
             patch.object(
-                asyncio, "create_subprocess_exec", return_value=child,
+                asyncio,
+                "create_subprocess_exec",
+                return_value=child,
             ) as launch,
             patch.dict(os.environ, {"APP_KEY": "private", "VITE_PORT": "1234"}),
         ):
             async with hot.hot_server(
-                self.app, host="127.0.0.2", port=8002, vite_port=5137, stop=self.stop,
+                self.app,
+                host="127.0.0.2",
+                port=8002,
+                vite_port=5137,
+                stop=self.stop,
             ):
                 env = launch.call_args.kwargs["env"]
                 self.assertEqual(env["VITE_PORT"], "5137")
@@ -240,7 +264,10 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
             patch.object(asyncio, "sleep", new_callable=AsyncMock) as sleep,
         ):
             verified = await hot._wait_ready(
-                Mock(returncode=None), self.stop, project, origin,
+                Mock(returncode=None),
+                self.stop,
+                project,
+                origin,
             )
         self.assertEqual(verified, origin)
         self.assertEqual(probe.call_count, 2)
@@ -260,7 +287,10 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         marker = ("http://127.0.0.1:5199/build/", ("resources/js/app.js",))
         with patch.object(hot, "read_marker", return_value=marker):
             origin = await hot._wait_ready(
-                Mock(returncode=None), self.stop, project, None,
+                Mock(returncode=None),
+                self.stop,
+                project,
+                None,
             )
         self.assertEqual(origin, "http://127.0.0.1:5199")
 
@@ -298,19 +328,28 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                 self.app.routePages = pages
                 rule = HotReloadFilter(self.app, (self.storage,))
                 views = (
-                    "resources/js/Pages/Home.vue", "resources/js/Pages/Home.tsx",
-                    "resources/js/Pages/Home.svelte", "resources/js/app.ts",
-                    "resources/css/app.css", "resources/views/app.html",
-                    "public/build/app.js", "storage/framework/vite.hot",
+                    "resources/js/Pages/Home.vue",
+                    "resources/js/Pages/Home.tsx",
+                    "resources/js/Pages/Home.svelte",
+                    "resources/js/app.ts",
+                    "resources/css/app.css",
+                    "resources/views/app.html",
+                    "public/build/app.js",
+                    "storage/framework/vite.hot",
                 )
                 backend = (
-                    "app/http/controllers/report.py", "routes/pages.py", ".env",
-                    "src/controller.py", "resources/translations/es.json",
-                    "resources/views-extra/flags.txt", "settings/features.toml",
+                    "app/http/controllers/report.py",
+                    "routes/pages.py",
+                    ".env",
+                    "src/controller.py",
+                    "resources/translations/es.json",
+                    "resources/views-extra/flags.txt",
+                    "settings/features.toml",
                 )
                 for event in (Change.added, Change.modified, Change.deleted):
                     selected = [
-                        file for file in (*views, *backend)
+                        file
+                        for file in (*views, *backend)
                         if rule(event, str(self.root / file))
                     ]
                     self.assertEqual(selected, list(backend))
@@ -330,8 +369,11 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         }.get
         rule = HotReloadFilter(self.app, (self.storage,))
         for file in (
-            "templates/index.html", "custom/views/page.jinja", "client/src/main.ts",
-            "client/resources/css/style.css", "client/resources/js/app.ts",
+            "templates/index.html",
+            "custom/views/page.jinja",
+            "client/src/main.ts",
+            "client/resources/css/style.css",
+            "client/resources/js/app.ts",
         ):
             self.assertFalse(rule(Change.modified, str(self.root / file)))
         self.assertTrue(rule(Change.modified, str(self.root / "templates/data.py")))
@@ -352,10 +394,17 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
             patch.object(hot, "prepare_hot", return_value=self.root / "vite.js"),
             patch.object(hot, "_launch", return_value=child),
             patch.object(hot, "_wait_ready", new_callable=AsyncMock),
-            self.assertRaisesRegex(hot.HotServerError, "code 7"),
         ):
-            async with hot.hot_server(
-                self.app, host="localhost", port=8000, vite_port=None, stop=self.stop,
-            ):
+            server = hot.hot_server(
+                self.app,
+                host="localhost",
+                port=8000,
+                vite_port=None,
+                stop=self.stop,
+            )
+            async with AsyncExitStack() as stack:
+                await stack.enter_async_context(server)
                 await asyncio.wait_for(self.stop.wait(), 3)
+                with self.assertRaisesRegex(hot.HotServerError, "code 7"):
+                    await stack.aclose()
         child.stdin.close.assert_called_once_with()

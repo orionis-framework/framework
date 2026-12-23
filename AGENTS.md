@@ -1,20 +1,21 @@
-# Working on Orionis Framework
+# Orionis framework
 
-This repository builds the `orionis` Python distribution. Its public tests run
-against temporary applications. Keep reusable test fixtures under `tests/`.
-The separate skeleton defines what a newly created application contains.
+Use this checkout. Start with the symbol and its tests. Skip generated `docs/`,
+local apps, virtual environments and private `tests/real_database/`.
 
-Before editing, open the [guide index](orionis/guidelines/INDEX.md) **in this
-checkout**. Read the [core guide](orionis/guidelines/CORE.md), then follow the
-index to the affected component's `docs/llms.txt` and the specific topic or API
-reference. For changes that affect applications, public APIs, stock templates
-or generators, also read the [application guide](orionis/guidelines/APPLICATION.md).
-Read the referenced files in this checkout so the guides, code and tests are
-from the same revision. Preserve local changes and keep private fixtures and
-credentials out of diffs, logs and builds.
+- Know the API? Search `orionis/<module>/` and `tests/<module>/` for the
+  definition and callers. Check facade signatures in `orionis/support/facades/*.pyi`.
+- Need a rule or example? Run one focused lookup from the root.
+  `uv run --no-sync python -B -m orionis.guidelines --find unique_id --module queues --lang es`
+  returns manual and code locations. Drop `--module queues` to discover a module,
+  or see [the map](orionis/guidelines/INDEX.md). Read only the relevant lines,
+  e.g. `orionis/queues/docs/es/jobs-and-dispatch.md` near the reported match.
+- Use [Core](orionis/guidelines/CORE.md) for the specific conventions or
+  release checks you need and [Application](orionis/guidelines/APPLICATION.md)
+  for consumer behavior. Skip unrelated chapters and translations.
 
-From the framework root, run the affected public tests with `uv run orionis tests`
-and the documented `--start-dir` selector. Run the repository's Ruff check. Follow the
-component and release checks in the core guide when applicable. If a convention,
-command or public API changes, update its guide or source reference in the same
-change. Report the checks actually run and anything still unverified.
+Preserve local edits, optional imports and runtime annotations. Keep secrets
+out of logs. Use camelCase methods, snake_case functions and NumPy docstrings.
+Update relevant tests and EN/ES manual topics for behavior changes.
+Run `uv run --no-sync orionis tests --start-dir=tests/<module>` and
+`uv run --no-sync ruff check` on changed Python files. Report gaps.

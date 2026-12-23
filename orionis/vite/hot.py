@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from filelock import FileLock, Timeout
 from orionis.inertia.development import client_directory, client_entry, live_origin
 from orionis.support.concurrency import complete_on_cancel
@@ -43,6 +43,25 @@ _MAX_PORT = 65_535
 """Bound the range of valid TCP ports."""
 
 
+def _loopback_origin(host: str, port: int | None) -> str:
+    """Serialize the HTTP origin of a local development listener.
+
+    Parameters
+    ----------
+    host : str
+        Validated loopback host with brackets around IPv6 addresses.
+    port : int or None
+        Explicit listener port or None to omit the default backend port.
+
+    Returns
+    -------
+    str
+        Browser origin without a trailing slash.
+    """
+    authority = host if port is None else f"{host}:{port}"
+    return urlunsplit(("http", authority, "", "", ""))
+
+
 def _backend_origin(host: str, port: int) -> str:
     """Build the exact browser origin for a local HTTP listener.
 
@@ -61,9 +80,9 @@ def _backend_origin(host: str, port: int) -> str:
     if not 1 <= port <= _MAX_PORT:
         message = "--hot requires a fixed Orionis port between 1 and 65535."
         raise HotServerError(message)
-    suffix = "" if port == _HTTP_PORT else f":{port}"
+    explicit_port = None if port == _HTTP_PORT else port
     if host.lower() == "localhost":
-        return f"http://localhost{suffix}"
+        return _loopback_origin("localhost", explicit_port)
     message = "--hot requires a loopback host such as 127.0.0.1."
     try:
         address = ipaddress.ip_address(host)
@@ -72,7 +91,7 @@ def _backend_origin(host: str, port: int) -> str:
     if not address.is_loopback or "%" in host:
         raise HotServerError(message)
     name = f"[{address}]" if ":" in host else str(address)
-    return f"http://{name}{suffix}"
+    return _loopback_origin(name, explicit_port)
 
 
 def _select_port(backend: int, requested: int | None) -> int:
@@ -107,13 +126,19 @@ def _select_port(backend: int, requested: int | None) -> int:
             return port
     message = (
         f"Vite port {requested} is unavailable. Choose a different --vite-port."
-        if requested is not None else "No available Vite port found."
+        if requested is not None
+        else "No available Vite port found."
     )
     raise HotServerError(message)
 
 
 async def _launch(
-    client: Path, script: Path, origin: str, selected: int, *, strict: bool,
+    client: Path,
+    script: Path,
+    origin: str,
+    selected: int,
+    *,
+    strict: bool,
 ) -> asyncio.subprocess.Process:
     """Start the project's Vite API with a private control pipe.
 
@@ -138,9 +163,13 @@ async def _launch(
     env = tool_environment("hot")
     env.update(BACKEND_ORIGIN=origin, VITE_PORT=str(selected))
     return await asyncio.create_subprocess_exec(
-        find_tool("node"), str(Path(__file__).with_suffix(".mjs")), str(script),
+        find_tool("node"),
+        str(Path(__file__).with_suffix(".mjs")),
+        str(script),
         "strict" if strict else "auto",
-        cwd=client, env=env, stdin=asyncio.subprocess.PIPE,
+        cwd=client,
+        env=env,
+        stdin=asyncio.subprocess.PIPE,
         start_new_session=os.name != "nt",
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
     )
@@ -207,7 +236,9 @@ def _project(app: IApplication, paths: VitePaths | None) -> _Project:
 
 
 def _prepare(
-    project: _Project, backend: int, requested: int | None,
+    project: _Project,
+    backend: int,
+    requested: int | None,
 ) -> tuple[Path, int]:
     """Check project ownership and select the Vite executable and port.
 
@@ -226,22 +257,64 @@ def _prepare(
         Verified local Vite executable and candidate port.
     """
     if read_marker(
-        project.root, project.marker,
-        legacy_entry=project.entry, legacy_probe=live_origin,
+        project.root,
+        project.marker,
+        legacy_entry=project.entry,
+        legacy_probe=live_origin,
     ):
         message = "A Vite server already owns this project. Stop it first."
         raise HotServerError(message)
     selected = _select_port(backend, requested)
-    address = f"http://{_VITE_HOST}:{selected}"
+    address = _loopback_origin(_VITE_HOST, selected)
     if project.override and project.override != address:
         message = f"Unset the configured Vite origin or use {address}."
         raise HotServerError(message)
     return prepare_hot(project.client, inertia=project.entry is not None), selected
 
 
+def _published_origin(project: _Project, address: str | None) -> str | None:
+    """Validate the plugin marker and probe the Inertia client when required.
+
+    Parameters
+    ----------
+    project : _Project
+        Project that owns the marker and the expected browser entry.
+    address : str or None
+        Required origin for a fixed Vite port.
+
+    Returns
+    -------
+    str or None
+        Published origin or None while the marker or client is unavailable.
+
+    Raises
+    ------
+    HotServerError
+        If Vite advertises a conflicting origin, asset base or Inertia entry.
+    """
+    published = read_marker(project.root, project.marker)
+    if not published:
+        return None
+    base, entries = published
+    if address and not base.startswith(address + "/"):
+        message = f"Vite must publish the configured origin {address}."
+        raise HotServerError(message)
+    parts = urlsplit(base)
+    if not project.entry:
+        # Jinja may serve assets from a subpath. Display only the listener.
+        return urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+    if entries != (project.entry,) or parts.path != "/":
+        message = "Vite must serve the configured Inertia entry at its root."
+        raise HotServerError(message)
+    # The marker can precede optimization of the Inertia client on a cold start.
+    return live_origin(base)
+
+
 async def _wait_ready(
-    process: asyncio.subprocess.Process, stop: asyncio.Event,
-    project: _Project, address: str | None,
+    process: asyncio.subprocess.Process,
+    stop: asyncio.Event,
+    project: _Project,
+    address: str | None,
 ) -> str | None:
     """Wait for the Orionis plugin to publish a usable development marker.
 
@@ -266,25 +339,8 @@ async def _wait_ready(
         if process.returncode is not None:
             message = f"Vite failed to start (exit code {process.returncode})."
             raise HotServerError(message)
-        published = await asyncio.to_thread(read_marker, project.root, project.marker)
-        if published:
-            base, entries = published
-            if address and not base.startswith(address + "/"):
-                message = f"Vite must publish the configured origin {address}."
-                raise HotServerError(message)
-            if project.entry and (
-                entries != (project.entry,) or urlsplit(base).path != "/"
-            ):
-                message = "Vite must serve the configured Inertia entry at its root."
-                raise HotServerError(message)
-            # The marker may precede dependency optimization on a cold start.
-            # Wait for the same client probe that the Inertia worker will use.
-            if not project.entry:
-                # Jinja may use a non-root asset base. Display the listener only.
-                parts = urlsplit(base)
-                return f"{parts.scheme}://{parts.netloc}"
-            if origin := await asyncio.to_thread(live_origin, base):
-                return origin
+        if origin := await asyncio.to_thread(_published_origin, project, address):
+            return origin
         if asyncio.get_running_loop().time() >= deadline:
             message = (
                 "Vite did not become ready. Check the Orionis Vite plugin "
@@ -320,7 +376,8 @@ async def _close(process: asyncio.subprocess.Process) -> None:
 
 
 async def _watch_exit(
-    process: asyncio.subprocess.Process, stop: asyncio.Event,
+    process: asyncio.subprocess.Process,
+    stop: asyncio.Event,
 ) -> None:
     """Request HTTP shutdown if the managed Vite process exits first.
 
@@ -342,8 +399,12 @@ async def _watch_exit(
 
 @asynccontextmanager
 async def hot_server(
-    app: IApplication, *, host: str, port: int,
-    vite_port: int | None, stop: asyncio.Event,
+    app: IApplication,
+    *,
+    host: str,
+    port: int,
+    vite_port: int | None,
+    stop: asyncio.Event,
 ) -> AsyncIterator[str | None]:
     """Start Vite once and keep it alive across Python worker reloads.
 
@@ -375,16 +436,25 @@ async def hot_server(
             project = await asyncio.to_thread(_project, app, paths)
             with FileLock(project.lock, timeout=0):
                 script, selected = await asyncio.to_thread(
-                    _prepare, project, port, vite_port,
+                    _prepare,
+                    project,
+                    port,
+                    vite_port,
                 )
                 if not stop.is_set():
                     strict = vite_port is not None or bool(project.override)
                     process = await _launch(
-                        project.client, script, origin, selected, strict=strict,
+                        project.client,
+                        script,
+                        origin,
+                        selected,
+                        strict=strict,
                     )
                     managed_origin = await _wait_ready(
-                        process, stop, project,
-                        f"http://{_VITE_HOST}:{selected}" if strict else None,
+                        process,
+                        stop,
+                        project,
+                        _loopback_origin(_VITE_HOST, selected) if strict else None,
                     )
         except Timeout as exc:
             message = "Another Orionis command is preparing the frontend."

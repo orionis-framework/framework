@@ -184,6 +184,16 @@
 
 
 
+            <div class="itemName"><code><a href="#preload" class="internal-link" title="orionis.http.client.contracts.IHttpManager.preload">preload</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#response" class="internal-link" title="orionis.http.client.contracts.IHttpManager.response">response</a></code>
             </div>
 
@@ -478,7 +488,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11737">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11951">
 
                 </input>
 
@@ -524,11 +534,11 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11738">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11952">
 
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId11738">
+                <label class="lbl-toggle" for="expandableItemId11952">
 
 
                 </label>
@@ -589,7 +599,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11739">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11953">
 
                 </input>
 
@@ -630,6 +640,16 @@
 
 
             <div class="itemName"><code><a href="#fake" class="internal-link" title="orionis.http.client.contracts.IHttpManager.fake">fake</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#preload" class="internal-link" title="orionis.http.client.contracts.IHttpManager.preload">preload</a></code>
             </div>
 
 
@@ -927,11 +947,11 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11740">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId11954">
 
                 </input>
 
-                <label class="lbl-toggle" for="expandableItemId11740">
+                <label class="lbl-toggle" for="expandableItemId11954">
 
 
                 </label>
@@ -1118,7 +1138,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id1117">
+          <table class="children sortable" id="id1137">
 
 
   <tr class="method">
@@ -1131,6 +1151,11 @@
     <td>Method</td>
     <td><code><a href="#fake" class="internal-link" title="orionis.http.client.contracts.IHttpManager.fake">fake</a></code></td>
     <td>Intercept sends in this context until its asynchronous exit.</td>
+  </tr><tr class="method">
+
+    <td>Async Method</td>
+    <td><code><a href="#preload" class="internal-link" title="orionis.http.client.contracts.IHttpManager.preload">preload</a></code></td>
+    <td>Prepare optional transport imports before a time-sensitive request.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -1147,7 +1172,7 @@
             <p class="inheritedFrom">
               Inherited from <code><a href="orionis.http.client.PendingRequest.html" class="internal-link" title="orionis.http.client.PendingRequest">PendingRequest</a></code>:
             </p>
-            <table class="children sortable" id="id1118">
+            <table class="children sortable" id="id1138">
 
 
   <tr class="basemethod">
@@ -1291,7 +1316,7 @@
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">client</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">name: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code>PendingRequest</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L34">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L43">
 
       (source)
     </a>
@@ -1318,7 +1343,7 @@
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">fake</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">fixtures: <code>Fixtures</code></span>) -&gt; <code>AbstractAsyncContextManager[<wbr></wbr>FakeContext]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L50">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L59">
 
       (source)
     </a>
@@ -1335,6 +1360,33 @@
 </div><div class="basemethod">
 
 
+  <a name="orionis.http.client.contracts.IHttpManager.preload">
+
+  </a>
+  <a name="preload">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">preload</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L34">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#preload" title="orionis.http.client.contracts.IHttpManager.preload">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.http.client.HttpManager.html" class="internal-link">orionis.http.client.HttpManager</a></code></div>
+    <div><p>Prepare optional transport imports before a time-sensitive request.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Leave managers without lazy imports unchanged.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.http.client.contracts.IHttpManager.response">
 
   </a>
@@ -1345,7 +1397,7 @@
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">response</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">body: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code> = b<span class="rst-variable-quote">'</span><span class="rst-variable-string"></span><span class="rst-variable-quote">'</span>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">status: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> = 200, </span><span class="rst-sig-param">headers: <code>HeaderInput</code> = ()</span>) -&gt; <code>FakeResponse</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L66">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/http/client/contracts/manager.py#L75">
 
       (source)
     </a>
@@ -1397,7 +1449,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 11:09:39.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 19:15:37.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

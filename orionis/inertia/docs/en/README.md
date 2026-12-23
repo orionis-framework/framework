@@ -73,7 +73,7 @@ In production, leave the development origin unset. Run `npm ci` and `npm run bui
 
 The JSON marker identifies the server and its entry. Orionis ignores heartbeat
 updates during reload and continues to support earlier loopback text markers.
-Use the [default plugin for Jinja](../../vite/docs/en/README.md) for ordinary
+Use the [default plugin for Jinja](../../../vite/docs/en/README.md) for ordinary
 templates. Configure a single plugin mode per Vite project.
 
 ## Customize the document and layout

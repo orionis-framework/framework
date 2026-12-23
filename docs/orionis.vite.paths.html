@@ -1,0 +1,1966 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+          "DTD/xhtml1-strict.dtd">
+<html>
+
+
+  <head>
+
+  <title>API Reference | Orionis Framework</title>
+  <meta name="generator" content="pydoctor 25.10.1">
+
+  </meta>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="orionis-icon.svg" />
+  <script src="orionis-theme.js" type="text/javascript"></script>
+  <link rel="stylesheet" type="text/css" href="apidocs.css" />
+  <link rel="stylesheet" type="text/css" href="extra.css" />
+  <script src="orionis-ui.js" type="text/javascript" defer="defer"></script>
+
+</head>
+
+  <body>
+
+    <header class="orionis-header">
+  <div class="orionis-header-inner">
+    <a class="orionis-brand" href="index.html" aria-label="Orionis API reference home">
+      <img class="orionis-brand-icon" src="orionis-icon.svg" width="38" height="38" alt="" />
+      <span class="orionis-brand-copy">
+        <span class="orionis-wordmark">ORIONIS</span>
+        <span class="orionis-brand-caption">API REFERENCE</span>
+      </span>
+    </a>
+    <div class="orionis-header-actions">
+      <nav class="orionis-header-links" aria-label="Orionis resources">
+        <a href="https://docs.orionis-framework.com">Guide <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/orionis-framework/framework">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button class="orionis-icon-button" id="orionis-theme-toggle" type="button" aria-label="Toggle color theme" hidden="hidden">
+        <svg class="orionis-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="orionis-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.5 13.1A8.7 8.7 0 0 1 10.9 3.5 8.7 8.7 0 1 0 20.5 13.1Z"></path>
+        </svg>
+      </button>
+      <button class="orionis-icon-button" id="orionis-menu-toggle" type="button" aria-label="Open API navigation" aria-expanded="false" hidden="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+    <nav class="navbar navbar-default mainnavbar">
+
+
+  <div class="container-fluid">
+
+
+    <div class="navbar-header">
+
+      <div class="navlinks">
+        <span class="navbar-brand">
+          <a href="https://orionis-framework.com/" class="projecthome">Orionis</a> <a href="index.html">API Documentation</a>
+        </span>
+
+        <a href="moduleIndex.html">
+          Modules
+        </a>
+
+        <a href="classIndex.html">
+          Classes
+        </a>
+
+        <a href="nameIndex.html">
+          Names
+        </a>
+
+        <div id="search-box-container">
+          <div class="input-group">
+            <input id="search-box" type="search" name="search-query" placeholder="Search..." aria-label="Search" minlength="2" class="form-control" autocomplete="off" />
+
+            <span class="input-group-btn">
+              <a style="display: none;" class="btn btn-default" id="search-clear-button" title="Clear" onclick="clearSearch()"><img src="fonts/x-circle.svg" alt="Clear" /></a>
+              <a class="btn btn-default" id="apidocs-help-button" title="Help" href="apidocs-help.html"><img src="fonts/info.svg" alt="Help" /></a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="search-results-container" style="display: none;">
+
+        <div id="search-buttons">
+          <span class="label label-default" id="search-docstrings-button">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-search-in-docstrings-checkbox" value="false" onclick="toggleSearchInDocstrings()">
+              search in docstrings
+            </input>
+          </label>
+          </span>
+
+        </div>
+
+        <noscript>
+            <h1>Cannot search: JavaScript is not supported/enabled in your browser.</h1>
+        </noscript>
+
+        <div id="search-status"> </div>
+
+        <div class="warning" id="search-warn-box" style="display: none;">
+          <p class="rst-last"><span id="search-warn"></span></p>
+        </div>
+
+        <table id="search-results">
+          <!-- Filled dynamically by JS -->
+        </table>
+
+        <div style="margin-top: 10px;">
+          <p>For more information on the search, visit the <a href="apidocs-help.html#rst-search">help page</a>.</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+</nav>
+
+    <div class="container-fluid">
+
+      <!-- Side navigation -->
+      <div class="sidebarcontainer" style="display: none;">
+
+        <div class="sidebar"><nav class="sidebar">
+
+
+  <div>
+
+      <div class="thingTitle">
+        <span>Module</span>
+        <code class="thisobject"><a href="orionis.vite.paths.html" class="internal-link" title="This module">paths</a></code>
+      </div>
+
+      <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41559">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41559">
+
+
+                </label>
+
+                <code><a href="orionis.vite.paths.ApplicationVitePaths.html" class="internal-link" title="orionis.vite.paths.ApplicationVitePaths"><wbr></wbr>Application<wbr></wbr>Vite<wbr></wbr>Paths</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.paths.ApplicationVitePaths.html#__init__" class="internal-link" title="orionis.vite.paths.ApplicationVitePaths.__init__">__init__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Inherited Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#asDict" class="internal-link" title="orionis.vite.VitePaths.asDict">as<wbr></wbr>Dict</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Inherited Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#dev_origin" class="internal-link" title="orionis.vite.VitePaths.dev_origin">dev<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#build_directory" class="internal-link" title="orionis.vite.VitePaths.build_directory">build<wbr></wbr>_directory</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#development" class="internal-link" title="orionis.vite.VitePaths.development">development</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#hot_file" class="internal-link" title="orionis.vite.VitePaths.hot_file">hot<wbr></wbr>_file</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#manifest_filename" class="internal-link" title="orionis.vite.VitePaths.manifest_filename">manifest<wbr></wbr>_filename</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#public_path" class="internal-link" title="orionis.vite.VitePaths.public_path">public<wbr></wbr>_path</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#public_url" class="internal-link" title="orionis.vite.VitePaths.public_url">public<wbr></wbr>_url</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#root" class="internal-link" title="orionis.vite.VitePaths.root">root</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+  </div><div>
+
+      <div class="thingTitle">
+        <span>Package</span>
+        <code><a href="orionis.vite.html" class="internal-link" title="The parent of this module">vite</a></code>
+      </div>
+
+      <div>
+
+
+        <div class="childrenKindTitle">Modules</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41560">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41560">
+
+
+                </label>
+
+                <code><a href="orionis.vite.assets.html" class="internal-link" title="orionis.vite.assets">assets</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.assets.html#_load" class="internal-link" title="orionis.vite.assets._load">_load</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41561">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41561">
+
+
+                </label>
+
+                <code><a href="orionis.vite.development.html" class="internal-link" title="orionis.vite.development">development</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.html#local_origin" class="internal-link" title="orionis.vite.development.local_origin">local<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.html#read_marker" class="internal-link" title="orionis.vite.development.read_marker">read<wbr></wbr>_marker</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.html#_HOT_TTL" class="internal-link" title="orionis.vite.development._HOT_TTL">_HOT<wbr></wbr>_TTL</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.html#_LOOPBACK" class="internal-link" title="orionis.vite.development._LOOPBACK">_LOOPBACK</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.development.html#_MAX_MARKER_BYTES" class="internal-link" title="orionis.vite.development._MAX_MARKER_BYTES">_MAX<wbr></wbr>_MARKER<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41562">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41562">
+
+
+                </label>
+
+                <code><a href="orionis.vite.files.html" class="internal-link" title="orionis.vite.files">files</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.files.html#control_file" class="internal-link" title="orionis.vite.files.control_file">control<wbr></wbr>_file</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.files.html#inside_project" class="internal-link" title="orionis.vite.files.inside_project">inside<wbr></wbr>_project</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41563">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41563">
+
+
+                </label>
+
+                <code><a href="orionis.vite.frontend.html" class="internal-link" title="orionis.vite.frontend">frontend</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#_has_text" class="internal-link" title="orionis.vite.frontend._has_text">_has<wbr></wbr>_text</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#_lock_digest" class="internal-link" title="orionis.vite.frontend._lock_digest">_lock<wbr></wbr>_digest</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#ensure_vite" class="internal-link" title="orionis.vite.frontend.ensure_vite">ensure<wbr></wbr>_vite</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#prepare_hot" class="internal-link" title="orionis.vite.frontend.prepare_hot">prepare<wbr></wbr>_hot</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#project_lock" class="internal-link" title="orionis.vite.frontend.project_lock">project<wbr></wbr>_lock</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#read_stamp" class="internal-link" title="orionis.vite.frontend.read_stamp">read<wbr></wbr>_stamp</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#_INERTIA_TOOLS" class="internal-link" title="orionis.vite.frontend._INERTIA_TOOLS">_INERTIA<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#_STAMP_LENGTH" class="internal-link" title="orionis.vite.frontend._STAMP_LENGTH">_STAMP<wbr></wbr>_LENGTH</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.frontend.html#_VITE_TOOLS" class="internal-link" title="orionis.vite.frontend._VITE_TOOLS">_VITE<wbr></wbr>_TOOLS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41564">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41564">
+
+
+                </label>
+
+                <code><a href="orionis.vite.hot.html" class="internal-link" title="orionis.vite.hot">hot</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot._Project.html" class="internal-link" title="orionis.vite.hot._Project">_<wbr></wbr>Project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.HotServerError.html" class="internal-link" title="orionis.vite.hot.HotServerError"><wbr></wbr>Hot<wbr></wbr>Server<wbr></wbr>Error</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_backend_origin" class="internal-link" title="orionis.vite.hot._backend_origin">_backend<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_close" class="internal-link" title="orionis.vite.hot._close">_close</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_launch" class="internal-link" title="orionis.vite.hot._launch">_launch</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_loopback_origin" class="internal-link" title="orionis.vite.hot._loopback_origin">_loopback<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_prepare" class="internal-link" title="orionis.vite.hot._prepare">_prepare</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_project" class="internal-link" title="orionis.vite.hot._project">_project</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_published_origin" class="internal-link" title="orionis.vite.hot._published_origin">_published<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_select_port" class="internal-link" title="orionis.vite.hot._select_port">_select<wbr></wbr>_port</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_wait_ready" class="internal-link" title="orionis.vite.hot._wait_ready">_wait<wbr></wbr>_ready</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_watch_exit" class="internal-link" title="orionis.vite.hot._watch_exit">_watch<wbr></wbr>_exit</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#hot_server" class="internal-link" title="orionis.vite.hot.hot_server">hot<wbr></wbr>_server</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_DEFAULT_PORT" class="internal-link" title="orionis.vite.hot._DEFAULT_PORT">_DEFAULT<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_HTTP_PORT" class="internal-link" title="orionis.vite.hot._HTTP_PORT">_HTTP<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_MAX_PORT" class="internal-link" title="orionis.vite.hot._MAX_PORT">_MAX<wbr></wbr>_PORT</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.hot.html#_VITE_HOST" class="internal-link" title="orionis.vite.hot._VITE_HOST">_VITE<wbr></wbr>_HOST</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41565">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41565">
+
+
+                </label>
+
+                <code><a href="orionis.vite.manifest.html" class="internal-link" title="orionis.vite.manifest">manifest</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.Snapshot.html" class="internal-link" title="orionis.vite.manifest.Snapshot"><wbr></wbr>Snapshot</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_chunk_outputs" class="internal-link" title="orionis.vite.manifest._chunk_outputs">_chunk<wbr></wbr>_outputs</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_is_stylesheet" class="internal-link" title="orionis.vite.manifest._is_stylesheet">_is<wbr></wbr>_stylesheet</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_list" class="internal-link" title="orionis.vite.manifest._list">_list</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_static_chunks" class="internal-link" title="orionis.vite.manifest._static_chunks">_static<wbr></wbr>_chunks</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_validate_output" class="internal-link" title="orionis.vite.manifest._validate_output">_validate<wbr></wbr>_output</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#read_manifest" class="internal-link" title="orionis.vite.manifest.read_manifest">read<wbr></wbr>_manifest</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#refresh_script" class="internal-link" title="orionis.vite.manifest.refresh_script">refresh<wbr></wbr>_script</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#relative_path" class="internal-link" title="orionis.vite.manifest.relative_path">relative<wbr></wbr>_path</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#unique_fields" class="internal-link" title="orionis.vite.manifest.unique_fields">unique<wbr></wbr>_fields</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#validate_outputs" class="internal-link" title="orionis.vite.manifest.validate_outputs">validate<wbr></wbr>_outputs</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_MAX_MANIFEST_BYTES" class="internal-link" title="orionis.vite.manifest._MAX_MANIFEST_BYTES">_MAX<wbr></wbr>_MANIFEST<wbr></wbr>_BYTES</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.manifest.html#_STYLE_EXTENSIONS" class="internal-link" title="orionis.vite.manifest._STYLE_EXTENSIONS">_STYLE<wbr></wbr>_EXTENSIONS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class=" thisobject">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41566">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.vite.paths.html" class="internal-link" title="orionis.vite.paths">paths</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.paths.ApplicationVitePaths.html" class="internal-link" title="orionis.vite.paths.ApplicationVitePaths"><wbr></wbr>Application<wbr></wbr>Vite<wbr></wbr>Paths</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41567">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41567">
+
+
+                </label>
+
+                <code><a href="orionis.vite.provider.html" class="internal-link" title="orionis.vite.provider">provider</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.provider.ViteServiceProvider.html" class="internal-link" title="orionis.vite.provider.ViteServiceProvider"><wbr></wbr>Vite<wbr></wbr>Service<wbr></wbr>Provider</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41568">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41568">
+
+
+                </label>
+
+                <code><a href="orionis.vite.reload.html" class="internal-link" title="orionis.vite.reload">reload</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.reload.HotReloadFilter.html" class="internal-link" title="orionis.vite.reload.HotReloadFilter"><wbr></wbr>Hot<wbr></wbr>Reload<wbr></wbr>Filter</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41569">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41569">
+
+
+                </label>
+
+                <code><a href="orionis.vite.template.html" class="internal-link" title="orionis.vite.template">template</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.template.TemplateVite.html" class="internal-link" title="orionis.vite.template.TemplateVite"><wbr></wbr>Template<wbr></wbr>Vite</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.template.html#_SERVICE" class="internal-link" title="orionis.vite.template._SERVICE">_SERVICE</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41570">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41570">
+
+
+                </label>
+
+                <code><a href="orionis.vite.toolchain.html" class="internal-link" title="orionis.vite.toolchain">toolchain</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.toolchain.html#find_tool" class="internal-link" title="orionis.vite.toolchain.find_tool">find<wbr></wbr>_tool</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.toolchain.html#run_tool" class="internal-link" title="orionis.vite.toolchain.run_tool">run<wbr></wbr>_tool</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.toolchain.html#tool_environment" class="internal-link" title="orionis.vite.toolchain.tool_environment">tool<wbr></wbr>_environment</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.toolchain.html#_HOST" class="internal-link" title="orionis.vite.toolchain._HOST">_HOST</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.toolchain.html#_REGISTRY" class="internal-link" title="orionis.vite.toolchain._REGISTRY">_REGISTRY</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Classes</div>
+        <ul>
+
+    <li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41571">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41571">
+
+
+                </label>
+
+                <code><a href="orionis.vite.Vite.html" class="internal-link" title="orionis.vite.Vite"><wbr></wbr>Vite</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#__init__" class="internal-link" title="orionis.vite.Vite.__init__">__init__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#_current" class="internal-link" title="orionis.vite.Vite._current">_current</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#asset" class="internal-link" title="orionis.vite.Vite.asset">asset</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#reactRefresh" class="internal-link" title="orionis.vite.Vite.reactRefresh">react<wbr></wbr>Refresh</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#tags" class="internal-link" title="orionis.vite.Vite.tags">tags</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#version" class="internal-link" title="orionis.vite.Vite.version">version</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#_lock" class="internal-link" title="orionis.vite.Vite._lock">_lock</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#_paths" class="internal-link" title="orionis.vite.Vite._paths">_paths</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.Vite.html#_snapshot" class="internal-link" title="orionis.vite.Vite._snapshot">_snapshot</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41572">
+
+                </input>
+
+                <label class="lbl-toggle" for="expandableItemId41572">
+
+
+                </label>
+
+                <code><a href="orionis.vite.VitePaths.html" class="internal-link" title="orionis.vite.VitePaths"><wbr></wbr>Vite<wbr></wbr>Paths</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+        <div class="childrenKindTitle">Methods</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#asDict" class="internal-link" title="orionis.vite.VitePaths.asDict">as<wbr></wbr>Dict</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Attributes</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#dev_origin" class="internal-link" title="orionis.vite.VitePaths.dev_origin">dev<wbr></wbr>_origin</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#build_directory" class="internal-link" title="orionis.vite.VitePaths.build_directory">build<wbr></wbr>_directory</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#development" class="internal-link" title="orionis.vite.VitePaths.development">development</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#hot_file" class="internal-link" title="orionis.vite.VitePaths.hot_file">hot<wbr></wbr>_file</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#manifest_filename" class="internal-link" title="orionis.vite.VitePaths.manifest_filename">manifest<wbr></wbr>_filename</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#public_path" class="internal-link" title="orionis.vite.VitePaths.public_path">public<wbr></wbr>_path</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#public_url" class="internal-link" title="orionis.vite.VitePaths.public_url">public<wbr></wbr>_url</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.VitePaths.html#root" class="internal-link" title="orionis.vite.VitePaths.root">root</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li><li class="">
+
+
+
+            <div class="itemName expandableItem">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId41573">
+
+                </input>
+
+                <label class="lbl-toggle notExpandable" for="">
+
+
+                </label>
+
+                <code><a href="orionis.vite.ViteError.html" class="internal-link" title="orionis.vite.ViteError"><wbr></wbr>Vite<wbr></wbr>Error</a></code>
+
+                <div class="expandableContent">
+                    <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      </div>
+                </div>
+            </div>
+
+
+
+
+
+    </li>
+</ul>
+
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.html#__dir__" class="internal-link" title="orionis.vite.__dir__">__dir__</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.html#__getattr__" class="internal-link" title="orionis.vite.__getattr__">__getattr__</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="orionis.vite.html#_EXPORTS" class="internal-link" title="orionis.vite._EXPORTS">_EXPORTS</a></code>
+            </div>
+
+
+    </li>
+</ul>
+
+
+
+
+      </div>
+  </div>
+
+</nav>
+        </div>
+        <div id="collapse-sidebar">
+          <a class="btn btn-link" onclick="toggleSideBarCollapse()" title="Toggle Sidebar Collapse">
+          </a>
+        </div>
+        <script src="sidebartoggle.js" type="text/javascript"></script>
+
+      </div>
+
+      <main class="">
+
+
+        <div class="orionis-subheader">
+  <nav class="orionis-breadcrumb" aria-label="Documentation breadcrumb">
+    <a href="index.html">REFERENCE</a>
+    <span aria-hidden="true">/</span>
+    <span>ORIONIS FRAMEWORK</span>
+  </nav>
+  <section class="orionis-hero" aria-labelledby="orionis-hero-title">
+    <div class="orionis-hero-content">
+      <p class="orionis-eyebrow"><span class="orionis-status-dot" aria-hidden="true"></span> THE ORIONIS API</p>
+      <h2 id="orionis-hero-title">Build with <span class="orionis-accent">clarity.</span></h2>
+      <p class="orionis-hero-description">Explore the building blocks of an async-first Python framework. Every module, class, and method — connected, searchable, and ready to build with.</p>
+      <div class="orionis-hero-actions">
+        <a class="orionis-button" href="moduleIndex.html">Explore modules <span aria-hidden="true">→</span></a>
+        <a class="orionis-button orionis-button-secondary" href="classIndex.html">View classes</a>
+      </div>
+    </div>
+    <div class="orionis-hero-constellation" aria-hidden="true">
+      <span class="orionis-star orionis-star-one"></span>
+      <span class="orionis-star orionis-star-two"></span>
+      <span class="orionis-star orionis-star-three"></span>
+      <span class="orionis-star orionis-star-four"></span>
+    </div>
+  </section>
+</div>
+
+        <div class="page-header">
+          <h1 class="module"><code><code><a href="index.html" class="internal-link">orionis</a></code><wbr></wbr>.<code><a href="orionis.vite.html" class="internal-link" title="orionis.vite">vite</a></code><wbr></wbr>.<code><a href="orionis.vite.paths.html" class="internal-link" title="orionis.vite.paths">paths</a></code></code></h1>
+          <div id="show-private">
+            <button class="btn btn-link" onclick="togglePrivate()">Toggle Private API</button>
+          </div>
+        </div>
+
+        <div class="categoryHeader">
+          module documentation
+        </div>
+
+        <div class="extrasDocstring">
+          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/vite/paths.py" class="sourceLink">(source)</a>
+        </div>
+
+        <div class="moduleDocstring">
+          <div><p>Resolve the filesystem paths and URLs shared with the Vite plugin.</p></div>
+        </div>
+
+        <div id="split-tables">
+          <table class="children sortable" id="id2561">
+
+
+  <tr class="class">
+
+    <td>Class</td>
+    <td><code><a href="orionis.vite.paths.ApplicationVitePaths.html" class="internal-link" title="orionis.vite.paths.ApplicationVitePaths"><wbr></wbr>Application<wbr></wbr>Vite<wbr></wbr>Paths</a></code></td>
+    <td>Bind the immutable path settings to the running application.</td>
+  </tr>
+</table>
+
+
+
+        </div>
+
+        <div id="child-list">
+
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="orionis-footer">
+
+  <div class="orionis-footer-inner">
+    <div class="orionis-footer-copy">
+      <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-22 19:15:37.</span></p>
+    </div>
+    <nav class="orionis-footer-links" aria-label="Additional resources">
+      <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/orionis-framework/framework">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <!-- Keep Pydoctor's search engine and its required load order intact. -->
+  <script src="ajax.js" type="text/javascript"></script>
+  <script src="searchlib.js" type="text/javascript"></script>
+  <script src="search.js" type="text/javascript"></script>
+</footer>
+
+    <script src="pydoctor.js" type="text/javascript"></script>
+
+  </body>
+</html>

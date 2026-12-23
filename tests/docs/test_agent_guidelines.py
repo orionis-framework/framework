@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 from markdown import markdown
 from orionis.guidelines import __main__ as reader
+from orionis.guidelines.search import find
 
 _ROOT = Path(__file__).resolve().parents[2]
 _SOURCE_PACKAGE = _ROOT / "orionis"
@@ -107,6 +108,159 @@ def read_guide(*arguments: str) -> subprocess.CompletedProcess[bytes]:
 class TestAgentGuidelines(unittest.TestCase):
     """Keep the checkout entry points and the installed reading contract in sync."""
 
+    def testSourceMapCoversEveryComponentInBothLanguages(self) -> None:
+        """Verify the starting files and manual names listed in the task map.
+
+        Returns
+        -------
+        None
+            Report outdated paths or missing components.
+        """
+        text = files(_PACKAGE).joinpath(_INDEX).read_text(encoding="utf-8")
+        rows = re.findall(
+            r"\| \[(\w+)\]\(\.\./\1/docs/llms\.txt\) "
+            r"\| `([\w./]+)` \| `([\w-]+)` \|",
+            text,
+        )
+        self.assertEqual(
+            {module for module, _, _ in rows},
+            {path.parents[1].name for path in _SOURCE_PACKAGE.glob("*/docs/llms.txt")},
+        )
+        for module, source, topic in rows:
+            with self.subTest(module=module, topic=topic):
+                root = _SOURCE_PACKAGE / module
+                self.assertTrue((root / source).exists(), source)
+                for language in ("en", "es"):
+                    self.assertTrue(
+                        (root / "docs" / language / f"{topic}.md").is_file(),
+                    )
+
+    def testSearchLocatesManualAndCodeWithoutBooting(self) -> None:
+        """Resolve a dispatch option to exact line numbers in the selected module.
+
+        Returns
+        -------
+        None
+            Fail on inaccurate locations or excessive output.
+        """
+        result = read_guide("--find", "unique_id", "--module", "queues", "--lang", "es")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        header, _, hits = result.stdout.decode().partition("\n\n")
+        self.assertEqual(header, f"Orionis {version('orionis')} | {files('orionis')}")
+        self.assertIn("queues/docs/es/jobs-and-dispatch.md:", hits)
+        self.assertIn("queues/manager.py:", hits)
+        self.assertNotIn("/en/", hits)
+        self.assertLessEqual(len(hits.splitlines()), 6)
+        for path, line in re.findall(r"(queues/[\w./-]+):(\d+)", hits):
+            original = (_SOURCE_PACKAGE / path).read_text(encoding="utf-8")
+            self.assertIn("unique_id", original.splitlines()[int(line) - 1])
+
+    def testSearchDiscoversComponentsAndTreatsFlagsLiterally(self) -> None:
+        """Find a flag across English manuals without scanning component sources.
+
+        Returns
+        -------
+        None
+            Verify the selected language, result limit and no-match response.
+        """
+        result = read_guide("--find=--hot")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"vite/docs/en/README.md:", result.stdout)
+        self.assertNotIn(b"Source |", result.stdout)
+        self.assertNotIn(b"/es/", result.stdout)
+        common = read_guide("--find", "the")
+        self.assertEqual(common.returncode, 0, common.stderr)
+        self.assertEqual(len(common.stdout.partition(b"\n\n")[2].splitlines()), 5)
+        missing = read_guide("--find", "[not-a-regex.*")
+        self.assertEqual(missing.returncode, 0, missing.stderr)
+        self.assertIn(b"No matches", missing.stdout)
+
+    def testReaderLimitsTheSelectedLines(self) -> None:
+        """Preserve inclusive one-based line numbers, blank lines and UTF-8 text.
+
+        Returns
+        -------
+        None
+            Verify the exact passage and the original resource header.
+        """
+        name = "http/docs/es/routing.md"
+        result = read_guide(name, "--lines", "1:3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        resource = files("orionis").joinpath(*name.split("/"))
+        lines = resource.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            result.stdout.decode(),
+            f"Orionis {version('orionis')} | {resource}\n\n"
+            f"1 {lines[0]}\n2 {lines[1]}\n3 {lines[2]}\n",
+        )
+
+    def testReaderRejectsAmbiguousOrUnboundedQueries(self) -> None:
+        """Reject invalid combinations, unsafe selectors and excessive ranges.
+
+        Returns
+        -------
+        None
+            Require a concise usage error before any resource content is printed.
+        """
+        for options in (
+            ("--find", "  "),
+            ("--find", "a" * 97),
+            ("--find", "x", "--module", "../http"),
+            ("--find", "x", "--lang", "../es"),
+            ("--find", "x", "--lines", "1:2"),
+            ("--find", "x", _INDEX),
+            ("--module", "http"),
+            ("--lines", "0:1"),
+            ("--lines", "1:1٢"),
+            ("--lines", "2:1"),
+            ("--lines", "1:81"),
+            ("--lines", "999999:999999"),
+            ("--lines", "-1:1"),
+        ):
+            with self.subTest(options=options):
+                result = read_guide(*options)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, b"")
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def testSearchSkipsRedirectsAndBoundsLongSnippets(self) -> None:
+        """Keep linked files outside search results and limit long table rows.
+
+        Returns
+        -------
+        None
+            Check the same containment rule for direct and selective reads.
+        """
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            docs = root / "demo" / "docs" / "en"
+            docs.mkdir(parents=True)
+            (docs / "topic.md").write_text(
+                "# Long row\n" + "a" * 5000 + "lookup" + "b" * 5000,
+                encoding="utf-8",
+            )
+            excerpt = find(root, "lookup", "demo", "en")
+            self.assertIn("lookup", excerpt)
+            self.assertLess(len(excerpt), 300)
+            outside = root / "private.txt"
+            outside.write_text("lookup private", encoding="utf-8")
+            try:
+                (docs / "link.md").symlink_to(outside)
+            except OSError:
+                self.skipTest("Creating symbolic links is unavailable on this system.")
+            self.assertEqual(find(root, "lookup", "demo", "en"), excerpt)
+            with (
+                patch.object(reader, "files", return_value=root),
+                patch.object(
+                    sys,
+                    "argv",
+                    ["orionis.guidelines", "demo/docs/en/link.md"],
+                ),
+                redirect_stderr(StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                reader.main()
+
     def testGuidesAreReadableLinkedResources(self) -> None:
         """Check UTF-8 guides, relative links and explicit core source references.
 
@@ -135,7 +289,8 @@ class TestAgentGuidelines(unittest.TestCase):
                     target.path
                     for url in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', rendered)
                     if (target := urlsplit(url)).path
-                    and not target.scheme and not target.netloc
+                    and not target.scheme
+                    and not target.netloc
                 }
                 self.assertLessEqual(targets, guides.keys() | component_links)
                 if name == _INDEX:

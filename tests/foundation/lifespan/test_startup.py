@@ -199,7 +199,8 @@ class TestStartupDisplay(TestCase):
         output = self.output.getvalue()
         lines = output.splitlines()
         service = next(
-            i for i, line in enumerate(lines)
+            i
+            for i, line in enumerate(lines)
             if "Service running at: http://127.0.0.2:8002" in line
         )
         self.assertIn("Vite HMR: http://127.0.0.1:5175/", lines[service + 1])
@@ -221,11 +222,15 @@ class TestStartupDisplay(TestCase):
             "http://127.0.0.1:5174/?token=private",
             "http://127.0.0.1:5174\nprivate",
         ):
-            with self.subTest(origin=value), patch.dict(os.environ, VITE_PORT="5174"):
-                if value is None:
-                    os.environ.pop("ORIONIS_SERVE_VITE_ORIGIN", None)
-                else:
-                    os.environ["ORIONIS_SERVE_VITE_ORIGIN"] = value
+            environment = dict(os.environ, VITE_PORT="5174")
+            if value is None:
+                environment.pop("ORIONIS_SERVE_VITE_ORIGIN", None)
+            else:
+                environment["ORIONIS_SERVE_VITE_ORIGIN"] = value
+            with (
+                self.subTest(origin=value),
+                patch.dict(os.environ, environment, clear=True),
+            ):
                 self.output.seek(0)
                 self.output.truncate()
                 startup.after_startup_orionis_generator("127.0.0.1", 8000)

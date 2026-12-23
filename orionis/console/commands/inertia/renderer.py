@@ -34,7 +34,7 @@ def _running(lock: FileLock) -> bool:
         Whether another supervisor holds the lock.
     """
     try:
-        with lock:
+        with lock.acquire(timeout=0):
             return False
     except Timeout:
         return True
@@ -56,12 +56,11 @@ def _stop(lock: FileLock, request: Path) -> None:
     None
         Wait for shutdown without sending a signal to any stored PID.
     """
-    request.touch(mode=0o600, exist_ok=False)
-    try:
-        with lock.acquire(timeout=10):
-            pass
-    finally:
-        request.unlink(missing_ok=True)
+    with ExitStack() as cleanup:
+        request.touch(mode=0o600, exist_ok=False)
+        cleanup.callback(request.unlink, missing_ok=True)
+        # The supervisor releases this lock only after reaping its child.
+        cleanup.enter_context(lock.acquire(timeout=10))
 
 
 async def _reap(process: asyncio.subprocess.Process, force: asyncio.Event) -> None:
@@ -88,7 +87,9 @@ async def _reap(process: asyncio.subprocess.Process, force: asyncio.Event) -> No
         finished = tasks.create_task(process.wait())
         forced = tasks.create_task(force.wait())
         await asyncio.wait(
-            (finished, forced), return_when=asyncio.FIRST_COMPLETED, timeout=5,
+            (finished, forced),
+            return_when=asyncio.FIRST_COMPLETED,
+            timeout=5,
         )
         forced.cancel()
         if not finished.done():
@@ -133,15 +134,20 @@ async def _render(
     # The Vite plugin embeds the loopback port at build time. Runtime variables
     # such as NODE_OPTIONS and SSR_PORT must never change the renderer launch.
     process = await asyncio.create_subprocess_exec(
-        node, "--optimize-for-size", str(bundle),
-        cwd=directory, env=tool_environment("ssr"), stdin=asyncio.subprocess.DEVNULL,
+        node,
+        "--optimize-for-size",
+        str(bundle),
+        cwd=directory,
+        env=tool_environment("ssr"),
+        stdin=asyncio.subprocess.DEVNULL,
         start_new_session=os.name != "nt",
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
     )
     try:
         while process.returncode is None:
             if stop.is_set() or await asyncio.to_thread(
-                request.is_file, follow_symlinks=False,
+                request.is_file,
+                follow_symlinks=False,
             ):
                 return 0
             await asyncio.sleep(0.25)

@@ -22,13 +22,16 @@ from orionis.metadata.framework import PYTHON_REQUIRES, VERSION
 if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
 
-_POWERSHELL_QUOTES = str.maketrans({
-    mark: mark * 2 for mark in "'\u2018\u2019\u201a\u201b"
-})
+_POWERSHELL_QUOTES = str.maketrans(
+    {mark: mark * 2 for mark in "'\u2018\u2019\u201a\u201b"},
+)
 """Double PowerShell's single-quote delimiters inside literal arguments."""
 
 _MAX_PORT = 65_535
 """Limit configured ports to the TCP port range."""
+
+_APP_PORT_KEY = "app.port"
+"""Identify the application setting that permits an ephemeral HTTP port."""
 
 
 class ServeOptionError(ValueError):
@@ -68,7 +71,7 @@ def _environment_host() -> str | None:
     if host is None:
         return None
     if isinstance(host, str):
-        if re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", host):
+        if re.fullmatch(r"\w[\w.-]*", host, flags=re.ASCII):
             return host
         try:
             return str(ipaddress.IPv6Address(host))
@@ -95,10 +98,10 @@ def _port(value: object, key: str) -> int | None:
     """
     if value is None:
         return None
-    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,5}", value):
+    if isinstance(value, str) and re.fullmatch(r"\d{1,5}", value, flags=re.ASCII):
         value = int(value)
     # Preserve ephemeral backend binds requested through existing interfaces.
-    if key in ("--port", "app.port") and type(value) is int and value == 0:
+    if key in ("--port", _APP_PORT_KEY) and type(value) is int and value == 0:
         return 0
     if type(value) is not int or not 1 <= value <= _MAX_PORT:
         message = f"{key} must be an integer between 1 and 65535."
@@ -212,11 +215,12 @@ class ServeOptions:
         if port is None:
             port = _port(_environment("APP_PORT"), "APP_PORT")
         if port is None:
-            port = _port(app.config("app.port"), "app.port")
+            port = _port(app.config(_APP_PORT_KEY), _APP_PORT_KEY)
         vite_port = None
         if arguments.get("hot"):
             vite_port = _port(arguments.get("vite_port"), "--vite-port") or _port(
-                _environment("VITE_PORT"), "VITE_PORT",
+                _environment("VITE_PORT"),
+                "VITE_PORT",
             )
         filesystems = app.config("filesystems")
         disks = filesystems.get("disks", {}) if isinstance(filesystems, Mapping) else {}
@@ -268,7 +272,9 @@ def _reload_arguments(app: IApplication, targets: tuple[Path, ...]) -> list[str]
 
 
 def child_environment(
-    app: IApplication, options: ServeOptions, targets: tuple[Path, ...],
+    app: IApplication,
+    options: ServeOptions,
+    targets: tuple[Path, ...],
 ) -> dict[str, str]:
     """
     Publish effective launcher settings to the supervisor and its workers.

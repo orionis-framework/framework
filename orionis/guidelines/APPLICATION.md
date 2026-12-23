@@ -2,12 +2,11 @@
 
 ## Establish context before editing
 
-1. Read the project's instructions, dependency manifest and lockfile, then
-   confirm the selected interpreter and Orionis release. Use the reader in
-   [the index](INDEX.md) to open the relevant `llms.txt` and the task-specific
-   topic or API reference. Use the examples and public imports from that same
-   release. Use this application's bootstrap and tests to verify that the
-   relevant features are enabled.
+1. Follow the project's instructions. Start with the affected registration
+   and test. Use a focused `--find` query from [the source map](INDEX.md)
+   if needed. Its header identifies the installed release and package root.
+   Check only the Orionis entry of the manifest or lockfile when comparing
+   versions. Use the matching source for signatures and examples.
 2. Trace the feature from its registered entry point through the affected
    configuration, services and tests. Check whether it runs in an HTTP request,
    a command, a scheduler, a worker or another runtime. Read only the component

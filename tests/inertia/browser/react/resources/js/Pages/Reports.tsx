@@ -1,6 +1,6 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react'
 
-export default function Reports({ hint }: { hint?: string }) {
+export default function Reports({ hint }: Readonly<{ hint?: string }>) {
   const { notice } = usePage().flash ?? {}
   return (
     <main>
@@ -19,7 +19,7 @@ export default function Reports({ hint }: { hint?: string }) {
           </>
         )}
       </Form>
-      {typeof notice === 'string' && <p role="status">{notice}</p>}
+      {typeof notice === 'string' && <p><output>{notice}</output></p>}
       <Link href="/">Back home</Link>
     </main>
   )

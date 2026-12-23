@@ -15,7 +15,7 @@ function load(batch: number) {
   })
 }
 
-export default function Activity({ cursor, totals, revision, untouched }: Props) {
+export default function Activity({ cursor, totals, revision, untouched }: Readonly<Props>) {
   return (
     <main>
       <p data-testid="live">{revision} {untouched}</p>

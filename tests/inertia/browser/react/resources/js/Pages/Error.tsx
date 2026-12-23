@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 
-export default function ErrorPage({ status, message }: { status: number, message: string }) {
+export default function ErrorPage({ status, message }: Readonly<{ status: number, message: string }>) {
   return (
     <main>
       <Head title="Request failed" />

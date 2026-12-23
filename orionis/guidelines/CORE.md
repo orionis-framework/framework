@@ -1,10 +1,10 @@
 # Contributing to the framework core
 
-Start with [the index](INDEX.md) for the task's component references. Read the
-component's `docs/llms.txt` and the applicable manual topics, then verify them
-against the contract, implementation and public tests in this checkout.
-Use [Application](APPLICATION.md) as well when the change affects application
-code or generated files.
+Start in the affected implementation and its public tests. If the location
+is unclear, use [the source map](INDEX.md) or the reader's `--find` option.
+Verify a signature in the contract and implementation. Use the relevant
+section below for conventions and checks. See [Application](APPLICATION.md)
+for consumer patterns when a change affects generated code or application APIs.
 
 ## Public interfaces and runtime behavior
 

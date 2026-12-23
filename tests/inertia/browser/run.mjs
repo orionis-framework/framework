@@ -6,11 +6,12 @@ import { spawnSync } from 'node:child_process'
 
 const choices = ['vue', 'react', 'svelte']
 const mode = process.argv[2]
-if (!['csr', 'ssr', 'dev', 'renderer', 'live'].includes(mode)) throw Error('Unknown execution mode')
+if (!['csr', 'ssr', 'dev', 'renderer', 'live'].includes(mode)) throw new Error('Unknown execution mode')
 const live = mode === 'live'
-const profiles = live ? ['vue'] : process.env.ADAPTER ? [process.env.ADAPTER] : choices
+const selected = live ? 'vue' : process.env.ADAPTER
+const profiles = selected ? [selected] : choices
 for (const adapter of profiles) {
-  if (!choices.includes(adapter)) throw Error('Unknown adapter')
+  if (!choices.includes(adapter)) throw new Error('Unknown adapter')
   const app = mkdtempSync(join(tmpdir(), 'orionis browser '))
   try {
     cpSync(live ? 'live' : 'fixture', app, { recursive: true })

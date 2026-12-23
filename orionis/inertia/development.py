@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import re
 from contextlib import closing
 from http import HTTPStatus
 from http.client import HTTPConnection, HTTPException
@@ -16,8 +15,23 @@ from orionis.vite.files import inside_project
 if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
 
-_MAX_PORT = 65_535
-"""Limit local development traffic to a valid TCP port."""
+
+def _loopback_port(origin: str) -> int | None:
+    """Validate the exact HTTP origin used by the local Vite supervisor.
+
+    Parameters
+    ----------
+    origin : str
+        Candidate origin without a trailing slash.
+
+    Returns
+    -------
+    int or None
+        Canonical TCP port for IPv4 loopback or None for any other origin.
+    """
+    if not origin.startswith("http://127.0.0.1:") or not local_origin(origin):
+        return None
+    return int(origin.rpartition(":")[2])
 
 
 def client_directory(app: IApplication) -> Path:
@@ -114,16 +128,12 @@ def development_origin(app: IApplication) -> str | None:
             Path(app.path("storage_framework")) / "vite.hot",
             legacy_entry=None if managed else entry,
         )
-    except (OSError, ValueError):
+    except OSError, ValueError:
         marker = None
     # The supervisor has already probed the managed client. Pin its exact
     # loopback origin to the matching plugin entry for every worker generation.
     if managed:
-        if (
-            not managed.startswith("http://127.0.0.1:")
-            or not local_origin(managed)
-            or marker != (managed + "/", (entry,))
-        ):
+        if _loopback_port(managed) is None or marker != (managed + "/", (entry,)):
             message = "The Vite marker does not match the managed Inertia client."
             raise RuntimeError(message)
         return managed
@@ -145,10 +155,13 @@ def live_origin(base: str) -> str | None:
     str or None
         Verified origin once Vite can serve its client as JavaScript.
     """
+    if not base.endswith("/"):
+        return None
+    origin = base[:-1]
+    port = _loopback_port(origin)
+    if port is None:
+        return None
     try:
-        match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/", base)
-        if match is None or (port := int(match[1])) > _MAX_PORT:
-            return None
         # Probe only the fixed loopback endpoint. Never follow redirects or
         # use proxy settings, request credentials or a host read from disk.
         with closing(HTTPConnection("127.0.0.1", port, timeout=0.5)) as connection:
@@ -158,7 +171,7 @@ def live_origin(base: str) -> str | None:
                     response.headers.get_content_type()
                     in {"text/javascript", "application/javascript"}
                 ):
-                    return f"http://127.0.0.1:{port}"
-    except (HTTPException, OSError, ValueError):
+                    return origin
+    except HTTPException, OSError, ValueError:
         pass
     return None

@@ -25,4 +25,4 @@ button:hover, .action:hover { background: #074f49; }
 a { color: #095b57; }
 :focus-visible { outline: 3px solid #2456a5; outline-offset: 3px; }
 [role=alert] { color: #b12230; }
-[role=status] { color: #00695e; overflow-wrap: anywhere; }
+output { color: #00695e; overflow-wrap: anywhere; }

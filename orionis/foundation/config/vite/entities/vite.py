@@ -24,7 +24,8 @@ class ViteConfig(BaseEntity):
 
     hot_file: str = field(
         default_factory=lambda: Env.get(
-            "ORIONIS_VITE_HOT_FILE", "storage/framework/vite.hot",
+            "ORIONIS_VITE_HOT_FILE",
+            "storage/framework/vite.hot",
         ),
         metadata={
             "description": "Private development marker within the application.",
@@ -35,7 +36,8 @@ class ViteConfig(BaseEntity):
 
     manifest_filename: str = field(
         default_factory=lambda: Env.get(
-            "ORIONIS_VITE_MANIFEST_FILENAME", ".vite/manifest.json",
+            "ORIONIS_VITE_MANIFEST_FILENAME",
+            ".vite/manifest.json",
         ),
         metadata={
             "description": "Manifest filename relative to the build directory.",
@@ -91,8 +93,9 @@ class ViteConfig(BaseEntity):
         if self.dev_origin is not None:
             validate_http_origin(self.dev_origin)
             if not re.fullmatch(
-                r"https?://(?:[a-zA-Z0-9._-]+|\[[0-9a-fA-F:.]+\])(?::[0-9]{1,5})?",
+                r"https?://(?:[a-zA-Z0-9._-]+|\[[0-9a-fA-F:.]+\])(?::\d{1,5})?",
                 self.dev_origin,
+                flags=re.ASCII,
             ):
                 message = "vite.dev_origin must contain only an HTTP(S) origin."
                 raise ValueError(message)

@@ -44,10 +44,12 @@ class TestFrontend(TestCase):
             "@orionis-framework/vite-plugin": "0.4.0",
         }
         self.package.write_text(
-            json.dumps({
-                "scripts": {"build": "vite build"},
-                "devDependencies": self.tools,
-            }),
+            json.dumps(
+                {
+                    "scripts": {"build": "vite build"},
+                    "devDependencies": self.tools,
+                },
+            ),
             encoding="utf-8",
         )
         self.lock = self.client / "package-lock.json"
@@ -55,7 +57,8 @@ class TestFrontend(TestCase):
             "": {"devDependencies": self.tools},
             **{
                 f"node_modules/{name}": {
-                    "version": version, "integrity": "sha512-fixture",
+                    "version": version,
+                    "integrity": "sha512-fixture",
                 }
                 for name, version in self.tools.items()
             },
@@ -108,8 +111,13 @@ class TestFrontend(TestCase):
         )
 
     def runTool(
-        self, args: list[str], *, cwd: Path, env: dict[str, str],
-        stdin: int, check: bool,
+        self,
+        args: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str],
+        stdin: int,
+        check: bool,
     ) -> None:
         """Emulate successful tools and assert their exact execution boundary.
 
@@ -184,7 +192,8 @@ class TestFrontend(TestCase):
         self.tools.pop("@inertiajs/vite")
         self.packages.pop("node_modules/@inertiajs/vite")
         self.package.write_text(
-            json.dumps({"dependencies": self.tools}), encoding="utf-8",
+            json.dumps({"dependencies": self.tools}),
+            encoding="utf-8",
         )
         self.lock.write_text(json.dumps({"packages": self.packages}), encoding="utf-8")
         self.assertEqual(prepare_hot(self.client, inertia=False), self.vite)
@@ -245,8 +254,12 @@ class TestFrontend(TestCase):
             Restrict hot development to the intended process environment.
         """
         with patch.dict(
-            os.environ, {"NPM_TOKEN": "registry"}, APP_KEY="private",
-            NODE_OPTIONS="--trace-warnings", VITE_THEME="blue", NODE_ENV="production",
+            os.environ,
+            {"NPM_TOKEN": "registry"},
+            APP_KEY="private",
+            NODE_OPTIONS="--trace-warnings",
+            VITE_THEME="blue",
+            NODE_ENV="production",
         ):
             env = tool_environment("hot")
             self.assertEqual(env["VITE_THEME"], "blue")
@@ -323,24 +336,30 @@ class TestFrontend(TestCase):
             with self.subTest(name=name), patch.dict(self.tools):
                 self.tools.pop(name)
                 self.package.write_text(
-                    json.dumps({
-                        "scripts": {"build": "vite build"},
-                        "devDependencies": self.tools,
-                    }),
+                    json.dumps(
+                        {
+                            "scripts": {"build": "vite build"},
+                            "devDependencies": self.tools,
+                        },
+                    ),
                     encoding="utf-8",
                 )
                 prepare_frontend(self.app)
         self.package.write_text(
-            json.dumps({
-                "scripts": {"build": "vite build"}, "dependencies": self.tools,
-            }),
+            json.dumps(
+                {
+                    "scripts": {"build": "vite build"},
+                    "dependencies": self.tools,
+                },
+            ),
             encoding="utf-8",
         )
         plugin = "node_modules/@orionis-framework/vite-plugin"
         for item in (None, {}, {"link": True, "integrity": "sha512-local"}):
             with self.subTest(item=item), patch.dict(self.packages, {plugin: item}):
                 self.lock.write_text(
-                    json.dumps({"packages": self.packages}), encoding="utf-8",
+                    json.dumps({"packages": self.packages}),
+                    encoding="utf-8",
                 )
                 prepare_frontend(self.app)
         self.which.assert_not_called()
@@ -424,7 +443,10 @@ class TestFrontend(TestCase):
             Rebuild only when the public configuration changes.
         """
         with patch.dict(
-            os.environ, {"NPM_TOKEN": "registry"}, APP_KEY="private", VITE_THEME="blue",
+            os.environ,
+            {"NPM_TOKEN": "registry"},
+            APP_KEY="private",
+            VITE_THEME="blue",
             NODE_OPTIONS="--trace-warnings",
         ):
             prepare_frontend(self.app)
@@ -434,12 +456,12 @@ class TestFrontend(TestCase):
             self.assertNotIn("NPM_TOKEN", vite.kwargs["env"])
             self.assertEqual(vite.kwargs["env"]["VITE_THEME"], "blue")
             self.assertEqual(vite.kwargs["env"]["NODE_ENV"], "production")
-            os.environ["APP_KEY"] = "changed"
-            prepare_frontend(self.app)
-            self.assertEqual(self.execute.call_count, 2)
-            os.environ["VITE_THEME"] = "green"
-            prepare_frontend(self.app)
-            self.assertEqual(self.execute.call_count, 3)
+            with patch.dict(os.environ, APP_KEY="changed"):
+                prepare_frontend(self.app)
+                self.assertEqual(self.execute.call_count, 2)
+                with patch.dict(os.environ, VITE_THEME="green"):
+                    prepare_frontend(self.app)
+                    self.assertEqual(self.execute.call_count, 3)
 
     def testMalformedProject(self) -> None:
         """Reject malformed package sections before attempting a build.

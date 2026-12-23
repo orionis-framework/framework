@@ -85,10 +85,17 @@ application. The installer creates new applications from the
 The [official documentation](https://docs.orionis-framework.com/) is the place
 to start, with guides and reference material for building with Orionis.
 
-For coding assistants, the [agent guide index](https://github.com/orionis-framework/framework/blob/1.x/orionis/guidelines/INDEX.md)
-maps tasks to the framework's English and Spanish component manuals. From an
-application, run `python -I -B -m orionis.guidelines` with its selected
-interpreter to read the index for the installed release without starting the app.
+For coding assistants, the [source map](https://github.com/orionis-framework/framework/blob/1.x/orionis/guidelines/INDEX.md)
+connects tasks to modules, source files and English or Spanish manuals.
+From an application, search the installed release without starting the app.
+
+```sh
+uv run --no-sync python -I -B -m orionis.guidelines --find unique_id --module queues
+```
+
+Use `--lang es` for Spanish. Omit `--module` to discover the relevant component.
+To read more, pass a returned document path and `--lines FIRST:LAST` in place
+of the search arguments. Running the reader without arguments opens the map.
 
 Visit the [project website](https://orionis-framework.com/) for an overview,
 explore the [package on PyPI](https://pypi.org/project/orionis/), or ask questions

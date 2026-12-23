@@ -82,7 +82,8 @@ class TestDocument(TestCase):
         scripts = [entry for name, entry in parser.elements if name == "script"]
         self.assertEqual(len(scripts), 2)
         self.assertEqual(
-            scripts[1], {"type": "application/json", "data-page": "example"},
+            scripts[1],
+            {"type": "application/json", "data-page": "example"},
         )
         self.assertEqual(json.loads(parser.text[-1]), page)
         self.assertIn(("div", {"id": "example"}), parser.elements)
@@ -167,8 +168,10 @@ class TestRootView(IsolatedAsyncioTestCase):
             (self.head, f"<noscript>{self.app}</noscript>"),
             (self.head, f'<main title="{self.app}">{self.app}</main>'),
         ):
-            with self.subTest(head=head, body=body), self.assertRaises(ValueError):
-                await self._view(head, body).render()
+            with self.subTest(head=head, body=body):
+                view = self._view(head, body)
+                with self.assertRaises(ValueError):
+                    await view.render()
 
     async def testReserveMountAndPageScript(self) -> None:
         """Reject manual copies of the configured mount or page data.
@@ -183,8 +186,10 @@ class TestRootView(IsolatedAsyncioTestCase):
             '<div id="&#112;ortal"></div>',
             '<script DATA-PAGE="portal" type="application/json">{}</script>',
         ):
-            with self.subTest(extra=extra), self.assertRaises(ValueError):
-                await self._view(self.head, extra + self.app).render()
+            with self.subTest(extra=extra):
+                view = self._view(self.head, extra + self.app)
+                with self.assertRaises(ValueError):
+                    await view.render()
 
     async def testKeepMarkerTextInPageData(self) -> None:
         """Keep marker-like values inert and preserve the original JSON.
@@ -206,8 +211,11 @@ class TestRootView(IsolatedAsyncioTestCase):
             },
         }
         html = render_document(
-            json.dumps(page).encode(), TestDocument.assets,
-            root_id="portal", wrapper=wrapper, nonce="test123",
+            json.dumps(page).encode(),
+            TestDocument.assets,
+            root_id="portal",
+            wrapper=wrapper,
+            nonce="test123",
         )
         self.assertNotIn(b"<!--orionis:", html)
         parser = _DOM()
@@ -232,8 +240,13 @@ class TestRootView(IsolatedAsyncioTestCase):
             '<div id="portal">Reports</div>',
         )
         html = render_document(
-            b"{}", TestDocument.assets, root_id="portal", wrapper=wrapper,
-            ssr=ssr, clean_visit=True, nonce="test123",
+            b"{}",
+            TestDocument.assets,
+            root_id="portal",
+            wrapper=wrapper,
+            ssr=ssr,
+            clean_visit=True,
+            nonce="test123",
         )
         head, body = html.split(b"</head>")
         self.assertIn(ssr.head.encode(), head)

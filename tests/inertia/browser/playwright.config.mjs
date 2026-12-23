@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
 const { APP_ROOT: root, ADAPTER: adapter, BROWSER_MODE: mode } = process.env
-if (!root || !adapter || !mode) throw Error('Launch through npm test or npm run test:ssr')
+if (!root || !adapter || !mode) throw new Error('Launch through npm test or npm run test:ssr')
 const port = mode === 'live' ? 18845 : 18745
 const backend = `http://127.0.0.1:${port}`
 const ssrURL = 'http://127.0.0.1:13714'
@@ -29,7 +29,8 @@ if (ssr) servers.push({
   cwd: adapter,
   url: ssrURL + '/health',
 })
-const ports = renderer ? [] : live ? [port, port + 1] : [port]
+const ports = renderer ? [] : [port]
+if (live) ports.push(port + 1)
 for (const httpPort of ports) servers.push({
   cwd: root,
   command: [
@@ -52,10 +53,11 @@ for (const httpPort of ports) servers.push({
   url: `http://127.0.0.1:${httpPort}/up`,
 })
 
+const spec = renderer || live ? mode : 'navigation'
 export default defineConfig({
   testDir: './specs',
   outputDir: live ? 'test-results-live' : 'test-results',
-  testMatch: renderer ? 'renderer.spec.mjs' : live ? 'live.spec.mjs' : 'navigation.spec.mjs',
+  testMatch: `${spec}.spec.mjs`,
   timeout: 30000,
   expect: { timeout: 8000 },
   // Keep cold SSR imports inside the renderer budget on small CI workers.

@@ -1,10 +1,17 @@
 """Read bundled Orionis guides and component docs with the project interpreter."""
 
+from __future__ import annotations
+
 import argparse
 import re
 import sys
-from importlib.metadata import PackageNotFoundError, version
 from importlib.resources import files
+from typing import TYPE_CHECKING
+from orionis.guidelines.search import find, safe_resource
+from orionis.metadata import VERSION
+
+if TYPE_CHECKING:
+    from importlib.resources.abc import Traversable
 
 _DOC_PATH = re.compile(
     r"[a-z_][a-z0-9_]*/docs/(?:[\w-]+(?:\.[\w-]+)*/)*"
@@ -13,63 +20,178 @@ _DOC_PATH = re.compile(
 )
 """Match package-relative Markdown and ``llms.txt`` paths under ``MODULE/docs/``."""
 
+_MAX_LINES = 80
+"""Keep explicit line selections short while preserving full document reads."""
 
-def main() -> None:
+_MAX_TERM = 96
+"""Limit literal queries to short phrases or identifiers."""
+
+
+def _document(
+    root: Traversable,
+    name: str,
+    parser: argparse.ArgumentParser,
+) -> Traversable:
+    """Resolve a guide or a component manual without following redirects.
+
+    Parameters
+    ----------
+    root : ``Traversable``
+        Installed package or guidelines directory.
+    name : str
+        Guide filename or package-relative document path.
+    parser : ``argparse.ArgumentParser``
+        Command parser for usage errors.
+
+    Returns
+    -------
+    ``Traversable``
+        Validated document resource.
     """
-    Write the installed release, resource origin and requested document to stdout.
+    if "/" not in name:
+        guides = {
+            item.name: item
+            for item in root.iterdir()
+            if item.name.endswith(".md") and safe_resource(item) and item.is_file()
+        }
+        if name not in guides:
+            available = ", ".join(sorted(guides)) or "(none)"
+            parser.error(
+                f"Orionis {VERSION} has no guide {name!r} in {root}. "
+                f"Available guides: {available}.",
+            )
+        return guides[name]
+    if not _DOC_PATH.fullmatch(name):
+        parser.error(f"Invalid documentation path {name!r}. Use MODULE/docs/PATH.")
+    resource = root
+    for part in name.split("/"):
+        resource = resource.joinpath(part)
+        if not safe_resource(resource):
+            parser.error(f"Invalid documentation path {name!r}.")
+    if not resource.is_file():
+        parser.error(f"Orionis {VERSION} has no document {name!r} in {root}.")
+    return resource
+
+
+def _excerpt(content: str, span: str, parser: argparse.ArgumentParser) -> str:
+    """Read an inclusive one-based line range with the original line numbers.
+
+    Parameters
+    ----------
+    content : str
+        Decoded guide or manual.
+    span : str
+        Requested range in ``FIRST:LAST`` format.
+    parser : ``argparse.ArgumentParser``
+        Command parser for usage errors.
+
+    Returns
+    -------
+    str
+        Numbered lines up to the end of the document.
+    """
+    if not re.fullmatch(r"[1-9]\d{0,7}:[1-9]\d{0,7}", span, flags=re.ASCII):
+        parser.error("Use --lines FIRST:LAST with positive line numbers.")
+    start, end = map(int, span.split(":"))
+    lines = content.splitlines()
+    if start > len(lines) or not 0 <= end - start < _MAX_LINES:
+        parser.error(
+            f"Select 1 to {_MAX_LINES} consecutive lines. Document has {len(lines)}.",
+        )
+    return "".join(
+        f"{number} {line}\n"
+        for number, line in enumerate(lines[start - 1 : end], start)
+    )
+
+
+def _validate_options(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+) -> None:
+    """Validate the selected mode before accessing package resources.
+
+    Parameters
+    ----------
+    args : ``argparse.Namespace``
+        Parsed command options.
+    parser : ``argparse.ArgumentParser``
+        Command parser for usage errors.
 
     Returns
     -------
     None
-        Write the document to the caller's output stream in UTF-8.
+        Reject conflicting options and normalize the literal search term.
+    """
+    if args.find is None:
+        if args.module is not None or args.lang is not None:
+            parser.error("--module and --lang require --find.")
+        return
+    if args.document is not None or args.lines is not None:
+        parser.error("Use --find separately from DOCUMENT or --lines.")
+    args.find = args.find.strip()
+    if not args.find or not args.find.isprintable() or len(args.find) > _MAX_TERM:
+        parser.error(f"Search for 1 to {_MAX_TERM} printable characters.")
+    if args.module is not None and not re.fullmatch(r"[a-z][a-z0-9_]*", args.module):
+        parser.error("Use a component name such as http or queues.")
+
+
+def main() -> None:
+    """
+    Write the installed release, resource origin and selected context to stdout.
+
+    Returns
+    -------
+    None
+        Write UTF-8 text without loading the application.
 
     Raises
     ------
     SystemExit
-        If the interpreter lacks metadata or the document cannot be read.
+        If the selection is invalid or the resource cannot be read.
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "document",
         nargs="?",
-        default="INDEX.md",
         metavar="DOCUMENT",
-        help="guide filename or MODULE/docs/PATH (default: %(default)s)",
+        help="guide filename or MODULE/docs/PATH (default: INDEX.md)",
     )
-    name = parser.parse_args().document
+    parser.add_argument(
+        "--find",
+        metavar="TERM",
+        help="find text in up to five manual sections",
+    )
+    parser.add_argument(
+        "--module",
+        help="limit --find to one component and locate Python matches",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("en", "es"),
+        help="search language (default: en)",
+    )
+    parser.add_argument(
+        "--lines",
+        metavar="FIRST:LAST",
+        help=f"read up to {_MAX_LINES} numbered lines from DOCUMENT, inclusive",
+    )
+    args = parser.parse_args()
+    _validate_options(args, parser)
+    search = args.find is not None
+    name = args.document or ("manuals" if search else "INDEX.md")
+    root = files("orionis" if search or "/" in name else "orionis.guidelines")
     try:
-        release = version("orionis")
-    except PackageNotFoundError:
-        parser.error(f"Orionis is not installed for {sys.executable}.")
-
-    component_doc = "/" in name
-    root = files("orionis" if component_doc else "orionis.guidelines")
-    try:
-        if component_doc:
-            if not _DOC_PATH.fullmatch(name):
-                parser.error(
-                    f"Invalid documentation path {name!r}; use MODULE/docs/PATH.",
-                )
-            resource = root.joinpath(*name.split("/"))
-            if not resource.is_file():
-                parser.error(f"Orionis {release} has no document {name!r} in {root}.")
+        if search:
+            resource = root
+            content = find(root, args.find, args.module, args.lang or "en") + "\n"
         else:
-            guides = {
-                item.name: item
-                for item in root.iterdir()
-                if item.name.endswith(".md") and item.is_file()
-            }
-            if name not in guides:
-                available = ", ".join(sorted(guides)) or "(none)"
-                parser.error(
-                    f"Orionis {release} has no guide {name!r} in {root}. "
-                    f"Available guides: {available}.",
-                )
-            resource = guides[name]
-        content = resource.read_text(encoding="utf-8")
+            resource = _document(root, name, parser)
+            content = resource.read_text(encoding="utf-8")
+            if args.lines is not None:
+                content = _excerpt(content, args.lines, parser)
     except (OSError, UnicodeError) as error:
-        parser.error(f"Cannot read {name!r} from Orionis {release} at {root}: {error}")
-    sys.stdout.buffer.write(f"Orionis {release} | {resource}\n\n{content}".encode())
+        parser.error(f"Cannot read {name!r} from Orionis {VERSION} at {root}: {error}")
+    sys.stdout.buffer.write(f"Orionis {VERSION} | {resource}\n\n{content}".encode())
 
 
 if __name__ == "__main__":

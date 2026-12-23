@@ -7,19 +7,43 @@ import sys
 from pathlib import Path
 from typing import Literal
 
-_HOST = frozenset({
-    "COMSPEC", "HOME", "LANG", "LC_ALL", "LOCALAPPDATA", "PATH", "PATHEXT",
-    "SYSTEMDRIVE", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "TZ", "USERPROFILE",
-    "WINDIR",
-})
+_HOST = frozenset(
+    {
+        "COMSPEC",
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "LOCALAPPDATA",
+        "PATH",
+        "PATHEXT",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "TMPDIR",
+        "TZ",
+        "USERPROFILE",
+        "WINDIR",
+    },
+)
 """Keep the operating system settings needed to run Node and npm."""
 
-_REGISTRY = frozenset({
-    "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "NODE_EXTRA_CA_CERTS",
-    "NPM_CONFIG_CACHE", "NPM_CONFIG_CAFILE", "NPM_CONFIG_OFFLINE",
-    "NPM_CONFIG_PREFER_OFFLINE", "NPM_CONFIG_REGISTRY", "NPM_CONFIG_USERCONFIG",
-    "NPM_TOKEN", "NODE_AUTH_TOKEN",
-})
+_REGISTRY = frozenset(
+    {
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "NODE_EXTRA_CA_CERTS",
+        "NPM_CONFIG_CACHE",
+        "NPM_CONFIG_CAFILE",
+        "NPM_CONFIG_OFFLINE",
+        "NPM_CONFIG_PREFER_OFFLINE",
+        "NPM_CONFIG_REGISTRY",
+        "NPM_CONFIG_USERCONFIG",
+        "NPM_TOKEN",
+        "NODE_AUTH_TOKEN",
+    },
+)
 """Restrict registry access settings to the installation process."""
 
 
@@ -73,7 +97,8 @@ def tool_environment(tool: Literal["npm", "vite", "hot", "ssr"]) -> dict[str, st
     allowed = _HOST | _REGISTRY if tool == "npm" else _HOST
     public = tool in ("vite", "hot")
     env = {
-        key: value for key, value in os.environ.items()
+        key: value
+        for key, value in os.environ.items()
         if key.upper() in allowed or (public and key.startswith("VITE_"))
     }
     if tool == "hot":
@@ -109,7 +134,8 @@ def run_tool(client: Path, name: str, *args: str) -> None:
     """
     executable = find_tool(name)
     try:
-        subprocess.run(  # noqa: S603 - fixed launcher arguments, never a shell command
+        # Resolve a fixed tool and pass each argument separately without a shell.
+        subprocess.run(  # noqa: S603
             [executable, *args],
             cwd=client,
             env=tool_environment("npm" if name == "npm" else "vite"),

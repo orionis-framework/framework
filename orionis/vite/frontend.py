@@ -42,8 +42,26 @@ def read_stamp(path: Path) -> str | None:
     return value.decode("ascii")
 
 
+def _has_text(value: object) -> bool:
+    """Check a package version or integrity field for nonblank text.
+
+    Parameters
+    ----------
+    value : object
+        Field read from an npm JSON document.
+
+    Returns
+    -------
+    bool
+        Whether the field contains a nonempty string after trimming.
+    """
+    return isinstance(value, str) and bool(value.strip())
+
+
 def _lock_digest(
-    lockfile: Path, definition: bytes, tools: tuple[str, ...],
+    lockfile: Path,
+    definition: bytes,
+    tools: tuple[str, ...],
 ) -> str | None:
     """Check the integrity records of every required npm package.
 
@@ -73,8 +91,7 @@ def _lock_digest(
         if (
             not isinstance(item, dict)
             or item.get("link")
-            or not isinstance(item.get("integrity"), str)
-            or not item["integrity"].strip()
+            or not _has_text(item.get("integrity"))
         ):
             return None
     return sha256(definition + b"\0" + locked).hexdigest()
@@ -122,7 +139,7 @@ def project_lock(client: Path, *, build: bool, inertia: bool) -> str | None:
     tools = _INERTIA_TOOLS if inertia else _VITE_TOOLS
     declared = project.get("dependencies", {}) | project.get("devDependencies", {})
     for name in tools:
-        if not isinstance(declared.get(name), str) or not declared[name].strip():
+        if not _has_text(declared.get(name)):
             if build:
                 return None
             message = f"Declare {name} in {package} to use --hot."

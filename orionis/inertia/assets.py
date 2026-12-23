@@ -6,10 +6,15 @@ import re
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import TYPE_CHECKING
+from orionis.foundation.config.inertia import CLIENT_MANIFEST
 from orionis.vite.development import local_origin
 from orionis.vite.files import inside_project
 from orionis.vite.manifest import (
-    Snapshot, read_manifest, refresh_script, relative_path, validate_outputs,
+    Snapshot,
+    read_manifest,
+    refresh_script,
+    relative_path,
+    validate_outputs,
 )
 
 if TYPE_CHECKING:
@@ -26,6 +31,8 @@ class Assets:
     """Trusted script, stylesheet and module preload markup."""
     files: frozenset[str] = frozenset()
     """Index the verified build outputs, including lazy chunks and their assets."""
+    build: Path | None = None
+    """Keep the verified output directory with its immutable catalogue."""
 
 
 def _development(entry: str, origin: str, *, debug: bool) -> str:
@@ -59,7 +66,8 @@ def load_assets(  # noqa: PLR0913
     root: Path,
     *,
     entry: str = "resources/js/app.ts",
-    manifest: str = "public/build/.vite/manifest.json",
+    manifest: str = CLIENT_MANIFEST,
+    build: Path | None = None,
     dev_origin: str | None = None,
     debug: bool = False,
     version: str | None = None,
@@ -74,7 +82,9 @@ def load_assets(  # noqa: PLR0913
     entry : str
         Exact client entry key.
     manifest : str
-        Release-relative Vite manifest.
+        Private Vite manifest relative to the application root.
+    build : pathlib.Path or None
+        Directory containing browser assets on the public disk.
     dev_origin : str or None
         Local development origin, explicitly enabled by the application.
     debug : bool
@@ -101,7 +111,10 @@ def load_assets(  # noqa: PLR0913
 
     root = root.resolve()
     path = inside_project(root, root / relative_path(manifest))
-    build = inside_project(root, root / "public" / "build")
+    build = inside_project(root, build or root / "storage/app/public/build")
+    if path.is_relative_to(build) or path.is_relative_to(root / "storage/app/public"):
+        msg = "Keep the Inertia manifest outside the public disk."
+        raise ValueError(msg)
     failure = "Cannot load Inertia manifest. Run the Vite production build."
     try:
         raw, chunks = read_manifest(path)
@@ -114,4 +127,4 @@ def load_assets(  # noqa: PLR0913
     identity = version or sha256(raw + b"\0" + entry.encode()).hexdigest()
     snapshot = Snapshot("/build/", (entry,), chunks, identity)
     tags = snapshot.tags((entry,), modules_only=True)
-    return Assets(identity, str(tags), files)
+    return Assets(identity, str(tags), files, build)

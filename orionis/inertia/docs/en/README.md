@@ -57,7 +57,9 @@ Open [the application](http://127.0.0.1:8000/). With Inertia routes, `APP_ENV=de
 
 On first use, Orionis runs `npm ci` with install scripts disabled if `node_modules` is missing. It only reinstalls dependencies it previously managed. A developer-managed installation must already contain Vite. The local Vite executable loads project code, including plugins. Only enable automatic builds for trusted projects. Registry settings go to npm and the build inherits public `VITE_*` values. Project code can still read local files, including `.env`. Keep credentials out of `VITE_*`.
 
-The development server exposes only declared browser files under `/build/assets/` from the validated `public/build/.vite/manifest.json`. Existing routes take priority. The public disk stays at its configured URL. Remove any temporary asset controller, build route and frontend startup hook from an older starter when using this behavior.
+The plugin reads the public disk and build directory through `reactor vite:paths --json`. By default, it writes browser assets to `storage/app/public/build/assets/` and the private manifest to `storage/inertia/client/manifest.json`. The development server serves only declared and verified files at `/build/assets/`. Application routes take priority. In `--hot` mode Vite serves the development modules directly.
+
+The public disk keeps its own URL, usually `/static/`. Files placed on this disk may be directly accessible to browsers. In production, map `/build/assets/` to the compiled asset directory and keep the manifest and SSR renderer private. When customizing the disk or `ORIONIS_VITE_BUILD_DIRECTORY`, use the same settings at build time and at runtime.
 
 Orionis watches client inputs alongside Python sources and reuses unchanged builds. Use `--no-reload` to prepare once. To manage builds yourself, set `INERTIA_AUTO_BUILD=False` and supply a valid manifest before startup. Use this option for custom scripts and package managers. `serve --export` only prints the command.
 
@@ -114,7 +116,7 @@ export default defineConfig({
 
 For Svelte, replace the Vue plugin with `svelte()`. React uses `[orionis({ entry: 'resources/js/app.tsx' }), react()]`. Match the entry in Orionis. When starting Vite manually, set the Vite port through `server.port` or the process variable `VITE_PORT`, and use `BACKEND_ORIGIN` to allow a custom local backend origin. Node builds work without Python.
 
-If `INERTIA_CLIENT_PATH=frontend`, pass `appRoot: '..'` to `orionis` in `frontend/vite.config.ts`. The hot file and browser build belong to the application root. The private renderer stays under `frontend/storage/inertia/ssr` next to its dependencies.
+If `INERTIA_CLIENT_PATH=frontend`, pass `appRoot: '..'` to `orionis` in `frontend/vite.config.ts`. The hot marker, private manifest and public disk belong to the application. The private renderer stays under `frontend/storage/inertia/ssr` next to its dependencies.
 
 ## Request lifecycle
 

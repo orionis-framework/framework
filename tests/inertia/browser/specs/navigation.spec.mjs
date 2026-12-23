@@ -68,6 +68,7 @@ test('initial HTML is useful to a non-JS agent and does not share a cache entry'
   const api = await page.request.get('/api/status', { headers: { 'X-Inertia': 'true' } })
   expect(await api.json()).toEqual({ api: true })
   expect((await page.request.get('/build/.vite/manifest.json')).status()).toBe(404)
+  expect((await page.request.get('/storage/inertia/client/manifest.json')).status()).toBe(404)
 })
 
 test('client mounts, navigates by JSON and loads deferred props without reloading', async ({ page }) => {

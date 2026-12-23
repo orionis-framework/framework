@@ -30,8 +30,8 @@ class TestFrontend(TestCase):
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.client = self.root / "nested client"
         self.storage = self.root / "storage/framework"
-        self.output = self.root / "public/build"
-        self.manifest = self.output / ".vite/manifest.json"
+        self.output = self.root / "storage/app/public/build"
+        self.manifest = self.root / "storage/inertia/client/manifest.json"
         self.vite = self.client / "node_modules/vite/bin/vite.js"
         self.entry = "resources/js/app.ts"
         self.source = self.client / self.entry
@@ -80,7 +80,7 @@ class TestFrontend(TestCase):
             "app.env": "development",
             "inertia.entry": self.entry,
             "inertia.client_path": self.client.name,
-            "inertia.manifest": "public/build/.vite/manifest.json",
+            "inertia.manifest": "storage/inertia/client/manifest.json",
             "filesystems": {},
         }
         self.app.config.side_effect = self.config.get
@@ -104,6 +104,7 @@ class TestFrontend(TestCase):
             Make the manifest valid for the framework's release loader.
         """
         self.manifest.parent.mkdir(parents=True, exist_ok=True)
+        self.output.mkdir(parents=True, exist_ok=True)
         (self.output / "app.js").touch()
         self.manifest.write_text(
             json.dumps({self.entry: {"file": "app.js", "isEntry": True}}),
@@ -259,12 +260,19 @@ class TestFrontend(TestCase):
             APP_KEY="private",
             NODE_OPTIONS="--trace-warnings",
             VITE_THEME="blue",
+            PUBLIC_PATH="storage/site",
+            ORIONIS_VITE_BUILD_DIRECTORY="browser",
             NODE_ENV="production",
         ):
             env = tool_environment("hot")
             self.assertEqual(env["VITE_THEME"], "blue")
             self.assertEqual(env["NODE_ENV"], "development")
             self.assertTrue({"APP_KEY", "NODE_OPTIONS", "NPM_TOKEN"}.isdisjoint(env))
+            build = tool_environment("vite")
+            self.assertEqual(build["PUBLIC_PATH"], "storage/site")
+            self.assertEqual(build["ORIONIS_VITE_BUILD_DIRECTORY"], "browser")
+            self.assertEqual(build.get("VIRTUAL_ENV"), env.get("VIRTUAL_ENV"))
+            self.assertTrue({"APP_KEY", "NODE_OPTIONS", "NPM_TOKEN"}.isdisjoint(build))
             self.assertEqual(os.environ["NODE_ENV"], "production")
 
     def testCachedBuildAndInvalidation(self) -> None:
@@ -289,6 +297,30 @@ class TestFrontend(TestCase):
         self.source.unlink()
         prepare_frontend(self.app)
         self.assertEqual(self.execute.call_count, 6)
+
+    def testPublicDiskBuildAndReuse(self) -> None:
+        """Prepare and reuse a public disk release with a private manifest.
+
+        Returns
+        -------
+        None
+            Respect custom disk and build directories and repair missing assets.
+        """
+        self.config["filesystems.disks.public"] = {"path": "storage/media"}
+        self.config["vite"] = {"build_directory": "frontend"}
+        self.output = self.root / "storage/media/frontend"
+        prepare_frontend(self.app)
+        self.assertTrue(self.manifest.is_file())
+        self.assertTrue((self.output / "app.js").is_file())
+        self.assertEqual(self.execute.call_count, 2)
+        self.execute.reset_mock()
+        prepare_frontend(self.app)
+        self.execute.assert_not_called()
+        (self.output / "app.js").unlink()
+        prepare_frontend(self.app)
+        self.execute.assert_called_once()
+        self.assertTrue((self.output / "app.js").is_file())
+        self.assertFalse((self.root / "public").exists())
 
     def testSourceWatchAndPlugin(self) -> None:
         """Rebuild on Vite or adapter edits and ignore private generated files.
@@ -578,7 +610,7 @@ class TestFrontend(TestCase):
             ):
                 prepare_frontend(self.app)
         if os.name != "nt":
-            self.output.parent.mkdir()
+            self.output.parent.mkdir(parents=True)
             self.output.symlink_to(self.client, target_is_directory=True)
             with self.assertRaises(ValueError):
                 prepare_frontend(self.app)

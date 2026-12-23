@@ -126,9 +126,10 @@ del proxy en producción y evita almacenar secretos en variables `VITE_*`.
 Usa `@orionis-framework/vite-plugin/inertia` junto con el plugin del
 adaptador de cliente. Haz coincidir `entry` con `INERTIA_ENTRY` y usa la
 [plantilla raíz de Inertia](../../../inertia/docs/es/README.md) para
-insertar los recursos una sola vez. La compilación del cliente nativo
-usa `public/build` de forma predeterminada. Configúrala en
-`config/inertia.py`. Mantén en privado el proceso opcional de SSR.
+insertar los recursos una sola vez. Inertia escribe los archivos del navegador
+en el disco público configurado, por defecto en `storage/app/public/build/assets/`.
+La aplicación lee el manifiesto privado en `storage/inertia/client/manifest.json`.
+Mantén este archivo y el renderer SSR fuera del disco público.
 Usa una sola integración por proyecto de Vite para evitar conflictos
 entre marcadores.
 

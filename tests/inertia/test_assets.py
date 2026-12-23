@@ -28,8 +28,9 @@ class TestAssets(TestCase):
         self.addCleanup(directory.cleanup)
         # Match the canonical application root even with Windows 8.3 aliases.
         self.root = Path(directory.name).resolve()
-        self.build = self.root / "public" / "build"
-        self.manifest = self.build / ".vite" / "manifest.json"
+        self.build = self.root / "storage/app/public/build"
+        self.build.mkdir(parents=True)
+        self.manifest = self.root / "storage/inertia/client/manifest.json"
         self.manifest.parent.mkdir(parents=True)
         self.output = {
             "resources/js/app.ts": {
@@ -59,6 +60,7 @@ class TestAssets(TestCase):
             Compare the selected assets and versions across repeated reads.
         """
         assets = load_assets(self.root)
+        self.assertEqual(assets.build, self.build)
         self.assertTrue(assets.version)
         self.assertEqual(assets.version, load_assets(self.root).version)
         self.assertEqual(assets.tags.count("/build/app.css"), 1)
@@ -86,10 +88,17 @@ class TestAssets(TestCase):
         self.manifest.write_text(json.dumps(self.output), encoding="utf-8")
         assets = load_assets(self.root)
         self.assertIsInstance(assets.files, frozenset)
-        self.assertEqual(assets.files, {
-            "app.js", "app.css", "shared.js", "lib.css", "home.js",
-            "assets/icons/star.png",
-        })
+        self.assertEqual(
+            assets.files,
+            {
+                "app.js",
+                "app.css",
+                "shared.js",
+                "lib.css",
+                "home.js",
+                "assets/icons/star.png",
+            },
+        )
         self.assertNotIn("star.png", assets.tags)
 
     def testRejectUnsafeOrIncompleteBuild(self) -> None:
@@ -121,6 +130,41 @@ class TestAssets(TestCase):
         with self.assertRaises(ValueError):
             load_assets(self.root)
 
+    def testCustomManifestUsesTheSamePublicDisk(self) -> None:
+        """Resolve a relocated private manifest independently of the asset path.
+
+        Returns
+        -------
+        None
+            Preserve the browser URLs and require every declared public file.
+        """
+        name = "storage/releases/manifest.json"
+        manifest = self.root / name
+        manifest.parent.mkdir(parents=True)
+        self.manifest.rename(manifest)
+        assets = load_assets(self.root, manifest=name)
+        self.assertEqual(assets.build, self.build)
+        self.assertIn("/build/app.js", assets.tags)
+        self.assertIn("home.js", assets.files)
+        (self.build / "home.js").unlink()
+        with self.assertRaises(ValueError):
+            load_assets(self.root, manifest=name)
+
+    def testRejectPublicManifest(self) -> None:
+        """Refuse a valid manifest anywhere on the public disk.
+
+        Returns
+        -------
+        None
+            Keep the manifest private even when it sits beside the build folder.
+        """
+        for directory in (self.build, self.build.parent):
+            path = directory / "manifest.json"
+            path.write_bytes(self.manifest.read_bytes())
+            name = path.relative_to(self.root).as_posix()
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                load_assets(self.root, manifest=name)
+
     def testRejectAmbiguousOrOversizedManifests(self) -> None:
         """Verify byte limits and reject duplicate chunk names or properties.
 
@@ -141,7 +185,8 @@ class TestAssets(TestCase):
             '{"file":"app.js", "isEntry":false, "isEntry":true}',
         ):
             self.manifest.write_text(
-                '{"resources/js/app.ts":' + ambiguous + "}", encoding="utf-8",
+                '{"resources/js/app.ts":' + ambiguous + "}",
+                encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "Duplicate key"):
                 load_assets(self.root)
@@ -154,13 +199,21 @@ class TestAssets(TestCase):
         None
             Apply the same containment policy during startup and delivery.
         """
-        inputs = self.build, self.manifest.parent, self.manifest, self.build / "home.js"
+        inputs = (
+            self.build.parent,
+            self.build,
+            self.manifest.parent,
+            self.manifest,
+            self.build / "home.js",
+        )
         for path in inputs:
             for method in ("is_symlink", "is_junction"):
                 with (
                     self.subTest(path=path, redirect=method),
                     patch.object(
-                        Path, method, autospec=True,
+                        Path,
+                        method,
+                        autospec=True,
                         side_effect=lambda item, target=path: item == target,
                     ),
                     self.assertRaises(ValueError),
@@ -203,8 +256,10 @@ class TestAssets(TestCase):
             Preserve Unicode and reserved characters without adding attributes.
         """
         tags = load_assets(
-            self.root, entry='resources/js/a" data-other="tool.ts',
-            debug=True, dev_origin="http://127.0.0.1:5173",
+            self.root,
+            entry='resources/js/a" data-other="tool.ts',
+            debug=True,
+            dev_origin="http://127.0.0.1:5173",
         ).tags
         self.assertIn('a%22%20data-other%3D%22tool.ts"', tags)
         self.assertNotIn(" data-other=", tags)
@@ -273,8 +328,12 @@ class TestAssets(TestCase):
             assets.tags.index("/resources/js/app.ts"),
         )
         react = load_assets(
-            self.root, debug=True, dev_origin=local, entry="resources/js/app.tsx",
+            self.root,
+            debug=True,
+            dev_origin=local,
+            entry="resources/js/app.tsx",
         )
         self.assertLess(
-            react.tags.index("/@react-refresh"), react.tags.index("/@vite/client"),
+            react.tags.index("/@react-refresh"),
+            react.tags.index("/@vite/client"),
         )

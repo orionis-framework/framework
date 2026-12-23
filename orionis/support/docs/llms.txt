@@ -18,6 +18,8 @@ assert config.get("page", MISSING) is MISSING
 
 ## Choose the boundary
 
+- Import `ternary` from `orionis.support.helpers` to select between two
+  values. Use a Python conditional expression to evaluate only one branch.
 - Import `Collection`, `Stringable`, `DotDict`, `StdClass`, `MISSING` from
   `orionis.support.types`, not `orionis.support`. Collections are in memory:
   `map`/`filter` return new collections; `transform`/`push` mutate. `all()`

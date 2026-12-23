@@ -8,9 +8,14 @@ import sys
 from hashlib import sha256
 from typing import TYPE_CHECKING
 from filelock import FileLock
+from orionis.foundation.config.inertia import CLIENT_MANIFEST
 from orionis.inertia.assets import load_assets
 from orionis.inertia.development import (
-    client_directory, client_entry, development_origin, local_development,
+    client_build,
+    client_directory,
+    client_entry,
+    development_origin,
+    local_development,
 )
 from orionis.vite.files import control_file, inside_project
 from orionis.vite.frontend import ensure_vite, project_lock, read_stamp
@@ -19,10 +24,6 @@ from orionis.vite.toolchain import run_tool
 if TYPE_CHECKING:
     from pathlib import Path
     from orionis.foundation.contracts.application import IApplication
-
-_MANIFEST = "public/build/.vite/manifest.json"
-"""Identify the conventional Vite build owned by the local development app."""
-
 
 
 def client_sources(client: Path) -> tuple[Path, ...]:
@@ -39,18 +40,30 @@ def client_sources(client: Path) -> tuple[Path, ...]:
         Existing inputs without linked paths, dependencies or generated bundles.
     """
     files = [
-        client / name for name in (
-            "package.json", "package-lock.json", ".env", ".env.local",
-            ".env.production", ".env.production.local",
+        client / name
+        for name in (
+            "package.json",
+            "package-lock.json",
+            ".env",
+            ".env.local",
+            ".env.production",
+            ".env.production.local",
         )
     ]
     for pattern in (
-        "vite.config.*", "tsconfig*.json", "postcss.config.*",
-        "tailwind.config.*", "svelte.config.*",
+        "vite.config.*",
+        "tsconfig*.json",
+        "postcss.config.*",
+        "tailwind.config.*",
+        "svelte.config.*",
     ):
         files.extend(client.glob(pattern))
     sources = (
-        "resources/js", "resources/css", "resources/images", "resources/fonts", "src",
+        "resources/js",
+        "resources/css",
+        "resources/images",
+        "resources/fonts",
+        "src",
     )
     candidates = [path for path in files if path.is_file()]
     candidates.extend(client / name for name in sources if (client / name).is_dir())
@@ -127,7 +140,7 @@ def _build(client: Path, output: Path, lock: str) -> None:
     run_tool(client, "node", str(vite), "build", "--no-emptyOutDir")
 
 
-def _valid_release(root: Path, entry: str) -> bool:
+def _valid_release(root: Path, entry: str, build: Path) -> bool:
     """Verify the stored manifest and all referenced files before reuse.
 
     Parameters
@@ -136,6 +149,8 @@ def _valid_release(root: Path, entry: str) -> bool:
         Application directory containing the conventional Vite build.
     entry : str
         Required client entry.
+    build : pathlib.Path
+        Configured browser output directory.
 
     Returns
     -------
@@ -143,8 +158,8 @@ def _valid_release(root: Path, entry: str) -> bool:
         Whether the worker can load the existing build.
     """
     try:
-        load_assets(root, entry=entry)
-    except (OSError, TypeError, ValueError):
+        load_assets(root, entry=entry, build=build)
+    except OSError, TypeError, ValueError:
         return False
     return True
 
@@ -167,7 +182,7 @@ def prepare_frontend(app: IApplication) -> None:
         not app.routePages
         or not local_development(app)
         or app.config("inertia.auto_build") is False
-        or app.config("inertia.manifest") != _MANIFEST
+        or app.config("inertia.manifest") != CLIENT_MANIFEST
         or development_origin(app) is not None
     ):
         return
@@ -181,8 +196,8 @@ def prepare_frontend(app: IApplication) -> None:
     storage.mkdir(parents=True, exist_ok=True)
     mutex = control_file(storage, storage / "inertia-client.lock")
     with FileLock(mutex, timeout=300):
-        output = inside_project(root, root / "public/build")
-        manifest = inside_project(output, root / _MANIFEST)
+        output = client_build(app)
+        manifest = control_file(root, root / CLIENT_MANIFEST)
         marker = control_file(storage, storage / "inertia-client.sha256")
         current = _fingerprint(root, client, lock)
         previous = read_stamp(marker)
@@ -190,10 +205,10 @@ def prepare_frontend(app: IApplication) -> None:
         if (
             previous not in (None, current)
             or not manifest.is_file()
-            or not _valid_release(root, entry)
+            or not _valid_release(root, entry, output)
         ):
             sys.stderr.write("Preparing the Inertia client...\n")
             _build(client, output, lock)
-            load_assets(root, entry=entry)
+            load_assets(root, entry=entry, build=output)
         if previous != current:
             control_file(storage, marker).write_text(current, encoding="ascii")

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import inertia from '@inertiajs/vite'
+import { fixtureBuild } from '../fixture-build.mjs'
 
 const entry = 'resources/js/app.tsx'
 const host = '127.0.0.1'
@@ -11,6 +12,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
   optimizeDeps: { entries: [entry, 'resources/js/Pages/*.tsx'] },
   base: command === 'serve' ? '/' : '/build/',
   plugins: [
+    fixtureBuild(entry),
     inertia({
       ssr: isSsrBuild ? {
         entry,
@@ -29,14 +31,5 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     fs: { allow: ['resources/js', 'resources/css', 'node_modules'] },
     origin: `http://${host}:${port}`,
     cors: { origin: process.env.BACKEND_ORIGIN ?? 'http://127.0.0.1:8000' },
-  },
-  build: {
-    outDir: isSsrBuild ? 'storage/inertia/ssr' : 'public/build',
-    manifest: !isSsrBuild,
-    sourcemap: false,
-    rolldownOptions: {
-      input: entry,
-      output: isSsrBuild ? { entryFileNames: 'server.mjs' } : {},
-    },
   },
 }))

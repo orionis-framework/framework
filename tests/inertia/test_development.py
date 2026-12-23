@@ -10,7 +10,11 @@ from tempfile import TemporaryDirectory
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import Mock, patch
 from watchfiles import Change
-from orionis.inertia.development import client_directory, development_origin
+from orionis.inertia.development import (
+    client_build,
+    client_directory,
+    development_origin,
+)
 from orionis.inertia.reload import watch_client
 from orionis.inertia.runtime import compose
 
@@ -32,6 +36,7 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         self.marker = self.storage / "vite.hot"
         self.config: dict[str, object] = {"app.env": "development"}
         self.app = Mock()
+        self.app.basePath = self.root
         self.app.path.side_effect = {
             "root": self.root,
             "storage_framework": self.storage,
@@ -61,6 +66,28 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 client_directory(self.app)
 
+    def testPublicDiskBoundaries(self) -> None:
+        """Keep the client source, manifest, renderer and framework files private.
+
+        Returns
+        -------
+        None
+            Reject overlapping disk settings before the first build.
+        """
+        self.config["inertia.client_path"] = "frontend"
+        self.config["inertia.manifest"] = "metadata/manifest.json"
+        for path in (
+            "frontend",
+            "storage",
+            "storage/inertia/client",
+            "storage/framework",
+            "frontend/storage/inertia/ssr",
+            "metadata",
+        ):
+            self.config["filesystems.disks.public"] = {"path": path}
+            with self.subTest(disk=path), self.assertRaises(ValueError):
+                client_build(self.app)
+
     def testRejectRedirectedParents(self) -> None:
         """Check the client and hot file before following a redirected parent.
 
@@ -75,7 +102,9 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             with (
                 self.subTest(redirect=method),
                 patch.object(
-                    Path, method, autospec=True,
+                    Path,
+                    method,
+                    autospec=True,
                     side_effect=lambda path: path == self.storage.parent,
                 ),
             ):
@@ -134,11 +163,16 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         """
         self.assertIsNone(development_origin(self.app))
         for origin in (
-            "https://example.org:5173", "http://127.0.0.1:0",
-            "http://127.0.0.1:65536", self.origin + "/client",
-            self.origin + "@example.com", self.origin + "\n" * 150,
-            "http://localhost:5173", "http://127.0.0.1:05173",
-            self.origin + "?key", self.origin + "#fragment",
+            "https://example.org:5173",
+            "http://127.0.0.1:0",
+            "http://127.0.0.1:65536",
+            self.origin + "/client",
+            self.origin + "@example.com",
+            self.origin + "\n" * 150,
+            "http://localhost:5173",
+            "http://127.0.0.1:05173",
+            self.origin + "?key",
+            self.origin + "#fragment",
             self.origin + "\r\n" + self.origin,
             '{"schema":1,"baseUrl":"http://127.0.0.1:5173"}',
         ):
@@ -158,12 +192,17 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             Ignore stale or unrelated JSON without contacting another service.
         """
         payload = {
-            "schema": 1, "instance": "native", "baseUrl": self.origin + "/",
+            "schema": 1,
+            "instance": "native",
+            "baseUrl": self.origin + "/",
             "entries": ["resources/js/app.ts"],
         }
         for invalid in (
-            {"schema": True}, {"instance": ""}, {"entries": ["other.js"]},
-            {"baseUrl": "https://example.org/"}, {"baseUrl": self.origin + "/a/"},
+            {"schema": True},
+            {"instance": ""},
+            {"entries": ["other.js"]},
+            {"baseUrl": "https://example.org/"},
+            {"baseUrl": self.origin + "/a/"},
             {"baseUrl": "http://localhost:5173/"},
         ):
             self.marker.write_text(json.dumps(payload | invalid), encoding="ascii")
@@ -188,14 +227,18 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             Refuse mismatched, missing and legacy markers without a second probe.
         """
         payload = {
-            "schema": 1, "instance": "managed", "baseUrl": self.origin + "/",
+            "schema": 1,
+            "instance": "managed",
+            "baseUrl": self.origin + "/",
             "entries": ["resources/js/app.ts"],
         }
         with patch.dict(os.environ, ORIONIS_SERVE_VITE_ORIGIN=self.origin):
             self.marker.write_text(json.dumps(payload), encoding="utf8")
             self.assertEqual(development_origin(self.app), self.origin)
             for raw in (
-                self.origin, "", json.dumps(payload | {"entries": ["other.ts"]}),
+                self.origin,
+                "",
+                json.dumps(payload | {"entries": ["other.ts"]}),
                 json.dumps(payload | {"baseUrl": "http://127.0.0.1:5174/"}),
             ):
                 self.marker.write_text(raw, encoding="utf8")
@@ -213,10 +256,17 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         None
             Restart a worker only for a simultaneous Python edit.
         """
-        self.marker.write_text(json.dumps({
-            "schema": 1, "instance": "native", "baseUrl": self.origin + "/",
-            "entries": ["resources/js/app.ts"],
-        }), encoding="ascii")
+        self.marker.write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "instance": "native",
+                    "baseUrl": self.origin + "/",
+                    "entries": ["resources/js/app.ts"],
+                },
+            ),
+            encoding="ascii",
+        )
         beat = (Change.modified, str(self.marker))
         changed = Mock()
         with (
@@ -224,7 +274,9 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             patch("orionis.inertia.reload.prepare_frontend") as prepare,
         ):
             watch.return_value.__aiter__.return_value = [
-                {beat}, {beat, (Change.modified, str(self.root / "app.py"))}, {beat},
+                {beat},
+                {beat, (Change.modified, str(self.root / "app.py"))},
+                {beat},
             ]
             await watch_client(self.app, (self.root,), changed)
         changed.set.assert_called_once_with()
@@ -272,7 +324,8 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         self.config["inertia"] = {"ssr_url": self.origin}
         with (
             patch(
-                "orionis.inertia.runtime.development_origin", return_value=self.origin,
+                "orionis.inertia.runtime.development_origin",
+                return_value=self.origin,
             ),
             self.assertRaisesRegex(ValueError, "separate SSR renderer"),
         ):
@@ -291,8 +344,13 @@ class TestDevelopment(IsolatedAsyncioTestCase):
         source.mkdir(parents=True)
         changed = Mock()
         changes = [
-            self.storage / "cache", self.root / "public/build/assets/app.js",
-            source / "app.ts", self.marker, source / "page.vue", self.root / "app.py",
+            self.storage / "cache",
+            self.root / "storage/app/public/build/assets/app.js",
+            self.root / "storage/inertia/client/manifest.json",
+            source / "app.ts",
+            self.marker,
+            source / "page.vue",
+            self.root / "app.py",
         ]
         with (
             patch("orionis.inertia.reload.awatch") as watch,
@@ -318,6 +376,8 @@ class TestDevelopment(IsolatedAsyncioTestCase):
             Rebuild once for a client edit without looping on its outputs.
         """
         self.config["inertia.client_path"] = "frontend"
+        self.config["filesystems.disks.public"] = {"path": "storage/media"}
+        self.config["vite"] = {"build_directory": "dist"}
         client = self.root / "frontend"
         source = client / "resources/js/Home.svelte"
         source.parent.mkdir(parents=True)
@@ -331,7 +391,8 @@ class TestDevelopment(IsolatedAsyncioTestCase):
                 for path in (
                     client / "storage/inertia/ssr/server.mjs",
                     client / "node_modules/vite/bin/vite.js",
-                    self.root / "public/build/assets/app.js",
+                    self.root / "storage/media/dist/assets/app.js",
+                    self.root / "storage/inertia/client/manifest.json",
                     source,
                 )
             ]

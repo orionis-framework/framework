@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from orionis.vite.development import local_origin, read_marker
 from orionis.vite.files import inside_project
+from orionis.vite.paths import ApplicationVitePaths
 
 if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
@@ -62,6 +63,46 @@ def client_directory(app: IApplication) -> Path:
         message = "Inertia client_path must stay inside the application."
         raise ValueError(message)
     return inside_project(root, root / client)
+
+
+def client_build(app: IApplication) -> Path:
+    """
+    Resolve the Inertia build using the public disk reported to Vite.
+
+    Parameters
+    ----------
+    app : IApplication
+        Application that owns the public disk and client configuration.
+
+    Returns
+    -------
+    pathlib.Path
+        Absolute browser output directory within the application.
+
+    Raises
+    ------
+    ValueError
+        If the public disk overlaps private Inertia files or redirects writes.
+    """
+    paths = ApplicationVitePaths(app)
+    public = inside_project(paths.root, paths.public_path)
+    client = client_directory(app)
+    manifest = app.config("inertia.manifest")
+    if manifest and (paths.root / manifest).is_relative_to(public):
+        message = "Keep the Inertia manifest outside the public disk."
+        raise ValueError(message)
+    private = (
+        paths.root / "storage/inertia",
+        paths.root / "storage/framework",
+        client / "storage/inertia/ssr",
+    )
+    if client.is_relative_to(public) or any(
+        public.is_relative_to(folder) or folder.is_relative_to(public)
+        for folder in private
+    ):
+        message = "Keep the Inertia public disk separate from private storage."
+        raise ValueError(message)
+    return inside_project(public, public / paths.build_directory)
 
 
 def local_development(app: IApplication) -> bool:

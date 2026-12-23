@@ -134,6 +134,16 @@ class PageIntegrationTests(unittest.TestCase):
         self._exercise(("assets",))
         self._exercise(("production",))
 
+    def testCustomBuildDirectory(self) -> None:
+        """Serve public disk assets through the existing development URLs.
+
+        Returns
+        -------
+        None
+            Check both transports with a private manifest and a custom build folder.
+        """
+        self._exercise(("assets",), build_directory="frontend")
+
     def testColdWarmAndDisabled(self) -> None:
         """Verify the same journey on both sides of persistent route snapshots.
 
@@ -174,13 +184,20 @@ class PageIntegrationTests(unittest.TestCase):
         """
         self._exercise(("stage", "upgrade", "rollback"))
 
-    def _exercise(self, modes: tuple[str, ...]) -> None:
+    def _exercise(
+        self,
+        modes: tuple[str, ...],
+        *,
+        build_directory: str = "build",
+    ) -> None:
         """Run clean interpreters on one disposable project and cache.
 
         Parameters
         ----------
         modes : tuple[str, ...]
             Worker scenarios to execute in order.
+        build_directory : str, optional
+            Directory for browser assets relative to the public disk.
 
         Returns
         -------
@@ -206,7 +223,7 @@ class PageIntegrationTests(unittest.TestCase):
             (root / "pages.py").write_text(_PAGES, encoding="utf8")
             (root / "api.py").write_text(_API, encoding="utf8")
             (root / "web.py").write_text(_WEB, encoding="utf8")
-            manifest = root / "public/build/.vite/manifest.json"
+            manifest = root / "storage/inertia/client/manifest.json"
             manifest.parent.mkdir(parents=True)
             manifest.write_text(
                 json.dumps(
@@ -215,19 +232,28 @@ class PageIntegrationTests(unittest.TestCase):
                             "file": "assets/app.js",
                             "isEntry": True,
                             "css": ["assets/app.css"],
-                            "assets": ["assets/icons/a.png", "assets/font.woff2",
-                                       "assets/app.js.map", "assets/custom.js"],
+                            "assets": [
+                                "assets/icons/a.png",
+                                "assets/font.woff2",
+                                "assets/app.js.map",
+                                "assets/custom.js",
+                            ],
                         },
                     },
                 ),
                 encoding="utf8",
             )
-            assets = root / "public/build/assets"
-            assets.mkdir()
+            assets = root / "storage/app/public" / build_directory / "assets"
+            assets.mkdir(parents=True)
             (assets / "icons").mkdir()
             for name in (
-                "app.js", "app.css", "icons/a.png", "font.woff2", "app.js.map",
-                "custom.js", "unlisted.js",
+                "app.js",
+                "app.css",
+                "icons/a.png",
+                "font.woff2",
+                "app.js.map",
+                "custom.js",
+                "unlisted.js",
             ):
                 (assets / name).write_bytes(b"browser")
             for mode in modes:
@@ -263,7 +289,8 @@ class PageIntegrationTests(unittest.TestCase):
                             "PATHEXT",
                             "HOME",
                         }
-                    },
+                    }
+                    | {"ORIONIS_VITE_BUILD_DIRECTORY": build_directory},
                 )
                 self.assertEqual(
                     result.returncode,
@@ -274,3 +301,4 @@ class PageIntegrationTests(unittest.TestCase):
                         result.stdout[-640:],
                     ),
                 )
+            self.assertFalse((root / "public").exists())

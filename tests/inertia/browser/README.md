@@ -73,10 +73,15 @@ from the adapter directory. Stop that process before running Playwright.
   mixed Unicode and HTML-like data. Browser tests also reject hydration
   warnings, uncaught page errors and contacts outside the configured origins.
 
-Granian mounts only the hashed assets tree for production tests. The
-manifest and SSR bundle stay private. Tests disable Playwright traces,
-videos and screenshots because a trace could contain one-time redirects,
-headers or session data. Keep logs containing private values out of CI.
+The three adapters share `fixture-build.mjs` and build independently of
+the Orionis npm plugin. Granian mounts only `storage/app/public/build/assets/`
+at `/build/assets/` for production tests. Vite writes the client manifest
+to `storage/inertia/client/manifest.json` and the renderer to
+`storage/inertia/ssr/`. Both stay private.
+
+Tests disable Playwright traces, videos and screenshots because a trace
+could contain one-time redirects, headers or session data. Keep logs
+containing private values out of CI.
 
 ## Additional browser checks
 

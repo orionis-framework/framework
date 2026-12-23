@@ -22,7 +22,11 @@ from orionis.http.routes.exceptions.method_not_allowed import MethodNotAllowed
 from orionis.http.routes.exceptions.route_not_found import RouteNotFound
 from orionis.inertia.assets import load_assets
 from orionis.inertia.config import PageConfig
-from orionis.inertia.development import development_origin, local_development
+from orionis.inertia.development import (
+    client_build,
+    development_origin,
+    local_development,
+)
 from orionis.inertia.errors import error_page
 from orionis.inertia.forms import form_schema, invalid, probe
 from orionis.inertia.navigation import inherit, normalize
@@ -146,7 +150,8 @@ class PageRuntime:
         """
         path = adapter.path() or ""
         name = path.removeprefix("/build/")
-        if not self.local_files or name not in self.assets.files:
+        build = self.assets.build
+        if not self.local_files or build is None or name not in self.assets.files:
             return None
         # A user route takes precedence. A generic fallback must still allow
         # the application to load its scripts and styles.
@@ -162,7 +167,7 @@ class PageRuntime:
             return Response(status_code=405, headers={"Allow": "GET, HEAD"})
         return await asyncio.to_thread(
             file_response,
-            self.app.path("root") / "public" / "build" / name,
+            build / name,
             adapter.headers().get("if-none-match", ""),
         )
 
@@ -562,6 +567,7 @@ async def compose(  # noqa: PLR0913
         app.path("root"),
         entry=config.entry,
         manifest=config.manifest,
+        build=client_build(app) if origin is None else None,
         debug=local,
         dev_origin=origin,
         version=config.version,

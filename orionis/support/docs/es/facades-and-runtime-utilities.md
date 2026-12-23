@@ -56,6 +56,7 @@ Salvo `DateTime`, estas clases obtienen su destino del contenedor. Consulta la d
 
 | Importar desde | API |
 | --- | --- |
+| `orionis.support.helpers` | `ternary(condition, if_true, if_false)` devuelve `if_true` si la condición es verdadera e `if_false` en caso contrario. Python evalúa ambos argumentos antes de la llamada. Usa `a if condition else b` para evaluar solo la rama elegida. |
 | `orionis.support.performance` | `PerformanceCounter()`. `start()`/`stop()` y `await astart()`/`await astop()` devuelven el contador. `elapsedTime()` y `getSeconds()` devuelven segundos como `float`; `getMicroseconds()`, `getMilliseconds()` y `getMinutes()` convierten unidades. `restart()`/`arestart()` inician otro intervalo. |
 | `orionis.support.system` | `Workers.calculate() -> int` devuelve al menos uno, limitado por las CPU disponibles para el proceso y la RAM total dividida por el presupuesto en bytes. `setRamPerWorker(ram_per_worker)` recibe GiB y devuelve `None`; no inicia procesos. |
 | `orionis.support.formatter.serializer` | `Parser.exception(exception)` devuelve un `ExceptionParser`. `toDict()` devuelve un diccionario en caché con `error_type`, `error_message`, `error_code` y `stack_trace` (primero el frame más reciente). Puede incluir rutas, código y texto de excepciones; no lo expongas como respuesta pública. |
@@ -163,6 +164,7 @@ El módulo sigue el requisito del repositorio de Python 3.14+. Los nombres públ
 | `entities/` | Serialización y metadatos de campos de `BaseEntity` para dataclasses. |
 | `facades/` | Proxies diferidos de servicios y contratos públicos `.pyi`. |
 | `formatter/` | Conversión de excepciones a diccionarios. |
+| `helpers/` | Funciones autónomas agrupadas por propósito, como `ternary` en `conditionals.py`. |
 | `inspirational/` | Proveedor y catálogo de citas. |
 | `patterns/final/` | Metaclase `Final`. |
 | `patterns/singleton/` | Metaclase `Singleton` segura entre hilos. |

@@ -94,19 +94,22 @@ def tool_environment(tool: Literal["npm", "vite", "hot", "ssr"]) -> dict[str, st
     dict[str, str]
         Fresh environment without implicit backend settings or Node flags.
     """
-    allowed = _HOST | _REGISTRY if tool == "npm" else _HOST
+    allowed = _HOST
+    if tool == "npm":
+        allowed |= _REGISTRY
+    elif tool == "vite":
+        # Reactor must resolve the same browser directory as the parent.
+        allowed |= {"PUBLIC_PATH", "ORIONIS_VITE_BUILD_DIRECTORY"}
     public = tool in ("vite", "hot")
     env = {
         key: value
         for key, value in os.environ.items()
         if key.upper() in allowed or (public and key.startswith("VITE_"))
     }
-    if tool == "hot":
-        env["NODE_ENV"] = "development"
-        if sys.prefix != sys.base_prefix:
-            env["VIRTUAL_ENV"] = sys.prefix
-    elif tool != "npm":
-        env["NODE_ENV"] = "production"
+    if public and sys.prefix != sys.base_prefix:
+        env["VIRTUAL_ENV"] = sys.prefix
+    if tool != "npm":
+        env["NODE_ENV"] = "development" if tool == "hot" else "production"
     return env
 
 

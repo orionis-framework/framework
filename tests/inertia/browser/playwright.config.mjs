@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { assetsDir } from './fixture-build.mjs'
 
 const { APP_ROOT: root, ADAPTER: adapter, BROWSER_MODE: mode } = process.env
 if (!root || !adapter || !mode) throw new Error('Launch through npm test or npm run test:ssr')
@@ -36,7 +37,7 @@ for (const httpPort of ports) servers.push({
   command: [
     `${command} --interface asgi --host 127.0.0.1`,
     `--port ${httpPort} --workers 1 --working-dir "${root}"`,
-    dev ? '' : `--static-path-route /build/assets --static-path-mount "${join(root, 'public/build/assets')}"`,
+    dev ? '' : `--static-path-route /build/assets --static-path-mount "${join(root, assetsDir)}"`,
     'application:app',
   ].join(' '),
   env: {

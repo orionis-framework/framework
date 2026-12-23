@@ -119,8 +119,10 @@ variables.
 Choose `@orionis-framework/vite-plugin/inertia` with the client adapter's
 plugin. Match `entry` to `INERTIA_ENTRY` and use the
 [Inertia root view](../../../inertia/docs/en/README.md) to insert browser
-assets once. The native browser build defaults to `public/build`. Configure
-it in `config/inertia.py`. Its optional SSR renderer stays private.
+assets once. Inertia writes browser files to the configured public disk,
+under `storage/app/public/build/assets/` by default. The application reads
+the private manifest at `storage/inertia/client/manifest.json`. Keep that
+file and the optional SSR renderer outside the public disk.
 Use one integration per Vite project to avoid conflicting markers.
 
 ## Upgrade and verify

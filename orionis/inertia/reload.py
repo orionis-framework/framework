@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from watchfiles import Change, DefaultFilter, awatch
 from orionis.inertia.development import (
+    client_build,
     client_directory,
     client_entry,
     development_origin,
@@ -122,7 +123,8 @@ async def watch_client(
     ignored = (
         storage,
         app.path("storage_logs"),
-        root / "public/build",
+        client_build(app),
+        root / "storage/inertia",
         client / "storage/inertia",
         client / "node_modules",
     )

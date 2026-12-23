@@ -8,7 +8,7 @@ from orionis.vite.paths import VitePaths  # noqa: TC001 - Reactor injects paths.
 
 
 class VitePathsCommand(BaseCommand):
-    """Report the locations shared by Jinja and the default Vite plugin."""
+    """Report the locations shared by the Jinja and Inertia Vite plugins."""
 
     signature = "vite:paths"
     """Identify the command used by the Vite plugin."""
@@ -18,7 +18,9 @@ class VitePathsCommand(BaseCommand):
     """Keep stdout machine-readable."""
     arguments: ClassVar[list[Argument]] = [
         Argument(
-            name_or_flags=["--json"], action="store_true", dest="as_json",
+            name_or_flags=["--json"],
+            action="store_true",
+            dest="as_json",
             help="Write compact JSON for the Vite plugin.",
         ),
     ]
@@ -26,7 +28,8 @@ class VitePathsCommand(BaseCommand):
 
     # Reactor inspects each concrete signature to inject the declared services.
     def handle(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, paths: VitePaths,
+        self,
+        paths: VitePaths,
     ) -> int:
         """Write only the frontend path contract to standard output.
 

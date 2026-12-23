@@ -334,7 +334,7 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                     "resources/js/app.ts",
                     "resources/css/app.css",
                     "resources/views/app.html",
-                    "public/build/app.js",
+                    "storage/app/public/build/assets/app.js",
                     "storage/framework/vite.hot",
                 )
                 backend = (
@@ -366,6 +366,8 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
         self.app.config.side_effect = {
             "inertia.client_path": "client",
             "view.paths": ["templates", str(self.root / "custom/views")],
+            "filesystems.disks.public": {"path": "storage/media"},
+            "vite": {"build_directory": "dist"},
         }.get
         rule = HotReloadFilter(self.app, (self.storage,))
         for file in (
@@ -374,6 +376,9 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
             "client/src/main.ts",
             "client/resources/css/style.css",
             "client/resources/js/app.ts",
+            "storage/media/dist/assets/app.js",
+            "storage/inertia/client/manifest.json",
+            "client/storage/inertia/ssr/server.mjs",
         ):
             self.assertFalse(rule(Change.modified, str(self.root / file)))
         self.assertTrue(rule(Change.modified, str(self.root / "templates/data.py")))

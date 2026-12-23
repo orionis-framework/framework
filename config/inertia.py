@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 from orionis.environment import Env
 from orionis.foundation.config.inertia import InertiaConfig
 
+
 @dataclass(frozen=True, kw_only=True)
 class BootstrapInertia(InertiaConfig):
-
     # ----------------------------------------------------------------------------------
     # entry : str, optional
     # --- Vite entry key in the client manifest. Use resources/js/app.tsx for React.
@@ -18,11 +18,12 @@ class BootstrapInertia(InertiaConfig):
     # ----------------------------------------------------------------------------------
     # manifest : str, optional
     # --- Client manifest path relative to the application root.
-    # --- Defaults to INERTIA_MANIFEST or "public/build/.vite/manifest.json".
+    # --- Defaults to INERTIA_MANIFEST or "storage/inertia/client/manifest.json".
     # ----------------------------------------------------------------------------------
     manifest: str = field(
         default_factory=lambda: Env.get(
-            "INERTIA_MANIFEST", "public/build/.vite/manifest.json",
+            "INERTIA_MANIFEST",
+            "storage/inertia/client/manifest.json",
         ),
     )
 

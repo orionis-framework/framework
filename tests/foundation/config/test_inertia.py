@@ -31,6 +31,7 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertIsNone(values["dev_origin"])
         self.assertIsNone(values["root_view"])
         self.assertEqual(values["client_path"], ".")
+        self.assertEqual(values["manifest"], "storage/inertia/client/manifest.json")
         self.assertTrue(values["auto_build"])
         self.assertIsNone(values["ssr_url"])
         self.assertFalse(values["devtools"])

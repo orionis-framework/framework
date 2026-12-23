@@ -56,6 +56,7 @@ Except for `DateTime`, these classes obtain their target from the container. Con
 
 | Import from | API |
 | --- | --- |
+| `orionis.support.helpers` | `ternary(condition, if_true, if_false)` returns `if_true` when the condition is true and `if_false` otherwise. Python evaluates both arguments before the call. Use `a if condition else b` to evaluate only the selected branch. |
 | `orionis.support.performance` | `PerformanceCounter()`. `start()`/`stop()` and `await astart()`/`await astop()` return the counter. `elapsedTime()` and `getSeconds()` return float seconds; `getMicroseconds()`, `getMilliseconds()` and `getMinutes()` convert units. `restart()`/`arestart()` begin a new interval. |
 | `orionis.support.system` | `Workers.calculate() -> int` returns at least one, capped by process CPU availability and total RAM divided by the configured byte budget. `setRamPerWorker(ram_per_worker)` takes GiB and returns `None`; it does not start workers. |
 | `orionis.support.formatter.serializer` | `Parser.exception(exception)` returns an `ExceptionParser`. `toDict()` returns a cached dictionary with `error_type`, `error_message`, `error_code` and `stack_trace` (most recent frame first). It may contain paths, source excerpts and exception text; do not expose it as a public error response. |
@@ -163,6 +164,7 @@ The module follows the repository requirement of Python 3.14+. Public names use 
 | `entities/` | Dataclass-oriented `BaseEntity` serialization and field metadata. |
 | `facades/` | Lazy service proxies and their `.pyi` public contracts. |
 | `formatter/` | Exception-to-dictionary formatting. |
+| `helpers/` | Standalone functions grouped by purpose, such as `ternary` in `conditionals.py`. |
 | `inspirational/` | Quote provider and quote catalog. |
 | `patterns/final/` | `Final` metaclass. |
 | `patterns/singleton/` | Thread-safe `Singleton` metaclass. |

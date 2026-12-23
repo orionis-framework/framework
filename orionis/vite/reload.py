@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from watchfiles import DefaultFilter
 from orionis.inertia.development import client_directory
+from orionis.vite.paths import ApplicationVitePaths
 
 if TYPE_CHECKING:
     from watchfiles import Change
@@ -50,13 +51,16 @@ class HotReloadFilter(DefaultFilter):
             *(client / "resources" / name for name in ("js", "css", "images", "fonts")),
         )
         self._src = client / "src"
-        marker = app.config("vite.hot_file")
-        self._marker = root / (
-            marker if isinstance(marker, str) else "storage/framework/vite.hot"
+        paths = ApplicationVitePaths(app)
+        self._marker = paths.hot_file
+        super().__init__(
+            ignore_paths=(
+                *ignored,
+                paths.public_path / paths.build_directory,
+                root / "storage/inertia",
+                client / "storage/inertia/ssr",
+            ),
         )
-        super().__init__(ignore_paths=(
-            *ignored, root / "public/build", client / "storage/inertia",
-        ))
 
     def __call__(self, change: Change, path: str) -> bool:
         """Select backend events independently, including mixed save batches.
@@ -84,7 +88,14 @@ class HotReloadFilter(DefaultFilter):
         if suffix in {".vue", ".svelte", ".jsx", ".tsx"}:
             return False
         if source.is_relative_to(self._src) and suffix in {
-            ".js", ".mjs", ".ts", ".mts", ".css", ".scss", ".sass", ".less",
+            ".js",
+            ".mjs",
+            ".ts",
+            ".mts",
+            ".css",
+            ".scss",
+            ".sass",
+            ".less",
         }:
             return False
         return not any(source.is_relative_to(folder) for folder in self._frontend)

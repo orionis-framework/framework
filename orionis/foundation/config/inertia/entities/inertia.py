@@ -11,6 +11,9 @@ from orionis.foundation.config.validation import (
 )
 from orionis.support.entities.base import BaseEntity
 
+CLIENT_MANIFEST = "storage/inertia/client/manifest.json"
+"""Locate the private browser manifest relative to the application root."""
+
 
 # BaseEntity accepts keyword arguments. The runtime subclass also supports
 # the positional arguments of the original PageConfig constructor.
@@ -28,12 +31,10 @@ class InertiaConfig(BaseEntity):
     """Vite entry key in the client manifest. Use resources/js/app.tsx for React."""
 
     manifest: str = field(
-        default_factory=lambda: Env.get(
-            "INERTIA_MANIFEST", "public/build/.vite/manifest.json",
-        ),
+        default_factory=lambda: Env.get("INERTIA_MANIFEST", CLIENT_MANIFEST),
         metadata={
-            "description": "Client manifest path relative to the application root.",
-            "default": "public/build/.vite/manifest.json",
+            "description": "Private client manifest relative to the application root.",
+            "default": CLIENT_MANIFEST,
         },
     )
     """Client manifest path relative to the application root."""

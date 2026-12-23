@@ -57,7 +57,9 @@ Abre [la aplicación](http://127.0.0.1:8000/). Con rutas Inertia, `APP_ENV=devel
 
 Si falta `node_modules`, Orionis ejecuta `npm ci` con los scripts de instalación desactivados. Solo reinstala dependencias que haya gestionado antes. Si gestionas tu propia instalación, debes tener Vite disponible. El ejecutable local de Vite carga código del proyecto, incluidos sus plugins. Activa la compilación automática solo en proyectos de confianza. npm recibe la configuración del registro y la compilación hereda las variables públicas `VITE_*`. El código del proyecto sigue teniendo acceso a archivos locales como `.env`. Nunca guardes credenciales en `VITE_*`.
 
-El servidor de desarrollo sirve bajo `/build/assets/` únicamente los archivos del navegador declarados en el manifiesto validado `public/build/.vite/manifest.json`. Las rutas de la aplicación tienen prioridad. El disco público conserva su URL. Si migras el esqueleto anterior, retira la ruta, el controlador de recursos y el código de preparación del cliente en los eventos de arranque.
+El plugin obtiene el disco público y el directorio de compilación mediante `reactor vite:paths --json`. Con la configuración predeterminada, escribe los recursos del navegador en `storage/app/public/build/assets/` y el manifiesto privado en `storage/inertia/client/manifest.json`. El servidor de desarrollo sirve en `/build/assets/` solo los archivos declarados en el manifiesto y verificados en disco. Las rutas de la aplicación tienen prioridad. Durante el desarrollo con `--hot`, Vite sirve los módulos directamente.
+
+El disco público mantiene su URL propia, normalmente `/static/`. Todo archivo que se coloque allí puede quedar accesible desde el navegador. En producción, asigna `/build/assets/` al directorio de recursos compilados y mantén privados el manifiesto y el renderer SSR. Si personalizas el disco o `ORIONIS_VITE_BUILD_DIRECTORY`, utiliza la misma configuración al compilar y al ejecutar la aplicación.
 
 Orionis observa los archivos del cliente junto con el código Python y reutiliza la compilación mientras siga vigente. Con `--no-reload` solo prepara el cliente al arrancar. Para gestionar la compilación con otro script o gestor de paquetes, usa `INERTIA_AUTO_BUILD=False` y proporciona el manifiesto antes del arranque. `serve --export` solo imprime el comando.
 
@@ -115,7 +117,7 @@ export default defineConfig({
 
 Para Svelte, reemplaza el plugin de Vue por `svelte()`. React usa `[orionis({ entry: 'resources/js/app.tsx' }), react()]`. Configura la misma entrada en Orionis. Si inicias Vite manualmente, indica su puerto en `server.port` o en la variable de proceso `VITE_PORT` y usa `BACKEND_ORIGIN` para permitir otro origen local del backend. Puedes compilar con Node sin instalar Python.
 
-Si `INERTIA_CLIENT_PATH=frontend`, pasa `appRoot: '..'` a `orionis` en `frontend/vite.config.ts`. El archivo de detección de Vite y la compilación del navegador quedan en la raíz de la aplicación. El renderer privado permanece en `frontend/storage/inertia/ssr` junto a sus dependencias.
+Si `INERTIA_CLIENT_PATH=frontend`, pasa `appRoot: '..'` a `orionis` en `frontend/vite.config.ts`. El marcador, el manifiesto y el disco público pertenecen a la aplicación. El renderer privado permanece en `frontend/storage/inertia/ssr` junto a sus dependencias.
 
 ## Ciclo de una visita
 

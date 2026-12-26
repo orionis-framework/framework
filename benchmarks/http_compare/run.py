@@ -4,6 +4,7 @@
 """Compare HTTP throughput and latency across frameworks and worker counts."""
 
 import argparse
+import errno
 import hashlib
 import http.client
 import json
@@ -475,6 +476,51 @@ def track_children(
             known[child.pid] = child
 
 
+def _kill_server_group(process: subprocess.Popen[bytes]) -> None:
+    """Stop any workers left in the benchmark's dedicated POSIX group.
+
+    Parameters
+    ----------
+    process : subprocess.Popen[bytes]
+        Supervisor started in its own session.
+
+    Returns
+    -------
+    None
+        Signal the group or confirm that it has disappeared.
+
+    Raises
+    ------
+    PermissionError
+        If termination is denied and the group still exists.
+    """
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        return
+    except PermissionError as error:
+        # Darwin can report EPERM while a group contains only exiting zombies.
+        # After reaping the supervisor, probe without sending another kill.
+        if (
+            sys.platform != "darwin"
+            or error.errno != errno.EPERM
+            or process.poll() is None
+        ):
+            raise
+        for _ in range(20):
+            try:
+                os.killpg(process.pid, 0)
+            except ProcessLookupError:
+                return
+            except PermissionError as probe:
+                if probe.errno != errno.EPERM:
+                    raise
+                time.sleep(0.025)
+            else:
+                break
+        raise
+
+
 def stop_server(
     process: subprocess.Popen[bytes],
     known: dict[int, psutil.Process] | None = None,
@@ -508,8 +554,7 @@ def stop_server(
         except subprocess.TimeoutExpired:
             pass
         finally:
-            with suppress(ProcessLookupError):
-                os.killpg(process.pid, signal.SIGKILL)
+            _kill_server_group(process)
             process.wait(timeout=5)
         return
     owned = dict(known or {})

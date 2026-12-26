@@ -87,7 +87,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: &python-platforms [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        # Compare both Mac architectures on the same OS. Browsers use macos-latest.
+        os: &python-platforms [ubuntu-latest, windows-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:

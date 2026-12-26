@@ -4,6 +4,7 @@
 """Exercise HTTP compare."""
 
 import csv
+import errno
 import json
 import math
 import os
@@ -1390,6 +1391,73 @@ class TestBenchmarkRunner(unittest.TestCase):
                 )
                 self.assertEqual(check.call_count, 4)
                 stop.assert_called_once_with(process, {})
+
+    def testCleanupConfirmsExitingDarwinGroupDisappears(self: Self) -> None:
+        """Verify that Darwin cleanup accepts only confirmed group removal.
+
+        Returns
+        -------
+        None
+            Check that a transient denial leads to signal-free probes.
+        """
+        process = Mock(pid=1234)
+        process.poll.return_value = 0
+        denied = PermissionError(errno.EPERM, "No signalable members")
+        with (
+            patch.object(compare_run.sys, "platform", "darwin"),
+            patch.object(compare_run.signal, "SIGKILL", 9, create=True),
+            patch.object(
+                compare_run.os,
+                "killpg",
+                side_effect=[None, denied, denied, ProcessLookupError()],
+                create=True,
+            ) as send,
+            patch.object(compare_run.time, "sleep"),
+        ):
+            compare_run.stop_server(process)
+        self.assertEqual(
+            send.call_args_list,
+            [
+                call(1234, compare_run.signal.SIGTERM),
+                call(1234, 9),
+                call(1234, 0),
+                call(1234, 0),
+            ],
+        )
+
+    def testCleanupPropagatesUnresolvedGroupDenials(self: Self) -> None:
+        """Keep genuine process group permission failures visible.
+
+        Returns
+        -------
+        None
+            Check live supervisors, inaccessible groups and other platforms.
+        """
+        for platform, status, code, probe in (
+            ("darwin", None, errno.EPERM, None),
+            ("darwin", 0, errno.EACCES, None),
+            ("darwin", 0, errno.EPERM, None),
+            ("darwin", 0, errno.EPERM, PermissionError(errno.EPERM, "Denied")),
+            ("linux", 0, errno.EPERM, None),
+        ):
+            process = Mock(pid=1234)
+            process.poll.return_value = status
+            denied = PermissionError(code, "Denied")
+            with (
+                self.subTest(platform=platform, status=status, code=code, probe=probe),
+                patch.object(compare_run.sys, "platform", platform),
+                patch.object(compare_run.signal, "SIGKILL", 9, create=True),
+                patch.object(
+                    compare_run.os,
+                    "killpg",
+                    side_effect=[denied, *([probe] * 20)],
+                    create=True,
+                ),
+                patch.object(compare_run.time, "sleep"),
+                self.assertRaises(PermissionError) as caught,
+            ):
+                compare_run._kill_server_group(process)
+            self.assertIs(caught.exception, denied)
 
     def testCleanupStopsKnownWorkersAfterSupervisorHasExited(self: Self) -> None:
         """

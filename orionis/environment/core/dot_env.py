@@ -13,11 +13,10 @@ from orionis.environment.validators import ValidateKeyName, ValidateTypes
 from orionis.support.patterns.singleton import Singleton
 from orionis.environment.dynamic.caster import EnvironmentCaster
 
-# Module-level constants computed once — eliminates per-call allocations
 _NULL_VALUES: frozenset[str] = frozenset({"none", "null", "nan", "nil"})
-"""Module-level constants computed once — eliminates per-call allocations."""
+"""Recognize case-insensitive null markers in untyped values."""
 _ENV_TYPE_PREFIXES: frozenset[str] = frozenset(e.value for e in EnvironmentValueType)
-"""Env type prefixes used by ``dot_env``."""
+"""Identify explicit conversions before inferring Python literals."""
 _DISABLED_VALUES = frozenset({"1", "true", "t", "yes", "y"})
 """Truthy values recognized by python-dotenv's process-loading switch."""
 _WINDOWS_ENV_LIMIT = 32767
@@ -420,6 +419,10 @@ class DotEnv(metaclass=Singleton):
         # Boolean detection for string values (case-insensitive)
         if lower_stripped in ("true", "false"):
             return lower_stripped == "true"
+
+        # Bare identifiers cannot be literals once booleans and nulls are handled.
+        if value_str.isidentifier():
+            return value_str
 
         # Check the prefix before the first colon.
         if ":" in value_str:

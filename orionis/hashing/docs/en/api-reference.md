@@ -76,6 +76,8 @@ BcryptHasher(*, rounds: int = 12, executor: BoundedExecutor | None = None)
 
 `rounds` is the base-2 cost factor. bcrypt ignores the `memory` and `threads` arguments in the shared `make()` signature. For a password longer than 72 UTF-8 bytes, creating a bcrypt hash raises `ValueError` and verification against a valid bcrypt hash returns `False`.
 
+Orionis checks this limit before passing the password to bcrypt. A multibyte character can occupy several bytes. The driver never truncates the password.
+
 Both drivers use the shared hashing executor by default. When you pass your own `BoundedExecutor`, the caller owns it and closes it with `await executor.aclose()`. See the [configuration guide](configuration.md) for cost limits, executor capacity, and cancellation behavior.
 
 ## Exceptions

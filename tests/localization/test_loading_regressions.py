@@ -61,7 +61,7 @@ class TestTranslationLoadingRegressions(TestCase):
             42,
         ):
             with self.subTest(locale=locale), self.assertRaises(InvalidLocaleException):
-                self._loader.load(locale)
+                self._loader.load(locale)  # pyright: ignore[reportArgumentType] - Probe a non-string locale.
 
     def testRejectsLocaleDirectoriesLinkedOutsideTheRoot(self) -> None:
         """Reject external directory links during loading and omit discovery.
@@ -101,6 +101,46 @@ class TestTranslationLoadingRegressions(TestCase):
         ):
             with self.subTest(constructor=constructor.__qualname__):
                 self.assertEqual(get_type_hints(constructor)[parameter], expected)
+
+    def testPublicGroupsRejectLinkedDirectories(self) -> None:
+        """Keep internal language aliases out of the public group index.
+
+        Returns
+        -------
+        None
+            Reject even an alias whose target stays under the language root.
+        """
+        source = self._root / ".private"
+        source.mkdir()
+        (source / "ui.json").write_text('{"message":"private"}', encoding="utf8")
+        linked = self._root / "es"
+        if os.name == "nt":
+            CreateJunction(str(source), str(linked))
+        else:
+            linked.symlink_to(source, target_is_directory=True)
+        self.assertEqual(self._loader.groupSources(("ui",)), {})
+        with self.assertRaises(TranslationException):
+            self._loader.loadGroups("es", ("ui",))
+
+    def testPublicGroupsRejectHardLinks(self) -> None:
+        """Prevent a public filename from linking directly to a private file.
+
+        Returns
+        -------
+        None
+            Skip filesystems without hard links and check both access paths.
+        """
+        directory = self._root / "es"
+        directory.mkdir()
+        source = directory / "private.json"
+        source.write_text('{"title":"private"}', encoding="utf8")
+        try:
+            (directory / "ui.json").hardlink_to(source)
+        except NotImplementedError, OSError:
+            self.skipTest("This filesystem does not support hard links.")
+        self.assertEqual(self._loader.groupSources(("ui",)), {})
+        with self.assertRaises(TranslationException):
+            self._loader.loadGroups("es", ("ui",))
 
     def testPreservesMissingFileErrorsDuringRead(self) -> None:
         """Translate a source disappearing after discovery to the public error.

@@ -96,6 +96,12 @@ defaults to `file` unless `CACHE_STORE` changes it. The stock configuration's
 | `increment`, `decrement` | Forward an integer delta and return the resulting value. Missing keys, noninteger values and expiration behavior depend on the store. |
 | `pull`, `delete` | `pull` reads and then deletes. Concurrent consumers can both read the same value. `delete` removes one key and reports whether it was removed. |
 
+The database store reads up to 500 keys per batch and rechecks expiration
+before removing stale rows. When the database collation matches different
+spellings of a key, extra lookups preserve single-key behavior. The file
+store checks and replaces expired or malformed entries under one lock on
+`add`. If reading the file fails with an I/O error, the write stops.
+
 TTL arguments use seconds. With the built-in default store settings,
 `None` requests an entry without expiry. Use positive TTLs for bounded
 caching and verify fractional TTL support on the selected store. Entry

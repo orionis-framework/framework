@@ -2,9 +2,11 @@
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
 """Exercise ``orionis.http.layer.shared.security``."""
 
+from orionis.http.adapters.request.rsgi import RSGITransportAdapter
 from orionis.http.layer.shared.security import SecurityMiddleware
 from orionis.http.responses import Response
 from orionis.test import TestCase
+from tests.http.test_kernel import _StubRsgiHeaders, _StubRsgiScope
 from tests.http.test_support import make_adapter
 
 
@@ -86,6 +88,40 @@ class TestSecurityHeaderChecks(TestCase):
             with self.subTest(hostname=hostname):
                 response = await middleware.handle(make_adapter([(b"host", hostname)]))
                 self.assertEqual(response.getStatusCode(), 400)
+
+    async def testValidatesCompleteHostBeforeIgnoringThePort(self) -> None:
+        """Check the full Host authority in both HTTP transports.
+
+        Returns
+        -------
+        None
+            Accept complete hosts and reject malformed authorities.
+        """
+        middleware = SecurityMiddleware(
+            {"allowed_hosts": ["*.example.com", "::1"]},
+            _DefaultResponses(),
+        )
+        for host, allowed in (
+            ("[::1]", True),
+            ("[::1]:8443", True),
+            ("api.example.com:65535", True),
+            ("example.com:65536", False),
+            ("example.com:abc", False),
+            ("[::1]extra", False),
+            ("[::1]:443:80", False),
+            ("bad name.example.com", False),
+            ("bad..example.com", False),
+        ):
+            scope = _StubRsgiScope("/")
+            scope.headers = _StubRsgiHeaders({"Host": [host]})
+            asgi = make_adapter([(b"host", host.encode())])
+            for adapter in (asgi, RSGITransportAdapter(scope)):
+                with self.subTest(host=host, adapter=type(adapter).__name__):
+                    response = await middleware.handle(adapter)
+                    if allowed:
+                        self.assertIsNone(response)
+                    else:
+                        self.assertEqual(response.getStatusCode(), 400)
 
     async def testRetainsHeaderInjectionValidation(self) -> None:
         """Reject carriage returns and line feeds before accepting the request.

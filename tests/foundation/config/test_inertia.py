@@ -26,7 +26,10 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertEqual(set(values), set(InertiaOptions.__annotations__))
         self.assertEqual(values, BootstrapInertia().toDict())
         self.assertEqual(values, get_core_config_mapping()["inertia"])
-        self.assertEqual(values, Configuration().inertia.toDict())
+        defaults = Configuration().inertia
+        if not isinstance(defaults, InertiaConfig):
+            self.fail("Expected typed Inertia defaults.")
+        self.assertEqual(values, defaults.toDict())
         self.assertEqual(values["external_origins"], ())
         self.assertIsNone(values["dev_origin"])
         self.assertIsNone(values["root_view"])
@@ -36,6 +39,8 @@ class TestInertiaConfig(ConfigurationTestCase):
         self.assertIsNone(values["ssr_url"])
         self.assertFalse(values["devtools"])
         self.assertFalse(values["live"])
+        self.assertFalse(values["translations"])
+        self.assertEqual(values["translation_groups"], ())
 
     def testEnvironmentAndRoundTrip(self) -> None:
         """Use the same environment keys in the built-in and editable sections.
@@ -54,6 +59,8 @@ class TestInertiaConfig(ConfigurationTestCase):
             "root_view": "layouts.app",
             "version": "release-5",
             "shared": "app.pages.Shared",
+            "translations": True,
+            "translation_groups": ("ui", "account-settings"),
             "encrypt_history": True,
             "preserve_big_integers": True,
             "external_origins": ("https://example.com",),
@@ -71,9 +78,16 @@ class TestInertiaConfig(ConfigurationTestCase):
             {f"INERTIA_{key.upper()}": value for key, value in expected.items()},
         )
         self.environment.values["INERTIA_EXTERNAL_ORIGINS"] = ["https://example.com"]
+        self.environment.values["INERTIA_TRANSLATION_GROUPS"] = [
+            "ui",
+            "account-settings",
+        ]
         self.assertEqual(BootstrapInertia().toDict(), expected)
         self.assertEqual(InertiaConfig().toDict(), expected)
-        self.assertEqual(Configuration(inertia=expected).inertia.toDict(), expected)
+        configured = Configuration(inertia=expected).inertia
+        if not isinstance(configured, InertiaConfig):
+            self.fail("Expected Inertia settings to be restored as a configuration.")
+        self.assertEqual(configured.toDict(), expected)
         self.assertEqual(get_core_config_mapping()["inertia"], expected)
 
     def testUnsafeOrInconsistentSettings(self) -> None:
@@ -93,6 +107,18 @@ class TestInertiaConfig(ConfigurationTestCase):
             {"transfer_ttl": -1},
             {"transfer_ttl": True},
             {"live": "False"},
+            {"translations": "True"},
+            {"translations": True, "translation_groups": []},
+            {"translation_groups": "ui"},
+            {"translation_groups": [""]},
+            {"translation_groups": ["ui", "UI"]},
+            {"translation_groups": ["ui.json"]},
+            {"translation_groups": ["../private"]},
+            {"translation_groups": ["private\\ui"]},
+            {"translation_groups": ["*"]},
+            {"translation_groups": ["__proto__"]},
+            {"translation_groups": ["constructor"]},
+            {"translation_groups": [True]},
             {"external_origins": ["http://example.com"]},
             {"external_origins": ["https://example.com:0"]},
             {"external_origins": ["https://*.example.com"]},

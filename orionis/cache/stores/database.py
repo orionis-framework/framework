@@ -6,6 +6,7 @@
 from __future__ import annotations
 import asyncio
 import time
+from itertools import batched
 from typing import Any
 import msgspec
 import msgspec.json as _msgjson
@@ -33,6 +34,9 @@ _DEFAULT_LOCK_TABLE = "cache_locks"
 # Compare-and-swap rounds allowed before an increment gives up on contention.
 _INCREMENT_ATTEMPTS = 25
 """Compare-and-swap rounds allowed before an increment gives up on contention."""
+
+_READ_BATCH_SIZE = 500
+"""Bound IN lists and leave room for the expiration parameter on eviction."""
 
 
 def _build_entries_table(table: str) -> TableDefinition:
@@ -566,7 +570,85 @@ class DatabaseCacheBackend:
         list[typing.Any]
             Cached values in key order, using the supplied default for misses.
         """
-        return [await self.get(k, default) for k in keys]
+        if not keys:
+            return []
+        await self._ensureSchema()
+        values = []
+        for batch in batched(keys, _READ_BATCH_SIZE, strict=False):
+            values.extend(await self.__readBatch(batch, default))
+        return values
+
+    async def __readBatch(self, keys: tuple[str, ...], default: Any) -> list[Any]:
+        """
+        Fetch a bounded key group and evict only rows that remain expired.
+
+        Parameters
+        ----------
+        keys : tuple of str
+            Keys in caller order, including duplicates.
+        default : typing.Any
+            Value for missing or expired keys.
+
+        Returns
+        -------
+        list
+            Independently decoded values in the requested order.
+        """
+        unique = dict.fromkeys(keys)
+        rows = await self._connection.select(
+            SelectPlan(
+                table=self._entry_definition,
+                columns=("cache_key", "cache_value", "expiration"),
+                wheres=[
+                    WhereClause(
+                        "cache_key", where_type=WhereType.IN, value=list(unique),
+                    ),
+                ],
+            ),
+        )
+        if not rows:
+            return [default] * len(keys)
+        now = time.time()
+        found = {row["cache_key"]: row for row in rows}
+        expired = {
+            key for key, row in found.items()
+            if row["expiration"] is not None and row["expiration"] <= now
+        }
+        if expired:
+            await self._connection.delete(
+                DeletePlan(
+                    table=self._entry_definition,
+                    wheres=[
+                        WhereClause(
+                            "cache_key", where_type=WhereType.IN, value=list(expired),
+                        ),
+                        WhereClause("expiration", operator="<=", value=now),
+                    ],
+                ),
+            )
+
+        # A database collation can match distinct Python strings. Probe all
+        # unmatched keys together before falling back to database equality.
+        missing = list(unique.keys() - found.keys())
+        aliases = missing and await self._connection.select(
+            SelectPlan(
+                table=self._entry_definition,
+                columns=("cache_key",),
+                wheres=[
+                    WhereClause("cache_key", where_type=WhereType.IN, value=missing),
+                ],
+                limit_value=1,
+            ),
+        )
+        result = []
+        for key in keys:
+            if key in expired:
+                result.append(default)
+            elif key in found:
+                result.append(self.__decode(found[key]["cache_value"]))
+            else:
+                result.append(await self.get(key, default) if aliases else default)
+        return result
 
     async def multiSet(
         self,

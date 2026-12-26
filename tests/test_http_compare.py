@@ -748,6 +748,8 @@ class TestLoadGenerator(unittest.TestCase):
             return execute(
                 [
                     compare_run.sys.executable,
+                    "-I",
+                    "-S",
                     "-B",
                     "-c",
                     (
@@ -2343,7 +2345,7 @@ class TestUvicornTransport(unittest.TestCase):
         Returns
         -------
         None
-            Check protocol-zero listeners, inheritable handles, and accepted options.
+            Check Uvicorn's TCP protocol, inheritable handles, and accepted options.
         """
         from benchmarks.http_compare.uvicorn_server import TcpNoDelayConfig
 
@@ -2355,7 +2357,7 @@ class TestUvicornTransport(unittest.TestCase):
             log_config=None,
         )
         with closing(config.bind_socket()) as listener:
-            self.assertEqual(listener.proto, 0)
+            self.assertEqual(listener.proto, socket.IPPROTO_TCP)
             self.assertEqual(
                 listener.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
                 1,
@@ -2371,6 +2373,27 @@ class TestUvicornTransport(unittest.TestCase):
                     accepted.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
                     1,
                 )
+
+    def testProtocolZeroListenerStillDisablesNagle(self: Self) -> None:
+        """Preserve support for native listeners without an explicit protocol.
+
+        Returns
+        -------
+        None
+            Verify that the benchmark configures the original socket in place.
+        """
+        from benchmarks.http_compare.uvicorn_server import Config, TcpNoDelayConfig
+
+        config = TcpNoDelayConfig("unused", log_config=None)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.bind(("127.0.0.1", 0))
+            self.assertEqual(listener.proto, 0)
+            with patch.object(Config, "bind_socket", return_value=listener):
+                self.assertIs(config.bind_socket(), listener)
+            self.assertEqual(
+                listener.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
+                1,
+            )
 
     def testTcpOptionFailureClosesTheBoundListener(self: Self) -> None:
         """

@@ -126,7 +126,9 @@ each branch.
 `paginate` sets the builder's bounds. Page and page size must be positive
 integers. Count and fetch are separate queries and may observe different
 changes. Table builders run them sequentially. Model builders run them
-concurrently outside a transaction, sequentially inside it. `Paginator`
+concurrently outside a transaction, sequentially inside it. If either
+concurrent query fails, pagination cancels and waits for the remaining
+query before propagating the error. `Paginator`
 exposes the properties `items`, `total`, `page`, `perPage`, `lastPage`,
 `hasNext` and `hasPrevious`, and methods `toDict()` and `toJson(**kwargs)`.
 An empty result still has `lastPage == 1`; `len(paginator)` counts page items,

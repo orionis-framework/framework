@@ -9,6 +9,7 @@ import tempfile
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 from orionis.session.entities.record import SessionRecord
 from orionis.session.stores.file import FileSessionStore
 from orionis.test import TestCase
@@ -90,6 +91,8 @@ class TestFileSessionStore(TestCase):
         nested = self._directory / "deep" / "nested"
         FileSessionStore(directory=nested)
         self.assertTrue(nested.is_dir())
+        if os.name == "posix":
+            self.assertEqual(nested.stat().st_mode & 0o077, 0)
 
     def testInitAcceptsExistingDirectory(self) -> None:
         """Accept a pre-existing directory without error.
@@ -213,6 +216,29 @@ class TestFileSessionStore(TestCase):
         ]
         self.assertTrue(path.exists())
         self.assertEqual(leftovers, [])
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+
+    def testWritePreservesAnExistingStagingFile(self) -> None:
+        """Publish only files created by the current writer.
+
+        Returns
+        -------
+        None
+            Preserve both files if another writer owns the staging path.
+        """
+        store = self._store()
+        path = store._path("current")
+        store._writeFile(path, b"original")
+        staging = store._tempPath(path)
+        staging.write_bytes(b"in progress")
+        with (
+            patch.object(FileSessionStore, "_tempPath", return_value=staging),
+            self.assertRaises(FileExistsError),
+        ):
+            store._writeFile(path, b"replacement")
+        self.assertEqual(path.read_bytes(), b"original")
+        self.assertEqual(staging.read_bytes(), b"in progress")
 
     # ── read ─────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 # Provider signatures are checked by tests/orm/factories/test_fake.py.
-# Signatures derived from Faker 40.43.0 proxy.pyi.
+# Signatures derived from Faker 40.83.0 proxy.pyi.
 # Parameter names remain native to each provider.
 # Dynamic custom providers remain accessible through __getattr__.
 # Preserve upstream parameter names and provider type annotations.
@@ -8070,6 +8070,118 @@ class _ProviderMethods:
         https://faker.readthedocs.io/en/master/providers.html
         """
 
+    def bharatSeriesLicensePlate(self) -> str:
+        """Generate a Bharat Series vehicle plate.
+
+        Returns
+        -------
+        str
+            Indian registration plate with a year and the BH marker.
+
+        Notes
+        -----
+        Faker formatter: ``bharat_series_license_plate``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def registrationNumber(self) -> str:
+        """Generate an Indian vehicle registration number.
+
+        Returns
+        -------
+        str
+            Four-digit number from 0001 to 9999.
+
+        Notes
+        -----
+        Faker formatter: ``registration_number``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def rtoCode(self) -> str:
+        """Generate an Indian transport district code.
+
+        Returns
+        -------
+        str
+            Two-digit regional transport office code.
+
+        Notes
+        -----
+        Faker formatter: ``rto_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def seriesCode(self) -> str:
+        """Generate a two-letter registration series.
+
+        Returns
+        -------
+        str
+            Pair of letters for an Indian vehicle plate.
+
+        Notes
+        -----
+        Faker formatter: ``series_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def singleSeriesCode(self) -> str:
+        """Generate a one-letter registration series.
+
+        Returns
+        -------
+        str
+            Single letter for an Indian vehicle plate.
+
+        Notes
+        -----
+        Faker formatter: ``single_series_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def standardLicensePlate(self) -> str:
+        """Generate a standard Indian license plate.
+
+        Returns
+        -------
+        str
+            State, transport district, series and registration number.
+
+        Notes
+        -----
+        Faker formatter: ``standard_license_plate``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def stateCode(self) -> str:
+        """Generate an Indian state or union territory code.
+
+        Returns
+        -------
+        str
+            Two-letter vehicle registration prefix.
+
+        Notes
+        -----
+        Faker formatter: ``state_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
     def aadhaarId(self) -> str:
         """Generate an aadhaar ID.
 
@@ -9501,6 +9613,70 @@ class _ProviderMethods:
         https://faker.readthedocs.io/en/master/providers.html
         """
 
+    def companyCuit(self) -> str:
+        """Generate an Argentine company tax identifier.
+
+        Returns
+        -------
+        str
+            CUIT formatted for a company.
+
+        Notes
+        -----
+        Faker formatter: ``company_cuit``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cuil(self) -> str:
+        """Generate an Argentine personal labor identifier.
+
+        Returns
+        -------
+        str
+            CUIL formatted for an individual.
+
+        Notes
+        -----
+        Faker formatter: ``cuil``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cuit(self) -> str:
+        """Generate an Argentine tax identifier.
+
+        Returns
+        -------
+        str
+            CUIT for an individual or company.
+
+        Notes
+        -----
+        Faker formatter: ``cuit``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def dni(self) -> str:
+        """Generate an Argentine national identity number.
+
+        Returns
+        -------
+        str
+            DNI digits for an individual.
+
+        Notes
+        -----
+        Faker formatter: ``dni``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
     def cif(self) -> str:
         """Generate a cif.
 
@@ -10383,6 +10559,48 @@ class _ProviderMethods:
         Notes
         -----
         Faker formatter: ``rfc``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cedula(self, cedula_type: str | None = ...) -> str:
+        """Generate a Venezuelan identity card number.
+
+        Parameters
+        ----------
+        cedula_type : str or None, optional
+            V or E, or None to let the provider choose.
+
+        Returns
+        -------
+        str
+            Identity card number with its type prefix.
+
+        Notes
+        -----
+        Faker formatter: ``cedula``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def rif(self, rif_type: str | None = ...) -> str:
+        """Generate a Venezuelan tax registration number.
+
+        Parameters
+        ----------
+        rif_type : str or None, optional
+            V, E, J, P or G, or None to let the provider choose.
+
+        Returns
+        -------
+        str
+            RIF with its type prefix and check digit.
+
+        Notes
+        -----
+        Faker formatter: ``rif``.
         Localized formatters require a supporting locale.
         Provider reference:
         https://faker.readthedocs.io/en/master/providers.html
@@ -25410,6 +25628,195 @@ class _OptionalProviderMethods:
         https://faker.readthedocs.io/en/master/providers.html
         """
 
+    def bharatSeriesLicensePlate(self, *, prob: float = ...) -> str | None:
+        """Generate a Bharat Series vehicle plate.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Indian registration plate with a year and the BH marker.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``bharat_series_license_plate``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def registrationNumber(self, *, prob: float = ...) -> str | None:
+        """Generate an Indian vehicle registration number.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Four-digit number from 0001 to 9999.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``registration_number``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def rtoCode(self, *, prob: float = ...) -> str | None:
+        """Generate an Indian transport district code.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Two-digit regional transport office code.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``rto_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def seriesCode(self, *, prob: float = ...) -> str | None:
+        """Generate a two-letter registration series.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Pair of letters for an Indian vehicle plate.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``series_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def singleSeriesCode(self, *, prob: float = ...) -> str | None:
+        """Generate a one-letter registration series.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Single letter for an Indian vehicle plate.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``single_series_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def standardLicensePlate(self, *, prob: float = ...) -> str | None:
+        """Generate a standard Indian license plate.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            State, transport district, series and registration number.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``standard_license_plate``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def stateCode(self, *, prob: float = ...) -> str | None:
+        """Generate an Indian state or union territory code.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Two-letter vehicle registration prefix.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``state_code``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
     def aadhaarId(self, *, prob: float = ...) -> str | None:
         """Generate an aadhaar ID.
 
@@ -27793,6 +28200,114 @@ class _OptionalProviderMethods:
         https://faker.readthedocs.io/en/master/providers.html
         """
 
+    def companyCuit(self, *, prob: float = ...) -> str | None:
+        """Generate an Argentine company tax identifier.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            CUIT formatted for a company.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``company_cuit``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cuil(self, *, prob: float = ...) -> str | None:
+        """Generate an Argentine personal labor identifier.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            CUIL formatted for an individual.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``cuil``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cuit(self, *, prob: float = ...) -> str | None:
+        """Generate an Argentine tax identifier.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            CUIT for an individual or company.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``cuit``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def dni(self, *, prob: float = ...) -> str | None:
+        """Generate an Argentine national identity number.
+
+        Parameters
+        ----------
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            DNI digits for an individual.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``dni``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
     def cif(self, *, prob: float = ...) -> str | None:
         """Generate a cif.
 
@@ -29271,6 +29786,64 @@ class _OptionalProviderMethods:
         Notes
         -----
         Faker formatter: ``rfc``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def cedula(self, cedula_type: str | None = ..., *, prob: float = ...) -> str | None:
+        """Generate a Venezuelan identity card number.
+
+        Parameters
+        ----------
+        cedula_type : str or None, optional
+            V or E, or None to let the provider choose.
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            Identity card number with its type prefix.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``cedula``.
+        Localized formatters require a supporting locale.
+        Provider reference:
+        https://faker.readthedocs.io/en/master/providers.html
+        """
+
+    def rif(self, rif_type: str | None = ..., *, prob: float = ...) -> str | None:
+        """Generate a Venezuelan tax registration number.
+
+        Parameters
+        ----------
+        rif_type : str or None, optional
+            V, E, J, P or G, or None to let the provider choose.
+        prob : float, optional
+            Probability of generating a value in (0, 1]. It defaults to 0.5.
+
+        Returns
+        -------
+        str or None
+            RIF with its type prefix and check digit.
+            Return None when the probability check skips generation.
+
+        Raises
+        ------
+        ValueError
+            If prob is outside (0, 1].
+
+        Notes
+        -----
+        Faker formatter: ``rif``.
         Localized formatters require a supporting locale.
         Provider reference:
         https://faker.readthedocs.io/en/master/providers.html

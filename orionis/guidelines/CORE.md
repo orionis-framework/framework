@@ -64,10 +64,11 @@ conventions live in `tests/http/test_conventions.py`.
    `resources/`, `routes/` and `storage/` directories belong to the local
    application and are ignored by Git. The public suite must pass with all six
    absent.
-2. Use `.github/workflows/test.yml` to reproduce public CI on Linux and
-   Windows. The workflow tests pushes to `1.x`, with manual and weekly runs
-   restricted to the same branch. It also checks a minimal installation
-   without optional providers. To run the complete Python inventory locally,
+2. Use `.github/workflows/test.yml` to reproduce public CI on Linux, Windows
+   and macOS. Pushes and weekly runs target `1.x`. For a release candidate,
+   manually dispatch `test.yml` on a `ci/` branch. Both the public suites and
+   the minimal installation run on Apple Silicon and Intel Macs in addition
+   to Linux and Windows. To run the complete Python inventory locally,
    install the locked test dependencies and start the shared runner.
 
    ```sh

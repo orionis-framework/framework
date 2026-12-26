@@ -120,7 +120,14 @@ duraderas en el dominio.
 
 ## I/O y limpieza
 
-File escribe JSON compacto mediante reemplazo atómico y locks de bandas acotadas. Cache delega expiración al TTL del backend; database realiza updates condicionales y crea su estructura al necesitarla. `gc()` proporciona recolección de expirados en stores que la requieren; no supongas que cualquier backend elimina todos los archivos inmediatamente al expirar.
+File escribe JSON compacto mediante reemplazo atómico y locks de bandas acotadas.
+El escritor crea los archivos temporales de forma exclusiva. En POSIX solicita
+permisos `0700` para directorios de sesión nuevos y `0600` para los archivos de sesión.
+Ejecuta los procesos con la misma cuenta de servicio y restringe el acceso a los
+directorios existentes, incluidas las ACL en Windows. Orionis conserva los permisos
+de los directorios existentes.
+
+Cache delega expiración al TTL del backend; database realiza updates condicionales y crea su estructura al necesitarla. `gc()` proporciona recolección de expirados en stores que la requieren; no supongas que cualquier backend elimina todos los archivos inmediatamente al expirar.
 
 Memoria y archivo descartan registros expirados al leer y limpian entradas
 vencidas mediante `gc()`. En SQL, `gc()` elimina filas expiradas. En caché

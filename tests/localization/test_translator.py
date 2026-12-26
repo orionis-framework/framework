@@ -6,7 +6,10 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 from orionis.localization.contracts.translator import ITranslator
-from orionis.localization.exceptions import InvalidLocaleException
+from orionis.localization.exceptions import (
+    InvalidLocaleException,
+    TranslationSyntaxException,
+)
 from orionis.localization.loader import TranslationLoader
 from orionis.localization.repository import TranslationRepository
 from orionis.localization.translator import Translator
@@ -127,6 +130,213 @@ class _TranslatorFixture(TestCase):
             loader=self._loader,
             repository=self._repository,
         )
+
+
+class TestPublicCatalog(_TranslatorFixture):
+    """Isolate grouped translations from private messages and locale overrides."""
+
+    def setUp(self) -> None:
+        """Prepare separate public and private sources.
+
+        Returns
+        -------
+        None
+            Create grouped files and a colliding root entry.
+        """
+        super().setUp()
+        (self._root / "es").mkdir()
+        (self._root / "en").mkdir()
+        self._writeSource("en/ui.json", '{"title":"Hello", "save":"Save"}')
+        self._writeSource("es/ui.json", '{"title":"Hola"}')
+        self._writeSource("es.json", '{"ui.title":"private root"}')
+        self._writeSource("es/ui.extra.json", '{"title":"private sibling"}')
+        self._writeSource("es/admin.json", '{"title":"private admin"}')
+
+    def testSelectsOnlyPublicGroups(self) -> None:
+        """Preserve literal punctuation and restrict fallback to selected files.
+
+        Returns
+        -------
+        None
+            Compare ordinary and projected lookups with overlapping keys.
+        """
+        self._writeSource(
+            "es/labels.json",
+            '{"validation":{"Email must be a string.":"Correo no válido.",'
+            '"Cargando...":"Espere..."}}',
+        )
+        self.assertEqual(self._translator.get("ui.title"), "private root")
+        groups = ("ui", "labels")
+        result = self._translator.catalog(groups)
+        self.assertEqual(result["locales"], ["en", "es"])
+        self.assertEqual(result["locale"], "es")
+        self.assertEqual(
+            result["messages"],
+            {
+                "ui.title": "Hola",
+                "ui.save": "Save",
+                "labels.validation.Email must be a string.": "Correo no válido.",
+                "labels.validation.Cargando...": "Espere...",
+            },
+        )
+        result["messages"]["ui.title"] = "mutated"
+        result["locales"].clear()
+        missing = self._translator.catalog(groups, locale="es-MX")
+        self.assertEqual(missing["messages"], {"ui.title": "Hello", "ui.save": "Save"})
+        self.assertEqual(missing["locales"], ["en", "es"])
+        self.assertEqual(missing["locale"], "es-MX")
+        self.assertEqual(self._translator.getLocale(), "es")
+        self.assertEqual(
+            self._translator.catalog(groups)["messages"]["ui.title"],
+            "Hola",
+        )
+        self.assertEqual(self._translator.catalog(())["messages"], {})
+
+    def testInvalidation(self) -> None:
+        """Refresh cached public lines through normal translator invalidation.
+
+        Returns
+        -------
+        None
+            Verify explicit, global and development refresh semantics.
+        """
+        translator = self._translator
+        groups = ("ui",)
+        self._writeSource("es/admin.json", "{broken")
+        with patch.object(
+            Path,
+            "read_bytes",
+            autospec=True,
+            side_effect=Path.read_bytes,
+        ) as read:
+            translator.catalog(groups)
+            translator.catalog(groups, refresh=True)
+            self.assertEqual(read.call_count, 2)
+        self._writeSource("es/ui.json", '{"title":"Saludos"}')
+        self.assertEqual(translator.catalog(groups)["messages"]["ui.title"], "Hola")
+        translator.reload("es")
+        self.assertEqual(translator.catalog(groups)["messages"]["ui.title"], "Saludos")
+        self._writeSource("en/ui.json", '{"save":"Save now"}')
+        self.assertTrue(translator.forget("en"))
+        self.assertEqual(translator.catalog(groups)["messages"]["ui.save"], "Save now")
+        (self._root / "es/ui.json").unlink()
+        result = translator.catalog(groups, refresh=True)
+        self.assertEqual(result["locales"], ["en"])
+        self.assertEqual(result["messages"], {"ui.save": "Save now"})
+        self._writeSource("es/ui.json", '{"title":"Nueva"}')
+        translator.flush()
+        self.assertEqual(translator.catalog(groups)["messages"]["ui.title"], "Nueva")
+
+    def testRefreshInvalidatesOnlyChangedServerLanguages(self) -> None:
+        """Refresh merged server maps when selected groups change on disk.
+
+        Returns
+        -------
+        None
+            Preserve unrelated cached languages and private root overrides.
+        """
+        groups = ("ui",)
+        translator = self._translator
+        translator.catalog(groups, refresh=True)
+        self.assertEqual(translator.get("ui.save"), "Save")
+        fallback = self._repository.get("en")
+        self._writeSource("es/ui.json", '{"save":"Guardar"}')
+        self.assertEqual(translator.catalog(groups)["messages"]["ui.save"], "Save")
+        refreshed = translator.catalog(groups, refresh=True)
+        self.assertEqual(refreshed["messages"]["ui.save"], "Guardar")
+        self.assertEqual(translator.get("ui.save"), "Guardar")
+        self.assertEqual(translator.get("ui.title"), "private root")
+        self.assertIs(self._repository.get("en"), fallback)
+        (self._root / "es/ui.json").unlink()
+        translator.catalog(groups, refresh=True)
+        self.assertEqual(translator.get("ui.save"), "Save")
+
+    def testMissingLanguagesPreserveFallbackAtCapacity(self) -> None:
+        """Avoid evicting a real catalog to cache languages without public groups.
+
+        Returns
+        -------
+        None
+            Read the fallback once for multiple distinct missing languages.
+        """
+        repository = TranslationRepository(self._loader, max_locales=1)
+        with patch.object(
+            Path,
+            "read_bytes",
+            autospec=True,
+            side_effect=Path.read_bytes,
+        ) as read:
+            for locale in ("es-MX", "es-CO", "fr"):
+                result = repository.catalog(("ui",), locale, "en")
+                self.assertEqual(result["messages"]["ui.save"], "Save")
+            self.assertEqual(read.call_count, 1)
+
+    def testPublicFilenamesMatchExactly(self) -> None:
+        """Apply the same public filename rules on case-insensitive filesystems.
+
+        Returns
+        -------
+        None
+            Omit nonmatching group names and extensions from the public index.
+        """
+        self._writeSource("es/staff.JSON", '{"title":"private"}')
+        self._writeSource("en/Staff.json", '{"title":"private"}')
+        groups = ("staff",)
+        self.assertEqual(self._translator.catalog(groups)["locales"], [])
+        self.assertEqual(self._translator.catalog(groups)["messages"], {})
+
+    def testRejectsUnsafePublicSources(self) -> None:
+        """Reject invalid locales, aliases and ambiguous public entries.
+
+        Returns
+        -------
+        None
+            Check that no malformed source becomes a client message.
+        """
+        with self.assertRaises(InvalidLocaleException):
+            self._translator.catalog(("ui",), locale="../en")
+        with self.assertRaises(ValueError):
+            self._translator.catalog(("../admin",))
+        for payload in (
+            '{"login":{"title":"a"},"login.title":"b"}',
+            '{"title":"a","title":"b"}',
+            r'{"login":{"title":"a","ti\u0074le":"b"}}',
+            r'{"title":"\ud800"}',
+            '{"unsafe.__proto__.key":"x"}',
+            '{"constructor":"x"}',
+            '{"messages":["x"]}',
+            '{"count":2}',
+            "[]",
+            "{invalid",
+        ):
+            self._writeSource("es/ui.json", payload)
+            self._translator.reload("es")
+            with (
+                self.subTest(payload=payload),
+                self.assertRaises(TranslationSyntaxException),
+            ):
+                self._translator.catalog(("ui",))
+
+    def testBoundsFlattenedLines(self) -> None:
+        """Count repeated prefixes and UTF-8 bytes before caching public lines.
+
+        Returns
+        -------
+        None
+            Enforce a tighter budget after a cache hit without changing server lookups.
+        """
+        self._writeSource("es/labels.json", '{"items":{"one":"á", "two":"á"}}')
+        groups = ("ui", "labels")
+        budget = len(b"ui.titleHola") + 2 * len("labels.items.oneá".encode())
+        self.assertEqual(
+            self._translator.catalog(groups, max_bytes=budget)["messages"][
+                "labels.items.two"
+            ],
+            "á",
+        )
+        with self.assertRaises(TranslationSyntaxException):
+            self._translator.catalog(groups, max_bytes=budget - 1)
+        self.assertEqual(self._translator.get("labels.items.two"), "á")
 
 
 class TestTranslatorDefinition(_TranslatorFixture):

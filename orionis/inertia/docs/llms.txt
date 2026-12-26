@@ -23,6 +23,12 @@ Only expose public JSON projections. Authorization, session and CSRF apply to
 partial visits, prefetch and Precognition. A browser header never opts in a route.
 Use `orionis.inertia.testing.assert_page` to inspect either response format.
 
+Enable public translations with `INERTIA_TRANSLATIONS=True` and
+`INERTIA_TRANSLATION_GROUPS=list:["ui"]`. The reserved `i18n` prop contains
+the active locale, public locales and flat messages from selected groups.
+Use `useTranslations` from the matching `@orionis-framework/vite-plugin/i18n`
+adapter for React, Vue or Svelte. Root files and private groups stay server-side.
+
 In 1.19, launch trusted starters with `uv run orionis serve` for compiled
 assets or `uv run orionis serve --hot` for local Vite HMR. Save `APP_HOST`,
 `APP_PORT` and `VITE_PORT` in `.env`. Override them with `--host`, `--port`

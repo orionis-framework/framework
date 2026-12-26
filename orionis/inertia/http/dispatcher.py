@@ -29,7 +29,7 @@ from orionis.session.guarded import GuardedSessions  # noqa: TC001
 
 if TYPE_CHECKING:
     from orionis.foundation.config.inertia import InertiaConfig
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
     from orionis.failure.contracts.catch import ICatch
     from orionis.foundation.contracts.application import IApplication
     from orionis.http.adapters.request.contracts.transport import TransportAdapter
@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from orionis.inertia.http.devtools import DevTools
     from orionis.inertia.rendering.ssr import Renderer
     from orionis.inertia.rendering.root import RootView
+    from orionis.localization.types import TranslationCatalog
 
 _ERROR_STATUS = 400
 """First HTTP status eligible for a restricted error page."""
@@ -78,6 +79,8 @@ class PageRuntime:
     """Serve verified browser assets from a development build only."""
     root_view: RootView | None = None
     """Wrap initial visits in a project view when configured."""
+    translations: Callable[[], Awaitable[TranslationCatalog]] | None = None
+    """Resolve the active public catalog only for applications that opt in."""
 
     async def asset(self, adapter: TransportAdapter) -> Response | None:
         """Handle a manifest asset after global HTTP admission checks.

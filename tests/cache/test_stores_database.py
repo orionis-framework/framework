@@ -282,6 +282,73 @@ class TestDatabaseCacheBackend(TestCase):
         result = await self._backend.multiGet(["m1", "m2", "missing"])
         self.assertEqual(result, ["one", "two", None])
 
+    async def testMultiGetBatchesKeysAndPreservesValues(self: Self) -> None:
+        """Read live keys in one query and avoid sharing decoded objects.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        await self._backend.set("a", ["value"])
+        await self._backend.set("b", None)
+        await self._backend.set("expired", "stale", ttl=-1)
+        missing = object()
+        with patch.object(
+            Connection, "select", wraps=self._connection.select,
+        ) as select:
+            self.assertEqual(await self._backend.multiGet([]), [])
+            select.assert_not_awaited()
+            values = await self._backend.multiGet(
+                ["a", "expired", "b", "a"], missing,
+            )
+            select.assert_awaited_once()
+        self.assertEqual(values, [["value"], missing, None, ["value"]])
+        self.assertIsNot(values[0], values[3])
+        self.assertEqual(
+            await self._connection.select(
+                "SELECT cache_key FROM cache WHERE cache_key = :key",
+                {"key": "expired"},
+            ),
+            [],
+        )
+
+    async def testMultiGetLimitsBatchSize(self: Self) -> None:
+        """Bind large requests in bounded batches while keeping key order.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        await self._backend.set("last", 0)
+        keys = [f"missing-{index}" for index in range(1000)]
+        with patch.object(
+            Connection, "select", wraps=self._connection.select,
+        ) as select:
+            values = await self._backend.multiGet([*keys, "last"], "unknown")
+        self.assertEqual(values, ["unknown"] * len(keys) + [0])
+        self.assertGreater(select.await_count, 1)
+        self.assertLessEqual(select.await_count, 4)
+
+    async def testMultiGetHonorsDatabaseCollation(self: Self) -> None:
+        """Preserve single-key lookup semantics for case-insensitive keys.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        await self._connection.statement(
+            "CREATE TABLE cache (cache_key TEXT PRIMARY KEY COLLATE NOCASE, "
+            "cache_value TEXT, expiration REAL)",
+        )
+        await self._backend.set("lower", "value")
+        self.assertEqual(
+            await self._backend.multiGet(["LOWER", "lower", "miss"], "missing"),
+            ["value", "value", "missing"],
+        )
+
     async def testMultiSetStoresAllPairs(self: Self) -> None:
         """Store every key/value pair from a batch write.
 

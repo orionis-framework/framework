@@ -26,12 +26,39 @@ MAX_ROUNDS: int = 31
 """Maximum accepted base-two logarithm of the bcrypt iteration count."""
 DEFAULT_ROUNDS: int = 12
 """Default base-two logarithm of the bcrypt iteration count."""
+_MAX_PASSWORD_BYTES = 72
+"""Reject longer passwords before the backend can truncate or wrap errors."""
 
 _HASH_PATTERN = re.compile(
     r"\$2[abxy]\$(?:0[4-9]|[12][0-9]|3[01])\$"
     r"[./A-Za-z0-9]{21}[.Oeu][./A-Za-z0-9]{30}[.CGKOSWaeimquy26]",
 )
 """Canonical bcrypt cost, salt, and digest encoding without unused trailing bits."""
+
+
+def _validate_length(value: str | bytes) -> None:
+    """Enforce the bcrypt password limit before calling the native backend.
+
+    Parameters
+    ----------
+    value : str or bytes
+        Password in text or encoded form.
+
+    Returns
+    -------
+    None
+        Allow the complete password to reach the backend.
+
+    Raises
+    ------
+    ValueError
+        If the UTF-8 representation exceeds 72 bytes.
+    """
+    if len(value) > _MAX_PASSWORD_BYTES or (
+        isinstance(value, str) and len(value.encode("utf-8")) > _MAX_PASSWORD_BYTES
+    ):
+        message = "A bcrypt password cannot exceed 72 bytes."
+        raise ValueError(message)
 
 
 class BcryptHasher(IHasher):
@@ -220,11 +247,14 @@ class BcryptHasher(IHasher):
         ------
         orionis.hashing.exceptions.HashConfigurationException
             If ``rounds`` falls outside the range supported by bcrypt.
+        ValueError
+            If the password exceeds 72 UTF-8 bytes.
         """
         # Reuse the cached backend unless the call overrides the cost
         backend = (
             self._default() if rounds is None else self._build(self._validate(rounds))
         )
+        _validate_length(value)
         return backend.hash(value)
 
     async def make(
@@ -258,6 +288,8 @@ class BcryptHasher(IHasher):
         ------
         orionis.hashing.exceptions.HashConfigurationException
             If ``rounds`` falls outside the range supported by bcrypt.
+        ValueError
+            If the password exceeds 72 UTF-8 bytes.
         """
         return await self._executor.run(
             self._make,
@@ -288,6 +320,7 @@ class BcryptHasher(IHasher):
             return False
         backend = self._default()
         try:
+            _validate_length(value)
             return backend.verify(value, hashed)
         except ValueError:
             return False

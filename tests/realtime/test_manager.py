@@ -461,6 +461,74 @@ class TestConnectionManager(TestCase):
         gc.collect()
         self.assertIsNone(reference())
 
+    async def testPendingBroadcastReleasesDisconnectedSockets(self) -> None:
+        """Release queued sockets while an earlier write is still pending.
+
+        Returns
+        -------
+        None
+            Verify the snapshot retains no disconnected transport references.
+        """
+        manager = ConnectionManager(RealtimeConfig(broadcast_concurrency=1))
+        tracker = _SendTracker(1)
+        manager.register(_Connection("first", tracker=tracker))
+        queued = _Connection("last")
+        manager.register(queued)
+        reference = weakref.ref(queued)
+        clients = manager.hub(_Chat).clients(["first", "last"])
+        delivery = asyncio.create_task(clients.send("notice"))
+        try:
+            async with asyncio.timeout(2):
+                await tracker.started.wait()
+            manager.unregister(queued)
+            del queued
+            gc.collect()
+            self.assertIsNone(reference())
+        finally:
+            tracker.release.set()
+            result = await delivery
+        self.assertEqual(result, BroadcastResult(sent=1, failed=1))
+
+    async def testBroadcastKeepsTheOriginalRecipientRegistrations(self) -> None:
+        """Keep a pending delivery bound to the original ready connection.
+
+        Returns
+        -------
+        None
+            Count replacements, late registrations and late readiness as failures.
+        """
+        manager = ConnectionManager(RealtimeConfig(broadcast_concurrency=1))
+        first = _Connection("first")
+        original = _Connection("second")
+        replacement = _Connection("second")
+        late = _Connection("third")
+        pending = _Connection("fourth")
+        pending.ready = False
+        for connection in (first, original, pending):
+            manager.register(connection)
+
+        def change_recipients() -> None:
+            """Change registration and readiness during the first write.
+
+            Returns
+            -------
+            None
+                Prepare the recipients for the next broadcast.
+            """
+            manager.unregister(original)
+            manager.register(replacement)
+            manager.register(late)
+            pending.ready = True
+
+        first.on_send = change_recipients
+        clients = manager.hub(_Chat).clients(["first", "second", "third", "fourth"])
+        result = await clients.send("notice")
+        self.assertEqual(result, BroadcastResult(sent=1, failed=3))
+        for recipient in (original, replacement, late, pending):
+            self.assertEqual(recipient.sent, [])
+        first.on_send = None
+        self.assertEqual(await clients.send("notice"), BroadcastResult(sent=4))
+
     def testRegistryRejectsDuplicateOwnershipAndValidatesPublicSelections(self) -> None:
         """
         Keep identity and bounded identifier checks ahead of registry writes.

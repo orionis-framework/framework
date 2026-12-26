@@ -30,7 +30,9 @@ propagating `CancelledError`. The reader preserves the caller's ownership of the
 upload and does not close it.
 
 Numeric magnitude comparisons preserve `Decimal` precision, including cross-field
-bounds. `MaxDigits` requires an integer or a digit string with an optional sign;
+bounds. `GreaterThanOrEqualField` and `LessThanOrEqualField` fail validation if
+either measurement is a floating-point or decimal `NaN`, even under strict
+decimal traps. `MaxDigits` requires an integer or a digit string with an optional sign;
 letters and misplaced signs fail. `Integer`, `Email`, `MacAddress`, and `Uuid`
 validate the whole format, including rejection of trailing newlines. `Ulid`
 requires the ASCII Crockford alphabet and the 128-bit range in either casing.

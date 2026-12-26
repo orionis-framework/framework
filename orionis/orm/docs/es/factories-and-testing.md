@@ -63,6 +63,11 @@ avanza entre llamadas y se reinicia al llamar `factory.sequence(sequence)`.
 
 `self.fake` es la facade de Faker con nombres camelCase: `firstName()`, `safeEmail()` y `word()` son ejemplos. `locale=` selecciona idioma; sin él se intenta `app.locale` y se utiliza `en_US` si no hay configuración/locale usable. `fake.unique` conserva valores vistos por esa instancia; `clearUnique()` permite reiniciar ese registro. Una vista unique derivada comparte inicialmente el historial de valores; limpiar esa vista inicia un historial independiente, conforme al comportamiento de Faker. La unicidad de Faker no garantiza unicidad contra filas existentes en la base. No uses estos datos para credenciales reales.
 
+Los generadores locales dependen de la configuración regional. Usa `en_IN`
+para `standardLicensePlate()`, `es_AR` para `companyCuit()` y `es_VE` para
+`cedula()` o `rif()`. Las vistas `unique` y `optional` también exponen
+los métodos disponibles en la región elegida.
+
 Los generadores temporales de Faker que aceptan `tzinfo` usan la zona de la aplicación por defecto. Puedes indicar otra zona o pasar `tzinfo=None` para usar el comportamiento original del proveedor.
 
 `fake.optional` ofrece una vista cuyos métodos aceptan `prob` y pueden

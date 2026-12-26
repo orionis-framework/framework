@@ -17,7 +17,9 @@ env:
 
 jobs:
   quality:
-    if: github.ref == 'refs/heads/1.x'
+    if: &test-ref >-
+      github.ref == 'refs/heads/1.x' ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/ci/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -58,19 +60,46 @@ jobs:
           uv build --no-sources --out-dir "$dist"
           uvx twine@7.0.0 check --strict "$dist"/*.tar.gz "$dist"/*.whl
           uvx check-wheel-contents@0.6.3 "$dist"/*.whl
+      - name: Verify the installed wheel outside the checkout
+        run: |
+          dist="$RUNNER_TEMP/distributions"
+          uv venv "$RUNNER_TEMP/consumer"
+          python="$RUNNER_TEMP/consumer/bin/python"
+          uv pip install --python "$python" "$dist"/*.whl
+          uv pip check --python "$python"
+          cd "$RUNNER_TEMP"
+          "$python" -I - <<'PY'
+          from importlib.metadata import version
+          from pathlib import Path
+          import sys
+          import orionis
+          from orionis.metadata import VERSION
+          assert Path(orionis.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          assert version("orionis") == VERSION
+          PY
+          "$python" -I -m orionis.guidelines --lines 1:5
+          "$python" -I -m orionis.guidelines http/docs/llms.txt --lines 1:5
+          "$python" -I -m orionis.guidelines http/docs/es/README.md --lines 1:5
 
   run-tests:
     name: Public suites (${{ matrix.os }})
-    if: github.ref == 'refs/heads/1.x'
+    if: *test-ref
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: &python-platforms [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - *checkout
       - *uv
+      - *node
+      - &intel-openssl
+        name: Locate OpenSSL for native Python dependencies on Intel Macs
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          prefix=$(brew --prefix openssl@3)
+          echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
       - name: Install the locked test dependencies
         run: >-
           uv sync --locked --extra jwt --extra oracle --extra redshift
@@ -82,16 +111,17 @@ jobs:
 
   core:
     name: Without optional providers (${{ matrix.os }})
-    if: github.ref == 'refs/heads/1.x'
+    if: *test-ref
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: *python-platforms
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - *checkout
       - *uv
+      - *intel-openssl
       - id: installed
         run: uv sync --locked
       - if: "!cancelled() && steps.installed.outcome == 'success'"
@@ -107,7 +137,7 @@ jobs:
 
   distributed:
     name: Distributed storage, queues and HTTP rate limits
-    if: github.ref == 'refs/heads/1.x'
+    if: *test-ref
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -148,7 +178,7 @@ jobs:
 
   web-integration:
     name: Swagger UI, Live and DevTools
-    if: github.ref == 'refs/heads/1.x'
+    if: *test-ref
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -188,11 +218,11 @@ jobs:
 
   browser:
     name: Inertia ${{ matrix.adapter }} (${{ matrix.os }})
-    if: github.ref == 'refs/heads/1.x'
+    if: *test-ref
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         adapter: [vue, react, svelte]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -212,8 +242,8 @@ jobs:
       - name: Install Playwright and Linux dependencies
         if: runner.os == 'Linux'
         run: npx playwright install --with-deps --only-shell chromium firefox webkit
-      - name: Install Playwright on Windows
-        if: runner.os == 'Windows'
+      - name: Install Playwright on Windows and macOS
+        if: runner.os != 'Linux'
         run: npx playwright install --only-shell chromium firefox webkit
       - run: npm --prefix ${{ matrix.adapter }} run check
       - run: npm --prefix ${{ matrix.adapter }} run build

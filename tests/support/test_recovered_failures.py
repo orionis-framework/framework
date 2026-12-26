@@ -232,14 +232,20 @@ class TestRecoveredServiceFailures(TestCase):
         app, runtime, handler = activate_runtime()
         store = object.__new__(FileSessionStore)
         original, cleanup = OSError("write"), PermissionError("cleanup")
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        path = directory / "session.json"
+        stream = MagicMock()
+        stream.__enter__.return_value.write.side_effect = original
         with (
             operation(app),
-            patch.object(Path, "write_bytes", side_effect=original),
+            patch.object(os, "fdopen", return_value=stream),
             patch.object(Path, "unlink", side_effect=cleanup),
         ):
             with self.assertRaises(OSError) as caught:
-                store._writeFile(Path("unused.json"), b"data")
+                store._writeFile(path, b"data")
             await runtime.drain()
+        stream.__enter__.return_value.write.assert_called_once_with(b"data")
+        self.assertFalse(path.exists())
         self.assertIs(caught.exception, original)
         self.assertEqual(handler.reports, [cleanup])
 

@@ -270,6 +270,7 @@ class SessionGuard(ISessionGuard):
         session.forget(self.__session_key)
         session.forget(self.__password_key)
         session.invalidate()
+        request.state.csrf_token = None
 
     @staticmethod
     def __session(request: _http.Request) -> ISession | None:

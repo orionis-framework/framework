@@ -33,7 +33,7 @@ Los handles de memory y cloud respetan el modo elegido: `rb` rechaza escrituras,
 
 En extensiones que utilicen `orionis.storage.buffering.spool_stream`, `max_size` debe ser un entero positivo. Cero, valores negativos, booleanos y otros tipos se rechazan antes de consumir el origen. Es el umbral para pasar el buffer a disco, no un límite del tamaño del payload.
 
-Las operaciones locales esperan al trabajo nativo activo antes de propagar la cancelación. `write()` y `writeStream()` locales validan la visibilidad antes de escribir o consumir el origen, solicitan los permisos del temporal desde su creación, según el soporte de la plataforma y lo eliminan si falla la publicación.
+Las operaciones locales esperan al trabajo nativo activo antes de propagar la cancelación. `write()` y `writeStream()` locales validan la visibilidad antes de escribir o consumir el origen, solicitan los permisos del temporal desde su creación según el soporte de la plataforma y eliminan su propio temporal si falla la publicación. Si el nombre del temporal ya existe, lanzan `FileExistsError` y conservan el archivo existente.
 
 La cancelación cloud también espera la operación activa del SDK. Los temporales de upload permanecen abiertos hasta que termine, y un opener que falla libera su temporal. Si falla la limpieza mientras se propaga un error de esa misma operación de almacenamiento, se conserva el original y se informa el fallo secundario al runtime central. Una excepción ajena que el llamador esté gestionando no oculta un nuevo fallo de cierre. S3 valida la visibilidad antes de invocar el SDK o consumir el upload por chunks. Estas garantías no convierten las escrituras remotas en transacciones.
 

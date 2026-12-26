@@ -24,6 +24,10 @@ class HotReloadFilter(DefaultFilter):
         Client source directory where scripts and styles use hot updates.
     _marker : pathlib.Path
         Development marker whose heartbeat must leave the HTTP worker running.
+    _languages : pathlib.Path
+        Directory containing locale subdirectories.
+    _catalogs : frozenset[str]
+        Public group filenames refreshed by Orionis on a Vite page reload.
     """
 
     def __init__(self, app: IApplication, ignored: tuple[Path, ...]) -> None:
@@ -51,6 +55,19 @@ class HotReloadFilter(DefaultFilter):
             *(client / "resources" / name for name in ("js", "css", "images", "fonts")),
         )
         self._src = client / "src"
+        self._languages = (
+            root / str(app.config("app.language_path") or "resources/lang")
+        ).resolve()
+        groups = (
+            app.config("inertia.translation_groups")
+            if app.routePages and app.config("inertia.translations")
+            else ()
+        )
+        self._catalogs = (
+            frozenset(f"{group}.json" for group in groups)
+            if isinstance(groups, (list, tuple))
+            else frozenset()
+        )
         paths = ApplicationVitePaths(app)
         self._marker = paths.hot_file
         super().__init__(
@@ -80,7 +97,10 @@ class HotReloadFilter(DefaultFilter):
         if not super().__call__(change, path):
             return False
         source = Path(path)
-        if source == self._marker:
+        # A simultaneous HTTP restart interrupts Vite's fresh document request.
+        if source == self._marker or (
+            source.name in self._catalogs and source.parent.parent == self._languages
+        ):
             return False
         suffix = source.suffix.lower()
         if suffix == ".py" or source.name == ".env":

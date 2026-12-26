@@ -152,7 +152,7 @@ class FileCacheBackend:
             return self.__readEntryUnlocked(file)
 
     @staticmethod
-    def __readEntryUnlocked(file: Path) -> dict | None:
+    def __readEntryUnlocked(file: Path, *, strict_io: bool = False) -> dict | None:
         """
         Read a cache entry while its file lock is held.
 
@@ -160,17 +160,26 @@ class FileCacheBackend:
         ----------
         file : pathlib.Path
             Path to the cache entry.
+        strict_io : bool
+            Propagate I/O errors before deciding whether to overwrite a file.
 
         Returns
         -------
         dict | None
             Live decoded entry, or None when missing, expired, or invalid.
+
+        Raises
+        ------
+        OSError
+            If a strict read fails for a reason other than a missing file.
         """
         try:
             entry = _msgjson.decode(file.read_bytes())
         except FileNotFoundError:
             return None
         except (OSError, msgspec.DecodeError) as error:
+            if strict_io and isinstance(error, OSError):
+                raise
             from orionis.failure.runtime import capture_nowait
 
             capture_nowait(error, flow="cache", phase="read", operation="file_cache")
@@ -295,7 +304,7 @@ class FileCacheBackend:
 
     def __createSync(self: Self, file: Path, entry: dict) -> bool:
         """
-        Publish *entry* atomically only when its locked path is absent.
+        Publish *entry* atomically when the locked file has no live value.
 
         Parameters
         ----------
@@ -311,8 +320,13 @@ class FileCacheBackend:
             when another writer got there first.
         """
         with self.__lock(file):
-            if file.exists():
-                return False
+            try:
+                file.stat()
+            except FileNotFoundError:
+                pass
+            else:
+                if self.__readEntryUnlocked(file, strict_io=True) is not None:
+                    return False
             self.__writeEntryUnlocked(file, entry)
             return True
 
@@ -689,12 +703,6 @@ class FileCacheBackend:
         created = await complete_on_cancel(
             asyncio.to_thread(self.__createSync, file, entry),
         )
-
-        # exists() evicts an expired entry, releasing the slot for a retry.
-        if not created and not await self.exists(key):
-            created = await complete_on_cancel(
-                asyncio.to_thread(self.__createSync, file, entry),
-            )
 
         if not created:
             error_msg = f"Key {key!r} already exists in the cache."

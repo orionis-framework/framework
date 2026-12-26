@@ -61,6 +61,11 @@ resets when `factory.sequence(sequence)` is called.
 
 `self.fake` wraps Faker with camelCase names such as `firstName()`, `safeEmail()`, and `word()`. `locale=` selects a locale; otherwise the factory attempts `app.locale` and falls back to `en_US` when configuration or a usable locale is unavailable. `fake.unique` remembers values seen by that instance; `clearUnique()` resets that registry. A derived unique view initially shares the seen-value history; clearing that view starts an independent history, matching Faker's behavior. Faker uniqueness does not ensure uniqueness against existing database rows. Do not use generated data for real credentials.
 
+Localized formatters depend on the selected locale. Use `en_IN` for
+`standardLicensePlate()`, `es_AR` for `companyCuit()` and `es_VE` for
+`cedula()` or `rif()`. The same methods are available through `unique`
+and `optional` when the locale provides them.
+
 Faker's temporal methods with a `tzinfo` parameter default to the application timezone. Pass another timezone or use `tzinfo=None` for the provider's native behavior.
 
 `fake.optional` exposes a provider view accepting `prob` and may return

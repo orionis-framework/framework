@@ -76,6 +76,8 @@ BcryptHasher(*, rounds: int = 12, executor: BoundedExecutor | None = None)
 
 `rounds` es el factor de coste expresado como logaritmo en base 2. bcrypt ignora los argumentos `memory` y `threads` de la firma compartida de `make()`. Para una contraseña de más de 72 bytes UTF-8, la creación de un hash bcrypt lanza `ValueError` y la verificación contra un hash bcrypt válido devuelve `False`.
 
+Orionis comprueba este límite antes de enviar la contraseña a bcrypt. Un carácter puede ocupar varios bytes en UTF-8. El controlador nunca recorta la contraseña.
+
 Ambos drivers usan el ejecutor de hashing compartido por defecto. Si pasas un `BoundedExecutor` propio, el llamador es responsable de cerrarlo con `await executor.aclose()`. Consulta la [guía de configuración](configuration.md) para conocer los límites de coste, la capacidad y las reglas de cancelación.
 
 ## Excepciones

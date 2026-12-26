@@ -110,9 +110,10 @@ application boot so its read methods can stay synchronous.
   session ID rotation, regenerates the CSRF token, records the identity and
   a password fingerprint, and replaces the live context. The session manager
   commits the ID rotation when it saves the response's session state.
-- `await Auth.logout()` replaces the request context with a guest, invalidates
-  session state when present and handles remember-cookie cleanup. Token
-  revocation uses its own API. [Personal access tokens](personal-access-tokens.md)
+- `await Auth.logout()` replaces the request context with a guest and clears
+  the remember cookie. Invalidating a session also clears its CSRF token from
+  the request. `request.csrfToken()` then returns `None`. Token revocation
+  uses its own API. [Personal access tokens](personal-access-tokens.md)
 
 All three methods use the session guard regardless of `auth.default` and
 raise `AuthException` without an active HTTP request. The native guard also

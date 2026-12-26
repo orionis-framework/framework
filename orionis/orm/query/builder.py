@@ -530,10 +530,24 @@ class ModelQueryBuilder[TModel: _orm.Model](
         else:
             # Outside a transaction each query acquires its own pooled
             # connection, so the count and the page can run concurrently.
-            count_result, items = await asyncio.gather(
+            count_query = asyncio.create_task(
                 self._aggregate(AggregateFunction.COUNT, "*"),
-                self.get(),
             )
+            page_query = asyncio.create_task(self.get())
+            try:
+                count_result, items = await asyncio.gather(count_query, page_query)
+            except BaseException:
+                from orionis.support.concurrency import complete_on_cancel
+
+                # gather propagates the first error while the sibling still
+                # owns its connection. Join it before the caller tears down.
+                for query in (count_query, page_query):
+                    if not query.done() and not query.cancelling():
+                        query.cancel()
+                await complete_on_cancel(
+                    asyncio.gather(count_query, page_query, return_exceptions=True),
+                )
+                raise
             total = int(count_result or 0)
 
         return self._paginator(items, total, page, per_page)

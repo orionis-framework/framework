@@ -31,7 +31,10 @@ propagar `CancelledError`. El upload sigue perteneciendo al llamador y el lector
 no lo cierra.
 
 Las comparaciones de magnitud conservan la precisión de `Decimal`, incluidos los
-límites entre campos. `MaxDigits` requiere un entero o un texto de dígitos con
+límites entre campos. `GreaterThanOrEqualField` y `LessThanOrEqualField` rechazan
+la comparación si cualquiera de las magnitudes es `NaN` de tipo `float` o
+`Decimal`, incluso con las excepciones decimales activadas.
+`MaxDigits` requiere un entero o un texto de dígitos con
 signo opcional; rechaza letras y signos mal ubicados. `Integer`, `Email`,
 `MacAddress` y `Uuid` comprueban el formato completo y rechazan saltos de línea
 finales. `Ulid` exige el alfabeto Crockford ASCII y el rango de 128 bits en ambas

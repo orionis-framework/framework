@@ -23,6 +23,7 @@ choice(key: str, count: int, locale: str | None = None, **replace: object) -> st
 setLocale(locale: str) -> None
 getLocale() -> str
 availableLocales() -> tuple[str, ...]
+catalog(groups: tuple[str, ...], locale: str | None = None, *, refresh: bool = False, max_bytes: int | None = None) -> TranslationCatalog
 reload(locale: str | None = None) -> None
 forget(locale: str) -> bool
 flush() -> None
@@ -30,6 +31,8 @@ missing(handler: MissingKeyHandler | None) -> None
 ```
 
 `get()` and `choice()` return text. `has()` checks catalog membership and accepts `fallback=False` to limit the check to the selected locale. `locale=None` uses the active locale. Install a missing-key handler with `missing(handler)` or remove it with `missing(None)`. See [translation lookup and plural rules](translating-content.md).
+
+`catalog(("ui",))` returns a fresh [public catalog](catalogs.md#share-public-messages) from the native file loader and repository. The `TranslationCatalog` type in `orionis.localization.types` describes `locale: str`, `locales: list[str]` and `messages: dict[str, str]`. Pass `max_bytes` to limit the total UTF-8 size of flat keys and values per language before serialization. A custom `ITranslator` must implement this optional method to support public catalogs. The default contract raises `NotImplementedError`.
 
 `setLocale()` changes the translator's shared active locale. Pass `locale=` for request-specific text. `availableLocales()` asks the loader for discoverable resources. `reload(locale)` invalidates one map, and `reload(None)` or `flush()` discards all maps. Subsequent lookups reload data as needed. See [locales and dates](locales-and-dates.md).
 

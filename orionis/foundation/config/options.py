@@ -508,6 +508,10 @@ class InertiaOptions(TypedDict, total=False):
     """Explicit release identifier overriding the asset digest."""
     shared: str | None
     """Dotted class path of the request-level shared prop provider."""
+    translations: bool
+    """Include the public i18n property on page visits."""
+    translation_groups: tuple[str, ...] | list[str]
+    """Public JSON translation group names, without file extensions."""
     encrypt_history: bool
     """Request encrypted history entries in the browser."""
     preserve_big_integers: bool

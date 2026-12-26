@@ -9,6 +9,7 @@ from orionis.http.payload.estructures.headers import Headers
 from orionis.http.responses import Response
 from orionis.session.session import Session
 from orionis.test import TestCase
+from tests.http.test_request import make_asgi_request
 
 
 class _Request:
@@ -96,6 +97,51 @@ class TestCSRFLifecycle(TestCase):
         self.assertIs(response, terminal.response)
         self.assertIn("XSRF-TOKEN=token", response.getHeader("set-cookie")[0])
         self.assertIn("Secure", response.getHeader("set-cookie")[0])
+
+    async def testAcceptsMixedCaseFormTypesAndPreservesBoundary(self) -> None:
+        """Read tokens from forms independently of media type casing.
+
+        Returns
+        -------
+        None
+            Pass each valid form to its handler exactly once.
+        """
+        middleware = CSRFTokenMiddleware({})
+        for content_type, body in (
+            (b"Application/X-Www-Form-Urlencoded; charset=UTF-8", b"_csrf=token"),
+            (
+                b"Multipart/Form-Data; boundary=MixEd",
+                (
+                    b'--MixEd\r\nContent-Disposition: form-data; name="csrf_token"'
+                    b"\r\n\r\ntoken\r\n--MixEd--\r\n"
+                ),
+            ),
+        ):
+            with self.subTest(content_type=content_type):
+                request = make_asgi_request(
+                    headers=[(b"content-type", content_type)],
+                    body=body,
+                )
+                request.state.session = Session(data={"_csrf_token": "token"})
+                terminal = _Terminal()
+                await middleware.handle(request, terminal)
+                self.assertEqual(terminal.calls, 1)
+
+    async def testIgnoresFormNamesInsideNonFormParameters(self) -> None:
+        """Skip non-form bodies even if a parameter mentions a form type.
+
+        Returns
+        -------
+        None
+            Reject missing header tokens before reading the body.
+        """
+        content_type = 'application/json; profile="multipart/form-data"'
+        request = _Request("POST", [("content-type", content_type)])
+        terminal = _Terminal()
+        with self.assertRaises(CSRFTokenMismatchException):
+            await CSRFTokenMiddleware({}).handle(request, terminal)
+        self.assertEqual(request.bodyReads, 0)
+        self.assertEqual(terminal.calls, 0)
 
     async def testUnsafeRequestUsesHeaderTokenBeforeReadingBody(self) -> None:
         """Accept matching headers and reject mismatches before calling the handler.

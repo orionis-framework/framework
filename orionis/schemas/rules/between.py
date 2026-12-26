@@ -2,7 +2,7 @@
 # Keep rule interface parameter names compatible with keyword callers.
 """Ensure a value's size falls within an inclusive range."""
 
-from orionis.schemas.rules.measure import measure
+from orionis.schemas.rules.measure import at_most, measure
 from orionis.schemas.rule import Rule
 
 
@@ -93,4 +93,4 @@ class Between(Rule):
         if size is None:
             return True
 
-        return self._minimum <= size <= self._maximum
+        return at_most(self._minimum, size) and at_most(size, self._maximum)

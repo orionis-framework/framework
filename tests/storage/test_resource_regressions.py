@@ -4,6 +4,7 @@
 """Protect local storage boundaries and resource ownership."""
 
 import asyncio
+from contextlib import ExitStack
 from io import BytesIO, UnsupportedOperation
 import os
 from pathlib import Path
@@ -131,8 +132,23 @@ class TestStorageResourceRegressions(TestCase):
 
             with TemporaryDirectory() as directory:
                 driver = LocalStorageDriver(Path(directory))
-                with patch.object(Path, "unlink", side_effect=OSError("staging close")):
-                    await driver.writeStream("data", source())
+                # A successful rename consumes the staging path. Fail the
+                # cleanup boundary itself and verify that publication finished.
+                cleanup = ExitStack()
+                error = OSError("staging close")
+                try:
+                    with (
+                        patch(
+                            "orionis.storage.drivers.local.ExitStack",
+                            return_value=cleanup,
+                        ),
+                        patch.object(cleanup, "close", side_effect=error),
+                    ):
+                        await driver.writeStream("data", source())
+                except OSError as caught:
+                    self.assertIs(caught, error)
+                    self.assertEqual(await driver.read("data"), b"data")
+                    raise
             return
         handle = _FailedClose(b"data")
         if kind == "read":
@@ -377,6 +393,98 @@ class TestStorageResourceRegressions(TestCase):
                     await asyncio.gather(pending, return_exceptions=True)
                     self.assertTrue(await asyncio.to_thread(finished.wait, 5))
             self.assertTrue(pending.cancelled())
+
+    async def testStagingCollisionsPreserveOtherWriters(self) -> None:
+        """Leave another writer's staging file untouched on exclusive-open failure.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            driver = LocalStorageDriver(root)
+            await driver.write("data", b"original")
+            sibling = root / "data.0000000000000000.tmp"
+            await asyncio.to_thread(sibling.write_bytes, b"other writer")
+
+            async def chunks() -> AsyncIterator[bytes]:
+                """Produce a chunk only if storage opened its own staging file.
+
+                Yields
+                ------
+                bytes
+                    Bytes that must never replace either existing file.
+                """
+                yield b"replacement"
+
+            with patch.object(
+                LocalStorageDriver,
+                "_LocalStorageDriver__tempPath",
+                return_value=sibling,
+            ):
+                with self.assertRaises(FileExistsError):
+                    await driver.write("data", b"replacement")
+                self.assertEqual(sibling.read_bytes(), b"other writer")
+                with self.assertRaises(FileExistsError):
+                    await driver.writeStream("data", chunks())
+                self.assertEqual(sibling.read_bytes(), b"other writer")
+            self.assertEqual(await driver.read("data"), b"original")
+
+    async def testPublishedStreamRelinquishesStagingPath(self) -> None:
+        """Preserve a new staging file created after the original was promoted.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            driver = LocalStorageDriver(root)
+            sibling = root / "data.0000000000000000.tmp"
+            replace = Path.replace
+
+            async def chunks() -> AsyncIterator[bytes]:
+                """Produce the upload that owns the original temporary path.
+
+                Yields
+                ------
+                bytes
+                    Data to publish.
+                """
+                yield b"original"
+
+            def promote(path: Path, target: Path) -> None:
+                """Reuse the released name immediately after atomic replacement.
+
+                Parameters
+                ----------
+                path : pathlib.Path
+                    Staging path released by the first writer.
+                target : pathlib.Path
+                    Destination of the first writer.
+
+                Returns
+                -------
+                None
+                    No return value.
+                """
+                replace(path, target)
+                path.write_bytes(b"next writer")
+
+            with (
+                patch.object(
+                    LocalStorageDriver,
+                    "_LocalStorageDriver__tempPath",
+                    return_value=sibling,
+                ),
+                patch.object(Path, "replace", promote),
+            ):
+                await driver.writeStream("data", chunks())
+            self.assertEqual(await driver.read("data"), b"original")
+            self.assertEqual(sibling.read_bytes(), b"next writer")
 
     async def testFailedStreamPublicationRemovesStagingFile(self) -> None:
         """Preserve the target and remove a staged upload when replacement fails.

@@ -4,7 +4,9 @@
 """Exercise ``orionis.orm.query.builder``."""
 
 from __future__ import annotations
+import asyncio
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 import tests.orm.query.test_base_builder as language_fixtures
 import tests.orm.query.test_base_builder as plan_fixtures
 import tests.orm.relations.test_mixin as relation_fixtures
@@ -708,6 +710,88 @@ class TestEagerLoadCloning(TestCase):
 
 class TestModelTerminalIsolation(fixtures._RelationsTestCase):
     """Exercise repeated terminals and relation writes against SQLite."""
+
+    async def testFailedPaginationDrainsBothQueries(self) -> None:
+        """Wait for sibling cleanup before propagating either query's failure.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        for failed in ("_aggregate", "get"):
+            with self.subTest(failed=failed):
+                await self._checkPaginationFailure(failed)
+
+    async def _checkPaginationFailure(self, failed: str) -> None:
+        """Interrupt a concurrent query after its sibling has started.
+
+        Parameters
+        ----------
+        failed : str
+            Query terminal that must report its original error.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        started, cleaned, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        error = RuntimeError("controlled pagination failure")
+
+        async def fail(*_args: object) -> None:
+            """Raise the controlled error once the sibling owns its resource.
+
+            Parameters
+            ----------
+            *_args : object
+                Query arguments.
+
+            Returns
+            -------
+            None
+                No return value.
+
+            Raises
+            ------
+            RuntimeError
+                After the concurrent operation begins.
+            """
+            await started.wait()
+            raise error
+
+        async def pending(*_args: object) -> None:
+            """Release the simulated connection at an asynchronous checkpoint.
+
+            Parameters
+            ----------
+            *_args : object
+                Query arguments.
+
+            Returns
+            -------
+            None
+                No return value.
+            """
+            started.set()
+            try:
+                await release.wait()
+            finally:
+                await asyncio.sleep(0)
+                cleaned.set()
+
+        sibling = "get" if failed == "_aggregate" else "_aggregate"
+        try:
+            with (
+                patch.object(ModelQueryBuilder, failed, side_effect=fail),
+                patch.object(ModelQueryBuilder, sibling, side_effect=pending),
+                self.assertRaises(RuntimeError) as caught,
+            ):
+                await asyncio.wait_for(fixtures.Book.query().paginate(), timeout=5)
+            self.assertIs(caught.exception, error)
+            self.assertTrue(cleaned.is_set())
+        finally:
+            release.set()
 
     async def testFirstDoesNotLimitLaterGet(self) -> None:
         """Keep the original result limit when retrieving only one model.

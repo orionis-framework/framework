@@ -359,6 +359,39 @@ class TestHotServer(unittest.IsolatedAsyncioTestCase):
                     ]
                     self.assertEqual(selected, list(backend))
 
+    def testPublicCatalogReload(self) -> None:
+        """Leave only selected locale groups to the Inertia development client.
+
+        Returns
+        -------
+        None
+            Preserve backend restarts for other files, disabled groups and Jinja.
+        """
+        self.app.basePath = self.root
+        config = {
+            "app.language_path": "translations",
+            "inertia.translations": True,
+            "inertia.translation_groups": ["ui"],
+        }
+        self.app.config.side_effect = config.get
+        public = str(self.root / "translations/es-CO/ui.json")
+        rule = HotReloadFilter(self.app, (self.storage,))
+        for event in (Change.added, Change.modified, Change.deleted):
+            self.assertFalse(rule(event, public))
+            for name in (
+                "translations/es-CO.json",
+                "translations/es-CO/mail.json",
+                "translations/es-CO/nested/ui.json",
+                "resources/lang/es-CO/ui.json",
+                "app/controllers/page.py",
+            ):
+                self.assertTrue(rule(event, str(self.root / name)))
+        config["inertia.translations"] = False
+        self.assertTrue(HotReloadFilter(self.app, ())(Change.modified, public))
+        config["inertia.translations"] = True
+        self.app.routePages = ()
+        self.assertTrue(HotReloadFilter(self.app, ())(Change.modified, public))
+
     def testCustomDirectories(self) -> None:
         """Recognize configured templates and a nested Vite project.
 

@@ -117,7 +117,7 @@ class FileSessionStore(_GuardedStore):
         directory = directory.resolve()
         self._directory = directory
         """Canonical absolute directory containing the session files."""
-        self._directory.mkdir(parents=True, exist_ok=True)
+        self._directory.mkdir(mode=0o700, parents=True, exist_ok=True)
 
         # Writes run on worker threads, so publishing two payloads for the
         # same session must not overlap inside this process.
@@ -276,9 +276,9 @@ class FileSessionStore(_GuardedStore):
         """
         Atomically write *content* to *path*.
 
-        Writes to a unique ``.tmp`` sibling first, then renames over the
-        destination to prevent partial reads from concurrent processes.
-        A failed write removes its own staging file before propagating.
+        Create a private staging file exclusively, then rename it over the
+        destination to prevent partial reads. A failed write removes only
+        the staging file created by this call.
 
         Parameters
         ----------
@@ -298,8 +298,14 @@ class FileSessionStore(_GuardedStore):
             If the payload cannot be staged or renamed into place.
         """
         tmp = self._tempPath(path)
+        # Acquire ownership before cleanup so collisions leave other files intact.
+        descriptor = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
-            tmp.write_bytes(content)
+            try:
+                with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                    stream.write(content)
+            finally:
+                os.close(descriptor)
             self._replace(tmp, path)
         except OSError:
             try:

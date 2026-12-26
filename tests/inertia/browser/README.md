@@ -71,7 +71,10 @@ from the adapter directory. Stop that process before running Playwright.
   these routes.
 - The standalone renderer contract verifies one root and one safe copy of
   mixed Unicode and HTML-like data. Browser tests also reject hydration
-  warnings, uncaught page errors and contacts outside the configured origins.
+  warnings, React lifecycle calls to `flushSync`, uncaught page errors and
+  contacts outside the configured origins. React completes its initial client
+  mount before deferred responses can reach Inertia. Server-rendered pages
+  still use `hydrateRoot`.
 
 The three adapters share `fixture-build.mjs` and build independently of
 the Orionis npm plugin. Granian mounts only `storage/app/public/build/assets/`
@@ -86,7 +89,7 @@ containing private values out of CI.
 ## Additional browser checks
 
 The framework's `.github/workflows/test.yml` runs the browser suite for
-each adapter on Linux and Windows. The Linux web integration job checks
+each adapter on Linux, Windows and macOS. The Linux web integration job checks
 Swagger UI, Live and the DevTools extension separately.
 
 To reproduce the Vue job, set `ADAPTER` to `vue` in your shell and run the

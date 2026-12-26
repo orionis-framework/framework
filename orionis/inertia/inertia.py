@@ -213,6 +213,8 @@ class Inertia(IInertia):
         """
         visit = self._visit
         runtime = visit.runtime
+        if runtime.config.translations:
+            visit.addShared({"i18n": always(runtime.translations)})
         if runtime.shared:
             provider = await runtime.app.build(runtime.shared)
             definitions = provider.props(visit.request)

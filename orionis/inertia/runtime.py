@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from orionis.foundation.contracts.application import IApplication
     from orionis.http.request import Request
     from orionis.http.routes.route_resolver import RouteResolver
+    from orionis.localization.types import TranslationCatalog
 
 
 class _BrowserPage:
@@ -348,6 +349,30 @@ async def compose(  # noqa: PLR0913
             config.root_id,
         )
     sessions = web[0].protectSessions()
+    translations = None
+    if config.translations:
+        from orionis.localization.contracts.translator import ITranslator  # noqa: PLC0415
+
+        translator = await app.make(ITranslator)
+        groups = tuple(config.translation_groups)
+
+        def catalog() -> Awaitable[TranslationCatalog]:
+            """Capture the active locale before offloading file access.
+
+            Returns
+            -------
+            Awaitable[TranslationCatalog]
+                Isolated public lines for this visit.
+            """
+            return asyncio.to_thread(
+                translator.catalog,
+                groups,
+                translator.getLocale(),
+                refresh=local,
+                max_bytes=config.max_page_bytes,
+            )
+
+        translations = catalog
     return PageRuntime(
         app,
         routes,
@@ -364,4 +389,5 @@ async def compose(  # noqa: PLR0913
         tools,
         local_files=local and origin is None,
         root_view=root_view,
+        translations=translations,
     )

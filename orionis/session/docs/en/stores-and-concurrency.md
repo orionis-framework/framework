@@ -119,7 +119,13 @@ can prevent the user from seeing it. Do not use flash as durable storage.
 
 ## I/O and cleanup
 
-File storage uses compact JSON, atomic replacement and bounded lock stripes. Cache delegates expiry to backend TTL; database performs conditional updates and creates its structure lazily. `gc()` collects expired records where needed; do not assume every backend removes files immediately at expiry.
+File storage uses compact JSON, atomic replacement and bounded lock stripes.
+The writer creates staging files exclusively. On POSIX, new session directories
+request mode `0700` and session files request `0600`. Run workers under the same
+service account and restrict access to existing directories, including Windows
+ACLs. Orionis leaves existing directory permissions unchanged.
+
+Cache delegates expiry to backend TTL; database performs conditional updates and creates its structure lazily. `gc()` collects expired records where needed; do not assume every backend removes files immediately at expiry.
 
 Memory and file discard expired records on read; their `gc()` sweeps stale
 entries. Database `gc()` deletes expired rows. Cache `gc()` does nothing:

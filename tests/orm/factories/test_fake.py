@@ -420,6 +420,52 @@ class TestFake(TestCase):
                     with self.assertRaises(AttributeError):
                         getattr(fake_view, native_name)
 
+    def testRegionalFormattersMatchSeededFakerViews(self) -> None:
+        """Delegate localized vehicle and identity providers on all views.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        providers = {
+            "en_IN": (
+                ("bharat_series_license_plate", "bharatSeriesLicensePlate"),
+                ("registration_number", "registrationNumber"),
+                ("rto_code", "rtoCode"),
+                ("series_code", "seriesCode"),
+                ("single_series_code", "singleSeriesCode"),
+                ("standard_license_plate", "standardLicensePlate"),
+                ("state_code", "stateCode"),
+            ),
+            "es_AR": (
+                ("company_cuit", "companyCuit"),
+                ("cuil", "cuil"),
+                ("cuit", "cuit"),
+                ("dni", "dni"),
+            ),
+            "es_VE": (("cedula", "cedula"), ("rif", "rif")),
+        }
+        for locale, methods in providers.items():
+            fake = UserFactory(locale=locale, seed=42).fake
+            native = Faker(locale)
+            native.seed_instance(42)
+            for native_name, public_name in methods:
+                with self.subTest(locale=locale, provider=public_name):
+                    self.assertIn(public_name, dir(fake))
+                    self.assertEqual(
+                        getattr(fake, public_name)(),
+                        getattr(native, native_name)(),
+                    )
+                    self.assertEqual(
+                        getattr(fake.unique, public_name)(),
+                        getattr(native.unique, native_name)(),
+                    )
+                    self.assertEqual(
+                        getattr(fake.optional, public_name)(prob=1),
+                        getattr(native.optional, native_name)(prob=1),
+                    )
+
     def testSeedInstanceOnlyResetsTheCurrentFacade(self) -> None:
         """Retain independent random generators when a factory is reseeded.
 

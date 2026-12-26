@@ -4,6 +4,7 @@
 """Own worker-local connections and isolate every group by Hub class."""
 
 import asyncio
+from collections.abc import Iterator
 from orionis.failure.runtime import capture, capture_result
 from orionis.foundation.config.realtime.entities.realtime import (
     RealtimeConfig,
@@ -14,18 +15,20 @@ from orionis.realtime.contracts.manager import IConnectionManager
 from orionis.realtime.entities import BroadcastResult
 from orionis.realtime.hub import Hub
 
+_Recipients = Iterator[tuple[str, RealtimeConnectionLike | None]]
+"""Resolve the registered connection for each selected recipient on demand."""
+
 
 class _Broadcast:
     """Share one immutable encoded payload per codec among bounded workers."""
 
-    __slots__ = ("encoded", "failed", "hub", "manager", "recipients", "sent")
+    __slots__ = ("encoded", "failed", "hub", "recipients", "sent")
     """Declare the instance attribute slots reserved by this class."""
 
     def __init__(
         self,
-        manager: IConnectionManager,
         hub: type[Hub],
-        recipients: tuple[str, ...],
+        recipients: _Recipients,
         encoded: dict[str, str | bytes],
     ) -> None:
         """
@@ -33,12 +36,10 @@ class _Broadcast:
 
         Parameters
         ----------
-        manager : orionis.realtime.contracts.manager.IConnectionManager
-            Registry used to recheck recipient availability before each send.
         hub : type[orionis.realtime.Hub]
             Hub namespace that every recipient must belong to.
-        recipients : tuple[str, ``...``]
-            Recipient identifier snapshot shared by all delivery workers.
+        recipients : Iterator[tuple[str, RealtimeConnectionLike | None]]
+            Resolve each original registration immediately before its write.
         encoded : dict[str, str | bytes]
             Frame values shared across workers, encoded once per selected codec.
 
@@ -47,12 +48,10 @@ class _Broadcast:
         None
             Retain delivery inputs and initialize shared sent/failed counters.
         """
-        self.manager = manager
-        """Registry used to recheck availability immediately before sending."""
         self.hub = hub
         """Hub namespace restricting all recipients."""
-        self.recipients = iter(recipients)
-        """Snapshot of recipient identifiers; no connections are retained."""
+        self.recipients = recipients
+        """Shared iterator over the original recipients."""
         self.encoded = encoded
         """Immutable frame payloads, encoded once per selected codec."""
         self.sent = 0
@@ -75,8 +74,7 @@ class _Broadcast:
         asyncio.CancelledError
             If the worker is cancelled; retain counts for completed recipients.
         """
-        for connection_id in self.recipients:
-            connection = self.manager.get(connection_id, self.hub)
+        for connection_id, connection in self.recipients:
             if connection is None:
                 self.failed += 1
                 await capture_result(
@@ -421,6 +419,34 @@ class ConnectionManager(IConnectionManager):
             raise TypeError(error_msg)
         return HubClients(self, hub)
 
+    def _resolveRecipients(
+        self,
+        hub: type[Hub],
+        identifiers: tuple[str, ...],
+        owners: list[set[str] | None],
+    ) -> _Recipients:
+        """Recheck each original registration immediately before delivery.
+
+        Parameters
+        ----------
+        hub : type[orionis.realtime.Hub]
+            Hub namespace selected for this broadcast.
+        identifiers : tuple[str, ``...``]
+            Recipient identifiers in delivery order.
+        owners : list[set[str] | None]
+            Original membership sets or None for unavailable recipients.
+
+        Yields
+        ------
+        tuple[str, RealtimeConnectionLike | None]
+            Identifier and its original ready connection, if still available.
+        """
+        for identifier, owner in zip(identifiers, owners, strict=True):
+            if owner is None or self._memberships.get(identifier) is not owner:
+                yield identifier, None
+            else:
+                yield identifier, self.get(identifier, hub)
+
     async def broadcast(
         self,
         hub: type[Hub],
@@ -456,11 +482,21 @@ class ConnectionManager(IConnectionManager):
         if not connection_ids:
             return BroadcastResult()
         encoded: dict[str, str | bytes] = {}
+        # register() creates a fresh set per registration. Its identity survives
+        # joins and leaves without keeping disconnected sockets alive.
+        owners: list[set[str] | None] = []
         for identifier in connection_ids:
             connection = self.get(identifier, hub)
-            if connection is not None and connection.protocol.name not in encoded:
+            if connection is None:
+                owners.append(None)
+                continue
+            owners.append(self._memberships[identifier])
+            if connection.protocol.name not in encoded:
                 encoded[connection.protocol.name] = connection.protocol.encode(envelope)
-        delivery = _Broadcast(self, hub, connection_ids, encoded)
+        # Do not retain the last socket while preceding writes are pending.
+        del connection
+        recipients = self._resolveRecipients(hub, connection_ids, owners)
+        delivery = _Broadcast(hub, recipients, encoded)
         workers = min(self._config.broadcast_concurrency, len(connection_ids))
         if workers == 1:
             await delivery.run()

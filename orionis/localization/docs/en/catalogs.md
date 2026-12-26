@@ -15,6 +15,14 @@ The loader reads matching `*.json` files immediately inside the locale directory
 
 The translator checks the requested locale and then the configured fallback if a key is absent. For example, a missing key in `es-CO` can reach `en` when `en` is configured as fallback. It tries `es` only if configured explicitly as the fallback. See [translation lookup](translating-content.md).
 
+## Share public messages
+
+Use `Lang.catalog(("ui",), locale="es")` for a public copy of the selected groups. The result contains the requested locale, a sorted list of languages with at least one selected file, and flat `messages`. If you omit `locale`, the translator uses its active language. The selected language takes priority over the configured fallback. Placeholders and plural forms stay intact.
+
+Each name selects one file such as `es/ui.json`. Match the group name exactly and use the lowercase `.json` extension on every platform. Root files such as `es.json`, other groups such as `es/ui.private.json`, and missing-key callbacks cannot contribute lines, even when a key matches. Public files must be regular files without symbolic links or hard links. Use JSON strings for every leaf. The loader rejects duplicate JSON keys, collisions between nested and dotted keys and the reserved segments `__proto__`, `prototype` and `constructor`.
+
+Keep the group list under server control. Every line in a selected file can reach the browser. The repository caches the most recent group selection separately from its merged maps and applies the same language capacity. Languages without selected files use the fallback without occupying a public cache slot. `Lang.reload()`, `Lang.forget(locale)` and `Lang.flush()` invalidate public data too. Pass `refresh=True` in local development to check for added, removed or modified files. A detected change also invalidates the merged server map for that language. See [Inertia pages](../../../inertia/docs/en/README.md#share-translations).
+
 ## Publish changes and refresh a catalog
 
 The repository loads a locale on its first lookup and keeps the flattened map in memory. File edits take effect after the entry is evicted or invalidated. In a booted app, use `Lang.reload("es")` to invalidate one locale or `Lang.reload()` or `Lang.flush()` to invalidate all entries. These calls discard entries. The next lookup performs the actual read and validation. In a multi-worker deployment, refresh or restart each worker that may hold an old map. Use a lookup for a known key and inspect the result if you want to check deployment or warm a locale at startup.

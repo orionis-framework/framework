@@ -1,6 +1,8 @@
 """Enforce baseline HTTP security policies on every request."""
 
 from __future__ import annotations
+import re
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING
 from orionis.foundation.config.http.entitites.security import HTTPSecurity
 
@@ -8,6 +10,15 @@ if TYPE_CHECKING:
     from orionis.http.adapters.request.contracts.transport import TransportAdapter
     from orionis.http.default.contracts.responses import IDefaultResponses
     from orionis.http.responses import Response
+
+
+_AUTHORITY = re.compile(
+    r"(?:([\w-]+(?:\.[\w-]+)*\.?)|\[([a-fA-F\d:.]+)\])(?::(\d{1,5}))?",
+    re.ASCII,
+)
+"""Match a complete hostname or bracketed IPv6 address and optional port."""
+_MAX_PORT = 65_535
+"""Largest transport port accepted in the Host header."""
 
 
 class SecurityMiddleware:
@@ -83,8 +94,8 @@ class SecurityMiddleware:
         """Predefined default responses for common HTTP errors."""
 
     @staticmethod
-    def __extractHostname(raw_host: str) -> str:
-        """Strip the optional port from a ``Host`` header value.
+    def __extractHostname(raw_host: str) -> str | None:
+        """Validate the complete authority before stripping its optional port.
 
         Handles both ``host:port`` and IPv6 literals such as
         ``[::1]:8000``.
@@ -96,20 +107,22 @@ class SecurityMiddleware:
 
         Returns
         -------
-        str
-            The lowercase hostname without the port component.
+        str | None
+            Lowercase hostname or IPv6 literal, or None for malformed input.
         """
-        host = raw_host.strip().lower()
-
-        # IPv6 literal: "[::1]" or "[::1]:8000"
-        if host.startswith("["):
-            end = host.find("]")
-            if end != -1:
-                return host[1:end]
-            return host
-
-        # "host:port" -> "host"
-        return host.rsplit(":", 1)[0] if ":" in host else host
+        authority = _AUTHORITY.fullmatch(raw_host.strip(" \t"))
+        if authority is None:
+            return None
+        name, literal, port = authority.groups()
+        if port is not None and int(port) > _MAX_PORT:
+            return None
+        if name is not None:
+            return name.lower()
+        try:
+            IPv6Address(literal)
+        except ValueError:
+            return None
+        return literal.lower()
 
     def __isAllowedHost(self, host: str) -> bool:
         """Check a hostname against the configured allowlist.
@@ -176,10 +189,8 @@ class SecurityMiddleware:
 
         # 3. Validate Host against the allowlist (strip port, lowercase).
         if self.__enforce_hosts:
-            raw_host = headers.get("host")
-            if not raw_host or not self.__isAllowedHost(
-                self.__extractHostname(raw_host),
-            ):
+            host = self.__extractHostname(headers.get("host", ""))
+            if host is None or not self.__isAllowedHost(host):
                 return await self.__default_responses.error(
                     status_code=400,
                     content="Host header not allowed.",

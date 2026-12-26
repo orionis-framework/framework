@@ -385,6 +385,40 @@ class TestFileCacheBackend(TestCase):
             await self._backend.add("dup", "conflict")
         self.assertEqual(await self._backend.get("dup"), "original")
 
+    async def testAddReclaimsInvalidAndExpiredEntries(self) -> None:
+        """Replace unreadable JSON and expired entries under the file lock.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        await self._backend.set("key", "stale", ttl=-1)
+        self.assertTrue(await self._backend.add("key", "fresh"))
+        path = await asyncio.to_thread(lambda: next(self._path.glob("*.json")))
+        for data in (b"{", b'{"e":null}', b'{"e":[],"v":"invalid"}'):
+            with self.subTest(data=data):
+                await asyncio.to_thread(path.write_bytes, data)
+                self.assertFalse(await self._backend.exists("key"))
+                self.assertTrue(await self._backend.add("key", "recovered"))
+                self.assertEqual(await self._backend.get("key"), "recovered")
+
+    async def testAddPreservesEntriesOnReadFailure(self) -> None:
+        """Keep an existing value when an I/O error prevents validation.
+
+        Returns
+        -------
+        None
+            No return value.
+        """
+        await self._backend.set("key", "original")
+        with (
+            patch.object(Path, "read_bytes", side_effect=PermissionError),
+            self.assertRaises(PermissionError),
+        ):
+            await self._backend.add("key", "replacement")
+        self.assertEqual(await self._backend.get("key"), "original")
+
     # ── increment ────────────────────────────────────────────────────────────
 
     async def testIncrementCreatesNewKeyWithDelta(self) -> None:

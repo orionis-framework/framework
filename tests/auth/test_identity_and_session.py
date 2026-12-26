@@ -741,11 +741,15 @@ class TestSessionGuard(TestCase):
         session = Session()
         session.put("_auth_identifier", 1)
         session.put("cart", ["book"])
+        session.put("_csrf_token", "previous-csrf-value")
+        request = fake_request(session)
+        request.state.csrf_token = session.get("_csrf_token")
 
-        await self.guard.logout(fake_request(session))
+        await self.guard.logout(request)
 
         self.assertTrue(session.invalidated)
         self.assertEqual(session.all(), {})
+        self.assertIsNone(request.state.csrf_token)
 
     async def testLogoutWithoutSessionIsANoOperation(self) -> None:
         """Validate that logging out is safe outside the web pipeline.

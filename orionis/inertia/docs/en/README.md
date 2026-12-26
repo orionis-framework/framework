@@ -164,6 +164,56 @@ Project data to JSON primitives, lists and dictionaries. Resolve permissions bef
 
 `max_page_bytes` defaults to 1 MiB. Project large identifiers to text or enable `preserve_big_integers` with a compatible client. Set `encrypt_history=True` in configuration when needed and pass `clear_history=True` to `render` at account boundaries. Treat browser history as client-visible data.
 
+## Share translations
+
+Translations are off by default. Choose dedicated public groups in `config/inertia.py` or set both environment variables. Each group must name one file without the extension. Keep server-only messages and credentials out of these files.
+
+```dotenv
+APP_LOCALE="es"
+APP_FALLBACK_LOCALE="en"
+INERTIA_TRANSLATIONS=True
+INERTIA_TRANSLATION_GROUPS=list:["ui"]
+```
+
+Create `resources/lang/en/ui.json` and `resources/lang/es/ui.json` under the configured language directory. The English file can supply fallback lines.
+
+```json
+{"greeting":"Hello :name","reports":"One report|:count reports"}
+```
+
+The Spanish file can override just the greeting.
+
+```json
+{"greeting":"Hola :name"}
+```
+
+Use the adapter for your client inside a page or layout. This React component renders “Hola Ada” and “2 reports”.
+
+```tsx
+import { useTranslations } from '@orionis-framework/vite-plugin/i18n/react'
+
+export default function Reports() {
+    const { __, choice } = useTranslations()
+    return <p>{__('ui.greeting', { name: 'Ada' })} · {choice('ui.reports', 2)}</p>
+}
+```
+
+For Vue or Svelte, import `useTranslations` from `@orionis-framework/vite-plugin/i18n/vue` or `@orionis-framework/vite-plugin/i18n/svelte`. The helpers read the shared `page.props.i18n` object. Its `locale` follows the active Orionis translator, `locales` lists languages with public groups and `messages` maps flat keys such as `ui.login.title` to strings. The browser receives the selected messages with fallback already applied.
+
+Select the functions you need inside the component.
+
+```ts
+const { __, trans, choice, locale, locales } = useTranslations()
+```
+
+`trans` is an alias for `__`. Missing keys return the key itself or the fallback in `__('ui.title', {}, 'Home')`. Call `locale()` to read the active language and `locales()` to list public languages. To update labels on visits, translate during rendering, inside a Vue `computed` or in a Svelte `$derived` expression. Render translations as text.
+
+With `uv run orionis serve --hot`, saving a public `ui.json` catalog makes Vite reload the document while the HTTP worker keeps running. If you change `APP_LANGUAGE_PATH` to another application-relative directory, set the Vite plugin's `languagePath` option to watch the same directory.
+
+Reserve `i18n` and its child paths when translations are enabled. HTML, SSR and partial visits use the same catalog, which counts toward `max_page_bytes`. A restricted `Error` page can include this public catalog even before authorization. It omits the catalog on failure and skips application shared props. Root files such as `es.json` stay private even when a key matches a selected group.
+
+Local debug mode checks for file changes on each visit. In production, refresh the [translation cache](../../../localization/docs/en/catalogs.md) in each worker after deployment. Keep `Lang.setLocale()` out of request handlers because it changes the language for the entire worker.
+
 ## Optional services
 
 For optional SSR, generate the server bundle with `npm run build:ssr` in the client directory after building the browser client. Run the renderer in the foreground from the application root. Configure your process manager to stop the entire process tree so a forced shutdown also terminates Node.

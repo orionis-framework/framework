@@ -5,12 +5,61 @@
 from __future__ import annotations
 import math
 from collections import OrderedDict
+from dataclasses import dataclass
 from threading import RLock
 from time import monotonic
 from typing import Self
 from orionis.localization.contracts.loader import ITranslationLoader
 from orionis.localization.contracts.repository import ITranslationRepository
-from orionis.localization.types import TranslationMap
+from orionis.localization.loader import TranslationLoader
+from orionis.localization.types import TranslationCatalog, TranslationMap
+from orionis.localization.validators import validate_groups, validate_locale
+
+
+@dataclass(slots=True)
+class _GroupCache:
+    """Keep one bounded selection of public groups apart from merged locale maps."""
+
+    groups: tuple[str, ...]
+    """Selected group names."""
+    max_bytes: int | None
+    """Maximum combined size of flat public keys and lines per language."""
+    sources: dict[tuple[str, str], tuple[int, int]]
+    """File versions by language and group."""
+    lines: OrderedDict[str, TranslationMap]
+    """Public lines by language before fallback."""
+    locales: tuple[str, ...] | None = None
+    """Sorted public languages shared across requests until the index changes."""
+    stale: bool = False
+    """Rediscover sources on the next lookup after a locale invalidation."""
+
+    def refresh(self, loader: TranslationLoader) -> set[str]:
+        """Discard cached lines for changed, added or deleted group files.
+
+        Parameters
+        ----------
+        loader : TranslationLoader
+            Loader that owns the configured language path.
+
+        Returns
+        -------
+        set[str]
+            Languages whose merged server maps also need invalidation.
+        """
+        current = loader.groupSources(self.groups)
+        self.stale = False
+        if current == self.sources:
+            return set()
+        changed = {
+            source[0]
+            for source in self.sources.keys() | current.keys()
+            if self.sources.get(source) != current.get(source)
+        }
+        for locale in changed:
+            self.lines.pop(locale, None)
+        self.sources = current
+        self.locales = None
+        return changed
 
 
 class TranslationRepository(ITranslationRepository):
@@ -27,7 +76,15 @@ class TranslationRepository(ITranslationRepository):
     itself, not a copy.
     """
 
-    __slots__ = ("_cache", "_expires", "_limit", "_loader", "_lock", "_negative_ttl")
+    __slots__ = (
+        "_cache",
+        "_expires",
+        "_groups",
+        "_limit",
+        "_loader",
+        "_lock",
+        "_negative_ttl",
+    )
     """Declare the instance attribute slots reserved by this class."""
 
     def __init__(
@@ -76,6 +133,8 @@ class TranslationRepository(ITranslationRepository):
             raise ValueError(error_msg)
         self._cache: OrderedDict[str, TranslationMap] = OrderedDict()
         """Cache policy or cached state used by this component."""
+        self._groups: _GroupCache | None = None
+        """Optional projection retaining file provenance across locale lookups."""
         self._expires: dict[str, float] = {}
         """Expiration deadline for the cached or protected value."""
         self._limit = max_locales
@@ -118,6 +177,78 @@ class TranslationRepository(ITranslationRepository):
                 self._expires[locale] = monotonic() + self._negative_ttl
             return loaded
 
+    def catalog(
+        self,
+        groups: tuple[str, ...],
+        locale: str,
+        fallback: str,
+        *,
+        refresh: bool = False,
+        max_bytes: int | None = None,
+    ) -> TranslationCatalog:
+        """Project only the selected group files into an isolated catalog.
+
+        Parameters
+        ----------
+        groups : tuple[str, ``...``]
+            Public group names in declared order.
+        locale : str
+            Preferred language.
+        fallback : str
+            Language providing missing lines.
+        refresh : bool, optional
+            Recheck file versions for local development.
+        max_bytes : int or None, optional
+            Bound the total bytes of public keys and lines per language.
+
+        Returns
+        -------
+        TranslationCatalog
+            A fresh projection with active lines taking priority over fallback.
+        """
+        groups = validate_groups(groups)
+        languages = dict.fromkeys((validate_locale(fallback), validate_locale(locale)))
+        loader = self._loader
+        if not isinstance(loader, TranslationLoader):
+            message = "Public catalogs require a group-aware translation loader."
+            raise TypeError(message)
+        with self._lock:
+            cache = self._groups
+            if cache is None or groups != cache.groups or cache.max_bytes != max_bytes:
+                cache = _GroupCache(
+                    groups,
+                    max_bytes,
+                    loader.groupSources(groups),
+                    OrderedDict(),
+                )
+                self._groups = cache
+            elif refresh or cache.stale:
+                # Vite reloads the document without restarting the HTTP worker.
+                for changed in cache.refresh(loader):
+                    self._cache.pop(changed, None)
+                    self._expires.pop(changed, None)
+            if cache.locales is None:
+                cache.locales = tuple(sorted({name for name, _ in cache.sources}))
+            messages: TranslationMap = {}
+            for language in languages:
+                if language not in cache.lines:
+                    selected = tuple(
+                        group for group in groups if (language, group) in cache.sources
+                    )
+                    if not selected:
+                        continue
+                    lines = loader.loadGroups(language, selected, max_bytes=max_bytes)
+                    if len(cache.lines) >= self._limit:
+                        cache.lines.popitem(last=False)
+                    cache.lines[language] = lines
+                cache.lines.move_to_end(language)
+                messages.update(cache.lines[language])
+            return {
+                "locale": locale,
+                "locales": list(cache.locales),
+                "messages": messages,
+            }
+
     def has(self: Self, locale: str) -> bool:
         """
         Determine whether *locale* is already cached in memory.
@@ -154,7 +285,11 @@ class TranslationRepository(ITranslationRepository):
         """
         with self._lock:
             self._expires.pop(locale, None)
-            return self._cache.pop(locale, None) is not None
+            removed = self._cache.pop(locale, None) is not None
+            if self._groups is not None:
+                removed |= self._groups.lines.pop(locale, None) is not None
+                self._groups.stale = True
+            return removed
 
     def flush(self: Self) -> None:
         """
@@ -168,6 +303,7 @@ class TranslationRepository(ITranslationRepository):
         with self._lock:
             self._cache.clear()
             self._expires.clear()
+            self._groups = None
 
     def loadedLocales(self: Self) -> tuple[str, ...]:
         """

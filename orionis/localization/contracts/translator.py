@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from orionis.localization.types import MissingKeyHandler
+from orionis.localization.types import MissingKeyHandler, TranslationCatalog
 
 
 class ITranslator(ABC):
@@ -18,6 +18,40 @@ class ITranslator(ABC):
 
     __slots__ = ()
     """Declare that this class introduces no additional instance slots."""
+
+    def catalog(
+        self,
+        groups: tuple[str, ...],
+        locale: str | None = None,
+        *,
+        refresh: bool = False,
+        max_bytes: int | None = None,
+    ) -> TranslationCatalog:
+        """Project selected group files for a public client.
+
+        Parameters
+        ----------
+        groups : tuple[str, ``...``]
+            Public JSON group names.
+        locale : str or None, optional
+            Preferred language, defaulting to the active locale.
+        refresh : bool, optional
+            Recheck source versions for local development.
+        max_bytes : int or None, optional
+            Bound the total bytes of public keys and lines per language.
+
+        Returns
+        -------
+        TranslationCatalog
+            Language, available public languages and flat message lines.
+
+        Raises
+        ------
+        NotImplementedError
+            If this translator cannot isolate public group sources.
+        """
+        message = "This translator does not support public group catalogs."
+        raise NotImplementedError(message)
 
     @abstractmethod
     def get(

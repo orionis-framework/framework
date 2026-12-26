@@ -1,10 +1,23 @@
 import 'vite/modulepreload-polyfill'
 import '../css/app.css'
 import { createInertiaApp } from '@inertiajs/react'
+import { flushSync } from 'react-dom'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 
 createInertiaApp({
   id: 'app',
   pages: './Pages',
+  setup({ el, App, props }) {
+    const app = <App {...props} />
+    if (!el) return app
+    if (el.hasAttribute('data-server-rendered')) {
+      hydrateRoot(el, app)
+      return
+    }
+    // Install Inertia's swap handler before fast deferred responses can arrive.
+    const root = createRoot(el)
+    flushSync(() => root.render(app))
+  },
   live: import.meta.env.SSR ? undefined : {
     socketId: () => 'browser-test',
     subscribe(channel, event, handler) {

@@ -3,7 +3,10 @@
 """Load translation sources from the configured language path."""
 
 from __future__ import annotations
+import json
 from pathlib import Path
+from stat import S_ISREG
+from sys import maxsize
 import msgspec
 from orionis.localization.contracts.loader import ITranslationLoader
 from orionis.localization.exceptions import (
@@ -13,7 +16,32 @@ from orionis.localization.exceptions import (
     TranslationSyntaxException,
 )
 from orionis.localization.types import TranslationMap
-from orionis.localization.validators import validate_locale
+from orionis.localization.validators import validate_groups, validate_locale
+
+
+def _public_object(fields: list[tuple[str, object]]) -> dict[str, object]:
+    """Check JSON object members before flattening a public group.
+
+    Parameters
+    ----------
+    fields : list[tuple[str, object]]
+        Decoded members in source order, including duplicate names.
+
+    Returns
+    -------
+    dict[str, object]
+        Public members indexed by their unique names.
+
+    Raises
+    ------
+    TranslationSyntaxException
+        If the decoded names collide within this object.
+    """
+    result = dict(fields)
+    if len(result) != len(fields):
+        message = "Duplicate key in public translation group."
+        raise TranslationSyntaxException(message)
+    return result
 
 
 class TranslationLoader(ITranslationLoader):
@@ -23,9 +51,9 @@ class TranslationLoader(ITranslationLoader):
     The loader reads root JSON files (``{path}/{locale}.json``) whose
     keys are the literal source texts, and grouped JSON files
     (``{path}/{locale}/{group}.json``) flattened with dot notation such
-    as ``validation.required``. Decoding is performed with ``msgspec``
-    using its native JSON decoder. The loader holds no cache: that concern
-    belongs to the repository.
+    as ``validation.required``. Server lookups use ``msgspec``, while public
+    groups check for duplicate JSON keys during decoding. The repository
+    owns the cache.
 
     Notes
     -----
@@ -103,6 +131,110 @@ class TranslationLoader(ITranslationLoader):
 
         return translations
 
+    def __publicVersion(self, file: Path) -> tuple[int, int] | None:
+        """Identify a regular public file with a single unaliased location.
+
+        Parameters
+        ----------
+        file : pathlib.Path
+            Candidate group file inside the configured language directory.
+
+        Returns
+        -------
+        tuple[int, int] or None
+            Modification time and byte length, or None for an ineligible source.
+        """
+        if file.resolve() != file:
+            return None
+        try:
+            stat = file.lstat()
+        except FileNotFoundError:
+            return None
+        if stat.st_nlink != 1 or not S_ISREG(stat.st_mode):
+            return None
+        return stat.st_mtime_ns, stat.st_size
+
+    def groupSources(
+        self,
+        groups: tuple[str, ...],
+    ) -> dict[tuple[str, str], tuple[int, int]]:
+        """Discover exact public group files without following aliases.
+
+        Parameters
+        ----------
+        groups : tuple[str, ``...``]
+            Selected JSON filename stems.
+
+        Returns
+        -------
+        dict[tuple[str, str], tuple[int, int]]
+            Modification time and size by locale and group.
+        """
+        groups = validate_groups(groups)
+        sources = {}
+        if not groups or not self._path.is_dir():
+            return sources
+        for directory in self._path.iterdir():
+            try:
+                locale = validate_locale(directory.name)
+            except InvalidLocaleException:
+                continue
+            if directory.resolve() != directory or not directory.is_dir():
+                continue
+            for file in directory.glob("*.json", case_sensitive=True):
+                if file.stem not in groups:
+                    continue
+                version = self.__publicVersion(file)
+                if version is not None:
+                    sources[locale, file.stem] = version
+        return sources
+
+    def loadGroups(
+        self,
+        locale: str,
+        groups: tuple[str, ...],
+        *,
+        max_bytes: int | None = None,
+    ) -> TranslationMap:
+        """Load selected JSON groups independently of locale overrides.
+
+        Parameters
+        ----------
+        locale : str
+            Language directory to read.
+        groups : tuple[str, ``...``]
+            Public group names without extensions.
+        max_bytes : int or None, optional
+            Limit the total UTF-8 bytes of flat keys and lines for this language.
+
+        Returns
+        -------
+        TranslationMap
+            Flat lines originating exclusively from the selected files.
+
+        Raises
+        ------
+        TranslationException
+            If a link redirects the selected source.
+        TranslationSyntaxException
+            If the source contains invalid JSON or ambiguous public lines.
+        """
+        directory = self._path / validate_locale(locale)
+        remaining = maxsize if max_bytes is None else max_bytes
+        lines: TranslationMap = {}
+        for group in validate_groups(groups):
+            file = directory / f"{group}.json"
+            if self.__publicVersion(file) is None:
+                message = "Public translation groups require a regular, unlinked file."
+                raise TranslationException(message)
+            remaining = self.__flatten(
+                self.__readFile(file, public=True),
+                group,
+                lines,
+                remaining=remaining,
+            )
+        return lines
+
     def availableLocales(self) -> tuple[str, ...]:
         """
         Discover every locale with at least one translation source.
@@ -138,14 +270,16 @@ class TranslationLoader(ITranslationLoader):
 
         return tuple(sorted(locales))
 
-    def __readFile(self, file: Path) -> dict[str, object]:
+    def __readFile(self, file: Path, *, public: bool = False) -> dict[str, object]:
         """
-        Decode a single translation file with msgspec.
+        Decode a single UTF-8 translation file.
 
         Parameters
         ----------
         file : pathlib.Path
             Absolute path of the JSON file to decode.
+        public : bool, optional
+            Reject duplicate object keys before projecting public lines.
 
         Returns
         -------
@@ -166,13 +300,17 @@ class TranslationLoader(ITranslationLoader):
             error_msg = f"Translation file not found: {file}"
             raise TranslationFileNotFoundException(error_msg)
 
-        # Decode the raw UTF-8 bytes with msgspec.
         try:
-            decoded = msgspec.json.decode(file.read_bytes())
+            raw = file.read_bytes()
+            decoded = (
+                json.loads(raw.decode(), object_pairs_hook=_public_object)
+                if public
+                else msgspec.json.decode(raw)
+            )
         except FileNotFoundError as exc:
             error_msg = f"Translation file not found: {file}"
             raise TranslationFileNotFoundException(error_msg) from exc
-        except (msgspec.DecodeError, UnicodeDecodeError) as exc:
+        except (msgspec.DecodeError, ValueError, RecursionError) as exc:
             error_msg = f"Invalid JSON in translation file: {file} ({exc})"
             raise TranslationSyntaxException(error_msg) from exc
 
@@ -214,7 +352,9 @@ class TranslationLoader(ITranslationLoader):
         payload: dict[str, object],
         prefix: str,
         target: TranslationMap,
-    ) -> None:
+        *,
+        remaining: int | None = None,
+    ) -> int | None:
         """
         Flatten a nested translation object into dot-notated keys.
 
@@ -226,15 +366,38 @@ class TranslationLoader(ITranslationLoader):
             Dot-notated prefix accumulated so far.
         target : orionis.localization.types.TranslationMap
             Mutable mapping receiving the flattened entries.
+        remaining : int or None, optional
+            Public line budget or None for the ordinary server catalog.
 
         Returns
         -------
-        None
-            No return value.
+        int or None
+            Remaining public bytes or None for the server catalog.
         """
         for key, value in payload.items():
             compound = f"{prefix}.{key}"
+            if remaining is not None and (
+                compound in target
+                or not isinstance(value, (str, dict))
+                or any(
+                    name in {"__proto__", "prototype", "constructor"}
+                    for name in key.split(".")
+                )
+            ):
+                message = "Invalid, duplicate or non-string public translation."
+                raise TranslationSyntaxException(message)
             if isinstance(value, dict):
-                self.__flatten(value, compound, target)
+                remaining = self.__flatten(value, compound, target, remaining=remaining)
             else:
-                target[compound] = value if isinstance(value, str) else str(value)
+                line = value if isinstance(value, str) else str(value)
+                if remaining is not None:
+                    try:
+                        remaining -= len(compound.encode()) + len(line.encode())
+                    except UnicodeEncodeError as exc:
+                        message = "Public translation contains invalid Unicode."
+                        raise TranslationSyntaxException(message) from exc
+                    if remaining < 0:
+                        message = "Public translation groups exceed the byte limit."
+                        raise TranslationSyntaxException(message)
+                target[compound] = line
+        return remaining

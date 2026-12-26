@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -41,6 +42,13 @@ async def error_page(visit: Visit, response: Response) -> Response:
         "url": visit.publicUrl(),
         "version": visit.runtime.assets.version,
     }
+    if visit.runtime.translations:
+        # A failed catalog or an oversized translation must not hide the HTTP error.
+        with suppress(Exception):
+            catalog = await visit.runtime.translations()
+            localized = {**page, "props": {**page["props"], "i18n": catalog}}
+            rendered = await respond(visit, localized, status=status, headers={})
+            return inherit(rendered, response)
     try:
         rendered = await respond(visit, page, status=status, headers={})
     except TypeError, ValueError, OverflowError, ViewException:

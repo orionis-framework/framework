@@ -2,7 +2,7 @@
 # Keep rule interface parameter names compatible with keyword callers.
 """Ensure a value is greater than or equal to a sibling field."""
 
-from orionis.schemas.rules.measure import measure
+from orionis.schemas.rules.measure import at_most, measure
 from orionis.schemas.rule import Rule
 
 
@@ -76,4 +76,4 @@ class GreaterThanOrEqualField(Rule):
         if size is None or bound is None:
             return True
 
-        return size >= bound
+        return at_most(bound, size)

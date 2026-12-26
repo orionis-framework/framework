@@ -23,6 +23,7 @@ choice(key: str, count: int, locale: str | None = None, **replace: object) -> st
 setLocale(locale: str) -> None
 getLocale() -> str
 availableLocales() -> tuple[str, ...]
+catalog(groups: tuple[str, ...], locale: str | None = None, *, refresh: bool = False, max_bytes: int | None = None) -> TranslationCatalog
 reload(locale: str | None = None) -> None
 forget(locale: str) -> bool
 flush() -> None
@@ -30,6 +31,8 @@ missing(handler: MissingKeyHandler | None) -> None
 ```
 
 `get()` y `choice()` devuelven texto. `has()` comprueba si la clave existe en el catálogo y acepta `fallback=False` para limitar la búsqueda al idioma seleccionado. `locale=None` usa el idioma activo. Registra el manejador de claves ausentes con `missing(handler)` y retíralo con `missing(None)`. Consulta [la búsqueda y las reglas de pluralización](translating-content.md).
+
+`catalog(("ui",))` devuelve una copia del [catálogo público](catalogs.md) que preparan el cargador de archivos y el repositorio nativos. El tipo `TranslationCatalog` de `orionis.localization.types` describe `locale: str`, `locales: list[str]` y `messages: dict[str, str]`. Usa `max_bytes` para limitar el tamaño total en UTF-8 de las claves planas y los valores de cada idioma antes de la serialización. Un `ITranslator` personalizado debe implementar este método opcional para ofrecer catálogos públicos. La implementación predeterminada del contrato lanza `NotImplementedError`.
 
 `setLocale()` cambia el idioma activo compartido del traductor. Pasa `locale=` para traducir según la petición. `availableLocales()` consulta los recursos que detecta el cargador. `reload(locale)` invalida un diccionario y `reload(None)` o `flush()` invalida todos. Las siguientes consultas vuelven a cargar los datos necesarios. Consulta [idiomas y fechas](locales-and-dates.md).
 

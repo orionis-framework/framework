@@ -129,7 +129,9 @@ operan en las filas proyectadas; incluye la columna objetivo en cada rama.
 enteros positivos. El recuento y la lectura son dos consultas y pueden
 observar estados distintos. Los builders de tabla las ejecutan en
 secuencia. Los de modelo las ejecutan concurrentemente fuera de una
-transacción y en secuencia dentro de ella. `Paginator` ofrece las
+transacción y en secuencia dentro de ella. Si una de las consultas
+concurrentes falla, la paginación cancela la otra y espera a que termine
+antes de propagar el error. `Paginator` ofrece las
 propiedades `items`, `total`, `page`, `perPage`, `lastPage`, `hasNext`,
 `hasPrevious` y los métodos `toDict()` y `toJson(**kwargs)`. Una búsqueda
 vacía conserva `lastPage == 1`; `len(paginator)` cuenta los elementos de

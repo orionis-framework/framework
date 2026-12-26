@@ -13,6 +13,7 @@
 - Import `Translator`, `TranslationLoader`, `TranslationRepository`, and `LocalizationManager` from `orionis.localization`. Import the corresponding contracts from `orionis.localization.contracts`. Direct construction of a translator works without application startup.
 - Import `Lang` from `orionis.support.facades` in a booted application. Use `Lang.get(key, locale=..., **replace)`, `Lang.has(key, locale=..., fallback=False)`, or `Lang.choice(key, count, locale=..., **replace)`. Await `Lang.resolve()` only when resolving the service instance. In Jinja use `trans()`, `__()`, or `choice()`.
 - Configure `app.locale`, `app.fallback_locale`, and `app.language_path` using the application config. Stock defaults are `en`, `en`, and `resources/lang/`. Relative paths are resolved from the application base path.
+- Use `Lang.catalog(("ui",))` for a flat public group projection. The active language overrides fallback. Root files, unselected groups and missing-key handlers stay private. The repository invalidates public and merged data on reload.
 
 ### Operational rules for coding agents
 

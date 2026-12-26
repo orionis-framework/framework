@@ -15,6 +15,9 @@ const test = runner.extend({
         if (/hydration (failed|mismatch)|hydration completed but contains mismatches/i.test(msg.text())) {
           errors.push('hydration mismatch')
         }
+        if (/flushSync was called from inside a lifecycle method/i.test(msg.text())) {
+          errors.push('React flushSync during render')
+        }
       })
       tab.on('request', request => {
         const origin = new URL(request.url()).origin

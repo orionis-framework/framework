@@ -10,12 +10,17 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from http.cookies import SimpleCookie
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path.cwd()))
 from orionis import Application
+
+if TYPE_CHECKING:
+    from granian._granian import RSGIHTTPProtocol
+    from granian.rsgi import Scope
 
 
 type Result = tuple[int, dict[str, str], bytes]
@@ -160,9 +165,7 @@ async def rollout(mode: str, call: Call, cookies: SimpleCookie) -> None:
         assert headers["x-inertia-location"].endswith(client["location"])
         status, _, body = await call(headers["x-inertia-location"])
         assert status == 200
-        page = json.loads(
-            re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", body).group(1),
-        )
+        page = _bootstrap_page(body)
         assert page["url"] == "/reports" and page["flash"] == {
             "notice": client["version"],
         }
@@ -276,7 +279,7 @@ def client(app: Application, cookies: SimpleCookie) -> Call:
                 authority=headers["host"],
                 headers=headers,
             )
-            await app.__rsgi__(scope, protocol)
+            await app.__rsgi__(cast("Scope", scope), cast("RSGIHTTPProtocol", protocol))
             status, pairs, body = protocol.result
         else:
             messages = []
@@ -394,11 +397,12 @@ async def run(mode: str) -> None:
     environment = {
         "assets": "development",
         "devtools": "development",
+        "translations-dev": "development",
         "production": "production",
     }
     app.withConfigApp(
         env=environment.get(mode, "testing"),
-        debug=mode in {"devtools", "assets"},
+        debug=mode in {"devtools", "assets", "translations-dev"},
     )
     deployment = mode in {"stage", "upgrade", "rollback"}
     app.withConfigSession(driver="file" if deployment else "memory")
@@ -412,10 +416,11 @@ async def run(mode: str) -> None:
     )
     if deployment:
         app.withConfigInertia(version="green" if mode == "upgrade" else "blue")
-    elif mode == "devtools":
-        app.withConfigInertia(version="b17", devtools=True)
     elif enabled:
-        app.withConfigInertia(version="b17" if mixed else "from-code")
+        app.withConfigInertia(
+            version="b17" if mixed or mode == "devtools" else "from-code",
+            devtools=mode == "devtools",
+        )
     app.create()
     if not deployment and not mixed and mode != "devtools":
         assert app.config("inertia.version") == "b17"
@@ -429,6 +434,9 @@ async def run(mode: str) -> None:
         "x-requested-with": "XMLHttpRequest",
     }
     try:
+        if mode.startswith("translations"):
+            await translations(call, visit, local=mode == "translations-dev")
+            return
         if mode in {"assets", "production"}:
             await browser_assets(call, local=mode == "assets")
             return
@@ -459,6 +467,101 @@ async def run(mode: str) -> None:
         await authentication(call, cookies, visit)
     finally:
         await app.aclose()
+
+
+async def translations(call: Call, visit: dict[str, str], *, local: bool) -> None:
+    """Verify the public page catalog and its restricted error fallback.
+
+    Parameters
+    ----------
+    call : Call
+        Isolated application client.
+    visit : dict[str, str]
+        Headers for a versioned page visit.
+    local : bool
+        Whether debug development should detect catalog changes automatically.
+
+    Returns
+    -------
+    None
+        Compare document, SSR, partial and failure representations.
+    """
+    from orionis.inertia.rendering.ssr import Renderer  # noqa: PLC0415
+    from orionis.support.facades import Lang  # noqa: PLC0415
+
+    expected = {
+        "locale": "es",
+        "locales": ["en", "es"],
+        "messages": {
+            "ui.login.title": "Entrar",
+            "ui.save": "Save",
+            "ui.safe": "</ScRiPt>",
+        },
+    }
+    partial = {
+        **visit,
+        "x-inertia-partial-component": "Reports",
+        "x-inertia-partial-data": "late",
+        "x-inertia-partial-except": "i18n",
+    }
+    with patch.object(Renderer, "render", return_value=None) as renderer:
+        for rsgi in (False, True):
+            status, _, body = await call("/reports", rsgi=rsgi)
+            assert status == 200, (status, body[:160])
+            page = document_page(body, custom=False)
+            assert page["props"]["i18n"] == expected
+            assert "i18n" in page["sharedProps"]
+            assert renderer.await_args is not None
+            assert json.loads(renderer.await_args.args[0]) == page
+            status, _, body = await call("/reports", header=visit, rsgi=rsgi)
+            assert status == 200 and json.loads(body) == page
+            status, _, body = await call("/reports", header=partial, rsgi=rsgi)
+            assert status == 200 and json.loads(body)["props"] == {
+                "late": 42,
+                "errors": {},
+                "i18n": expected,
+            }
+            status, _, body = await call("/denied", header=visit, rsgi=rsgi)
+            assert status == 403 and b"private" not in body
+            assert json.loads(body)["props"] == {
+                "status": 403,
+                "message": "Forbidden",
+                "errors": {},
+                "i18n": expected,
+            }
+        assert renderer.await_count == 2
+    assert Lang.get("ui.login.title") == "private-root"
+    assert Lang.getLocale() == "es"
+    Lang.setLocale("en")
+    status, _, body = await call("/reports", header=partial)
+    assert status == 200
+    assert json.loads(body)["props"]["i18n"] == {
+        "locale": "en",
+        "locales": ["en", "es"],
+        "messages": {"ui.login.title": "Sign in", "ui.save": "Save"},
+    }
+    Lang.setLocale("es")
+    if not local:
+        for path in ("/collision", "/conflict"):
+            status, _, body = await call(path, header=visit)
+            assert status == 500 and b"private-overwrite" not in body
+            assert json.loads(body)["props"]["i18n"] == expected
+        return
+    file = Path("resources/lang/es/ui.json")
+    await asyncio.to_thread(file.write_text, '{"save":"Guardar"}', encoding="utf8")
+    status, _, body = await call("/reports", header=partial)
+    assert status == 200
+    assert json.loads(body)["props"]["i18n"]["messages"] == {
+        "ui.save": "Guardar",
+        "ui.login.title": "Sign in",
+    }
+    assert Lang.get("ui.save") == "Guardar"
+    assert Lang.get("ui.login.title") == "private-root"
+    for broken in ("{invalid", json.dumps({"title": "x" * 2048})):
+        await asyncio.to_thread(file.write_text, broken, encoding="utf8")
+        status, _, body = await call("/denied", header=visit)
+        assert status == 403 and b"private" not in body
+        assert set(json.loads(body)["props"]) == {"errors", "message", "status"}
 
 
 async def browser_assets(call: Call, *, local: bool) -> None:
@@ -563,9 +666,25 @@ def document_page(body: bytes, *, custom: bool) -> dict:
     else:
         assert b"<title>" not in head and b"<main>" not in content
     assert b"</ScRiPt>" not in body and b"private-denial-details" not in body
-    return json.loads(
-        re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", content).group(1),
-    )
+    return _bootstrap_page(content)
+
+
+def _bootstrap_page(content: bytes) -> dict:
+    """Read the Inertia bootstrap data embedded in a document.
+
+    Parameters
+    ----------
+    content : bytes
+        Document or fragment containing the page script.
+
+    Returns
+    -------
+    dict
+        Decoded page sent to the Inertia client.
+    """
+    script = re.search(rb"<script[^>]*data-page[^>]*>(.*?)</script>", content)
+    assert script is not None
+    return json.loads(script.group(1))
 
 
 async def representations(
@@ -601,6 +720,7 @@ async def representations(
             assert "x-inertia" not in headers and "x-inertia" in headers["vary"].lower()
             assert "XSRF-TOKEN" in cookies, headers
             initial = document_page(body, custom=custom)
+            assert "i18n" not in initial["props"]
             if expected == 200:
                 assert initial["props"]["q"] == "acta"
                 assert initial["props"]["safe"] == "</ScRiPt>"

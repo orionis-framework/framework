@@ -283,11 +283,9 @@ class CSRFTokenMiddleware(BaseMiddleware):
         """
         content_type: str = request.headers.get("content-type", "")
 
-        # Skip body parsing for non-form content types.
-        if (
-            _FORM_MIME_URLENCODED not in content_type
-            and _FORM_MIME_MULTIPART not in content_type
-        ):
+        # Match only the media type. Request.data() parses parameters once.
+        media_type = content_type.partition(";")[0].strip().lower()
+        if media_type not in (_FORM_MIME_URLENCODED, _FORM_MIME_MULTIPART):
             return None
 
         try:

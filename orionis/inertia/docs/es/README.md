@@ -165,6 +165,56 @@ Proyecta a primitivas JSON, listas y diccionarios. Comprueba permisos antes de c
 
 `max_page_bytes` vale 1 MiB por defecto. Convierte identificadores grandes a texto o activa `preserve_big_integers` con un cliente compatible. Usa `encrypt_history=True` en configuración cuando proceda y `clear_history=True` en `render` al cambiar de cuenta. El historial contiene datos visibles para el cliente.
 
+## Compartir traducciones
+
+Las traducciones están desactivadas por defecto. Selecciona grupos públicos en `config/inertia.py` o define ambas variables de entorno. Cada grupo debe corresponder a un nombre de archivo sin extensión. Guarda las credenciales y los mensajes internos del servidor fuera de estos archivos.
+
+```dotenv
+APP_LOCALE="es"
+APP_FALLBACK_LOCALE="en"
+INERTIA_TRANSLATIONS=True
+INERTIA_TRANSLATION_GROUPS=list:["ui"]
+```
+
+Crea `resources/lang/en/ui.json` y `resources/lang/es/ui.json` dentro del directorio de idiomas configurado. El archivo en inglés puede aportar los mensajes de respaldo.
+
+```json
+{"greeting":"Hello :name","reports":"One report|:count reports"}
+```
+
+El archivo en español puede sustituir solo el saludo.
+
+```json
+{"greeting":"Hola :name"}
+```
+
+Usa el adaptador de tu cliente dentro de una página o un layout. Este componente de React muestra «Hola Ada» y «2 reports».
+
+```tsx
+import { useTranslations } from '@orionis-framework/vite-plugin/i18n/react'
+
+export default function Reports() {
+    const { __, choice } = useTranslations()
+    return <p>{__('ui.greeting', { name: 'Ada' })} · {choice('ui.reports', 2)}</p>
+}
+```
+
+En Vue o Svelte, importa `useTranslations` desde `@orionis-framework/vite-plugin/i18n/vue` o `@orionis-framework/vite-plugin/i18n/svelte`. Las funciones leen la propiedad compartida `page.props.i18n`. Su campo `locale` refleja el idioma activo del traductor de Orionis, `locales` enumera los idiomas con grupos públicos y `messages` asocia claves planas como `ui.login.title` a cadenas. El navegador recibe los mensajes con el respaldo ya aplicado.
+
+Elige las funciones que uses dentro del componente.
+
+```ts
+const { __, trans, choice, locale, locales } = useTranslations()
+```
+
+`trans` es un alias de `__`. Si falta una clave, ambas devuelven la clave o el texto alternativo de `__('ui.title', {}, 'Inicio')`. Usa `locale()` para leer el idioma activo y `locales()` para consultar los idiomas públicos. Para que una visita actualice los textos, traduce al renderizar, dentro de un `computed` de Vue o con `$derived` de Svelte. Muestra el resultado como texto.
+
+Con `uv run orionis serve --hot`, guardar `resources/lang/es/ui.json` hace que Vite solicite de nuevo la página. El proceso HTTP continúa activo. Si cambias `APP_LANGUAGE_PATH` por otro directorio relativo de la aplicación, configura también `languagePath` en el plugin de Vite para que observe ese directorio.
+
+Reserva `i18n` y sus rutas hijas al activar las traducciones. El HTML, SSR y las visitas parciales usan el mismo catálogo, que cuenta para el límite `max_page_bytes`. La página restringida `Error` puede incluir este catálogo público incluso antes de la autorización. Si el catálogo falla, lo omite. Las propiedades compartidas por la aplicación quedan fuera de esa página. Los archivos raíz como `es.json` siguen siendo privados aunque coincida una clave.
+
+En desarrollo local con depuración se comprueban los cambios de archivos en cada visita. En producción, actualiza la [caché de traducciones](../../../localization/docs/es/catalogs.md) en cada proceso tras desplegar. Evita `Lang.setLocale()` en los controladores porque cambia el idioma para todo el proceso.
+
 ## Servicios opcionales
 
 Para SSR opcional, ejecuta `npm run build:ssr` en el directorio del cliente tras compilar los recursos del navegador. Inicia el renderizador en primer plano desde la raíz de la aplicación. Configura el gestor de procesos para detener el árbol completo y evitar que Node siga activo tras un cierre forzado.

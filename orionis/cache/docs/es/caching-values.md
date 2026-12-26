@@ -97,6 +97,13 @@ distribuida y `orionis` en la entidad base.
 | `increment`, `decrement` | Transmiten un delta entero y devuelven el valor resultante. El tratamiento de claves ausentes, valores no enteros y vencimientos depende del almacén. |
 | `pull`, `delete` | `pull` lee y después elimina. Dos consumidores concurrentes pueden leer el mismo valor. `delete` elimina una clave e indica si se borró. |
 
+El almacén de base de datos lee hasta 500 claves por lote y vuelve a
+comprobar la caducidad antes de eliminar filas vencidas. Si la base de
+datos considera equivalentes dos claves distintas, las consultas adicionales
+conservan el comportamiento de la lectura individual. En archivos, `add`
+verifica y reemplaza las entradas vencidas o mal formadas bajo un mismo
+bloqueo. Un error de entrada o salida durante la lectura impide la escritura.
+
 Los argumentos TTL se expresan en segundos. Con la configuración
 predeterminada de los almacenes integrados, `None` solicita una entrada sin
 vencimiento. Usa un TTL positivo para limitar la vigencia y comprueba si el

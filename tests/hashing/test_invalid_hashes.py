@@ -19,7 +19,11 @@ class TestInvalidStoredHashes(TestCase):
             No return value.
         """
         hasher = BcryptHasher(rounds=4)
-        for prefix, oversized in (("a" * 72, "a" * 73), ("é" * 36, "é" * 37)):
+        for prefix, oversized in (
+            ("a" * 72, "a" * 73),
+            ("é" * 36, "é" * 37),
+            ("🔑" * 18, "🔑" * 18 + "x"),
+        ):
             with self.subTest(encoded_length=len(oversized.encode("utf-8"))):
                 encoded = await hasher.make(prefix)
                 self.assertTrue(await hasher.check(prefix, encoded))

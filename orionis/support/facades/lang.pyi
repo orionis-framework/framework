@@ -4,7 +4,7 @@
 
 from orionis.container.facades.facade import Facade
 from orionis.localization.contracts.translator import ITranslator
-from orionis.localization.types import MissingKeyHandler
+from orionis.localization.types import MissingKeyHandler, TranslationCatalog
 
 class Lang(Facade):
     """Translate messages and manage locale-specific dictionaries."""
@@ -34,6 +34,34 @@ class Lang(Facade):
         -------
         ITranslator
             The translator bound to the active application.
+        """
+
+    @classmethod
+    def catalog(
+        cls,
+        groups: tuple[str, ...],
+        locale: str | None = None,
+        *,
+        refresh: bool = False,
+        max_bytes: int | None = None,
+    ) -> TranslationCatalog:
+        """Project explicitly selected groups for public clients.
+
+        Parameters
+        ----------
+        groups : tuple[str, ...]
+            Public group names without file extensions.
+        locale : str or None, optional
+            Preferred language, defaulting to the active locale.
+        refresh : bool, optional
+            Check source versions for local development.
+        max_bytes : int or None, optional
+            Bound the total bytes of public keys and lines per language.
+
+        Returns
+        -------
+        TranslationCatalog
+            Locale, available public languages and flat message lines.
         """
 
     @classmethod

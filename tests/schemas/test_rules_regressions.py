@@ -3,7 +3,7 @@
 """Exercise complete rule inputs, exact numeric values and upload failures."""
 
 import asyncio
-from decimal import Decimal
+from decimal import Decimal, FloatOperation, InvalidOperation, localcontext
 import struct
 from threading import Event
 from types import SimpleNamespace
@@ -115,6 +115,33 @@ class TestRulesRegressions(TestCase):
             with self.subTest(rule=type(rule).__name__):
                 self.assertFalse(await rule.enforce("value", value, owner))
                 self.assertTrue(await rule.enforce("value", Decimal(1), owner))
+
+    async def testMixedDecimalComparisonsRejectUnorderedMeasurements(self) -> None:
+        """Return a validation failure for NaN on either side of a decimal bound.
+
+        Returns
+        -------
+        None
+            Check both comparison directions under strict decimal traps.
+        """
+        finite = Decimal("1.5")
+        with localcontext() as context:
+            context.traps[FloatOperation] = True
+            context.traps[InvalidOperation] = True
+            for rule in (
+                LessThanOrEqualField("limit"),
+                GreaterThanOrEqualField("limit"),
+            ):
+                for invalid in (float("nan"), Decimal("NaN"), Decimal("sNaN")):
+                    with self.subTest(rule=type(rule).__name__, value=invalid):
+                        owner = SimpleNamespace(limit=finite)
+                        self.assertFalse(await rule.enforce("value", invalid, owner))
+                        owner.limit = invalid
+                        self.assertFalse(await rule.enforce("value", finite, owner))
+                self.assertTrue(
+                    await rule.enforce("value", finite, SimpleNamespace(limit=1.5)),
+                )
+            self.assertTrue(await Between(1.0, 2.0).enforce("value", finite, object()))
 
     async def testEncodingRejectsUnreadableUploads(self) -> None:
         """Fail validation when an upload cannot provide readable content.

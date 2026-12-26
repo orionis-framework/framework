@@ -11,6 +11,7 @@ import re
 import secrets
 import shutil
 from collections.abc import AsyncIterable, AsyncIterator, Iterator
+from contextlib import ExitStack
 from errno import EXDEV
 from datetime import datetime
 from functools import partial
@@ -383,7 +384,8 @@ class LocalStorageDriver(IStorageDriver):
     def __openTemp(
         self: Self,
         tmp: Path,
-        visibility: str | None = None,
+        visibility: str | None,
+        cleanup: ExitStack,
     ) -> BinaryIO:
         """
         Open a temporary sibling file for writing synchronously.
@@ -394,6 +396,8 @@ class LocalStorageDriver(IStorageDriver):
             Absolute path of the temporary file.
         visibility : str | None
             Requested permissions applied when the staging file is created.
+        cleanup : contextlib.ExitStack
+            Collect the removal callback only after exclusive creation succeeds.
 
         Returns
         -------
@@ -403,6 +407,7 @@ class LocalStorageDriver(IStorageDriver):
         mode = 0o666 if visibility is None else self.__fileMode(visibility)
         tmp.parent.mkdir(parents=True, exist_ok=True)
         descriptor = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+        cleanup.callback(tmp.unlink, missing_ok=True)
         try:
             return os.fdopen(descriptor, "wb")
         except BaseException:
@@ -456,13 +461,14 @@ class LocalStorageDriver(IStorageDriver):
             self.__fileMode(visibility)
         absolute = self.__absolute(normalized)
         tmp = self.__tempPath(absolute)
+        cleanup = ExitStack()
         try:
-            with self.__openTemp(tmp, visibility) as handle:
+            with self.__openTemp(tmp, visibility, cleanup) as handle:
                 handle.write(data)
             tmp.replace(absolute)
-        except OSError:
+        except BaseException:
             try:
-                tmp.unlink(missing_ok=True)
+                cleanup.close()
             except OSError as cleanup_error:
                 from orionis.failure.runtime import capture_nowait
 
@@ -479,6 +485,7 @@ class LocalStorageDriver(IStorageDriver):
         tmp: Path,
         absolute: Path,
         visibility: str | None,
+        cleanup: ExitStack,
     ) -> None:
         """
         Promote a finished temp file to its final destination.
@@ -491,6 +498,8 @@ class LocalStorageDriver(IStorageDriver):
             Final absolute destination path.
         visibility : str | None
             Visibility to apply, or ``None`` to keep the OS default.
+        cleanup : contextlib.ExitStack
+            Disarm cleanup before returning to a potentially cancelled caller.
 
         Returns
         -------
@@ -501,6 +510,7 @@ class LocalStorageDriver(IStorageDriver):
         if visibility is not None:
             tmp.chmod(self.__fileMode(visibility))
         tmp.replace(absolute)
+        cleanup.pop_all()
 
     def __copySync(self: Self, source: str, target: str) -> None:
         """
@@ -955,19 +965,23 @@ class LocalStorageDriver(IStorageDriver):
             asyncio.to_thread(self.__absolute, normalized),
         )
         tmp = self.__tempPath(absolute)
+        cleanup = ExitStack()
+        opener = partial(self.__openTemp, tmp, visibility, cleanup)
         primary = None
         try:
-            async with AsyncStream(partial(self.__openTemp, tmp, visibility)) as target:
+            async with AsyncStream(opener) as target:
                 async for chunk in stream:
                     await target.write(chunk)
             await complete_on_cancel(
-                asyncio.to_thread(self.__commitStream, tmp, absolute, visibility),
+                asyncio.to_thread(
+                    self.__commitStream, tmp, absolute, visibility, cleanup,
+                ),
             )
         except BaseException as error:
             primary = error
             raise
         finally:
-            await _close_buffer(partial(tmp.unlink, missing_ok=True), primary)
+            await _close_buffer(cleanup.close, primary)
 
     async def delete(self: Self, path: str) -> bool:
         """

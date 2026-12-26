@@ -7,7 +7,8 @@ import re
 from orionis.localization.contracts.loader import ITranslationLoader
 from orionis.localization.contracts.repository import ITranslationRepository
 from orionis.localization.contracts.translator import ITranslator
-from orionis.localization.types import MissingKeyHandler
+from orionis.localization.repository import TranslationRepository
+from orionis.localization.types import MissingKeyHandler, TranslationCatalog
 from orionis.localization.validators import validate_locale
 
 # Explicit exact condition on a plural segment, e.g. "{0} none".
@@ -96,6 +97,49 @@ class Translator(ITranslator):
         """Callback used when a translation key cannot be resolved."""
 
     # ── Translation resolution ───────────────────────────────────────────────
+
+    def catalog(
+        self,
+        groups: tuple[str, ...],
+        locale: str | None = None,
+        *,
+        refresh: bool = False,
+        max_bytes: int | None = None,
+    ) -> TranslationCatalog:
+        """Resolve selected group files without private locale overrides.
+
+        Parameters
+        ----------
+        groups : tuple[str, ``...``]
+            Public group names without extensions.
+        locale : str or None, optional
+            Preferred language, defaulting to the active locale.
+        refresh : bool, optional
+            Check for modified sources on this lookup.
+        max_bytes : int or None, optional
+            Bound the total bytes of public keys and lines per language.
+
+        Returns
+        -------
+        TranslationCatalog
+            Fresh, flat public lines with the configured fallback applied.
+
+        Raises
+        ------
+        TypeError
+            If the repository cannot isolate the selected groups.
+        """
+        if not isinstance(self._repository, TranslationRepository):
+            message = "Public catalogs require a group-aware translation repository."
+            raise TypeError(message)
+        target = self.__assertLocale(locale) if locale is not None else self.getLocale()
+        return self._repository.catalog(
+            groups,
+            target,
+            self._fallback,
+            refresh=refresh,
+            max_bytes=max_bytes,
+        )
 
     def get(
         self,

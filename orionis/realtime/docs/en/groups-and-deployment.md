@@ -57,6 +57,10 @@ failed. An empty selection returns `(sent=0, failed=0)`; addressing an
 explicit unavailable ID counts as one failure. Serialization failure
 **raises before any delivery**, rather than incrementing `failed`.
 
+The local manager selects ready connections when each broadcast starts.
+If a connection closes or another connection takes its ID before delivery,
+the write counts as a failure. A replacement can receive subsequent broadcasts.
+
 ## Execution budgets
 
 | `RealtimeConfig` field | Environment variable | Default and scope |

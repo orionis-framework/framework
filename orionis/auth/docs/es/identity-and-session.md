@@ -114,8 +114,10 @@ síncronamente.
   de sesión, regenera el token CSRF, registra la identidad y una huella del
   hash de contraseña, y reemplaza el contexto actual. El gestor de sesiones
   completa la rotación cuando guarda el estado de sesión de la respuesta.
-- `await Auth.logout()` sustituye el contexto por uno invitado, invalida
-  la sesión si existe y se encarga de limpiar la cookie de inicio persistente.
+- `await Auth.logout()` sustituye el contexto por uno invitado y elimina
+  la cookie de inicio persistente. Al invalidar la sesión, también elimina
+  su token CSRF de la petición. A partir de ese momento,
+  `request.csrfToken()` devuelve `None`.
   Para revocar un token de acceso usa su propia API.
   [Tokens de acceso personal](personal-access-tokens.md)
 

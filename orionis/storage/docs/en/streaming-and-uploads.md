@@ -31,7 +31,7 @@ Memory and cloud handles enforce the selected mode: `rb` rejects writes, `wb` an
 
 For extensions using `orionis.storage.buffering.spool_stream`, `max_size` must be a positive integer. Zero, negative values, booleans, and other types are rejected before consuming the source. This is the threshold for spilling to disk, not a maximum payload size.
 
-Local operations wait for active native work before propagating cancellation. Local `write()` and `writeStream()` validate visibility before writing or consuming the source, request staging-file permissions at creation, subject to platform support, and remove that staging file if publication fails.
+Local operations wait for active native work before propagating cancellation. Local `write()` and `writeStream()` validate visibility before writing or consuming the source, request staging-file permissions at creation, subject to platform support, and remove their own staging file if publication fails. A staging-name collision raises `FileExistsError` and leaves the existing file untouched.
 
 Cloud cancellation also waits for the active SDK operation. Upload spools remain open until that work finishes, and an opener that fails releases its spool. If cleanup fails while an error from the same storage operation is propagating, that original error is preserved and the cleanup failure is reported centrally. An unrelated exception handled by the caller does not suppress a new close failure. S3 validates visibility before invoking its SDK or consuming a streamed upload. These guarantees do not make remote writes transactional.
 

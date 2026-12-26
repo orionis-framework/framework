@@ -41,8 +41,16 @@ async def show(item: int) -> Response:
     await asyncio.sleep(0)
     return await InertiaFacade.render("Item")
 
-async def denied() -> Response:
+async def denied(inertia: Inertia) -> Response:
+    inertia.share({"private": "private-denial-details"})
     return Response("private-denial-details", status_code=403)
+
+async def collision(inertia: Inertia) -> Response:
+    return await inertia.render("Reports", {"i18n.messages": "private-overwrite"})
+
+async def conflict(inertia: Inertia) -> Response:
+    inertia.share({"i18n": "private-overwrite"})
+    return await inertia.render("Reports")
 
 async def transition(inertia: Inertia) -> Response:
     return (inertia.withErrors({"email":"invalid"},bag="profile")
@@ -86,6 +94,8 @@ Route.post("/transition",transition)
 Route.post("/send",send)
 Route.get("/revoke",invalidate)
 Route.get("/denied",denied)
+Route.get("/collision",collision)
+Route.get("/conflict",conflict)
 Route.get("/reports",index)
 Route.post("/reports",submit).pageForm(back="/reports",precognition=True)
 Route.get("/reports/{item:int}",show)
@@ -119,6 +129,17 @@ _ROOT_VIEW = """{% extends "layout.html" %}
 
 class PageIntegrationTests(unittest.TestCase):
     """Boot a real application without configuring any real backend."""
+
+    def testPublicTranslations(self) -> None:
+        """Check cached and development page catalogs on both HTTP transports.
+
+        Returns
+        -------
+        None
+            Verify the initial configuration, compiled snapshot and live file edits.
+        """
+        self._exercise(("translations", "translations"))
+        self._exercise(("translations-dev",))
 
     def testOptionalRootView(self) -> None:
         """Render inherited Jinja markup only on document requests.
@@ -213,7 +234,8 @@ class PageIntegrationTests(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            if "cold" in modes or "root-view" in modes:
+            translated = modes[0].startswith("translations")
+            if "cold" in modes or "root-view" in modes or translated:
                 config = root / "config"
                 config.mkdir()
                 template = Path(__file__).resolve().parents[2] / "config" / "inertia.py"
@@ -226,6 +248,28 @@ class PageIntegrationTests(unittest.TestCase):
                 settings = 'INERTIA_VERSION="b17"\nINERTIA_TRANSFER_TTL=180\n'
                 if "root-view" in modes:
                     settings += 'INERTIA_ROOT_VIEW="app"\n'
+                if translated:
+                    settings += (
+                        'APP_LOCALE="es"\nAPP_FALLBACK_LOCALE="en"\n'
+                        'INERTIA_TRANSLATIONS=True\nINERTIA_TRANSLATION_GROUPS=list:["ui"]\n'
+                        "INERTIA_MAX_PAGE_BYTES=2048\n"
+                        'INERTIA_SSR_URL="http://127.0.0.1:13714"\n'
+                        'HTTP_CLIENT_ALLOWED_ORIGINS=list:["http://127.0.0.1:13714"]\n'
+                    )
+                    lang = root / "resources/lang"
+                    for locale in ("en", "es", "fr"):
+                        (lang / locale).mkdir(parents=True)
+                    for name, lines in {
+                        "en/ui": {"login": {"title": "Sign in"}, "save": "Save"},
+                        "es/ui": {"login": {"title": "Entrar"}, "safe": "</ScRiPt>"},
+                        "es": {"ui.login.title": "private-root"},
+                        "es/ui.private": {"title": "private-group"},
+                        "fr/private": {"title": "private-locale"},
+                    }.items():
+                        (lang / f"{name}.json").write_text(
+                            json.dumps(lines),
+                            encoding="utf8",
+                        )
                 (root / ".env").write_text(settings, encoding="utf8")
             (root / "pages.py").write_text(_PAGES, encoding="utf8")
             (root / "api.py").write_text(_API, encoding="utf8")

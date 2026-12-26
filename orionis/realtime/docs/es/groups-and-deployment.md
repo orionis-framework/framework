@@ -59,6 +59,11 @@ un ID explícito no disponible cuenta como un fallo. Un error de
 serialización **lanza una excepción antes de entregar a nadie**, no se
 suma a `failed`.
 
+El gestor local selecciona las conexiones listas al iniciar cada envío.
+Si una conexión se cierra o una nueva toma su ID antes de la entrega,
+la escritura cuenta como un fallo. La nueva conexión puede recibir los
+envíos posteriores.
+
 ## Presupuestos de ejecución
 
 | Campo de `RealtimeConfig` | Variable de entorno | Valor predeterminado y alcance |

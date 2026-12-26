@@ -632,6 +632,27 @@ class TestDotEnvGet(_DotEnvTestCase):
         self._writeRawEntry("TEXT_KEY", "just some text")
         self.assertEqual(self._dot_env.get("TEXT_KEY"), "just some text")
 
+    def testSkipLiteralParsingForPlainIdentifiers(self) -> None:
+        """Read plain configuration names without constructing syntax trees.
+
+        Returns
+        -------
+        None
+            Preserve identifiers, special markers and Python literal values.
+        """
+        parse = self._dot_env._DotEnv__parseValue
+        with patch("orionis.environment.core.dot_env.ast.literal_eval") as literal:
+            for name in ("production", "sqlite", "es_CO", "región", "set"):
+                self.assertEqual(parse(name), name)
+            self.assertIs(parse("True"), True)
+            self.assertIs(parse("False"), False)
+            self.assertIsNone(parse("None"))
+            literal.assert_not_called()
+        self.assertEqual(parse("set()"), set())
+        self.assertEqual(parse("1e3"), 1000.0)
+        self.assertEqual(parse("b'raw'"), b"raw")
+        self.assertEqual(parse("int:7"), 7)
+
     def testReturnsAlreadyTypedValuesUntouched(self) -> None:
         """Return values that already are native Python objects.
 

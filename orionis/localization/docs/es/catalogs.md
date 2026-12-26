@@ -15,6 +15,14 @@ El cargador lee los archivos que coinciden con `*.json` directamente dentro del 
 
 El traductor consulta el locale solicitado y, si falta la clave, el idioma de respaldo configurado. Por ejemplo, una clave ausente en `es-CO` puede buscarse en `en` si ese es el respaldo configurado. Solo se consulta `es` si lo configuras explícitamente como respaldo. Consulta la [búsqueda de traducciones](translating-content.md).
 
+## Compartir mensajes públicos
+
+Usa `Lang.catalog(("ui",), locale="es")` para obtener una copia pública de los grupos seleccionados. El resultado contiene el idioma solicitado, una lista ordenada de idiomas con al menos un archivo seleccionado y las claves planas de `messages`. Si omites `locale`, el traductor usa su idioma activo. El idioma elegido tiene prioridad sobre el de respaldo configurado. Las variables y formas plurales se conservan.
+
+Cada nombre selecciona un archivo como `es/ui.json`. Respeta las mayúsculas y minúsculas del grupo y usa la extensión `.json` en minúsculas en todas las plataformas. Los archivos raíz como `es.json`, otros grupos como `es/ui.private.json` y el manejador de claves ausentes quedan fuera del catálogo, incluso si alguna clave coincide. Los archivos públicos deben ser regulares, sin enlaces simbólicos ni físicos. Usa cadenas JSON en todos los valores finales. El cargador rechaza las claves JSON duplicadas, las colisiones entre claves anidadas y claves con puntos, así como los segmentos reservados `__proto__`, `prototype` y `constructor`.
+
+Controla la lista de grupos desde el servidor. Cada mensaje de un archivo seleccionado puede llegar al navegador. El repositorio guarda la última selección de grupos por separado de los mapas combinados y aplica el mismo límite de idiomas. Los idiomas sin archivos seleccionados usan el respaldo sin ocupar espacio en la caché pública. `Lang.reload()`, `Lang.forget(locale)` y `Lang.flush()` también invalidan los datos públicos. Usa `refresh=True` en desarrollo local para detectar archivos nuevos, eliminados o modificados. Cuando detecta un cambio, el repositorio también invalida el mapa combinado de ese idioma en el servidor. Consulta las [páginas de Inertia](../../../inertia/docs/es/README.md#compartir-traducciones).
+
 ## Publicar cambios y actualizar un catálogo
 
 El repositorio carga cada locale en la primera consulta y conserva en memoria el mapa aplanado. Los cambios en el archivo surten efecto después de expulsar o invalidar esa entrada. En una aplicación iniciada, usa `Lang.reload("es")` para invalidar un locale o `Lang.reload()` o `Lang.flush()` para invalidar todas las entradas. Estas llamadas descartan las entradas. La próxima consulta las lee y valida. Si el despliegue tiene varios procesos, actualiza o reinicia cada uno que pueda conservar un mapa antiguo. Para comprobar el despliegue o precargar un locale al arrancar, consulta una clave conocida y comprueba el resultado.

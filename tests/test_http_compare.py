@@ -2358,9 +2358,10 @@ class TestUvicornTransport(unittest.TestCase):
         )
         with closing(config.bind_socket()) as listener:
             self.assertEqual(listener.proto, socket.IPPROTO_TCP)
-            self.assertEqual(
+            # Darwin returns the TCP flag bit (4) when enabled.
+            self.assertNotEqual(
                 listener.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
-                1,
+                0,
             )
             self.assertEqual(listener.getsockname()[0], "127.0.0.1")
             self.assertTrue(listener.get_inheritable())
@@ -2369,9 +2370,9 @@ class TestUvicornTransport(unittest.TestCase):
                 closing(socket.create_connection(listener.getsockname(), timeout=5)),
                 closing(listener.accept()[0]) as accepted,
             ):
-                self.assertEqual(
+                self.assertNotEqual(
                     accepted.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
-                    1,
+                    0,
                 )
 
     def testProtocolZeroListenerStillDisablesNagle(self: Self) -> None:
@@ -2388,11 +2389,16 @@ class TestUvicornTransport(unittest.TestCase):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(("127.0.0.1", 0))
             self.assertEqual(listener.proto, 0)
-            with patch.object(Config, "bind_socket", return_value=listener):
-                self.assertIs(config.bind_socket(), listener)
+            listener.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 0)
             self.assertEqual(
                 listener.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
-                1,
+                0,
+            )
+            with patch.object(Config, "bind_socket", return_value=listener):
+                self.assertIs(config.bind_socket(), listener)
+            self.assertNotEqual(
+                listener.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
+                0,
             )
 
     def testTcpOptionFailureClosesTheBoundListener(self: Self) -> None:

@@ -154,6 +154,9 @@ el artefacto.
 `save()` sí puede reemplazar una envoltura malformada que se haya
 decodificado. Serializar valores no admitidos produce `TypeError`.
 Si llamas directamente a `dumpToFile`, crea primero el directorio padre.
+En Windows, un error temporal de acceso, uso compartido o bloqueo durante
+el reemplazo atómico permite hasta cinco reintentos con 155 ms de espera
+acumulada. Si el error persiste, se propaga y el artefacto anterior se conserva.
 
 ## Uso dentro del framework
 

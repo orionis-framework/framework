@@ -144,7 +144,10 @@ decode existing content, so an undecodable artifact may need `clear()`
 before it can be rebuilt. A decoded artifact with a malformed envelope
 can be replaced by `save()`. Unsupported values raise `TypeError` on
 serialization. When calling `dumpToFile` directly, create the parent
-directory first.
+directory first. On Windows, a temporary access, sharing or lock violation
+during atomic replacement triggers up to five retries over 155 ms of total
+backoff. If replacement still fails, the error propagates and the previous
+artifact remains in place.
 
 ## Framework usage
 

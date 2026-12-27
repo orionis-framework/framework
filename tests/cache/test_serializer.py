@@ -6,9 +6,11 @@ from __future__ import annotations
 import datetime as dt
 import decimal
 import enum
+import os
 import tempfile
 import uuid
 from pathlib import Path
+from unittest.mock import DEFAULT, patch
 from zoneinfo import ZoneInfo
 from orionis.cache.serializer import Serializer
 from orionis.support.types.sentinel import MISSING
@@ -521,6 +523,61 @@ class TestSerializer(TestCase):
             directory = Path(tmp)
             Serializer.dumpToFile({"a": 1}, directory / "out.bin")
             self.assertEqual(list(directory.glob("*.tmp")), [])
+
+    def testDumpRetriesWindowsLocksOnTheSameStagedFile(self) -> None:
+        """Publish the original staged bytes after a transient Windows lock.
+
+        Returns
+        -------
+        None
+            Verify atomic replacement for each supported Windows error.
+        """
+        for code in (5, 32, 33):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "artifact"
+                target.write_bytes(b"0")
+                error = PermissionError("Locked")
+                error.winerror = code
+                with (
+                    patch(
+                        "os.replace",
+                        wraps=os.replace,
+                        side_effect=[error, DEFAULT],
+                    ) as replace,
+                    patch("orionis.cache.serializer.sleep") as wait,
+                ):
+                    Serializer.dumpToFile(1, target)
+                wait.assert_called_once_with(0.005)
+                self.assertEqual(replace.call_args_list[0], replace.call_args_list[1])
+                self.assertEqual(Serializer.loadFromFile(target), 1)
+                self.assertEqual(list(Path(tmp).glob("*.tmp")), [])
+
+    def testDumpPreservesPreviousArtifactOnReplacementFailure(self) -> None:
+        """Bound Windows retries and propagate unrelated failures immediately.
+
+        Returns
+        -------
+        None
+            Keep the old content, remove the staged file and raise the error.
+        """
+        for code, attempts in ((5, 6), (19, 1), (None, 1)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "artifact"
+                target.write_bytes(b"0")
+                error = PermissionError("Denied")
+                if code is not None:
+                    error.winerror = code
+                with (
+                    patch.object(Path, "replace", side_effect=error) as replace,
+                    patch("orionis.cache.serializer.sleep") as wait,
+                    self.assertRaises(PermissionError) as raised,
+                ):
+                    Serializer.dumpToFile(1, target)
+                self.assertIs(raised.exception, error)
+                self.assertEqual(replace.call_count, attempts)
+                self.assertEqual(wait.call_count, attempts - 1)
+                self.assertEqual(Serializer.loadFromFile(target), 0)
+                self.assertEqual(list(Path(tmp).glob("*.tmp")), [])
 
     def testFailedDumpToFileRemovesItsStagingFile(self) -> None:
         """Clean up the staging file when the publish step fails.

@@ -12,6 +12,7 @@ import sys
 import uuid
 from pathlib import Path
 from pkgutil import resolve_name
+from time import sleep
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 import msgspec.json as _msgjson
@@ -25,6 +26,53 @@ _TK: str = "__type__"
 """Keys for type-discriminated payloads in the encoder output."""
 _VK: str = "__value__"
 """Vk identifier: ``__value__``."""
+
+_WINDOWS_REPLACE_ERRORS = frozenset({5, 32, 33})
+"""Identify Windows access, sharing and lock violations during replacement."""
+_REPLACE_ATTEMPTS = 6
+"""Limit replacement to one immediate attempt and five retries."""
+
+
+def _replace_artifact(staged: Path, target: Path) -> None:
+    """Publish a staged artifact despite short-lived Windows file locks.
+
+    Parameters
+    ----------
+    staged : pathlib.Path
+        Closed file containing the encoded artifact.
+    target : pathlib.Path
+        Destination in the same directory.
+
+    Returns
+    -------
+    None
+        Replace the destination atomically without removing it first.
+
+    Raises
+    ------
+    OSError
+        If replacement fails permanently or the lock persists.
+    """
+    for attempt in range(_REPLACE_ATTEMPTS):
+        try:
+            staged.replace(target)
+        except PermissionError as error:
+            retryable = getattr(error, "winerror", None) in _WINDOWS_REPLACE_ERRORS
+            if not retryable or attempt == _REPLACE_ATTEMPTS - 1:
+                raise
+            from orionis.failure.runtime import capture_nowait
+
+            capture_nowait(
+                error,
+                flow="cache",
+                phase="retry",
+                expected=True,
+                operation="serializer.write",
+                metadata={"attempt": attempt + 1},
+            )
+            sleep(0.005 * 2**attempt)
+        else:
+            return
 
 
 def _identity(o: Any) -> Any:
@@ -508,7 +556,7 @@ class Serializer:
         )
         try:
             tmp_file.write_bytes(_msgjson.encode(_encode(data)))
-            tmp_file.replace(file_path)
+            _replace_artifact(tmp_file, file_path)
         except OSError:
             try:
                 tmp_file.unlink(missing_ok=True)

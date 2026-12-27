@@ -10,7 +10,7 @@ createInertiaApp({
   setup({ el, App, props }) {
     const app = <App {...props} />
     if (!el) return app
-    if (el.hasAttribute('data-server-rendered')) {
+    if (Object.hasOwn(el.dataset, 'serverRendered')) {
       hydrateRoot(el, app)
       return
     }

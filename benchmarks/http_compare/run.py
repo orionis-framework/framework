@@ -476,6 +476,38 @@ def track_children(
             known[child.pid] = child
 
 
+def _wait_for_group_exit(group_id: int) -> bool:
+    """Check whether an exiting Darwin process group disappears.
+
+    Parameters
+    ----------
+    group_id : int
+        Process group owned by the benchmark.
+
+    Returns
+    -------
+    bool
+        True only if a signal-free probe confirms the group is gone.
+
+    Raises
+    ------
+    PermissionError
+        If the probe fails for a reason other than Darwin's transient EPERM.
+    """
+    for _ in range(20):
+        try:
+            os.killpg(group_id, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError as error:
+            if error.errno != errno.EPERM:
+                raise
+            time.sleep(0.025)
+        else:
+            return False
+    return False
+
+
 def _kill_server_group(process: subprocess.Popen[bytes]) -> None:
     """Stop any workers left in the benchmark's dedicated POSIX group.
 
@@ -501,24 +533,11 @@ def _kill_server_group(process: subprocess.Popen[bytes]) -> None:
     except PermissionError as error:
         # Darwin can report EPERM while a group contains only exiting zombies.
         # After reaping the supervisor, probe without sending another kill.
-        if (
-            sys.platform != "darwin"
-            or error.errno != errno.EPERM
-            or process.poll() is None
-        ):
+        darwin_eperm = sys.platform == "darwin" and error.errno == errno.EPERM
+        if not darwin_eperm or process.poll() is None:
             raise
-        for _ in range(20):
-            try:
-                os.killpg(process.pid, 0)
-            except ProcessLookupError:
-                return
-            except PermissionError as probe:
-                if probe.errno != errno.EPERM:
-                    raise
-                time.sleep(0.025)
-            else:
-                break
-        raise
+        if not _wait_for_group_exit(process.pid):
+            raise
 
 
 def stop_server(

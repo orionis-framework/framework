@@ -21,8 +21,8 @@ The package root exports `Env` and `env`. The other interfaces live in their def
 ## Env and env
 
 ```text
-env(key: str, default: object | None = None) -> object
-Env.get(key: str, default: object | None = None) -> object
+env(key: str, default: object | None = None) -> Any
+Env.get(key: str, default: object | None = None) -> Any
 Env.set(key: str, value: object, type_hint: str | EnvironmentValueType | None = None, *, only_os: bool = False) -> bool
 Env.unset(key: str, *, only_os: bool = False) -> bool
 Env.all() -> dict[str, Any]
@@ -30,6 +30,11 @@ Env.reload() -> bool
 ```
 
 `Env` implements `IEnv` with synchronous class methods. `env()` delegates to `Env.get()`.
+
+Use `Env.get()` directly in editable configuration files. The return annotation
+is `Any` because the stored value determines the type at runtime. The default
+applies only to missing keys. Keep the field annotation and let the configuration
+class validate the parsed value.
 
 | Operation | Result and scope |
 | --- | --- |

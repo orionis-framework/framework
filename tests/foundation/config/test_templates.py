@@ -195,6 +195,34 @@ raise SystemExit(bool(errors) or count == 0)
             )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def testEditableTemplatesLeaveConversionsToEnvironment(self) -> None:
+        """Keep casts and manual environment conversions out of application files.
+
+        Returns
+        -------
+        None
+            Check each editable template independently of the framework core.
+        """
+        conversions = {"bool", "dict", "float", "int", "list", "set", "str", "tuple"}
+        templates = Path(__file__).resolve().parents[3] / "config"
+        for path in sorted(templates.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module == "typing":
+                    self.assertNotIn("cast", {item.name for item in node.names}, path)
+                if not isinstance(node, ast.Call):
+                    continue
+                name = ast.unparse(node.func)
+                location = f"{path}:{node.lineno}"
+                self.assertNotEqual(name.rsplit(".", 1)[-1], "cast", location)
+                if (
+                    name in conversions
+                    and node.args
+                    and isinstance(node.args[0], ast.Call)
+                ):
+                    source = ast.unparse(node.args[0].func)
+                    self.assertNotEqual(source, "Env.get", location)
+
     def testEveryApplicationOptionIsDeclaredInItsTemplate(self) -> None:
         """Keep every framework option visible in the editable application layer.
 

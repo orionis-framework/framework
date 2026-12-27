@@ -20,7 +20,7 @@ class Env(IEnv):
         cls,
         key: str,
         default: object | None = None,
-    ) -> object:
+    ) -> Any:  # noqa: ANN401 - The stored value determines its type at runtime.
         """
         Get the value of an environment variable by key.
 
@@ -34,9 +34,8 @@ class Env(IEnv):
 
         Returns
         -------
-        object
-            Value of the environment variable if it exists, otherwise the
-            provided default value.
+        typing.Any
+            Parsed process value, or the unchanged default for a missing key.
         """
         return DotEnv().get(key, default)
 

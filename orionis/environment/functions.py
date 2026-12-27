@@ -1,10 +1,11 @@
 """Provide environment operations through ``env``."""
 
 from __future__ import annotations
+from typing import Any
 from orionis.environment.facade import Env
 
 
-def env(key: str, default: object | None = None) -> object:
+def env(key: str, default: object | None = None) -> Any:  # noqa: ANN401
     """
     Retrieve the value of an environment variable using the Env facade.
 
@@ -18,9 +19,8 @@ def env(key: str, default: object | None = None) -> object:
 
     Returns
     -------
-    object
-        The value of the environment variable if it exists, otherwise the
-        specified default value.
+    typing.Any
+        Parsed process value, or the unchanged default for a missing key.
     """
     # Retrieve the environment variable using the Env singleton instance
     return Env.get(key, default)

@@ -231,18 +231,20 @@ class TranslationRepository(ITranslationRepository):
                 cache.locales = tuple(sorted({name for name, _ in cache.sources}))
             messages: TranslationMap = {}
             for language in languages:
-                if language not in cache.lines:
-                    selected = tuple(
-                        group for group in groups if (language, group) in cache.sources
-                    )
-                    if not selected:
-                        continue
-                    lines = loader.loadGroups(language, selected, max_bytes=max_bytes)
-                    if len(cache.lines) >= self._limit:
-                        cache.lines.popitem(last=False)
-                    cache.lines[language] = lines
-                cache.lines.move_to_end(language)
-                messages.update(cache.lines[language])
+                if language in cache.lines:
+                    cache.lines.move_to_end(language)
+                    messages.update(cache.lines[language])
+                    continue
+                selected = tuple(
+                    group for group in groups if (language, group) in cache.sources
+                )
+                if not selected:
+                    continue
+                lines = loader.loadGroups(language, selected, max_bytes=max_bytes)
+                if len(cache.lines) >= self._limit:
+                    cache.lines.popitem(last=False)
+                cache.lines[language] = lines
+                messages.update(lines)
             return {
                 "locale": locale,
                 "locales": list(cache.locales),

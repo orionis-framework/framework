@@ -295,12 +295,15 @@ class TestDatabaseCacheBackend(TestCase):
         await self._backend.set("expired", "stale", ttl=-1)
         missing = object()
         with patch.object(
-            Connection, "select", wraps=self._connection.select,
+            Connection,
+            "select",
+            wraps=self._connection.select,
         ) as select:
             self.assertEqual(await self._backend.multiGet([]), [])
             select.assert_not_awaited()
             values = await self._backend.multiGet(
-                ["a", "expired", "b", "a"], missing,
+                ["a", "expired", "b", "a"],
+                missing,
             )
             select.assert_awaited_once()
         self.assertEqual(values, [["value"], missing, None, ["value"]])
@@ -324,7 +327,9 @@ class TestDatabaseCacheBackend(TestCase):
         await self._backend.set("last", 0)
         keys = [f"missing-{index}" for index in range(1000)]
         with patch.object(
-            Connection, "select", wraps=self._connection.select,
+            Connection,
+            "select",
+            wraps=self._connection.select,
         ) as select:
             values = await self._backend.multiGet([*keys, "last"], "unknown")
         self.assertEqual(values, ["unknown"] * len(keys) + [0])

@@ -74,6 +74,8 @@ conventions live in `tests/http/test_conventions.py`.
    ```sh
    uv sync --locked --extra jwt --extra oracle --extra redshift --group docs --group benchmark
    uv run --no-sync ruff check orionis tests benchmarks .github/scripts --statistics
+   uv run --no-sync ruff check --select COM812 --statistics .
+   uv run --no-sync ruff format --check .
    uv run --no-sync ruff check orionis tests benchmarks --select D --ignore-noqa --statistics
    uv run --no-sync python -B .github/scripts/run_tests.py --list
    uv run --no-sync python -B .github/scripts/run_tests.py --continue-on-error --windows-temp

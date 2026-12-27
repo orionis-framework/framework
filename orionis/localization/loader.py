@@ -18,6 +18,9 @@ from orionis.localization.exceptions import (
 from orionis.localization.types import TranslationMap
 from orionis.localization.validators import validate_groups, validate_locale
 
+_JSON_GLOB = "*.json"
+"""Match JSON translation files within a language directory."""
+
 
 def _public_object(fields: list[tuple[str, object]]) -> dict[str, object]:
     """Check JSON object members before flattening a public group.
@@ -42,6 +45,39 @@ def _public_object(fields: list[tuple[str, object]]) -> dict[str, object]:
         message = "Duplicate key in public translation group."
         raise TranslationSyntaxException(message)
     return result
+
+
+def _remaining_bytes(remaining: int, key: str, line: str) -> int:
+    """Deduct the UTF-8 size of one public translation from its byte budget.
+
+    Parameters
+    ----------
+    remaining : int
+        Bytes still available for this language.
+    key : str
+        Full dot-notated translation key.
+    line : str
+        Translated text.
+
+    Returns
+    -------
+    int
+        Bytes available for subsequent entries.
+
+    Raises
+    ------
+    TranslationSyntaxException
+        If the entry contains invalid Unicode or exceeds the budget.
+    """
+    try:
+        remaining -= len(key.encode()) + len(line.encode())
+    except UnicodeEncodeError as exc:
+        message = "Public translation contains invalid Unicode."
+        raise TranslationSyntaxException(message) from exc
+    if remaining < 0:
+        message = "Public translation groups exceed the byte limit."
+        raise TranslationSyntaxException(message)
+    return remaining
 
 
 class TranslationLoader(ITranslationLoader):
@@ -117,7 +153,7 @@ class TranslationLoader(ITranslationLoader):
         # Merge grouped files flattened as "group.nested.key" entries.
         directory = self.__resolveSource(self._path / locale)
         if directory.is_dir():
-            for file in sorted(directory.glob("*.json")):
+            for file in sorted(directory.glob(_JSON_GLOB)):
                 self.__flatten(self.__readFile(file), file.stem, translations)
 
         # Merge the root JSON file whose keys are literal source texts.
@@ -181,11 +217,11 @@ class TranslationLoader(ITranslationLoader):
                 continue
             if directory.resolve() != directory or not directory.is_dir():
                 continue
-            for file in directory.glob("*.json", case_sensitive=True):
-                if file.stem not in groups:
-                    continue
-                version = self.__publicVersion(file)
-                if version is not None:
+            for file in directory.glob(_JSON_GLOB, case_sensitive=True):
+                if (
+                    file.stem in groups
+                    and (version := self.__publicVersion(file)) is not None
+                ):
                     sources[locale, file.stem] = version
         return sources
 
@@ -263,7 +299,7 @@ class TranslationLoader(ITranslationLoader):
                 entry.is_dir()
                 and any(
                     file.resolve().is_relative_to(self._path) and file.is_file()
-                    for file in entry.glob("*.json")
+                    for file in entry.glob(_JSON_GLOB)
                 )
             ):
                 locales.add(locale)
@@ -391,13 +427,6 @@ class TranslationLoader(ITranslationLoader):
             else:
                 line = value if isinstance(value, str) else str(value)
                 if remaining is not None:
-                    try:
-                        remaining -= len(compound.encode()) + len(line.encode())
-                    except UnicodeEncodeError as exc:
-                        message = "Public translation contains invalid Unicode."
-                        raise TranslationSyntaxException(message) from exc
-                    if remaining < 0:
-                        message = "Public translation groups exceed the byte limit."
-                        raise TranslationSyntaxException(message)
+                    remaining = _remaining_bytes(remaining, compound, line)
                 target[compound] = line
         return remaining

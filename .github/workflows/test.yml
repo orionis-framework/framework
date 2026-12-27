@@ -51,6 +51,8 @@ jobs:
           package-manager-cache: false
       - run: uv sync --locked --extra jwt
       - run: uv run --no-sync ruff check orionis tests benchmarks .github/scripts setup.py --statistics
+      - run: uv run --no-sync ruff check --select COM812 --statistics .
+      - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync ruff check orionis tests benchmarks --select D --ignore-noqa --statistics
       - name: Check fluent API type assertions
         run: npx --yes pyright@1.1.414 --pythonpath .venv/bin/python tests/typing

@@ -217,6 +217,22 @@ class TestConfigurationEnvironment(ConfigurationTestCase):
                 self.assertEqual(cls().connections.pgsql.charset, "LATIN1")
                 self.assertEqual(cls().connections.mysql.charset, "utf8mb4")
 
+        self.environment.values.update(
+            DB_CONNECTION="  SqlServer ",
+            DB_CHARSET="CP1252",
+        )
+        for cls in (Database, BootstrapDatabase):
+            with self.subTest(entity=cls.__name__):
+                connections = cls().connections
+                self.assertEqual(connections.sqlserver.charset, "CP1252")
+                self.assertEqual(connections.mysql.charset, "utf8mb4")
+                self.assertEqual(connections.pgsql.charset, "UTF8")
+
+        self.environment.values.pop("DB_CONNECTION")
+        for cls in (Database, BootstrapDatabase):
+            with self.subTest(entity=cls.__name__):
+                self.assertEqual(cls().connections.sqlserver.charset, "UTF-8")
+
     def testSelectedStackPathDoesNotInvalidateRotatingChannels(self) -> None:
         """Use a plain stack filename while keeping valid rotation templates.
 

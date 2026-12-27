@@ -601,7 +601,9 @@ class DatabaseCacheBackend:
                 columns=("cache_key", "cache_value", "expiration"),
                 wheres=[
                     WhereClause(
-                        "cache_key", where_type=WhereType.IN, value=list(unique),
+                        "cache_key",
+                        where_type=WhereType.IN,
+                        value=list(unique),
                     ),
                 ],
             ),
@@ -611,7 +613,8 @@ class DatabaseCacheBackend:
         now = time.time()
         found = {row["cache_key"]: row for row in rows}
         expired = {
-            key for key, row in found.items()
+            key
+            for key, row in found.items()
             if row["expiration"] is not None and row["expiration"] <= now
         }
         if expired:
@@ -620,7 +623,9 @@ class DatabaseCacheBackend:
                     table=self._entry_definition,
                     wheres=[
                         WhereClause(
-                            "cache_key", where_type=WhereType.IN, value=list(expired),
+                            "cache_key",
+                            where_type=WhereType.IN,
+                            value=list(expired),
                         ),
                         WhereClause("expiration", operator="<=", value=now),
                     ],

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import cast
 from orionis.environment import Env
 from orionis.foundation.config.inertia import InertiaConfig
 
@@ -17,10 +16,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_ENTRY or "resources/js/app.ts".
     # ----------------------------------------------------------------------------------
     entry: str = field(
-        default_factory=lambda: cast(
-            "str",
-            Env.get("INERTIA_ENTRY", "resources/js/app.ts"),
-        ),
+        default_factory=lambda: Env.get("INERTIA_ENTRY", "resources/js/app.ts"),
     )
 
     # ----------------------------------------------------------------------------------
@@ -29,12 +25,9 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_MANIFEST or "storage/inertia/client/manifest.json".
     # ----------------------------------------------------------------------------------
     manifest: str = field(
-        default_factory=lambda: cast(
-            "str",
-            Env.get(
-                "INERTIA_MANIFEST",
-                "storage/inertia/client/manifest.json",
-            ),
+        default_factory=lambda: Env.get(
+            "INERTIA_MANIFEST",
+            "storage/inertia/client/manifest.json",
         ),
     )
 
@@ -44,7 +37,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_DEV_ORIGIN or None.
     # ----------------------------------------------------------------------------------
     dev_origin: str | None = field(
-        default_factory=lambda: cast("str | None", Env.get("INERTIA_DEV_ORIGIN", None)),
+        default_factory=lambda: Env.get("INERTIA_DEV_ORIGIN", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -53,7 +46,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_ROOT_ID or "app".
     # ----------------------------------------------------------------------------------
     root_id: str = field(
-        default_factory=lambda: cast("str", Env.get("INERTIA_ROOT_ID", "app")),
+        default_factory=lambda: Env.get("INERTIA_ROOT_ID", "app"),
     )
 
     # ----------------------------------------------------------------------------------
@@ -62,7 +55,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_ROOT_VIEW or None for the built-in document.
     # ----------------------------------------------------------------------------------
     root_view: str | None = field(
-        default_factory=lambda: cast("str | None", Env.get("INERTIA_ROOT_VIEW", None)),
+        default_factory=lambda: Env.get("INERTIA_ROOT_VIEW", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -71,7 +64,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_VERSION or None.
     # ----------------------------------------------------------------------------------
     version: str | None = field(
-        default_factory=lambda: cast("str | None", Env.get("INERTIA_VERSION", None)),
+        default_factory=lambda: Env.get("INERTIA_VERSION", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -80,7 +73,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_SHARED or None.
     # ----------------------------------------------------------------------------------
     shared: str | None = field(
-        default_factory=lambda: cast("str | None", Env.get("INERTIA_SHARED", None)),
+        default_factory=lambda: Env.get("INERTIA_SHARED", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -89,7 +82,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_TRANSLATIONS or False.
     # ----------------------------------------------------------------------------------
     translations: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_TRANSLATIONS", False)),
+        default_factory=lambda: Env.get("INERTIA_TRANSLATIONS", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -98,10 +91,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_TRANSLATION_GROUPS or ().
     # ----------------------------------------------------------------------------------
     translation_groups: tuple[str, ...] | list[str] = field(
-        default_factory=lambda: cast(
-            "tuple[str, ...] | list[str]",
-            Env.get("INERTIA_TRANSLATION_GROUPS", ()),
-        ),
+        default_factory=lambda: Env.get("INERTIA_TRANSLATION_GROUPS", ()),
     )
 
     # ----------------------------------------------------------------------------------
@@ -110,7 +100,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_ENCRYPT_HISTORY or False.
     # ----------------------------------------------------------------------------------
     encrypt_history: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_ENCRYPT_HISTORY", False)),
+        default_factory=lambda: Env.get("INERTIA_ENCRYPT_HISTORY", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -119,10 +109,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_PRESERVE_BIG_INTEGERS or False.
     # ----------------------------------------------------------------------------------
     preserve_big_integers: bool = field(
-        default_factory=lambda: cast(
-            "bool",
-            Env.get("INERTIA_PRESERVE_BIG_INTEGERS", False),
-        ),
+        default_factory=lambda: Env.get("INERTIA_PRESERVE_BIG_INTEGERS", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -131,10 +118,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_EXTERNAL_ORIGINS or ().
     # ----------------------------------------------------------------------------------
     external_origins: tuple[str, ...] | list[str] = field(
-        default_factory=lambda: cast(
-            "tuple[str, ...] | list[str]",
-            Env.get("INERTIA_EXTERNAL_ORIGINS", ()),
-        ),
+        default_factory=lambda: Env.get("INERTIA_EXTERNAL_ORIGINS", ()),
     )
 
     # ----------------------------------------------------------------------------------
@@ -143,7 +127,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_SSR_URL or None.
     # ----------------------------------------------------------------------------------
     ssr_url: str | None = field(
-        default_factory=lambda: cast("str | None", Env.get("INERTIA_SSR_URL", None)),
+        default_factory=lambda: Env.get("INERTIA_SSR_URL", None),
     )
 
     # ----------------------------------------------------------------------------------
@@ -152,7 +136,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_SSR_REQUIRED or False.
     # ----------------------------------------------------------------------------------
     ssr_required: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_SSR_REQUIRED", False)),
+        default_factory=lambda: Env.get("INERTIA_SSR_REQUIRED", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -161,7 +145,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_LIVE or False.
     # ----------------------------------------------------------------------------------
     live: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_LIVE", False)),
+        default_factory=lambda: Env.get("INERTIA_LIVE", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -170,7 +154,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_DEVTOOLS or False.
     # ----------------------------------------------------------------------------------
     devtools: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_DEVTOOLS", False)),
+        default_factory=lambda: Env.get("INERTIA_DEVTOOLS", False),
     )
 
     # ----------------------------------------------------------------------------------
@@ -179,10 +163,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_MAX_PAGE_BYTES or 1_048_576.
     # ----------------------------------------------------------------------------------
     max_page_bytes: int = field(
-        default_factory=lambda: cast(
-            "int",
-            Env.get("INERTIA_MAX_PAGE_BYTES", 1_048_576),
-        ),
+        default_factory=lambda: Env.get("INERTIA_MAX_PAGE_BYTES", 1_048_576),
     )
 
     # ----------------------------------------------------------------------------------
@@ -191,7 +172,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_TRANSFER_TTL or 120.
     # ----------------------------------------------------------------------------------
     transfer_ttl: int = field(
-        default_factory=lambda: cast("int", Env.get("INERTIA_TRANSFER_TTL", 120)),
+        default_factory=lambda: Env.get("INERTIA_TRANSFER_TTL", 120),
     )
 
     # ----------------------------------------------------------------------------------
@@ -200,7 +181,7 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_CLIENT_PATH or ".".
     # ----------------------------------------------------------------------------------
     client_path: str = field(
-        default_factory=lambda: cast("str", Env.get("INERTIA_CLIENT_PATH", ".")),
+        default_factory=lambda: Env.get("INERTIA_CLIENT_PATH", "."),
     )
 
     # ----------------------------------------------------------------------------------
@@ -209,5 +190,5 @@ class BootstrapInertia(InertiaConfig):
     # --- Defaults to INERTIA_AUTO_BUILD or True.
     # ----------------------------------------------------------------------------------
     auto_build: bool = field(
-        default_factory=lambda: cast("bool", Env.get("INERTIA_AUTO_BUILD", True)),
+        default_factory=lambda: Env.get("INERTIA_AUTO_BUILD", True),
     )

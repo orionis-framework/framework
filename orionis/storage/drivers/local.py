@@ -974,7 +974,11 @@ class LocalStorageDriver(IStorageDriver):
                     await target.write(chunk)
             await complete_on_cancel(
                 asyncio.to_thread(
-                    self.__commitStream, tmp, absolute, visibility, cleanup,
+                    self.__commitStream,
+                    tmp,
+                    absolute,
+                    visibility,
+                    cleanup,
                 ),
             )
         except BaseException as error:

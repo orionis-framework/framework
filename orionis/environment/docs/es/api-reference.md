@@ -21,8 +21,8 @@ La raíz del paquete exporta `Env` y `env`. Las demás interfaces se importan de
 ## Env y env
 
 ```text
-env(key: str, default: object | None = None) -> object
-Env.get(key: str, default: object | None = None) -> object
+env(key: str, default: object | None = None) -> Any
+Env.get(key: str, default: object | None = None) -> Any
 Env.set(key: str, value: object, type_hint: str | EnvironmentValueType | None = None, *, only_os: bool = False) -> bool
 Env.unset(key: str, *, only_os: bool = False) -> bool
 Env.all() -> dict[str, Any]
@@ -30,6 +30,11 @@ Env.reload() -> bool
 ```
 
 `Env` implementa `IEnv` con métodos de clase síncronos. `env()` delega en `Env.get()`.
+
+Usa `Env.get()` directamente en los archivos de configuración editables. El tipo
+de retorno es `Any` porque el valor almacenado determina el tipo en tiempo de
+ejecución. El valor predeterminado solo se usa si falta la clave. Conserva la
+anotación del campo y deja que la clase de configuración valide el valor leído.
 
 | Operación | Resultado y alcance |
 | --- | --- |

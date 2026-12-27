@@ -155,8 +155,21 @@
 
 
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
 
 
+
+
+
+            <div class="itemName"><code><a href="#_validate_length" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._validate_length">_validate<wbr></wbr>_length</a></code>
+            </div>
+
+
+    </li>
+</ul>
 
 
 
@@ -201,6 +214,16 @@
 
 
             <div class="itemName"><code><a href="#_HASH_PATTERN" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._HASH_PATTERN">_HASH<wbr></wbr>_PATTERN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PASSWORD_BYTES" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">_MAX<wbr></wbr>_PASSWORD<wbr></wbr>_BYTES</a></code>
             </div>
 
 
@@ -389,8 +412,21 @@
 
 
 
+        <div class="childrenKindTitle">Functions</div>
+        <ul>
+
+    <li class="">
 
 
+
+
+
+            <div class="itemName"><code><a href="#_validate_length" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._validate_length">_validate<wbr></wbr>_length</a></code>
+            </div>
+
+
+    </li>
+</ul>
 
 
 
@@ -435,6 +471,16 @@
 
 
             <div class="itemName"><code><a href="#_HASH_PATTERN" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._HASH_PATTERN">_HASH<wbr></wbr>_PATTERN</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_MAX_PASSWORD_BYTES" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">_MAX<wbr></wbr>_PASSWORD<wbr></wbr>_BYTES</a></code>
             </div>
 
 
@@ -1218,7 +1264,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py" class="sourceLink">(source)</a>
+          <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py" class="sourceLink">(source)</a>
         </div>
 
         <div class="moduleDocstring">
@@ -1229,7 +1275,12 @@
           <table class="children sortable" id="id1084">
 
 
-  <tr class="constant">
+  <tr class="function">
+
+    <td>Function</td>
+    <td><code><a href="#_validate_length" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._validate_length">_validate<wbr></wbr>_length</a></code></td>
+    <td>Enforce the bcrypt password limit before calling the native backend.</td>
+  </tr><tr class="constant">
 
     <td>Constant</td>
     <td><code><a href="#_BACKEND_CLASS" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._BACKEND_CLASS">_BACKEND<wbr></wbr>_CLASS</a></code></td>
@@ -1249,6 +1300,11 @@
     <td>Constant</td>
     <td><code><a href="#_HASH_PATTERN" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._HASH_PATTERN">_HASH<wbr></wbr>_PATTERN</a></code></td>
     <td>Canonical bcrypt cost, salt, and digest encoding without unused trailing bits.</td>
+  </tr><tr class="constant">
+
+    <td>Constant</td>
+    <td><code><a href="#_MAX_PASSWORD_BYTES" class="internal-link" title="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">_MAX<wbr></wbr>_PASSWORD<wbr></wbr>_BYTES</a></code></td>
+    <td>Reject longer passwords before the backend can truncate or wrap errors.</td>
   </tr><tr class="constant">
 
     <td>Constant</td>
@@ -1272,7 +1328,34 @@
         </div>
 
         <div id="child-list">
-          <div class="baseconstant">
+          <div class="basefunction">
+
+
+  <a name="orionis.hashing.hashers.bcrypt_hasher._validate_length">
+
+  </a>
+  <a name="_validate_length">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validate_length</span><span class="function-signature">(<span class="rst-sig-param">value: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L39">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_validate_length" title="orionis.hashing.hashers.bcrypt_hasher._validate_length">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Enforce the bcrypt password limit before calling the native backend.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">value:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a></code></td><td class="fieldArgDesc">Password in text or encoded form.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Allow the complete password to reach the backend.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError" class="intersphinx-link">ValueError</a></code></td><td>If the UTF-8 representation exceeds 72 bytes.</td></tr></table></div>
+  </div>
+</div><div class="baseconstant">
 
 
   <a name="orionis.hashing.hashers.bcrypt_hasher._BACKEND_CLASS">
@@ -1284,7 +1367,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_BACKEND_CLASS</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L17">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L17">
 
       (source)
     </a>
@@ -1311,7 +1394,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_BACKEND_MODULE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L15">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L15">
 
       (source)
     </a>
@@ -1338,7 +1421,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_BACKEND_PACKAGE</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L19">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L19">
 
       (source)
     </a>
@@ -1365,7 +1448,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">_HASH_PATTERN</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L30">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L32">
 
       (source)
     </a>
@@ -1384,6 +1467,33 @@
 </div><div class="baseconstant">
 
 
+  <a name="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">
+
+  </a>
+  <a name="_MAX_PASSWORD_BYTES">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">_MAX_PASSWORD_BYTES</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L29">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_MAX_PASSWORD_BYTES" title="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Reject longer passwords before the backend can truncate or wrap errors.</p></div>
+    <table class="valueTable"><tr class="fieldStart"><td class="fieldName">Value</td></tr><tr><td><pre class="constant-value"><code>72</code></pre></td></tr></table>
+  </div>
+</div><div class="baseconstant">
+
+
   <a name="orionis.hashing.hashers.bcrypt_hasher.DEFAULT_ROUNDS">
 
   </a>
@@ -1393,7 +1503,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">DEFAULT_ROUNDS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L27">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L27">
 
       (source)
     </a>
@@ -1420,7 +1530,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">MAX_ROUNDS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L25">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L25">
 
       (source)
     </a>
@@ -1447,7 +1557,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">MIN_ROUNDS</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/hashing/hashers/bcrypt_hasher.py#L23">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/hashing/hashers/bcrypt_hasher.py#L23">
 
       (source)
     </a>
@@ -1473,7 +1583,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

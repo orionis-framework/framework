@@ -11595,7 +11595,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Module-level constants computed once — eliminates per-call allocations.</div>
+            <div class="summary">Recognize case-insensitive null markers in untyped values.</div>
           </li><li id="orionis.environment.core.dot_env._ENV_TYPE_PREFIXES">
 
             <div class="fullName">orionis<wbr></wbr>.environment<wbr></wbr>.core<wbr></wbr>.dot<wbr></wbr>_env<wbr></wbr>._ENV<wbr></wbr>_TYPE<wbr></wbr>_PREFIXES</div>
@@ -11603,7 +11603,7 @@
             <div class="type">Attribute</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Env type prefixes used by <tt class="rst-docutils rst-literal">dot_env</tt>.</div>
+            <div class="summary">Identify explicit conversions before inferring Python literals.</div>
           </li><li id="orionis.environment.core.dot_env._DISABLED_VALUES">
 
             <div class="fullName">orionis<wbr></wbr>.environment<wbr></wbr>.core<wbr></wbr>.dot<wbr></wbr>_env<wbr></wbr>._DISABLED<wbr></wbr>_VALUES</div>
@@ -21380,6 +21380,22 @@
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Dotted class path of the request-level shared prop provider.</div>
+          </li><li id="orionis.foundation.config.options.InertiaOptions.translations">
+
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Options<wbr></wbr>.translations</div>
+            <div class="url">orionis.foundation.config.options.InertiaOptions.html#translations</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Include the public i18n property on page visits.</div>
+          </li><li id="orionis.foundation.config.options.InertiaOptions.translation_groups">
+
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Options<wbr></wbr>.translation<wbr></wbr>_groups</div>
+            <div class="url">orionis.foundation.config.options.InertiaOptions.html#translation_groups</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Public JSON translation group names, without file extensions.</div>
           </li><li id="orionis.foundation.config.options.InertiaOptions.encrypt_history">
 
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.options<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Options<wbr></wbr>.encrypt<wbr></wbr>_history</div>
@@ -34277,6 +34293,14 @@
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Default base-two logarithm of the bcrypt iteration count.</div>
+          </li><li id="orionis.hashing.hashers.bcrypt_hasher._MAX_PASSWORD_BYTES">
+
+            <div class="fullName">orionis<wbr></wbr>.hashing<wbr></wbr>.hashers<wbr></wbr>.bcrypt<wbr></wbr>_hasher<wbr></wbr>._MAX<wbr></wbr>_PASSWORD<wbr></wbr>_BYTES</div>
+            <div class="url">orionis.hashing.hashers.bcrypt_hasher.html#_MAX_PASSWORD_BYTES</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Reject longer passwords before the backend can truncate or wrap errors.</div>
           </li><li id="orionis.hashing.hashers.bcrypt_hasher._HASH_PATTERN">
 
             <div class="fullName">orionis<wbr></wbr>.hashing<wbr></wbr>.hashers<wbr></wbr>.bcrypt<wbr></wbr>_hasher<wbr></wbr>._HASH<wbr></wbr>_PATTERN</div>
@@ -34285,6 +34309,14 @@
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Canonical bcrypt cost, salt, and digest encoding without unused trailing bits.</div>
+          </li><li id="orionis.hashing.hashers.bcrypt_hasher._validate_length">
+
+            <div class="fullName">orionis<wbr></wbr>.hashing<wbr></wbr>.hashers<wbr></wbr>.bcrypt<wbr></wbr>_hasher<wbr></wbr>._validate<wbr></wbr>_length</div>
+            <div class="url">orionis.hashing.hashers.bcrypt_hasher.html#_validate_length</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Enforce the bcrypt password limit before calling the native backend.</div>
           </li><li id="orionis.hashing._EXPORTS">
 
             <div class="fullName">orionis<wbr></wbr>.hashing<wbr></wbr>._EXPORTS</div>
@@ -35437,6 +35469,38 @@
             <div class="kind">Type Alias</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Flat mapping of translation key to translated text for a single locale.</div>
+          </li><li id="orionis.localization.types.TranslationCatalog">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Catalog</div>
+            <div class="url">orionis.localization.types.TranslationCatalog.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Describe a projection of selected groups for a single locale.</div>
+          </li><li id="orionis.localization.types.TranslationCatalog.locale">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Catalog<wbr></wbr>.locale</div>
+            <div class="url">orionis.localization.types.TranslationCatalog.html#locale</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Language selected for this lookup.</div>
+          </li><li id="orionis.localization.types.TranslationCatalog.locales">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Catalog<wbr></wbr>.locales</div>
+            <div class="url">orionis.localization.types.TranslationCatalog.html#locales</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Languages with at least one of the selected groups.</div>
+          </li><li id="orionis.localization.types.TranslationCatalog.messages">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Catalog<wbr></wbr>.messages</div>
+            <div class="url">orionis.localization.types.TranslationCatalog.html#messages</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Flat public lines after applying fallback for missing keys.</div>
           </li><li id="orionis.localization.types.LocaleCache">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.types<wbr></wbr>.<wbr></wbr>Locale<wbr></wbr>Cache</div>
@@ -41208,6 +41272,30 @@ AbstractSet[type[BaseMiddleware | WebSocketMiddleware]]</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary"><tt class="rst-docutils rst-literal">__value__</tt>.</div>
+          </li><li id="orionis.cache.serializer._WINDOWS_REPLACE_ERRORS">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.serializer<wbr></wbr>._WINDOWS<wbr></wbr>_REPLACE<wbr></wbr>_ERRORS</div>
+            <div class="url">orionis.cache.serializer.html#_WINDOWS_REPLACE_ERRORS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify Windows access, sharing and lock violations during replacement.</div>
+          </li><li id="orionis.cache.serializer._REPLACE_ATTEMPTS">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.serializer<wbr></wbr>._REPLACE<wbr></wbr>_ATTEMPTS</div>
+            <div class="url">orionis.cache.serializer.html#_REPLACE_ATTEMPTS</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Limit replacement to one immediate attempt and five retries.</div>
+          </li><li id="orionis.cache.serializer._replace_artifact">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.serializer<wbr></wbr>._replace<wbr></wbr>_artifact</div>
+            <div class="url">orionis.cache.serializer.html#_replace_artifact</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Publish a staged artifact despite short-lived Windows file locks.</div>
           </li><li id="orionis.cache.serializer._identity">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.serializer<wbr></wbr>._identity</div>
@@ -54041,6 +54129,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Compare-and-swap rounds allowed before an increment gives up on contention.</div>
+          </li><li id="orionis.cache.stores.database._READ_BATCH_SIZE">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>._READ<wbr></wbr>_BATCH<wbr></wbr>_SIZE</div>
+            <div class="url">orionis.cache.stores.database.html#_READ_BATCH_SIZE</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Bound IN lists and leave room for the expiration parameter on eviction.</div>
           </li><li id="orionis.cache.stores.database._build_entries_table">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>._build<wbr></wbr>_entries<wbr></wbr>_table</div>
@@ -54241,6 +54337,14 @@ Please call create() first.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Return a list of values for <em>keys</em> in the same order.</div>
+          </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.__readBatch">
+
+            <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__read<wbr></wbr>Batch</div>
+            <div class="url">orionis.cache.stores.database.DatabaseCacheBackend.html#__readBatch</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Fetch a bounded key group and evict only rows that remain expired.</div>
           </li><li id="orionis.cache.stores.database.DatabaseCacheBackend.multiSet">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.database<wbr></wbr>.<wbr></wbr>Database<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.multi<wbr></wbr>Set</div>
@@ -54464,7 +54568,7 @@ Please call create() first.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Publish <em>entry</em> atomically only when its locked path is absent.</div>
+            <div class="summary">Publish <em>entry</em> atomically when the locked file has no live value.</div>
           </li><li id="orionis.cache.stores.file.FileCacheBackend.__unlinkSync">
 
             <div class="fullName">orionis<wbr></wbr>.cache<wbr></wbr>.stores<wbr></wbr>.file<wbr></wbr>.<wbr></wbr>File<wbr></wbr>Cache<wbr></wbr>Backend<wbr></wbr>.__unlink<wbr></wbr>Sync</div>
@@ -74757,6 +74861,22 @@ been started.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Dotted path to a class that provides shared props through props(request).</div>
+          </li><li id="orionis.foundation.config.inertia.InertiaConfig.translations">
+
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.inertia<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Config<wbr></wbr>.translations</div>
+            <div class="url">orionis.foundation.config.inertia.InertiaConfig.html#translations</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Include the public i18n property on page visits.</div>
+          </li><li id="orionis.foundation.config.inertia.InertiaConfig.translation_groups">
+
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.inertia<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Config<wbr></wbr>.translation<wbr></wbr>_groups</div>
+            <div class="url">orionis.foundation.config.inertia.InertiaConfig.html#translation_groups</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select public JSON groups under the configured language directory.</div>
           </li><li id="orionis.foundation.config.inertia.InertiaConfig.encrypt_history">
 
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.inertia<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Config<wbr></wbr>.encrypt<wbr></wbr>_history</div>
@@ -74845,6 +74965,14 @@ been started.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Allow local builds for trusted npm projects using the Orionis Vite plugin.</div>
+          </li><li id="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">
+
+            <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.inertia<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Config<wbr></wbr>._validate<wbr></wbr>Translations</div>
+            <div class="url">orionis.foundation.config.inertia.InertiaConfig.html#_validateTranslations</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Require explicit public groups before sharing translations.</div>
           </li><li id="orionis.foundation.config.inertia.InertiaConfig.__post_init__">
 
             <div class="fullName">orionis<wbr></wbr>.foundation<wbr></wbr>.config<wbr></wbr>.inertia<wbr></wbr>.<wbr></wbr>Inertia<wbr></wbr>Config<wbr></wbr>.__post<wbr></wbr>_init__</div>
@@ -80237,6 +80365,14 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Compute the comparable size of a value.</div>
+          </li><li id="orionis.schemas.rules.measure.at_most">
+
+            <div class="fullName">orionis<wbr></wbr>.schemas<wbr></wbr>.rules<wbr></wbr>.measure<wbr></wbr>.at<wbr></wbr>_most</div>
+            <div class="url">orionis.schemas.rules.measure.html#at_most</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Compare measured sizes without signaling mixed decimal operations.</div>
           </li><li id="orionis.schemas.rules.confirm_password._MISSING">
 
             <div class="fullName">orionis<wbr></wbr>.schemas<wbr></wbr>.rules<wbr></wbr>.confirm<wbr></wbr>_password<wbr></wbr>._MISSING</div>
@@ -83309,6 +83445,22 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Enforce the sliding-window rate limit for the incoming request.</div>
+          </li><li id="orionis.http.layer.shared.security._AUTHORITY">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.layer<wbr></wbr>.shared<wbr></wbr>.security<wbr></wbr>._AUTHORITY</div>
+            <div class="url">orionis.http.layer.shared.security.html#_AUTHORITY</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Match a complete hostname or bracketed IPv6 address and optional port.</div>
+          </li><li id="orionis.http.layer.shared.security._MAX_PORT">
+
+            <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.layer<wbr></wbr>.shared<wbr></wbr>.security<wbr></wbr>._MAX<wbr></wbr>_PORT</div>
+            <div class="url">orionis.http.layer.shared.security.html#_MAX_PORT</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Largest transport port accepted in the Host header.</div>
           </li><li id="orionis.http.layer.shared.security.SecurityMiddleware">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.layer<wbr></wbr>.shared<wbr></wbr>.security<wbr></wbr>.<wbr></wbr>Security<wbr></wbr>Middleware</div>
@@ -83372,7 +83524,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Static Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Strip the optional port from a <tt class="rst-docutils rst-literal">Host</tt> header value.</div>
+            <div class="summary">Validate the complete authority before stripping its optional port.</div>
           </li><li id="orionis.http.layer.shared.security.SecurityMiddleware.__isAllowedHost">
 
             <div class="fullName">orionis<wbr></wbr>.http<wbr></wbr>.layer<wbr></wbr>.shared<wbr></wbr>.security<wbr></wbr>.<wbr></wbr>Security<wbr></wbr>Middleware<wbr></wbr>.__is<wbr></wbr>Allowed<wbr></wbr>Host</div>
@@ -86997,6 +87149,14 @@ been started.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Wrap initial visits in a project view when configured.</div>
+          </li><li id="orionis.inertia.http.dispatcher.PageRuntime.translations">
+
+            <div class="fullName">orionis<wbr></wbr>.inertia<wbr></wbr>.http<wbr></wbr>.dispatcher<wbr></wbr>.<wbr></wbr>Page<wbr></wbr>Runtime<wbr></wbr>.translations</div>
+            <div class="url">orionis.inertia.http.dispatcher.PageRuntime.html#translations</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the active public catalog only for applications that opt in.</div>
           </li><li id="orionis.inertia.http.dispatcher.PageRuntime.asset">
 
             <div class="fullName">orionis<wbr></wbr>.inertia<wbr></wbr>.http<wbr></wbr>.dispatcher<wbr></wbr>.<wbr></wbr>Page<wbr></wbr>Runtime<wbr></wbr>.asset</div>
@@ -94773,6 +94933,22 @@ been started.</tt>.</div>
             <div class="kind">Constant</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Accept alphanumeric locale segments separated by hyphens or underscores.</div>
+          </li><li id="orionis.localization.validators._GROUP_PATTERN">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.validators<wbr></wbr>._GROUP<wbr></wbr>_PATTERN</div>
+            <div class="url">orionis.localization.validators.html#_GROUP_PATTERN</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Select one JSON filename stem without paths, extensions or wildcards.</div>
+          </li><li id="orionis.localization.validators.validate_groups">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.validators<wbr></wbr>.validate<wbr></wbr>_groups</div>
+            <div class="url">orionis.localization.validators.html#validate_groups</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Normalize an explicit list of translation group names.</div>
           </li><li id="orionis.localization.validators.validate_locale">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.validators<wbr></wbr>.validate<wbr></wbr>_locale</div>
@@ -94781,6 +94957,30 @@ been started.</tt>.</div>
             <div class="kind">Function</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Validate a locale code and return its original spelling.</div>
+          </li><li id="orionis.localization.loader._JSON_GLOB">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.loader<wbr></wbr>._JSON<wbr></wbr>_GLOB</div>
+            <div class="url">orionis.localization.loader.html#_JSON_GLOB</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Constant</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Match JSON translation files within a language directory.</div>
+          </li><li id="orionis.localization.loader._public_object">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.loader<wbr></wbr>._public<wbr></wbr>_object</div>
+            <div class="url">orionis.localization.loader.html#_public_object</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Check JSON object members before flattening a public group.</div>
+          </li><li id="orionis.localization.loader._remaining_bytes">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.loader<wbr></wbr>._remaining<wbr></wbr>_bytes</div>
+            <div class="url">orionis.localization.loader.html#_remaining_bytes</div>
+            <div class="type">Function</div>
+            <div class="kind">Function</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Deduct the UTF-8 size of one public translation from its byte budget.</div>
           </li><li id="orionis.localization.TranslationLoader">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader</div>
@@ -94821,6 +95021,30 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Load every translation available for <em>locale</em>.</div>
+          </li><li id="orionis.localization.TranslationLoader.__publicVersion">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader<wbr></wbr>.__public<wbr></wbr>Version</div>
+            <div class="url">orionis.localization.TranslationLoader.html#__publicVersion</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Identify a regular public file with a single unaliased location.</div>
+          </li><li id="orionis.localization.TranslationLoader.groupSources">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader<wbr></wbr>.group<wbr></wbr>Sources</div>
+            <div class="url">orionis.localization.TranslationLoader.html#groupSources</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Discover exact public group files without following aliases.</div>
+          </li><li id="orionis.localization.TranslationLoader.loadGroups">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader<wbr></wbr>.load<wbr></wbr>Groups</div>
+            <div class="url">orionis.localization.TranslationLoader.html#loadGroups</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Load selected JSON groups independently of locale overrides.</div>
           </li><li id="orionis.localization.TranslationLoader.availableLocales">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader<wbr></wbr>.available<wbr></wbr>Locales</div>
@@ -94836,7 +95060,7 @@ been started.</tt>.</div>
             <div class="type">Function</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Decode a single translation file with msgspec.</div>
+            <div class="summary">Decode a single UTF-8 translation file.</div>
           </li><li id="orionis.localization.TranslationLoader.__resolveSource">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Loader<wbr></wbr>.__resolve<wbr></wbr>Source</div>
@@ -94853,6 +95077,70 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Flatten a nested translation object into dot-notated keys.</div>
+          </li><li id="orionis.localization.repository._GroupCache">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache</div>
+            <div class="url">orionis.localization.repository._GroupCache.html</div>
+            <div class="type">Class</div>
+            <div class="kind">Class</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Keep one bounded selection of public groups apart from merged locale maps.</div>
+          </li><li id="orionis.localization.repository._GroupCache.groups">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.groups</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#groups</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Selected group names.</div>
+          </li><li id="orionis.localization.repository._GroupCache.max_bytes">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.max<wbr></wbr>_bytes</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#max_bytes</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Maximum combined size of flat public keys and lines per language.</div>
+          </li><li id="orionis.localization.repository._GroupCache.sources">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.sources</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#sources</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">File versions by language and group.</div>
+          </li><li id="orionis.localization.repository._GroupCache.lines">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.lines</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#lines</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Class Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Public lines by language before fallback.</div>
+          </li><li id="orionis.localization.repository._GroupCache.locales">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.locales</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#locales</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Sorted public languages shared across requests until the index changes.</div>
+          </li><li id="orionis.localization.repository._GroupCache.stale">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.stale</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#stale</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Rediscover sources on the next lookup after a locale invalidation.</div>
+          </li><li id="orionis.localization.repository._GroupCache.refresh">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.repository<wbr></wbr>._<wbr></wbr>Group<wbr></wbr>Cache<wbr></wbr>.refresh</div>
+            <div class="url">orionis.localization.repository._GroupCache.html#refresh</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Discard cached lines for changed, added or deleted group files.</div>
           </li><li id="orionis.localization.translator._EXACT_PATTERN">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.translator<wbr></wbr>._EXACT<wbr></wbr>_PATTERN</div>
@@ -94973,6 +95261,14 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Cache policy or cached state used by this component.</div>
+          </li><li id="orionis.localization.TranslationRepository._groups">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Repository<wbr></wbr>._groups</div>
+            <div class="url">orionis.localization.TranslationRepository.html#_groups</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Optional projection retaining file provenance across locale lookups.</div>
           </li><li id="orionis.localization.TranslationRepository._expires">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Repository<wbr></wbr>._expires</div>
@@ -95013,6 +95309,14 @@ been started.</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Return the translation map for <em>locale</em>, loading it on demand.</div>
+          </li><li id="orionis.localization.TranslationRepository.catalog">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Repository<wbr></wbr>.catalog</div>
+            <div class="url">orionis.localization.TranslationRepository.html#catalog</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Project only the selected group files into an isolated catalog.</div>
           </li><li id="orionis.localization.TranslationRepository.has">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translation<wbr></wbr>Repository<wbr></wbr>.has</div>
@@ -95109,6 +95413,14 @@ been started.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Callback used when a translation key cannot be resolved.</div>
+          </li><li id="orionis.localization.Translator.catalog">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translator<wbr></wbr>.catalog</div>
+            <div class="url">orionis.localization.Translator.html#catalog</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve selected group files without private locale overrides.</div>
           </li><li id="orionis.localization.Translator.get">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.<wbr></wbr>Translator<wbr></wbr>.get</div>
@@ -95413,6 +95725,14 @@ been started.</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Declare that this class introduces no additional instance slots.</div>
+          </li><li id="orionis.localization.contracts.ITranslator.catalog">
+
+            <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>ITranslator<wbr></wbr>.catalog</div>
+            <div class="url">orionis.localization.contracts.ITranslator.html#catalog</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Project selected group files for a public client.</div>
           </li><li id="orionis.localization.contracts.ITranslator.get">
 
             <div class="fullName">orionis<wbr></wbr>.localization<wbr></wbr>.contracts<wbr></wbr>.<wbr></wbr>ITranslator<wbr></wbr>.get</div>
@@ -107398,6 +107718,14 @@ ResourceLink</tt>.</div>
             <div class="kind">Class Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Authenticated identity associated with the current connection.</div>
+          </li><li id="orionis.realtime.manager._Recipients">
+
+            <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.manager<wbr></wbr>._<wbr></wbr>Recipients</div>
+            <div class="url">orionis.realtime.manager.html#_Recipients</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Type Alias</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Resolve the registered connection for each selected recipient on demand.</div>
           </li><li id="orionis.realtime.manager._Broadcast">
 
             <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.manager<wbr></wbr>._<wbr></wbr>Broadcast</div>
@@ -107422,14 +107750,6 @@ ResourceLink</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Share recipient iteration, encoded frames, and counters across workers.</div>
-          </li><li id="orionis.realtime.manager._Broadcast.manager">
-
-            <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.manager<wbr></wbr>._<wbr></wbr>Broadcast<wbr></wbr>.manager</div>
-            <div class="url">orionis.realtime.manager._Broadcast.html#manager</div>
-            <div class="type">Attribute</div>
-            <div class="kind">Instance Variable</div>
-            <div class="privacy">PUBLIC</div>
-            <div class="summary">Registry used to recheck availability immediately before sending.</div>
           </li><li id="orionis.realtime.manager._Broadcast.hub">
 
             <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.manager<wbr></wbr>._<wbr></wbr>Broadcast<wbr></wbr>.hub</div>
@@ -107445,7 +107765,7 @@ ResourceLink</tt>.</div>
             <div class="type">Attribute</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
-            <div class="summary">Snapshot of recipient identifiers; no connections are retained.</div>
+            <div class="summary">Shared iterator over the original recipients.</div>
           </li><li id="orionis.realtime.manager._Broadcast.encoded">
 
             <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.manager<wbr></wbr>._<wbr></wbr>Broadcast<wbr></wbr>.encoded</div>
@@ -107638,6 +107958,14 @@ ResourceLink</tt>.</div>
             <div class="kind">Method</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Create application-service client selectors for one Hub class.</div>
+          </li><li id="orionis.realtime.ConnectionManager._resolveRecipients">
+
+            <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>Manager<wbr></wbr>._resolve<wbr></wbr>Recipients</div>
+            <div class="url">orionis.realtime.ConnectionManager.html#_resolveRecipients</div>
+            <div class="type">Function</div>
+            <div class="kind">Method</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Recheck each original registration immediately before delivery.</div>
           </li><li id="orionis.realtime.ConnectionManager.broadcast">
 
             <div class="fullName">orionis<wbr></wbr>.realtime<wbr></wbr>.<wbr></wbr>Connection<wbr></wbr>Manager<wbr></wbr>.broadcast</div>
@@ -120479,6 +120807,22 @@ byte.</tt>.</div>
             <div class="kind">Instance Variable</div>
             <div class="privacy">PUBLIC</div>
             <div class="summary">Development marker whose heartbeat must leave the HTTP worker running.</div>
+          </li><li id="orionis.vite.development.reload.HotReloadFilter._languages">
+
+            <div class="fullName">orionis<wbr></wbr>.vite<wbr></wbr>.development<wbr></wbr>.reload<wbr></wbr>.<wbr></wbr>Hot<wbr></wbr>Reload<wbr></wbr>Filter<wbr></wbr>._languages</div>
+            <div class="url">orionis.vite.development.reload.HotReloadFilter.html#_languages</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Directory containing locale subdirectories.</div>
+          </li><li id="orionis.vite.development.reload.HotReloadFilter._catalogs">
+
+            <div class="fullName">orionis<wbr></wbr>.vite<wbr></wbr>.development<wbr></wbr>.reload<wbr></wbr>.<wbr></wbr>Hot<wbr></wbr>Reload<wbr></wbr>Filter<wbr></wbr>._catalogs</div>
+            <div class="url">orionis.vite.development.reload.HotReloadFilter.html#_catalogs</div>
+            <div class="type">Attribute</div>
+            <div class="kind">Instance Variable</div>
+            <div class="privacy">PUBLIC</div>
+            <div class="summary">Public group filenames refreshed by Orionis on a Vite page reload.</div>
           </li><li id="orionis.vite.development.reload.HotReloadFilter.__init__">
 
             <div class="fullName">orionis<wbr></wbr>.vite<wbr></wbr>.development<wbr></wbr>.reload<wbr></wbr>.<wbr></wbr>Hot<wbr></wbr>Reload<wbr></wbr>Filter<wbr></wbr>.__init__</div>

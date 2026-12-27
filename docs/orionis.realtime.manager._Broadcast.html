@@ -233,16 +233,6 @@
 
 
 
-            <div class="itemName"><code><a href="#manager" class="internal-link" title="orionis.realtime.manager._Broadcast.manager">manager</a></code>
-            </div>
-
-
-    </li><li class="">
-
-
-
-
-
             <div class="itemName"><code><a href="#recipients" class="internal-link" title="orionis.realtime.manager._Broadcast.recipients">recipients</a></code>
             </div>
 
@@ -285,7 +275,7 @@
 
 
             <div class="itemName expandableItem">
-                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28825">
+                <input class="tocChildrenToggle" type="checkbox" id="expandableItemId28829">
 
                 </input>
 
@@ -384,16 +374,6 @@
 
 
 
-            <div class="itemName"><code><a href="#manager" class="internal-link" title="orionis.realtime.manager._Broadcast.manager">manager</a></code>
-            </div>
-
-
-    </li><li class="">
-
-
-
-
-
             <div class="itemName"><code><a href="#recipients" class="internal-link" title="orionis.realtime.manager._Broadcast.recipients">recipients</a></code>
             </div>
 
@@ -431,8 +411,21 @@
 
 
 
+        <div class="childrenKindTitle">Variables</div>
+        <ul>
+
+    <li class="">
 
 
+
+
+
+            <div class="itemName"><code><a href="orionis.realtime.manager.html#_Recipients" class="internal-link" title="orionis.realtime.manager._Recipients">_<wbr></wbr>Recipients</a></code>
+            </div>
+
+
+    </li>
+</ul>
 
 
 
@@ -490,7 +483,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_Broadcast</span>: <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.realtime.manager._Broadcast.__init__">_Broadcast(manager, hub, recipients, encoded)</a></code></p><p><a href="classIndex.html#orionis.realtime.manager._Broadcast">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">_Broadcast</span>: <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L22" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="#__init__" class="internal-link" title="orionis.realtime.manager._Broadcast.__init__">_Broadcast(hub, recipients, encoded)</a></code></p><p><a href="classIndex.html#orionis.realtime.manager._Broadcast">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -498,7 +491,7 @@
         </div>
 
         <div id="split-tables">
-          <table class="children sortable" id="id2099">
+          <table class="children sortable" id="id2103">
 
 
   <tr class="method">
@@ -534,13 +527,8 @@
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
-    <td><code><a href="#manager" class="internal-link" title="orionis.realtime.manager._Broadcast.manager">manager</a></code></td>
-    <td>Registry used to recheck availability immediately before sending.</td>
-  </tr><tr class="instancevariable">
-
-    <td>Instance Variable</td>
     <td><code><a href="#recipients" class="internal-link" title="orionis.realtime.manager._Broadcast.recipients">recipients</a></code></td>
-    <td>Snapshot of recipient identifiers; no connections are retained.</td>
+    <td>Shared iterator over the original recipients.</td>
   </tr><tr class="instancevariable">
 
     <td>Instance Variable</td>
@@ -566,8 +554,8 @@
   <div class="functionHeader">
 
 
-    <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">manager: <code>IConnectionManager</code>, </span><span class="rst-sig-param">hub: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Hub]</code>, </span><span class="rst-sig-param">recipients: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">encoded: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]</code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L24">
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">__init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">hub: <code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<wbr></wbr>Hub]</code>, </span><span class="rst-sig-param">recipients: <code><a href="orionis.realtime.manager.html#_Recipients" class="internal-link" title="orionis.realtime.manager._Recipients">_Recipients</a></code>, </span><span class="rst-sig-param">encoded: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/stdtypes.html#bytes" class="intersphinx-link">bytes</a>]</code></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L28">
 
       (source)
     </a>
@@ -579,7 +567,7 @@
   </div>
   <div class="docstring functionBody">
 
-    <div><p>Share recipient iteration, encoded frames, and counters across workers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">manager:</span><code><a href="orionis.realtime.contracts.IConnectionManager.html" class="internal-link" title="orionis.realtime.contracts.IConnectionManager">orionis.realtime.contracts.manager.IConnectionManager</a></code></td><td class="fieldArgDesc">Registry used to recheck recipient availability before each send.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">hub:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.realtime.Hub.html" class="internal-link">orionis.realtime.Hub</a>]</code></td><td class="fieldArgDesc">Hub namespace that every recipient must belong to.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">recipients:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <tt class="rst-docutils rst-literal">...</tt>]</code></td><td class="fieldArgDesc">Recipient identifier snapshot shared by all delivery workers.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">encoded:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, str | bytes]</code></td><td class="fieldArgDesc">Frame values shared across workers, encoded once per selected codec.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Retain delivery inputs and initialize shared sent/failed counters.</td></tr></table></div>
+    <div><p>Share recipient iteration, encoded frames, and counters across workers.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">hub:</span><code><a href="https://docs.python.org/3/builtins/functions.html#type" class="intersphinx-link">type</a>[<a href="orionis.realtime.Hub.html" class="internal-link">orionis.realtime.Hub</a>]</code></td><td class="fieldArgDesc">Hub namespace that every recipient must belong to.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">recipients:</span><code><a href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" class="intersphinx-link">Iterator</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, RealtimeConnectionLike | None]]</code></td><td class="fieldArgDesc">Resolve each original registration immediately before its write.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">encoded:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#dict" class="intersphinx-link">dict</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, str | bytes]</code></td><td class="fieldArgDesc">Frame values shared across workers, encoded once per selected codec.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Retain delivery inputs and initialize shared sent/failed counters.</td></tr></table></div>
   </div>
 </div><div class="basemethod">
 
@@ -594,7 +582,7 @@
 
 
     <span class="py-keyword">async&#160;def</span>&#160;<span class="py-defname">run</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L63">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L62">
 
       (source)
     </a>
@@ -621,7 +609,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L21">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L25">
 
       (source)
     </a>
@@ -648,7 +636,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">encoded</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L56">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L55">
 
       (source)
     </a>
@@ -675,7 +663,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">failed</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L60">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L59">
 
       (source)
     </a>
@@ -702,7 +690,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">hub</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L52">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L51">
 
       (source)
     </a>
@@ -720,33 +708,6 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
 </div><div class="baseinstancevariable">
 
 
-  <a name="orionis.realtime.manager._Broadcast.manager">
-
-  </a>
-  <a name="manager">
-
-  </a>
-  <div class="functionHeader">
-
-    <span class="py-defname">manager</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L50">
-
-      (source)
-    </a>
-    <a class="headerLink" href="#manager" title="orionis.realtime.manager._Broadcast.manager">
-
-
-      ¶
-    </a>
-  </div>
-  <div class="functionBody">
-
-    <div><p>Registry used to recheck availability immediately before sending.</p></div>
-
-  </div>
-</div><div class="baseinstancevariable">
-
-
   <a name="orionis.realtime.manager._Broadcast.recipients">
 
   </a>
@@ -756,7 +717,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">recipients</span> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L54">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L53">
 
       (source)
     </a>
@@ -768,7 +729,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   </div>
   <div class="functionBody">
 
-    <div><p>Snapshot of recipient identifiers; no connections are retained.</p></div>
+    <div><p>Shared iterator over the original recipients.</p></div>
 
   </div>
 </div><div class="baseinstancevariable">
@@ -783,7 +744,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="functionHeader">
 
     <span class="py-defname">sent</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/realtime/manager.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/realtime/manager.py#L57">
 
       (source)
     </a>
@@ -809,7 +770,7 @@ after ordinary delivery exceptions.</td></tr></table><table class="fieldTable"><
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

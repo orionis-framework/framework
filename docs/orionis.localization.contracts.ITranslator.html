@@ -174,6 +174,16 @@
 
 
 
+            <div class="itemName"><code><a href="#catalog" class="internal-link" title="orionis.localization.contracts.ITranslator.catalog">catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#choice" class="internal-link" title="orionis.localization.contracts.ITranslator.choice">choice</a></code>
             </div>
 
@@ -798,6 +808,16 @@
 
 
 
+            <div class="itemName"><code><a href="#catalog" class="internal-link" title="orionis.localization.contracts.ITranslator.catalog">catalog</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#choice" class="internal-link" title="orionis.localization.contracts.ITranslator.choice">choice</a></code>
             </div>
 
@@ -983,7 +1003,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITranslator</span>(ABC): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L10" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.localization.Translator.html" class="internal-link">orionis.localization.Translator</a></code></p><p><a href="classIndex.html#orionis.localization.contracts.ITranslator">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">ITranslator</span>(ABC): <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L10" class="sourceLink">(source)</a></code></p><p>Known subclasses: <code><a href="orionis.localization.Translator.html" class="internal-link">orionis.localization.Translator</a></code></p><p><a href="classIndex.html#orionis.localization.contracts.ITranslator">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -1003,6 +1023,11 @@ replacement, and selects pluralized segments.</p>
     <td>Method</td>
     <td><code><a href="#availableLocales" class="internal-link" title="orionis.localization.contracts.ITranslator.availableLocales">available<wbr></wbr>Locales</a></code></td>
     <td>Return every locale with at least one translation source.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#catalog" class="internal-link" title="orionis.localization.contracts.ITranslator.catalog">catalog</a></code></td>
+    <td>Project selected group files for a public client.</td>
   </tr><tr class="method">
 
     <td>Method</td>
@@ -1074,7 +1099,7 @@ replacement, and selects pluralized segments.</p>
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">availableLocales</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L163">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L197">
 
       (source)
     </a>
@@ -1091,6 +1116,33 @@ replacement, and selects pluralized segments.</p>
 </div><div class="basemethod">
 
 
+  <a name="orionis.localization.contracts.ITranslator.catalog">
+
+  </a>
+  <a name="catalog">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">catalog</span><span class="function-signature long-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">groups: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>]</code>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">refresh: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#False" class="intersphinx-link">False</a>, </span><span class="rst-sig-param">max_bytes: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>) -&gt; <code>TranslationCatalog</code>:</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L22">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#catalog" title="orionis.localization.contracts.ITranslator.catalog">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+    <div class="interfaceinfo">overridden in <code><a href="orionis.localization.Translator.html" class="internal-link">orionis.localization.Translator</a></code></div>
+    <div><p>Project selected group files for a public client.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Parameters</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">groups:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <tt class="rst-docutils rst-literal">...</tt>]</code></td><td class="fieldArgDesc">Public JSON group names.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">locale:</span><code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Preferred language, defaulting to the active locale.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">refresh:</span><code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a>, <em>optional</em></code></td><td class="fieldArgDesc">Recheck source versions for local development.</td></tr><tr><td class="fieldArgContainer"><span class="fieldArg">max<wbr></wbr>_bytes:</span><code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a> or <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, <em>optional</em></code></td><td class="fieldArgDesc">Bound the total bytes of public keys and lines per language.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="orionis.localization.types.TranslationCatalog.html" class="internal-link" title="orionis.localization.types.TranslationCatalog">TranslationCatalog</a></code></td><td class="fieldArgDesc">Language, available public languages and flat message lines.</td></tr></table><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Raises</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" class="intersphinx-link">NotImplementedError</a></code></td><td>If this translator cannot isolate public group sources.</td></tr></table></div>
+  </div>
+</div><div class="basemethod">
+
+
   <a name="orionis.localization.contracts.ITranslator.choice">
 
   </a>
@@ -1101,7 +1153,7 @@ replacement, and selects pluralized segments.</p>
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">choice</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">count: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">**replace: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L89">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L123">
 
       (source)
     </a>
@@ -1137,7 +1189,7 @@ their numeric bounds and the positional rule tests
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">flush</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L216">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L250">
 
       (source)
     </a>
@@ -1164,7 +1216,7 @@ their numeric bounds and the positional rule tests
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">forget</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L195">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L229">
 
       (source)
     </a>
@@ -1191,7 +1243,7 @@ their numeric bounds and the positional rule tests
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">get</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-param">**replace: <code><a href="https://docs.python.org/3/builtins/functions.html#object" class="intersphinx-link">object</a></code></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L22">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L56">
 
       (source)
     </a>
@@ -1224,7 +1276,7 @@ dot-notated grouped key such as <tt class="rst-docutils rst-literal">validation.
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">getLocale</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L152">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L186">
 
       (source)
     </a>
@@ -1251,7 +1303,7 @@ dot-notated grouped key such as <tt class="rst-docutils rst-literal">validation.
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">has</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">key: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a>, </span><span class="rst-sig-symbol">*, </span><span class="rst-sig-param">fallback: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#True" class="intersphinx-link">True</a></span>) -&gt; <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code>:</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L92">
 
       (source)
     </a>
@@ -1278,7 +1330,7 @@ dot-notated grouped key such as <tt class="rst-docutils rst-literal">validation.
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">missing</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">handler: <code>MissingKeyHandler | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L227">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L261">
 
       (source)
     </a>
@@ -1310,7 +1362,7 @@ current handler.</td></tr></table><table class="fieldTable"><tr class="fieldStar
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">reload</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> = <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L174">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L208">
 
       (source)
     </a>
@@ -1337,7 +1389,7 @@ current handler.</td></tr></table><table class="fieldTable"><tr class="fieldStar
 
     <div><span class="decorator">@abstractmethod<br /></span></div>
     <span class="py-keyword">def</span>&#160;<span class="py-defname">setLocale</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span>, </span><span class="rst-sig-param">locale: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L131">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L165">
 
       (source)
     </a>
@@ -1363,7 +1415,7 @@ current handler.</td></tr></table><table class="fieldTable"><tr class="fieldStar
   <div class="functionHeader">
 
     <span class="py-defname">__slots__</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/localization/contracts/translator.py#L19">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/localization/contracts/translator.py#L19">
 
       (source)
     </a>
@@ -1389,7 +1441,7 @@ current handler.</td></tr></table><table class="fieldTable"><tr class="fieldStar
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

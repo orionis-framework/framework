@@ -4525,10 +4525,16 @@
     <loc>https://api.orionis-framework.com/orionis.localization.provider.html</loc>
   </url>
   <url>
+    <loc>https://api.orionis-framework.com/orionis.localization.repository._GroupCache.html</loc>
+  </url>
+  <url>
     <loc>https://api.orionis-framework.com/orionis.localization.repository.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.localization.translator.module.html</loc>
+  </url>
+  <url>
+    <loc>https://api.orionis-framework.com/orionis.localization.types.TranslationCatalog.html</loc>
   </url>
   <url>
     <loc>https://api.orionis-framework.com/orionis.localization.types.html</loc>

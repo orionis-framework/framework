@@ -168,6 +168,16 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_validateTranslations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">_validate<wbr></wbr>Translations</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -407,6 +417,26 @@
 
 
             <div class="itemName"><code><a href="#transfer_ttl" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.transfer_ttl">transfer<wbr></wbr>_ttl</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#translation_groups" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translation_groups">translation<wbr></wbr>_groups</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#translations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translations">translations</a></code>
             </div>
 
 
@@ -567,6 +597,16 @@
             </div>
 
 
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#_validateTranslations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">_validate<wbr></wbr>Translations</a></code>
+            </div>
+
+
     </li>
 </ul>
 
@@ -815,6 +855,26 @@
 
 
 
+            <div class="itemName"><code><a href="#translation_groups" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translation_groups">translation<wbr></wbr>_groups</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
+            <div class="itemName"><code><a href="#translations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translations">translations</a></code>
+            </div>
+
+
+    </li><li class="">
+
+
+
+
+
             <div class="itemName"><code><a href="#version" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.version">version</a></code>
             </div>
 
@@ -937,7 +997,7 @@
         </div>
 
         <div class="extrasDocstring">
-          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">InertiaConfig</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">InertiaConfig(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.inertia.InertiaConfig">View In Hierarchy</a></p>
+          <p class="class-signature"><code><span class="py-keyword">class</span> <span class="py-defname">InertiaConfig</span>(<a href="orionis.support.entities.BaseEntity.html" class="internal-link" title="orionis.support.entities.BaseEntity">BaseEntity</a>): <a href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L18" class="sourceLink">(source)</a></code></p><p>Constructor: <code><a href="orionis.support.entities.BaseEntity.html#__init__" class="internal-link" title="orionis.support.entities.BaseEntity.__init__">InertiaConfig(**kwargs)</a></code></p><p><a href="classIndex.html#orionis.foundation.config.inertia.InertiaConfig">View In Hierarchy</a></p>
         </div>
 
         <div class="moduleDocstring">
@@ -953,6 +1013,11 @@
     <td>Method</td>
     <td><code><a href="#__post_init__" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.__post_init__">__post<wbr></wbr>_init__</a></code></td>
     <td>Validate page settings without resolving files or starting services.</td>
+  </tr><tr class="method">
+
+    <td>Method</td>
+    <td><code><a href="#_validateTranslations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">_validate<wbr></wbr>Translations</a></code></td>
+    <td>Require explicit public groups before sharing translations.</td>
   </tr><tr class="classvariable">
 
     <td>Class Variable</td>
@@ -1041,6 +1106,16 @@
   </tr><tr class="classvariable">
 
     <td>Class Variable</td>
+    <td><code><a href="#translation_groups" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translation_groups">translation<wbr></wbr>_groups</a></code></td>
+    <td>Select public JSON groups under the configured language directory.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
+    <td><code><a href="#translations" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.translations">translations</a></code></td>
+    <td>Include the public i18n property on page visits.</td>
+  </tr><tr class="classvariable">
+
+    <td>Class Variable</td>
     <td><code><a href="#version" class="internal-link" title="orionis.foundation.config.inertia.InertiaConfig.version">version</a></code></td>
     <td>Asset version sent with visits. Leave unset to derive it from the build.</td>
   </tr>
@@ -1113,7 +1188,7 @@
 
 
     <span class="py-keyword">def</span>&#160;<span class="py-defname">__post_init__</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L185">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L221">
 
       (source)
     </a>
@@ -1127,6 +1202,33 @@
     <div class="interfaceinfo">overrides <code><a href="orionis.support.entities.BaseEntity.html#__post_init__" class="internal-link">orionis.support.entities.BaseEntity.__post_init__</a></code></div>
     <div><p>Validate page settings without resolving files or starting services.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Normalize external origins and reject inconsistent settings.</td></tr></table></div>
   </div>
+</div><div class="basemethod">
+
+
+  <a name="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">
+
+  </a>
+  <a name="_validateTranslations">
+
+  </a>
+  <div class="functionHeader">
+
+
+    <span class="py-keyword">def</span>&#160;<span class="py-defname">_validateTranslations</span><span class="function-signature">(<span class="rst-sig-param"><span class="rst-undocumented">self</span></span>):</span>
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L203">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#_validateTranslations" title="orionis.foundation.config.inertia.InertiaConfig._validateTranslations">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="docstring functionBody">
+
+    <div><p>Require explicit public groups before sharing translations.</p><table class="fieldTable"><tr class="fieldStart"><td class="fieldName" colspan="2">Returns</td></tr><tr><td class="fieldArgContainer"><code><a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code></td><td class="fieldArgDesc">Store the normalized group names on this configuration.</td></tr></table></div>
+  </div>
 </div><div class="baseclassvariable">
 
 
@@ -1139,7 +1241,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">auto_build</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L176">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L194">
 
       (source)
     </a>
@@ -1166,7 +1268,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">client_path</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L167">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L185">
 
       (source)
     </a>
@@ -1193,7 +1295,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">dev_origin</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L40">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L40">
 
       (source)
     </a>
@@ -1220,7 +1322,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">devtools</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L140">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L158">
 
       (source)
     </a>
@@ -1247,7 +1349,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">encrypt_history</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L86">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L104">
 
       (source)
     </a>
@@ -1274,7 +1376,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">entry</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L22">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L22">
 
       (source)
     </a>
@@ -1301,7 +1403,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">external_origins</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L104">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L122">
 
       (source)
     </a>
@@ -1328,7 +1430,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">live</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L131">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L149">
 
       (source)
     </a>
@@ -1355,7 +1457,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">manifest</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L31">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L31">
 
       (source)
     </a>
@@ -1382,7 +1484,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">max_page_bytes</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L149">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L167">
 
       (source)
     </a>
@@ -1409,7 +1511,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">preserve_big_integers</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L95">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L113">
 
       (source)
     </a>
@@ -1436,7 +1538,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">root_id</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L49">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L49">
 
       (source)
     </a>
@@ -1463,7 +1565,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">root_view</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L58">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L58">
 
       (source)
     </a>
@@ -1490,7 +1592,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">shared</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L77">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L77">
 
       (source)
     </a>
@@ -1517,7 +1619,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">ssr_required</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L122">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L140">
 
       (source)
     </a>
@@ -1544,7 +1646,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">ssr_url</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L113">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L131">
 
       (source)
     </a>
@@ -1571,7 +1673,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">transfer_ttl</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#int" class="intersphinx-link">int</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L158">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L176">
 
       (source)
     </a>
@@ -1589,6 +1691,60 @@
 </div><div class="baseclassvariable">
 
 
+  <a name="orionis.foundation.config.inertia.InertiaConfig.translation_groups">
+
+  </a>
+  <a name="translation_groups">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">translation_groups</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#tuple" class="intersphinx-link">tuple</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>, <wbr></wbr><span class="rst-variable-ellipsis">...</span>] | <a href="https://docs.python.org/3/builtins/stdtypes.html#list" class="intersphinx-link">list</a>[<wbr></wbr><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a>]</code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L95">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#translation_groups" title="orionis.foundation.config.inertia.InertiaConfig.translation_groups">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Select public JSON groups under the configured language directory.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
+  <a name="orionis.foundation.config.inertia.InertiaConfig.translations">
+
+  </a>
+  <a name="translations">
+
+  </a>
+  <div class="functionHeader">
+
+    <span class="py-defname">translations</span>: <code><a href="https://docs.python.org/3/builtins/functions.html#bool" class="intersphinx-link">bool</a></code> =
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L86">
+
+      (source)
+    </a>
+    <a class="headerLink" href="#translations" title="orionis.foundation.config.inertia.InertiaConfig.translations">
+
+
+      ¶
+    </a>
+  </div>
+  <div class="functionBody">
+
+    <div><p>Include the public i18n property on page visits.</p></div>
+
+  </div>
+</div><div class="baseclassvariable">
+
+
   <a name="orionis.foundation.config.inertia.InertiaConfig.version">
 
   </a>
@@ -1598,7 +1754,7 @@
   <div class="functionHeader">
 
     <span class="py-defname">version</span>: <code><a href="https://docs.python.org/3/builtins/stdtypes.html#str" class="intersphinx-link">str</a> | <a href="https://docs.python.org/3/builtins/constants.html#None" class="intersphinx-link">None</a></code> =
-    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/1.x/orionis/foundation/config/inertia/entities/inertia.py#L68">
+    <a class="sourceLink" href="https://github.com/orionis-framework/framework/tree/20323dacc1a68f629558023bf31187b7064eea06/orionis/foundation/config/inertia/entities/inertia.py#L68">
 
       (source)
     </a>
@@ -1624,7 +1780,7 @@
   <div class="orionis-footer-inner">
     <div class="orionis-footer-copy">
       <p>API documentation for <a href="https://orionis-framework.com/" class="projecthome">Orionis</a>.</p>
-      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-23 16:12:30.</span></p>
+      <p class="orionis-footer-meta">Generated with <a href="https://github.com/twisted/pydoctor/">Pydoctor</a> 25.10.1.<span class="orionis-footer-build"> Built 2026-12-27 15:13:41.</span></p>
     </div>
     <nav class="orionis-footer-links" aria-label="Additional resources">
       <a href="https://docs.orionis-framework.com">Read the guide <span aria-hidden="true">↗</span></a>

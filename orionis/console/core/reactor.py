@@ -1,10 +1,15 @@
-# ruff: noqa: BLE001, C901, PLR0912, PLR0913, PLR0915, SLF001, TC001, TRY400
+# ruff: noqa: BLE001, PLR0913, SLF001, TC001
 # Keep runtime reflection annotations and intentionally deferred imports.
 # Keep established public and external protocol names and signatures.
 # Preserve error ownership, cleanup, and non-recursive failure reporting.
-"""Resolve and execute registered console commands."""
+"""
+Resolve and execute registered console commands.
+
+Share the command registry between CLI and application invocations.
+"""
 
 import argparse
+from contextlib import suppress
 import operator
 import sys
 from typing import Any
@@ -25,7 +30,8 @@ from orionis.support.types.sentinel import MISSING
 
 
 def _is_internal(signature: str) -> bool:
-    """Identify commands hidden from the public listing.
+    """
+    Identify commands hidden from the public listing.
 
     Parameters
     ----------
@@ -41,7 +47,8 @@ def _is_internal(signature: str) -> bool:
 
 
 async def _command_labels(reactor: IReactor) -> list[tuple[str, str]]:
-    """Read the built-in listing or honor a custom reactor's command information.
+    """
+    Read the built-in listing or honor a custom reactor's command information.
 
     Parameters
     ----------
@@ -61,7 +68,11 @@ async def _command_labels(reactor: IReactor) -> list[tuple[str, str]]:
 
 
 class Reactor(IReactor):
-    """Resolve and execute registered console commands."""
+    """
+    Resolve and execute registered console commands.
+
+    Dispatch commands through the application container.
+    """
 
     def __init__(
         self,
@@ -97,31 +108,45 @@ class Reactor(IReactor):
         """
         # Set the application instance for command processing
         self.__app = app
-        """Application instance for command processing."""
+        """
+        Resolve command dependencies through the application.
+        """
 
         # Initialize the list for fluent command definitions
         self.__loader = loader
-        """Loader instance for managing command loading."""
+        """
+        Load registered command definitions.
+        """
 
         # Initialize the executor for command output management
         self.__executer = executer
-        """Executor instance for managing command output."""
+        """
+        Run commands through the configured executor.
+        """
 
         # Initialize the logger service for logging command execution details
         self.__logger = logger
-        """Logger instance for logging command execution details."""
+        """
+        Log command execution details.
+        """
 
         # Initialize the performance counter for measuring command execution time
         self.__performance_counter = performance_counter
-        """PerformanceCounter instance for measuring command execution time."""
+        """
+        Measure command execution time.
+        """
 
         # Store the catch instance for exception handling
         self.__catch = catch
-        """Catch instance for handling exceptions."""
+        """
+        Handle command exceptions.
+        """
 
         # Initialize cache for command information
         self.__cache_info: list[CommandInfo] | None = None
-        """Initialize cache for command information."""
+        """
+        Initialize cache for command information.
+        """
 
     def __parseCommandArgs(
         self,
@@ -184,16 +209,16 @@ class Reactor(IReactor):
                 # Exit with success code if help was requested
                 sys.exit(0)
 
-        # Convert parsed_args to dict if necessary
+        # Keep the original tokens separate from the parsed namespace.
         if isinstance(parsed_args, argparse.Namespace):
-            args = vars(parsed_args)
+            values = vars(parsed_args)
         elif isinstance(parsed_args, dict):
-            args = parsed_args
+            values = parsed_args
         else:
-            args = {}
+            return {}
 
         # Filter out any arguments that were not provided (those with value MISSING)
-        return {k: v for k, v in args.items() if v is not MISSING}
+        return {k: v for k, v in values.items() if v is not MISSING}
 
     def command(
         self,
@@ -226,7 +251,7 @@ class Reactor(IReactor):
             If the handler method is missing or not callable.
         """
         # Normalize handler to list format and register with loader
-        normalized_handler = (
+        normalized_handler: list[type[Any] | str | None] = (
             handler if isinstance(handler, list) else [handler, "__call__"]
         )
         return self.__loader.addFluentCommand(signature, normalized_handler)
@@ -247,15 +272,29 @@ class Reactor(IReactor):
         """
         return await self.__loader.get(signature) is not None
 
+    def catalogLoader(self) -> Loader | None:
+        """
+        Select the built-in loader for deferred catalogue queries.
+
+        Returns
+        -------
+        Loader or None
+            Use public command information for alternative implementations.
+        """
+        if type(self) is Reactor and type(self.__loader) is Loader:
+            return self.__loader
+        return None
+
     async def _metadataLabels(self) -> list[tuple[str, str]] | None:
-        """List visible commands directly from the built-in loader's metadata.
+        """
+        List visible commands directly from the built-in loader's metadata.
 
         Returns
         -------
         list[tuple[str, str]] or None
             Sorted labels, or None to reuse cached info or a custom loader.
         """
-        if self.__cache_info is not None or type(self.__loader) is not Loader:
+        if self.__cache_info is not None or self.catalogLoader() is None:
             return None
         labels = await self.__loader._commandLabels()
         return sorted(pair for pair in labels if not _is_internal(pair[0]))
@@ -346,7 +385,7 @@ class Reactor(IReactor):
                 )
                 raise
 
-    async def __call(  # NOSONAR
+    async def __call(
         self,
         signature: str,
         args: list[str] | None = None,
@@ -377,184 +416,234 @@ class Reactor(IReactor):
         Exception
             If scope management, initial timing, or failure reporting fails.
         """
-        # Create a new scope for the command execution context
         async with self.__app.beginScope() as scope:
-            # Set the kernel type in the scope for contextual awareness
-            # during command execution
             scope.set("kernel", KernelContext.CONSOLE)
-
-            # Start execution timer for performance measurement
             await self.__performance_counter.astart()
-
-            # Initialize a variable to track whether timestamps should be logged
+            target = signature
             timestamps = False
-
-            # Initialize command to None so the except block can safely reference it
-            command = None
-
-            # Initialize a variable to hold the target class name for logging purposes
-            target_class: str | None = None
-            target_method: str | None = None
-
             try:
-                # Validate that the command signature is a string
-                if not isinstance(signature, str):
-                    error_msg: str = "Command signature must be a string."
-                    raise TypeError(error_msg)
-
-                # Validate that the command signature is not empty
-                if not signature:
-                    error_msg: str = "Command signature cannot be empty."
-                    raise ValueError(error_msg)
-
-                # Retrieve the command from the registry by its signature
-                command = await self.__loader.get(signature)
-                if command is None and signature == "tests":
-                    command = await self.__loader.get("test")
-                if command is None:
-                    error_msg: str = f"Command '{signature}' not found."
-                    raise ValueError(error_msg)
-
-                # Retire launcher feedback before command code can write through
-                # native file descriptors, child processes, or interactive tools.
-                # Only launchers load feedback; programmatic dispatch does not
-                # introduce its imports into HTTP or scheduler runtimes.
+                command = await self.__resolveCommand(signature)
+                # Allow native prompts and output to take over the terminal.
                 feedback = sys.modules.get("orionis.console.startup")
                 if feedback is not None:
                     feedback.stop_startup_feedback()
-
-                # Determine if timestamps should be logged based
-                # on command settings and help flags
-                # Use an empty argument sequence when none was provided.
-                _safe_args = args or []
-                timestamps = (
-                    command.timestamps
-                    and "-h" not in _safe_args
-                    and "--help" not in _safe_args
-                )
-
-                # Log the command execution start if timestamps are enabled
+                tokens = args or []
+                timestamps = command.timestamps and {"-h", "--help"}.isdisjoint(tokens)
                 if timestamps:
                     self.__executer.running(program=signature)
 
-                # Parse and deep copy the arguments to avoid side effects
-                dict_args = self.__parseCommandArgs(command, args)
-
-                # Initialize the instance using the application container
+                arguments = self.__parseCommandArgs(command, args)
                 instance = await self.__app.build(command.obj)
-                target_class = instance.__class__.__name__
-                target_method = command.method
-
-                # If the command object is not an instance of IBaseCommand,
-                if not isinstance(instance, IBaseCommand):
-                    # Call the specified method on the instance with parsed arguments
+                target = f"{type(instance).__name__}.{command.method}"
+                if isinstance(instance, IBaseCommand):
+                    instance.setArguments(arguments)
+                    result = await self.__app.call(instance, command.method)
+                else:
                     result = await self.__app.call(
                         instance,
                         command.method,
-                        **dict_args,
+                        **arguments,
                     )
+            except BaseException as error:
+                # Always finish timing on parser exits, cancellation and Ctrl+C.
+                # A secondary timer error must preserve the original failure.
+                with suppress(Exception):
+                    await self.__performance_counter.astop()
+                if not isinstance(error, Exception):
+                    raise
+                await self.__reportFailure(
+                    signature,
+                    target,
+                    error,
+                    timestamps=timestamps,
+                )
+                return 1
 
-                # If the instance implements the IBaseCommand interface,
-                else:
-                    # Inject the parsed arguments into the instance for use
-                    # in command execution
-                    instance.setArguments(dict_args)
-
-                    # Execute the command's handle method and capture its output
-                    result = await self.__app.call(instance, command.method)
-
-                # Stop the timer and log completion if timestamps are enabled
+            try:
                 await self.__performance_counter.astop()
-                elapsed_time = round(await self.__performance_counter.agetSeconds(), 2)
-                exit_code = result if isinstance(result, int) else 0
-                if exit_code != 0:
-                    if timestamps:
-                        self.__executer.fail(program=signature, time=f"{elapsed_time}s")
-                    receipt = await capture_result(
-                        exit_code,
-                        app=self.__app,
-                        flow="console",
-                        phase="result",
-                        operation=signature,
-                    )
-                    if receipt is None:
-                        error_message = (
-                            f"Command '{signature}' failed with exit code {exit_code} "
-                            f"in ({elapsed_time}) seconds."
-                        )
-                        self.__logger.error(error_message)
-                    return exit_code
-                if timestamps:
-                    self.__executer.done(program=signature, time=f"{elapsed_time}s")
+                return await self.__reportResult(
+                    signature,
+                    result if isinstance(result, int) else 0,
+                    timestamps=timestamps,
+                )
+            except Exception as error:
+                await self.__reportFailure(
+                    signature,
+                    target,
+                    error,
+                    timestamps=timestamps,
+                )
+                return 1
 
-                # Record completed commands without recreating cleared log files.
-                if signature != "clear:logs":
-                    info_msg = (
-                        f"Command '{signature}' executed successfully in "
-                        f"({elapsed_time}) seconds."
-                    )
-                    self.__logger.info(info_msg)
+    async def __resolveCommand(self, signature: str) -> Command:
+        """
+        Resolve a command and honor an explicit registration of the tests alias.
 
-                return exit_code
+        Parameters
+        ----------
+        signature : str
+            Requested command name.
 
-            except Exception as e:
-                target = signature
-                if target_class and target_method:
-                    target = f"{target_class}.{target_method}"
-                receipt = await capture(
-                    e,
+        Returns
+        -------
+        orionis.console.entities.command.Command
+            Effective registration for the requested signature.
+
+        Raises
+        ------
+        TypeError
+            If the signature is not a string.
+        ValueError
+            If the signature is empty or unknown.
+        """
+        if not isinstance(signature, str):
+            message = "Command signature must be a string."
+            raise TypeError(message)
+        if not signature:
+            message = "Command signature cannot be empty."
+            raise ValueError(message)
+        command = await self.__loader.get(signature)
+        if command is None and signature == "tests":
+            command = await self.__loader.get("test")
+        if command is None:
+            message = f"Command '{signature}' not found."
+            raise ValueError(message)
+        return command
+
+    async def __reportResult(
+        self,
+        signature: str,
+        exit_code: int,
+        *,
+        timestamps: bool,
+    ) -> int:
+        """
+        Report the completed invocation and preserve its exit code.
+
+        Parameters
+        ----------
+        signature : str
+            Command requested by the caller.
+        exit_code : int
+            Status returned by the handler.
+        timestamps : bool
+            Whether to display elapsed time in the terminal.
+
+        Returns
+        -------
+        int
+            Original status after reporting the result.
+        """
+        elapsed_time = round(await self.__performance_counter.agetSeconds(), 2)
+        if exit_code != 0:
+            if timestamps:
+                self.__executer.fail(program=signature, time=f"{elapsed_time}s")
+            receipt = await capture_result(
+                exit_code,
+                app=self.__app,
+                flow="console",
+                phase="result",
+                operation=signature,
+            )
+            if receipt is None:
+                error_message = (
+                    f"Command '{signature}' failed with exit code {exit_code} "
+                    f"in ({elapsed_time}) seconds."
+                )
+                self.__logger.error(error_message)
+            return exit_code
+        if timestamps:
+            self.__executer.done(program=signature, time=f"{elapsed_time}s")
+
+        # Record completed commands without recreating cleared log files.
+        if signature != "clear:logs":
+            info_msg = (
+                f"Command '{signature}' executed successfully in "
+                f"({elapsed_time}) seconds."
+            )
+            self.__logger.info(info_msg)
+
+        return exit_code
+
+    async def __reportFailure(
+        self,
+        signature: str,
+        target: str,
+        error: Exception,
+        *,
+        timestamps: bool,
+    ) -> None:
+        """
+        Report the original dispatch failure and isolate presentation errors.
+
+        Parameters
+        ----------
+        signature : str
+            Command requested by the caller.
+        target : str
+            Resolved handler or the original signature if lookup failed.
+        error : Exception
+            Exception raised during dispatch or result reporting.
+        timestamps : bool
+            Whether to display failure timing in the terminal.
+
+        Returns
+        -------
+        None
+            Delegate the original exception to the application error handler.
+        """
+        receipt = await capture(
+            error,
+            app=self.__app,
+            flow="console",
+            operation=target,
+        )
+        try:
+            feedback = sys.modules.get("orionis.console.startup")
+            if feedback is not None:
+                feedback.stop_startup_feedback()
+        except Exception as feedback_error:
+            await capture(
+                feedback_error,
+                app=self.__app,
+                flow="console",
+                phase="feedback",
+                operation=target,
+            )
+        if receipt is None:
+            try:
+                error_message = f"Command '{signature}' execution failed: {error}"
+                self.__logger.error(error_message)
+            except Exception as log_error:
+                await capture(
+                    log_error,
                     app=self.__app,
                     flow="console",
+                    phase="report",
                     operation=target,
                 )
-                try:
-                    feedback = sys.modules.get("orionis.console.startup")
-                    if feedback is not None:
-                        feedback.stop_startup_feedback()
-                except Exception as feedback_error:
-                    await capture(
-                        feedback_error,
-                        app=self.__app,
-                        flow="console",
-                        phase="feedback",
-                        operation=target,
-                    )
-                if receipt is None:
-                    try:
-                        error_message = f"Command '{signature}' execution failed: {e}"
-                        self.__logger.error(error_message)
-                    except Exception as log_error:
-                        await capture(
-                            log_error,
-                            app=self.__app,
-                            flow="console",
-                            phase="report",
-                            operation=target,
-                        )
-                try:
-                    await self.__performance_counter.astop()
-                    elapsed_time = round(
-                        await self.__performance_counter.agetSeconds(),
-                        2,
-                    )
-                    if command and command.timestamps:
-                        self.__executer.fail(program=signature, time=f"{elapsed_time}s")
-                except Exception as feedback_error:
-                    await capture(
-                        feedback_error,
-                        app=self.__app,
-                        flow="console",
-                        phase="feedback",
-                        operation=target,
-                    )
-                try:
-                    await self.__catch.exception(e)
-                except Exception as handler_error:
-                    await capture(
-                        handler_error,
-                        app=self.__app,
-                        flow="console",
-                        phase="presentation",
-                        operation=target,
-                    )
-                return 1
+        try:
+            elapsed_time = round(
+                await self.__performance_counter.agetSeconds(),
+                2,
+            )
+            if timestamps:
+                self.__executer.fail(program=signature, time=f"{elapsed_time}s")
+        except Exception as feedback_error:
+            await capture(
+                feedback_error,
+                app=self.__app,
+                flow="console",
+                phase="feedback",
+                operation=target,
+            )
+        try:
+            await self.__catch.exception(error)
+        except Exception as handler_error:
+            await capture(
+                handler_error,
+                app=self.__app,
+                flow="console",
+                phase="presentation",
+                operation=target,
+            )

@@ -1,13 +1,17 @@
 # ruff: noqa: PLC0415, TC001
 # Keep runtime reflection annotations and intentionally deferred imports.
-"""Discover command classes and prepare their runtime registrations."""
+"""
+Discover command classes and prepare their runtime registrations.
+
+Track the effective origin as project registrations override built-ins.
+"""
 
 import argparse
 import importlib
+import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
-from orionis.cache.contracts.file_based_cache import IFileBasedCache
 from orionis.cache.file_based_cache import FileBasedCache
 from orionis.console._signature import COMMAND_SIGNATURE
 from orionis.console.args.argument import Argument
@@ -24,15 +28,26 @@ from orionis.introspection.modules.inspector import ModuleInspector
 from orionis.support.types.sentinel import MISSING as _MISSING
 
 _MISSING_TYPE = type(_MISSING)
-"""Type of the sentinel used for unset command attributes."""
-_CORE_COMMANDS_PATH = Path(__file__).with_name("commands.py").resolve()
-"""Core commands path used by ``loader``."""
-_FRAMEWORK_METADATA_PATH = Path(__file__).resolve().parents[2] / "metadata/framework.py"
-"""Track framework releases that change built-in command arguments."""
+"""
+Identify command attributes that have not been set.
+"""
+_LOADER_PATH = Path(__file__).resolve()
+"""
+Invalidate compiled metadata when its discovery format changes.
+"""
+_CORE_COMMANDS_PATH = _LOADER_PATH.with_name("commands.py")
+"""
+Locate the built-in command registry.
+"""
+_FRAMEWORK_METADATA_PATH = _LOADER_PATH.parents[2] / "metadata/framework.py"
+"""
+Track framework releases that change built-in command arguments.
+"""
 
 
 def _restore_argument_type(type_name: str) -> Callable[..., object]:
-    """Resolve a cached parser callable without hiding its import failures.
+    """
+    Resolve a cached parser callable without hiding its import failures.
 
     Parameters
     ----------
@@ -77,7 +92,11 @@ def _restore_argument_type(type_name: str) -> Callable[..., object]:
 
 
 class Loader(ILoader):
-    """Discover command classes and prepare their runtime registrations."""
+    """
+    Discover command classes and prepare their runtime registrations.
+
+    Load argument metadata separately from executable handlers.
+    """
 
     def __init__(self, app: IApplication) -> None:
         """
@@ -95,27 +114,45 @@ class Loader(ILoader):
         """
         # Initialize internal lists and dictionaries for commands and metadata.
         self.__fluent_commands: list[ICommand] = []
-        """Initialize internal lists and dictionaries for commands and metadata."""
+        """
+        Initialize internal lists and dictionaries for commands and metadata.
+        """
         self.__commands: dict[str, Command] = {}
-        """Discovered console commands indexed by their command signature."""
+        """
+        Index discovered commands by signature.
+        """
         self.__metadata: dict[str, Any] = {}
-        """Compiled metadata used to describe and invoke the registered operation."""
+        """
+        Store compiled registration metadata.
+        """
         self.__imported_modules: dict[str, Any] = {}
-        """Modules already imported during command discovery."""
+        """
+        Track modules already imported during discovery.
+        """
         self.__app: IApplication = app
-        """The application instance providing configuration and paths."""
+        """
+        Read configuration and paths from the current application.
+        """
         self.__all_loaded: bool = False
-        """All loaded flag used by ``Loader``."""
+        """
+        Track whether all command handlers have been loaded.
+        """
         self.__metadata_loaded: bool = False
-        """Metadata loaded flag used by ``Loader``."""
+        """
+        Track whether command metadata has been loaded.
+        """
 
         # Set up persistence for command caching.
         self.__use_cache: bool = False
-        """Set up persistence for command caching."""
-        self.__persistence: IFileBasedCache | None = self.__getCachePersistence()
-        """Persistence produced by ``self.__getCachePersistence``."""
+        """
+        Set up persistence for command caching.
+        """
+        self.__persistence: FileBasedCache | None = self.__getCachePersistence()
+        """
+        Keep the configured metadata cache.
+        """
 
-    def __getCachePersistence(self) -> IFileBasedCache | None:
+    def __getCachePersistence(self) -> FileBasedCache | None:
         """
         Get the persistence mechanism for command caching.
 
@@ -129,11 +166,10 @@ class Loader(ILoader):
         if bootstrap_recovery_active():
             return None
 
-        # Extract cache configuration from application
-        compiled = self.__app.compiled
-
-        # Return None if no cache configuration is available
-        if not compiled:
+        if not self.__app.compiled:
+            return None
+        path = self.__app.compiledPath
+        if path is None:
             return None
 
         # Enable caching
@@ -141,13 +177,14 @@ class Loader(ILoader):
 
         # Create and return FileBasedCache instance
         return FileBasedCache(
-            path=self.__app.compiledPath,
+            path=path,
             filename="commands",
             monitored_dirs=self.__app.compiledInvalidationPathsDirs,
             monitored_files=[
                 *self.__app.compiledInvalidationPathsFiles,
                 _CORE_COMMANDS_PATH,
                 _FRAMEWORK_METADATA_PATH,
+                _LOADER_PATH,
             ],
         )
 
@@ -170,7 +207,8 @@ class Loader(ILoader):
         return self.__commands.get(signature)
 
     async def _commandLabels(self) -> Iterable[tuple[str, str]]:
-        """Read command labels without resolving handlers or argument types.
+        """
+        Read command labels without resolving handlers or argument types.
 
         Returns
         -------
@@ -182,6 +220,24 @@ class Loader(ILoader):
             (entry["signature"], entry["description"])
             for entry in self.__metadata.values()
         )
+
+    def commandOrigin(self, signature: str) -> tuple[str, str]:
+        """
+        Read the effective registration behind an already loaded label.
+
+        Parameters
+        ----------
+        signature : str
+            Exact signature in the command catalogue.
+
+        Returns
+        -------
+        tuple[str, str]
+            Registration kind and relative source path. Older metadata may
+            supply neither value.
+        """
+        entry = self.__metadata.get(signature, {})
+        return entry.get("origin", "unknown"), entry.get("source", "")
 
     async def all(self) -> dict[str, Command]:
         """
@@ -258,11 +314,14 @@ class Loader(ILoader):
             error_msg = "The first element of handler must be a class."
             raise TypeError(error_msg)
 
-        # Create a new FluentCommand instance
+        method = handler[1] if len(handler) > 1 else "__call__"
+        if not isinstance(method, str):
+            error_msg = "The method name must be a string."
+            raise TypeError(error_msg)
         f_command = FluentCommand(
             signature=signature,
             concrete=handler[0],
-            method=handler[1] if len(handler) > 1 else "__call__",
+            method=method,
         )
 
         # Add the new command to the internal list
@@ -270,6 +329,76 @@ class Loader(ILoader):
 
         # Return the newly created command for further configuration
         return f_command
+
+    def __register(self, metadata: dict, origin: str, source: str) -> None:
+        """
+        Record the winning command and any registration it replaced.
+
+        Parameters
+        ----------
+        metadata : dict
+            Serializable handler and argument information.
+        origin : str
+            Discovery stage that provided the command.
+        source : str
+            Relative path of the registration when known.
+
+        Returns
+        -------
+        None
+            Retain only provenance for earlier definitions.
+        """
+        signature = metadata["signature"]
+        previous = self.__metadata.get(signature)
+        if previous:
+            metadata["overrides"] = [
+                *previous.get("overrides", ()),
+                {
+                    "origin": previous.get("origin", "unknown"),
+                    "source": previous.get("source", ""),
+                },
+            ]
+        metadata["origin"] = origin
+        metadata["source"] = source
+        self.__metadata[signature] = metadata
+
+    def __registerClass(self, obj: type[BaseCommand], origin: str, root: Path) -> None:
+        """
+        Register a discovered class with a path relative to its own package.
+
+        Parameters
+        ----------
+        obj : type[BaseCommand]
+            Command class defined by the discovered module.
+        origin : str
+            Framework or application class registration.
+        root : pathlib.Path
+            Directory containing the framework or application package.
+
+        Returns
+        -------
+        None
+            Keep the source empty for modules outside the expected root.
+        """
+        filename = getattr(sys.modules.get(obj.__module__), "__file__", None)
+        source = ""
+        if filename:
+            path = Path(filename)
+            if path.is_relative_to(root) and ".." not in path.parts:
+                source = path.relative_to(root).as_posix()
+        self.__register(
+            {
+                "module_path": obj.__module__,
+                "class": obj.__name__,
+                "method": "handle",
+                "signature": self.__getSignature(obj),
+                "description": self.__getDescription(obj),
+                "timestamps": self.__getTimestamps(obj),
+                "arguments": self.__getArguments(obj),
+            },
+            origin,
+            source,
+        )
 
     async def __loadCoreCommands(self) -> None:
         """
@@ -289,16 +418,7 @@ class Loader(ILoader):
 
         # Iterate and register each core command
         for obj in CORE_COMMANDS:
-            sign = self.__getSignature(obj)
-            self.__metadata[sign] = {
-                "module_path": obj.__module__,
-                "class": obj.__name__,
-                "method": "handle",
-                "signature": sign,
-                "description": self.__getDescription(obj),
-                "timestamps": self.__getTimestamps(obj),
-                "arguments": self.__getArguments(obj),
-            }
+            self.__registerClass(obj, "core", _LOADER_PATH.parents[3])
 
     async def __loadCustomCommands(self) -> None:
         """
@@ -332,18 +452,9 @@ class Loader(ILoader):
                     and obj is not BaseCommand
                     and obj is not IBaseCommand
                 ):
-                    sign = self.__getSignature(obj)
-                    self.__metadata[sign] = {
-                        "module_path": obj.__module__,
-                        "class": obj.__name__,
-                        "method": "handle",
-                        "signature": sign,
-                        "description": self.__getDescription(obj),
-                        "timestamps": self.__getTimestamps(obj),
-                        "arguments": self.__getArguments(obj),
-                    }
+                    self.__registerClass(obj, "application_class", self.__app.basePath)
 
-    def __importFluentCommandRoutes(self) -> None:
+    def __importFluentCommandRoutes(self) -> dict[ICommand, str]:
         """
         Import fluent command route modules from application routing paths.
 
@@ -353,17 +464,18 @@ class Loader(ILoader):
 
         Returns
         -------
-        None
-            Imports route modules without returning a value.
+        dict[ICommand, str]
+            Commands registered during each import and their route paths.
         """
         # Retrieve the routes file paths from application configuration
         routes_path: list[Path] | Path | None = self.__app.routingPaths("console")
         if not routes_path:
-            return
+            return {}
         routes_path = routes_path if isinstance(routes_path, list) else [routes_path]
 
         # Get the application root directory
         app_root: Path = self.__app.basePath
+        sources = {}
 
         # Iterate through each route file path
         for route_file in routes_path:
@@ -377,7 +489,11 @@ class Loader(ILoader):
             full_module_name = ".".join(relative_path.with_suffix("").parts)
 
             # Import the module to register fluent commands
+            start = len(self.__fluent_commands)
             importlib.import_module(full_module_name)
+            for command in self.__fluent_commands[start:]:
+                sources[command] = relative_path.as_posix()
+        return sources
 
     def __loadFluentCommands(self) -> None:
         """
@@ -392,7 +508,7 @@ class Loader(ILoader):
             Registers fluent commands internally for later lookup and execution.
         """
         # Discover fluent commands defined in the routes directory
-        self.__importFluentCommandRoutes()
+        sources = self.__importFluentCommandRoutes()
 
         # Iterate through all fluent command definitions
         for f_command in self.__fluent_commands:
@@ -400,29 +516,34 @@ class Loader(ILoader):
             signature, command = f_command.get()
 
             # Convert Argument instances to dictionaries for metadata storage
-            arguments = (
-                [self.__argToDict(arg) for arg in command.args] if command.args else []
-            )
+            if isinstance(command.args, argparse.ArgumentParser):
+                message = "Fluent commands must declare arguments before compilation."
+                raise TypeError(message)
+            arguments = [self.__argToDict(arg) for arg in command.args or ()]
 
             # Register command metadata
-            self.__metadata[signature] = {
-                "module_path": command.obj.__module__,
-                "class": command.obj.__name__,
-                "method": command.method,
-                "signature": signature,
-                "description": command.description,
-                "timestamps": command.timestamps,
-                "arguments": arguments,
-            }
+            self.__register(
+                {
+                    "module_path": command.obj.__module__,
+                    "class": command.obj.__name__,
+                    "method": command.method,
+                    "signature": signature,
+                    "description": command.description,
+                    "timestamps": command.timestamps,
+                    "arguments": arguments,
+                },
+                "application_route",
+                sources.get(f_command, ""),
+            )
 
-    def __getSignature(self, obj: IBaseCommand) -> str:
+    def __getSignature(self, obj: type[IBaseCommand]) -> str:
         """
         Validate and return the 'signature' attribute of a command class.
 
         Parameters
         ----------
-        obj : orionis.console.base.contracts.command.IBaseCommand
-            Command class instance to validate.
+        obj : type[orionis.console.base.contracts.command.IBaseCommand]
+            Command class to validate.
 
         Returns
         -------
@@ -474,15 +595,15 @@ class Loader(ILoader):
 
     def __getTimestamps(
         self,
-        obj: IBaseCommand,
+        obj: type[IBaseCommand],
     ) -> bool:
         """
         Retrieve the 'timestamps' attribute from a command class.
 
         Parameters
         ----------
-        obj : orionis.console.base.contracts.command.IBaseCommand
-            Command class instance to inspect.
+        obj : type[orionis.console.base.contracts.command.IBaseCommand]
+            Command class to inspect.
 
         Returns
         -------
@@ -510,7 +631,7 @@ class Loader(ILoader):
 
     def __getDescription(
         self,
-        obj: IBaseCommand,
+        obj: type[IBaseCommand],
     ) -> str:
         """
         Retrieve and validate the 'description' attribute of a command class.
@@ -521,8 +642,8 @@ class Loader(ILoader):
 
         Parameters
         ----------
-        obj : orionis.console.base.contracts.command.IBaseCommand
-            Command class instance to validate.
+        obj : type[orionis.console.base.contracts.command.IBaseCommand]
+            Command class to validate.
 
         Returns
         -------
@@ -559,15 +680,15 @@ class Loader(ILoader):
 
     def __getArguments(
         self,
-        obj: IBaseCommand,
+        obj: type[IBaseCommand],
     ) -> list[dict]:
         """
         Retrieve and validate Argument inputs for a command class.
 
         Parameters
         ----------
-        obj : orionis.console.base.contracts.command.IBaseCommand
-            Command class instance to validate.
+        obj : type[orionis.console.base.contracts.command.IBaseCommand]
+            Command class to validate.
 
         Returns
         -------
@@ -582,7 +703,7 @@ class Loader(ILoader):
             Argument instances.
         """
         # Read the declared arguments.
-        inputs: list[Argument] = getattr(obj, "arguments", _MISSING)
+        inputs = getattr(obj, "arguments", _MISSING)
         if inputs is _MISSING:
             return []
 

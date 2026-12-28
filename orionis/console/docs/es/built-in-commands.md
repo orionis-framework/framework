@@ -22,6 +22,56 @@ orionis make:console-command --help
 orionis serve --help
 ```
 
+## Reactor
+
+Ejecuta `uv run orionis reactor` desde la raíz de la aplicación para buscar
+y ejecutar comandos en una misma sesión de terminal. El Explorador muestra
+la definición activa de cada firma, incluidas las clases y rutas de consola
+del proyecto.
+
+```shell
+uv run orionis reactor --help
+uv run orionis reactor --compact --lang es
+uv run orionis reactor --plain
+```
+
+`--help` imprime las opciones de la sesión y termina. Reactor usa inglés por
+defecto, independientemente de `app.locale`. Usa `--lang es` para elegir español
+o `--lang en` para inglés. Las descripciones de los comandos siempre conservan
+el idioma en que se escribieron.
+
+El Explorador muestra dos paneles cuando la terminal tiene al menos 120
+columnas y 30 filas.
+Usa `--compact` para ver un solo panel. En una terminal, `--plain` ofrece
+una lista y una línea de entrada de texto. Si rediriges la entrada o la
+salida, Reactor imprime la lista una vez y termina.
+
+Escribe `make:http`, selecciona `make:http-controller` con las flechas y
+pulsa **Enter** para revisar los argumentos. Escribe `Order` en `name`,
+avanza hasta `--api` con **Tab** y actívalo con **Espacio**. Revisa la vista
+previa. Pulsa **Enter** de nuevo para crear el controlador o **Esc** para
+volver. También puedes escribir `make:http-controller Order --api` directamente
+en el Explorador.
+
+| Tecla o acción | Efecto |
+| --- | --- |
+| **Tab** / **Mayús+Tab** | Cambia de filtro o recorre los campos. |
+| **F1** / `:help` | Muestra las opciones del comando y los atajos de teclado. |
+| **F2** / `:view` | Alterna la vista compacta. |
+| **F4** / `:favorites` | Con **F4** añades o quitas un favorito. Escribe `:favorites` para ver los favoritos. |
+| **F5** / `:reload` | Reinicia la aplicación para detectar cambios en los comandos. |
+| **F6** / `:history` | Permite seleccionar una firma reciente para prepararla de nuevo. |
+| **F7** al editar / `:isolated <firma>` | Solicita un proceso independiente para esta ejecución. |
+| `:run <firma>` | Prepara una firma exacta. Usa `:run reactor` si tu proyecto define ese comando. |
+| **Ctrl+D** / `:exit` | Cierra la sesión. |
+
+Reactor solicita confirmación la primera vez que ejecutas un comando del
+proyecto y en operaciones de alto impacto como `db:wipe`. **Enter** cancela
+por defecto. Para continuar, pulsa **Tab** y luego **Enter**, o pulsa **F8**.
+El comando conserva sus propias comprobaciones. El historial de la sesión
+guarda hasta 100 firmas con su código de salida y duración. Omite los valores
+de los argumentos y la salida de los comandos.
+
 ## Generar componentes de aplicación
 
 Todos los generadores de la tabla reciben un nombre. Los destinos siguen las

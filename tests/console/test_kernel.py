@@ -1,6 +1,10 @@
 # ruff: noqa: PT009, PT027, SLF001
 # Preserve native TestCase assertions, boundary probes, and fixture signatures.
-"""Exercise ``orionis.console.kernel``."""
+"""
+Exercise ``orionis.console.kernel``.
+
+Cover argument handling and dispatch using an in-memory reactor.
+"""
 
 import inspect
 from orionis.console.contracts.kernel import IKernelCLI
@@ -19,7 +23,11 @@ _TYPE_ERROR_MESSAGE = "Arguments must be provided as a list."
 
 
 class _RecordingReactor:
-    """Provide a Reactor double recording every dispatched signature."""
+    """
+    Provide a Reactor double recording every dispatched signature.
+
+    Keep the original argument list available for assertions.
+    """
 
     __slots__ = ("calls", "exit_code")
 
@@ -65,7 +73,11 @@ class _RecordingReactor:
 
 
 class _StubApp:
-    """Provide an application double resolving the reactor contract."""
+    """
+    Provide an application double resolving the reactor contract.
+
+    Record the contracts requested during kernel boot.
+    """
 
     __slots__ = ("reactor", "requested")
 
@@ -125,10 +137,15 @@ async def boot_kernel(exit_code: int = 0) -> tuple[KernelCLI, _RecordingReactor]
 
 
 class TestKernelCliDefinition(TestCase):
-    """Test kernel CLI definition."""
+    """
+    Test kernel CLI definition.
+
+    Verify entry points, slots and reserved tokens.
+    """
 
     def testImplementsTheKernelContract(self) -> None:
-        """Implement the console kernel contract.
+        """
+        Implement the console kernel contract.
 
         Validates the class hierarchy the application relies on to resolve
         the CLI entry point.
@@ -142,7 +159,8 @@ class TestKernelCliDefinition(TestCase):
         self.assertIsInstance(KernelCLI(), IKernelCLI)
 
     def testDeclaresBothEntryPointsAsCoroutines(self) -> None:
-        """Declare boot and handle as asynchronous methods.
+        """
+        Declare boot and handle as asynchronous methods.
 
         Validates that both entry points can await the reactor resolution
         and the command dispatch.
@@ -156,7 +174,8 @@ class TestKernelCliDefinition(TestCase):
         self.assertTrue(inspect.iscoroutinefunction(KernelCLI.handle))
 
     def testIgnoreFlagsHoldsTheInterpreterTokens(self) -> None:
-        """Expose the ignored tokens as a frozen set.
+        """
+        Expose the ignored tokens as a frozen set.
 
         Validates the constant time membership check performed for every
         leading token of the argument list.
@@ -172,7 +191,8 @@ class TestKernelCliDefinition(TestCase):
             self.assertIn(flag, KernelCLI.IGNORE_FLAGS)
 
     def testHelpFlagsHoldsTheThreeDocumentedTokens(self) -> None:
-        """Expose the help tokens as a frozen set.
+        """
+        Expose the help tokens as a frozen set.
 
         Validates the exact set of tokens routed to the general listing.
 
@@ -185,7 +205,8 @@ class TestKernelCliDefinition(TestCase):
         self.assertEqual(KernelCLI._HELP_FLAGS, frozenset(_HELP_TOKENS))
 
     def testContractDeclaresEmptySlots(self) -> None:
-        """Keep the contract free of instance storage.
+        """
+        Keep the contract free of instance storage.
 
         Validates the declaration that lets the implementation drop its
         instance dictionary.
@@ -198,7 +219,8 @@ class TestKernelCliDefinition(TestCase):
         self.assertEqual(IKernelCLI.__slots__, ())
 
     def testStoresTheReactorInASlot(self) -> None:
-        """Store the reactor in a slot instead of an instance dictionary.
+        """
+        Store the reactor in a slot instead of an instance dictionary.
 
         Validates the memory layout required by the framework convention
         for stateful classes.
@@ -208,15 +230,20 @@ class TestKernelCliDefinition(TestCase):
         None
             Assertions verify the behavior described above.
         """
-        self.assertEqual(KernelCLI.__slots__, ("__reactor",))
+        self.assertEqual(KernelCLI.__slots__, ("__application", "__reactor"))
         self.assertFalse(hasattr(KernelCLI(), "__dict__"))
 
 
 class TestKernelCliBoot(TestCase):
-    """Test kernel CLI boot."""
+    """
+    Test kernel CLI boot.
+
+    Track the dispatcher resolved from the application.
+    """
 
     async def testResolvesTheReactorFromTheApplication(self) -> None:
-        """Resolve the reactor contract through the application container.
+        """
+        Resolve the reactor contract through the application container.
 
         Validates that the kernel never builds a reactor by itself.
 
@@ -231,11 +258,13 @@ class TestKernelCliBoot(TestCase):
 
         await kernel.boot(app)  # type: ignore[arg-type]
 
+        await kernel.handle(["env"])
         self.assertEqual(app.requested, [IReactor])
-        self.assertIs(kernel._KernelCLI__reactor, reactor)
+        self.assertEqual(reactor.calls, [("env", [])])
 
     async def testDispatchesThroughTheReactorStoredAtBoot(self) -> None:
-        """Dispatch commands through the reactor captured during boot.
+        """
+        Dispatch commands through the reactor captured during boot.
 
         Validates that the instance stored by boot is the one receiving
         every later command.
@@ -253,10 +282,15 @@ class TestKernelCliBoot(TestCase):
 
 
 class TestKernelCliArgumentValidation(TestCase):
-    """Test kernel CLI argument validation."""
+    """
+    Test kernel CLI argument validation.
+
+    Reject malformed input before command dispatch.
+    """
 
     async def testRejectsArgumentsThatAreNotAList(self) -> None:
-        """Reject any argument container that is not a list.
+        """
+        Reject any argument container that is not a list.
 
         Validates that scalars and other iterables raise a descriptive
         TypeError before any command is dispatched.
@@ -277,10 +311,15 @@ class TestKernelCliArgumentValidation(TestCase):
 
 
 class TestKernelCliHelpFallback(TestCase):
-    """Test kernel CLI help fallback."""
+    """
+    Test kernel CLI help fallback.
+
+    Route empty invocations and help flags to the command list.
+    """
 
     async def testTreatsMissingArgumentsAsTheListingRequest(self) -> None:
-        """Fall back to the listing when no argument is supplied.
+        """
+        Fall back to the listing when no argument is supplied.
 
         Validates that both the omitted and the empty argument list show
         the general help.
@@ -298,7 +337,8 @@ class TestKernelCliHelpFallback(TestCase):
         self.assertEqual(reactor.calls, [("list", None), ("list", None)])
 
     async def testTreatsEveryHelpTokenAsTheListingRequest(self) -> None:
-        """Route every documented help token to the listing.
+        """
+        Route every documented help token to the listing.
 
         Validates that the bare keyword and both flag spellings behave
         identically.
@@ -316,7 +356,8 @@ class TestKernelCliHelpFallback(TestCase):
             self.assertEqual(reactor.calls, [("list", None)])
 
     async def testFallsBackToTheListingWhenOnlyFlagsRemain(self) -> None:
-        """Fall back to the listing when every token is stripped.
+        """
+        Fall back to the listing when every token is stripped.
 
         Validates the empty argument list produced after removing the
         leading interpreter flags.
@@ -333,7 +374,8 @@ class TestKernelCliHelpFallback(TestCase):
         self.assertEqual(reactor.calls, [("list", None)])
 
     async def testFallsBackToTheListingWhenOnlyTheScriptNameIsGiven(self) -> None:
-        """Fall back to the listing when only the script name is supplied.
+        """
+        Fall back to the listing when only the script name is supplied.
 
         Validates the empty argument list left after dropping the leading
         script token.
@@ -351,10 +393,15 @@ class TestKernelCliHelpFallback(TestCase):
 
 
 class TestKernelCliDispatch(TestCase):
-    """Test kernel CLI dispatch."""
+    """
+    Test kernel CLI dispatch.
+
+    Preserve the command arguments and return the dispatcher status.
+    """
 
     async def testCommandNamesContainingReactorAreNotDiscarded(self) -> None:
-        """Distinguish a real command signature from the launcher filename.
+        """
+        Distinguish a real command signature from the launcher filename.
 
         Returns
         -------
@@ -368,7 +415,8 @@ class TestKernelCliDispatch(TestCase):
                 self.assertEqual(reactor.calls, [(signature, ["--check"])])
 
     async def testRoutesALoneCommandWithAnEmptyArgumentList(self) -> None:
-        """Route a command that carries no trailing arguments.
+        """
+        Route a command that carries no trailing arguments.
 
         Validates that the reactor receives an empty list instead of None.
 
@@ -384,7 +432,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("migrate", [])])
 
     async def testForwardsTheRemainingTokensAsCommandArguments(self) -> None:
-        """Forward every token after the signature as command arguments.
+        """
+        Forward every token after the signature as command arguments.
 
         Validates the split between the command signature and its own
         argument list.
@@ -401,7 +450,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("make:command", ["Deploy", "--force"])])
 
     async def testDropsTheScriptNameTokenBeforeRouting(self) -> None:
-        """Drop a leading token that names the reactor script.
+        """
+        Drop a leading token that names the reactor script.
 
         Validates the entry point invoked as ``reactor <command>``.
 
@@ -417,7 +467,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("migrate", [])])
 
     async def testDropsAScriptPathContainingTheReactorName(self) -> None:
-        """Drop a leading token that embeds the reactor script path.
+        """
+        Drop a leading token that embeds the reactor script path.
 
         Validates the entry point invoked through an absolute path, where
         the first token only contains the script name.
@@ -434,7 +485,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("migrate", [])])
 
     async def testStripsEveryLeadingInterpreterFlag(self) -> None:
-        """Strip the whole run of leading interpreter flags.
+        """
+        Strip the whole run of leading interpreter flags.
 
         Validates that several ignored tokens in a row are removed in a
         single pass.
@@ -451,7 +503,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("serve", ["--port=8000"])])
 
     async def testStopsStrippingAtTheFirstCommandToken(self) -> None:
-        """Stop stripping once a non ignored token is found.
+        """
+        Stop stripping once a non ignored token is found.
 
         Validates that an ignored token placed after the signature is kept
         as a command argument.
@@ -468,7 +521,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(reactor.calls, [("db:seed", ["-B"])])
 
     async def testPropagatesTheExitCodeReturnedByTheReactor(self) -> None:
-        """Propagate the exit code produced by the reactor.
+        """
+        Propagate the exit code produced by the reactor.
 
         Validates the value the CLI entry point hands over to ``sys.exit``.
 
@@ -482,7 +536,8 @@ class TestKernelCliDispatch(TestCase):
         self.assertEqual(await kernel.handle(["failing:command"]), 42)
 
     async def testConsumesTheArgumentListItReceives(self) -> None:
-        """Consume the received list in place while normalising it.
+        """
+        Consume the received list in place while normalising it.
 
         Validates the documented side effect on ``sys.argv``, whose leading
         tokens are removed instead of copied.

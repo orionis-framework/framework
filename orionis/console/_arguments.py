@@ -1,4 +1,8 @@
-"""Identify the command in a console invocation."""
+"""
+Identify the command in a console invocation.
+
+Distinguish the launcher token from a command named ``reactor``.
+"""
 
 from __future__ import annotations
 from pathlib import PurePosixPath
@@ -30,7 +34,9 @@ LAUNCHER_TOKENS = frozenset(
         "-W",
     },
 )
-"""Identify leading launcher tokens accepted by the console kernel."""
+"""
+Identify leading launcher tokens accepted by the console kernel.
+"""
 
 
 def command_index(
@@ -54,12 +60,19 @@ def command_index(
     """
     if not arguments:
         return 0
-    first = arguments[0]
-    # Preserve one-letter command namespaces when parsing paths on Windows.
-    index = int(
-        first == "reactor" or PurePosixPath(first.replace("\\", "/")).stem == "reactor",
-    )
-    while index < len(arguments) and arguments[index] in ignore_flags:
+    # A second "reactor" is the interactive command, not another launcher.
+    index = 0
+    launcher_seen = False
+    while index < len(arguments):
+        item = arguments[index]
+        if item == "reactor" or (
+            index == 0 and PurePosixPath(item.replace("\\", "/")).stem == "reactor"
+        ):
+            if launcher_seen:
+                break
+            launcher_seen = True
+        elif item not in ignore_flags:
+            break
         index += 1
     return index
 

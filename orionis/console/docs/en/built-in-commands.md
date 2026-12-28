@@ -20,6 +20,51 @@ orionis make:console-command --help
 orionis serve --help
 ```
 
+## Reactor
+
+Run `uv run orionis reactor` from the application root to browse and run
+commands in one terminal session. The Explorer shows the active registration
+for each signature, including project classes and console routes.
+
+```shell
+uv run orionis reactor --help
+uv run orionis reactor --compact --lang en
+uv run orionis reactor --plain
+```
+
+`--help` prints the session options and exits. Reactor uses English by default
+regardless of `app.locale`. Choose `--lang es` for Spanish or `--lang en` for
+English. Command descriptions always appear in their original language.
+
+The Explorer uses two panes when the terminal has at least 120 columns and
+30 rows. Use `--compact` for a single pane. On a terminal, `--plain` gives you a list
+and a text prompt. If input or output is redirected, Reactor prints the
+list once and exits.
+
+Type `make:http`, select `make:http-controller` with the arrow keys and
+press **Enter** to review its arguments. Enter `Order` for `name`, move
+to `--api` with **Tab** and toggle it with **Space**. Check the preview.
+Press **Enter** again to create the controller or **Esc** to go back.
+You can also type `make:http-controller Order --api` directly in the Explorer.
+
+| Key or action | Effect |
+| --- | --- |
+| **Tab** / **Shift+Tab** | Cycle through filters or move between fields. |
+| **F1** / `:help` | Show command options and keyboard shortcuts. |
+| **F2** / `:view` | Toggle compact mode. |
+| **F4** / `:favorites` | Pin or unpin the selection with **F4**. Type `:favorites` to show pinned commands. |
+| **F5** / `:reload` | Restart the application to discover changed commands. |
+| **F6** / `:history` | Select a recent signature to prepare it again. |
+| **F7** while editing / `:isolated <signature>` | Request a separate CLI process for this run. |
+| `:run <signature>` | Prepare an exact name. Use `:run reactor` if your project defines that command. |
+| **Ctrl+D** / `:exit` | Leave the session. |
+
+Reactor asks for review on the first run of a project command and for
+high-impact operations such as `db:wipe`. **Enter** initially cancels.
+Choose **Tab** then **Enter**, or press **F8**, to proceed. The command's
+own checks still apply. Session history keeps up to 100 signatures with
+exit codes and durations. It omits argument values and command output.
+
 ## Generate application components
 
 Every generator below takes a name. The destination follows the effective

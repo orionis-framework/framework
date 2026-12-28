@@ -13,6 +13,8 @@ del proyecto. Ejecuta `uv run orionis list` desde la raíz de la aplicación
 para cargar el `bootstrap.app` de ese proyecto y consultar sus comandos.
 Si Python resuelve ese módulo en otro proyecto, la CLI informa que falta el
 bootstrap local. Las aplicaciones que incluyen `reactor` pueden seguir usándolo.
+Ejecuta [`uv run orionis reactor`](built-in-commands.md#reactor) para buscar
+comandos y revisar sus argumentos antes de ejecutarlos.
 
 Usa el scheduler para ejecutar comandos a horas específicas. Para jobs
 serializados con reservas y reintentos, consulta [Colas](../../../queues/docs/es/README.md).

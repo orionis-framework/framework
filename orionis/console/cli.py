@@ -1,4 +1,8 @@
-"""Dispatch Orionis commands from the project's working directory."""
+"""
+Dispatch Orionis commands from the project's working directory.
+
+Select the interactive launcher only for an explicit Reactor session.
+"""
 
 import os
 import sys
@@ -28,7 +32,12 @@ def main() -> int:
     arguments = ["reactor", *sys.argv[1:]]
 
     with startup_feedback(arguments), protocol_stdio(arguments):
-        if command_name(arguments) in {"test", "tests"}:
+        signature = command_name(arguments)
+        if signature == "reactor":
+            from orionis.console.interactive.launcher import launch  # noqa: PLC0415
+
+            return launch(root, arguments)
+        if signature in {"test", "tests"}:
             from orionis.console._test_cli import run_test_command  # noqa: PLC0415
 
             return run_test_command(root, arguments)

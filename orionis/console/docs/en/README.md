@@ -13,6 +13,8 @@ dependencies. Run `uv run orionis list` from the application root to load
 that project's `bootstrap.app` and inspect its commands. The CLI reports
 a missing local bootstrap if Python resolves it to a different project.
 Applications that ship a `reactor` file can continue using their local launcher.
+Run [`uv run orionis reactor`](built-in-commands.md#reactor) to search the
+catalog and review arguments before running a command.
 
 Use the scheduler to dispatch commands at specific times. For serialized
 jobs with reservations and retries, see [Queues](../../../queues/docs/en/README.md).

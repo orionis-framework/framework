@@ -1,4 +1,8 @@
-"""Bootstrap the console runtime and dispatch command invocations."""
+"""
+Bootstrap the console runtime and dispatch command invocations.
+
+Route help, interactive sessions and ordinary commands after boot.
+"""
 
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
@@ -11,16 +15,26 @@ if TYPE_CHECKING:
 
 
 class KernelCLI(IKernelCLI):
-    """Bootstrap the console runtime and dispatch command invocations."""
+    """
+    Bootstrap the console runtime and dispatch command invocations.
 
-    __slots__ = ("__reactor",)
-    """Declare the instance attribute slots reserved by this class."""
+    Reuse the application and dispatcher resolved during boot.
+    """
+
+    __slots__ = ("__application", "__reactor")
+    """
+    Declare the instance attribute slots reserved by this class.
+    """
 
     IGNORE_FLAGS: ClassVar[frozenset[str]] = LAUNCHER_TOKENS
-    """Ignore flags used by ``KernelCLI``."""
+    """
+    Ignore flags used by ``KernelCLI``.
+    """
 
     _HELP_FLAGS: ClassVar[frozenset[str]] = frozenset({"help", "--help", "-h"})
-    """Help flags used by ``KernelCLI``."""
+    """
+    Recognize requests for the command list.
+    """
 
     async def boot(
         self,
@@ -40,8 +54,14 @@ class KernelCLI(IKernelCLI):
             This method does not return a value.
         """
         # Create and assign the reactor instance using the application factory.
+        self.__application = application
+        """
+        Reuse the booted application when opening the interactive explorer.
+        """
         self.__reactor: IReactor = await application.make(IReactor)
-        """Create and assign the reactor instance using the application factory."""
+        """
+        Create and assign the reactor instance using the application factory.
+        """
 
     async def handle(self, args: list[str] | None = None) -> int:
         """
@@ -68,6 +88,11 @@ class KernelCLI(IKernelCLI):
         # If no command remains after stripping flags, show help
         if not args or args[0] in self._HELP_FLAGS:
             return await self.__reactor.call("list")
+
+        if args[0] == "reactor":
+            from orionis.console.interactive.session import explore  # noqa: PLC0415
+
+            return await explore(self.__application, self.__reactor, args[1:])
 
         # Dispatch command with remaining arguments
         return await self.__reactor.call(args[0], args[1:])

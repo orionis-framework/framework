@@ -195,19 +195,22 @@ class TestConfigurationEnvironment(ConfigurationTestCase):
                     entity(key=b"x" * 32)
 
     def testSelectedDatabaseCharsetDoesNotInvalidateOtherConnections(self) -> None:
-        """Keep backend-specific encodings out of inactive connection defaults.
+        """
+        Apply a charset override only to the selected database connection.
 
         Returns
         -------
         None
             Assertions verify the behavior described above.
         """
-        self.environment.values.update(DB_CONNECTION="mysql", DB_CHARSET="utf8mb4")
-        for cls in (Database, BootstrapDatabase):
-            with self.subTest(entity=cls.__name__):
-                config = cls()
-                self.assertEqual(config.connections.mysql.charset, "utf8mb4")
-                self.assertEqual(config.connections.pgsql.charset, "UTF8")
+        for charset in ("utf8mb4", "latin1"):
+            self.environment.values.update(DB_CONNECTION="mysql", DB_CHARSET=charset)
+            for cls in (Database, BootstrapDatabase):
+                with self.subTest(entity=cls.__name__, charset=charset):
+                    connections = cls().connections
+                    self.assertEqual(connections.mysql.charset, charset)
+                    self.assertEqual(connections.pgsql.charset, "UTF8")
+                    self.assertEqual(connections.sqlserver.charset, "UTF-8")
         self.environment.values.update(
             DB_CONNECTION=ConnectionName.PGSQL,
             DB_CHARSET="LATIN1",

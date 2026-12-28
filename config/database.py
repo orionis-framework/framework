@@ -1,4 +1,8 @@
-"""Configure the default database and the available connections."""
+"""
+Configure the default database and the available connections.
+
+Only the selected driver reads the shared ``DB_CHARSET`` setting.
+"""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -9,13 +13,11 @@ from orionis.foundation.config.database import (
     Connections,
     Database,
     MySQL,
-    MySQLCharset,
     MySQLCollation,
     MySQLEngine,
     Oracle,
     OracleEncoding,
     OracleNencoding,
-    PGSQLCharset,
     PGSQLSSLMode,
     Redshift,
     RedshiftSSLMode,
@@ -24,30 +26,16 @@ from orionis.foundation.config.database import (
     SQLiteJournalMode,
     SQLiteSynchronous,
     SQLServer,
-    SQLServerCharset,
 )
-
-
-def _is_default(driver: ConnectionName) -> bool:
-    """Check whether the shared charset applies to this driver.
-
-    Parameters
-    ----------
-    driver : ConnectionName
-        Connection whose charset is being configured.
-
-    Returns
-    -------
-    bool
-        Whether the configured name selects this connection.
-    """
-    name = Env.get("DB_CONNECTION")
-    return isinstance(name, str) and name.strip().lower() == driver.value
 
 
 @dataclass(frozen=True, kw_only=True)
 class BootstrapDatabase(Database):
-    """Read application-specific database settings from the environment."""
+    """
+    Read application-specific database settings from the environment.
+
+    Set ``charset`` on a connection to override its driver default.
+    """
 
     # ----------------------------------------------------------------------------------
     # default : ConnectionName | str, optional
@@ -61,7 +49,6 @@ class BootstrapDatabase(Database):
     # ----------------------------------------------------------------------------------
     # connections : Connections | dict, optional
     # --- Configure each connection's environment keys and fallback values here.
-    # --- DB_CHARSET is shared and applies only to the active driver.
     # ----------------------------------------------------------------------------------
     connections: Connections | dict = field(
         default_factory=lambda: Connections(
@@ -94,11 +81,6 @@ class BootstrapDatabase(Database):
                 username=Env.get("DB_USERNAME", "root"),
                 password=Env.get("DB_PASSWORD", ""),
                 unix_socket=Env.get("DB_SOCKET", ""),
-                charset=(
-                    Env.get("DB_CHARSET", MySQLCharset.UTF8MB4)
-                    if _is_default(ConnectionName.MYSQL)
-                    else MySQLCharset.UTF8MB4.value
-                ),
                 collation=Env.get("DB_COLLATION", MySQLCollation.UTF8MB4_UNICODE_CI),
                 prefix=Env.get("DB_PREFIX", ""),
                 prefix_indexes=Env.get("DB_PREFIX_INDEXES", True),
@@ -115,11 +97,6 @@ class BootstrapDatabase(Database):
                 database=Env.get("DB_DATABASE", "orionis"),
                 username=Env.get("DB_USERNAME", "postgres"),
                 password=Env.get("DB_PASSWORD", ""),
-                charset=(
-                    Env.get("DB_CHARSET", PGSQLCharset.UTF8)
-                    if _is_default(ConnectionName.PGSQL)
-                    else PGSQLCharset.UTF8
-                ),
                 prefix=Env.get("DB_PREFIX", ""),
                 prefix_indexes=Env.get("DB_PREFIX_INDEXES", True),
                 search_path=Env.get("DB_SEARCH_PATH", "public"),
@@ -153,11 +130,6 @@ class BootstrapDatabase(Database):
                 database=Env.get("DB_DATABASE", "orionis"),
                 username=Env.get("DB_USERNAME", "sa"),
                 password=Env.get("DB_PASSWORD", ""),
-                charset=(
-                    Env.get("DB_CHARSET", SQLServerCharset.UTF8)
-                    if _is_default(ConnectionName.SQLSERVER)
-                    else SQLServerCharset.UTF8
-                ),
                 prefix=Env.get("DB_PREFIX", ""),
                 prefix_indexes=Env.get("DB_PREFIX_INDEXES", True),
                 encrypt=Env.get("DB_ENCRYPT", "yes"),

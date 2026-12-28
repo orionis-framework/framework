@@ -18,7 +18,16 @@ from config.database import BootstrapDatabase
 from config.http import BootstrapHTTP
 from config.logging import BootstrapLogging
 from config.session import BootstrapSession
-from orionis.foundation.config.logging import Logging
+from orionis.foundation.config.database import PGSQL, MySQL, SQLServer
+from orionis.foundation.config.logging import (
+    Chunked,
+    Daily,
+    Hourly,
+    Logging,
+    Monthly,
+    Stack,
+    Weekly,
+)
 from tests.foundation.config.test_environment import (
     ConfigurationTestCase,
     configuration_classes,
@@ -240,14 +249,26 @@ raise SystemExit(bool(errors) or count == 0)
                     {item.name for item in fields(cls) if item.init},
                 )
 
-    def testNestedTemplatesExposeAllConstructorOptions(self) -> None:
-        """Reject hidden entity factories and incomplete nested configuration trees.
+    def testNestedTemplatesDelegateSharedSettingsToEntities(self) -> None:
+        """
+        Keep shared settings in entity factories and expose the remaining options.
 
         Returns
         -------
         None
-            Assertions verify the behavior described above.
+            Verify that each omitted option has a framework default.
         """
+        shared = {
+            MySQL: {"charset"},
+            PGSQL: {"charset"},
+            SQLServer: {"charset"},
+            Stack: {"path"},
+            Hourly: {"path", "retention_hours"},
+            Daily: {"path", "retention_days"},
+            Weekly: {"path", "retention_weeks"},
+            Monthly: {"path", "retention_months"},
+            Chunked: {"path"},
+        }
         for module in self.modules:
             if not module.__name__.startswith("config."):
                 continue
@@ -272,24 +293,20 @@ raise SystemExit(bool(errors) or count == 0)
                     ):
                         continue
                     entity = vars(module).get(node.func.id)
-                    if isinstance(entity, type) and is_dataclass(entity):
-                        declared = {option.arg for option in node.keywords}
-                        options = {item.name for item in fields(entity) if item.init}
-                        self.assertLessEqual(declared, options)
-                        self.assertLessEqual(
-                            options - declared,
-                            {"driver"},
-                            f"Declare configurable {entity.__name__} "
-                            "options in config/.",
+                    if not isinstance(entity, type) or not is_dataclass(entity):
+                        continue
+                    declared = {option.arg for option in node.keywords}
+                    options = {item.name: item for item in fields(entity) if item.init}
+                    self.assertLessEqual(declared, options.keys())
+                    omitted = options.keys() - declared
+                    self.assertEqual(omitted - {"driver"}, shared.get(entity, set()))
+                    for name in omitted:
+                        option = options[name]
+                        self.assertTrue(
+                            option.default_factory is not MISSING
+                            or (name == "driver" and option.default is not MISSING),
+                            f"Missing default for {entity.__name__}.{name}",
                         )
-                        if "driver" in options - declared:
-                            driver = next(
-                                item for item in fields(entity) if item.name == "driver"
-                            )
-                            self.assertTrue(
-                                driver.default is not MISSING
-                                or driver.default_factory is not MISSING,
-                            )
 
     def testRecentHttpAndSessionOptionsReadEnvironment(self) -> None:
         """Expose HTTP and session options through the application templates.
